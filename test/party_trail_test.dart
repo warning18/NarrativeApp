@@ -18,33 +18,33 @@ StoryNode _node(String id, List<StoryChoice> choices) =>
     StoryNode(id: id, description: id, choices: choices);
 
 StoryData _story() => StoryData({
-      for (final n in [
-        _node('gate', [
-          const StoryChoice(
-            text: 'Fight Vane',
-            nextId: 'street',
-            triggerEnemyId: 'vane',
-            loseNextId: 'cells',
-            loseNote: 'You are put in prison',
-            loseNoteFr: 'On vous jette en prison',
-          ),
-          const StoryChoice(
-            text: 'Talk',
-            nextId: 'yard',
-            checkAbility: 'charisma',
-            checkDC: 12,
-            failNextId: 'street',
-            failNote: 'The talk goes wrong',
-          ),
-          const StoryChoice(text: 'Leave', nextId: 'road'),
-        ]),
-        _node('street', []),
-        _node('cells', []),
-        _node('yard', []),
-        _node('road', []),
-      ])
-        n.id: n,
-    });
+  for (final n in [
+    _node('gate', [
+      const StoryChoice(
+        text: 'Fight Vane',
+        nextId: 'street',
+        triggerEnemyId: 'vane',
+        loseNextId: 'cells',
+        loseNote: 'You are put in prison',
+        loseNoteFr: 'On vous jette en prison',
+      ),
+      const StoryChoice(
+        text: 'Talk',
+        nextId: 'yard',
+        checkAbility: 'charisma',
+        checkDC: 12,
+        failNextId: 'street',
+        failNote: 'The talk goes wrong',
+      ),
+      const StoryChoice(text: 'Leave', nextId: 'road'),
+    ]),
+    _node('street', []),
+    _node('cells', []),
+    _node('yard', []),
+    _node('road', []),
+  ])
+    n.id: n,
+});
 
 void main() {
   group('why the party is where it is', () {
@@ -56,13 +56,15 @@ void main() {
       expect(partyMoveCause(story, 'gate', 'road'), isNull);
     });
 
-    test('a lost fight and a failed roll carry the party along their branch',
-        () {
-      expect(partyMoveCause(story, 'gate', 'cells'), PartyMoveCause.lost);
-      // The failed talk lands on a scene another way also leads to: that is
-      // the way taken, and nothing is forced (a pick wins over a fail).
-      expect(partyMoveCause(story, 'gate', 'street'), isNull);
-    });
+    test(
+      'a lost fight and a failed roll carry the party along their branch',
+      () {
+        expect(partyMoveCause(story, 'gate', 'cells'), PartyMoveCause.lost);
+        // The failed talk lands on a scene another way also leads to: that is
+        // the way taken, and nothing is forced (a pick wins over a fail).
+        expect(partyMoveCause(story, 'gate', 'street'), isNull);
+      },
+    );
 
     test('a scene no choice leads to is a jump', () {
       expect(partyMoveCause(story, 'street', 'cells'), PartyMoveCause.carried);
@@ -71,10 +73,14 @@ void main() {
     });
 
     test('the author\'s note is told in the language read', () {
-      expect(partyMoveNote(story, 'gate', 'cells', french: false),
-          'You are put in prison');
-      expect(partyMoveNote(story, 'gate', 'cells', french: true),
-          'On vous jette en prison');
+      expect(
+        partyMoveNote(story, 'gate', 'cells', french: false),
+        'You are put in prison',
+      );
+      expect(
+        partyMoveNote(story, 'gate', 'cells', french: true),
+        'On vous jette en prison',
+      );
       // No French written: the English one reads.
       expect(partyMoveNote(story, 'gate', 'street', french: true), isNull);
       expect(partyMoveNote(story, 'street', 'cells', french: false), isNull);
@@ -94,7 +100,8 @@ void main() {
       failNoteFr: 'Raté',
     );
     final back = StoryChoice.fromJson(
-        jsonDecode(jsonEncode(choice.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(choice.toJson())) as Map<String, dynamic>,
+    );
     expect(back.loseNote, 'Lost');
     expect(back.loseNoteFr, 'Perdu');
     expect(back.failNote, 'Failed');
@@ -108,9 +115,9 @@ void main() {
   });
 
   group('the real story', () {
-    final raw =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final nodes = {
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -131,11 +138,11 @@ void main() {
       // coming. On the world's own places.
       final world = Geography.parse(
         geography: jsonDecode(
-                File('assets/gamedata/geography.json').readAsStringSync())
-            as Map<String, dynamic>,
-        biomes:
-            jsonDecode(File('assets/gamedata/biomes.json').readAsStringSync())
-                as Map<String, dynamic>,
+          File('assets/gamedata/geography.json').readAsStringSync(),
+        ) as Map<String, dynamic>,
+        biomes: jsonDecode(
+          File('assets/gamedata/biomes.json').readAsStringSync(),
+        ) as Map<String, dynamic>,
       );
       final story = StoryData(nodes);
       String? placeOf(String id) => world.placeOfNode(story.nodeFor(id))?.id;
@@ -155,8 +162,11 @@ void main() {
           }
         }
       }
-      expect(silent, isEmpty,
-          reason: 'forced moves with no note in both languages: $silent');
+      expect(
+        silent,
+        isEmpty,
+        reason: 'forced moves with no note in both languages: $silent',
+      );
     });
   });
 }

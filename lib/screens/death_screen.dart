@@ -76,22 +76,25 @@ class _DeathScreenState extends ConsumerState<DeathScreen> {
                   // The dark falls first, then the title bleeds in and
                   // the last words are written after it.
                   const RiseIn(
-                    child: Icon(Icons.dangerous,
-                        color: Colors.redAccent, size: IconSize.s64),
+                    child: Icon(
+                      Icons.dangerous,
+                      color: Colors.redAccent,
+                      size: IconSize.s64,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   RiseIn(
                     delay: const Duration(milliseconds: 350),
                     child: Text(
                       tr(ref, 'you_died_title'),
-                      style:
-                          Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Colors.redAccent,
-                        fontWeight: FontWeight.bold,
-                        shadows: const [
-                          Shadow(color: Color(0xAAFF1744), blurRadius: 14),
-                        ],
-                      ),
+                      style: Theme.of(context).textTheme.headlineMedium
+                          ?.copyWith(
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.bold,
+                            shadows: const [
+                              Shadow(color: Color(0xAAFF1744), blurRadius: 14),
+                            ],
+                          ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -185,7 +188,9 @@ class _StatLine extends StatelessWidget {
           Text(
             value,
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold),
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

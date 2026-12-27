@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/offers.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -34,8 +35,11 @@ void main() {
       final mine = variants.values.where((v) => v.spec == spec).toList();
       final subclan = mine.where((v) => v.kind != SpecVariantKind.rank);
       expect(subclan, hasLength(2), reason: specId(spec));
-      expect(mine.where((v) => v.kind == SpecVariantKind.rank), hasLength(1),
-          reason: specId(spec));
+      expect(
+        mine.where((v) => v.kind == SpecVariantKind.rank),
+        hasLength(1),
+        reason: specId(spec),
+      );
       expect(variants[rankTwoId(spec)], isNotNull, reason: specId(spec));
       // A sub-clan of the specialisation's own clan.
       final clan = specs[specId(spec)]!.factionId;
@@ -72,8 +76,9 @@ void main() {
     // Rank II: half again.
     expect(SpecMods(['fever_blade_ii']).rot, closeTo(rotShare * 1.5, 1e-9));
     expect(
-        poisonDamageFor(SpecMods(['fever_blade_ii']).withRotOf(const [], 100)),
-        30);
+      poisonDamageFor(SpecMods(['fever_blade_ii']).withRotOf(const [], 100)),
+      30,
+    );
   });
 
   test('a variant from Trusted on a specialisation held, rank II at Sworn', () {
@@ -84,28 +89,35 @@ void main() {
       titles: _table('titles'),
     );
     OfferContext ctx(num crows, List<String> held) => OfferContext(
-          data: data,
-          politics: setStandingValue(
-                  PoliticsState.empty, 'crows', crows, 'edit',
-                  data: data)
-              .state,
-          professionId: 'warrior',
-          raceId: 'human',
-          specs: specs,
-          specVariants: variants,
-          heldSpecIds: held,
-        );
+      data: data,
+      politics: setStandingValue(
+        PoliticsState.empty,
+        'crows',
+        crows,
+        'edit',
+        data: data,
+      ).state,
+      professionId: 'warrior',
+      raceId: 'human',
+      specs: specs,
+      specVariants: variants,
+      heldSpecIds: held,
+    );
     // Friend: the specialisation only, never its variants.
     expect(offerableSpecsFor('crows', ctx(20, const [])), ['berserker']);
     expect(offerableSpecsFor('crows', ctx(20, ['berserker'])), isEmpty);
     // Trusted, held: its two sub-clans' gifts.
-    expect(offerableSpecsFor('crows', ctx(30, ['berserker'])),
-        ['brig_born_berserker', 'tar_hands_berserker']);
+    expect(offerableSpecsFor('crows', ctx(30, ['berserker'])), [
+      'brig_born_berserker',
+      'tar_hands_berserker',
+    ]);
     // Not held: none of them.
     expect(offerableSpecsFor('crows', ctx(30, const [])), ['berserker']);
     // Sworn: rank II too.
-    expect(offerableSpecsFor('crows', ctx(70, ['berserker'])),
-        contains('berserker_ii'));
+    expect(
+      offerableSpecsFor('crows', ctx(70, ['berserker'])),
+      contains('berserker_ii'),
+    );
     // The sub-clan voices its own gift.
     final random = Random(4);
     for (var i = 0; i < 20; i++) {
@@ -118,27 +130,30 @@ void main() {
   test('in the simulator, each against its specialisation alone', () {
     final runs = int.tryParse(Platform.environment['VARIANTS_RUNS'] ?? '');
     if (runs == null) return;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
     double win(String profession, List<String> held) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: _table('game_config'),
-          plan: [
-            for (var i = 0; i < runs; i++)
-              (
-                strategy: SimStrategy.random,
-                raceId: null,
-                professionId: profession,
-              ),
-          ],
-          seed: 11,
-          startSpecs: held);
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: _table('game_config'),
+        plan: [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: profession,
+            ),
+        ],
+        seed: 11,
+        startSpecs: held,
+      );
       var won = 0, fights = 0;
       for (final r in summaries) {
         won += r.fightsWon;
@@ -161,9 +176,11 @@ void main() {
       for (final v in mine) {
         if (only.isNotEmpty && !only.contains(v.id)) continue;
         final w = win(info.professionId, [info.id, v.id]);
-        lines.add('| ${info.name} | ${v.name} (${v.kind.name}) | '
-            '${base.toStringAsFixed(1)}% → ${w.toStringAsFixed(1)}% | '
-            '${w - base >= 0 ? '+' : ''}${(w - base).toStringAsFixed(1)} |');
+        lines.add(
+          '| ${info.name} | ${v.name} (${v.kind.name}) | '
+          '${base.toStringAsFixed(1)}% → ${w.toStringAsFixed(1)}% | '
+          '${w - base >= 0 ? '+' : ''}${(w - base).toStringAsFixed(1)} |',
+        );
       }
     }
     // ignore: avoid_print

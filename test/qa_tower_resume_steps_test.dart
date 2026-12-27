@@ -44,34 +44,43 @@ void main() {
       for (var seed = 1; seed <= 10; seed++) {
         for (final heat in [0, 3]) {
           playTowerRun(
-              seed: seed * 17 + rules,
-              data: data,
-              progress: towerAllUnlocked,
-              professionId: [
-                'warrior',
-                'mage',
-                'cleric',
-                'rogue',
-                'ranger'
-              ][seed % 5],
-              rules: rules,
-              heat: heat,
-              choice: (run) {
-                final hero = towerHeroOf(run, data);
-                final idx = sweepBotIndex(run, hero, data);
-                final back = _back(run);
-                final a = towerPick(run, data, idx, hero: hero);
-                final b =
-                    towerPick(back, data, idx, hero: towerHeroOf(back, data));
-                expect(jsonEncode(b.toJson()), jsonEncode(a.toJson()),
-                    reason: 'rules $rules seed ${seed * 17 + rules} Heat $heat '
-                        'floor ${run.floor}: the pick differs after a save');
-                picks++;
-                seenRules.add(rules);
-                if (run.pouches) withPouch++;
-                if (run.offer.any(towerIsRareCard)) withRare++;
-                return idx;
-              });
+            seed: seed * 17 + rules,
+            data: data,
+            progress: towerAllUnlocked,
+            professionId: [
+              'warrior',
+              'mage',
+              'cleric',
+              'rogue',
+              'ranger',
+            ][seed % 5],
+            rules: rules,
+            heat: heat,
+            choice: (run) {
+              final hero = towerHeroOf(run, data);
+              final idx = sweepBotIndex(run, hero, data);
+              final back = _back(run);
+              final a = towerPick(run, data, idx, hero: hero);
+              final b = towerPick(
+                back,
+                data,
+                idx,
+                hero: towerHeroOf(back, data),
+              );
+              expect(
+                jsonEncode(b.toJson()),
+                jsonEncode(a.toJson()),
+                reason:
+                    'rules $rules seed ${seed * 17 + rules} Heat $heat '
+                    'floor ${run.floor}: the pick differs after a save',
+              );
+              picks++;
+              seenRules.add(rules);
+              if (run.pouches) withPouch++;
+              if (run.offer.any(towerIsRareCard)) withRare++;
+              return idx;
+            },
+          );
         }
       }
     }
@@ -91,36 +100,41 @@ void main() {
     for (var rules = 1; rules <= towerRulesMax; rules++) {
       for (var seed = 1; seed <= 4; seed++) {
         playTowerRun(
-            seed: seed * 31 + rules,
-            data: data,
-            progress: towerAllUnlocked,
-            rules: rules,
-            heat: seed % 4,
-            choice: (run) {
-              final json = run.toJson();
-              for (final key in json.keys.where((k) => !required.contains(k))) {
-                final cut = jsonDecode(jsonEncode(json)) as Map<String, dynamic>
-                  ..remove(key);
-                try {
-                  final old = TowerRun.fromJson(cut);
-                  expect(old.floor, run.floor, reason: 'without $key');
-                  expect(old.status, run.status, reason: 'without $key');
-                  expect(old.health, run.health, reason: 'without $key');
-                  // And it can be saved again and read once more.
-                  TowerRun.fromJson(jsonDecode(jsonEncode(old.toJson()))
-                      as Map<String, dynamic>);
-                } catch (e) {
-                  if (e is TestFailure) rethrow;
-                  threw.add(key);
-                }
-                checked++;
+          seed: seed * 31 + rules,
+          data: data,
+          progress: towerAllUnlocked,
+          rules: rules,
+          heat: seed % 4,
+          choice: (run) {
+            final json = run.toJson();
+            for (final key in json.keys.where((k) => !required.contains(k))) {
+              final cut = jsonDecode(jsonEncode(json)) as Map<String, dynamic>
+                ..remove(key);
+              try {
+                final old = TowerRun.fromJson(cut);
+                expect(old.floor, run.floor, reason: 'without $key');
+                expect(old.status, run.status, reason: 'without $key');
+                expect(old.health, run.health, reason: 'without $key');
+                // And it can be saved again and read once more.
+                TowerRun.fromJson(
+                  jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>,
+                );
+              } catch (e) {
+                if (e is TestFailure) rethrow;
+                threw.add(key);
               }
-              return null;
-            });
+              checked++;
+            }
+            return null;
+          },
+        );
       }
     }
-    expect(threw, isEmpty,
-        reason: 'a save lacking one of these fields cannot be read: $threw');
+    expect(
+      threw,
+      isEmpty,
+      reason: 'a save lacking one of these fields cannot be read: $threw',
+    );
     expect(checked, greaterThan(2000));
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

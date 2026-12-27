@@ -27,41 +27,58 @@ void main() {
     titles: _table('titles'),
   );
   PoliticsState standing(String clan, num value, {String sworn = ''}) =>
-      setStandingValue(PoliticsState.empty, clan, value, 'edit', data: data)
-          .state
-          .copyWith(swornFactionId: sworn);
+      setStandingValue(
+        PoliticsState.empty,
+        clan,
+        value,
+        'edit',
+        data: data,
+      ).state.copyWith(swornFactionId: sworn);
 
-  Future<void> show(WidgetTester tester, String dieId, PoliticsState politics,
-      {AppLanguage language = AppLanguage.en}) async {
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        clanDataProvider.overrideWithValue(data),
-        politicsProvider.overrideWithValue(politics),
-      ],
-      child: MaterialApp(
-        home: Scaffold(
-          body: ClanDieGift(
-              dieId: dieId, die: dice[dieId] as Map<String, dynamic>),
+  Future<void> show(
+    WidgetTester tester,
+    String dieId,
+    PoliticsState politics, {
+    AppLanguage language = AppLanguage.en,
+  }) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          clanDataProvider.overrideWithValue(data),
+          politicsProvider.overrideWithValue(politics),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: ClanDieGift(
+              dieId: dieId,
+              die: dice[dieId] as Map<String, dynamic>,
+            ),
+          ),
         ),
       ),
-    ));
+    );
     if (language != AppLanguage.en) {
       ProviderScope.containerOf(tester.element(find.byType(Scaffold)))
-          .read(appLanguageProvider.notifier)
-          .state = language;
+              .read(appLanguageProvider.notifier)
+              .state =
+          language;
       await tester.pump();
     }
   }
 
   String shown(WidgetTester tester) => tester
-      .widgetList<Text>(find.descendant(
+      .widgetList<Text>(
+        find.descendant(
           of: find.byKey(const Key('clan_die_gift_court_die')),
-          matching: find.byType(Text)))
+          matching: find.byType(Text),
+        ),
+      )
       .map((t) => t.data)
       .join(' | ');
 
-  testWidgets('lit: the clan, its gift and the +1 to faces up to 3',
-      (tester) async {
+  testWidgets('lit: the clan, its gift and the +1 to faces up to 3', (
+    tester,
+  ) async {
     await show(tester, 'court_die', standing('mire', 60, sworn: 'mire'));
     expect(find.byKey(const Key('clan_die_resonance_lit')), findsOneWidget);
     expect(shown(tester), contains('gift'));
@@ -71,19 +88,27 @@ void main() {
 
   testWidgets('asleep: another main clan, or standing too low', (tester) async {
     await show(tester, 'court_die', standing('mire', 60, sworn: 'vigil'));
-    expect(find.byKey(const Key('clan_die_resonance_notMainClan')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('clan_die_resonance_notMainClan')),
+      findsOneWidget,
+    );
     expect(shown(tester), contains('is not your main clan'));
 
     await show(tester, 'court_die', standing('mire', -20, sworn: 'mire'));
-    expect(find.byKey(const Key('clan_die_resonance_standingLow')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('clan_die_resonance_standingLow')),
+      findsOneWidget,
+    );
     expect(shown(tester), contains('Friend or better'));
   });
 
   testWidgets('in French', (tester) async {
-    await show(tester, 'court_die', standing('mire', 60, sworn: 'mire'),
-        language: AppLanguage.fr);
+    await show(
+      tester,
+      'court_die',
+      standing('mire', 60, sworn: 'mire'),
+      language: AppLanguage.fr,
+    );
     expect(shown(tester), contains('Don'));
     expect(shown(tester), contains("Résonance\u00a0: +1 aux faces jusqu’à 3"));
   });

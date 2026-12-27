@@ -29,42 +29,46 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
 
-  TowerRun start(int seed,
-          {bool sink = false, List<String> perks = const []}) =>
-      towerStart(
-              seed: seed,
-              raceId: 'human',
-              professionId: 'warrior',
-              events: towerEventsLive,
-              perks: perks,
-              data: data)
-          .copyWith(coinSink: sink);
+  TowerRun start(
+    int seed, {
+    bool sink = false,
+    List<String> perks = const [],
+  }) => towerStart(
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    events: towerEventsLive,
+    perks: perks,
+    data: data,
+  ).copyWith(coinSink: sink);
 
   /// [run] won on [floor] and its tables left: the next landing.
   TowerRun landAfter(TowerRun run, int floor) {
     final on = run.copyWith(
-        floor: floor,
-        status: TowerStatus.climbing,
-        offer: const [],
-        health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth);
+      floor: floor,
+      status: TowerStatus.climbing,
+      offer: const [],
+      health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth,
+    );
     var next = towerAfterFight(on, data, won: true, healthLeft: on.health);
     for (var i = 0; i < 20 && next.status == TowerStatus.choosing; i++) {
       next = next.atPouchStep
           ? towerOpenPouch(next, data, 0)
           : next.pendingGear != null
-              ? towerDiscard(next, data)
-              : next.checkPending
-                  ? towerResolveCheck(next, data)
-                  : towerPick(next, data, null);
+          ? towerDiscard(next, data)
+          : next.checkPending
+          ? towerResolveCheck(next, data)
+          : towerPick(next, data, null);
     }
     return next;
   }
 
   /// Landings of the first seeds, every floor, with 100 coins.
-  Iterable<TowerRun> landings(
-      {bool sink = false,
-      int seeds = 40,
-      List<String> perks = const []}) sync* {
+  Iterable<TowerRun> landings({
+    bool sink = false,
+    int seeds = 40,
+    List<String> perks = const [],
+  }) sync* {
     for (var seed = 1; seed <= seeds; seed++) {
       final run = start(seed, sink: sink, perks: perks);
       for (var floor = 1; floor < towerTop; floor++) {
@@ -84,7 +88,8 @@ void main() {
         expect(step, TowerLandingStep.doors);
         continue;
       }
-      final choice = view != null &&
+      final choice =
+          view != null &&
           view.accepted == null &&
           (view.kind == TowerEventKind.shortcut ||
               view.kind == TowerEventKind.parley ||
@@ -97,39 +102,56 @@ void main() {
         expect(step, TowerLandingStep.store);
         // Left: the store is over; the landing's own event (if it asks a
         // choice) or the fight comes next.
-        expect(towerLandingStepOf(towerLeaveStore(run), data),
-            isIn([TowerLandingStep.event, TowerLandingStep.fight]));
+        expect(
+          towerLandingStepOf(towerLeaveStore(run), data),
+          isIn([TowerLandingStep.event, TowerLandingStep.fight]),
+        );
         continue;
       }
-      expect(step, TowerLandingStep.fight,
-          reason:
-              'seed ${run.seed} floor ${run.floor} ${view?.kind} accepted ${view?.accepted} open ${view?.storeOpen}');
+      expect(
+        step,
+        TowerLandingStep.fight,
+        reason:
+            'seed ${run.seed} floor ${run.floor} ${view?.kind} accepted ${view?.accepted} open ${view?.storeOpen}',
+      );
     }
     expect(
-        seen,
-        containsAll(TowerLandingStep.values.toSet()
+      seen,
+      containsAll(
+        TowerLandingStep.values.toSet()
           ..remove(TowerLandingStep.pedlar)
           // A trial's step (tower_skill_face_test), off here.
-          ..remove(TowerLandingStep.placeSkill)));
+          ..remove(TowerLandingStep.placeSkill),
+      ),
+    );
   });
 
   test('a fight begun, a table or the end: no landing step', () {
     final run = start(3);
-    expect(towerLandingStepOf(run.copyWith(fightBegun: true), data),
-        TowerLandingStep.fight);
     expect(
-        towerLandingStepOf(
-            run.copyWith(status: TowerStatus.choosing, offer: const []), data),
-        isNull);
-    expect(towerLandingStepOf(run.copyWith(status: TowerStatus.dead), data),
-        isNull);
+      towerLandingStepOf(run.copyWith(fightBegun: true), data),
+      TowerLandingStep.fight,
+    );
+    expect(
+      towerLandingStepOf(
+        run.copyWith(status: TowerStatus.choosing, offer: const []),
+        data,
+      ),
+      isNull,
+    );
+    expect(
+      towerLandingStepOf(run.copyWith(status: TowerStatus.dead), data),
+      isNull,
+    );
   });
 
   test('the pedlar is asked once a landing, bought or declined; saved', () {
     // Purse on rules 4 or later: the pedlar sells on any landing; the first
     // landing with no other step asks it.
-    final run = landings(perks: [towerPerkPurse], seeds: 5).firstWhere(
-        (r) => towerLandingStepOf(r, data) == TowerLandingStep.pedlar);
+    final run = landings(
+      perks: [towerPerkPurse],
+      seeds: 5,
+    ).firstWhere((r) => towerLandingStepOf(r, data) == TowerLandingStep.pedlar);
     expect(towerCanBuyPotion(run), isTrue);
     expect(towerLandingStepOf(run, data), TowerLandingStep.pedlar);
     final declined = towerDeclinePedlar(run);
@@ -140,10 +162,13 @@ void main() {
     expect(bought.potions, run.potions + 1);
     expect(towerLandingStepOf(bought, data), TowerLandingStep.fight);
     // The next landing asks again.
-    expect(towerLandingStepOf(declined.copyWith(floor: run.floor + 1), data),
-        TowerLandingStep.pedlar);
+    expect(
+      towerLandingStepOf(declined.copyWith(floor: run.floor + 1), data),
+      TowerLandingStep.pedlar,
+    );
     final read = TowerRun.fromJson(
-        jsonDecode(jsonEncode(declined.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(declined.toJson())) as Map<String, dynamic>,
+    );
     expect(read.pedlarAsked, {run.floor});
     expect(run.toJson().containsKey('pedlarAsked'), isFalse);
   });
@@ -168,12 +193,17 @@ void main() {
     expect(goods.every((g) => !g.soldOut), isTrue);
     // The first boon bought and taken: the next extra boon is on the menu.
     final boon = towerTakeStallBoon(
-        towerBuy(run, data, towerStallBoonId).copyWith(coins: 100), 0);
+      towerBuy(run, data, towerStallBoonId).copyWith(coins: 100),
+      0,
+    );
     final after = towerStoreGoodsOf(boon, data);
-    expect(after.firstWhere((g) => g.kind == TowerStoreGoodKind.boon).soldOut,
-        isTrue);
-    final extra =
-        after.firstWhere((g) => g.kind == TowerStoreGoodKind.extraBoon);
+    expect(
+      after.firstWhere((g) => g.kind == TowerStoreGoodKind.boon).soldOut,
+      isTrue,
+    );
+    final extra = after.firstWhere(
+      (g) => g.kind == TowerStoreGoodKind.extraBoon,
+    );
     expect(extra.id, '${towerStallBoonId}2');
     expect(extra.price, towerExtraBoonPrice(boon));
     // Left: no store, no goods.
@@ -187,22 +217,30 @@ void main() {
     ]);
   });
 
-  test('the controller: Fight with a die, the pedlar declined, both saved',
-      () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.setMockInitialValues({});
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final tower = container.read(towerProvider.notifier);
-    final run = await tower.start(
-        data: data, raceId: 'human', professionId: 'warrior', seed: 9);
-    // The die in play: nothing to change, the run as it is.
-    final same = await tower.fight(run.dieChoice!, data: data);
-    expect(same, run);
-    // A die it doesn't own: nothing chosen.
-    final none = await tower.fight('no_such_die', data: data);
-    expect(none!.dieChoice, run.dieChoice);
-    await tower.declinePedlar();
-    expect(container.read(towerProvider).value!.run!.pedlarAsked, {run.floor});
-  });
+  test(
+    'the controller: Fight with a die, the pedlar declined, both saved',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.setMockInitialValues({});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final tower = container.read(towerProvider.notifier);
+      final run = await tower.start(
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+        seed: 9,
+      );
+      // The die in play: nothing to change, the run as it is.
+      final same = await tower.fight(run.dieChoice!, data: data);
+      expect(same, run);
+      // A die it doesn't own: nothing chosen.
+      final none = await tower.fight('no_such_die', data: data);
+      expect(none!.dieChoice, run.dieChoice);
+      await tower.declinePedlar();
+      expect(container.read(towerProvider).value!.run!.pedlarAsked, {
+        run.floor,
+      });
+    },
+  );
 }

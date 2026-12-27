@@ -7,6 +7,7 @@
 // Under about 24 px a facet has no room for a mark (a plain solid then, the
 // skin still tells the die).
 import 'package:flutter/material.dart';
+
 import '../theme/palette.dart';
 
 import 'die_3d.dart';
@@ -46,8 +47,14 @@ class DieTile extends StatelessWidget {
     final skin = dieSkinOf(dieId);
     final tone = glowing || skin.glow == null
         ? skin
-        : DieSkin(skin.material, skin.base, skin.edge, skin.pattern, null,
-            skin.plate);
+        : DieSkin(
+            skin.material,
+            skin.base,
+            skin.edge,
+            skin.pattern,
+            null,
+            skin.plate,
+          );
     if (cutPaper && const {4, 6, 8, 10, 12, 20}.contains(faces)) {
       return _cutPaperTile(shape, skin);
     }
@@ -85,40 +92,52 @@ class DieTile extends StatelessWidget {
   }
 }
 
-const DieSkin _paperInk =
-    DieSkin('Cut paper', Palette.paperInk, Palette.paperInk, DiePattern.none);
+const DieSkin _paperInk = DieSkin(
+  'Cut paper',
+  Palette.paperInk,
+  Palette.paperInk,
+  DiePattern.none,
+);
 
 extension on DieTile {
   /// Art's blank cut-paper die with the die's own mark drawn on it, and the
   /// skin's glow behind it when the die is in play.
   Widget _cutPaperTile(DieShape shape, DieSkin skin) => SizedBox(
-        key: Key('die_tile_${dieId ?? 'plain'}'),
-        width: size,
-        height: size,
-        child: Stack(alignment: Alignment.center, children: [
-          if (glowing && skin.glow != null)
-            DecoratedBox(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(size * 0.22),
-                    boxShadow: [
-                  BoxShadow(
-                      color: skin.glow!.withValues(alpha: 0.7),
-                      blurRadius: size * 0.16)
-                ])),
-          Image.asset('assets/visuals/dice/die_d${faces}_cutpaper_44.png',
-              width: size,
-              height: size,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.none,
-              isAntiAlias: false,
-              gaplessPlayback: true),
-          SizedBox(
-              width: size * 0.62,
-              height: size * 0.62,
-              child:
-                  CustomPaint(painter: _MarkPainter(dieId, _paperInk, shape))),
-        ]),
-      );
+    key: Key('die_tile_${dieId ?? 'plain'}'),
+    width: size,
+    height: size,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        if (glowing && skin.glow != null)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(size * 0.22),
+              boxShadow: [
+                BoxShadow(
+                  color: skin.glow!.withValues(alpha: 0.7),
+                  blurRadius: size * 0.16,
+                ),
+              ],
+            ),
+          ),
+        Image.asset(
+          'assets/visuals/dice/die_d${faces}_cutpaper_44.png',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.none,
+          isAntiAlias: false,
+          gaplessPlayback: true,
+        ),
+        SizedBox(
+          width: size * 0.62,
+          height: size * 0.62,
+          child: CustomPaint(painter: _MarkPainter(dieId, _paperInk, shape)),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The die's art over a facet: [paintDieArt] in the box, with a ring of
@@ -140,7 +159,7 @@ class _MarkPainter extends CustomPainter {
     };
     final corners = [
       for (var i = 0; i < sides; i++)
-        Offset.fromDirection(-1.5708 + i * 6.2832 / sides, 0.9)
+        Offset.fromDirection(-1.5708 + i * 6.2832 / sides, 0.9),
     ];
     paintDieArt(canvas, size, dieId, skin, corners);
   }

@@ -24,9 +24,9 @@ void main() {
   };
 
   test('every foe stands under one of the ten banners, each a sheet of 9', () {
-    final foes =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final foes = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     for (final id in foes.keys) {
       expect(families, contains(towerFoeBannerFamily(id)), reason: id);
     }
@@ -35,8 +35,10 @@ void main() {
     expect(towerFoeBannerFamily('inquisition_soldier'), 'warden');
     expect(towerFoeBannerFamily('cultist_acolyte'), 'cultist');
     for (final f in families) {
-      expect(_size('assets/visuals/tower_banners/banner_$f.png'), (576, 96),
-          reason: f);
+      expect(_size('assets/visuals/tower_banners/banner_$f.png'), (
+        576,
+        96,
+      ), reason: f);
     }
   });
 
@@ -61,8 +63,9 @@ void main() {
     expect(sheet, isNotNull);
     expect(_size(sheet!), (540, 60));
     expect(
-        paintedIdleSheetOf('assets/visuals/fighters/void_hound_idle_west.png'),
-        isNull);
+      paintedIdleSheetOf('assets/visuals/fighters/void_hound_idle_west.png'),
+      isNull,
+    );
     expect(paintedIdleSheets, hasLength(1));
   });
 }

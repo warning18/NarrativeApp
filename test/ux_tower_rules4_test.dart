@@ -47,12 +47,13 @@ void main() {
 
   final data = towerDataFromAssets();
   TowerRun base({List<String> perks = const []}) => towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      perks: perks,
-      rules: 4,
-      data: data);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    perks: perks,
+    rules: 4,
+    data: data,
+  );
 
   setUp(() {
     rootBundle.clear();
@@ -68,18 +69,26 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, const Size(412, 900));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settle(tester, 30);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
-  testWidgets('the pedlar sells a potion for 4 coins on a landing',
-      (tester) async {
+  testWidgets('the pedlar sells a potion for 4 coins on a landing', (
+    tester,
+  ) async {
     final run = base(perks: const [towerPerkPurse]);
     final c = await boot(tester, run);
     expect(run.coins, greaterThanOrEqualTo(towerPedlarPrice));
@@ -102,23 +111,28 @@ void main() {
   });
 
   testWidgets('a hexed floor wears the Hex mark', (tester) async {
-    final run = base().copyWith(floor: 2, gambles: {
-      1: [towerHexMark]
-    });
+    final run = base().copyWith(
+      floor: 2,
+      gambles: {
+        1: [towerHexMark],
+      },
+    );
     await boot(tester, run);
     expect(find.text('Hex: foes stronger'), findsOneWidget);
   });
 
-  testWidgets('the gamble card: No turning back, then the reveal',
-      (tester) async {
+  testWidgets('the gamble card: No turning back, then the reveal', (
+    tester,
+  ) async {
     final run = base().copyWith(
-        status: TowerStatus.choosing,
-        table: TowerTableKind.loot,
-        gambleOutcome: TowerGambleOutcome.dud,
-        offer: const [
-          TowerReward(TowerRewardKind.purse, amount: 3),
-          TowerReward(TowerRewardKind.gamble),
-        ]);
+      status: TowerStatus.choosing,
+      table: TowerTableKind.loot,
+      gambleOutcome: TowerGambleOutcome.dud,
+      offer: const [
+        TowerReward(TowerRewardKind.purse, amount: 3),
+        TowerReward(TowerRewardKind.gamble),
+      ],
+    );
     await boot(tester, run);
     // Its face is down: a real card back, no words, never what it is.
     expect(find.byType(TowerCardBack), findsOneWidget);
@@ -148,35 +162,47 @@ void main() {
 
   testWidgets('an elf (Perception 5) reads what the card is', (tester) async {
     final elf = towerStart(
-        seed: 5, raceId: 'elf', professionId: 'warrior', rules: 4, data: data);
+      seed: 5,
+      raceId: 'elf',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+    );
     final run = elf.copyWith(
-        status: TowerStatus.choosing,
-        table: TowerTableKind.loot,
-        gambleOutcome: TowerGambleOutcome.wound,
-        offer: const [
-          TowerReward(TowerRewardKind.purse, amount: 3),
-          TowerReward(TowerRewardKind.gamble),
-        ]);
+      status: TowerStatus.choosing,
+      table: TowerTableKind.loot,
+      gambleOutcome: TowerGambleOutcome.wound,
+      offer: const [
+        TowerReward(TowerRewardKind.purse, amount: 3),
+        TowerReward(TowerRewardKind.gamble),
+      ],
+    );
     expect(
-        towerGambleHintOf(run, towerHeroOf(run, data)), TowerGambleHint.kind);
+      towerGambleHintOf(run, towerHeroOf(run, data)),
+      TowerGambleHint.kind,
+    );
     await boot(tester, run);
     await shot(tester, 'r4-gamble-read');
     // Its name on a plate at the foot, a red band at the top (bad).
     expect(find.byType(TowerCardBack), findsOneWidget);
     expect(
-        tester.widget<TowerCardBack>(find.byType(TowerCardBack)).name, 'Wound');
+      tester.widget<TowerCardBack>(find.byType(TowerCardBack)).name,
+      'Wound',
+    );
     expect(find.text('Wound'), findsWidgets);
   });
 
-  testWidgets('the stat-pick card: take it, choose a stat, confirm',
-      (tester) async {
+  testWidgets('the stat-pick card: take it, choose a stat, confirm', (
+    tester,
+  ) async {
     final run = base().copyWith(
-        status: TowerStatus.choosing,
-        table: TowerTableKind.levelUp,
-        offer: const [
-          TowerReward(TowerRewardKind.statPick),
-          TowerReward(TowerRewardKind.skill, id: 'fireball'),
-        ]);
+      status: TowerStatus.choosing,
+      table: TowerTableKind.levelUp,
+      offer: const [
+        TowerReward(TowerRewardKind.statPick),
+        TowerReward(TowerRewardKind.skill, id: 'fireball'),
+      ],
+    );
     final c = await boot(tester, run);
     final before = towerHeroOf(run, data).dexterity;
     await shot(tester, 'r4-statpick-table');
@@ -187,8 +213,9 @@ void main() {
     expect(find.byKey(const Key('tower_stat_choice')), findsOneWidget);
     expect(find.text('Choose a stat'.toUpperCase()), findsOneWidget);
     // Confirm waits for a stat.
-    final confirm = tester
-        .widget<FilledButton>(find.byKey(const Key('tower_stat_confirm')));
+    final confirm = tester.widget<FilledButton>(
+      find.byKey(const Key('tower_stat_confirm')),
+    );
     expect(confirm.onPressed, isNull);
     await tester.tap(find.byKey(const Key('tower_stat_dexterity')));
     await settle(tester, 4);
@@ -201,15 +228,17 @@ void main() {
     expect(towerHeroOf(after, data).dexterity, before + 1);
   });
 
-  testWidgets('Change on the stat choice goes back to the cards',
-      (tester) async {
+  testWidgets('Change on the stat choice goes back to the cards', (
+    tester,
+  ) async {
     final run = base().copyWith(
-        status: TowerStatus.choosing,
-        table: TowerTableKind.levelUp,
-        offer: const [
-          TowerReward(TowerRewardKind.statPick),
-          TowerReward(TowerRewardKind.skill, id: 'fireball'),
-        ]);
+      status: TowerStatus.choosing,
+      table: TowerTableKind.levelUp,
+      offer: const [
+        TowerReward(TowerRewardKind.statPick),
+        TowerReward(TowerRewardKind.skill, id: 'fireball'),
+      ],
+    );
     await boot(tester, run);
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settle(tester, 4);

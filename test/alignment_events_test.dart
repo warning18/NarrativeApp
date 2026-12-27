@@ -23,34 +23,50 @@ void main() {
   group('huntedSideFor', () {
     test('a Good character is hunted by demons, an Evil one by angels', () {
       expect(
-          huntedSideFor(alignmentScore: 20, activeQuestIds: const []), 'Good');
+        huntedSideFor(alignmentScore: 20, activeQuestIds: const []),
+        'Good',
+      );
       expect(
-          huntedSideFor(alignmentScore: -20, activeQuestIds: const []), 'Evil');
+        huntedSideFor(alignmentScore: -20, activeQuestIds: const []),
+        'Evil',
+      );
       expect(
-          huntedSideFor(alignmentScore: 5, activeQuestIds: const []), isNull);
+        huntedSideFor(alignmentScore: 5, activeQuestIds: const []),
+        isNull,
+      );
     });
 
     test('a temptation quest opens the hunt for a Neutral character', () {
-      expect(huntedSideFor(alignmentScore: 0, activeQuestIds: [lightQuestId]),
-          'Good');
-      expect(huntedSideFor(alignmentScore: 0, activeQuestIds: [darkQuestId]),
-          'Evil');
+      expect(
+        huntedSideFor(alignmentScore: 0, activeQuestIds: [lightQuestId]),
+        'Good',
+      );
+      expect(
+        huntedSideFor(alignmentScore: 0, activeQuestIds: [darkQuestId]),
+        'Evil',
+      );
     });
 
     test('a temptation quest’s quarry comes, whatever the score', () {
       // Struck the demon's bargain, then grew Good: the angels it asked
       // for still come, or the quest could never be finished.
-      expect(huntedSideFor(alignmentScore: 60, activeQuestIds: [darkQuestId]),
-          'Evil');
-      expect(huntedSideFor(alignmentScore: -60, activeQuestIds: [lightQuestId]),
-          'Good');
+      expect(
+        huntedSideFor(alignmentScore: 60, activeQuestIds: [darkQuestId]),
+        'Evil',
+      );
+      expect(
+        huntedSideFor(alignmentScore: -60, activeQuestIds: [lightQuestId]),
+        'Good',
+      );
     });
   });
 
   test('hunter odds rise with the score and cap', () {
     expect(hunterChanceFor(20), hunterBaseChance);
-    expect(hunterChanceFor(40),
-        closeTo(hunterBaseChance + 20 * hunterChancePerAlignmentPoint, 1e-9));
+    expect(
+      hunterChanceFor(40),
+      closeTo(hunterBaseChance + 20 * hunterChancePerAlignmentPoint, 1e-9),
+    );
     expect(hunterChanceFor(400), hunterChanceCap);
     expect(hunterBaseChance, lessThanOrEqualTo(0.06));
   });
@@ -60,7 +76,11 @@ void main() {
       final openings = <String>{};
       for (var seed = 0; seed < 200; seed++) {
         final node = buildHunterAmbushNode(
-            enemies: _enemies, side: side, chapter: 3, random: Random(seed))!;
+          enemies: _enemies,
+          side: side,
+          chapter: 3,
+          random: Random(seed),
+        )!;
         openings.add(node.description);
         expect(node.descriptionFr, isNotEmpty);
       }
@@ -69,23 +89,34 @@ void main() {
   });
 
   test('tier-2 hunters wait for chapter 3', () {
-    expect(hunterPoolFor(enemies: _enemies, side: 'Evil', chapter: 1),
-        ['angel_sentinel']);
-    expect(hunterPoolFor(enemies: _enemies, side: 'Evil', chapter: 3).toSet(),
-        {'angel_sentinel', 'angel_judicator'});
-    expect(hunterPoolFor(enemies: _enemies, side: 'Good', chapter: 2),
-        ['demon_imp']);
+    expect(hunterPoolFor(enemies: _enemies, side: 'Evil', chapter: 1), [
+      'angel_sentinel',
+    ]);
+    expect(hunterPoolFor(enemies: _enemies, side: 'Evil', chapter: 3).toSet(), {
+      'angel_sentinel',
+      'angel_judicator',
+    });
+    expect(hunterPoolFor(enemies: _enemies, side: 'Good', chapter: 2), [
+      'demon_imp',
+    ]);
   });
 
   test('hunters never enter the ordinary random pool', () {
     final pool = SubNodeEngine.filterEnemyPool(
-        enemies: _enemies, unlockedEnemyIds: const [], chapter: 5);
+      enemies: _enemies,
+      unlockedEnemyIds: const [],
+      chapter: 5,
+    );
     expect(pool, ['harbor_rat']);
   });
 
   test('an ambush node carries the hunter and the ambush flag', () {
     final node = buildHunterAmbushNode(
-        enemies: _enemies, side: 'Good', chapter: 1, random: Random(1));
+      enemies: _enemies,
+      side: 'Good',
+      chapter: 1,
+      random: Random(1),
+    );
     expect(node, isNotNull);
     final choice = node!.choices.single;
     expect(choice.triggerEnemyId, 'demon_imp');
@@ -97,15 +128,18 @@ void main() {
     test('every temptation has two answers that pull in some direction', () {
       for (var seed = 0; seed < 50; seed++) {
         final node = buildTemptationNode(
-            activeQuestIds: const [],
-            completedQuestIds: const [],
-            random: Random(seed));
+          activeQuestIds: const [],
+          completedQuestIds: const [],
+          random: Random(seed),
+        );
         expect(node, isNotNull);
         expect(node!.choices.length, 2);
-        final moves = node.choices.any((c) =>
-            c.alignmentMod != 0 ||
-            c.goldMod != 0 ||
-            (c.questIDToProgress ?? '').isNotEmpty);
+        final moves = node.choices.any(
+          (c) =>
+              c.alignmentMod != 0 ||
+              c.goldMod != 0 ||
+              (c.questIDToProgress ?? '').isNotEmpty,
+        );
         expect(moves, isTrue);
       }
     });
@@ -113,9 +147,10 @@ void main() {
     test('a quest already taken is never offered again', () {
       for (var seed = 0; seed < 100; seed++) {
         final node = buildTemptationNode(
-            activeQuestIds: [lightQuestId],
-            completedQuestIds: [darkQuestId],
-            random: Random(seed));
+          activeQuestIds: [lightQuestId],
+          completedQuestIds: [darkQuestId],
+          random: Random(seed),
+        );
         for (final choice in node!.choices) {
           expect(choice.questIDToProgress, isNull);
         }
@@ -127,21 +162,21 @@ void main() {
     test('is silent when disabled', () {
       for (var seed = 0; seed < 100; seed++) {
         expect(
-            maybeAlignmentEvent(
-              alignmentScore: -50,
-              activeQuestIds: const [],
-              completedQuestIds: const [],
-              enemies: _enemies,
-              chapter: 3,
-              random: Random(seed),
-              enabled: false,
-            ),
-            isNull);
+          maybeAlignmentEvent(
+            alignmentScore: -50,
+            activeQuestIds: const [],
+            completedQuestIds: const [],
+            enemies: _enemies,
+            chapter: 3,
+            random: Random(seed),
+            enabled: false,
+          ),
+          isNull,
+        );
       }
     });
 
-    test(
-        'an Evil character only ever meets angels, a Neutral one mostly '
+    test('an Evil character only ever meets angels, a Neutral one mostly '
         'temptations, now and then a hunter (v5.2 step 6)', () {
       var ambushes = 0;
       var temptations = 0;
@@ -199,7 +234,7 @@ void main() {
       }
       final after = [
         for (var seed = 0; seed < 300; seed++)
-          roll(-80, hunterCooldownRolls, seed)
+          roll(-80, hunterCooldownRolls, seed),
       ].whereType<List<StoryNode>>().toList();
       expect(after, isNotEmpty);
       expect(after.every(isHunterAmbushChain), isTrue);

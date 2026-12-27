@@ -11,16 +11,12 @@ import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 
 void main() {
   test('a floor belongs to its band', () {
-    expect([
-      for (final f in [1, 10, 11, 20, 21, 30]) towerPlateBandOf(f)
-    ], [
-      1,
-      1,
-      2,
-      2,
-      3,
-      3
-    ]);
+    expect(
+      [
+        for (final f in [1, 10, 11, 20, 21, 30]) towerPlateBandOf(f),
+      ],
+      [1, 1, 2, 2, 3, 3],
+    );
     expect(towerBackdropAsset(1), endsWith('tower_band1.png'));
     expect(towerBackdropAsset(9), endsWith('tower_band3.png'));
   });
@@ -40,18 +36,19 @@ void main() {
 
   test('the wardens and the bosses have their own picture, 180 x 320', () {
     expect(
-        [
-          for (final f in [4, 5, 10, 15, 20, 25, 30]) towerFloorPlate(f)
-        ],
-        [
-          null,
-          endsWith('tower_ward5.png'),
-          endsWith('tower_boss10.png'),
-          endsWith('tower_ward15.png'),
-          endsWith('tower_boss20.png'),
-          endsWith('tower_ward25.png'),
-          endsWith('tower_boss30.png'),
-        ].map((m) => m is Matcher ? m : isNull).toList());
+      [
+        for (final f in [4, 5, 10, 15, 20, 25, 30]) towerFloorPlate(f),
+      ],
+      [
+        null,
+        endsWith('tower_ward5.png'),
+        endsWith('tower_boss10.png'),
+        endsWith('tower_ward15.png'),
+        endsWith('tower_boss20.png'),
+        endsWith('tower_ward25.png'),
+        endsWith('tower_boss30.png'),
+      ].map((m) => m is Matcher ? m : isNull).toList(),
+    );
     for (final path in [
       for (final f in [5, 10, 15, 20, 25, 30]) towerFloorPlate(f)!,
       towerEndPlate(won: true),
@@ -67,9 +64,13 @@ void main() {
   });
 
   testWidgets('the child is drawn over the picture', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
-            body: TowerBackdrop(floor: 15, child: Text('over the picture')))));
+          body: TowerBackdrop(floor: 15, child: Text('over the picture')),
+        ),
+      ),
+    );
     expect(find.byKey(const Key('tower_backdrop')), findsOneWidget);
     expect(find.text('over the picture'), findsOneWidget);
   });

@@ -29,16 +29,18 @@ void main() {
   tearDown(() => towerDoorsOverride = null);
 
   TowerRun start({int seed = 7, int rules = 12, int heat = 0}) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: rules,
-      heat: heat,
-      data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    heat: heat,
+    data: data,
+  );
 
   /// [seed]'s climb standing on fork [k]'s landing, its doors dealt.
   TowerRun atFork(int seed, int k, {int heat = 0}) => towerDealDoors(
-      start(seed: seed, heat: heat).copyWith(floor: towerForkFloors[k] + 1));
+    start(seed: seed, heat: heat).copyWith(floor: towerForkFloors[k] + 1),
+  );
 
   /// The first seed whose fork [k] offers door [id].
   (TowerRun, int) withDoor(String id, {int k = 0, int heat = 0}) {
@@ -95,14 +97,18 @@ void main() {
         seen.addAll(doors);
         expect(doors, hasLength(3));
         expect({for (final d in doors) towerDoorKindOf(d)}, hasLength(3));
-        expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.event),
-            hasLength(1));
+        expect(
+          doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.event),
+          hasLength(1),
+        );
         // The Stairs' forks (after floors 3 and 7) deal no Elite door; it
         // comes from the fork after floor 12 (towerDoorFirstEliteFork).
         if (k < towerDoorFirstEliteFork) {
           expect(doors, isNot(contains('elite')), reason: 'fork $k');
-          expect(doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.market),
-              hasLength(1));
+          expect(
+            doors.where((d) => towerDoorKindOf(d) == TowerDoorKind.market),
+            hasLength(1),
+          );
           expect(doors, contains('rest'));
         }
         // Floor 4 (fork 0): no skip fits under the warden of 5.
@@ -111,7 +117,9 @@ void main() {
           expect(doors, isNot(contains('shortcut')));
         }
         expect(
-            towerDoorDrawOf(seed, k, testOpen: false), isNot(contains('test')));
+          towerDoorDrawOf(seed, k, testOpen: false),
+          isNot(contains('test')),
+        );
         // The draw is the seed's: the same every time.
         expect(towerDoorDrawOf(seed, k), doors);
       }
@@ -120,11 +128,12 @@ void main() {
     expect(seen, towerDoorIds.keys.toSet()..removeAll(['shrine', 'cache']));
     expect(towerForkFloors[towerDoorFirstEliteFork], 12);
     expect(
-        [
-          for (var seed = 1; seed <= 300; seed++)
-            towerDoorDrawOf(seed, towerDoorFirstEliteFork)
-        ].any((d) => d.contains('elite')),
-        isTrue);
+      [
+        for (var seed = 1; seed <= 300; seed++)
+          towerDoorDrawOf(seed, towerDoorFirstEliteFork),
+      ].any((d) => d.contains('elite')),
+      isTrue,
+    );
   });
 
   test('no double choice: no random event or store on the fork floors', () {
@@ -139,8 +148,10 @@ void main() {
           expect(towerEventKindOf(door), isNull, reason: '$seed/$floor');
           // The landing after the floor: no store of its own.
           final chose = door.copyWith(status: TowerStatus.choosing);
-          final next = towerOpenStore(chose,
-              chose.copyWith(status: TowerStatus.climbing, floor: floor + 1));
+          final next = towerOpenStore(
+            chose,
+            chose.copyWith(status: TowerStatus.climbing, floor: floor + 1),
+          );
           expect(next.store, isNull, reason: '$seed/$floor');
         }
       }
@@ -153,11 +164,14 @@ void main() {
     final chose = start(seed: 11)
         .copyWith(floor: 7, status: TowerStatus.choosing, offer: const []);
     final landed = towerOpenStore(
-        chose, chose.copyWith(status: TowerStatus.climbing, floor: 8));
+      chose,
+      chose.copyWith(status: TowerStatus.climbing, floor: 8),
+    );
     expect(towerDoorPending(landed), isTrue);
     expect(landed.doorOffer, towerDoorDrawOf(11, 1));
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(landed.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(landed.toJson())) as Map<String, dynamic>,
+    );
     expect(jsonEncode(back.toJson()), jsonEncode(landed.toJson()));
     expect(back.doorOffer, landed.doorOffer);
     expect(towerDoorPending(back), isTrue);
@@ -166,8 +180,10 @@ void main() {
     expect(view.floor, 8);
     expect([for (final d in view.doors) d.id], landed.doorOffer);
     for (var i = 0; i < 3; i++) {
-      expect(jsonEncode(towerTakeDoor(back, data, i).toJson()),
-          jsonEncode(towerTakeDoor(landed, data, i).toJson()));
+      expect(
+        jsonEncode(towerTakeDoor(back, data, i).toJson()),
+        jsonEncode(towerTakeDoor(landed, data, i).toJson()),
+      );
     }
     final taken = towerTakeDoor(back, data, 0);
     expect(taken.doors, [towerDoorSkipped, landed.doorOffer![0]]);
@@ -217,8 +233,10 @@ void main() {
       expect(opened.store, towerForkFloors[0]);
       expect(towerStoreKindOf(opened), towerDoorStoreOf(id));
       if (id == 'merchant') {
-        expect(towerStoreClanOf(opened),
-            towerDoorNumbersOf(run.seed, 0).merchantClan);
+        expect(
+          towerStoreClanOf(opened),
+          towerDoorNumbersOf(run.seed, 0).merchantClan,
+        );
         final view = towerEventOf(opened, data)!;
         expect(view.storeOpen, isTrue);
         expect(view.kind, TowerEventKind.merchant);
@@ -233,8 +251,12 @@ void main() {
     final (run, i) = withDoor('elite', k: 2);
     final elite = towerTakeDoor(run, data, i);
     expect(towerDoorEliteOf(elite), isTrue);
-    final plain = towerFloorsFor(run.seed, data.enemies,
-        heat: run.heat, rules: run.rules)[run.floor - 1];
+    final plain = towerFloorsFor(
+      run.seed,
+      data.enemies,
+      heat: run.heat,
+      rules: run.rules,
+    )[run.floor - 1];
     final fought = towerFloorOf(elite, data);
     final tough = towerShortcutFloor(plain);
     expect(fought.enemyIds, tough.enemyIds);
@@ -246,10 +268,16 @@ void main() {
     expect(towerDoorCoinsOf(elite), towerDoorEliteCoins);
     expect(towerLootTierBonusOf(elite), towerDoorEliteTiers);
     // Won: the Elite's coins and 2 more, its XP.
-    final won =
-        towerAfterFight(elite, data, won: true, healthLeft: elite.health);
+    final won = towerAfterFight(
+      elite,
+      data,
+      won: true,
+      healthLeft: elite.health,
+    );
     expect(
-        won.coins - elite.coins, towerCoinsFor(fought) + towerDoorEliteCoins);
+      won.coins - elite.coins,
+      towerCoinsFor(fought) + towerDoorEliteCoins,
+    );
     expect(won.xp[elite.floor], 3);
     // Not on the next floor, not behind another door.
     expect(towerDoorEliteOf(elite.copyWith(floor: elite.floor + 1)), isFalse);
@@ -257,55 +285,74 @@ void main() {
     expect(towerDoorEliteOf(towerTakeDoor(run, data, (i + 1) % 3)), isFalse);
   });
 
-  test('the ranger\'s band: foes eased to floor 9, raised after, rules 12 on',
-      () {
-    towerDoorsOverride = false;
-    TowerRun at(String calling, int rules, int floor) => towerStart(
+  test(
+    'the ranger\'s band: foes eased to floor 9, raised after, rules 12 on',
+    () {
+      towerDoorsOverride = false;
+      TowerRun at(String calling, int rules, int floor) => towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: calling,
+        rules: rules,
+        data: data,
+      ).copyWith(floor: floor);
+      expect(towerCallingBandScale['ranger'], (9, .93, 1.01));
+      for (final (floor, scale) in [
+        (1, .93),
+        (9, .93),
+        (10, 1.01),
+        (25, 1.01),
+      ]) {
+        final twelve = towerFloorOf(at('ranger', 12, floor), data);
+        final eleven = towerFloorOf(at('ranger', 11, floor), data);
+        expect(
+          twelve.foeScale,
+          closeTo(eleven.foeScale * scale, 1e-12),
+          reason: 'floor $floor',
+        );
+      }
+      // Another calling, and a ranger's climb begun on rules 11: unchanged.
+      expect(
+        towerFloorOf(at('rogue', 12, 8), data).foeScale,
+        closeTo(towerFloorOf(at('rogue', 11, 8), data).foeScale, 1e-12),
+      );
+      final eleven = at('ranger', 11, 8);
+      expect(
+        towerCallingBandFloorOf(eleven, towerFloorOf(eleven, data)).foeScale,
+        towerFloorOf(eleven, data).foeScale,
+      );
+    },
+  );
+
+  test(
+    'a door climb\'s foes: the calling\'s door scale, on door climbs only',
+    () {
+      for (final calling in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
+        TowerRun on(bool doors) {
+          towerDoorsOverride = doors;
+          return towerStart(
             seed: 3,
             raceId: 'human',
             professionId: calling,
-            rules: rules,
-            data: data)
-        .copyWith(floor: floor);
-    expect(towerCallingBandScale['ranger'], (9, .93, 1.01));
-    for (final (floor, scale) in [(1, .93), (9, .93), (10, 1.01), (25, 1.01)]) {
-      final twelve = towerFloorOf(at('ranger', 12, floor), data);
-      final eleven = towerFloorOf(at('ranger', 11, floor), data);
-      expect(twelve.foeScale, closeTo(eleven.foeScale * scale, 1e-12),
-          reason: 'floor $floor');
-    }
-    // Another calling, and a ranger's climb begun on rules 11: unchanged.
-    expect(towerFloorOf(at('rogue', 12, 8), data).foeScale,
-        closeTo(towerFloorOf(at('rogue', 11, 8), data).foeScale, 1e-12));
-    final eleven = at('ranger', 11, 8);
-    expect(towerCallingBandFloorOf(eleven, towerFloorOf(eleven, data)).foeScale,
-        towerFloorOf(eleven, data).foeScale);
-  });
+            rules: 12,
+            data: data,
+          ).copyWith(floor: 6);
+        }
 
-  test('a door climb\'s foes: the calling\'s door scale, on door climbs only',
-      () {
-    for (final calling in ['cleric', 'mage', 'ranger', 'rogue', 'warrior']) {
-      TowerRun on(bool doors) {
-        towerDoorsOverride = doors;
-        return towerStart(
-                seed: 3,
-                raceId: 'human',
-                professionId: calling,
-                rules: 12,
-                data: data)
-            .copyWith(floor: 6);
-      }
-
-      final withDoors = towerFloorOf(on(true), data);
-      final without = towerFloorOf(on(false), data);
-      expect(
+        final withDoors = towerFloorOf(on(true), data);
+        final without = towerFloorOf(on(false), data);
+        expect(
           withDoors.foeScale,
           closeTo(
-              without.foeScale * (towerDoorCallingScale[calling] ?? 1), 1e-12),
-          reason: calling);
-    }
-    expect(towerDoorCallingScale['mage'], isNull);
-  });
+            without.foeScale * (towerDoorCallingScale[calling] ?? 1),
+            1e-12,
+          ),
+          reason: calling,
+        );
+      }
+      expect(towerDoorCallingScale['mage'], isNull);
+    },
+  );
 
   test('Event: the event named on the door plays on this floor', () {
     // A skill test: the setback on the landing; passed, the next floor's
@@ -318,8 +365,8 @@ void main() {
     expect(towerDoorTiersOf(passedOn.copyWith(crest: tested.floor)), 0);
     // No setback left: the door holds no skill test.
     for (var seed = 1; seed < 100; seed++) {
-      final spent =
-          start(seed: seed).copyWith(floor: 4, setbacks: towerSetbacksPerRun);
+      final spent = start(seed: seed)
+          .copyWith(floor: 4, setbacks: towerSetbacksPerRun);
       expect(towerDoorOfferOf(spent), isNot(contains('test')));
     }
     // A parley: its guardian the fork's clan.
@@ -327,7 +374,9 @@ void main() {
     final talked = towerTakeDoor(parley, data, p);
     expect(towerEventKindOf(talked), TowerEventKind.parley);
     expect(
-        towerParleyClanOf(talked), towerDoorNumbersOf(parley.seed, 1).clanId);
+      towerParleyClanOf(talked),
+      towerDoorNumbersOf(parley.seed, 1).clanId,
+    );
     // A rival: two floors up when outrun (onto the gate).
     final (rival, r) = withDoor('rival', k: 1);
     final raced = towerTakeDoor(rival, data, r);
@@ -342,8 +391,9 @@ void main() {
     expect(view.skip, 1);
     final taken = towerChooseShortcut(door, data, true);
     expect(
-        towerFloorOf(taken, data).elite || towerFloorOf(taken, data).elitePack,
-        isTrue);
+      towerFloorOf(taken, data).elite || towerFloorOf(taken, data).elitePack,
+      isTrue,
+    );
     // The door's view names the same.
     final doorView = towerDoorViewOf(cut, data)!.doors[c];
     expect(doorView.event, TowerEventKind.shortcut);
@@ -354,22 +404,30 @@ void main() {
     final kinds = <TowerDoorKind>{};
     for (var seed = 1; seed <= 12; seed++) {
       final run = playTowerRun(
-          seed: seed, data: data, progress: towerAllUnlocked, rules: 12);
+        seed: seed,
+        data: data,
+        progress: towerAllUnlocked,
+        rules: 12,
+      );
       expect(run.isOver, isTrue);
       expect(run.doorsOn, isTrue);
       expect(run.doorOffer, isNull);
       final passed = towerForkFloors.where((f) => run.floorsCleared > f).length;
-      expect(run.doors.length, inInclusiveRange(passed - 1, passed + 1),
-          reason: 'seed $seed');
+      expect(
+        run.doors.length,
+        inInclusiveRange(passed - 1, passed + 1),
+        reason: 'seed $seed',
+      );
       kinds.addAll([
         for (final d in run.doors)
           if (d != towerDoorSkipped) towerDoorKindOf(d),
       ]);
     }
     expect(
-        kinds,
-        TowerDoorKind.values.toSet()
-          ..removeAll([TowerDoorKind.shrine, TowerDoorKind.cache]));
+      kinds,
+      TowerDoorKind.values.toSet()
+        ..removeAll([TowerDoorKind.shrine, TowerDoorKind.cache]),
+    );
   });
 
   test('the sweep\'s checks hold on a door climb, saved and read back', () {
@@ -378,15 +436,16 @@ void main() {
       final progress = seed.isEven ? towerAllUnlocked : const TowerProgress();
       final callings = progress.professions.toList()..sort();
       final rec = sweepClimb(
-          seed,
-          seed % 3 == 0 ? 3 : 0,
-          seed % 4 == 0 ? 'random' : 'greedy',
-          seed.isEven ? 'all' : 'none',
-          progress,
-          callings[seed % callings.length],
-          data,
-          true,
-          rules: 12);
+        seed,
+        seed % 3 == 0 ? 3 : 0,
+        seed % 4 == 0 ? 'random' : 'greedy',
+        seed.isEven ? 'all' : 'none',
+        progress,
+        callings[seed % callings.length],
+        data,
+        true,
+        rules: 12,
+      );
       if (rec['error'] != null) problems.add('seed $seed: ${rec['error']}');
       for (final p in rec['problems'] as List) {
         problems.add('seed $seed: $p');

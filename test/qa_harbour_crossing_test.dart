@@ -52,97 +52,115 @@ void main() {
         for (final raw in (story['3001'] as Map)['choices'] as List)
           StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map)),
       ];
-      final founding =
-          choices.where((c) => c.flagsToAdd.contains('camp_founded'));
+      final founding = choices.where(
+        (c) => c.flagsToAdd.contains('camp_founded'),
+      );
       expect(founding, hasLength(1));
-      expect(founding.single.grantMaterials,
-          {'material_timber': 4, 'material_cut_stone': 2});
+      expect(founding.single.grantMaterials, {
+        'material_timber': 4,
+        'material_cut_stone': 2,
+      });
       expect(founding.single.grantMaterials, cost);
       // No gold on top: the story's grant covers it.
       expect((harbour['buildCost'] as num).toInt(), 0);
     });
 
-    test('the voyage waits on an awaited, affordable harbour, and no other',
-        () {
-      final pack = [
-        for (final e in cost.entries) ...List.filled(e.value, e.key),
-      ];
-      bool waits({
-        List<String> flags = const [campFoundedFlag],
-        List<String> built = const [],
-        int gold = 0,
-        List<String>? inventory,
-      }) =>
-          voyageWaitsOnHarbour(
-              flags: flags,
-              builtHouseIds: built,
-              gold: gold,
-              inventory: inventory ?? pack,
-              houses: houses);
+    test(
+      'the voyage waits on an awaited, affordable harbour, and no other',
+      () {
+        final pack = [
+          for (final e in cost.entries) ...List.filled(e.value, e.key),
+        ];
+        bool waits({
+          List<String> flags = const [campFoundedFlag],
+          List<String> built = const [],
+          int gold = 0,
+          List<String>? inventory,
+        }) => voyageWaitsOnHarbour(
+          flags: flags,
+          builtHouseIds: built,
+          gold: gold,
+          inventory: inventory ?? pack,
+          houses: houses,
+        );
 
-      expect(waits(), isTrue, reason: 'awaited and affordable: refused');
-      expect(waits(built: [harborHouseId]), isFalse, reason: 'built');
-      expect(waits(flags: const []), isFalse, reason: 'camp not founded');
-      // The grant spent or sold: the Eel sails anyway.
-      expect(waits(inventory: const []), isFalse);
-      expect(waits(inventory: pack.skip(1).toList()), isFalse,
-          reason: 'one material short');
-      expect(
-          waits(inventory: [
-            ...pack,
-            'material_iron_ore',
-          ]),
+        expect(waits(), isTrue, reason: 'awaited and affordable: refused');
+        expect(waits(built: [harborHouseId]), isFalse, reason: 'built');
+        expect(waits(flags: const []), isFalse, reason: 'camp not founded');
+        // The grant spent or sold: the Eel sails anyway.
+        expect(waits(inventory: const []), isFalse);
+        expect(
+          waits(inventory: pack.skip(1).toList()),
+          isFalse,
+          reason: 'one material short',
+        );
+        expect(
+          waits(inventory: [...pack, 'material_iron_ore']),
           isTrue,
-          reason: 'extra materials do not matter');
-      // A table with no harbour record shuts nothing.
-      expect(
+          reason: 'extra materials do not matter',
+        );
+        // A table with no harbour record shuts nothing.
+        expect(
           voyageWaitsOnHarbour(
-              flags: const [campFoundedFlag],
-              builtHouseIds: const [],
-              gold: 0,
-              inventory: pack,
-              houses: const {}),
-          isFalse);
-    });
+            flags: const [campFoundedFlag],
+            builtHouseIds: const [],
+            gold: 0,
+            inventory: pack,
+            houses: const {},
+          ),
+          isFalse,
+        );
+      },
+    );
 
     testWidgets('a refused voyage says so and goes nowhere', (tester) async {
       SharedPreferences.setMockInitialValues({});
       late WidgetRef ref;
-      await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
-          home: Consumer(builder: (context, r, _) {
-            ref = r;
-            return Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () async {
-                    // ignore: unused_local_variable
-                    final arrived = await sailTo(context, ref,
-                        toPortId: 'port_far_away', toPort: const {});
-                    _result = arrived;
-                  },
-                  child: const Text('sail'),
-                ),
-              ),
-            );
-          }),
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return Scaffold(
+                  body: Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async {
+                        // ignore: unused_local_variable
+                        final arrived = await sailTo(
+                          context,
+                          ref,
+                          toPortId: 'port_far_away',
+                          toPort: const {},
+                        );
+                        _result = arrived;
+                      },
+                      child: const Text('sail'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
         await ref
             .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'saveVersion': 5,
-              'flags': [campFoundedFlag],
-              'inventoryItemIds': [
-                for (final e in cost.entries) ...List.filled(e.value, e.key),
-              ],
-              'enemyKillCounts': <String, int>{},
-            }));
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'saveVersion': 5,
+                'flags': [campFoundedFlag],
+                'inventoryItemIds': [
+                  for (final e in cost.entries) ...List.filled(e.value, e.key),
+                ],
+                'enemyKillCounts': <String, int>{},
+              }),
+            );
         // The houses the lock reads, loaded.
         await ref.read(gameDbProvider(housesSchema).notifier).whenLoaded();
       });
@@ -150,8 +168,11 @@ void main() {
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      expect(find.textContaining('arbo'), findsOneWidget,
-          reason: 'the notice names the harbour');
+      expect(
+        find.textContaining('arbo'),
+        findsOneWidget,
+        reason: 'the notice names the harbour',
+      );
       expect(_result, isNull, reason: 'still waiting on the dialog');
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -173,8 +194,11 @@ void main() {
           expect(events, contains(id), reason: '${entry.key}: event $id');
         }
         for (final roadId in route.roads) {
-          expect(worldRoads.any((r) => r.id == roadId), isTrue,
-              reason: '${entry.key}: road $roadId');
+          expect(
+            worldRoads.any((r) => r.id == roadId),
+            isTrue,
+            reason: '${entry.key}: road $roadId',
+          );
         }
       }
       for (final event in events.values) {
@@ -190,75 +214,96 @@ void main() {
     /// A one-day crossing whose one event hurts by [healthPct] of the
     /// party's health.
     LandRoute oneDay() => const LandRoute(
-        id: 'qa',
-        name: 'QA road',
-        from: 'crash',
-        to: 'sleeper',
-        days: 1,
-        events: {'blow': 1});
+      id: 'qa',
+      name: 'QA road',
+      from: 'crash',
+      to: 'sleeper',
+      days: 1,
+      events: {'blow': 1},
+    );
     Map<String, LandEvent> blow(int healthPct, {int days = 0, int gold = 0}) =>
         {
-          'blow':
-              LandEvent(id: 'blow', name: 'A blow', text: 'It hits.', choices: [
-            LandChoice(
+          'blow': LandEvent(
+            id: 'blow',
+            name: 'A blow',
+            text: 'It hits.',
+            choices: [
+              LandChoice(
                 id: 'take_it',
                 text: 'Take it',
                 outcome: LandOutcome(
-                    healthPct: healthPct,
-                    days: days,
-                    gold: gold,
-                    note: 'Done.')),
-          ]),
+                  healthPct: healthPct,
+                  days: days,
+                  gold: gold,
+                  note: 'Done.',
+                ),
+              ),
+            ],
+          ),
         };
 
     Future<({WidgetRef ref, List<bool?> pops})> open(
-        WidgetTester tester, LandRoute route, Map<String, LandEvent> events,
-        {required int health, int gold = 20}) async {
+      WidgetTester tester,
+      LandRoute route,
+      Map<String, LandEvent> events, {
+      required int health,
+      int gold = 20,
+    }) async {
       SharedPreferences.setMockInitialValues({});
       late WidgetRef ref;
       final pops = <bool?>[];
-      await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
-          home: Consumer(builder: (context, r, _) {
-            ref = r;
-            return Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () async => pops.add(
-                      await Navigator.of(context).push<bool>(MaterialPageRoute(
-                          builder: (_) => LandCrossingScreen(
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return Scaffold(
+                  body: Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async => pops.add(
+                        await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) => LandCrossingScreen(
                               route: route,
                               events: events,
                               // A natural 1 or 20 settles a check.
-                              random: Random(2))))),
-                  child: const Text('go'),
-                ),
-              ),
-            );
-          }),
+                              random: Random(2),
+                            ),
+                          ),
+                        ),
+                      ),
+                      child: const Text('go'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
         await ref
             .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'maxHealth': 100,
-              'currentHealth': health,
-              'gold': gold,
-              'enemyKillCounts': <String, int>{},
-            }));
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'maxHealth': 100,
+                'currentHealth': health,
+                'gold': gold,
+                'enemyKillCounts': <String, int>{},
+              }),
+            );
       });
       await tester.tap(find.text('go'));
       await tester.pumpAndSettle();
       return (ref: ref, pops: pops);
     }
 
-    testWidgets(
-        '0 health carries the party back at half, days spent, and '
+    testWidgets('0 health carries the party back at half, days spent, and '
         'the choice is not taken', (tester) async {
       final run = await open(tester, oneDay(), blow(-100, days: 1), health: 60);
       final before = run.ref.read(playerSessionProvider);
@@ -268,12 +313,18 @@ void main() {
       });
       await tester.pumpAndSettle();
       final after = run.ref.read(playerSessionProvider);
-      expect(after.currentHealth, turnBackHealth(100, departureHealth: 60),
-          reason: 'set out at 60: back at half of 100');
+      expect(
+        after.currentHealth,
+        turnBackHealth(100, departureHealth: 60),
+        reason: 'set out at 60: back at half of 100',
+      );
       expect(after.currentHealth, 50);
       // The road took its days (one a day, plus the extra one).
-      expect(after.watch != before.watch || after.day > before.day, isTrue,
-          reason: 'time passed');
+      expect(
+        after.watch != before.watch || after.day > before.day,
+        isTrue,
+        reason: 'time passed',
+      );
       expect(find.textContaining('carried'), findsWidgets);
       await tester.tap(find.byKey(const Key('crossing_done')));
       await tester.pumpAndSettle();
@@ -281,19 +332,20 @@ void main() {
     });
 
     testWidgets(
-        'a party that set out low is carried back at a quarter, not half',
-        (tester) async {
-      // A spent party that fails the road no longer wakes at half (v1.285's free rest, fixed in
-      // v1.287.0): it comes back no better than it set out, but never below
-      // a quarter, so it can set out again. Pinned so a change is noticed.
-      final run = await open(tester, oneDay(), blow(-100), health: 5);
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('crossing_choice_take_it')));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-      await tester.pumpAndSettle();
-      expect(run.ref.read(playerSessionProvider).currentHealth, 25);
-    });
+      'a party that set out low is carried back at a quarter, not half',
+      (tester) async {
+        // A spent party that fails the road no longer wakes at half (v1.285's free rest, fixed in
+        // v1.287.0): it comes back no better than it set out, but never below
+        // a quarter, so it can set out again. Pinned so a change is noticed.
+        final run = await open(tester, oneDay(), blow(-100), health: 5);
+        await tester.runAsync(() async {
+          await tester.tap(find.byKey(const Key('crossing_choice_take_it')));
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        });
+        await tester.pumpAndSettle();
+        expect(run.ref.read(playerSessionProvider).currentHealth, 25);
+      },
+    );
 
     testWidgets('turning back applies nothing', (tester) async {
       final run = await open(tester, oneDay(), blow(-30, gold: -5), health: 77);
@@ -313,8 +365,12 @@ void main() {
     });
 
     testWidgets('a survivable road arrives and takes its toll', (tester) async {
-      final run =
-          await open(tester, oneDay(), blow(-20, gold: -5), health: 100);
+      final run = await open(
+        tester,
+        oneDay(),
+        blow(-20, gold: -5),
+        health: 100,
+      );
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('crossing_choice_take_it')));
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -349,22 +405,23 @@ void main() {
       int clock = 0,
       List<String> flags = const [],
       List<String> built = const [],
-    }) =>
-        {
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'level': 9,
-          'saveVersion': version,
-          'clockChapter': clock,
-          'flags': flags,
-          'builtHouseIds': built,
-          'inventoryItemIds': ['a_sword'],
-          'enemyKillCounts': <String, int>{},
-        };
+    }) => {
+      'raceId': 'human',
+      'professionId': 'warrior',
+      'level': 9,
+      'saveVersion': version,
+      'clockChapter': clock,
+      'flags': flags,
+      'builtHouseIds': built,
+      'inventoryItemIds': ['a_sword'],
+      'enemyKillCounts': <String, int>{},
+    };
 
     test('the version of a new save is 6', () {
       expect(
-          PlayerSession.fromJson(save(version: 5)).toJson()['saveVersion'], 6);
+        PlayerSession.fromJson(save(version: 5)).toJson()['saveVersion'],
+        6,
+      );
       expect(playerSessionSaveVersion, 6);
       expect(harbourSaveVersion, 5);
       expect(materialsSaveVersion, 4);
@@ -380,68 +437,92 @@ void main() {
         (8, 2),
       ]) {
         final s = PlayerSession.fromJson(save(version: 3, clock: clock));
-        expect(s.inventoryItemIds.where((e) => e.startsWith('material_')),
-            hasLength(expected),
-            reason: 'clock chapter $clock');
+        expect(
+          s.inventoryItemIds.where((e) => e.startsWith('material_')),
+          hasLength(expected),
+          reason: 'clock chapter $clock',
+        );
         // Saved and loaded again: nothing more is granted.
         final again = PlayerSession.fromJson(
-            jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-        expect(again.inventoryItemIds.length, s.inventoryItemIds.length,
-            reason: 'granted twice at clock $clock');
-        expect(again.inventoryItemIds.where((e) => e.startsWith('material_')),
-            hasLength(expected));
+          jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+        );
+        expect(
+          again.inventoryItemIds.length,
+          s.inventoryItemIds.length,
+          reason: 'granted twice at clock $clock',
+        );
+        expect(
+          again.inventoryItemIds.where((e) => e.startsWith('material_')),
+          hasLength(expected),
+        );
       }
       // A save of version 4 gets none.
       final v4 = PlayerSession.fromJson(save(version: 4, clock: 8));
       expect(v4.inventoryItemIds, ['a_sword']);
     });
 
-    test('4 to 5: the harbour is built on load, once, only past the founding',
-        () {
-      final founded = [campFoundedFlag];
-      final old = PlayerSession.fromJson(save(version: 4, flags: founded));
-      expect(old.builtHouseIds, contains(harborHouseId));
-      expect(old.flags, contains('house_$harborHouseId'));
-      expect(harbourAwaited(flags: old.flags, builtHouseIds: old.builtHouseIds),
-          isFalse);
-      // Saved and loaded again: still one harbour.
-      final again = PlayerSession.fromJson(
-          jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>);
-      expect(
-          again.builtHouseIds.where((e) => e == harborHouseId), hasLength(1));
-      // Before the camp is founded: nothing built.
-      final early = PlayerSession.fromJson(save(version: 4));
-      expect(early.builtHouseIds, isNot(contains(harborHouseId)));
-      // A current save past the founding without its harbour is awaiting it.
-      final current = PlayerSession.fromJson(save(version: 5, flags: founded));
-      expect(current.builtHouseIds, isNot(contains(harborHouseId)));
-      expect(
+    test(
+      '4 to 5: the harbour is built on load, once, only past the founding',
+      () {
+        final founded = [campFoundedFlag];
+        final old = PlayerSession.fromJson(save(version: 4, flags: founded));
+        expect(old.builtHouseIds, contains(harborHouseId));
+        expect(old.flags, contains('house_$harborHouseId'));
+        expect(
+          harbourAwaited(flags: old.flags, builtHouseIds: old.builtHouseIds),
+          isFalse,
+        );
+        // Saved and loaded again: still one harbour.
+        final again = PlayerSession.fromJson(
+          jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>,
+        );
+        expect(
+          again.builtHouseIds.where((e) => e == harborHouseId),
+          hasLength(1),
+        );
+        // Before the camp is founded: nothing built.
+        final early = PlayerSession.fromJson(save(version: 4));
+        expect(early.builtHouseIds, isNot(contains(harborHouseId)));
+        // A current save past the founding without its harbour is awaiting it.
+        final current = PlayerSession.fromJson(
+          save(version: 5, flags: founded),
+        );
+        expect(current.builtHouseIds, isNot(contains(harborHouseId)));
+        expect(
           harbourAwaited(
-              flags: current.flags, builtHouseIds: current.builtHouseIds),
-          isTrue);
-    });
+            flags: current.flags,
+            builtHouseIds: current.builtHouseIds,
+          ),
+          isTrue,
+        );
+      },
+    );
 
     for (final fixture in const [
       'test/fixtures/session_v1_198.json',
       'test/fixtures/session_v1_204.json',
     ]) {
-      test('$fixture loads, gets the grants once and keeps its harbour state',
-          () {
-        final raw = _json(fixture);
-        final s = PlayerSession.fromJson(raw);
-        final again = PlayerSession.fromJson(
-            jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-        expect(again.inventoryItemIds.length, s.inventoryItemIds.length);
-        expect(again.builtHouseIds, s.builtHouseIds);
-        expect(again.toJson()['saveVersion'], 6);
-        final founded =
-            (raw['flags'] as List? ?? const []).contains(campFoundedFlag);
-        if (!founded) {
-          expect(s.builtHouseIds, isNot(contains(harborHouseId)));
-        } else {
-          expect(s.builtHouseIds, contains(harborHouseId));
-        }
-      });
+      test(
+        '$fixture loads, gets the grants once and keeps its harbour state',
+        () {
+          final raw = _json(fixture);
+          final s = PlayerSession.fromJson(raw);
+          final again = PlayerSession.fromJson(
+            jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+          );
+          expect(again.inventoryItemIds.length, s.inventoryItemIds.length);
+          expect(again.builtHouseIds, s.builtHouseIds);
+          expect(again.toJson()['saveVersion'], 6);
+          final founded = (raw['flags'] as List? ?? const []).contains(
+            campFoundedFlag,
+          );
+          if (!founded) {
+            expect(s.builtHouseIds, isNot(contains(harborHouseId)));
+          } else {
+            expect(s.builtHouseIds, contains(harborHouseId));
+          }
+        },
+      );
     }
 
     test('materials of the pack count one by one', () {

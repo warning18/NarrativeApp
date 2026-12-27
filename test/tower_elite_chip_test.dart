@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -23,13 +24,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: 1,
-      );
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: 1,
+  );
 
   /// A seed and floor whose event is a shortcut over a floor with [pack] foes
   /// (a pack, or a lone foe).
@@ -38,8 +39,11 @@ void main() {
       for (var seed = 1; seed < 800; seed++) {
         final r = run(seed, floor);
         if (towerEventKindOf(r) != TowerEventKind.shortcut) continue;
-        final f =
-            towerFloorsFor(r.seed, data.enemies, events: r.events)[floor - 1];
+        final f = towerFloorsFor(
+          r.seed,
+          data.enemies,
+          events: r.events,
+        )[floor - 1];
         if (f.kind == TowerFloorKind.fight && f.isPack == pack && !f.elite) {
           return (seed, floor);
         }
@@ -49,14 +53,13 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: child)),
-        ),
-      );
+    child: MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  );
 
   for (final pack in [true, false]) {
-    testWidgets(
-        'the offer card marks the tougher fight with the Elite chip '
+    testWidgets('the offer card marks the tougher fight with the Elite chip '
         '(${pack ? 'a pack' : 'a lone foe'})', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final (seed, floor) = shortcutOver(pack: pack);
@@ -64,27 +67,32 @@ void main() {
       expect((view.elite ?? false) || (view.elitePack ?? false), isTrue);
       await tester.pumpWidget(host(TowerEventCard(view, onShortcut: (_) {})));
       await tester.pump();
-      expect(find.byKey(const Key('tower_event_shortcut_elite_chip')),
-          findsOneWidget);
+      expect(
+        find.byKey(const Key('tower_event_shortcut_elite_chip')),
+        findsOneWidget,
+      );
     });
   }
 
-  testWidgets('after the stair, each foe of an Elite pack wears the chip',
-      (tester) async {
+  testWidgets('after the stair, each foe of an Elite pack wears the chip', (
+    tester,
+  ) async {
     final (seed, floor) = shortcutOver(pack: true);
     SharedPreferences.resetStatic();
     SharedPreferences.setMockInitialValues({
       'tower_run_v1': jsonEncode(run(seed, floor).toJson()),
     });
     usePhone(tester, const Size(412, 2400));
-    final container = ProviderContainer(overrides: [
-      towerDataProvider.overrideWith((ref) async => data),
-    ]);
+    final container = ProviderContainer(
+      overrides: [towerDataProvider.overrideWith((ref) async => data)],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: TowerFloorScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
     await settle();
@@ -93,9 +101,10 @@ void main() {
     expect(find.text('Elite'), findsOneWidget); // the offer card's chip only
     await tester.tap(find.byKey(const Key('tower_shortcut_take')));
     await settle();
-    final foes = towerFloorOf(container.read(towerProvider).value!.run!, data)
-        .enemyIds
-        .length;
+    final foes = towerFloorOf(
+      container.read(towerProvider).value!.run!,
+      data,
+    ).enemyIds.length;
     expect(foes, greaterThan(1));
     expect(find.text('Elite'), findsNWidgets(foes));
   });

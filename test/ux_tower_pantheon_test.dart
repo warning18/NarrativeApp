@@ -13,25 +13,32 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 TowerPouch clan(String id) => TowerPouch(
-    kind: TowerPouchKind.clan, id: id, spec: towerClanPouchSpecs[id]);
+  kind: TowerPouchKind.clan,
+  id: id,
+  spec: towerClanPouchSpecs[id],
+);
 
 void main() {
   test('which pouches hang in the pantheon, and where', () {
     expect(towerPantheonFits([clan('dominion'), clan('crows')]), isTrue);
     expect(
-        towerPantheonFits([
-          for (final c in ['dominion', 'crows', 'penitents', 'vigil']) clan(c)
-        ]),
-        isTrue);
-    expect(towerPantheonFits([for (var i = 0; i < 5; i++) clan('dominion')]),
-        isFalse);
+      towerPantheonFits([
+        for (final c in ['dominion', 'crows', 'penitents', 'vigil']) clan(c),
+      ]),
+      isTrue,
+    );
+    expect(
+      towerPantheonFits([for (var i = 0; i < 5; i++) clan('dominion')]),
+      isFalse,
+    );
     expect(towerPantheonFits(const []), isFalse);
     expect(
-        towerPantheonFits([
-          clan('dominion'),
-          const TowerPouch(kind: TowerPouchKind.gear, id: 'gear'),
-        ]),
-        isFalse);
+      towerPantheonFits([
+        clan('dominion'),
+        const TowerPouch(kind: TowerPouchKind.gear, id: 'gear'),
+      ]),
+      isFalse,
+    );
     // Three bays, banners 16 wide in 18-wide voids: never over a column.
     expect(towerPantheonCentres(3), towerPantheonBays);
     expect(towerPantheonCentres(1), [towerPantheonBays[1]]);
@@ -40,37 +47,58 @@ void main() {
   });
 
   Future<void> boot(
-      WidgetTester tester, List<TowerPouch> pouches, void Function(int) onOpen,
-      {bool reduce = false, double width = 368}) async {
+    WidgetTester tester,
+    List<TowerPouch> pouches,
+    void Function(int) onOpen, {
+    bool reduce = false,
+    double width = 368,
+  }) async {
     await tester.runAsync(loadAppFonts);
     usePhone(tester, Size(width, 700));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: MediaQuery(
-                data: MediaQueryData(
-                    size: Size(width, 700), disableAnimations: reduce),
-                child: Scaffold(
-                    body: TowerPantheon(pouches: pouches, onOpen: onOpen))))));
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 700),
+              disableAnimations: reduce,
+            ),
+            child: Scaffold(
+              body: TowerPantheon(pouches: pouches, onOpen: onOpen),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 200));
   }
 
-  testWidgets('three clans: a tap zooms on one, Open opens it, Back does not',
-      (tester) async {
+  testWidgets('three clans: a tap zooms on one, Open opens it, Back does not', (
+    tester,
+  ) async {
     final opened = <int>[];
-    await boot(tester, [clan('dominion'), clan('crows'), clan('penitents')],
-        opened.add);
+    await boot(tester, [
+      clan('dominion'),
+      clan('crows'),
+      clan('penitents'),
+    ], opened.add);
     expect(find.byKey(const Key('tower_pantheon')), findsOneWidget);
     for (var i = 0; i < 3; i++) {
       expect(find.byKey(Key('tower_pouch_$i')), findsOneWidget);
       // Each banner named at rest, under it, inside the temple (#1947).
       final name = find.byKey(Key('tower_pantheon_name_$i'));
       expect(name, findsOneWidget);
-      expect(find.descendant(of: name, matching: find.byType(Text)),
-          findsOneWidget);
+      expect(
+        find.descendant(of: name, matching: find.byType(Text)),
+        findsOneWidget,
+      );
       final banner = tester.getRect(find.byKey(Key('tower_pouch_$i')));
       final plate = tester.getRect(name);
-      expect(plate.top, greaterThanOrEqualTo(banner.bottom - 1),
-          reason: 'under its banner');
+      expect(
+        plate.top,
+        greaterThanOrEqualTo(banner.bottom - 1),
+        reason: 'under its banner',
+      );
       expect((plate.center.dx - banner.center.dx).abs(), lessThan(2));
       expect(plate.left >= 0 && plate.right <= 368, isTrue, reason: '$plate');
     }
@@ -81,8 +109,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     // The camera is coming in: nothing opened; a second banner's tap is ignored.
     expect(opened, isEmpty);
-    await tester.tap(find.byKey(const Key('tower_pouch_2')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const Key('tower_pouch_2')),
+      warnIfMissed: false,
+    );
     await tester.pump(const Duration(milliseconds: 800));
     expect(find.byKey(const Key('tower_pantheon_info')), findsOneWidget);
     expect(opened, isEmpty, reason: 'a tap alone commits nothing');
@@ -112,11 +142,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Reduce Motion: the info shows at once, Open opens',
-      (tester) async {
+  testWidgets('Reduce Motion: the info shows at once, Open opens', (
+    tester,
+  ) async {
     final opened = <int>[];
-    await boot(tester, [clan('dominion'), clan('crows')], opened.add,
-        reduce: true);
+    await boot(
+      tester,
+      [clan('dominion'), clan('crows')],
+      opened.add,
+      reduce: true,
+    );
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await tester.pump();
     expect(opened, isEmpty);
@@ -129,12 +164,13 @@ void main() {
 
   testWidgets('four clans hang on the columns', (tester) async {
     await boot(
-        tester,
-        [
-          for (final c in ['dominion', 'crows', 'penitents', 'vigil']) clan(c)
-        ],
-        (_) {},
-        width: 320);
+      tester,
+      [
+        for (final c in ['dominion', 'crows', 'penitents', 'vigil']) clan(c),
+      ],
+      (_) {},
+      width: 320,
+    );
     for (var i = 0; i < 4; i++) {
       expect(find.byKey(Key('tower_pouch_$i')), findsOneWidget);
     }

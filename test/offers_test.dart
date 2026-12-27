@@ -19,18 +19,17 @@ Map<String, dynamic> _clan({
   List<String> sponsors = const [],
   List<Map<String, dynamic>> objects = const [],
   Map<String, dynamic>? sworn,
-}) =>
-    {
-      'kind': 'clan',
-      'name': 'N',
-      'startStanding': start,
-      'lean': lean,
-      'subclans': subclans,
-      'sponsors': sponsors,
-      'objects': objects,
-      if (sworn != null) 'sworn': sworn,
-      'greetings': ['Hail.'],
-    };
+}) => {
+  'kind': 'clan',
+  'name': 'N',
+  'startStanding': start,
+  'lean': lean,
+  'subclans': subclans,
+  'sponsors': sponsors,
+  'objects': objects,
+  if (sworn != null) 'sworn': sworn,
+  'greetings': ['Hail.'],
+};
 
 /// Red (warrior and human sponsor, two sub-clans, objects, a Sworn boon)
 /// allied with blue (mage sponsor), rival of gold; green starts Hostile;
@@ -164,25 +163,24 @@ OfferContext _ctx({
   List<String> owned = const [],
   String profession = 'warrior',
   String race = 'human',
-}) =>
-    OfferContext(
-      data: _data,
-      politics: politics,
-      signs: _signs,
-      skills: _skills,
-      skillTrees: _trees,
-      items: _items,
-      raceId: race,
-      professionId: profession,
-      knownSkillIds: known,
-      ownedItemIds: owned,
-      flags: flags,
-      alignment: alignment,
-      patronsThisLife: thisLife,
-      heldTitleIds: titles,
-      swornBoonIds: boons,
-      perkRanks: perks,
-    );
+}) => OfferContext(
+  data: _data,
+  politics: politics,
+  signs: _signs,
+  skills: _skills,
+  skillTrees: _trees,
+  items: _items,
+  raceId: race,
+  professionId: profession,
+  knownSkillIds: known,
+  ownedItemIds: owned,
+  flags: flags,
+  alignment: alignment,
+  patronsThisLife: thisLife,
+  heldTitleIds: titles,
+  swornBoonIds: boons,
+  perkRanks: perks,
+);
 
 PoliticsState _at(Map<String, num> values) {
   var state = PoliticsState.empty;
@@ -206,16 +204,22 @@ void main() {
       }
     });
 
-    test('a clan Unfriendly or Resented still comes; a Hostile one does not',
-        () {
-      for (final value in [-8, -15, -22]) {
-        expect(eligibleSuitors(_ctx(politics: _at({'red': value}))),
+    test(
+      'a clan Unfriendly or Resented still comes; a Hostile one does not',
+      () {
+        for (final value in [-8, -15, -22]) {
+          expect(
+            eligibleSuitors(_ctx(politics: _at({'red': value}))),
             contains('red'),
-            reason: '$value');
-      }
-      expect(eligibleSuitors(_ctx(politics: _at({'red': -30}))),
-          isNot(contains('red')));
-    });
+            reason: '$value',
+          );
+        }
+        expect(
+          eligibleSuitors(_ctx(politics: _at({'red': -30}))),
+          isNot(contains('red')),
+        );
+      },
+    );
 
     test('a Hostile clan never comes; a tribe only once found', () {
       final random = Random(2);
@@ -231,23 +235,26 @@ void main() {
       expect(eligibleSuitors(_ctx(flags: ['found_tribe'])), contains('tribe'));
     });
 
-    test(
-        'the Choir at 10 and up, the Pit at -10 and down, one shuts the '
+    test('the Choir at 10 and up, the Pit at -10 and down, one shuts the '
         'other out', () {
       expect(eligibleSuitors(_ctx()), isNot(contains('choir')));
       expect(eligibleSuitors(_ctx(alignment: 10)), contains('choir'));
       expect(eligibleSuitors(_ctx(alignment: 10)), isNot(contains('pit')));
       expect(eligibleSuitors(_ctx(alignment: -10)), contains('pit'));
-      expect(eligibleSuitors(_ctx(alignment: 40, thisLife: ['pit'])),
-          isNot(contains('choir')));
+      expect(
+        eligibleSuitors(_ctx(alignment: 40, thisLife: ['pit'])),
+        isNot(contains('choir')),
+      );
     });
 
     test('the Wayfarer fills in when fewer than three factions can come', () {
       // Red and blue alone: gold Hostile, green Hostile.
       final politics = _at({'gold': -50});
       final offer = drawOffer(_level, _ctx(politics: politics), Random(3))!;
-      expect(offer.suitors.map((s) => s.factionId),
-          unorderedEquals(['red', 'blue', wayfarerId]));
+      expect(
+        offer.suitors.map((s) => s.factionId),
+        unorderedEquals(['red', 'blue', wayfarerId]),
+      );
       final wayfarer = offer.suitorOf(wayfarerId)!;
       expect(wayfarer.subclanId, isEmpty);
       expect([GiftKind.perk, GiftKind.object], contains(wayfarer.gift.kind));
@@ -270,10 +277,11 @@ void main() {
       var red = 0;
       var gold = 0;
       for (var i = 0; i < 400; i++) {
-        final ids =
-            drawOffer(_level, _ctx(politics: politics), random)!.suitors.map(
-                  (s) => s.factionId,
-                );
+        final ids = drawOffer(
+          _level,
+          _ctx(politics: politics),
+          random,
+        )!.suitors.map((s) => s.factionId);
         if (ids.contains('red')) red++;
         if (ids.contains('gold')) gold++;
       }
@@ -291,17 +299,21 @@ void main() {
       expect(drawSuitor('blue', _ctx(), random)!.subclanId, isEmpty);
     });
 
-    test(
-        'a quest\'s clan always comes, one rarity better; a chapter brings '
+    test('a quest\'s clan always comes, one rarity better; a chapter brings '
         'the Choir when the alignment leans', () {
       final random = Random(7);
       const quest = OfferTicket(
-          source: OfferSource.quest, detail: 'q1', factionId: 'gold');
+        source: OfferSource.quest,
+        detail: 'q1',
+        factionId: 'gold',
+      );
       for (var i = 0; i < 50; i++) {
         final offer = drawOffer(quest, _ctx(), random)!;
         expect(offer.suitorOf('gold'), isNotNull);
-        expect(offer.suitorOf('gold')!.gift.rarity.index,
-            greaterThanOrEqualTo(SignRarity.rare.index));
+        expect(
+          offer.suitorOf('gold')!.gift.rarity.index,
+          greaterThanOrEqualTo(SignRarity.rare.index),
+        );
       }
       const chapter = OfferTicket(source: OfferSource.chapter, detail: '3');
       for (var i = 0; i < 50; i++) {
@@ -319,10 +331,12 @@ void main() {
         final offer = drawOffer(_level, _ctx(), random)!;
         expect(offer.suitors, hasLength(lessThanOrEqualTo(4)));
         expect(
-            offer.suitors.any(
-                (s) => s.gift.kind == GiftKind.skill && s.factionId == 'red'),
-            isTrue,
-            reason: 'a warrior human: red sponsors both of their branches');
+          offer.suitors.any(
+            (s) => s.gift.kind == GiftKind.skill && s.factionId == 'red',
+          ),
+          isTrue,
+          reason: 'a warrior human: red sponsors both of their branches',
+        );
       }
     });
 
@@ -331,8 +345,9 @@ void main() {
       final weights = homeClansFor(_ctx(profession: 'mage'));
       expect(weights, {'red': homeHeritageWeight, 'blue': 1.0});
       // Heritage learned: only the class's clan is left.
-      final done =
-          homeClansFor(_ctx(profession: 'mage', known: {'h1', 'h2', 'h3'}));
+      final done = homeClansFor(
+        _ctx(profession: 'mage', known: {'h1', 'h2', 'h3'}),
+      );
       expect(done, {'blue': 1.0});
       final random = Random(22);
       var red = 0;
@@ -348,8 +363,9 @@ void main() {
     test('a Hostile clan is no home; a grown tree leaves no home seat', () {
       expect(homeClansFor(_ctx(politics: _at({'red': -50}))), isEmpty);
       final grown = _ctx(
-          known: {'s1', 's2', 's3', 's4', 'h1', 'h2', 'h3'},
-          politics: _at({'red': 100}));
+        known: {'s1', 's2', 's3', 's4', 'h1', 'h2', 'h3'},
+        politics: _at({'red': 100}),
+      );
       expect(homeClansFor(grown), isEmpty);
       expect(drawHomeSuitor(grown, Random(23)), isNull);
       expect(drawOffer(_level, grown, Random(23)), isNotNull);
@@ -357,7 +373,10 @@ void main() {
 
     test('a quest\'s clan that sponsors their tree fills the seat itself', () {
       const quest = OfferTicket(
-          source: OfferSource.quest, detail: 'q1', factionId: 'red');
+        source: OfferSource.quest,
+        detail: 'q1',
+        factionId: 'red',
+      );
       final random = Random(24);
       for (var i = 0; i < 100; i++) {
         final offer = drawOffer(quest, _ctx(), random)!;
@@ -373,33 +392,47 @@ void main() {
       expect(offerableSkillsFor('red', _ctx()), ['s1', 'h1']);
       // Known with s1 known: up to the second.
       expect(
-          offerableSkillsFor(
-              'red', _ctx(politics: _at({'red': 10}), known: {'s1'})),
-          ['s2', 'h1']);
+        offerableSkillsFor(
+          'red',
+          _ctx(politics: _at({'red': 10}), known: {'s1'}),
+        ),
+        ['s2', 'h1'],
+      );
       // Unknown with s1 known: s2 waits for Known.
       expect(offerableSkillsFor('red', _ctx(known: {'s1'})), ['h1']);
       // Trusted: s3 also needs h1 (its requiredSkillID).
       final trusted = _at({'red': 30});
       expect(
-          offerableSkillsFor(
-              'red', _ctx(politics: trusted, known: {'s1', 's2'})),
-          ['h1']);
+        offerableSkillsFor('red', _ctx(politics: trusted, known: {'s1', 's2'})),
+        ['h1'],
+      );
       expect(
-          offerableSkillsFor(
-              'red', _ctx(politics: trusted, known: {'s1', 's2', 'h1'})),
-          ['s3', 'h2']);
+        offerableSkillsFor(
+          'red',
+          _ctx(politics: trusted, known: {'s1', 's2', 'h1'}),
+        ),
+        ['s3', 'h2'],
+      );
       // The fourth at Sworn only (or a quest's suitor at Trusted).
       final known = {'s1', 's2', 's3', 'h1', 'h2'};
-      expect(offerableSkillsFor('red', _ctx(politics: trusted, known: known)),
-          ['h3']);
+      expect(offerableSkillsFor('red', _ctx(politics: trusted, known: known)), [
+        'h3',
+      ]);
       expect(
-          offerableSkillsFor('red', _ctx(politics: trusted, known: known),
-              tierBonus: 1),
-          ['s4', 'h3']);
+        offerableSkillsFor(
+          'red',
+          _ctx(politics: trusted, known: known),
+          tierBonus: 1,
+        ),
+        ['s4', 'h3'],
+      );
       expect(
-          offerableSkillsFor(
-              'red', _ctx(politics: _at({'red': 70}), known: known)),
-          ['s4', 'h3']);
+        offerableSkillsFor(
+          'red',
+          _ctx(politics: _at({'red': 70}), known: known),
+        ),
+        ['s4', 'h3'],
+      );
     });
 
     test('a branch is sponsored for the character\'s profession and race', () {
@@ -407,26 +440,33 @@ void main() {
       expect(offerableSkillsFor('blue', _ctx(profession: 'mage')), ['m1']);
       expect(offerableSkillsFor('red', _ctx(race: 'elf')), ['s1']);
       expect(
-          sponsorsOfSkill('s2',
-              data: _data,
-              skillTrees: _trees,
-              raceId: 'human',
-              professionId: 'warrior'),
-          ['red']);
+        sponsorsOfSkill(
+          's2',
+          data: _data,
+          skillTrees: _trees,
+          raceId: 'human',
+          professionId: 'warrior',
+        ),
+        ['red'],
+      );
     });
 
     test('objects by tier, titles not held, the Sworn boon once', () {
       expect(offerableObjectsFor('red', _ctx()), ['blade']);
       expect(offerableObjectsFor('red', _ctx(owned: ['blade'])), isEmpty);
-      expect(offerableObjectsFor('red', _ctx(politics: _at({'red': 30}))),
-          ['blade', 'plate']);
+      expect(offerableObjectsFor('red', _ctx(politics: _at({'red': 30}))), [
+        'blade',
+        'plate',
+      ]);
       expect(offerableTitlesFor('red', _ctx()), ['red_offer']);
       expect(offerableTitlesFor('red', _ctx(titles: ['red_offer'])), isEmpty);
       final sworn = _at({'red': 70});
       expect(swornBoonDue('red', _ctx()), isFalse);
       expect(swornBoonDue('red', _ctx(politics: sworn)), isTrue);
       expect(
-          swornBoonDue('red', _ctx(politics: sworn, boons: ['red'])), isFalse);
+        swornBoonDue('red', _ctx(politics: sworn, boons: ['red'])),
+        isFalse,
+      );
       // Sworn, the clan brings its boon first.
       final gift = drawGift('red', _ctx(politics: sworn), Random(1))!;
       expect(gift.kind, GiftKind.sworn);
@@ -440,8 +480,10 @@ void main() {
         final kind = drawGift('red', _ctx(), random)!.kind;
         counts[kind] = (counts[kind] ?? 0) + 1;
       }
-      expect(counts.keys,
-          containsAll([GiftKind.skill, GiftKind.sign, GiftKind.object]));
+      expect(
+        counts.keys,
+        containsAll([GiftKind.skill, GiftKind.sign, GiftKind.object]),
+      );
       expect(counts[GiftKind.skill], greaterThan(counts[GiftKind.object]!));
       expect(counts[GiftKind.object], greaterThan(counts[GiftKind.title]!));
     });
@@ -473,14 +515,25 @@ void main() {
   group('taking a suitor', () {
     test('+6 with the ripple, the voice a friend, the sub-clan\'s lean', () {
       const suitor = Suitor(
-          factionId: 'red',
-          subclanId: 'red_a',
-          gift: OfferGift(kind: GiftKind.skill, id: 's1'));
-      final preview = suitorPreview(suitor, _level,
-          politics: PoliticsState.empty, data: _data);
+        factionId: 'red',
+        subclanId: 'red_a',
+        gift: OfferGift(kind: GiftKind.skill, id: 's1'),
+      );
+      final preview = suitorPreview(
+        suitor,
+        _level,
+        politics: PoliticsState.empty,
+        data: _data,
+      );
       expect(preview, {'red': 6, 'blue': 1.5, 'gold': -3});
-      final taken = acceptPolitics(suitor, _level,
-          politics: PoliticsState.empty, data: _data, chapter: 2, day: 7);
+      final taken = acceptPolitics(
+        suitor,
+        _level,
+        politics: PoliticsState.empty,
+        data: _data,
+        chapter: 2,
+        day: 7,
+      );
       expect(taken.politics.standingOf('red', _data), 6);
       expect(taken.politics.standingOf('blue', _data), 1.5);
       expect(taken.politics.standingOf('gold', _data), -3);
@@ -491,133 +544,201 @@ void main() {
       expect(taken.politics.standingLog.last.subclanId, 'red_a');
       // A sub-clan with no lean of its own: the clan's.
       expect(
-          leanOf(
-              const Suitor(
-                  factionId: 'red',
-                  subclanId: 'red_b',
-                  gift: OfferGift(kind: GiftKind.skill, id: 's1')),
-              _data),
-          1);
+        leanOf(
+          const Suitor(
+            factionId: 'red',
+            subclanId: 'red_b',
+            gift: OfferGift(kind: GiftKind.skill, id: 's1'),
+          ),
+          _data,
+        ),
+        1,
+      );
     });
 
     test('a quest or a chapter\'s end is worth +10, logged as such', () {
       const suitor = Suitor(
-          factionId: 'gold', gift: OfferGift(kind: GiftKind.sign, id: 'g'));
+        factionId: 'gold',
+        gift: OfferGift(kind: GiftKind.sign, id: 'g'),
+      );
       const chapter = OfferTicket(source: OfferSource.chapter, detail: '4');
-      final taken = acceptPolitics(suitor, chapter,
-          politics: PoliticsState.empty, data: _data);
+      final taken = acceptPolitics(
+        suitor,
+        chapter,
+        politics: PoliticsState.empty,
+        data: _data,
+      );
       expect(taken.politics.standingOf('gold', _data), 10);
       expect(taken.politics.standingOf('red', _data), -5);
       expect(taken.politics.standingLog.single.cause, 'chapter:4');
       expect(taken.alignment, -1);
       expect(
-          offerCause(const OfferTicket(source: OfferSource.quest, detail: 'q9'),
-              suitor.gift),
-          'quest:q9');
+        offerCause(
+          const OfferTicket(source: OfferSource.quest, detail: 'q9'),
+          suitor.gift,
+        ),
+        'quest:q9',
+      );
     });
 
     test('the Wayfarer moves nothing; the Choir only by its sign', () {
       const wayfarer = Suitor(
-          factionId: wayfarerId,
-          gift: OfferGift(kind: GiftKind.perk, id: 'vigor'));
-      final taken = acceptPolitics(wayfarer, _level,
-          politics: PoliticsState.empty, data: _data);
+        factionId: wayfarerId,
+        gift: OfferGift(kind: GiftKind.perk, id: 'vigor'),
+      );
+      final taken = acceptPolitics(
+        wayfarer,
+        _level,
+        politics: PoliticsState.empty,
+        data: _data,
+      );
       expect(taken.politics.isEmpty, isTrue);
       expect(taken.alignment, 0);
       expect(
-          suitorPreview(wayfarer, _level,
-              politics: PoliticsState.empty, data: _data),
-          isEmpty);
+        suitorPreview(
+          wayfarer,
+          _level,
+          politics: PoliticsState.empty,
+          data: _data,
+        ),
+        isEmpty,
+      );
       expect(
-          leanOf(
-              const Suitor(
-                  factionId: 'choir',
-                  gift: OfferGift(kind: GiftKind.sign, id: 'choir_0')),
-              _data),
-          0);
+        leanOf(
+          const Suitor(
+            factionId: 'choir',
+            gift: OfferGift(kind: GiftKind.sign, id: 'choir_0'),
+          ),
+          _data,
+        ),
+        0,
+      );
     });
   });
 
   group('titles', () {
-    test(
-        'a tier title is earned once reached and kept; the Marked comes and '
+    test('a tier title is earned once reached and kept; the Marked comes and '
         'goes with the mark', () {
       var politics = _at({'red': 10});
       var titles = titlesEarned(const [], politics, _data);
       expect(titles.held, ['red_known']);
       expect(titles.gained, ['red_known']);
-      politics =
-          setStandingValue(politics, 'red', -10, 'edit', data: _data).state;
-      politics = setSubclanMark(politics, 'red_a', SubclanMark.foe, 'story',
-              data: _data)
-          .state;
+      politics = setStandingValue(
+        politics,
+        'red',
+        -10,
+        'edit',
+        data: _data,
+      ).state;
+      politics = setSubclanMark(
+        politics,
+        'red_a',
+        SubclanMark.foe,
+        'story',
+        data: _data,
+      ).state;
       titles = titlesEarned(titles.held, politics, _data);
       expect(titles.held, ['red_known', 'marked']);
-      politics = setSubclanMark(politics, 'red_a', SubclanMark.none, 'story',
-              data: _data)
-          .state;
+      politics = setSubclanMark(
+        politics,
+        'red_a',
+        SubclanMark.none,
+        'story',
+        data: _data,
+      ).state;
       titles = titlesEarned(titles.held, politics, _data);
       expect(titles.held, ['red_known']);
       expect(titles.lost, ['marked']);
     });
 
-    test('a while-title is held only while the standing lasts, good or bad',
-        () {
-      var politics = _at({'red': 22});
-      var titles = titlesEarned(const [], politics, _data);
-      expect(titles.held, ['red_known', 'red_friend']);
-      // Falls to Known: the Friend title is lost, the tier title kept.
-      politics =
-          setStandingValue(politics, 'red', 8, 'edit', data: _data).state;
-      titles = titlesEarned(titles.held, politics, _data);
-      expect(titles.held, ['red_known']);
-      expect(titles.lost, ['red_friend']);
-      // Friend again: it returns.
-      politics =
-          setStandingValue(politics, 'red', 20, 'edit', data: _data).state;
-      titles = titlesEarned(titles.held, politics, _data);
-      expect(titles.held, ['red_known', 'red_friend']);
-      // Down to Unfriendly: the bad title comes (and the good ones go on
-      // being earned and kept only by the tier rule).
-      politics =
-          setStandingValue(politics, 'red', -14, 'edit', data: _data).state;
-      titles = titlesEarned(titles.held, politics, _data);
-      expect(titles.held, ['red_known', 'red_cold']);
-      expect(titles.lost, ['red_friend']);
-      // Recovered to Unknown: lost again.
-      politics =
-          setStandingValue(politics, 'red', 0, 'edit', data: _data).state;
-      titles = titlesEarned(titles.held, politics, _data);
-      expect(titles.held, ['red_known']);
-      expect(titles.lost, ['red_cold']);
-    });
+    test(
+      'a while-title is held only while the standing lasts, good or bad',
+      () {
+        var politics = _at({'red': 22});
+        var titles = titlesEarned(const [], politics, _data);
+        expect(titles.held, ['red_known', 'red_friend']);
+        // Falls to Known: the Friend title is lost, the tier title kept.
+        politics = setStandingValue(
+          politics,
+          'red',
+          8,
+          'edit',
+          data: _data,
+        ).state;
+        titles = titlesEarned(titles.held, politics, _data);
+        expect(titles.held, ['red_known']);
+        expect(titles.lost, ['red_friend']);
+        // Friend again: it returns.
+        politics = setStandingValue(
+          politics,
+          'red',
+          20,
+          'edit',
+          data: _data,
+        ).state;
+        titles = titlesEarned(titles.held, politics, _data);
+        expect(titles.held, ['red_known', 'red_friend']);
+        // Down to Unfriendly: the bad title comes (and the good ones go on
+        // being earned and kept only by the tier rule).
+        politics = setStandingValue(
+          politics,
+          'red',
+          -14,
+          'edit',
+          data: _data,
+        ).state;
+        titles = titlesEarned(titles.held, politics, _data);
+        expect(titles.held, ['red_known', 'red_cold']);
+        expect(titles.lost, ['red_friend']);
+        // Recovered to Unknown: lost again.
+        politics = setStandingValue(
+          politics,
+          'red',
+          0,
+          'edit',
+          data: _data,
+        ).state;
+        titles = titlesEarned(titles.held, politics, _data);
+        expect(titles.held, ['red_known']);
+        expect(titles.lost, ['red_cold']);
+      },
+    );
 
-    test('the worn title and every bad one count, and the boon while sworn',
-        () {
-      expect(activeTitleAfter('', ['marked', 'red_known'], ['marked'], _data),
-          'red_known');
-      expect(activeTitleAfter('red_offer', ['red_offer'], const [], _data),
-          'red_offer');
-      expect(activeTitleAfter('gone', const [], const [], _data), '');
-      final effects = clanEffectsFor(
-        activeTitleId: 'red_known',
-        heldTitleIds: ['red_known', 'red_offer', 'marked'],
-        swornBoonIds: ['red'],
-        swornFactionId: 'red',
-        data: _data,
-      );
-      expect(effects.map((e) => e.kind), [
-        SignEffectKind.armor,
-        SignEffectKind.goldPercent,
-        SignEffectKind.writFace,
-      ]);
-      final summed =
-          signEffectsFor(const [], const {}, alignment: 0, extra: effects);
-      expect(summed.armor, 1);
-      expect(summed.goldPercent, -10);
-      expect(summed.writFace, 1);
-      // No longer sworn: the boon falls silent.
-      expect(
+    test(
+      'the worn title and every bad one count, and the boon while sworn',
+      () {
+        expect(
+          activeTitleAfter('', ['marked', 'red_known'], ['marked'], _data),
+          'red_known',
+        );
+        expect(
+          activeTitleAfter('red_offer', ['red_offer'], const [], _data),
+          'red_offer',
+        );
+        expect(activeTitleAfter('gone', const [], const [], _data), '');
+        final effects = clanEffectsFor(
+          activeTitleId: 'red_known',
+          heldTitleIds: ['red_known', 'red_offer', 'marked'],
+          swornBoonIds: ['red'],
+          swornFactionId: 'red',
+          data: _data,
+        );
+        expect(effects.map((e) => e.kind), [
+          SignEffectKind.armor,
+          SignEffectKind.goldPercent,
+          SignEffectKind.writFace,
+        ]);
+        final summed = signEffectsFor(
+          const [],
+          const {},
+          alignment: 0,
+          extra: effects,
+        );
+        expect(summed.armor, 1);
+        expect(summed.goldPercent, -10);
+        expect(summed.writFace, 1);
+        // No longer sworn: the boon falls silent.
+        expect(
           clanEffectsFor(
             activeTitleId: '',
             heldTitleIds: const [],
@@ -625,17 +746,23 @@ void main() {
             swornFactionId: '',
             data: _data,
           ),
-          isEmpty);
-    });
+          isEmpty,
+        );
+      },
+    );
   });
 
   group('the save', () {
     test('an offer and its tickets round-trip', () {
       final offer = drawOffer(
-          const OfferTicket(
-              source: OfferSource.quest, detail: 'q', factionId: 'red'),
-          _ctx(),
-          Random(11))!;
+        const OfferTicket(
+          source: OfferSource.quest,
+          detail: 'q',
+          factionId: 'red',
+        ),
+        _ctx(),
+        Random(11),
+      )!;
       final back = ClanOffer.tryParse(offer.toJson());
       expect(back, offer);
       expect(ClanOffer.tryParse(null), isNull);
@@ -643,11 +770,15 @@ void main() {
     });
 
     test('an old save\'s points and picks become offers', () {
-      expect(migratedOffers(skillPoints: 2, perkPicks: 1, signPicks: 1),
-          hasLength(4));
+      expect(
+        migratedOffers(skillPoints: 2, perkPicks: 1, signPicks: 1),
+        hasLength(4),
+      );
       expect(migratedOffers().isEmpty, isTrue);
       expect(
-          migratedOffers(skillPoints: 1).single.source, OfferSource.migrated);
+        migratedOffers(skillPoints: 1).single.source,
+        OfferSource.migrated,
+      );
     });
   });
 }

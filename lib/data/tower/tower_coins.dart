@@ -12,6 +12,7 @@
 // Pure: the screens and the bot move a run through these functions.
 
 import 'tower_discovery.dart' show towerOathsOpenIn;
+
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
@@ -147,19 +148,24 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
   // the floor's, so no two rerolls of a floor draw alike.
   if (run.rules >= towerKnobRules) {
     run = run.copyWith(
-        tableKey: _towerTableKeyOf(run),
-        tableRerolls: towerTableRerollsOf(run) + 1,
-        tableBanished: _towerTableBanishedOf(run));
+      tableKey: _towerTableKeyOf(run),
+      tableRerolls: towerTableRerollsOf(run) + 1,
+      tableBanished: _towerTableBanishedOf(run),
+    );
   }
   // Rules 7's pouches (tower_pouch.dart): the opened pouch's cards drawn
   // again, a Gamble pouch's face-down cards with fresh outcomes.
   if (run.pouches && run.pouch != null) {
     final redrawn = towerRedrawPouch(
-        run,
-        data,
-        hero ?? towerHeroOf(run, data),
-        towerRandom(
-            run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll));
+      run,
+      data,
+      hero ?? towerHeroOf(run, data),
+      towerRandom(
+        run.seed,
+        towerRerollDrawOf(run.floor, done),
+        TowerStream.reroll,
+      ),
+    );
     return run.copyWith(
       coins: run.coins - price,
       rerolls: {...run.rerolls, run.floor: done + 1},
@@ -173,11 +179,15 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
   // (tower_levelup_loot.dart), the oaths in front kept.
   if (run.rules >= 2) {
     final redrawn = towerRedrawTable(
-        run,
-        data,
-        hero ?? towerHeroOf(run, data),
-        towerRandom(
-            run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll));
+      run,
+      data,
+      hero ?? towerHeroOf(run, data),
+      towerRandom(
+        run.seed,
+        towerRerollDrawOf(run.floor, done),
+        TowerStream.reroll,
+      ),
+    );
     return run.copyWith(
       coins: run.coins - price,
       rerolls: {...run.rerolls, run.floor: done + 1},
@@ -195,11 +205,18 @@ TowerRun towerReroll(TowerRun run, TowerData data, {SimCharacter? hero}) {
     );
   }
   final drawn = towerRunOfferFor(
-      run, data, run.floor, hero ?? towerHeroOf(run, data),
-      clansDue: run.offer.any((c) => c.clan.isNotEmpty),
-      random: towerRandom(
-          run.seed, towerRerollDrawOf(run.floor, done), TowerStream.reroll),
-      avoid: {for (final c in run.offer) c.id});
+    run,
+    data,
+    run.floor,
+    hero ?? towerHeroOf(run, data),
+    clansDue: run.offer.any((c) => c.clan.isNotEmpty),
+    random: towerRandom(
+      run.seed,
+      towerRerollDrawOf(run.floor, done),
+      TowerStream.reroll,
+    ),
+    avoid: {for (final c in run.offer) c.id},
+  );
   // The oaths on the table stay, first, as they were.
   return run.copyWith(
     coins: run.coins - price,
@@ -264,7 +281,8 @@ TowerRun towerBanish(TowerRun run, int index) {
 
 /// Rules 7: the key of the table on [run] (its floor, its kind, the Level
 /// Ups dealt so far): a new table, a new key.
-String _towerTableKeyOf(TowerRun run) => '${run.floor}:'
+String _towerTableKeyOf(TowerRun run) =>
+    '${run.floor}:'
     '${run.table?.name ?? '-'}:${towerLevelUpsTaken(run)}';
 
 /// Rules 7: the rerolls bought on the table on [run] (0 on a new table).
@@ -284,12 +302,19 @@ const int _towerBanishFloorStep = 1000;
 /// (a stall's boon is no clan's), so its first place is a second skill
 /// (rules 6: its third a spell, as the Level Up table's).
 List<TowerReward> towerStallBoonFor(
-        TowerRun run, TowerData data, int storeFloor, SimCharacter hero) =>
-    towerRunOfferFor(run, data, storeFloor, hero,
-        boon: true,
-        levelUp: run.rules >= 2,
-        random:
-            towerRandom(run.seed, _stallDraw(storeFloor), TowerStream.reroll));
+  TowerRun run,
+  TowerData data,
+  int storeFloor,
+  SimCharacter hero,
+) => towerRunOfferFor(
+  run,
+  data,
+  storeFloor,
+  hero,
+  boon: true,
+  levelUp: run.rules >= 2,
+  random: towerRandom(run.seed, _stallDraw(storeFloor), TowerStream.reroll),
+);
 
 /// The cards dealt on [floor] of [run] (towerOfferFor with the run's state
 /// and its perks): [hero] is the hero as it stands. Fourth card's extra
@@ -329,19 +354,22 @@ List<TowerReward> towerRunOfferFor(
       dice: data.dice,
       skills: data.skills,
       spells: data.spells,
-      random: random ??
+      random:
+          random ??
           towerRandom(run.seed, towerLevelUpDraw(run), TowerStream.boon),
       avoid: avoid,
       levelUp: true,
       levelUpOaths: levelUpOaths && !boon,
       rules: run.rules,
-      extraSkills: run.wears(towerPerkFourthCard) &&
+      extraSkills:
+          run.wears(towerPerkFourthCard) &&
               rank >= 0 &&
               rank < towerFourthCardTables
           ? towerFourthCardExtra
           : 0,
-      rarityBonus:
-          towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
+      rarityBonus: towerKeenEyeRaisesRarity(run) && rank == 0
+          ? towerKeenEyeSteps
+          : 0,
       oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
     );
   }
@@ -367,13 +395,15 @@ List<TowerReward> towerRunOfferFor(
     random: random,
     avoid: avoid,
     boon: boon,
-    extraSkills: run.wears(towerPerkFourthCard) &&
+    extraSkills:
+        run.wears(towerPerkFourthCard) &&
             rank >= 0 &&
             rank < towerFourthCardTables
         ? towerFourthCardExtra
         : 0,
-    rarityBonus:
-        towerKeenEyeRaisesRarity(run) && rank == 0 ? towerKeenEyeSteps : 0,
+    rarityBonus: towerKeenEyeRaisesRarity(run) && rank == 0
+        ? towerKeenEyeSteps
+        : 0,
     oathSooner: run.wears(towerPerkEarlyWord) ? towerEarlyWordFloors : 0,
   );
 }
@@ -403,8 +433,8 @@ class TowerPerk {
 /// rules 1 to 3 keep `tower_perk_<id>_line`.
 String towerPerkLineKey(String perkId, {required int rules}) =>
     towerRoundTwoOf(rules)
-        ? 'tower_perk_${perkId}_line_r4'
-        : 'tower_perk_${perkId}_line';
+    ? 'tower_perk_${perkId}_line_r4'
+    : 'tower_perk_${perkId}_line';
 
 const String towerPerkPurse = 'purse';
 const String towerPerkDeepPockets = 'deep_pockets';
@@ -493,10 +523,10 @@ int towerBagCapOf(TowerRun run) =>
 double towerSecondWindShareOf(TowerRun run) => !run.wears(towerPerkSecondWind)
     ? 0
     : towerRewardKindOf(run, run.floor) != TowerFloorKind.fight
-        ? towerSecondWindShare
-        : towerRoundTwoOf(run.rules)
-            ? towerSecondWindFloorShare
-            : 0;
+    ? towerSecondWindShare
+    : towerRoundTwoOf(run.rules)
+    ? towerSecondWindFloorShare
+    : 0;
 
 // ---------------------------------------------------------------------------
 // Looks and bonuses.
@@ -548,11 +578,11 @@ const int towerFirstHeatWinMarks = 20;
 /// raised by Heat. 0 otherwise, and à la carte (towerIsCarte).
 int towerFirstWinBonusOf(TowerRun run, int heatWon) =>
     run.status != TowerStatus.won ||
-            towerIsCarte(run.heat) ||
-            run.heat <= heatWon
-        ? 0
-        : (heatWon < 0 ? towerFirstWinMarks : 0) +
-            (run.heat > 0 ? towerFirstHeatWinMarks : 0);
+        towerIsCarte(run.heat) ||
+        run.heat <= heatWon
+    ? 0
+    : (heatWon < 0 ? towerFirstWinMarks : 0) +
+          (run.heat > 0 ? towerFirstHeatWinMarks : 0);
 
 /// Everything the marks shop sells after the tree: the perks and the trims
 /// (marks).

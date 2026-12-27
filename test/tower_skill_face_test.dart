@@ -38,12 +38,18 @@ void main() {
   /// A climb on floor 3 with skill cards [ids] taken on floors 1 and 2.
   TowerRun withCards(List<String> ids, {bool on = true}) {
     final start = towerStart(
-            seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(skillFace: on);
-    return start.copyWith(floor: 3, taken: {
-      for (var i = 0; i < ids.length; i++)
-        i + 1: TowerReward(TowerRewardKind.skill, id: ids[i]),
-    });
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(skillFace: on);
+    return start.copyWith(
+      floor: 3,
+      taken: {
+        for (var i = 0; i < ids.length; i++)
+          i + 1: TowerReward(TowerRewardKind.skill, id: ids[i]),
+      },
+    );
   }
 
   test('on by default (v2.10.200); saved with the climb', () {
@@ -51,16 +57,21 @@ void main() {
     towerSkillFaceOverride = null;
     expect(towerSkillFaceOn, isTrue);
     expect(
-        towerStart(
-                seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-            .skillFace,
-        isTrue);
+      towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).skillFace,
+      isTrue,
+    );
     towerSkillFaceOverride = false;
     expect(withCards([a], on: false).skillFace, isFalse);
     expect(towerPendingSkillOf(withCards([a], on: false), data), isNull);
     final run = towerPlaceSkill(withCards([a]), data, towerSkillKeptOff);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.skillFace, isTrue);
     expect(back.skillPlaced, run.skillPlaced);
   });
@@ -81,8 +92,10 @@ void main() {
 
   test('placed on a numbered face: the die casts it there', () {
     final run = withCards([a]);
-    final number = towerSkillFacesOf(run, data)
-        .firstWhere((f) => f.kind == TowerSkillFaceKind.number);
+    final number = towerSkillFacesOf(
+      run,
+      data,
+    ).firstWhere((f) => f.kind == TowerSkillFaceKind.number);
     final placed = towerPlaceSkill(run, data, number.index);
     expect(towerPendingSkillOf(placed, data), isNull);
     final hero = towerHeroOf(placed, data);
@@ -93,17 +106,22 @@ void main() {
 
   test('a replaced skill is lost, with its tiers', () {
     final first = withCards([a]);
-    final face = towerSkillFacesOf(first, data)
-        .firstWhere((f) => f.kind == TowerSkillFaceKind.number)
-        .index;
+    final face = towerSkillFacesOf(
+      first,
+      data,
+    ).firstWhere((f) => f.kind == TowerSkillFaceKind.number).index;
     final placed = towerPlaceSkill(first, data, face);
-    final second = placed.copyWith(taken: {
-      ...placed.taken,
-      2: TowerReward(TowerRewardKind.skill, id: b),
-    });
+    final second = placed.copyWith(
+      taken: {
+        ...placed.taken,
+        2: TowerReward(TowerRewardKind.skill, id: b),
+      },
+    );
     expect(towerPendingSkillOf(second, data), b);
-    final onA =
-        towerSkillFacesOf(second, data).firstWhere((f) => f.index == face);
+    final onA = towerSkillFacesOf(
+      second,
+      data,
+    ).firstWhere((f) => f.index == face);
     expect(onA.kind, TowerSkillFaceKind.skill);
     expect(onA.skillId, a);
     final replaced = towerPlaceSkill(second, data, face);
@@ -126,17 +144,20 @@ void main() {
     // The die as it was.
     expect(hero.diceSkillAssignments, {
       for (final e in before.entries)
-        if (e.value != a) e.key: e.value
+        if (e.value != a) e.key: e.value,
     });
   });
 
   test('the signature face is shown locked, never offered', () {
     // The Berserker's die in play: its own skill on a signature face.
     final start = withCards([a]);
-    final run = start.copyWith(dieChoice: 'berserker_die', taken: {
-      ...start.taken,
-      0: const TowerReward(TowerRewardKind.die, id: 'berserker_die'),
-    });
+    final run = start.copyWith(
+      dieChoice: 'berserker_die',
+      taken: {
+        ...start.taken,
+        0: const TowerReward(TowerRewardKind.die, id: 'berserker_die'),
+      },
+    );
     final hero = towerHeroOf(run, data);
     expect(hero.diceId, 'berserker_die');
     final faces = towerSkillFacesOf(run, data);
@@ -183,34 +204,57 @@ void main() {
     ];
     expect(mana, isNotEmpty);
     for (final skill in data.skills.keys) {
-      final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
-          damage: 6, caster: true, maxHealth: 40);
+      final pick = towerBestSkillFace(
+        faces,
+        const {},
+        skill,
+        data.skills,
+        damage: 6,
+        caster: true,
+        maxHealth: 40,
+      );
       expect(mana, isNot(contains(pick)), reason: skill);
     }
   });
 
-  test('a free open face takes the new skill: never lost while one is free',
-      () {
-    for (final die in ['starter_die', 'apprentice_die', 'sage_die']) {
-      final faces = [
-        for (final f in (data.dice[die] as Map)['faces'] as List)
-          Map<String, dynamic>.from(f as Map),
-      ];
-      for (final skill in data.skills.keys) {
-        // Only where a free open Skill face may take it.
-        if (!towerSkillFaceIndexes(faces, const {}, skill, data.skills)
-            .any((i) => isOpenSkillFace(faces[i]))) {
-          continue;
-        }
-        for (final caster in [false, true]) {
-          final pick = towerBestSkillFace(faces, const {}, skill, data.skills,
-              damage: 6, caster: caster, maxHealth: 40);
-          expect(pick, isNot(towerSkillKeptOff),
-              reason: '$die $skill caster $caster');
+  test(
+    'a free open face takes the new skill: never lost while one is free',
+    () {
+      for (final die in ['starter_die', 'apprentice_die', 'sage_die']) {
+        final faces = [
+          for (final f in (data.dice[die] as Map)['faces'] as List)
+            Map<String, dynamic>.from(f as Map),
+        ];
+        for (final skill in data.skills.keys) {
+          // Only where a free open Skill face may take it.
+          if (!towerSkillFaceIndexes(
+            faces,
+            const {},
+            skill,
+            data.skills,
+          ).any((i) => isOpenSkillFace(faces[i]))) {
+            continue;
+          }
+          for (final caster in [false, true]) {
+            final pick = towerBestSkillFace(
+              faces,
+              const {},
+              skill,
+              data.skills,
+              damage: 6,
+              caster: caster,
+              maxHealth: 40,
+            );
+            expect(
+              pick,
+              isNot(towerSkillKeptOff),
+              reason: '$die $skill caster $caster',
+            );
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test('a plain face free is preselected before a skill is overwritten', () {
     // QA's play of 2.10.411: the preselected face overwrote Holy Light with a
@@ -226,25 +270,37 @@ void main() {
       '5': 'cleric_holy_light',
     };
     final pick = towerBestSkillFace(
-        faces, held, 'radiant_judgment', data.skills,
-        damage: 6, caster: true, maxHealth: 40);
+      faces,
+      held,
+      'radiant_judgment',
+      data.skills,
+      damage: 6,
+      caster: true,
+      maxHealth: 40,
+    );
     expect(pick, isNot(towerSkillKeptOff));
-    expect(held.containsKey('$pick'), isFalse,
-        reason: 'face $pick holds ${held['$pick']}');
+    expect(
+      held.containsKey('$pick'),
+      isFalse,
+      reason: 'face $pick holds ${held['$pick']}',
+    );
     expect(isBasicFace(faces[pick]), isTrue, reason: 'face $pick');
   });
 
   test('towerDieAssignmentsOf: any owned die, the one in play as played', () {
     final run = towerStart(
-        seed: 4,
-        raceId: 'human',
-        professionId: 'mage',
-        startUnlocks: const ['flame_die'],
-        data: data);
+      seed: 4,
+      raceId: 'human',
+      professionId: 'mage',
+      startUnlocks: const ['flame_die'],
+      data: data,
+    );
     final hero = towerHeroOf(run, data);
     expect(hero.ownedDice.length, greaterThan(1));
-    expect(towerDieAssignmentsOf(run, data, hero.diceId),
-        hero.diceSkillAssignments);
+    expect(
+      towerDieAssignmentsOf(run, data, hero.diceId),
+      hero.diceSkillAssignments,
+    );
     final other = hero.ownedDice.keys.firstWhere((d) => d != hero.diceId);
     final faces = hero.ownedDice[other]!;
     final placed = towerDieAssignmentsOf(run, data, other);

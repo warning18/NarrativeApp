@@ -48,7 +48,11 @@ void main() {
       towerPanelLayout.value = shape;
       final data = towerDataFromAssets();
       var run = towerStart(
-          seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -56,11 +60,15 @@ void main() {
       });
       final key = GlobalKey();
       usePhone(tester, const Size(412, 915));
-      await tester.pumpWidget(RepaintBoundary(
+      await tester.pumpWidget(
+        RepaintBoundary(
           key: key,
-          child: ProviderScope(overrides: [
-            fightRandomProvider.overrideWithValue(() => Random(1))
-          ], child: const MyApp())));
+          child: ProviderScope(
+            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+            child: const MyApp(),
+          ),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
 
@@ -73,10 +81,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');

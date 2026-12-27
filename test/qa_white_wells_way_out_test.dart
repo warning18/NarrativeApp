@@ -22,14 +22,17 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final plans = cityPlanRecordsFrom(_table('city_plans'));
   final stops = StoryStops.of(
     story: story,
@@ -51,25 +54,34 @@ void main() {
       final shape = choiceShape(wells, c, story: story, geography: geography);
       expect(shape.here, isFalse, reason: c.nextId);
       expect(shape.move, ChoiceMove.travel, reason: c.nextId);
-      expect(geography.locationOf(shape.to?.id)?.id,
-          geography.locationOfNode(story.nodeFor('2001'))?.id);
-      final place = placeOfWay(wells, c,
-          story: story,
-          geography: geography,
-          record: plans['white_wells']!,
-          stops: stops);
-      expect(place.kind, WayPlaceKind.wayOut, reason: c.nextId);
-    }
-    // In the district's list the way south is its own place, after `here`.
-    final list = districtPlaces(wells,
+      expect(
+        geography.locationOf(shape.to?.id)?.id,
+        geography.locationOfNode(story.nodeFor('2001'))?.id,
+      );
+      final place = placeOfWay(
+        wells,
+        c,
         story: story,
         geography: geography,
         record: plans['white_wells']!,
-        stops: stops);
+        stops: stops,
+      );
+      expect(place.kind, WayPlaceKind.wayOut, reason: c.nextId);
+    }
+    // In the district's list the way south is its own place, after `here`.
+    final list = districtPlaces(
+      wells,
+      story: story,
+      geography: geography,
+      record: plans['white_wells']!,
+      stops: stops,
+    );
     final out = list.where((e) => e.place.kind == WayPlaceKind.wayOut);
     expect(out, isNotEmpty, reason: '$list');
-    expect(out.expand((e) => e.ways),
-        containsAll([for (final c in south) wells.choices.indexOf(c)]));
+    expect(
+      out.expand((e) => e.ways),
+      containsAll([for (final c in south) wells.choices.indexOf(c)]),
+    );
   });
 
   test('1200 stands at the Pool: the chart opens on the district', () {

@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_worn.dart';
 
@@ -25,18 +26,22 @@ void main() {
   tearDown(() => towerGearChoiceOverride = null);
 
   TowerRun start(int seed, {int rules = 2}) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: rules,
-      data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    data: data,
+  );
   TowerRun won(TowerRun run) {
     final hero = towerHeroOf(run, data);
-    return towerAfterFight(run, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: run.potions,
-        maxHealthBefore: hero.maxHealth);
+    return towerAfterFight(
+      run,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: run.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
   }
 
   TowerRun reload(TowerRun run) =>
@@ -52,10 +57,12 @@ void main() {
   final strong = weapons.last, weak = weapons.first;
 
   /// [run]'s loot table with card 0 made gear [id].
-  TowerRun withGear(TowerRun run, String id) => run.copyWith(offer: [
-        TowerReward(TowerRewardKind.gear, id: id),
-        ...run.offer.skip(1),
-      ]);
+  TowerRun withGear(TowerRun run, String id) => run.copyWith(
+    offer: [
+      TowerReward(TowerRewardKind.gear, id: id),
+      ...run.offer.skip(1),
+    ],
+  );
 
   /// [run] played on to its next loot table (Level Ups refused, stores
   /// left, fights won).
@@ -78,21 +85,27 @@ void main() {
     final run = won(start(3, rules: rules));
     expect(run.table, TowerTableKind.loot);
     return withGear(
-        towerAllWorn(run, data), id ?? weapons[weapons.length ~/ 2]);
+      towerAllWorn(run, data),
+      id ?? weapons[weapons.length ~/ 2],
+    );
   }
 
   test('a gear card taken waits: the table stays, nothing else moves', () {
     final table = lootTable();
     final pending = towerPick(table, data, 0);
-    expect(pending.pendingGear,
-        TowerPendingGear(floor: table.floor, itemId: table.offer[0].id));
+    expect(
+      pending.pendingGear,
+      TowerPendingGear(floor: table.floor, itemId: table.offer[0].id),
+    );
     expect(pending.status, TowerStatus.choosing);
     expect(pending.table, TowerTableKind.loot);
     expect(pending.floor, table.floor);
     expect(pending.loot[table.floor], table.offer[0]);
     // Not worn while it waits.
-    expect(towerHeroOf(pending, data).equippedItemIds,
-        isNot(contains(table.offer[0].id)));
+    expect(
+      towerHeroOf(pending, data).equippedItemIds,
+      isNot(contains(table.offer[0].id)),
+    );
     // Every other pick, the reroll and the banish do nothing.
     expect(identical(towerPick(pending, data, 1), pending), isTrue);
     expect(identical(towerPick(pending, data, null), pending), isTrue);
@@ -118,13 +131,16 @@ void main() {
     final back = reload(pending);
     expect(back.pendingGear, pending.pendingGear);
     expect(back.toJson(), pending.toJson());
-    expect(jsonEncode(towerEquip(back, data).toJson()),
-        jsonEncode(towerEquip(pending, data).toJson()));
+    expect(
+      jsonEncode(towerEquip(back, data).toJson()),
+      jsonEncode(towerEquip(pending, data).toJson()),
+    );
     final kept = towerEquip(pending, data);
     expect(kept.pendingGear, isNull);
     expect(reload(kept).gearKept, {pending.floor: true});
-    expect(
-        reload(towerDiscard(pending, data)).gearKept, {pending.floor: false});
+    expect(reload(towerDiscard(pending, data)).gearKept, {
+      pending.floor: false,
+    });
   });
 
   group('a worse piece', () {
@@ -143,8 +159,10 @@ void main() {
       expect(compare.slot, 'Weapon');
       expect(compare.wornId, strong);
       expect(compare.better, isFalse);
-      expect([for (final r in compare.rows.take(3)) r.key],
-          ['attackDamage', 'damage', 'armor']);
+      expect(
+        [for (final r in compare.rows.take(3)) r.key],
+        ['attackDamage', 'damage', 'armor'],
+      );
       final w = data.items[weak] as Map, s = data.items[strong] as Map;
       for (final row in compare.rows) {
         expect(row.offered, (w[row.key] as num?) ?? 0, reason: row.key);
@@ -187,7 +205,9 @@ void main() {
       final table = lootTable(id: strong);
       final dropped = towerDiscard(towerPick(table, data, 0), data);
       expect(
-          towerHeroOf(dropped, data).equippedItemIds, isNot(contains(strong)));
+        towerHeroOf(dropped, data).equippedItemIds,
+        isNot(contains(strong)),
+      );
     });
   });
 
@@ -200,12 +220,13 @@ void main() {
       }
       for (final outcome in [
         TowerGambleOutcome.gilded,
-        TowerGambleOutcome.twin
+        TowerGambleOutcome.twin,
       ]) {
         final run = towerAllWorn(table, data).copyWith(
-            offer: [...table.offer]..[0] =
-                const TowerReward(TowerRewardKind.gamble),
-            gambleOutcome: outcome);
+          offer: [...table.offer]
+            ..[0] = const TowerReward(TowerRewardKind.gamble),
+          gambleOutcome: outcome,
+        );
         final after = towerPick(run, data, 0);
         final got = after.loot[run.floor]!;
         if (got.kind != TowerRewardKind.gear) {
@@ -219,12 +240,16 @@ void main() {
             score(towerHeroOf(after, data).equippedBySlot[slot]!)) {
           continue;
         }
-        expect(after.pendingGear,
-            TowerPendingGear(floor: run.floor, itemId: got.id));
+        expect(
+          after.pendingGear,
+          TowerPendingGear(floor: run.floor, itemId: got.id),
+        );
         expect(after.lastGamble, outcome);
         final kept = towerEquip(after, data);
         expect(
-            towerHeroOf(reload(kept), data).equippedItemIds, contains(got.id));
+          towerHeroOf(reload(kept), data).equippedItemIds,
+          contains(got.id),
+        );
         outcome == TowerGambleOutcome.gilded ? gilded++ : twin++;
       }
     }
@@ -249,11 +274,12 @@ void main() {
         TowerRun play(bool on) {
           towerGearChoiceOverride = on;
           return playTowerRun(
-              seed: seed,
-              data: data,
-              progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
-              events: towerEventsLive,
-              rules: rules);
+            seed: seed,
+            data: data,
+            progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
+            events: towerEventsLive,
+            rules: rules,
+          );
         }
 
         final off = play(false), on = play(true);
@@ -268,11 +294,16 @@ void main() {
         final json = on.toJson()
           ..remove('gearKept')
           ..remove('twinGearKept');
-        expect(jsonEncode(json), jsonEncode(off.toJson()),
-            reason: 'rules $rules seed $seed');
+        expect(
+          jsonEncode(json),
+          jsonEncode(off.toJson()),
+          reason: 'rules $rules seed $seed',
+        );
         // The replays agree too.
-        expect(towerHeroOf(on, data).equippedBySlot,
-            towerHeroOf(off, data).equippedBySlot);
+        expect(
+          towerHeroOf(on, data).equippedBySlot,
+          towerHeroOf(off, data).equippedBySlot,
+        );
       }
     }
     expect(choices, greaterThan(0));

@@ -55,7 +55,8 @@ final _cases = [
 ];
 
 String _name(
-        ({double width, double scale, AppLanguage lang, bool reduced}) c) =>
+  ({double width, double scale, AppLanguage lang, bool reduced}) c,
+) =>
     '${c.width.toInt()} px, text ×${c.scale}, ${c.lang.name}'
     '${c.reduced ? ', reduced motion' : ''}';
 
@@ -70,27 +71,31 @@ void main() {
     double height = 700,
   }) async {
     usePhone(tester, Size(c.width, height));
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        home: MediaQuery(
-          data: MediaQueryData(
-            size: Size(c.width, height),
-            textScaler: TextScaler.linear(c.scale),
-            disableAnimations: c.reduced,
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          home: MediaQuery(
+            data: MediaQueryData(
+              size: Size(c.width, height),
+              textScaler: TextScaler.linear(c.scale),
+              disableAnimations: c.reduced,
+            ),
+            child: Scaffold(body: child(c.lang)),
           ),
-          child: Scaffold(body: child(c.lang)),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 400));
   }
 
   final rat = _table('enemies')['rat_matriarch'] as Map<String, dynamic>;
   final longLine = entranceLine(rat['description'] as String);
   final ships = _table('ships');
-  final eel =
-      ShipForm.fromRecord('galleon', ships['galleon'] as Map<String, dynamic>);
+  final eel = ShipForm.fromRecord(
+    'galleon',
+    ships['galleon'] as Map<String, dynamic>,
+  );
 
   for (final c in _cases) {
     testWidgets('entrance card: ${_name(c)}', (tester) async {
@@ -109,8 +114,10 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // Reduced motion shows no card at all; otherwise it goes by itself.
-      expect(find.byKey(const Key('fight_entrance_card')),
-          c.reduced ? findsNothing : findsOneWidget);
+      expect(
+        find.byKey(const Key('fight_entrance_card')),
+        c.reduced ? findsNothing : findsOneWidget,
+      );
       await tester.pump(fightEntranceTime);
       await tester.pump();
       expect(find.byKey(const Key('fight_entrance_card')), findsNothing);
@@ -123,20 +130,26 @@ void main() {
         c,
         (lang) => FightSpoilsStrip(
           goldLabel: lang == AppLanguage.fr ? 'Or' : 'Gold',
-          spoils: const FightSpoils(gold: 1250, xp: 480, items: [
-            SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
-            SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
-            SpoilItem('material_timber', 'Material', 'Timber'),
-            SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
-            SpoilItem('material_timber', 'Material', 'Timber'),
-            SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
-          ]),
+          spoils: const FightSpoils(
+            gold: 1250,
+            xp: 480,
+            items: [
+              SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
+              SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
+              SpoilItem('material_timber', 'Material', 'Timber'),
+              SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
+              SpoilItem('material_timber', 'Material', 'Timber'),
+              SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
+            ],
+          ),
         ),
       );
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);
-      expect(find.text('+1250 ${c.lang == AppLanguage.fr ? 'Or' : 'Gold'}'),
-          findsOneWidget);
+      expect(
+        find.text('+1250 ${c.lang == AppLanguage.fr ? 'Or' : 'Gold'}'),
+        findsOneWidget,
+      );
       expect(find.text('+480 XP'), findsOneWidget);
     });
 
@@ -144,29 +157,33 @@ void main() {
       await show(
         tester,
         c,
-        (lang) => Column(children: [
-          SeaSideScene(
-            waters: SeaWaters.open,
-            ship: eel,
-            crew: const [
-              DeckCrew('hero', Color(0xFFC0392B)),
-              DeckCrew('maren', Color(0xFF3E7CB1)),
-              DeckCrew('tobias', Color(0xFF6B8E4E)),
-            ],
-            meeting:
-                const SeaMeeting(SeaMeetingKind.raider, id: 'raider_skiff'),
-            height: 140,
-          ),
-          WalkBubble(
-            speaker: lang == AppLanguage.fr
-                ? 'Sœur Maren de la Veille'
-                : 'Sister Maren of the Watch',
-            line: lang == AppLanguage.fr
-                ? 'L’eau est douce aujourd’hui, et je n’aime pas cela.'
-                : 'The water is kind today, and I do not like it one bit.',
-            width: min(300.0, c.width - 16),
-          ),
-        ]),
+        (lang) => Column(
+          children: [
+            SeaSideScene(
+              waters: SeaWaters.open,
+              ship: eel,
+              crew: const [
+                DeckCrew('hero', Color(0xFFC0392B)),
+                DeckCrew('maren', Color(0xFF3E7CB1)),
+                DeckCrew('tobias', Color(0xFF6B8E4E)),
+              ],
+              meeting: const SeaMeeting(
+                SeaMeetingKind.raider,
+                id: 'raider_skiff',
+              ),
+              height: 140,
+            ),
+            WalkBubble(
+              speaker: lang == AppLanguage.fr
+                  ? 'Sœur Maren de la Veille'
+                  : 'Sister Maren of the Watch',
+              line: lang == AppLanguage.fr
+                  ? 'L’eau est douce aujourd’hui, et je n’aime pas cela.'
+                  : 'The water is kind today, and I do not like it one bit.',
+              width: min(300.0, c.width - 16),
+            ),
+          ],
+        ),
       );
       await tester.pump(seaArrivalTime);
       expect(tester.takeException(), isNull);
@@ -177,9 +194,11 @@ void main() {
     'fen_mud': {
       'name': 'The mud that takes boots',
       'name_fr': 'La boue qui prend les bottes',
-      'text': 'The boardwalk is gone, and what is left is a long stretch of '
+      'text':
+          'The boardwalk is gone, and what is left is a long stretch of '
           'black mud that smells of something that died some time ago.',
-      'text_fr': 'Le caillebotis a disparu, et il ne reste qu’une longue '
+      'text_fr':
+          'Le caillebotis a disparu, et il ne reste qu’une longue '
           'étendue de boue noire qui sent quelque chose de mort depuis '
           'longtemps.',
       'choices': [
@@ -213,28 +232,38 @@ void main() {
       await tester.runAsync(() async {
         final sub = container.listen(factionsProvider, (_, __) {});
         addTearDown(sub.close);
-        for (var i = 0;
-            i < 50 && container.read(factionsProvider).isEmpty;
-            i++) {
+        for (
+          var i = 0;
+          i < 50 && container.read(factionsProvider).isEmpty;
+          i++
+        ) {
           await Future<void>.delayed(const Duration(milliseconds: 100));
         }
       });
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: buildAppTheme(const ColorScheme.dark()),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: buildAppTheme(const ColorScheme.dark()),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(c.scale),
-                disableAnimations: c.reduced),
-            child: child!,
+                disableAnimations: c.reduced,
+              ),
+              child: child!,
+            ),
+            home: LandCrossingScreen(
+              route: route,
+              events: events,
+              ruler: 'mire',
+              random: Random(1),
+            ),
           ),
-          home: LandCrossingScreen(
-              route: route, events: events, ruler: 'mire', random: Random(1)),
         ),
-      ));
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       // The road's ruler is on the screen once the clans have loaded.
@@ -250,10 +279,16 @@ void main() {
     titles: _table('titles'),
   );
   final hunted = updateNemesis(
-      setStandingValue(PoliticsState.empty, 'compact', -40, 'edit', data: data)
-          .state,
-      data,
-      chapter: 3);
+    setStandingValue(
+      PoliticsState.empty,
+      'compact',
+      -40,
+      'edit',
+      data: data,
+    ).state,
+    data,
+    chapter: 3,
+  );
   for (final c in _cases.where((c) => !c.reduced)) {
     testWidgets('ward sheet and mark: ${_name(c)}', (tester) async {
       usePhone(tester, Size(c.width, 700));
@@ -271,38 +306,44 @@ void main() {
           await container.read(gameDbProvider(schema).notifier).whenLoaded();
         }
         await container.read(appLanguageProvider.notifier).setLanguage(c.lang);
-        await notifier.loadSession(PlayerSession.fromJson({
-          ...baseSession(builtHouseIds: const ['warding_cairn']).toJson(),
-          'banishCharges': 3,
-        }).copyWith(politics: hunted));
+        await notifier.loadSession(
+          PlayerSession.fromJson({
+            ...baseSession(builtHouseIds: const ['warding_cairn']).toJson(),
+            'banishCharges': 3,
+          }).copyWith(politics: hunted),
+        );
       });
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          theme: buildAppTheme(const ColorScheme.dark()),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(c.scale)),
-            child: child!,
-          ),
-          home: Scaffold(
-            body: Consumer(
-              builder: (context, ref, _) => SingleChildScrollView(
-                child: Column(children: [
-                  RollPowerRow(
-                    keyPrefix: 't',
-                    rolls: ref.watch(campRollsProvider),
-                    onReroll: () async {},
-                    onBanish: (_) async {},
-                    onRaise: () async {},
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: buildAppTheme(const ColorScheme.dark()),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(c.scale)),
+              child: child!,
+            ),
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      RollPowerRow(
+                        keyPrefix: 't',
+                        rolls: ref.watch(campRollsProvider),
+                        onReroll: () async {},
+                        onBanish: (_) async {},
+                        onRaise: () async {},
+                      ),
+                      WardMark(palette: ChartPalette.of(MapLook.night)),
+                    ],
                   ),
-                  WardMark(palette: ChartPalette.of(MapLook.night)),
-                ]),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
       await tester.tap(find.byKey(const Key('t_roll_banish')));

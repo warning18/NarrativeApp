@@ -28,8 +28,9 @@ void main() {
     towerBonfireOn = false;
   });
 
-  testWidgets('a first climb: the goal, the flag, a lighter first fight',
-      (tester) async {
+  testWidgets('a first climb: the goal, the flag, a lighter first fight', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     var rig = Rig152(tester, '/tmp/newcomer', AppLanguage.en);
     await rig.boot({'tutorial_enabled': false}, size: const Size(384, 832));
@@ -38,11 +39,15 @@ void main() {
     // line above Enter (and by the picture, to a screen reader); it goes
     // once a window has been lit (the user's decision of 26 December 2026).
     expect(find.byKey(const Key('tower_door_goal')), findsOneWidget);
-    expect(find.text('Reach the top of the Tower: 30\u00a0floors.'),
-        findsOneWidget,
-        reason: 'the door says the goal');
-    expect(tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
-        'Reach the top of the Tower: 30\u00a0floors.');
+    expect(
+      find.text('Reach the top of the Tower: 30\u00a0floors.'),
+      findsOneWidget,
+      reason: 'the door says the goal',
+    );
+    expect(
+      tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
+      'Reach the top of the Tower: 30\u00a0floors.',
+    );
 
     // French at 360: the sentence stays on one line, inside the page.
     rig = Rig152(tester, '/tmp/newcomer', AppLanguage.fr);
@@ -81,16 +86,20 @@ void main() {
     final run = climb152(1, events: 0).copyWith(floor: 2);
     for (final veteran in [false, true]) {
       rig = Rig152(tester, '/tmp/newcomer', AppLanguage.en);
-      await rig.boot({
-        ...runPrefs152(run),
-        'tutorial_enabled': false,
-        'tower_discovery_v1': veteran
-            ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
-                '"kept","fast","odds"]}'
-            : '{"unlocked":["stats","gear","dice","gold","weather","flag"]}',
-        'tower_inventory_hint_seen': true,
-        'fight_face_tip_seen': true,
-      }, size: const Size(384, 832), fightSeed: 3);
+      await rig.boot(
+        {
+          ...runPrefs152(run),
+          'tutorial_enabled': false,
+          'tower_discovery_v1': veteran
+              ? '{"unlocked":["stats","gear","dice","gold","marks","weather",'
+                    '"kept","fast","odds"]}'
+              : '{"unlocked":["stats","gear","dice","gold","weather","flag"]}',
+          'tower_inventory_hint_seen': true,
+          'fight_face_tip_seen': true,
+        },
+        size: const Size(384, 832),
+        fightSeed: 3,
+      );
       await rig.openTower();
       await rig.tapKey('tower_fight', rounds: 14);
       final enter = find.textContaining('Enter Battle');
@@ -103,16 +112,23 @@ void main() {
       await rig.settle(80);
       final who = veteran ? 'a veteran' : 'a first climb';
       expect(
-          find.byIcon(Icons.trending_up), veteran ? findsWidgets : findsNothing,
-          reason: '$who: the momentum');
-      expect(find.byIcon(Icons.flag_outlined),
-          veteran ? findsWidgets : findsNothing,
-          reason: '$who: the rounds');
+        find.byIcon(Icons.trending_up),
+        veteran ? findsWidgets : findsNothing,
+        reason: '$who: the momentum',
+      );
+      expect(
+        find.byIcon(Icons.flag_outlined),
+        veteran ? findsWidgets : findsNothing,
+        reason: '$who: the rounds',
+      );
       // Every foe's move is told in the Tower now (the user's rule of 26
       // December 2026, towerMovesAlwaysTold): no unread "?" to wait, so its
       // die shows on a first climb too (was: shown to a veteran only).
-      expect(rig.has('foe_die_chip_enemy_0'), isTrue,
-          reason: '$who: the foe\'s told die');
+      expect(
+        rig.has('foe_die_chip_enemy_0'),
+        isTrue,
+        reason: '$who: the foe\'s told die',
+      );
       expect(rig.has('foe_windup_sign'), isFalse);
       expect(tester.takeException(), isNull);
     }

@@ -20,19 +20,24 @@ class _Zero implements Random {
 }
 
 ShipState _ship({Map<ShipRoom, int> levels = const {}}) => ShipState(
-      hull: 100,
-      maxHull: 100,
-      layers: 0,
-      rooms: {
-        for (final room in ShipRoom.values)
-          room: RoomState(level: levels[room] ?? 1),
-      },
-      weapons: const [
-        ShipWeapon(
-            id: 'gun', name: 'Gun', nameFr: 'Canon', damage: 5, chargeTurns: 1),
-      ],
-      repairsPerRound: 1,
-    );
+  hull: 100,
+  maxHull: 100,
+  layers: 0,
+  rooms: {
+    for (final room in ShipRoom.values)
+      room: RoomState(level: levels[room] ?? 1),
+  },
+  weapons: const [
+    ShipWeapon(
+      id: 'gun',
+      name: 'Gun',
+      nameFr: 'Canon',
+      damage: 5,
+      chargeTurns: 1,
+    ),
+  ],
+  repairsPerRound: 1,
+);
 
 const _you = ShipCrew(
   id: 'player',
@@ -50,16 +55,15 @@ ShipBattle _battle({
   Map<ShipRoom, int> enemyLevels = const {ShipRoom.helm: 0},
   EnemyHabit habit = EnemyHabit.none,
   bool canFlee = true,
-}) =>
-    ShipBattle(
-      player: _ship(),
-      enemy: _ship(levels: enemyLevels),
-      crew: const [_you],
-      random: _Zero(),
-      habit: habit,
-      rules: const ShipBattleRules(weather: false, seaEvents: false),
-      canFlee: canFlee,
-    );
+}) => ShipBattle(
+  player: _ship(),
+  enemy: _ship(levels: enemyLevels),
+  crew: const [_you],
+  random: _Zero(),
+  habit: habit,
+  rules: const ShipBattleRules(weather: false, seaEvents: false),
+  canFlee: canFlee,
+);
 
 void _nextRound(ShipBattle b) {
   b.startEnemyPhase();
@@ -78,8 +82,11 @@ void main() {
     b.runForIt();
     expect(b.escape, 1);
     expect(b.canRun, isFalse, reason: 'once a turn');
-    expect(b.canFire(b.player.weapons.first), isFalse,
-        reason: 'no gun fires in a turn she runs');
+    expect(
+      b.canFire(b.player.weapons.first),
+      isFalse,
+      reason: 'no gun fires in a turn she runs',
+    );
     _nextRound(b);
     b.runForIt();
     expect(b.escape, 2);
@@ -108,9 +115,10 @@ void main() {
   });
 
   test('an enemy that closes the gap sets the run back a turn', () {
-    final b =
-        _battle(enemyLevels: const {ShipRoom.helm: 3}, habit: EnemyHabit.ram)
-          ..range = ShipRange.long;
+    final b = _battle(
+      enemyLevels: const {ShipRoom.helm: 3},
+      habit: EnemyHabit.ram,
+    )..range = ShipRange.long;
     b.runForIt();
     expect(b.escape, 1);
     b.startEnemyPhase();

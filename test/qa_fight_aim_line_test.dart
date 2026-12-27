@@ -51,29 +51,37 @@ Future<void> _enter(WidgetTester tester, GlobalKey boundary, Size size) async {
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 4,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, size);
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: RepaintBoundary(key: boundary, child: const MyApp())));
+      child: RepaintBoundary(key: boundary, child: const MyApp()),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['board_die'],
-        'equippedDiceId': 'board_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['board_die'],
+            'equippedDiceId': 'board_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -81,14 +89,18 @@ Future<void> _enter(WidgetTester tester, GlobalKey boundary, Size size) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   // The pre-battle page is shown the first time in a run of the tests; a
   // second fight in the same file opens straight on the board.
@@ -105,7 +117,11 @@ Future<void> _enter(WidgetTester tester, GlobalKey boundary, Size size) async {
 /// How many pixels of [rect] (logical pixels of the window) are exactly
 /// [color], read from the screen picture of [boundary].
 Future<int> _count(
-    WidgetTester tester, GlobalKey boundary, Rect rect, Color color) async {
+  WidgetTester tester,
+  GlobalKey boundary,
+  Rect rect,
+  Color color,
+) async {
   final bytes = await tester.runAsync(() async {
     final object =
         boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -132,8 +148,9 @@ Future<int> _count(
 void main() {
   // One fight, looked at in both widths (the window is resized under it): a
   // second fight opened in the same test file does not reach the board.
-  testWidgets('the aim line is drawn over the cards, to its target',
-      (tester) async {
+  testWidgets('the aim line is drawn over the cards, to its target', (
+    tester,
+  ) async {
     final boundary = GlobalKey();
     await _enter(tester, boundary, const Size(412, 860));
     await tapWhenEnabled(tester, 'Roll Dice');
@@ -148,36 +165,56 @@ void main() {
       tester.view.physicalSize = size;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.byKey(const Key('fight_aim_line')), findsOneWidget,
-          reason: 'at $size');
+      expect(
+        find.byKey(const Key('fight_aim_line')),
+        findsOneWidget,
+        reason: 'at $size',
+      );
 
       // The control: on the dice tray the line is on the screen.
       final tray = tester.getRect(find.byKey(const Key('fight_board_skin')));
       final onTray = await _count(tester, boundary, tray, _aim);
-      expect(onTray, greaterThan(20),
-          reason: 'the aim colour is on the dice tray at $size '
-              '(the line is drawn)');
+      expect(
+        onTray,
+        greaterThan(20),
+        reason:
+            'the aim colour is on the dice tray at $size '
+            '(the line is drawn)',
+      );
 
       // The line carries on over what is above the tray: it comes up out of
       // the tray, across the free ground under the cards, to the target's
       // card (it ends on the card's edge). The cards' own borders are the
       // same orange, so only the ground under the card is looked at.
-      final enemy = find
-          .byWidgetPredicate((w) => '${w.key}'.startsWith("[<'enemy_slot_"));
+      final enemy = find.byWidgetPredicate(
+        (w) => '${w.key}'.startsWith("[<'enemy_slot_"),
+      );
       expect(enemy, findsOneWidget);
       final card = tester.getRect(enemy);
       final ground = Rect.fromLTRB(0, card.bottom + 3, size.width, tray.top);
       final onGround = await _count(tester, boundary, ground, _aim);
-      expect(onGround, greaterThan(40),
-          reason: 'the aim line is on the screen above the dice tray at '
-              '$size ($onGround pixels of the aim colour in $ground), not '
-              "cut off at the tray's top edge");
+      expect(
+        onGround,
+        greaterThan(40),
+        reason:
+            'the aim line is on the screen above the dice tray at '
+            '$size ($onGround pixels of the aim colour in $ground), not '
+            "cut off at the tray's top edge",
+      );
       final nearCard = Rect.fromLTRB(
-          card.left, card.bottom + 3, card.right, card.bottom + 16);
+        card.left,
+        card.bottom + 3,
+        card.right,
+        card.bottom + 16,
+      );
       final atCard = await _count(tester, boundary, nearCard, _aim);
-      expect(atCard, greaterThan(4),
-          reason: 'the aim line reaches the target card at $size '
-              '($atCard pixels in $nearCard)');
+      expect(
+        atCard,
+        greaterThan(4),
+        reason:
+            'the aim line reaches the target card at $size '
+            '($atCard pixels in $nearCard)',
+      );
     }
     expect(tester.takeException(), isNull);
   });

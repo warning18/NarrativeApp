@@ -27,33 +27,46 @@ import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5,
-    int fightSeed = 1,
-    int? floor,
-    int events = 0,
-    double width = 412,
-    double height = 860}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int fightSeed = 1,
+  int? floor,
+  int events = 0,
+  double width = 412,
+  double height = 860,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
   usePhone(tester, Size(width, height));
-  await tester.pumpWidget(RepaintBoundary(
+  await tester.pumpWidget(
+    RepaintBoundary(
       key: key,
-      child: ProviderScope(overrides: [
-        // A fixed fight random: the roll is the same every run. Until
-        // v2.10.438 a Guard landing locked as it landed (the warrior's
-        // Steady Tower Face), with no die tile to tap; the seed is one whose
-        // first roll is a tile (Core's finding, 18 Dec).
-        fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
-      ], child: const MyApp())));
+      child: ProviderScope(
+        overrides: [
+          // A fixed fight random: the roll is the same every run. Until
+          // v2.10.438 a Guard landing locked as it landed (the warrior's
+          // Steady Tower Face), with no die tile to tap; the seed is one whose
+          // first roll is a tile (Core's finding, 18 Dec).
+          fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+        ],
+        child: const MyApp(),
+      ),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -68,7 +81,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -83,18 +97,23 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
 /// throw can still be running when the fight opens (QA's #1531).
 Future<void> _tapRoll(WidgetTester tester) async {
   final roll = find.ancestor(
-      of: find.byIcon(Icons.casino),
-      matching: find.bySubtype<ButtonStyleButton>());
+    of: find.byIcon(Icons.casino),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
   bool enabled() =>
       roll.evaluate().isNotEmpty &&
       tester.widget<ButtonStyleButton>(roll.first).onPressed != null;
   for (var i = 0; i < 100 && !enabled(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
-  expect(enabled(), isTrue,
-      reason: 'Roll never became enabled (the foes\' turn did not end)');
+  expect(
+    enabled(),
+    isTrue,
+    reason: 'Roll never became enabled (the foes\' turn did not end)',
+  );
   await tester.tap(find.byIcon(Icons.casino));
 }
 
@@ -102,18 +121,22 @@ Future<void> _tapRoll(WidgetTester tester) async {
 /// dice pictures have decoded (real time: a loaded runner is slow), so wait
 /// for them, up to 12 s, and fail with a clear message when they never come
 /// (QA's flake: a fixed number of pumps ran out on CI).
-Finder _dieTiles() => find.byWidgetPredicate((w) =>
-    w.key is ValueKey &&
-    '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+Finder _dieTiles() => find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey &&
+      '${(w.key as ValueKey).value}'.startsWith('die_tile_'),
+);
 
 Future<void> _waitForTiles(WidgetTester tester) async {
   final tiles = _dieTiles();
   final roll = find.ancestor(
-      of: find.byIcon(Icons.casino),
-      matching: find.bySubtype<ButtonStyleButton>());
+    of: find.byIcon(Icons.casino),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
   for (var i = 0; i < 120 && tiles.evaluate().isEmpty; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     // A tap on Roll that landed while the foes were still throwing is ignored
     // by the fight (no roll starts): if the button is idle and no die is on
@@ -125,8 +148,11 @@ Future<void> _waitForTiles(WidgetTester tester) async {
       await tester.tap(find.byIcon(Icons.casino));
     }
   }
-  expect(tiles.evaluate(), isNotEmpty,
-      reason: 'the die tiles never appeared after the roll');
+  expect(
+    tiles.evaluate(),
+    isNotEmpty,
+    reason: 'the die tiles never appeared after the roll',
+  );
 }
 
 void main() {
@@ -158,7 +184,8 @@ void main() {
     await _tapRoll(tester);
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await shot('t${i.toString().padLeft(2, '0')}');
       // The landing burst is rings and sparks, never a filled disc.
@@ -173,7 +200,8 @@ void main() {
     await tester.tap(tile.first);
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await shot('picked');
@@ -184,13 +212,17 @@ void main() {
 
   // The state of the user's screenshot: floor 5, Overseer Renn, the dice rolled
   // and settled, one die tapped once (its target shown). No disc behind the die.
-  testWidgets('a rolled die tapped once (Overseer Renn, floor 5)',
-      (tester) async {
+  testWidgets('a rolled die tapped once (Overseer Renn, floor 5)', (
+    tester,
+  ) async {
     final key = GlobalKey();
-    await _bootFight(tester, key,
-        seed: 2,
-        floor: 5,
-        height: double.tryParse(Platform.environment['SCREEN_H'] ?? '') ?? 860);
+    await _bootFight(
+      tester,
+      key,
+      seed: 2,
+      floor: 5,
+      height: double.tryParse(Platform.environment['SCREEN_H'] ?? '') ?? 860,
+    );
     expect(tester.takeException(), isNull);
     Future<void> shot(String name) async {
       if (shots == null) return;
@@ -208,7 +240,8 @@ void main() {
     await _tapRoll(tester);
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await shot('state-1-rolled');
@@ -217,18 +250,22 @@ void main() {
     await tester.tap(tile.first);
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await shot('state-2-tapped-once');
     // The plate under the dice is drawn larger from its foot: its dark archway
     // (a black ball behind the die on a short board) is cut off.
     expect(
-        find.ancestor(
-            of: find.byKey(const Key('fight_board_skin')),
-            matching: find.byWidgetPredicate((w) =>
-                w is Transform && w.transform.getMaxScaleOnAxis() > 1.3)),
-        findsOneWidget);
+      find.ancestor(
+        of: find.byKey(const Key('fight_board_skin')),
+        matching: find.byWidgetPredicate(
+          (w) => w is Transform && w.transform.getMaxScaleOnAxis() > 1.3,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_pouch.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -34,81 +35,88 @@ void main() {
   final data = towerDataFromAssets();
   const callings = ['warrior', 'mage', 'rogue', 'cleric', 'ranger'];
 
-  TowerRun start(
-          {int seed = 7,
-          int rules = 7,
-          List<String> perks = const [],
-          String raceId = 'human',
-          String professionId = 'warrior'}) =>
-      towerStart(
-          seed: seed,
-          raceId: raceId,
-          professionId: professionId,
-          perks: perks,
-          events: towerEventsLive,
-          rules: rules,
-          data: data);
+  TowerRun start({
+    int seed = 7,
+    int rules = 7,
+    List<String> perks = const [],
+    String raceId = 'human',
+    String professionId = 'warrior',
+  }) => towerStart(
+    seed: seed,
+    raceId: raceId,
+    professionId: professionId,
+    perks: perks,
+    events: towerEventsLive,
+    rules: rules,
+    data: data,
+  );
 
   /// [run] read back as if it had begun on [rules] (the same state).
   TowerRun asRules(TowerRun run, int rules) =>
       TowerRun.fromJson({...run.toJson(), 'rules': rules});
 
-  test('a climb begun on rules 7 stays; older rules stay; the pouches are on',
-      () {
-    expect(towerRulesLive, 33);
-    expect(towerRulesMax, 33);
-    expect(towerKnobRules, 7);
-    // On since v2.10.82 (the user's call, docs/qa/tower-pouch-2.10.81.md).
-    expect(towerPouchLive, isTrue);
-    expect(start(rules: 7).rules, 7);
-    expect(start(rules: 99).rules, towerRulesMax);
-    expect(start().pouches, isTrue);
-    // A climb saved before the pouches (no 'pouches' nor 'lootPouches')
-    // keeps them off.
-    final saved = start().toJson()
-      ..remove('pouches')
-      ..remove('lootPouches');
-    final old = TowerRun.fromJson(saved);
-    expect(old.pouches, isFalse);
-    expect(old.lootPouches, isFalse);
-    for (final rules in [1, 2, 3, 4, 5, 6]) {
-      expect(start(rules: rules).rules, rules);
-    }
-  });
+  test(
+    'a climb begun on rules 7 stays; older rules stay; the pouches are on',
+    () {
+      expect(towerRulesLive, 33);
+      expect(towerRulesMax, 33);
+      expect(towerKnobRules, 7);
+      // On since v2.10.82 (the user's call, docs/qa/tower-pouch-2.10.81.md).
+      expect(towerPouchLive, isTrue);
+      expect(start(rules: 7).rules, 7);
+      expect(start(rules: 99).rules, towerRulesMax);
+      expect(start().pouches, isTrue);
+      // A climb saved before the pouches (no 'pouches' nor 'lootPouches')
+      // keeps them off.
+      final saved = start().toJson()
+        ..remove('pouches')
+        ..remove('lootPouches');
+      final old = TowerRun.fromJson(saved);
+      expect(old.pouches, isFalse);
+      expect(old.lootPouches, isFalse);
+      for (final rules in [1, 2, 3, 4, 5, 6]) {
+        expect(start(rules: rules).rules, rules);
+      }
+    },
+  );
 
   group('K1 and K2: the curve of floors 6 to 10', () {
-    test('floors 6 to 10 by towerR7SurvivalScale on rules 7, as 6 elsewhere',
-        () {
-      for (final p in callings) {
-        for (var floor = 1; floor <= towerTop; floor++) {
-          final six = towerRulesScaleOf(6, p, floor: floor);
-          final seven = towerRulesScaleOf(7, p, floor: floor);
-          final knob = towerR7SurvivalScale[floor];
-          final boss =
-              (floor == towerR7BossFloor ? towerR7BossScale[p] ?? 1.0 : 1.0) *
-                  (towerR7ProfessionScale[p] ?? 1.0);
-          final expected = knob == null
-              ? six * boss
-              : six / towerSurvivalScale[floor - 1] * knob * boss;
-          expect(seven, closeTo(expected, 1e-9), reason: '$p floor $floor');
+    test(
+      'floors 6 to 10 by towerR7SurvivalScale on rules 7, as 6 elsewhere',
+      () {
+        for (final p in callings) {
+          for (var floor = 1; floor <= towerTop; floor++) {
+            final six = towerRulesScaleOf(6, p, floor: floor);
+            final seven = towerRulesScaleOf(7, p, floor: floor);
+            final knob = towerR7SurvivalScale[floor];
+            final boss =
+                (floor == towerR7BossFloor ? towerR7BossScale[p] ?? 1.0 : 1.0) *
+                (towerR7ProfessionScale[p] ?? 1.0);
+            final expected = knob == null
+                ? six * boss
+                : six / towerSurvivalScale[floor - 1] * knob * boss;
+            expect(seven, closeTo(expected, 1e-9), reason: '$p floor $floor');
+          }
         }
-      }
-      expect(towerR7SurvivalScale.keys, [6, 7, 8, 9, 10]);
-    });
+        expect(towerR7SurvivalScale.keys, [6, 7, 8, 9, 10]);
+      },
+    );
 
     test(
-        'the floor-10 boss: warrior and rogue ×.90, ranger ×.84, the others ×1',
-        () {
-      // The warrior since v2.10.344 (#1617).
-      expect(towerR7BossScale, {'warrior': .90, 'rogue': .90, 'ranger': .84});
-      for (final p in callings) {
-        final ten = towerRulesScaleOf(7, p, floor: 10) /
-            towerRulesScaleOf(6, p, floor: 10) /
-            (towerR7SurvivalScale[10]! / towerSurvivalScale[9]) /
-            (towerR7ProfessionScale[p] ?? 1.0);
-        expect(ten, closeTo(towerR7BossScale[p] ?? 1.0, 1e-9), reason: p);
-      }
-    });
+      'the floor-10 boss: warrior and rogue ×.90, ranger ×.84, the others ×1',
+      () {
+        // The warrior since v2.10.344 (#1617).
+        expect(towerR7BossScale, {'warrior': .90, 'rogue': .90, 'ranger': .84});
+        for (final p in callings) {
+          final ten =
+              towerRulesScaleOf(7, p, floor: 10) /
+              towerRulesScaleOf(6, p, floor: 10) /
+              (towerR7SurvivalScale[10]! / towerSurvivalScale[9]) /
+              (towerR7ProfessionScale[p] ?? 1.0);
+          expect(ten, closeTo(towerR7BossScale[p] ?? 1.0, 1e-9), reason: p);
+        }
+      },
+    );
 
     test('K6: the ranger ×1.05 on every floor, the others ×1', () {
       expect(towerR7ProfessionScale, {'ranger': 1.05});
@@ -121,11 +129,14 @@ void main() {
       final seven = towerFloorsFor(seed, data.enemies, events: 2, rules: 7);
       for (var f = 0; f < 6; f++) {
         for (final unlocks in [0, 10]) {
-          final elf = seven[f].damageFor('elf', 'warrior', unlocks) /
+          final elf =
+              seven[f].damageFor('elf', 'warrior', unlocks) /
               six[f].damageFor('elf', 'warrior', unlocks);
           expect(elf, closeTo(f < 4 ? .85 : 1.0, 1e-9), reason: 'floor $f');
-          expect(seven[f].damageFor('human', 'warrior', unlocks),
-              six[f].damageFor('human', 'warrior', unlocks));
+          expect(
+            seven[f].damageFor('human', 'warrior', unlocks),
+            six[f].damageFor('human', 'warrior', unlocks),
+          );
         }
       }
     }
@@ -170,7 +181,11 @@ void main() {
       // The batch of rules 6 plays no spell first and takes every bargain.
       for (var seed = 1; seed <= 6; seed++) {
         final run = playTowerRun(
-            seed: seed, data: data, events: towerEventsLive, rules: 6);
+          seed: seed,
+          data: data,
+          events: towerEventsLive,
+          rules: 6,
+        );
         expect(run.bargains.values.every((cut) => cut > 0), isTrue);
       }
     });
@@ -179,12 +194,20 @@ void main() {
   test('a rules-7 climb saves and loads as it was', () {
     for (var seed = 1; seed <= 4; seed++) {
       var run = playTowerRun(
-          seed: seed, data: data, events: towerEventsLive, rules: 7);
+        seed: seed,
+        data: data,
+        events: towerEventsLive,
+        rules: 7,
+      );
       expect(run.rules, 7);
       run = run.copyWith(
-          tableKey: '4:levelUp:1', tableRerolls: 2, tableBanished: true);
+        tableKey: '4:levelUp:1',
+        tableRerolls: 2,
+        tableBanished: true,
+      );
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
       expect(back.toJson(), run.toJson());
       expect(back.rules, 7);
       expect(back.tableKey, '4:levelUp:1');
@@ -211,58 +234,79 @@ void main() {
       final run = start(rules: rules, perks: const [towerPerkFreeHand]);
       final hero = towerHeroOf(run, data);
       final at = run.copyWith(
-          floor: 4, status: TowerStatus.choosing, coins: 30, health: 999);
+        floor: 4,
+        status: TowerStatus.choosing,
+        coins: 30,
+        health: 999,
+      );
       return at.copyWith(
-          offer: towerRunLootFor(at, data, hero), table: TowerTableKind.loot);
+        offer: towerRunLootFor(at, data, hero),
+        table: TowerTableKind.loot,
+      );
     }
 
-    test('a free loot reroll, then the Level Up\'s first is free too (5 on 6)',
-        () {
-      for (final rules in [6, 7]) {
-        final loot = lootTable(rules);
-        expect(towerRerollPriceOf(loot), 0);
-        final rerolled = towerReroll(loot, data);
-        expect(rerolled.coins, loot.coins, reason: 'rules $rules: free');
-        expect(rerolled.rerolls[4], 1);
-        // The floor's Level Up table, on the same floor.
-        final levelUp = rerolled.copyWith(
+    test(
+      'a free loot reroll, then the Level Up\'s first is free too (5 on 6)',
+      () {
+        for (final rules in [6, 7]) {
+          final loot = lootTable(rules);
+          expect(towerRerollPriceOf(loot), 0);
+          final rerolled = towerReroll(loot, data);
+          expect(rerolled.coins, loot.coins, reason: 'rules $rules: free');
+          expect(rerolled.rerolls[4], 1);
+          // The floor's Level Up table, on the same floor.
+          final levelUp = rerolled.copyWith(
             table: TowerTableKind.levelUp,
             offer: towerRunOfferFor(
-                rerolled, data, 4, towerHeroOf(rerolled, data),
-                levelUp: true),
-            loot: {4: rerolled.offer.first});
-        expect(towerRerollPriceOf(levelUp), rules == 7 ? 0 : 5,
-            reason: 'rules $rules');
-        final again = towerReroll(levelUp, data);
-        expect(levelUp.coins - again.coins, rules == 7 ? 0 : 5);
-        // The table's second reroll is paid on both.
-        expect(
+              rerolled,
+              data,
+              4,
+              towerHeroOf(rerolled, data),
+              levelUp: true,
+            ),
+            loot: {4: rerolled.offer.first},
+          );
+          expect(
+            towerRerollPriceOf(levelUp),
+            rules == 7 ? 0 : 5,
+            reason: 'rules $rules',
+          );
+          final again = towerReroll(levelUp, data);
+          expect(levelUp.coins - again.coins, rules == 7 ? 0 : 5);
+          // The table's second reroll is paid on both.
+          expect(
             towerRerollPriceOf(again),
             rules == 7
                 ? towerRerollPrice + towerRerollStep
-                : towerRerollPrice + 2 * towerRerollStep);
-      }
-    });
+                : towerRerollPrice + 2 * towerRerollStep,
+          );
+        }
+      },
+    );
 
     test('one banish a table: a second Level Up on a floor can banish too', () {
       for (final rules in [6, 7]) {
         final run = start(rules: rules).copyWith(
-            floor: 6,
-            status: TowerStatus.choosing,
-            coins: 30,
-            table: TowerTableKind.levelUp,
-            offer: skills);
+          floor: 6,
+          status: TowerStatus.choosing,
+          coins: 30,
+          table: TowerTableKind.levelUp,
+          offer: skills,
+        );
         expect(towerCanBanish(run, 0), isTrue);
         final once = towerBanish(run, 0);
         expect(once.banished.values, ['skill_a']);
         expect(towerCanBanish(once, 0), isFalse, reason: 'one a table');
         // The floor's next Level Up table (the first one dealt).
-        final next = once.copyWith(levelUps: {
-          6: [skills[1]],
-        }, offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'skill_d'),
-          TowerReward(TowerRewardKind.skill, id: 'skill_e'),
-        ]);
+        final next = once.copyWith(
+          levelUps: {
+            6: [skills[1]],
+          },
+          offer: const [
+            TowerReward(TowerRewardKind.skill, id: 'skill_d'),
+            TowerReward(TowerRewardKind.skill, id: 'skill_e'),
+          ],
+        );
         expect(towerCanBanish(next, 0), rules == 7, reason: 'rules $rules');
         if (rules == 7) {
           final twice = towerBanish(next, 0);
@@ -280,10 +324,13 @@ void main() {
       for (var guard = 0; guard < 80 && !run.isOver; guard++) {
         if (run.status == TowerStatus.climbing) {
           final hero = towerHeroOf(run, data);
-          run = towerAfterFight(run, data,
-              won: true,
-              healthLeft: hero.maxHealth,
-              maxHealthBefore: hero.maxHealth);
+          run = towerAfterFight(
+            run,
+            data,
+            won: true,
+            healthLeft: hero.maxHealth,
+            maxHealthBefore: hero.maxHealth,
+          );
           continue;
         }
         if (run.offer.isNotEmpty && run.table != TowerTableKind.oath) {
@@ -292,12 +339,17 @@ void main() {
           final redrawn = run.table == TowerTableKind.loot
               ? (
                   towerRunLootFor(run, data, hero),
-                  towerRunLootFor(six, data, towerHeroOf(six, data))
+                  towerRunLootFor(six, data, towerHeroOf(six, data)),
                 )
               : (
                   towerRunOfferFor(run, data, run.floor, hero, levelUp: true),
-                  towerRunOfferFor(six, data, six.floor, towerHeroOf(six, data),
-                      levelUp: true)
+                  towerRunOfferFor(
+                    six,
+                    data,
+                    six.floor,
+                    towerHeroOf(six, data),
+                    levelUp: true,
+                  ),
                 );
           expect(redrawn.$1, redrawn.$2, reason: 'seed $seed ${run.floor}');
         }

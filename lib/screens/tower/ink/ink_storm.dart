@@ -44,12 +44,13 @@ double towerGustAt(double t) {
 
 /// Rain driven by wind, over the whole screen, with the lightning.
 class InkStormLayer extends StatefulWidget {
-  const InkStormLayer(
-      {super.key,
-      this.seed = 1,
-      this.startAt = 0,
-      this.sand = false,
-      this.intensity = 1});
+  const InkStormLayer({
+    super.key,
+    this.seed = 1,
+    this.startAt = 0,
+    this.sand = false,
+    this.intensity = 1,
+  });
 
   final int seed;
 
@@ -96,20 +97,24 @@ class _InkStormLayerState extends State<InkStormLayer>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: RepaintBoundary(
-          child: CustomPaint(
-            key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
-            size: Size.infinite,
-            painter: _StormPainter(
-                time, widget.seed, frameReduce ?? false, widget.sand),
-          ),
+    child: RepaintBoundary(
+      child: CustomPaint(
+        key: Key(widget.sand ? 'tower_sandstorm' : 'tower_storm'),
+        size: Size.infinite,
+        painter: _StormPainter(
+          time,
+          widget.seed,
+          frameReduce ?? false,
+          widget.sand,
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _StormPainter extends CustomPainter {
   _StormPainter(this.time, this.seed, this.still, this.sand)
-      : super(repaint: time);
+    : super(repaint: time);
 
   final ValueNotifier<double> time;
   final int seed;
@@ -122,17 +127,17 @@ class _StormPainter extends CustomPainter {
   static final Map<int, Float64List> _tables = {};
 
   static Float64List _table(int seed) => _tables.putIfAbsent(seed, () {
-        final r = math.Random(seed);
-        final t = Float64List(_drops * 5);
-        for (var i = 0; i < _drops; i++) {
-          t[i * 5] = r.nextDouble();
-          t[i * 5 + 1] = 760 + r.nextDouble() * 420;
-          t[i * 5 + 2] = 12 + r.nextDouble() * 12;
-          t[i * 5 + 3] = r.nextDouble();
-          t[i * 5 + 4] = r.nextDouble() < 0.4 ? 1 : 0;
-        }
-        return t;
-      });
+    final r = math.Random(seed);
+    final t = Float64List(_drops * 5);
+    for (var i = 0; i < _drops; i++) {
+      t[i * 5] = r.nextDouble();
+      t[i * 5 + 1] = 760 + r.nextDouble() * 420;
+      t[i * 5 + 2] = 12 + r.nextDouble() * 12;
+      t[i * 5 + 3] = r.nextDouble();
+      t[i * 5 + 4] = r.nextDouble() < 0.4 ? 1 : 0;
+    }
+    return t;
+  });
 
   static final Paint _near = Paint()
     ..strokeCap = StrokeCap.butt
@@ -168,8 +173,11 @@ class _StormPainter extends CustomPainter {
       final span = w + len * 2;
       final x = ((t * speed + tb[i * 5 + 3] * span) % span) - len;
       final y = (tb[i * 5] * h + 0.12 * x) % h;
-      canvas.drawLine(Offset(x, y), Offset(x + len, y + 0.12 * len),
-          tb[i * 5 + 4] == 1 ? _sandFar : _sandNear);
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x + len, y + 0.12 * len),
+        tb[i * 5 + 4] == 1 ? _sandFar : _sandNear,
+      );
     }
   }
 
@@ -190,13 +198,18 @@ class _StormPainter extends CustomPainter {
       final span = h + len * 2;
       final y = ((t * speed + tb[i * 5 + 3] * span) % span) - len;
       final x = (tb[i * 5] * w + slant * y) % w;
-      canvas.drawLine(Offset(x, y), Offset(x + slant * len, y + len),
-          tb[i * 5 + 4] == 1 ? _far : _near);
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x + slant * len, y + len),
+        tb[i * 5 + 4] == 1 ? _far : _near,
+      );
     }
     final flash = still ? 0.0 : towerLightningAt(t, seed: seed);
     if (flash > 0.005) {
-      canvas.drawRect(Offset.zero & size,
-          Paint()..color = inkPaper.withValues(alpha: 0.34 * flash));
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = inkPaper.withValues(alpha: 0.34 * flash),
+      );
     }
   }
 
@@ -226,14 +239,14 @@ class _InkEmberLayerState extends State<InkEmberLayer>
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: RepaintBoundary(
-          child: CustomPaint(
-            key: const Key('tower_embers'),
-            size: Size.infinite,
-            painter: _EmberPainter(time, widget.count, frameReduce ?? false),
-          ),
-        ),
-      );
+    child: RepaintBoundary(
+      child: CustomPaint(
+        key: const Key('tower_embers'),
+        size: Size.infinite,
+        painter: _EmberPainter(time, widget.count, frameReduce ?? false),
+      ),
+    ),
+  );
 }
 
 class _EmberPainter extends CustomPainter {
@@ -247,21 +260,21 @@ class _EmberPainter extends CustomPainter {
   static final Map<int, Float64List> _tables = {};
 
   static Float64List _table(int count) => _tables.putIfAbsent(count, () {
-        final r = math.Random(count * 31 + 5);
-        final t = Float64List(count * 4);
-        for (var i = 0; i < count; i++) {
-          t[i * 4] = r.nextDouble();
-          t[i * 4 + 1] = 26 + r.nextDouble() * 44;
-          t[i * 4 + 2] = r.nextDouble();
-          t[i * 4 + 3] = (2 + r.nextInt(2)).toDouble();
-        }
-        return t;
-      });
+    final r = math.Random(count * 31 + 5);
+    final t = Float64List(count * 4);
+    for (var i = 0; i < count; i++) {
+      t[i * 4] = r.nextDouble();
+      t[i * 4 + 1] = 26 + r.nextDouble() * 44;
+      t[i * 4 + 2] = r.nextDouble();
+      t[i * 4 + 3] = (2 + r.nextInt(2)).toDouble();
+    }
+    return t;
+  });
 
   static final List<Color> _colours = [
     Palette.emberDark,
     Palette.goldDark,
-    Palette.crackEmber
+    Palette.crackEmber,
   ];
   static final Paint _paint = Paint()..isAntiAlias = false;
 
@@ -283,8 +296,9 @@ class _EmberPainter extends CustomPainter {
       // A pixel grid: the sparks stand on whole pixels, like the art.
       final x = ((x0 * w + sway) / 2).floorToDouble() * 2;
       final y = h - (rise / 2).floorToDouble() * 2;
-      _paint.color =
-          _colours[i % _colours.length].withValues(alpha: 0.4 + 0.6 * fade);
+      _paint.color = _colours[i % _colours.length].withValues(
+        alpha: 0.4 + 0.6 * fade,
+      );
       canvas.drawRect(Rect.fromLTWH(x, y, side * 2, side * 2), _paint);
     }
   }
@@ -346,42 +360,41 @@ class _DriftPainter extends CustomPainter {
   static final Map<WeatherKind, Float64List> _tables = {};
 
   static Float64List _table(WeatherKind kind) => _tables.putIfAbsent(kind, () {
-        final r = math.Random(kind.index * 17 + 3);
-        switch (kind) {
-          case WeatherKind.rain:
-            final t = Float64List(48 * 5);
-            for (var i = 0; i < 48; i++) {
-              t[i * 5] = r.nextDouble();
-              t[i * 5 + 1] = 620 + r.nextDouble() * 300;
-              t[i * 5 + 2] = 9 + r.nextDouble() * 8;
-              t[i * 5 + 3] = r.nextDouble();
-            }
-            return t;
-          case WeatherKind.ash:
-            final t = Float64List(56 * 5);
-            for (var i = 0; i < 56; i++) {
-              t[i * 5] = r.nextDouble();
-              t[i * 5 + 1] = 16 + r.nextDouble() * 24;
-              t[i * 5 + 2] = r.nextDouble();
-              t[i * 5 + 3] = r.nextBool() ? 2 : 3;
-              t[i * 5 + 4] = 0.35 + 0.4 * r.nextDouble();
-            }
-            return t;
-          default:
-            // Dust: a thick haze of sand motes, 2 to 4 px, some streaked by
-            // the wind (the user: "a thicker, clearly visible dust drift").
-            final t = Float64List(_dustCount * 5);
-            for (var i = 0; i < _dustCount; i++) {
-              t[i * 5] = r.nextDouble();
-              t[i * 5 + 1] = 16 + r.nextDouble() * 34;
-              t[i * 5 + 2] = r.nextDouble();
-              t[i * 5 + 3] = 0.3 + 0.45 * r.nextDouble();
-              t[i * 5 + 4] =
-                  2.0 + 2 * r.nextInt(2) + (r.nextInt(5) == 0 ? 2 : 0);
-            }
-            return t;
+    final r = math.Random(kind.index * 17 + 3);
+    switch (kind) {
+      case WeatherKind.rain:
+        final t = Float64List(48 * 5);
+        for (var i = 0; i < 48; i++) {
+          t[i * 5] = r.nextDouble();
+          t[i * 5 + 1] = 620 + r.nextDouble() * 300;
+          t[i * 5 + 2] = 9 + r.nextDouble() * 8;
+          t[i * 5 + 3] = r.nextDouble();
         }
-      });
+        return t;
+      case WeatherKind.ash:
+        final t = Float64List(56 * 5);
+        for (var i = 0; i < 56; i++) {
+          t[i * 5] = r.nextDouble();
+          t[i * 5 + 1] = 16 + r.nextDouble() * 24;
+          t[i * 5 + 2] = r.nextDouble();
+          t[i * 5 + 3] = r.nextBool() ? 2 : 3;
+          t[i * 5 + 4] = 0.35 + 0.4 * r.nextDouble();
+        }
+        return t;
+      default:
+        // Dust: a thick haze of sand motes, 2 to 4 px, some streaked by
+        // the wind (the user: "a thicker, clearly visible dust drift").
+        final t = Float64List(_dustCount * 5);
+        for (var i = 0; i < _dustCount; i++) {
+          t[i * 5] = r.nextDouble();
+          t[i * 5 + 1] = 16 + r.nextDouble() * 34;
+          t[i * 5 + 2] = r.nextDouble();
+          t[i * 5 + 3] = 0.3 + 0.45 * r.nextDouble();
+          t[i * 5 + 4] = 2.0 + 2 * r.nextInt(2) + (r.nextInt(5) == 0 ? 2 : 0);
+        }
+        return t;
+    }
+  });
 
   static final Paint _rain = Paint()
     ..isAntiAlias = false
@@ -409,12 +422,18 @@ class _DriftPainter extends CustomPainter {
           final y = (t * tb[i * 5 + 1] + phase * h) % h;
           final x = tb[i * 5] * w + math.sin(t * 0.8 + phase * 6.2832) * 14;
           final s = tb[i * 5 + 3];
-          _paint.color = (i % 5 == 0 ? inkPaper : inkGrey)
-              .withValues(alpha: tb[i * 5 + 4]);
+          _paint.color = (i % 5 == 0 ? inkPaper : inkGrey).withValues(
+            alpha: tb[i * 5 + 4],
+          );
           canvas.drawRect(
-              Rect.fromLTWH((x / 2).floorToDouble() * 2,
-                  (y / 2).floorToDouble() * 2, s, s),
-              _paint);
+            Rect.fromLTWH(
+              (x / 2).floorToDouble() * 2,
+              (y / 2).floorToDouble() * 2,
+              s,
+              s,
+            ),
+            _paint,
+          );
         }
       default:
         for (var i = 0; i < _dustCount; i++) {
@@ -422,16 +441,19 @@ class _DriftPainter extends CustomPainter {
           final x = (t * tb[i * 5 + 1] + phase * w) % w;
           final y = tb[i * 5] * h + math.sin(t * 0.6 + phase * 6.2832) * 8;
           final side = tb[i * 5 + 4];
-          _paint.color =
-              (i % 3 == 0 ? inkGrey : inkSand).withValues(alpha: tb[i * 5 + 3]);
+          _paint.color = (i % 3 == 0 ? inkGrey : inkSand).withValues(
+            alpha: tb[i * 5 + 3],
+          );
           // The bigger motes are streaked sideways, like blown grit.
           canvas.drawRect(
-              Rect.fromLTWH(
-                  (x / 2).floorToDouble() * 2,
-                  (y / 2).floorToDouble() * 2,
-                  side > 4 ? side * 2 : side,
-                  side > 4 ? 2 : side),
-              _paint);
+            Rect.fromLTWH(
+              (x / 2).floorToDouble() * 2,
+              (y / 2).floorToDouble() * 2,
+              side > 4 ? side * 2 : side,
+              side > 4 ? 2 : side,
+            ),
+            _paint,
+          );
         }
     }
   }

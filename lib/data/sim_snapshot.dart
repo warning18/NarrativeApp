@@ -71,10 +71,11 @@ Map<String, dynamic> simSessionSave({
     'potionCount': c.potions,
     'flags': flags.toList()..sort(),
     'equippedItemIds': c.equippedBySlot.values.toList()..sort(),
-    'inventoryItemIds': c.ownedItemIds
-        .where((id) => !c.equippedBySlot.containsValue(id))
-        .toList()
-      ..sort(),
+    'inventoryItemIds':
+        c.ownedItemIds
+            .where((id) => !c.equippedBySlot.containsValue(id))
+            .toList()
+          ..sort(),
     'unlockedSkillIds': c.unlockedSkillIds.toList()..sort(),
     // By die, as PlayerSession holds them: the sim keeps the faces of the
     // die in play only.

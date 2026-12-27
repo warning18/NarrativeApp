@@ -23,22 +23,26 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5,
-    int? floor,
-    int events = 0,
-    double width = 412,
-    bool stopAtFloor = false,
-    bool stopAtMenu = false,
-    int settleSeconds = 0}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  double width = 412,
+  bool stopAtFloor = false,
+  bool stopAtMenu = false,
+  int settleSeconds = 0,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: Platform.environment['SHOT_JOB'] ?? 'warrior',
-      data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: Platform.environment['SHOT_JOB'] ?? 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -46,7 +50,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   });
   usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -61,7 +69,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   if (stopAtMenu) {
@@ -102,25 +111,30 @@ void main() {
     });
   }
 
-  testWidgets('the Tower start screen after 12 s', skip: shots == null,
-      (tester) async {
+  testWidgets('the Tower start screen after 12 s', skip: shots == null, (
+    tester,
+  ) async {
     final key = GlobalKey();
-    await _bootFight(tester, key,
-        floor: 1, seed: 5, stopAtMenu: true, settleSeconds: 12);
+    await _bootFight(
+      tester,
+      key,
+      floor: 1,
+      seed: 5,
+      stopAtMenu: true,
+      settleSeconds: 12,
+    );
     await shoot(tester, key, 'menu');
   });
 
-  for (final (name, floor, seed) in [
-    ('boss', 5, 16),
-    ('ordinary', 3, 5),
-  ]) {
+  for (final (name, floor, seed) in [('boss', 5, 16), ('ordinary', 3, 5)]) {
     testWidgets('the fight, $name', skip: shots == null, (tester) async {
       final key = GlobalKey();
       await _bootFight(tester, key, floor: floor, seed: seed);
       await tester.runAsync(() async {});
       for (var i = 0; i < 60; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       await shoot(tester, key, 'fight-$name');

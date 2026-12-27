@@ -23,19 +23,20 @@ import 'support/fonts.dart';
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
-  testWidgets('the weights on real choices', skip: shots == null,
-      (tester) async {
+  testWidgets('the weights on real choices', skip: shots == null, (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await tester.runAsync(StoryFrames.instance.preload);
-    final dag =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
-    final factions =
-        jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-            as Map<String, dynamic>;
-    final subclans =
-        jsonDecode(File('assets/gamedata/subclans.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final dag = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final factions = jsonDecode(
+      File('assets/gamedata/factions.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final subclans = jsonDecode(
+      File('assets/gamedata/subclans.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final subclanClans = {
       for (final e in subclans.entries)
         e.key: (e.value as Map)['clan']?.toString() ?? '',
@@ -43,19 +44,23 @@ void main() {
 
     StoryChoice find(String node, String startsWith) {
       final raw = ((dag[node] as Map)['choices'] as List).firstWhere(
-          (c) => (c as Map)['text'].toString().startsWith(startsWith));
+        (c) => (c as Map)['text'].toString().startsWith(startsWith),
+      );
       return StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map));
     }
 
     // A plain one: the first choice whose effects are only the story's flags.
-    final plain = [
-      for (final node in dag.values)
-        for (final raw in (node as Map)['choices'] as List? ?? const [])
-          StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map)),
-    ].firstWhere((c) =>
-        choiceWeightOf(c) == ChoiceWeight.plain &&
-        c.text.length > 24 &&
-        c.text.length < 48);
+    final plain =
+        [
+          for (final node in dag.values)
+            for (final raw in (node as Map)['choices'] as List? ?? const [])
+              StoryChoice.fromJson(Map<String, dynamic>.from(raw as Map)),
+        ].firstWhere(
+          (c) =>
+              choiceWeightOf(c) == ChoiceWeight.plain &&
+              c.text.length > 24 &&
+              c.text.length < 48,
+        );
     final choices = [
       plain,
       find('2010', 'Walk the stalls'),
@@ -69,74 +74,93 @@ void main() {
     tester.view.physicalSize = const Size(360, 760);
     final key = GlobalKey();
     for (final dark in [true, false]) {
-      await tester.pumpWidget(RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: buildAppTheme(AppPalette.stitchedInk
-              .schemeFor(dark ? Brightness.dark : Brightness.light)),
-          home: Builder(builder: (c) {
-            final ink = InkColors.of(c);
-            return Scaffold(
-              appBar: AppBar(title: const Text('Choices')),
-              body: ListView(
-                physics: const NeverScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(14),
-                children: [
-                  for (final choice in choices) ...[
-                    Builder(builder: (_) {
-                      final clan = choiceClanOf(choice,
-                          subclanClans: subclanClans,
-                          clans: factions.keys.toSet());
-                      final weight = choiceWeightOf(choice);
-                      final color = clan.isEmpty
-                          ? null
-                          : Color(int.parse(
-                                  (factions[clan]['color'] as String)
-                                      .substring(1),
-                                  radix: 16) |
-                              0xFF000000);
-                      final tag = choice.alignmentMod != 0
-                          ? ChoiceTag(
-                              'Alignment ${choice.alignmentMod > 0 ? '+' : '−'}${choice.alignmentMod.abs()}',
-                              ink.voidColor)
-                          : null;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                  '${weight.name}${clan.isEmpty ? '' : ' · $clan'}',
-                                  style: TextStyle(
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAppTheme(
+              AppPalette.stitchedInk.schemeFor(
+                dark ? Brightness.dark : Brightness.light,
+              ),
+            ),
+            home: Builder(
+              builder: (c) {
+                final ink = InkColors.of(c);
+                return Scaffold(
+                  appBar: AppBar(title: const Text('Choices')),
+                  body: ListView(
+                    physics: const NeverScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(14),
+                    children: [
+                      for (final choice in choices) ...[
+                        Builder(
+                          builder: (_) {
+                            final clan = choiceClanOf(
+                              choice,
+                              subclanClans: subclanClans,
+                              clans: factions.keys.toSet(),
+                            );
+                            final weight = choiceWeightOf(choice);
+                            final color = clan.isEmpty
+                                ? null
+                                : Color(
+                                    int.parse(
+                                          (factions[clan]['color'] as String)
+                                              .substring(1),
+                                          radix: 16,
+                                        ) |
+                                        0xFF000000,
+                                  );
+                            final tag = choice.alignmentMod != 0
+                                ? ChoiceTag(
+                                    'Alignment ${choice.alignmentMod > 0 ? '+' : '−'}${choice.alignmentMod.abs()}',
+                                    ink.voidColor,
+                                  )
+                                : null;
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 4),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${weight.name}${clan.isEmpty ? '' : ' · $clan'}',
+                                    style: TextStyle(
                                       fontFamily: InkFonts.system,
                                       fontSize: 9,
-                                      color: ink.ash)),
-                              const SizedBox(height: 3),
-                              ChoiceCard(
-                                icon: Icons.chat_bubble_outline,
-                                color: ink.tide,
-                                text: choice.text,
-                                goLabel: 'Go',
-                                tag: tag,
-                                weight: weight,
-                                clanColor: color,
-                                richTier: (choice.grantsBannerPieceId ?? '')
-                                        .isNotEmpty
-                                    ? CardTier.legendary
-                                    : CardTier.epic,
+                                      color: ink.ash,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  ChoiceCard(
+                                    icon: Icons.chat_bubble_outline,
+                                    color: ink.tide,
+                                    text: choice.text,
+                                    goLabel: 'Go',
+                                    tag: tag,
+                                    weight: weight,
+                                    clanColor: color,
+                                    richTier:
+                                        (choice.grantsBannerPieceId ?? '')
+                                            .isNotEmpty
+                                        ? CardTier.legendary
+                                        : CardTier.epic,
+                                  ),
+                                ],
                               ),
-                            ]),
-                      );
-                    }),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              ),
-            );
-          }),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       for (var i = 0; i < 3; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -145,8 +169,7 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       File('$shots/choice-cards-${dark ? 'dark' : 'light'}.png')

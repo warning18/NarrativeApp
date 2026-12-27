@@ -67,8 +67,9 @@ Map<String, dynamic> simGameConfig() => simTable('game_config');
 
 /// The story graph as the simulator walks it.
 StoryData simStory() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),

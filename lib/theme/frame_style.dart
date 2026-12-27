@@ -41,12 +41,12 @@ enum EnvDecor {
 
   /// The file prefix of the set in assets/ui/frames/env.
   String get file => switch (this) {
-        sacredVoid => 'sacred_void',
-        towerNight => 'tower_night',
-        towerStone => 'tower_stone',
-        towerVoid => 'tower_void',
-        _ => name,
-      };
+    sacredVoid => 'sacred_void',
+    towerNight => 'tower_night',
+    towerStone => 'tower_stone',
+    towerVoid => 'tower_void',
+    _ => name,
+  };
 }
 
 /// The pieces of the kit a [FrameBorder] can wear: the file, the art size
@@ -105,14 +105,13 @@ class FrameStyle extends ThemeExtension<FrameStyle> {
     double? compactScale,
     double? largeScale,
     int? seed,
-  }) =>
-      FrameStyle(
-        material: material ?? this.material,
-        env: env ?? this.env,
-        compactScale: compactScale ?? this.compactScale,
-        largeScale: largeScale ?? this.largeScale,
-        seed: seed ?? this.seed,
-      );
+  }) => FrameStyle(
+    material: material ?? this.material,
+    env: env ?? this.env,
+    compactScale: compactScale ?? this.compactScale,
+    largeScale: largeScale ?? this.largeScale,
+    seed: seed ?? this.seed,
+  );
 
   @override
   FrameStyle lerp(FrameStyle? other, double t) =>
@@ -151,11 +150,11 @@ abstract final class FrameImages {
   }
 
   static List<String> _keys(FrameMaterial m, EnvDecor env) => [
-        for (final p in FramePiece.values) _key(m.name, p.file),
-        if (env != EnvDecor.none)
-          for (final part in ['top', 'bottom', 'corner'])
-            for (var i = 0; i < 3; i++) _key('env', '${env.file}_${part}_$i'),
-      ];
+    for (final p in FramePiece.values) _key(m.name, p.file),
+    if (env != EnvDecor.none)
+      for (final part in ['top', 'bottom', 'corner'])
+        for (var i = 0; i < 3; i++) _key('env', '${env.file}_${part}_$i'),
+  ];
 
   /// Whether every piece of [m] and sprite of [env] is loaded.
   static bool ready(FrameMaterial m, EnvDecor env) =>
@@ -425,7 +424,11 @@ class FrameBorder extends OutlinedBorder {
             img,
             Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
             Rect.fromLTWH(
-                x, bottom ? rect.bottom - h : rect.top, img.width * k, h),
+              x,
+              bottom ? rect.bottom - h : rect.top,
+              img.width * k,
+              h,
+            ),
             paint,
           );
         }
@@ -463,18 +466,17 @@ class FrameBorder extends OutlinedBorder {
     bool? fillCenter,
     Color? plate,
     EnvParts? envParts,
-  }) =>
-      FrameBorder(
-        piece: piece ?? this.piece,
-        material: material ?? this.material,
-        env: env ?? this.env,
-        pixel: pixel ?? this.pixel,
-        seed: seed ?? this.seed,
-        fillCenter: fillCenter ?? this.fillCenter,
-        envPixel: envPixel,
-        plate: plate ?? this.plate,
-        envParts: envParts ?? this.envParts,
-      );
+  }) => FrameBorder(
+    piece: piece ?? this.piece,
+    material: material ?? this.material,
+    env: env ?? this.env,
+    pixel: pixel ?? this.pixel,
+    seed: seed ?? this.seed,
+    fillCenter: fillCenter ?? this.fillCenter,
+    envPixel: envPixel,
+    plate: plate ?? this.plate,
+    envParts: envParts ?? this.envParts,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -490,5 +492,13 @@ class FrameBorder extends OutlinedBorder {
 
   @override
   int get hashCode => Object.hash(
-      piece, material, env, pixel, seed, fillCenter, plate, envParts);
+    piece,
+    material,
+    env,
+    pixel,
+    seed,
+    fillCenter,
+    plate,
+    envParts,
+  );
 }

@@ -44,9 +44,9 @@ class TowerPlay {
   final List<String> trace;
   final List<String> overflows;
   List<String> get stuck => [
-        for (final l in trace)
-          if (l.startsWith('STUCK')) l
-      ];
+    for (final l in trace)
+      if (l.startsWith('STUCK')) l,
+  ];
 }
 
 /// [play] went through the stages of a climb on the game's rules: each of
@@ -54,26 +54,41 @@ class TowerPlay {
 /// each, a piece of gear put on, the end screen and the marks; with
 /// [placeSkill], the Level Up's clan pouch and a new skill set on a face
 /// (the rule of v2.10.200) too.
-void expectTowerStages(TowerPlay play,
-    {required int floors, required bool placeSkill}) {
+void expectTowerStages(
+  TowerPlay play, {
+  required int floors,
+  required bool placeSkill,
+}) {
   int count(String start) =>
       play.trace.where((l) => l.startsWith(start)).length;
   for (var f = 1; f <= floors; f++) {
     expect(count('FLOOR $f stand'), 1, reason: 'floor $f was not stood on');
     expect(count('FIGHT $f won'), 1, reason: 'floor $f was not won');
   }
-  expect(count('POUCH STEP'), greaterThanOrEqualTo(floors),
-      reason: 'a floor won deals its pouches');
+  expect(
+    count('POUCH STEP'),
+    greaterThanOrEqualTo(floors),
+    reason: 'a floor won deals its pouches',
+  );
   expect(count('POUCH OPENED'), count('POUCH STEP'));
-  expect(count('GEAR STEP'), greaterThanOrEqualTo(1),
-      reason: 'no piece of gear was put on');
-  expect(count('PLACE SKILL TEXT'), placeSkill ? greaterThanOrEqualTo(1) : 0,
-      reason: placeSkill
-          ? 'no new skill was set on a face: the skill face is a rule'
-          : 'a skill came before the third floor: play it, with placeSkill');
+  expect(
+    count('GEAR STEP'),
+    greaterThanOrEqualTo(1),
+    reason: 'no piece of gear was put on',
+  );
+  expect(
+    count('PLACE SKILL TEXT'),
+    placeSkill ? greaterThanOrEqualTo(1) : 0,
+    reason: placeSkill
+        ? 'no new skill was set on a face: the skill face is a rule'
+        : 'a skill came before the third floor: play it, with placeSkill',
+  );
   if (placeSkill) {
-    expect(count('POUCH STEP'), greaterThan(floors),
-        reason: 'no Level Up pouch after the third floor');
+    expect(
+      count('POUCH STEP'),
+      greaterThan(floors),
+      reason: 'no Level Up pouch after the third floor',
+    );
   }
   expect(count('FINDING'), 0, reason: play.trace.join('\n'));
   expect(count('END '), 1, reason: 'the climb was not left by its end screen');
@@ -106,16 +121,18 @@ Future<TowerPlay> playTower(
     if (seed != null)
       // Every slot worn: a piece for an empty one is put on without the
       // question (#1944), and these screens show the question.
-      towerRunPrefsKey: jsonEncode(towerAllWorn(
-              towerStart(
-                seed: seed,
-                raceId: race,
-                professionId: calling,
-                rules: rules,
-                data: towerDataFromAssets(),
-              ),
-              towerDataFromAssets())
-          .toJson()),
+      towerRunPrefsKey: jsonEncode(
+        towerAllWorn(
+          towerStart(
+            seed: seed,
+            raceId: race,
+            professionId: calling,
+            rules: rules,
+            data: towerDataFromAssets(),
+          ),
+          towerDataFromAssets(),
+        ).toJson(),
+      ),
   };
   SharedPreferences.setMockInitialValues(initial);
   // A second run in the same test finds the first one's saves: wipe them and
@@ -142,10 +159,15 @@ Future<TowerPlay> playTower(
   final overflows = captureOverflows();
 
   final boundary = GlobalKey();
-  await tester.pumpWidget(ProviderScope(overrides: [
-    if (fightSeed != null)
-      fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
-  ], child: RepaintBoundary(key: boundary, child: const MyApp())));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        if (fightSeed != null)
+          fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+      ],
+      child: RepaintBoundary(key: boundary, child: const MyApp()),
+    ),
+  );
   Future<void> settle([int n = 6]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -165,26 +187,29 @@ Future<TowerPlay> playTower(
   }
 
   List<String> texts([int n = 30]) => [
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
-      ].take(n).toList();
+    for (final e in find.byType(Text).evaluate())
+      if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+  ].take(n).toList();
   List<String> buttons() => [
-        for (final e in find.byType(ButtonStyleButton).evaluate())
-          if ((e.widget as ButtonStyleButton).enabled)
-            find
-                .descendant(
-                    of: find.byWidget(e.widget), matching: find.byType(Text))
-                .evaluate()
-                .map((t) => (t.widget as Text).data)
-                .join('/')
-      ];
+    for (final e in find.byType(ButtonStyleButton).evaluate())
+      if ((e.widget as ButtonStyleButton).enabled)
+        find
+            .descendant(
+              of: find.byWidget(e.widget),
+              matching: find.byType(Text),
+            )
+            .evaluate()
+            .map((t) => (t.widget as Text).data)
+            .join('/'),
+  ];
   String seen() => 'TEXT ${texts().join(' | ')} || BUTTONS ${buttons()}';
 
   Future<void> tapKey(String k) async {
     final f = find.byKey(Key(k));
     for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
       final vertical = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if (vertical.evaluate().isEmpty) break;
       await tester.drag(vertical.first, const Offset(0, -200));
       await tester.pump(const Duration(milliseconds: 100));
@@ -197,7 +222,8 @@ Future<TowerPlay> playTower(
     final y = tester.getCenter(f.first).dy;
     if (y < size.height * 0.25 || y > size.height * 0.8) {
       final vertical = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if (vertical.evaluate().isNotEmpty) {
         final dy = size.height * 0.35 - y;
         await tester.drag(vertical.first, Offset(0, dy));
@@ -217,12 +243,16 @@ Future<TowerPlay> playTower(
   bool has(String key) => find.byKey(Key(key)).evaluate().isNotEmpty;
 
   await settle(10);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   await tester.runAsync(
-      () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-  await tester.runAsync(() =>
-      container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark));
+    () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+  );
+  await tester.runAsync(
+    () =>
+        container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark),
+  );
   await settle(10);
 
   // Turns the figure to the people [id] (the button names the one shown).
@@ -232,8 +262,9 @@ Future<TowerPlay> playTower(
     final name = '${(rows[id] as Map?)?['raceName'] ?? id}';
     bool shown() => find
         .descendant(
-            of: find.byKey(const Key('rp_doll_choose')),
-            matching: find.textContaining(name))
+          of: find.byKey(const Key('rp_doll_choose')),
+          matching: find.textContaining(name),
+        )
         .evaluate()
         .isNotEmpty;
     for (var i = 0; i < 20 && !shown(); i++) {
@@ -317,12 +348,16 @@ Future<TowerPlay> playTower(
       await shot('floor-$floorsPlayed-stand');
       // The "Your dice" panel: a die not looked at yet is opened and put in
       // play (once a run), and any dead end of the panel is a finding.
-      final newDots = find.byWidgetPredicate((w) =>
-          w.key is Key && (w.key as Key).toString().contains('tower_die_new_'));
+      final newDots = find.byWidgetPredicate(
+        (w) =>
+            w.key is Key &&
+            (w.key as Key).toString().contains('tower_die_new_'),
+      );
       if (newDots.evaluate().isNotEmpty && !swappedDie) {
         final dotKey = '${newDots.evaluate().first.widget.key}';
-        final id =
-            RegExp('tower_die_new_([a-z_]+)').firstMatch(dotKey)?.group(1);
+        final id = RegExp('tower_die_new_([a-z_]+)')
+            .firstMatch(dotKey)
+            ?.group(1);
         note('PANEL new die "$id" on floor $floorsPlayed');
         if (id != null) {
           await tapKey('tower_die_$id');
@@ -352,24 +387,28 @@ Future<TowerPlay> playTower(
       var waited = 0;
       while (waited < 40 &&
           !inFight() &&
-          !(tester.widget(find.byKey(const Key('tower_fight')).first)
-                  as ButtonStyleButton)
-              .enabled) {
+          !(tester.widget(
+            find.byKey(const Key('tower_fight')).first,
+          ) as ButtonStyleButton).enabled) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 250)));
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
         await tester.pump(const Duration(milliseconds: 250));
         waited++;
       }
       if (waited > 0) {
-        note(waited >= 40
-            ? 'FINDING Fight button stayed disabled for 10 s on floor $floorsPlayed'
-            : 'Fight button waited ${waited * 250} ms on floor $floorsPlayed');
+        note(
+          waited >= 40
+              ? 'FINDING Fight button stayed disabled for 10 s on floor $floorsPlayed'
+              : 'Fight button waited ${waited * 250} ms on floor $floorsPlayed',
+        );
       }
       if (!inFight()) await tapKey('tower_fight');
       await settle(10);
       if (floorsPlayed >= 6 && floorsPlayed <= 8) {
         note(
-            'AFTER FIGHT TAP (floor $floorsPlayed): ${seen()} barriers=${find.byType(ModalBarrier).evaluate().length}');
+          'AFTER FIGHT TAP (floor $floorsPlayed): ${seen()} barriers=${find.byType(ModalBarrier).evaluate().length}',
+        );
       }
       // the fight
       var shotRolled = false;
@@ -382,8 +421,10 @@ Future<TowerPlay> playTower(
           if (ended.won == null) {
             note('STUCK: the fight of floor $floorsPlayed went with no end');
           } else {
-            note('FIGHT $floorsPlayed ${ended.won! ? 'won' : 'lost'} in '
-                '$rounds rounds; the page left by itself. ${seen()}');
+            note(
+              'FIGHT $floorsPlayed ${ended.won! ? 'won' : 'lost'} in '
+              '$rounds rounds; the page left by itself. ${seen()}',
+            );
           }
           await settle(6);
           break;
@@ -394,9 +435,9 @@ Future<TowerPlay> playTower(
           // boss): count how long the player must wait before it works.
           bool ready() {
             final b = find.ancestor(
-                of: find.text(t('victory_return_button')),
-                matching:
-                    find.byWidgetPredicate((w) => w is ButtonStyleButton));
+              of: find.text(t('victory_return_button')),
+              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            );
             return b.evaluate().isNotEmpty &&
                 (b.evaluate().first.widget as ButtonStyleButton).enabled;
           }
@@ -404,31 +445,40 @@ Future<TowerPlay> playTower(
           var waited = 0;
           for (; waited < 120 && !ready(); waited++) {
             await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 250)));
+              () => Future<void>.delayed(const Duration(milliseconds: 250)),
+            );
             await tester.pump(const Duration(milliseconds: 250));
           }
           await shot('floor-$floorsPlayed-won');
-          note('FIGHT $floorsPlayed won in $rounds rounds; Return ready after '
-              '${waited * 0.5} s (${ready() ? 'enabled' : 'NEVER ENABLED'}). ${seen()}');
+          note(
+            'FIGHT $floorsPlayed won in $rounds rounds; Return ready after '
+            '${waited * 0.5} s (${ready() ? 'enabled' : 'NEVER ENABLED'}). ${seen()}',
+          );
           if (find.text(t('offer_take_button')).evaluate().isNotEmpty) {
             note(
-                'FINDING a clans\' story offer shows after a Tower boss: ${seen()}');
+              'FINDING a clans\' story offer shows after a Tower boss: ${seen()}',
+            );
             await shot('floor-$floorsPlayed-clan-offer');
           }
           if (ready()) {
             await tester.tap(back.first);
             var left = 0;
-            for (;
-                left < 160 &&
-                    find.text(t('victory_return_button')).evaluate().isNotEmpty;
-                left++) {
-              await tester.runAsync(() =>
-                  Future<void>.delayed(const Duration(milliseconds: 250)));
+            for (
+              ;
+              left < 160 &&
+                  find.text(t('victory_return_button')).evaluate().isNotEmpty;
+              left++
+            ) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 250)),
+              );
               await tester.pump(const Duration(milliseconds: 250));
               if (left == 8) await shot('floor-$floorsPlayed-after-return');
             }
-            note('FIGHT $floorsPlayed: the screen left after ${left * 0.5} s '
-                '(${find.text(t('victory_return_button')).evaluate().isEmpty ? 'left' : 'STILL ON THE FIGHT'}). ${seen()}');
+            note(
+              'FIGHT $floorsPlayed: the screen left after ${left * 0.5} s '
+              '(${find.text(t('victory_return_button')).evaluate().isEmpty ? 'left' : 'STILL ON THE FIGHT'}). ${seen()}',
+            );
             await settle(6);
           }
           break;
@@ -472,9 +522,13 @@ Future<TowerPlay> playTower(
               if (page.healthLines().isEmpty) {
                 note('FINDING plates: no health numbers on the bars');
               }
-              final plate = find.byWidgetPredicate((w) =>
-                  w.key is ValueKey<String> &&
-                  (w.key! as ValueKey<String>).value.startsWith('party_slot_'));
+              final plate = find.byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'party_slot_',
+                    ),
+              );
               if (plate.evaluate().length != 1) {
                 note('FINDING plates: ${plate.evaluate().length} hero plates');
               } else {
@@ -500,15 +554,19 @@ Future<TowerPlay> playTower(
           // hero's plate, where the armour ("4/10") is not the health.
           final hp = RegExp(r'^(\d+) ?/ ?(\d{2,})$');
           final health = find.descendant(
-              of: find.descendant(
-                  of: find.byWidgetPredicate((w) =>
-                      w.key is ValueKey<String> &&
-                      (w.key! as ValueKey<String>)
-                          .value
-                          .startsWith('party_slot_')),
-                  matching: find.byKey(const Key('fight_plate_hp'))),
-              matching: find.byType(Text),
-              matchRoot: true);
+            of: find.descendant(
+              of: find.byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'party_slot_',
+                    ),
+              ),
+              matching: find.byKey(const Key('fight_plate_hp')),
+            ),
+            matching: find.byType(Text),
+            matchRoot: true,
+          );
           for (final e in health.evaluate()) {
             final m = hp.firstMatch((e.widget as Text).data ?? '');
             if (m != null &&
@@ -523,7 +581,8 @@ Future<TowerPlay> playTower(
         }
         await tester.pump(const Duration(milliseconds: 400));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
       }
       continue;
     }
@@ -590,24 +649,30 @@ Future<TowerPlay> playTower(
         await tester.pump(const Duration(milliseconds: 200));
         final rect = tester.getRect(f.first);
         if (rect.bottom > size.height || rect.top < 0) {
-          note('FINDING place skill: "$k" is off the screen '
-              '(${rect.top.round()} to ${rect.bottom.round()} of '
-              '${size.height.round()})');
+          note(
+            'FINDING place skill: "$k" is off the screen '
+            '(${rect.top.round()} to ${rect.bottom.round()} of '
+            '${size.height.round()})',
+          );
         }
       }
       // A clan's standing toast can lie over the button for a moment (a
       // small phone, big text): the player waits for it, and so does this.
       final place = find.byKey(const Key('tower_place_confirm'));
       var covered = 0;
-      for (;
-          covered < 40 && place.hitTestable().evaluate().isEmpty;
-          covered++) {
+      for (
+        ;
+        covered < 40 && place.hitTestable().evaluate().isEmpty;
+        covered++
+      ) {
         await tester.pump(const Duration(milliseconds: 250));
       }
       if (covered > 0) {
-        note('PLACE SKILL: "Place it here" could not be tapped for '
-            '${covered * 250} ms (covered: toast '
-            '${has('tower_standing_toast') ? 'still up' : 'gone'})');
+        note(
+          'PLACE SKILL: "Place it here" could not be tapped for '
+          '${covered * 250} ms (covered: toast '
+          '${has('tower_standing_toast') ? 'still up' : 'gone'})',
+        );
       }
       await tapKey('tower_place_confirm');
       await settle(10);
@@ -706,14 +771,16 @@ Future<TowerPlay> playTower(
     // A long floor (a small phone, big text): the Fight button is below what
     // the list has built, so scroll to it before calling the screen stuck.
     final vertical = find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+      (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+    );
     if (vertical.evaluate().isNotEmpty) {
       var found = false;
       for (var i = 0; i < 12 && !found; i++) {
         if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, Offset(0, -size.height * 0.4));
         await tester.pump(const Duration(milliseconds: 150));
-        found = has('tower_fight') ||
+        found =
+            has('tower_fight') ||
             has('tower_end_floor') ||
             has('tower_confirm') ||
             has('tower_place_confirm') ||
@@ -730,10 +797,9 @@ Future<TowerPlay> playTower(
       }
       continue;
     }
-    note('STUCK at step $step: no known screen. ${seen()} || KEYS ${[
-      for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
-        '${e.widget.key}'
-    ].where((k) => k.contains('tower_')).join(' ')}');
+    note(
+      'STUCK at step $step: no known screen. ${seen()} || KEYS ${[for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate()) '${e.widget.key}'].where((k) => k.contains('tower_')).join(' ')}',
+    );
     await shot('stuck');
     break;
   }
@@ -759,7 +825,8 @@ Future<TowerPlay> playTower(
   if (out != null) {
     File('$out/_trace.txt').writeAsStringSync('${trace.join('\n')}\n');
     File('$out/_overflow.txt').writeAsStringSync(
-        overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n');
+      overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n',
+    );
   }
   return TowerPlay(trace, overflows.toSet().toList());
 }

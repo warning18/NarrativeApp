@@ -24,27 +24,37 @@ Widget _sheet(WeatherKind kind, double fall, double w, String title) =>
         width: w,
         color: inkDeep,
         padding: const EdgeInsets.fromLTRB(24, 30, 24, 16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          InkTab(title),
-          const SizedBox(height: 22),
-          Row(children: [
-            InkButton(
-                buttonKey: const ValueKey('go'),
-                label: 'Fight',
-                primary: true,
-                onPressed: () {}),
-            const SizedBox(width: 18),
-            InkButton(
-                buttonKey: const ValueKey('flee'),
-                label: 'Flee',
-                onPressed: () {}),
-          ]),
-          const SizedBox(height: 26),
-          const InkPaperPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkTab(title),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                InkButton(
+                  buttonKey: const ValueKey('go'),
+                  label: 'Fight',
+                  primary: true,
+                  onPressed: () {},
+                ),
+                const SizedBox(width: 18),
+                InkButton(
+                  buttonKey: const ValueKey('flee'),
+                  label: 'Flee',
+                  onPressed: () {},
+                ),
+              ],
+            ),
+            const SizedBox(height: 26),
+            const InkPaperPanel(
               title: 'Floor 12',
-              child: Text('A cold hall. The door opens on its own.',
-                  style: TextStyle(fontFamily: InkFonts.prose, fontSize: 14))),
-        ]),
+              child: Text(
+                'A cold hall. The door opens on its own.',
+                style: TextStyle(fontFamily: InkFonts.prose, fontSize: 14),
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -62,23 +72,32 @@ void main() {
     });
   }
 
-  Future<void> pumpSheet(WidgetTester t, GlobalKey key, Widget sheet,
-      {bool reduce = false}) async {
-    await t.pumpWidget(MaterialApp(
-      theme: ThemeData(fontFamily: InkFonts.prose),
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Material(
+  Future<void> pumpSheet(
+    WidgetTester t,
+    GlobalKey key,
+    Widget sheet, {
+    bool reduce = false,
+  }) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: InkFonts.prose),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduce),
+          child: Material(
             color: inkDeep,
             child: Align(
-                alignment: Alignment.topLeft,
-                child: RepaintBoundary(key: key, child: sheet))),
+              alignment: Alignment.topLeft,
+              child: RepaintBoundary(key: key, child: sheet),
+            ),
+          ),
+        ),
       ),
-    ));
+    );
   }
 
-  testWidgets('wear and weather on the ink kit', skip: shots == null,
-      (t) async {
+  testWidgets('wear and weather on the ink kit', skip: shots == null, (
+    t,
+  ) async {
     await t.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
     t.view.devicePixelRatio = 1;
@@ -90,15 +109,15 @@ void main() {
       final n = w.toInt();
       for (final (name, kind, fall, secs)
           in <(String, WeatherKind, double, int)>[
-        ('clear', WeatherKind.clear, 0.0, 0),
-        ('snow-band1', WeatherKind.snow, 0.4, 40),
-        ('snow-band2', WeatherKind.snow, 0.7, 40),
-        ('snow-band3', WeatherKind.snow, 1.0, 40),
-        ('sand', WeatherKind.dust, 0.8, 40),
-        ('ash', WeatherKind.ash, 0.8, 40),
-        ('rain', WeatherKind.rain, 0.8, 40),
-        ('fog', WeatherKind.fog, 0.8, 1),
-      ]) {
+            ('clear', WeatherKind.clear, 0.0, 0),
+            ('snow-band1', WeatherKind.snow, 0.4, 40),
+            ('snow-band2', WeatherKind.snow, 0.7, 40),
+            ('snow-band3', WeatherKind.snow, 1.0, 40),
+            ('sand', WeatherKind.dust, 0.8, 40),
+            ('ash', WeatherKind.ash, 0.8, 40),
+            ('rain', WeatherKind.rain, 0.8, 40),
+            ('fog', WeatherKind.fog, 0.8, 1),
+          ]) {
         InkWeatherStore.reset();
         await pumpSheet(t, key, _sheet(kind, fall, w, name));
         await t.pump(Duration(seconds: secs));
@@ -106,8 +125,12 @@ void main() {
         await t.pumpWidget(const SizedBox());
       }
       InkWeatherStore.reset();
-      await pumpSheet(t, key, _sheet(WeatherKind.snow, 1, w, 'reduced'),
-          reduce: true);
+      await pumpSheet(
+        t,
+        key,
+        _sheet(WeatherKind.snow, 1, w, 'reduced'),
+        reduce: true,
+      );
       await t.pump();
       await shoot(t, key, 'snow-reduced-$n');
       await t.pumpWidget(const SizedBox());

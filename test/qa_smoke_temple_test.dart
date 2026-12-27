@@ -68,15 +68,17 @@ class _TempleState extends ConsumerState<_Temple> {
           : rulers.firstWhere(
               (id) => ref.read(templeClanProvider(id)) == widget.clan,
               orElse: () {
-              _noTemple.add(widget.clan);
-              return 'missing_${widget.clan}';
-            });
+                _noTemple.add(widget.clan);
+                return 'missing_${widget.clan}';
+              },
+            );
       showTownServiceSheet(
-          context,
-          TownService(
-              const CityServicePin('t_temple', 'temple', Offset.zero, ''), [
-            (action: TownServiceAction.temple, id: place, unlocked: true),
-          ]));
+        context,
+        TownService(
+          const CityServicePin('t_temple', 'temple', Offset.zero, ''),
+          [(action: TownServiceAction.temple, id: place, unlocked: true)],
+        ),
+      );
     });
   }
 
@@ -98,8 +100,12 @@ void main() {
   );
 
   /// The save with [clan] at [standing] and the rest as given.
-  PlayerSession at(String clan, num standing,
-          {int gold = 600, Map<String, dynamic> more = const {}}) =>
+  PlayerSession at(
+    String clan,
+    num standing, {
+    int gold = 600,
+    Map<String, dynamic> more = const {},
+  }) =>
       PlayerSession.fromJson({
         'raceId': 'human',
         'professionId': 'warrior',
@@ -111,30 +117,61 @@ void main() {
       }).copyWith(
         politics: clan.isEmpty
             ? PoliticsState.storyStart
-            : setStandingValue(PoliticsState.storyStart, clan, standing, 'qa',
-                    data: data)
-                .state,
+            : setStandingValue(
+                PoliticsState.storyStart,
+                clan,
+                standing,
+                'qa',
+                data: data,
+              ).state,
       );
 
   testWidgets('the temple sheet reads on a phone, EN and FR', (tester) async {
     await runSmoke(
       tester,
       [
-        SmokeCase('temple_neutral', const _Temple(''),
-            session: at('', 0), prepare: _loadTables),
-        SmokeCase('temple_hostile_dominion', const _Temple('dominion'),
-            session: at('dominion', -40), prepare: _loadTables),
-        SmokeCase('temple_sworn_crows', const _Temple('crows'),
-            session: at('crows', 100), prepare: _loadTables),
-        SmokeCase('temple_sworn_dominion', const _Temple('dominion'),
-            session: at('dominion', 100), prepare: _loadTables),
-        SmokeCase('temple_hunted_crows', const _Temple('crows'),
-            session: at('crows', -80), prepare: _loadTables),
-        SmokeCase('temple_too_poor', const _Temple('compact'),
-            session: at('compact', 0, gold: 20), prepare: _loadTables),
-        SmokeCase('temple_mended_today', const _Temple('compact'),
-            session: at('compact', 40, more: {'templeMendDay': 5}),
-            prepare: _loadTables),
+        SmokeCase(
+          'temple_neutral',
+          const _Temple(''),
+          session: at('', 0),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_hostile_dominion',
+          const _Temple('dominion'),
+          session: at('dominion', -40),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_sworn_crows',
+          const _Temple('crows'),
+          session: at('crows', 100),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_sworn_dominion',
+          const _Temple('dominion'),
+          session: at('dominion', 100),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_hunted_crows',
+          const _Temple('crows'),
+          session: at('crows', -80),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_too_poor',
+          const _Temple('compact'),
+          session: at('compact', 0, gold: 20),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'temple_mended_today',
+          const _Temple('compact'),
+          session: at('compact', 40, more: {'templeMendDay': 5}),
+          prepare: _loadTables,
+        ),
       ],
       overrides: [reachedChapterProvider.overrideWithValue(5)],
     );

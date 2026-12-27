@@ -36,14 +36,16 @@ void main() {
   });
 
   Future<void> scenario(
-      WidgetTester tester,
-      String tag,
-      TowerRun run,
-      Future<void> Function(
-              Future<void> Function(String, Finder) move,
-              Future<void> Function(String) grab,
-              Future<void> Function([int]) settle)
-          go) async {
+    WidgetTester tester,
+    String tag,
+    TowerRun run,
+    Future<void> Function(
+      Future<void> Function(String, Finder) move,
+      Future<void> Function(String) grab,
+      Future<void> Function([int]) settle,
+    )
+    go,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -53,11 +55,15 @@ void main() {
     });
     final key = GlobalKey();
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
         child: ProviderScope(
-            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
-            child: const MyApp())));
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+          child: const MyApp(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     Future<void> grab(String name) async {
@@ -88,10 +94,12 @@ void main() {
     }
 
     await settle(12);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
     await settle(4);
     await tester.tap(find.byKey(const Key('menu_tower')));
     await settle(10);
@@ -103,60 +111,81 @@ void main() {
   }
 
   testWidgets(
-      'a card taken flies to its tab, which pulses; the pouch opens; Off skips it',
-      (tester) async {
-    final data = towerDataFromAssets();
-    final start = towerStart(
+    'a card taken flies to its tab, which pulses; the pouch opens; Off skips it',
+    (tester) async {
+      final data = towerDataFromAssets();
+      final start = towerStart(
         seed: 5,
         raceId: 'human',
         professionId: 'warrior',
         rules: 13,
-        data: data);
-    final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start.copyWith(floor: 10), data,
+        data: data,
+      );
+      final hero = towerHeroOf(start, data);
+      final run = towerAfterFight(
+        start.copyWith(floor: 10),
+        data,
         won: true,
         healthLeft: hero.maxHealth,
         potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
-    await scenario(tester, 'm-climb', run, (move, grab, settle) async {
-      // F2: the health band over the pouches.
-      expect(find.byKey(const Key('tower_health_band')), findsOneWidget);
-      expect(find.byKey(const Key('tower_health_band_text')), findsOneWidget);
-      // M2: the pouch taken opens; the cards are there from the first frame
-      // while the pouch is still on screen.
-      await tester.tap(find.byKey(const Key('tower_pouch_1')).first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const Key('tower_pouch_1')), findsOneWidget,
-          reason: 'the pouch opening is still there');
-      expect(find.byKey(const Key('tower_card_0')), findsWidgets,
-          reason: 'its cards are already there: no empty frame');
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byKey(const Key('tower_pouch_1')), findsNothing);
-      await settle(8);
-      expect(find.byKey(const Key('tower_health_band')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('tower_card_0')).first);
-      await settle(8);
-      await tester.tap(find.byKey(const Key('tower_take')).first);
-      await settle(8);
-      // The card taken (Confirm) flies to its tab.
-      await tester.tap(find.byKey(const Key('tower_confirm')).first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const Key('tower_flying_card')), findsWidgets,
-          reason: 'the card flies to its tab');
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(find.byKey(const Key('tower_flying_card')), findsNothing,
-          reason: 'landed within the 400 ms budget');
-      // The supplies flew to the Gear tab, where the bag shows them.
-      await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
-      await settle(8);
-      final bag = tester.widget<Text>(find.byKey(const Key('tower_bag_line')));
-      expect(bag.data, contains('Potions ×'));
-      expect(bag.data,
+        maxHealthBefore: hero.maxHealth,
+      );
+      await scenario(tester, 'm-climb', run, (move, grab, settle) async {
+        // F2: the health band over the pouches.
+        expect(find.byKey(const Key('tower_health_band')), findsOneWidget);
+        expect(find.byKey(const Key('tower_health_band_text')), findsOneWidget);
+        // M2: the pouch taken opens; the cards are there from the first frame
+        // while the pouch is still on screen.
+        await tester.tap(find.byKey(const Key('tower_pouch_1')).first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          find.byKey(const Key('tower_pouch_1')),
+          findsOneWidget,
+          reason: 'the pouch opening is still there',
+        );
+        expect(
+          find.byKey(const Key('tower_card_0')),
+          findsWidgets,
+          reason: 'its cards are already there: no empty frame',
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.byKey(const Key('tower_pouch_1')), findsNothing);
+        await settle(8);
+        expect(find.byKey(const Key('tower_health_band')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('tower_card_0')).first);
+        await settle(8);
+        await tester.tap(find.byKey(const Key('tower_take')).first);
+        await settle(8);
+        // The card taken (Confirm) flies to its tab.
+        await tester.tap(find.byKey(const Key('tower_confirm')).first);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(
+          find.byKey(const Key('tower_flying_card')),
+          findsWidgets,
+          reason: 'the card flies to its tab',
+        );
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(
+          find.byKey(const Key('tower_flying_card')),
+          findsNothing,
+          reason: 'landed within the 400 ms budget',
+        );
+        // The supplies flew to the Gear tab, where the bag shows them.
+        await tester.tap(find.byKey(const Key('tower_bookmark_gear')));
+        await settle(8);
+        final bag = tester.widget<Text>(
+          find.byKey(const Key('tower_bag_line')),
+        );
+        expect(bag.data, contains('Potions ×'));
+        expect(
+          bag.data,
           isNot(contains('Potions ×${towerFlaskOf(run)} · antidotes ×0')),
-          reason: 'the supplies taken are in the bag');
-    });
-  });
+          reason: 'the supplies taken are in the bag',
+        );
+      });
+    },
+  );
 }

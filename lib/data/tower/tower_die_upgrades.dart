@@ -65,7 +65,9 @@ Map<String, DieUpgrades> towerDieUpgradesOf(TowerRun run, TowerData data) {
 /// [hero]'s owned dice with [upgrades] worked in (smithedFaces), the die in
 /// play's faces too.
 void towerApplyDieUpgrades(
-    SimCharacter hero, Map<String, DieUpgrades> upgrades) {
+  SimCharacter hero,
+  Map<String, DieUpgrades> upgrades,
+) {
   for (final MapEntry(key: die, value: work) in upgrades.entries) {
     final faces = hero.ownedDice[die];
     if (faces == null || work.isEmpty) continue;
@@ -83,7 +85,9 @@ void towerApplyDieUpgrades(
 /// ranks of Strike, Guard, Mend and Focus reach the played fight as they
 /// reach the bot's (December review, group 1 b). Empty when no face moved.
 Map<String, DieUpgrades> towerSessionDieUpgradesOf(
-    SimCharacter hero, TowerData data) {
+  SimCharacter hero,
+  TowerData data,
+) {
   final out = <String, DieUpgrades>{};
   for (final MapEntry(key: die, value: held) in hero.ownedDice.entries) {
     final raw = data.facesOf(die);
@@ -96,7 +100,8 @@ Map<String, DieUpgrades> towerSessionDieUpgradesOf(
         continue;
       }
       if (raw[i]['type'] != held[i]['type']) continue;
-      final by = ((held[i]['value'] as num?)?.toInt() ?? 0) -
+      final by =
+          ((held[i]['value'] as num?)?.toInt() ?? 0) -
           ((raw[i]['value'] as num?)?.toInt() ?? 0);
       if (by != 0) work['$i'] = FaceUpgrade(shift: by);
     }

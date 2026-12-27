@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
@@ -30,19 +31,25 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('the oath moment in the real app', skip: shots == null,
-      (tester) async {
+  testWidgets('the oath moment in the real app', skip: shots == null, (
+    tester,
+  ) async {
     WidgetsApp.debugAllowBannerOverride = false;
     await tester.runAsync(loadAppFonts);
     mockTts();
     final data = towerDataFromAssets();
     final at = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     var run = at.copyWith(
-        status: TowerStatus.choosing,
-        table: TowerTableKind.oath,
-        floor: 3,
-        offer: [const TowerReward(TowerRewardKind.clanOath, id: 'mire')]);
+      status: TowerStatus.choosing,
+      table: TowerTableKind.oath,
+      floor: 3,
+      offer: [const TowerReward(TowerRewardKind.clanOath, id: 'mire')],
+    );
     while (towerPendingPicks(run) > 0) {
       final picks = towerStatPickOffer(run, data, hero: towerHeroOf(run, data));
       if (picks.isEmpty) break;
@@ -56,7 +63,10 @@ void main() {
     usePhone(tester, const Size(412, 860));
     final key = GlobalKey();
     await tester.pumpWidget(
-        ProviderScope(child: RepaintBoundary(key: key, child: const MyApp())));
+      ProviderScope(
+        child: RepaintBoundary(key: key, child: const MyApp()),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 

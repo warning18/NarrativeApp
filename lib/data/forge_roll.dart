@@ -39,19 +39,19 @@ ForgeTier forgeTierFor(int total) {
 
 /// What [tier] does to a piece's main number.
 int _forgeStatChange(ForgeTier tier) => switch (tier) {
-      ForgeTier.flawed => -1,
-      ForgeTier.sound => 0,
-      ForgeTier.fine => 1,
-      ForgeTier.masterwork => 2,
-    };
+  ForgeTier.flawed => -1,
+  ForgeTier.sound => 0,
+  ForgeTier.fine => 1,
+  ForgeTier.masterwork => 2,
+};
 
 /// What [tier] does to a piece's resale price, as a factor.
 double _forgeResaleFactor(ForgeTier tier) => switch (tier) {
-      ForgeTier.flawed => 0.75,
-      ForgeTier.sound => 1.0,
-      ForgeTier.fine => 1.25,
-      ForgeTier.masterwork => 1.5,
-    };
+  ForgeTier.flawed => 0.75,
+  ForgeTier.sound => 1.0,
+  ForgeTier.fine => 1.25,
+  ForgeTier.masterwork => 1.5,
+};
 
 /// The string key of [tier]'s name ("Fine").
 String forgeTierLabelKey(ForgeTier tier) => 'forge_tier_${tier.name}';
@@ -112,27 +112,29 @@ List<ForgeModifier> forgeModifiersFor({
   String raceId = '',
   String holderId = '',
   StandingTier? holderTier,
-}) =>
-    [
-      if (raceId == _dwarfRaceId)
-        const ForgeModifier(
-            source: 'dwarf',
-            labelKey: 'forge_mod_dwarf',
-            value: _dwarfForgeBonus),
-      if (holderId.isNotEmpty && holderTier != null)
-        if (holderTier.isAtLeast(StandingTier.friendly))
-          ForgeModifier(
-              source: 'standing',
-              labelKey: 'forge_mod_friends',
-              value: friendlyForgeBonus,
-              clanId: holderId)
-        else if (!holderTier.isAtLeast(StandingTier.wary))
-          ForgeModifier(
-              source: 'standing',
-              labelKey: 'forge_mod_distrust',
-              value: _unfriendlyForgePenalty,
-              clanId: holderId),
-    ];
+}) => [
+  if (raceId == _dwarfRaceId)
+    const ForgeModifier(
+      source: 'dwarf',
+      labelKey: 'forge_mod_dwarf',
+      value: _dwarfForgeBonus,
+    ),
+  if (holderId.isNotEmpty && holderTier != null)
+    if (holderTier.isAtLeast(StandingTier.friendly))
+      ForgeModifier(
+        source: 'standing',
+        labelKey: 'forge_mod_friends',
+        value: friendlyForgeBonus,
+        clanId: holderId,
+      )
+    else if (!holderTier.isAtLeast(StandingTier.wary))
+      ForgeModifier(
+        source: 'standing',
+        labelKey: 'forge_mod_distrust',
+        value: _unfriendlyForgePenalty,
+        clanId: holderId,
+      ),
+];
 
 /// The chance of each tier over a fair d20 with [modifierTotal] added.
 Map<ForgeTier, double> forgeOdds(int modifierTotal) {
@@ -149,7 +151,7 @@ Map<ForgeTier, double> forgeOdds(int modifierTotal) {
 /// gave before the roll.
 class ForgeRoll {
   ForgeRoll({required this.face, this.modifiers = const []})
-      : modifierTotal = modifiers.fold(0, (n, m) => n + m.value) {
+    : modifierTotal = modifiers.fold(0, (n, m) => n + m.value) {
     total = face + modifierTotal;
     tier = forgeTierFor(total);
     odds = forgeOdds(modifierTotal);
@@ -167,8 +169,7 @@ class ForgeRoll {
 ForgeRoll rollForge({
   required Random random,
   List<ForgeModifier> modifiers = const [],
-}) =>
-    ForgeRoll(face: random.nextInt(20) + 1, modifiers: modifiers);
+}) => ForgeRoll(face: random.nextInt(20) + 1, modifiers: modifiers);
 
 // --- Variants ------------------------------------------------------------
 
@@ -210,9 +211,8 @@ String forgeMainStatOf(Map<String, dynamic> item) {
 /// « Bottes ferrées (belle facture) »); [name] itself for Sound.
 String forgedNameFor(String name, ForgeTier tier, AppLanguage language) =>
     tier == ForgeTier.sound
-        ? name
-        : trFor(language, 'forged_name_${tier.name}')
-            .replaceAll('{item}', name);
+    ? name
+    : trFor(language, 'forged_name_${tier.name}').replaceAll('{item}', name);
 
 /// What a shop pays for [base] forged at [tier] (sellPriceFor, by
 /// [_forgeResaleFactor]), at least 1 gold.
@@ -243,8 +243,11 @@ Map<String, dynamic> forgedVariantOf(
     'forgedFrom': baseId,
     'forgeTier': tier.name,
     stat: max(0, value + _forgeStatChange(tier)),
-    'itemName':
-        forgedNameFor(name, tier, french ? AppLanguage.fr : AppLanguage.en),
+    'itemName': forgedNameFor(
+      name,
+      tier,
+      french ? AppLanguage.fr : AppLanguage.en,
+    ),
     'itemName_fr': forgedNameFor(nameFr, tier, AppLanguage.fr),
     'sellValue': _forgedResalePrice(base, tier),
   };
@@ -273,8 +276,12 @@ class _ForgedItems extends MapBase<String, dynamic> {
     if (parsed == null || parsed.tier == ForgeTier.sound) return null;
     final record = base[parsed.baseId];
     if (record is! Map<String, dynamic>) return null;
-    return _variants[key] =
-        forgedVariantOf(parsed.baseId, record, parsed.tier, french: french);
+    return _variants[key] = forgedVariantOf(
+      parsed.baseId,
+      record,
+      parsed.tier,
+      french: french,
+    );
   }
 
   @override
@@ -304,11 +311,15 @@ class _ForgedItems extends MapBase<String, dynamic> {
 
 /// [records] as an items table that resolves forged variants (see
 /// [_ForgedItems]); [french] when its English fields hold the French text.
-Map<String, dynamic> withForgedVariants(Map<String, dynamic> records,
-    {bool french = false}) {
+Map<String, dynamic> withForgedVariants(
+  Map<String, dynamic> records, {
+  bool french = false,
+}) {
   if (records is _ForgedItems && records.french == french) return records;
-  return _ForgedItems(records is _ForgedItems ? records.base : records,
-      french: french);
+  return _ForgedItems(
+    records is _ForgedItems ? records.base : records,
+    french: french,
+  );
 }
 
 /// A piece before and after the forge's [tier]: the main number's field
@@ -324,7 +335,9 @@ typedef ForgedPieceChange = ({
 
 /// [base] as listed, and as forged at [tier] (see [ForgedPieceChange]).
 ForgedPieceChange forgedPieceBeforeAfter(
-    Map<String, dynamic> base, ForgeTier tier) {
+  Map<String, dynamic> base,
+  ForgeTier tier,
+) {
   final stat = forgeMainStatOf(base);
   final before = (base[stat] as num?)?.toInt() ?? 0;
   return (

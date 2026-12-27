@@ -89,32 +89,42 @@ void main() {
     Directory(out).createSync(recursive: true);
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [storedCityPlans],
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     Future<void> settle([int n = 6]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
     await settle();
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settle();
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(lang));
+      () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+    );
     Future<void> newSession(Map<String, dynamic> extra) async {
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            ...extra,
-          })));
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                ...extra,
+              }),
+            ),
+      );
     }
 
     await newSession(const {});
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settle();
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     await settle();
@@ -129,8 +139,9 @@ void main() {
     Future<void> shot(String name) async {
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -201,12 +212,14 @@ void main() {
       final badge = _key('journey_open_choices').evaluate().isEmpty
           ? null
           : find
-              .descendant(
-                  of: _key('journey_open_choices'), matching: find.byType(Text))
-              .evaluate()
-              .map((e) => (e.widget as Text).data)
-              .whereType<String>()
-              .firstWhere((t) => int.tryParse(t) != null, orElse: () => '?');
+                .descendant(
+                  of: _key('journey_open_choices'),
+                  matching: find.byType(Text),
+                )
+                .evaluate()
+                .map((e) => (e.widget as Text).data)
+                .whereType<String>()
+                .firstWhere((t) => int.tryParse(t) != null, orElse: () => '?');
       return {
         'scene': id,
         'choices': visible.length,
@@ -214,14 +227,14 @@ void main() {
         'surface': _key('journey_room').evaluate().isNotEmpty
             ? 'room'
             : _key('journey_city_chart').evaluate().isNotEmpty
-                ? 'town chart'
-                : _key('journey_world_map').evaluate().isNotEmpty
-                    ? 'land map'
-                    : _key('journey_ground').evaluate().isNotEmpty
-                        ? 'ground'
-                        : _key('journey_reading_exit').evaluate().isNotEmpty
-                            ? 'page'
-                            : '?',
+            ? 'town chart'
+            : _key('journey_world_map').evaluate().isNotEmpty
+            ? 'land map'
+            : _key('journey_ground').evaluate().isNotEmpty
+            ? 'ground'
+            : _key('journey_reading_exit').evaluate().isNotEmpty
+            ? 'page'
+            : '?',
         'spots': spots.length,
         'banners': cv == null ? null : cv.banners.length + cv.numbers.length,
         'cards': badge,
@@ -236,9 +249,11 @@ void main() {
       // Each section starts from the Journey tab, in English, in play mode.
       container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
       await tester.runAsync(
-          () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+        () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settle();
       try {
         await body();
@@ -249,9 +264,11 @@ void main() {
       }
       // A layout error the screen threw while it was drawn is a finding: it
       // goes to the notes, not to the test's failure.
-      for (var e = tester.takeException();
-          e != null;
-          e = tester.takeException()) {
+      for (
+        var e = tester.takeException();
+        e != null;
+        e = tester.takeException()
+      ) {
         final all = '$e';
         final overflow = RegExp(r'overflowed by [0-9.]+ pixels on the \w+')
             .allMatches(all)
@@ -262,9 +279,11 @@ void main() {
             .map((m) => m.group(0))
             .where((w) => w!.startsWith('lib') || w.contains('screens'))
             .toSet();
-        note('$name: a layout error while drawing: '
-            '${overflow.isEmpty ? all.split('\n').first : overflow.join('; ')}'
-            ' (${where.join(', ')})');
+        note(
+          '$name: a layout error while drawing: '
+          '${overflow.isEmpty ? all.split('\n').first : overflow.join('; ')}'
+          ' (${where.join(', ')})',
+        );
       }
     }
 
@@ -381,9 +400,11 @@ void main() {
       }
       if (find.byType(ChoiceCard).evaluate().isEmpty) {
         // A hub keeps its cards behind chips, one list for each.
-        final chip = find.byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('choice_chip_'));
+        final chip = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('choice_chip_'),
+        );
         if (chip.evaluate().isNotEmpty) {
           await tester.tap(chip.first);
           await tester.pump(const Duration(milliseconds: 700));
@@ -419,7 +440,8 @@ void main() {
 
     // ---- 1.819: callbacks and revisits ----
     Future<void> language(AppLanguage l) => tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(l));
+      () => container.read(appLanguageProvider.notifier).setLanguage(l),
+    );
     List<String> callbackFlags(String id) {
       final node = container.read(storyDataProvider).value!.nodeFor(id)!;
       return [for (final c in node.flagCallbacks) c.flag];
@@ -517,8 +539,10 @@ void main() {
       await tester.tap(_key('place_7002'));
       await tester.pump(const Duration(milliseconds: 700));
       await shot('1822-camp-place-card');
-      final goBtn =
-          find.descendant(of: _key('place_7002'), matching: find.text('Go'));
+      final goBtn = find.descendant(
+        of: _key('place_7002'),
+        matching: find.text('Go'),
+      );
       if (goBtn.evaluate().isEmpty) throw StateError('no Go on the place row');
       await tester.tap(goBtn);
       await tester.pump();
@@ -542,7 +566,10 @@ void main() {
       await go('7001');
       await tester.pump(const Duration(seconds: 8));
       await tester.fling(
-          find.byType(Scrollable).first, const Offset(0, 3000), 5000);
+        find.byType(Scrollable).first,
+        const Offset(0, 3000),
+        5000,
+      );
       await settle();
       await tester.tap(_key('camp_tab_town'));
       await settle();
@@ -565,8 +592,11 @@ void main() {
     Future<void> crossing(String routeId, String name) async {
       await newSession(const {});
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-      nav.push(MaterialPageRoute<void>(
-          builder: (_) => _CrossingLauncher(routeId: routeId)));
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => _CrossingLauncher(routeId: routeId),
+        ),
+      );
       await settle(10);
       await tester.pump(const Duration(seconds: 2));
       await shot('$name-day1-start');
@@ -574,8 +604,9 @@ void main() {
       // after each answer is a picture while a crossing is on.
       for (var step = 1; step <= 6; step++) {
         final options = find.descendant(
-            of: find.byType(LandCrossingScreen),
-            matching: find.byType(InkWell));
+          of: find.byType(LandCrossingScreen),
+          matching: find.byType(InkWell),
+        );
         if (options.evaluate().isEmpty) break;
         await tester.tap(options.first, warnIfMissed: false);
         await tester.pump(const Duration(milliseconds: 700));
@@ -597,12 +628,14 @@ void main() {
 
     // ---- fights: the aim line (1.824), the land behind the cards (1.826),
     // the board and its effects (1.814), the spoils sheet (1.831) ----
-    Future<void> fight(String name,
-        {Map<String, dynamic> enemyPatch = const {},
-        String enemyId = 'slum_thug',
-        List<SideLayer>? land,
-        bool win = false,
-        bool pushed = false}) async {
+    Future<void> fight(
+      String name, {
+      Map<String, dynamic> enemyPatch = const {},
+      String enemyId = 'slum_thug',
+      List<SideLayer>? land,
+      bool win = false,
+      bool pushed = false,
+    }) async {
       final enemy = {
         ...fh.gamedata('enemies.json')[enemyId] as Map<String, dynamic>,
         'skillMoves': <dynamic>[],
@@ -611,15 +644,19 @@ void main() {
       if (!pushed) {
         tester
             .state<NavigatorState>(find.byType(Navigator).first)
-            .push(MaterialPageRoute<bool>(
+            .push(
+              MaterialPageRoute<bool>(
                 builder: (_) => FightScreen(
-                      enemyId: enemyId,
-                      enemy: enemy,
-                      landLayers: land,
-                      modifiers: const EncounterModifiers(
-                          forcedCondition: BattlefieldCondition.highGround,
-                          forcedGoal: FightGoal.slay),
-                    )));
+                  enemyId: enemyId,
+                  enemy: enemy,
+                  landLayers: land,
+                  modifiers: const EncounterModifiers(
+                    forcedCondition: BattlefieldCondition.highGround,
+                    forcedGoal: FightGoal.slay,
+                  ),
+                ),
+              ),
+            );
       }
       await fightSettle(tester);
       await shot('$name-0-prebattle');
@@ -640,9 +677,11 @@ void main() {
       await fh.pumpUntil(tester, () => fh.shows('Confirm'));
       await fightSettle(tester);
       await shot('$name-2-rolled');
-      final die = find.byWidgetPredicate((w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+      final die = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+      );
       if (die.evaluate().isNotEmpty) {
         await tester.tap(die.first);
         await fightSettle(tester);
@@ -681,8 +720,11 @@ void main() {
         'ownedDiceIds': ['starter_die'],
         'equippedDiceId': 'starter_die',
       });
-      await fight('1826-fight-on-a-crossing',
-          enemyPatch: {'maxHealth': 900}, land: desertLayers(progress: 0.5));
+      await fight(
+        '1826-fight-on-a-crossing',
+        enemyPatch: {'maxHealth': 900},
+        land: desertLayers(progress: 0.5),
+      );
     });
     await section('1831-spoils', () async {
       await newSession({
@@ -690,23 +732,30 @@ void main() {
         'ownedDiceIds': ['starter_die'],
         'equippedDiceId': 'starter_die',
       });
-      await fight('1831-spoils',
-          enemyPatch: {'maxHealth': 1, 'minHealth': 1}, win: true);
+      await fight(
+        '1831-spoils',
+        enemyPatch: {'maxHealth': 1, 'minHealth': 1},
+        win: true,
+      );
     });
 
     // ---- 1.820: Edit Mode keeps a scene's camp errand ----
     await section('1820-edit-mode-errand', () async {
       await newSession(const {});
       await tester.runAsync(
-          () => container.read(appModeProvider.notifier).setMode(AppMode.edit));
+        () => container.read(appModeProvider.notifier).setMode(AppMode.edit),
+      );
       await settle();
       await go('loyal_kelda');
       await shot('1820-errand-loyal_kelda-journey-edit-mode');
       final story = container.read(storyDataProvider).value!;
       final node = story.nodeFor('loyal_kelda')!;
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-      nav.push(MaterialPageRoute<void>(
-          builder: (_) => StoryNodeEditorScreen(node: node)));
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => StoryNodeEditorScreen(node: node),
+        ),
+      );
       await settle();
       await tester.pump(const Duration(seconds: 1));
       await shot('1820-errand-loyal_kelda-editor-top');
@@ -716,8 +765,9 @@ void main() {
         await shot('1820-errand-loyal_kelda-editor-scroll$i');
       }
       nav.popUntil(isGameRoute);
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settle();
     });
 
@@ -725,7 +775,8 @@ void main() {
     await section('1814-effects-gallery', () async {
       final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
       nav.push(
-          MaterialPageRoute<void>(builder: (_) => const VfxGalleryScreen()));
+        MaterialPageRoute<void>(builder: (_) => const VfxGalleryScreen()),
+      );
       await settle();
       await tester.pump(const Duration(seconds: 2));
       await shot('1814-effects-gallery-1');
@@ -750,7 +801,10 @@ void main() {
       await go('7001');
       await tester.pump(const Duration(seconds: 8));
       await tester.fling(
-          find.byType(Scrollable).first, const Offset(0, 3000), 5000);
+        find.byType(Scrollable).first,
+        const Offset(0, 3000),
+        5000,
+      );
       await settle();
       await shot('1814-campfire-camp');
       final rest = find.text('Rest');
@@ -802,8 +856,9 @@ void main() {
               for (final e in find.byType(ChoiceCard).evaluate())
                 find
                     .descendant(
-                        of: find.byWidget(e.widget),
-                        matching: find.byType(Text))
+                      of: find.byWidget(e.widget),
+                      matching: find.byType(Text),
+                    )
                     .evaluate()
                     .map((t) => (t.widget as Text).data ?? '')
                     .where((t) => t.isNotEmpty)
@@ -848,13 +903,14 @@ void main() {
         final tag = flags.length > 2
             ? '-price35'
             : flags.isNotEmpty
-                ? '-price15'
-                : '';
+            ? '-price15'
+            : '';
         await shot('priority-$id$tag-district');
         debugPrint(
-            'PRIORITY $id $flags journey_step_ marks=$steps chartBanners='
-            '${row['banners']} cityRows=$rows cardsBadge=${row['cards']} '
-            'choices=${row['choices']} surface=${row['surface']}');
+          'PRIORITY $id $flags journey_step_ marks=$steps chartBanners='
+          '${row['banners']} cityRows=$rows cardsBadge=${row['cards']} '
+          'choices=${row['choices']} surface=${row['surface']}',
+        );
         // The same scene on the Town level, as the segmented control offers.
         final town = find.text('Town');
         if (town.evaluate().isNotEmpty) {
@@ -896,10 +952,12 @@ void main() {
             if ('${e.widget.key}'.contains('city_row')) 1,
         ].length;
         await shot('village-$id-$name');
-        debugPrint('VILLAGE $id $name opened=${first['surface']} '
-            'banners=${row['banners']} rows=$rows marks=${row['spots']} '
-            'cardsBadge=${row['cards']} choices=${row['choices']} '
-            'surface=${row['surface']}');
+        debugPrint(
+          'VILLAGE $id $name opened=${first['surface']} '
+          'banners=${row['banners']} rows=$rows marks=${row['spots']} '
+          'cardsBadge=${row['cards']} choices=${row['choices']} '
+          'surface=${row['surface']}',
+        );
       }
     });
 
@@ -915,7 +973,9 @@ void main() {
         for (final e in tabs.evaluate())
           find
               .descendant(
-                  of: find.byWidget(e.widget), matching: find.byType(Text))
+                of: find.byWidget(e.widget),
+                matching: find.byType(Text),
+              )
               .evaluate()
               .map((t) => (t.widget as Text).data)
               .join('/'),
@@ -925,17 +985,21 @@ void main() {
       await settle();
       await tester.pump(const Duration(seconds: 1));
       await shot('skills-tree-en-412');
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(AppLanguage.fr));
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.fr),
+      );
       tester.view.physicalSize = const Size(320, 860);
       await settle();
       await tester.pump(const Duration(seconds: 1));
       await shot('skills-tree-fr-320');
       tester.view.physicalSize = const Size(412, 860);
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(AppLanguage.en));
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.en),
+      );
       await settle();
       nav.popUntil(isGameRoute);
       await tester.pump(const Duration(seconds: 1));
@@ -959,14 +1023,18 @@ void main() {
       };
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
-          .push(MaterialPageRoute<bool>(
+          .push(
+            MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
-                    enemyId: 'slum_thug',
-                    enemy: enemy,
-                    modifiers: const EncounterModifiers(
-                        forcedCondition: BattlefieldCondition.highGround,
-                        forcedGoal: FightGoal.slay),
-                  )));
+                enemyId: 'slum_thug',
+                enemy: enemy,
+                modifiers: const EncounterModifiers(
+                  forcedCondition: BattlefieldCondition.highGround,
+                  forcedGoal: FightGoal.slay,
+                ),
+              ),
+            ),
+          );
       await fightSettle(tester);
       await tester.tap(find.text('Enter Battle'));
       await fightSettle(tester);
@@ -979,10 +1047,13 @@ void main() {
       await fightSettle(tester);
       await tester.pump(const Duration(milliseconds: 700));
       await shot('watchfire-2-after-two-casts');
-      final icon = find.byWidgetPredicate((w) =>
-          w.key != null && '${w.key}'.contains('fight_effect_watchfire_'));
-      debugPrint('WATCHFIRE icon=${icon.evaluate().length} texts='
-          '${find.descendant(of: icon.first, matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).toList()}');
+      final icon = find.byWidgetPredicate(
+        (w) => w.key != null && '${w.key}'.contains('fight_effect_watchfire_'),
+      );
+      debugPrint(
+        'WATCHFIRE icon=${icon.evaluate().length} texts='
+        '${find.descendant(of: icon.first, matching: find.byType(Text)).evaluate().map((e) => (e.widget as Text).data).toList()}',
+      );
       await clear();
     });
 
@@ -1061,14 +1132,18 @@ void main() {
       };
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
-          .push(MaterialPageRoute<bool>(
+          .push(
+            MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
-                    enemyId: 'slum_thug',
-                    enemy: enemy,
-                    modifiers: const EncounterModifiers(
-                        forcedCondition: BattlefieldCondition.highGround,
-                        forcedGoal: FightGoal.slay),
-                  )));
+                enemyId: 'slum_thug',
+                enemy: enemy,
+                modifiers: const EncounterModifiers(
+                  forcedCondition: BattlefieldCondition.highGround,
+                  forcedGoal: FightGoal.slay,
+                ),
+              ),
+            ),
+          );
       await fightSettle(tester);
       await shot('l3-fight-0-prebattle-$tag');
       final enter = find.text(trFor(lang, 'enter_battle_button'));
@@ -1084,7 +1159,9 @@ void main() {
       await tester.tap(roll.first);
       await tester.pump();
       await fh.pumpUntil(
-          tester, () => fh.shows(trFor(lang, 'confirm_roll_button')));
+        tester,
+        () => fh.shows(trFor(lang, 'confirm_roll_button')),
+      );
       await fightSettle(tester);
       await shot('l3-fight-2-rolled-$tag');
       await fh.tapWhenEnabled(tester, trFor(lang, 'confirm_roll_button'));
@@ -1099,27 +1176,25 @@ void main() {
       // The sheet's icons decode off the test clock: give them real time.
       for (var i = 0; i < 6; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 300)));
+          () => Future<void>.delayed(const Duration(milliseconds: 300)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       await shot('l3-fight-4-after-$tag');
       await clear();
     });
     File('$out/_overflow-$tag.txt').writeAsStringSync(
-        overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n');
+      overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n',
+    );
 
     // ---- the keys of the other tabs, to find what to tap ----
     if (Platform.environment['QA_SHOTS_KEYS'] != null) {
       for (final tab in ['Character', 'Camp', 'Other']) {
         await tester.tap(find.text(tab).last);
         await settle();
-        debugPrint('KEYS $tab: ${keysOf([
-              'character_',
-              'camp_',
-              'home_',
-              'skill',
-              'other_'
-            ])}');
+        debugPrint(
+          'KEYS $tab: ${keysOf(['character_', 'camp_', 'home_', 'skill', 'other_'])}',
+        );
         await shot('keys-$tab');
       }
       await tester.tap(find.text('Journey').last);

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/road_random_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -32,34 +33,45 @@ class _QuietRoad implements Random {
 }
 
 void main() {
-  testWidgets('plain scenes read through, echoes, rations and a lone step',
-      (tester) async {
+  testWidgets('plain scenes read through, echoes, rations and a lone step', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 900));
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [roadRandomProvider.overrideWithValue(_QuietRoad.new)],
-      child: const MyApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [roadRandomProvider.overrideWithValue(_QuietRoad.new)],
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          // The sixteenth year's memory: the floorboard.
-          'flags': ['origin_board_good'],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              // The sixteenth year's memory: the floorboard.
+              'flags': ['origin_board_good'],
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     final play = container.read(storyPlayProvider.notifier);
     PlayerSession session() => container.read(playerSessionProvider);
@@ -82,27 +94,35 @@ void main() {
     expect(find.text('⁂'), findsOneWidget);
     // The altar's line about the flight says what earned it, and is
     // remembered for the journal.
-    expect(find.byKey(const ValueKey('echo_5004_altar|court_fled')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('echo_5004_altar|court_fled')),
+      findsOneWidget,
+    );
     // In play the line is plain prose: no caption says why (Edit Mode's
     // preview keeps it, see test/echo_line_test.dart).
     expect(find.text('Because you chose “Confront them”'), findsNothing);
     // So does the flight's own memory of the floorboard, read on the way.
-    expect(find.byKey(const ValueKey('echo_5004|origin_board_good')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('echo_5004|origin_board_good')),
+      findsOneWidget,
+    );
     expect(preludes.single.body, isNot(contains('I had waited up')));
     await settleApp(tester);
-    expect(session().seenEchoKeys,
-        containsAll(['5004_altar|court_fled', '5004|origin_board_good']));
+    expect(
+      session().seenEchoKeys,
+      containsAll(['5004_altar|court_fled', '5004|origin_board_good']),
+    );
     expect(tester.takeException(), isNull);
 
     // 2. From Saltmouth's landward gate to its wharf is a walk inside the
     // city (v1.197.1): no ration eaten, no watch of the day gone.
     play.jumpTo('2005');
     await settleApp(tester);
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(session().copyWith(provisions: 1, watch: 0)));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(session().copyWith(provisions: 1, watch: 0)),
+    );
     await settleApp(tester);
     await tester.tap(find.text('Go in with the caravan'));
     await settleApp(tester);
@@ -117,8 +137,10 @@ void main() {
     await settleApp(tester);
     expect(session().provisions, 0);
     expect(session().watch, 1);
-    expect(container.read(pendingRoadNoteProvider),
-        contains('That was the last ration'));
+    expect(
+      container.read(pendingRoadNoteProvider),
+      contains('That was the last ration'),
+    );
     expect(find.textContaining('That was the last ration'), findsWidgets);
 
     // 3. On the Journey map a scene's lone way on is picked already: one
@@ -126,13 +148,14 @@ void main() {
     play.jumpTo('5006_cornered');
     await settleApp(tester);
     Navigator.of(
-            tester.element(find.byType(JourneyScreen, skipOffstage: false)))
-        .popUntil(isGameRoute);
+      tester.element(find.byType(JourneyScreen, skipOffstage: false)),
+    ).popUntil(isGameRoute);
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     await settleApp(tester);
     expect(find.byType(JourneyScreen), findsOneWidget);
-    final go =
-        tester.widget<FilledButton>(find.byKey(const ValueKey('journey_go')));
+    final go = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('journey_go')),
+    );
     expect(go.onPressed, isNotNull);
     // A fight is a card under the map (picked, with Go), not a mark.
     expect(find.text('Fight your way out'), findsOneWidget);

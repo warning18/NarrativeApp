@@ -34,10 +34,13 @@ void main() {
   group('stockKeyFor', () {
     test('gear is counted once for the run', () {
       expect(
-          stockKeyFor('smithy', 'iron_sword', itemType: 'Weapon', chapter: 2),
-          'smithy::iron_sword');
-      expect(stockKeyFor('smithy', 'iron_sword', chapter: 5),
-          'smithy::iron_sword');
+        stockKeyFor('smithy', 'iron_sword', itemType: 'Weapon', chapter: 2),
+        'smithy::iron_sword',
+      );
+      expect(
+        stockKeyFor('smithy', 'iron_sword', chapter: 5),
+        'smithy::iron_sword',
+      );
     });
 
     test('potions and scrolls are counted per chapter', () {
@@ -56,10 +59,18 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await notifier.loadSession(baseSession(gold: 1000));
 
-    final ch2 = stockKeyFor('apothecary', 'health_potion',
-        itemType: 'Potion', chapter: 2);
-    final ch3 = stockKeyFor('apothecary', 'health_potion',
-        itemType: 'Potion', chapter: 3);
+    final ch2 = stockKeyFor(
+      'apothecary',
+      'health_potion',
+      itemType: 'Potion',
+      chapter: 2,
+    );
+    final ch3 = stockKeyFor(
+      'apothecary',
+      'health_potion',
+      itemType: 'Potion',
+      chapter: 3,
+    );
     await notifier.buyItem('apothecary', 'health_potion', 20, 1, stockKey: ch2);
     expect(notifier.state.gold, 980);
     // Sold out for chapter 2...

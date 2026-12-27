@@ -9,17 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_enemy_name.dart';
 
 void main() {
-  final enemies =
-      jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final enemies = jsonDecode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
 
   /// [enemy] as the French table reads it (every `_fr` field laid over).
   Map<String, dynamic> french(Map<String, dynamic> enemy) => {
-        ...enemy,
-        for (final MapEntry(:key, :value) in enemy.entries)
-          if (key.endsWith('_fr') && value is String && value.isNotEmpty)
-            key.substring(0, key.length - 3): value,
-      };
+    ...enemy,
+    for (final MapEntry(:key, :value) in enemy.entries)
+      if (key.endsWith('_fr') && value is String && value.isNotEmpty)
+        key.substring(0, key.length - 3): value,
+  };
 
   const names = {
     'claimant_morrow': ('The Buried Watcher', 'Le Guetteur enseveli'),
@@ -46,10 +46,12 @@ void main() {
         if (value is Map && value['towerName'] != null) key,
     ]..sort();
     expect(withName, (names.keys.toList()..sort()));
-    final rat = enemies.entries.firstWhere((e) =>
-        e.value is Map &&
-        e.value['towerName'] == null &&
-        e.value['enemyName'] != null);
+    final rat = enemies.entries.firstWhere(
+      (e) =>
+          e.value is Map &&
+          e.value['towerName'] == null &&
+          e.value['enemyName'] != null,
+    );
     final data = rat.value as Map<String, dynamic>;
     expect(towerEnemyName(data, rat.key), data['enemyName']);
     expect(identical(towerEnemyData(data), data), isTrue);

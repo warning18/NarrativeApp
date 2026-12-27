@@ -35,13 +35,18 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -54,20 +59,27 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     await settle();
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget);
     // One tap only lifts it; a swipe up takes it.
     await tester.fling(
-        find.byKey(const Key('tower_pouch_1')), const Offset(0, -300), 1500);
+      find.byKey(const Key('tower_pouch_1')),
+      const Offset(0, -300),
+      1500,
+    );
     await settle(40);
     expect(find.byKey(const Key('tower_pouch_step')), findsNothing);
     expect(tester.takeException(), isNull);

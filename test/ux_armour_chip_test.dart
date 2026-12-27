@@ -14,7 +14,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/settings_fold.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_doors.dart'
@@ -32,6 +34,7 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_armour_chip.dart';
 import 'package:narrative_data_app/screens/tower/tower_armour_try.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -52,113 +55,144 @@ void main() {
 
   // One test for every case (a second one in a file leaks state).
   testWidgets(
-      'the armour chip under the hero\'s bar: the flat armour, then the meter',
-      (tester) async {
-    await tester.runAsync(loadAppFonts);
-    mockTts();
-    WidgetsApp.debugAllowBannerOverride = false;
-    // Floor 23 is a fork landing: the door step would come before the fight.
-    towerDoorsOverride = false;
-    final data = towerDataFromAssets();
-    final key = GlobalKey();
+    'the armour chip under the hero\'s bar: the flat armour, then the meter',
+    (tester) async {
+      await tester.runAsync(loadAppFonts);
+      mockTts();
+      WidgetsApp.debugAllowBannerOverride = false;
+      // Floor 23 is a fork landing: the door step would come before the fight.
+      towerDoorsOverride = false;
+      final data = towerDataFromAssets();
+      final key = GlobalKey();
 
-    Future<void> boot(int seed, int floor, Size size,
-        {AppLanguage lang = AppLanguage.en}) async {
-      var run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
-      if (floor > 1) run = run.copyWith(floor: floor);
-      SharedPreferences.setMockInitialValues({
-        towerRunPrefsKey: jsonEncode(run.toJson()),
-        'tutorial_enabled': false,
-      });
-      usePhone(tester, size);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(RepaintBoundary(
-          key: key,
-          child: ProviderScope(overrides: [
-            fightRandomProvider.overrideWithValue(() => Random(1))
-          ], child: const MyApp())));
-      Future<void> settle([int n = 8]) =>
-          settleRounds(tester, rounds: n, realMs: 40);
-      Future<void> tapKey(String k) async {
-        final f = find.byKey(Key(k));
-        await tester.ensureVisible(f.first);
-        await tester.pump();
-        await tester.tap(f.first);
-        await settle(10);
-      }
-
-      await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(lang));
-      await settle(4);
-      await tapKey('menu_tower');
-      await tapKey('tower_continue');
-      await tapKey('tower_fight');
-      await settle(12);
-      // The foes' throw (and, in an ambush, their blows) comes first: Roll is
-      // off until it is over (v2.10.191), so it is tapped as soon as it works.
-      final roll = find.text(trFor(lang, 'roll_dice_button'));
-      final rolled = find.text(trFor(lang, 'confirm_roll_button'));
-      for (var i = 0; i < 60 && rolled.evaluate().isEmpty; i++) {
-        if (roll.evaluate().isNotEmpty) {
-          await tester.tap(roll.first, warnIfMissed: false);
+      Future<void> boot(
+        int seed,
+        int floor,
+        Size size, {
+        AppLanguage lang = AppLanguage.en,
+      }) async {
+        var run = towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        );
+        if (floor > 1) run = run.copyWith(floor: floor);
+        SharedPreferences.setMockInitialValues({
+          towerRunPrefsKey: jsonEncode(run.toJson()),
+          'tutorial_enabled': false,
+        });
+        usePhone(tester, size);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          RepaintBoundary(
+            key: key,
+            child: ProviderScope(
+              overrides: [
+                fightRandomProvider.overrideWithValue(() => Random(1)),
+              ],
+              child: const MyApp(),
+            ),
+          ),
+        );
+        Future<void> settle([int n = 8]) =>
+            settleRounds(tester, rounds: n, realMs: 40);
+        Future<void> tapKey(String k) async {
+          final f = find.byKey(Key(k));
+          await tester.ensureVisible(f.first);
+          await tester.pump();
+          await tester.tap(f.first);
+          await settle(10);
         }
-        await settle(6);
+
+        await settle(12);
+        final c = ProviderScope.containerOf(
+          tester.element(find.byType(MaterialApp)),
+        );
+        await tester.runAsync(
+          () => c.read(appLanguageProvider.notifier).setLanguage(lang),
+        );
+        await settle(4);
+        await tapKey('menu_tower');
+        await tapKey('tower_continue');
+        await tapKey('tower_fight');
+        await settle(12);
+        // The foes' throw (and, in an ambush, their blows) comes first: Roll is
+        // off until it is over (v2.10.191), so it is tapped as soon as it works.
+        final roll = find.text(trFor(lang, 'roll_dice_button'));
+        final rolled = find.text(trFor(lang, 'confirm_roll_button'));
+        for (var i = 0; i < 60 && rolled.evaluate().isEmpty; i++) {
+          if (roll.evaluate().isNotEmpty) {
+            await tester.tap(roll.first, warnIfMissed: false);
+          }
+          await settle(6);
+        }
+        await settle(4);
       }
-      await settle(4);
-    }
 
-    Future<void> shot(String name) async {
-      if (shots == null) return;
-      Directory(shots).createSync(recursive: true);
-      await tester.runAsync(() async {
-        final render =
-            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-        final image = await render.toImage(pixelRatio: 2);
-        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        File('$shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
-      });
-    }
+      Future<void> shot(String name) async {
+        if (shots == null) return;
+        Directory(shots).createSync(recursive: true);
+        await tester.runAsync(() async {
+          final render =
+              key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+          final image = await render.toImage(pixelRatio: 2);
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$shots/$name.png')
+              .writeAsBytesSync(bytes!.buffer.asUint8List());
+        });
+      }
 
-    towerPanelLayout.value = TowerPanelLayout.ordinary;
-    // The meter off: the chip says the flat armour (a number under the bar).
-    await boot(5, 5, const Size(412, 915));
-    final chip = find.byKey(const Key('armour_chip_player'));
-    expect(chip, findsOneWidget);
-    expect(
+      towerPanelLayout.value = TowerPanelLayout.ordinary;
+      // The meter off: the chip says the flat armour (a number under the bar).
+      await boot(5, 5, const Size(412, 915));
+      final chip = find.byKey(const Key('armour_chip_player'));
+      expect(chip, findsOneWidget);
+      expect(
         find.descendant(of: chip, matching: find.byIcon(Icons.shield_outlined)),
-        findsOneWidget);
-    expect(
+        findsOneWidget,
+      );
+      expect(
         find.descendant(
-            of: chip, matching: find.textContaining(RegExp(r'^\d+$'))),
-        findsOneWidget);
-    expect(find.byKey(const Key('foe_guard_chip')), findsNothing,
-        reason: 'a foe with no guard up shows no chip');
-    await shot('armour-flat-412');
-    // The meter on (a new climb reads the switch): the chip is the meter.
-    armourMeterOverride = true;
-    addTearDown(() => armourMeterOverride = null);
-    await boot(5, 5, const Size(412, 915));
-    expect(find.byKey(const Key('armour_chip_player')), findsOneWidget);
-    await shot('armour-meter-412');
-    // 320 FR.
-    await boot(3, 23, const Size(320, 640), lang: AppLanguage.fr);
-    expect(find.byKey(const Key('armour_chip_player')), findsOneWidget);
-    await shot('armour-meter-fr-320');
-    expect(tester.takeException(), isNull);
-  });
+          of: chip,
+          matching: find.textContaining(RegExp(r'^\d+$')),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('foe_guard_chip')),
+        findsNothing,
+        reason: 'a foe with no guard up shows no chip',
+      );
+      await shot('armour-flat-412');
+      // The meter on (a new climb reads the switch): the chip is the meter.
+      armourMeterOverride = true;
+      addTearDown(() => armourMeterOverride = null);
+      await boot(5, 5, const Size(412, 915));
+      expect(find.byKey(const Key('armour_chip_player')), findsOneWidget);
+      await shot('armour-meter-412');
+      // 320 FR.
+      await boot(3, 23, const Size(320, 640), lang: AppLanguage.fr);
+      expect(find.byKey(const Key('armour_chip_player')), findsOneWidget);
+      await shot('armour-meter-fr-320');
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the chip drains: the number, then the preview', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
-            body: Column(children: [
-      InkArmourChip(key: Key('a'), value: 24),
-      InkArmourChip(key: Key('b'), value: 24, after: 12),
-      InkArmourChip(key: Key('c'), value: 24, after: 24),
-    ]))));
+          body: Column(
+            children: [
+              InkArmourChip(key: Key('a'), value: 24),
+              InkArmourChip(key: Key('b'), value: 24, after: 12),
+              InkArmourChip(key: Key('c'), value: 24, after: 24),
+            ],
+          ),
+        ),
+      ),
+    );
     expect(find.text('24'), findsNWidgets(2));
     expect(find.text('24 » 12'), findsOneWidget);
     expect(find.byIcon(Icons.shield_outlined), findsNWidgets(3));
@@ -170,14 +204,20 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     addTearDown(() => armourMeterOverride = null);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: SettingsScreen())));
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
     await tester.pump();
     final row = find.byKey(const Key('armour_meter_setting'));
     await openSettingsFoldFor(tester, row);
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(container.read(armourTryProvider), isFalse);
     await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
@@ -185,7 +225,10 @@ void main() {
     expect(armourMeterOverride, isTrue);
     await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
-    expect(armourMeterOverride, isNull,
-        reason: 'off puts the game\'s switch back');
+    expect(
+      armourMeterOverride,
+      isNull,
+      reason: 'off puts the game\'s switch back',
+    );
   });
 }

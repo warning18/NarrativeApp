@@ -33,8 +33,10 @@ Future<int> colourCount(Uint8List bytes) async {
   final codec = await ui.instantiateImageCodec(bytes);
   final frame = await codec.getNextFrame();
   final data = await frame.image.toByteData(format: ui.ImageByteFormat.rawRgba);
-  final rgba =
-      data!.buffer.asUint32List(data.offsetInBytes, data.lengthInBytes ~/ 4);
+  final rgba = data!.buffer.asUint32List(
+    data.offsetInBytes,
+    data.lengthInBytes ~/ 4,
+  );
   final seen = <int>{};
   for (final p in rgba) {
     seen.add(p);
@@ -47,12 +49,13 @@ Future<int> colourCount(Uint8List bytes) async {
 
 void main() {
   testWidgets('no picture that fits 256 colours is stored as RGBA', (t) async {
-    final pngs = Directory('assets')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.toLowerCase().endsWith('.png'))
-        .toList()
-      ..sort((a, b) => a.path.compareTo(b.path));
+    final pngs =
+        Directory('assets')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.toLowerCase().endsWith('.png'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
     expect(pngs, isNotEmpty);
 
     final flagged = <String>[];
@@ -66,9 +69,13 @@ void main() {
         }
       }
     });
-    expect(flagged, isEmpty,
-        reason: 'These pictures fit 256 colours but are stored as RGBA. '
-            'Run `python3 tool/png8.py` and commit the result:\n'
-            '${flagged.join('\n')}');
+    expect(
+      flagged,
+      isEmpty,
+      reason:
+          'These pictures fit 256 colours but are stored as RGBA. '
+          'Run `python3 tool/png8.py` and commit the result:\n'
+          '${flagged.join('\n')}',
+    );
   });
 }

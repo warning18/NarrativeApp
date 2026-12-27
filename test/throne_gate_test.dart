@@ -23,14 +23,17 @@ final ClanData _data = ClanData.fromTables(
   },
 );
 
-StoryChoice _choice(String text,
-        {Map<String, dynamic>? gate, String? locked, String next = '2'}) =>
-    StoryChoice.fromJson({
-      'text': text,
-      'next_id': next,
-      if (gate != null) 'politicsIf': gate,
-      if (locked != null) 'lockedText': locked,
-    });
+StoryChoice _choice(
+  String text, {
+  Map<String, dynamic>? gate,
+  String? locked,
+  String next = '2',
+}) => StoryChoice.fromJson({
+  'text': text,
+  'next_id': next,
+  if (gate != null) 'politicsIf': gate,
+  if (locked != null) 'lockedText': locked,
+});
 
 PlayerSession _session({PoliticsState politics = PoliticsState.empty}) =>
     PlayerSession.fromJson(const {}).copyWith(politics: politics);
@@ -38,17 +41,23 @@ PlayerSession _session({PoliticsState politics = PoliticsState.empty}) =>
 void main() {
   final world = CoastWorld(data: _data, chapter: 5);
   final house = setSubclanMark(
-          PoliticsState.empty, 'stitchers', SubclanMark.friend, 'edit',
-          data: _data)
-      .state;
-  final step1 = _choice('A night on the wall', gate: {
-    'rungAtLeast': {'vigil': 1}
-  });
-  final step3 = _choice('Walk before us',
-      gate: {
-        'claim': 'any',
-      },
-      locked: 'Only a claimant can lead them.');
+    PoliticsState.empty,
+    'stitchers',
+    SubclanMark.friend,
+    'edit',
+    data: _data,
+  ).state;
+  final step1 = _choice(
+    'A night on the wall',
+    gate: {
+      'rungAtLeast': {'vigil': 1},
+    },
+  );
+  final step3 = _choice(
+    'Walk before us',
+    gate: {'claim': 'any'},
+    locked: 'Only a claimant can lead them.',
+  );
 
   test('a gate that fails hides a choice, or shuts it with its text', () {
     final none = _session();
@@ -65,11 +74,13 @@ void main() {
       'hideIfFlags': ['x'],
     });
     expect(
-        choiceHiddenFor(
-            done,
-            PlayerSession.fromJson(const {}).copyWith(flags: const ['x']),
-            world),
-        isTrue);
+      choiceHiddenFor(
+        done,
+        PlayerSession.fromJson(const {}).copyWith(flags: const ['x']),
+        world,
+      ),
+      isTrue,
+    );
   });
 
   test('the story shuts a locked one, with its world', () {
@@ -81,7 +92,7 @@ void main() {
       '2': StoryNode.fromJson('2', {
         'description': 'After.',
         'choices': [
-          {'text': 'On', 'next_id': '3'}
+          {'text': 'On', 'next_id': '3'},
         ],
       }),
     });
@@ -90,8 +101,9 @@ void main() {
     // Without a world (a caller that reads no politics) only the old
     // locks hold.
     expect(isStoryChoiceLocked(step3, story, none), isFalse);
-    final claimant =
-        _session(politics: PoliticsState.empty.copyWith(claim: 'mire'));
+    final claimant = _session(
+      politics: PoliticsState.empty.copyWith(claim: 'mire'),
+    );
     expect(isStoryChoiceLocked(step3, story, claimant, world: world), isFalse);
   });
 
@@ -103,7 +115,7 @@ void main() {
           'text': 'The Vigil’s way',
           'next_id': '11',
           'politicsIf': {
-            'rungAtLeast': {'vigil': 1}
+            'rungAtLeast': {'vigil': 1},
           },
         },
         {'text': 'Walk on', 'next_id': '12'},
@@ -113,13 +125,20 @@ void main() {
     // Two ways by the flags alone: a stop.
     expect(passThroughChoiceOf(node, const []), isNull);
     // The gate hides the first: the second is the lone way on.
-    final way = passThroughChoiceOf(node, const [],
-        hidden: (c) => choiceHiddenFor(c, none, world));
+    final way = passThroughChoiceOf(
+      node,
+      const [],
+      hidden: (c) => choiceHiddenFor(c, none, world),
+    );
     expect(way?.nextId, '12');
     final friend = _session(politics: house);
     expect(
-        passThroughChoiceOf(node, const [],
-            hidden: (c) => choiceHiddenFor(c, friend, world)),
-        isNull);
+      passThroughChoiceOf(
+        node,
+        const [],
+        hidden: (c) => choiceHiddenFor(c, friend, world),
+      ),
+      isNull,
+    );
   });
 }

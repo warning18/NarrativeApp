@@ -25,24 +25,27 @@ Map<String, dynamic> _json(String path) =>
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
 /// An event of the fixture: one sure way through, costing [healthPct].
-Map<String, dynamic> _event(String name,
-        {String? ruler, String? band, int healthPct = -2}) =>
+Map<String, dynamic> _event(
+  String name, {
+  String? ruler,
+  String? band,
+  int healthPct = -2,
+}) => {
+  'name': name,
+  'name_fr': name,
+  'text': name,
+  'text_fr': name,
+  if (ruler != null) 'ruler': ruler,
+  if (band != null) 'band': band,
+  'choices': [
     {
-      'name': name,
-      'name_fr': name,
-      'text': name,
-      'text_fr': name,
-      if (ruler != null) 'ruler': ruler,
-      if (band != null) 'band': band,
-      'choices': [
-        {
-          'id': 'go',
-          'text': 'Go',
-          'text_fr': 'Aller',
-          'outcome': {'healthPct': healthPct, 'note': 'n', 'note_fr': 'n'},
-        },
-      ],
-    };
+      'id': 'go',
+      'text': 'Go',
+      'text_fr': 'Aller',
+      'outcome': {'healthPct': healthPct, 'note': 'n', 'note_fr': 'n'},
+    },
+  ],
+};
 
 /// A small stand-in for land_events.json's wave 16 events (Narrative's
 /// file): two fen events and the Mire's and the Dominion's three bands.
@@ -51,8 +54,11 @@ final Map<String, LandEvent> _fixture = landEventsFrom({
   'fen_lantern': _event('Lantern'),
   for (final clan in ['mire', 'dominion'])
     for (final band in RulerBand.values)
-      'ruler_${clan}_${band.name}':
-          _event('$clan ${band.name}', ruler: clan, band: band.name),
+      'ruler_${clan}_${band.name}': _event(
+        '$clan ${band.name}',
+        ruler: clan,
+        band: band.name,
+      ),
 });
 
 const LandRoute _fen = LandRoute(
@@ -69,8 +75,9 @@ void main() {
   final routes = _json('assets/gamedata/land_routes.json');
   final story = _json('assets/Cleaned_Narrative_DAG.json');
   final geography = Geography.parse(
-      geography: _json('assets/gamedata/geography.json'),
-      biomes: _json('assets/gamedata/biomes.json'));
+    geography: _json('assets/gamedata/geography.json'),
+    biomes: _json('assets/gamedata/biomes.json'),
+  );
 
   // Every route's terrain is one the crossing screen draws a scene for
   // (the wave 16 routes said marsh, snow and mountain, which drew none).
@@ -105,14 +112,14 @@ void main() {
           expect(roads[road]?.joins(from), isTrue, reason: '$id: $road');
           expect(roads[road]?.joins(to), isTrue, reason: '$id: $road');
         }
-        final prefix = const {
-              'fen': 'fen_',
-              'frost': 'frost_',
-              'tear': 'glass_'
-            }[biome] ??
+        final prefix =
+            const {'fen': 'fen_', 'frost': 'frost_', 'tear': 'glass_'}[biome] ??
             'cliff_';
-        expect(route.events.keys.every((e) => e.startsWith(prefix)), isTrue,
-            reason: id);
+        expect(
+          route.events.keys.every((e) => e.startsWith(prefix)),
+          isTrue,
+          reason: id,
+        );
       }
     });
 
@@ -120,7 +127,7 @@ void main() {
       for (final id in [
         'crash_to_sleeper',
         'sleeper_to_wells',
-        'camp_to_quarter'
+        'camp_to_quarter',
       ]) {
         expect(landRouteFor(routes, id)!.rulerOneIn, 0, reason: id);
       }
@@ -144,10 +151,12 @@ void main() {
         expect(event!.ruler, isEmpty, reason: id);
         // A way round that costs at most 2% health, whatever the dice.
         expect(
-            event.choices.any(
-                (c) => !c.hasCheck && !c.isFight && c.outcome.healthPct >= -2),
-            isTrue,
-            reason: id);
+          event.choices.any(
+            (c) => !c.hasCheck && !c.isFight && c.outcome.healthPct >= -2,
+          ),
+          isTrue,
+          reason: id,
+        );
         // The worst a failed check costs stays under the salt wind's 14%.
         for (final c in event.choices) {
           expect(c.fail.healthPct, greaterThanOrEqualTo(-14), reason: id);
@@ -188,7 +197,7 @@ void main() {
         'reliquary_to_heart': {
           '6010_thread#0',
           '6010_thread#1',
-          '6010_thread#2'
+          '6010_thread#2',
         },
         'anchorage_to_grave': {'7001#0'},
         'lantern_cliffs': {'7400#6'},
@@ -197,8 +206,9 @@ void main() {
       for (final MapEntry(key: nodeId, value: node) in story.entries) {
         final choices = (node as Map)['choices'] as List? ?? const [];
         for (var i = 0; i < choices.length; i++) {
-          final choice =
-              StoryChoice.fromJson(Map<String, dynamic>.from(choices[i]));
+          final choice = StoryChoice.fromJson(
+            Map<String, dynamic>.from(choices[i]),
+          );
           if (!choice.crossesLand) continue;
           expect(routes, contains(choice.landRouteId), reason: '$nodeId#$i');
           found.putIfAbsent(choice.landRouteId!, () => {}).add('$nodeId#$i');
@@ -210,8 +220,11 @@ void main() {
       // The chapters' main quests set out on theirs.
       for (final way in ['4999_camp#0', '7001#0', '7400#6']) {
         final [nodeId, at] = way.split('#');
-        final choice = StoryChoice.fromJson(Map<String, dynamic>.from(
-            (story[nodeId]['choices'] as List)[int.parse(at)]));
+        final choice = StoryChoice.fromJson(
+          Map<String, dynamic>.from(
+            (story[nodeId]['choices'] as List)[int.parse(at)],
+          ),
+        );
         expect(choice.mainQuest, isTrue, reason: way);
       }
     });
@@ -274,17 +287,24 @@ void main() {
         expect(rulerPool(events, '', band), isEmpty);
       }
       for (var seed = 0; seed < 300; seed++) {
-        final drawn = drawCrossing(sands, events.keys,
-            random: Random(seed),
-            rulers: rulerPool(events, '', RulerBand.neutral));
+        final drawn = drawCrossing(
+          sands,
+          events.keys,
+          random: Random(seed),
+          rulers: rulerPool(events, '', RulerBand.neutral),
+        );
         expect(drawn, hasLength(sands.days), reason: 'seed $seed');
-        expect(drawn.every((id) => id.startsWith('glass_')), isTrue,
-            reason: 'seed $seed');
+        expect(
+          drawn.every((id) => id.startsWith('glass_')),
+          isTrue,
+          reason: 'seed $seed',
+        );
       }
       // The Anchorage's chapel taken (the Penitents and the Dominion both
       // claim it), or the Anchorage itself: its holder rules the road.
-      const chapel =
-          PoliticsState(control: {'white_anchorage_chapel': 'penitents'});
+      const chapel = PoliticsState(
+        control: {'white_anchorage_chapel': 'penitents'},
+      );
       expect(landRouteRuler(sands, geography, chapel), 'penitents');
       const town = PoliticsState(control: {'white_anchorage': 'crows'});
       expect(landRouteRuler(sands, geography, town), 'crows');
@@ -292,8 +312,12 @@ void main() {
       expect(pool, isNotEmpty);
       var met = 0;
       for (var seed = 0; seed < 600; seed++) {
-        final drawn = drawCrossing(sands, events.keys,
-            random: Random(seed), rulers: pool);
+        final drawn = drawCrossing(
+          sands,
+          events.keys,
+          random: Random(seed),
+          rulers: pool,
+        );
         met += drawn.where(pool.contains).length;
       }
       // One day in three, never twice: about 56% of two-day crossings.
@@ -333,10 +357,12 @@ void main() {
     });
 
     test('the pool is the ruler\'s events at the band', () {
-      expect(
-          rulerPool(_fixture, 'mire', RulerBand.friend), ['ruler_mire_friend']);
-      expect(rulerPool(_fixture, 'dominion', RulerBand.hostile),
-          ['ruler_dominion_hostile']);
+      expect(rulerPool(_fixture, 'mire', RulerBand.friend), [
+        'ruler_mire_friend',
+      ]);
+      expect(rulerPool(_fixture, 'dominion', RulerBand.hostile), [
+        'ruler_dominion_hostile',
+      ]);
       expect(rulerPool(_fixture, '', RulerBand.neutral), isEmpty);
       expect(rulerPool(_fixture, 'giants', RulerBand.neutral), isEmpty);
       // The file's keys load onto the event.
@@ -353,15 +379,21 @@ void main() {
       var days = 0;
       var met = 0;
       for (var seed = 0; seed < 3000; seed++) {
-        final drawn = drawCrossing(_fen, _fixture.keys,
-            random: Random(seed), rulers: rulers);
+        final drawn = drawCrossing(
+          _fen,
+          _fixture.keys,
+          random: Random(seed),
+          rulers: rulers,
+        );
         expect(drawn, hasLength(_fen.days), reason: 'seed $seed');
         final ruled = drawn.where((id) => id == 'ruler_mire_neutral').length;
         expect(ruled, lessThanOrEqualTo(1), reason: 'seed $seed');
         expect(
-            drawn.where(
-                (id) => id.startsWith('ruler_') && id != 'ruler_mire_neutral'),
-            isEmpty);
+          drawn.where(
+            (id) => id.startsWith('ruler_') && id != 'ruler_mire_neutral',
+          ),
+          isEmpty,
+        );
         days += drawn.length;
         met += ruled;
       }
@@ -374,48 +406,67 @@ void main() {
 
     test('a route that meets no ruler draws as it always did', () {
       const plain = LandRoute(
-          id: 'plain',
-          name: 'Plain',
-          from: 'a',
-          to: 'b',
-          days: 3,
-          events: {'fen_mud': 2, 'fen_lantern': 1});
+        id: 'plain',
+        name: 'Plain',
+        from: 'a',
+        to: 'b',
+        days: 3,
+        events: {'fen_mud': 2, 'fen_lantern': 1},
+      );
       for (var seed = 0; seed < 200; seed++) {
         expect(
-            drawCrossing(plain, _fixture.keys,
-                random: Random(seed), rulers: rulers),
-            drawCrossing(plain, _fixture.keys, random: Random(seed)));
+          drawCrossing(
+            plain,
+            _fixture.keys,
+            random: Random(seed),
+            rulers: rulers,
+          ),
+          drawCrossing(plain, _fixture.keys, random: Random(seed)),
+        );
       }
     });
 
     test('events not on file are skipped; with none, only the ruler', () {
       // fen_child is not in the fixture: never drawn.
       for (var seed = 0; seed < 300; seed++) {
-        final drawn = drawCrossing(_fen, _fixture.keys,
-            random: Random(seed), rulers: rulers);
+        final drawn = drawCrossing(
+          _fen,
+          _fixture.keys,
+          random: Random(seed),
+          rulers: rulers,
+        );
         expect(drawn, isNot(contains('fen_child')));
       }
       // None of the route's events on file: the ruler, once, or nothing.
       const missing = {'ruler_mire_neutral'};
-      expect(drawCrossing(_fen, missing, random: Random(1), rulers: rulers),
-          ['ruler_mire_neutral']);
+      expect(drawCrossing(_fen, missing, random: Random(1), rulers: rulers), [
+        'ruler_mire_neutral',
+      ]);
       expect(
-          drawCrossing(_fen, const <String>{},
-              random: Random(1), rulers: rulers),
-          isEmpty);
+        drawCrossing(_fen, const <String>{}, random: Random(1), rulers: rulers),
+        isEmpty,
+      );
       // A ruler's event the file lacks is no event.
       expect(
-          drawCrossing(_fen, const {'fen_mud'},
-              random: Random(2), rulers: const ['ruler_vigil_hostile']),
-          ['fen_mud', 'fen_mud', 'fen_mud']);
+        drawCrossing(
+          _fen,
+          const {'fen_mud'},
+          random: Random(2),
+          rulers: const ['ruler_vigil_hostile'],
+        ),
+        ['fen_mud', 'fen_mud', 'fen_mud'],
+      );
       // And a headless crossing over a route with nothing on file arrives.
-      final result = resolveCrossing(_fen, const {},
-          health: 50,
-          maxHealth: 100,
-          gold: 0,
-          modifierFor: (_) => 0,
-          random: Random(3),
-          rulers: rulers);
+      final result = resolveCrossing(
+        _fen,
+        const {},
+        health: 50,
+        maxHealth: 100,
+        gold: 0,
+        modifierFor: (_) => 0,
+        random: Random(3),
+        rulers: rulers,
+      );
       expect((result.arrived, result.health), (true, 50));
       expect(result.events, isEmpty);
     });
@@ -483,14 +534,17 @@ void main() {
       expect(hostile, ['ruler_dominion_hostile']);
       var worst = 0;
       for (var seed = 0; seed < 500; seed++) {
-        final result = resolveCrossing(cliffs, all,
-            health: 100,
-            maxHealth: 100,
-            gold: 0,
-            modifierFor: (_) => 2,
-            random: Random(seed),
-            chapter: 7,
-            rulers: hostile);
+        final result = resolveCrossing(
+          cliffs,
+          all,
+          health: 100,
+          maxHealth: 100,
+          gold: 0,
+          modifierFor: (_) => 2,
+          random: Random(seed),
+          chapter: 7,
+          rulers: hostile,
+        );
         expect(result.arrived, isTrue, reason: 'seed $seed');
         worst = max(worst, 100 - result.health);
       }

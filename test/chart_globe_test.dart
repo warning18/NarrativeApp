@@ -30,13 +30,14 @@ void main() {
   test('a polygon shows while a corner shows; runs split at the limb', () {
     final far = GlobeView.at(const Offset(0, 88), 1, centre);
     expect(
-        far.polygon(const [Offset(250, 80), Offset(254, 90), Offset(246, 96)]),
-        isNull);
-    expect(far.polygon(const [Offset(10, 80), Offset(254, 90), Offset(20, 96)]),
-        hasLength(3));
-    final runs = far.runs([
-      for (var x = 0.0; x <= 256; x += 8) Offset(x, 88),
-    ]);
+      far.polygon(const [Offset(250, 80), Offset(254, 90), Offset(246, 96)]),
+      isNull,
+    );
+    expect(
+      far.polygon(const [Offset(10, 80), Offset(254, 90), Offset(20, 96)]),
+      hasLength(3),
+    );
+    final runs = far.runs([for (var x = 0.0; x <= 256; x += 8) Offset(x, 88)]);
     expect(runs, hasLength(1));
     expect(runs.single.length, greaterThan(5));
   });

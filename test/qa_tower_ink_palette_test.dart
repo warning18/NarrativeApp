@@ -37,14 +37,15 @@ const _apollo = <int>{
 };
 
 void main() {
-  testWidgets('the Tower ink and card pictures keep to the one palette',
-      (t) async {
+  testWidgets('the Tower ink and card pictures keep to the one palette', (
+    t,
+  ) async {
     final files = [
       for (final d in const ['tower_ink', 'tower_cards'])
         ...Directory('assets/visuals/$d')
             .listSync()
             .whereType<File>()
-            .where((f) => f.path.endsWith('.png'))
+            .where((f) => f.path.endsWith('.png')),
     ]..sort((a, b) => a.path.compareTo(b.path));
     expect(files.length, greaterThan(40));
     final foreign = <String>[];
@@ -60,7 +61,8 @@ void main() {
           final a = data.getUint8(i + 3);
           if (a == 0) continue;
           if (a < 255) half++;
-          final rgb = (data.getUint8(i) << 16) |
+          final rgb =
+              (data.getUint8(i) << 16) |
               (data.getUint8(i + 1) << 8) |
               data.getUint8(i + 2);
           // The painted grounds: Apollo; every other picture: the ink palette.
@@ -72,19 +74,20 @@ void main() {
           }
         }
         if (bad.isNotEmpty) {
-          foreign.add('${f.path}: ${[
-            for (final c in bad.take(4))
-              '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'
-          ].join(' ')}${bad.length > 4 ? ' (+${bad.length - 4})' : ''}');
+          foreign.add(
+            '${f.path}: ${[for (final c in bad.take(4)) '#${c.toRadixString(16).padLeft(6, '0').toUpperCase()}'].join(' ')}${bad.length > 4 ? ' (+${bad.length - 4})' : ''}',
+          );
         }
         if (half > 0) semi.add('${f.path}: $half half-transparent pixels');
         img.dispose();
         codec.dispose();
       }
     });
-    expect(foreign, isEmpty,
-        reason:
-            'colours outside the Tower ink palette:\n${foreign.join('\n')}');
+    expect(
+      foreign,
+      isEmpty,
+      reason: 'colours outside the Tower ink palette:\n${foreign.join('\n')}',
+    );
     expect(semi, isEmpty, reason: semi.join('\n'));
   });
 }

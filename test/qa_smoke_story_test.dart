@@ -21,7 +21,8 @@ import 'package:narrative_data_app/widgets/return_notice.dart';
 
 import 'qa_smoke_harness.dart';
 
-const _long = 'Follow the smuggler through the flooded cellars beneath the '
+const _long =
+    'Follow the smuggler through the flooded cellars beneath the '
     'Lantern Hall and trust that the tide keeps its word';
 
 void main() {
@@ -44,38 +45,40 @@ void main() {
     await runSmoke(tester, [
       SmokeCase(
         'choice_cards',
-        Column(children: [
-          ChoiceCard(
-            icon: Icons.explore,
-            color: Colors.amber,
-            text: _long,
-            goLabel: 'Go',
-            notes: const ['Faces: Harbour Watch captain, two guards'],
-            leadsTo: 'Leads to the Lantern Hall, chapter 3',
-            tag: const ChoiceTag('Dexterity 14', Colors.teal),
-            onTap: () {},
-            onGo: () {},
-          ),
-          ChoiceCard(
-            icon: Icons.lock,
-            color: Colors.grey,
-            text: 'The gate is shut until the bells ring twice.',
-            goLabel: 'Go',
-            locked: true,
-            onTap: () {},
-          ),
-          ChoiceCard(
-            icon: Icons.shield,
-            color: Colors.red,
-            text: 'Hold the line',
-            goLabel: 'Go',
-            selected: true,
-            busy: true,
-            tag: const ChoiceTag('Rare · Very long tag label', Colors.purple),
-            onTap: () {},
-            onGo: () {},
-          ),
-        ]),
+        Column(
+          children: [
+            ChoiceCard(
+              icon: Icons.explore,
+              color: Colors.amber,
+              text: _long,
+              goLabel: 'Go',
+              notes: const ['Faces: Harbour Watch captain, two guards'],
+              leadsTo: 'Leads to the Lantern Hall, chapter 3',
+              tag: const ChoiceTag('Dexterity 14', Colors.teal),
+              onTap: () {},
+              onGo: () {},
+            ),
+            ChoiceCard(
+              icon: Icons.lock,
+              color: Colors.grey,
+              text: 'The gate is shut until the bells ring twice.',
+              goLabel: 'Go',
+              locked: true,
+              onTap: () {},
+            ),
+            ChoiceCard(
+              icon: Icons.shield,
+              color: Colors.red,
+              text: 'Hold the line',
+              goLabel: 'Go',
+              selected: true,
+              busy: true,
+              tag: const ChoiceTag('Rare · Very long tag label', Colors.purple),
+              onTap: () {},
+              onGo: () {},
+            ),
+          ],
+        ),
       ),
       SmokeCase(
         'arrival_sheet',
@@ -96,7 +99,9 @@ void main() {
         Align(
           alignment: Alignment.topCenter,
           child: ReturnNotice(
-              place: 'The Lantern Hall of the Dominion', onTap: () {}),
+            place: 'The Lantern Hall of the Dominion',
+            onTap: () {},
+          ),
         ),
         bare: true,
       ),
@@ -115,32 +120,41 @@ void main() {
       ),
       SmokeCase(
         'locked_features',
-        Column(children: [
-          for (final feature in GameFeature.values)
-            FeatureLockedTile(feature: feature),
-          const FeatureLockedTile(
+        Column(
+          children: [
+            for (final feature in GameFeature.values)
+              FeatureLockedTile(feature: feature),
+            const FeatureLockedTile(
               feature: GameFeature.levelUp,
-              title: 'The long name of a shut part of the camp'),
-        ]),
+              title: 'The long name of a shut part of the camp',
+            ),
+          ],
+        ),
       ),
       SmokeCase(
         'banner_pins',
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final cat in JourneyPinCat.values)
-            for (final lit in [false, true])
-              BannerPin(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final cat in JourneyPinCat.values)
+              for (final lit in [false, true])
+                BannerPin(
                   cat: cat,
                   color: Colors.deepOrange,
                   dark: true,
                   lit: lit,
-                  scale: 1.5),
-          const BannerPin(
+                  scale: 1.5,
+                ),
+            const BannerPin(
               cat: JourneyPinCat.way,
               color: Colors.grey,
               dark: false,
               icon: Icons.lock,
-              unknown: true),
-        ]),
+              unknown: true,
+            ),
+          ],
+        ),
       ),
     ]);
   }, timeout: const Timeout(Duration(minutes: 10)));

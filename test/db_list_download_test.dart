@@ -7,24 +7,31 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/gamedata/db_schema.dart';
 import 'package:narrative_data_app/screens/game_db_list_screen.dart';
+
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('a collection downloads on its own, and fits a phone',
-      (tester) async {
+  testWidgets('a collection downloads on its own, and fits a phone', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     // A phone's width: the collection's filter must not push the search
     // box off the row, whatever its label.
     usePhone(tester, const Size(360, 760));
 
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(home: GameDbListScreen(schema: enemyShipsSchema)),
-    ));
-    for (var i = 0;
-        i < 10 && find.text('raider_skiff').evaluate().isEmpty;
-        i++) {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(home: GameDbListScreen(schema: enemyShipsSchema)),
+      ),
+    );
+    for (
+      var i = 0;
+      i < 10 && find.text('raider_skiff').evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
     }
     expect(find.text('raider_skiff'), findsOneWidget);

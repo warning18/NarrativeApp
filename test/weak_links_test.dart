@@ -31,14 +31,20 @@ void main() {
       expect((raw[info.id] as Map)['link'], 'weak', reason: info.id);
       // Not a profession's main clan.
       expect(
-          specs.values.any((m) =>
+        specs.values.any(
+          (m) =>
               isMainSpec(m.spec) &&
               m.factionId == info.factionId &&
-              m.professionId == info.professionId),
-          isFalse,
-          reason: info.id);
-      expect(variants.values.where((v) => v.spec == spec), isEmpty,
-          reason: info.id);
+              m.professionId == info.professionId,
+        ),
+        isFalse,
+        reason: info.id,
+      );
+      expect(
+        variants.values.where((v) => v.spec == spec),
+        isEmpty,
+        reason: info.id,
+      );
     }
   });
 
@@ -49,28 +55,38 @@ void main() {
       relations: _table('relations'),
       titles: _table('titles'),
     );
-    OfferContext ctx(String clan, num standing, String profession,
-            {List<String> held = const []}) =>
-        OfferContext(
-          data: data,
-          politics: setStandingValue(
-                  PoliticsState.empty, clan, standing, 'edit',
-                  data: data)
-              .state,
-          professionId: profession,
-          raceId: 'human',
-          specs: specs,
-          specVariants: variants,
-          heldSpecIds: held,
-        );
-    expect(
-        offerableSpecsFor('vigil', ctx('vigil', 20, 'warrior')), ['standfast']);
+    OfferContext ctx(
+      String clan,
+      num standing,
+      String profession, {
+      List<String> held = const [],
+    }) => OfferContext(
+      data: data,
+      politics: setStandingValue(
+        PoliticsState.empty,
+        clan,
+        standing,
+        'edit',
+        data: data,
+      ).state,
+      professionId: profession,
+      raceId: 'human',
+      specs: specs,
+      specVariants: variants,
+      heldSpecIds: held,
+    );
+    expect(offerableSpecsFor('vigil', ctx('vigil', 20, 'warrior')), [
+      'standfast',
+    ]);
     expect(offerableSpecsFor('vigil', ctx('vigil', 10, 'warrior')), isEmpty);
     // Held: nothing more, even Sworn (no variants, no rank II).
     expect(
-        offerableSpecsFor(
-            'vigil', ctx('vigil', 70, 'warrior', held: ['standfast'])),
-        isEmpty);
+      offerableSpecsFor(
+        'vigil',
+        ctx('vigil', 70, 'warrior', held: ['standfast']),
+      ),
+      isEmpty,
+    );
     // Half as often as a main clan's specialisation, and rare.
     int came(String clan, String profession) {
       final random = Random(3);

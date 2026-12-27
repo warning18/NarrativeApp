@@ -74,13 +74,15 @@ class CampScreen extends ConsumerWidget {
     final gameConfig = ref.watch(gameConfigProvider).value;
     final zones = ref.watch(localizedDbProvider(zonesSchema)).value;
     final shops = ref.watch(localizedDbProvider(shopsSchema)).value;
-    final ports = ref.watch(localizedDbProvider(portsSchema)).value ??
+    final ports =
+        ref.watch(localizedDbProvider(portsSchema)).value ??
         const <String, dynamic>{};
     final play = ref.watch(storyPlayProvider);
     final story = ref.watch(storyDataProvider).value;
     final node = story?.nodeFor(play.currentNodeId);
-    final campNode =
-        embedded && (node?.settlement?.isCamp ?? false) ? node : null;
+    final campNode = embedded && (node?.settlement?.isCamp ?? false)
+        ? node
+        : null;
 
     if (companions == null ||
         houses == null ||
@@ -109,41 +111,46 @@ class CampScreen extends ConsumerWidget {
     final itemNames =
         ref.watch(localizedDbProvider(itemsSchema)).value ?? const {};
     final harbourCost = [
-      for (final MapEntry(key: id, value: count)
-          in materialCountsOf(harbourRecord, 'materialCost').entries)
+      for (final MapEntry(key: id, value: count) in materialCountsOf(
+        harbourRecord,
+        'materialCost',
+      ).entries)
         '$count ${(itemNames[id] as Map?)?['itemName'] ?? id}',
       if (harbourGold > 0) '$harbourGold ${tr(ref, 'gold_label')}',
     ].join(', ');
     final homeId = homePortId(ports);
-    final homePort =
-        homeId == null ? null : ports[homeId] as Map<String, dynamic>?;
+    final homePort = homeId == null
+        ? null
+        : ports[homeId] as Map<String, dynamic>?;
     final reached = ref.watch(reachedChapterProvider);
     // The camp's own shore: its expeditions of the chapters reached so far
     // (a chapter's main zone is its main quest's, never offered here).
     final shoreZoneIds = homePort == null
         ? const <String>[]
         : portZoneIds(homePort)
-            .where((id) => zones[id] is Map<String, dynamic>)
-            .where((id) => !zoneIsMain(zones[id] as Map<String, dynamic>))
-            .where((id) =>
-                (((zones[id] as Map<String, dynamic>)['chapter'] as num?)
-                        ?.toInt() ??
-                    1) <=
-                reached)
-            .toList();
+              .where((id) => zones[id] is Map<String, dynamic>)
+              .where((id) => !zoneIsMain(zones[id] as Map<String, dynamic>))
+              .where(
+                (id) =>
+                    (((zones[id] as Map<String, dynamic>)['chapter'] as num?)
+                            ?.toInt() ??
+                        1) <=
+                    reached,
+              )
+              .toList();
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
 
     Widget section(String title, {String? trailing}) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 8),
-          child: Row(
-            children: [
-              Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
-              if (trailing != null)
-                Text(trailing, style: theme.textTheme.bodyMedium),
-            ],
-          ),
-        );
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
+          if (trailing != null)
+            Text(trailing, style: theme.textTheme.bodyMedium),
+        ],
+      ),
+    );
 
     final recruitedIds =
         session.recruitedAllies.map((a) => a.companionId).toList()..sort();
@@ -155,14 +162,17 @@ class CampScreen extends ConsumerWidget {
           id,
     ];
     // Which houses' shops are browsable: built, with a shop still on file.
-    final boutiqueShopIds = session.builtHouseIds
-        .map((houseId) =>
-            (houses[houseId] as Map<String, dynamic>?)?['unlocksShopId']
-                ?.toString() ??
-            '')
-        .where((shopId) => shopId.isNotEmpty && shops[shopId] is Map)
-        .toList()
-      ..sort();
+    final boutiqueShopIds =
+        session.builtHouseIds
+            .map(
+              (houseId) =>
+                  (houses[houseId] as Map<String, dynamic>?)?['unlocksShopId']
+                      ?.toString() ??
+                  '',
+            )
+            .where((shopId) => shopId.isNotEmpty && shops[shopId] is Map)
+            .toList()
+          ..sort();
     final places = ref.watch(knownPlacesProvider);
 
     final tab = ref.watch(campTabProvider);
@@ -171,8 +181,9 @@ class CampScreen extends ConsumerWidget {
     final sceneText = campNode == null
         ? ''
         : storyBodyFor(composeNarration(campNode, session, french: fr));
-    final sceneKey =
-        campNode == null ? null : sceneReadKey(campNode.id, sceneText);
+    final sceneKey = campNode == null
+        ? null
+        : sceneReadKey(campNode.id, sceneText);
     final sceneRead =
         sceneKey != null && session.readSceneKeys.contains(sceneKey);
     final subtitle = [
@@ -184,141 +195,155 @@ class CampScreen extends ConsumerWidget {
     final List<Widget> tabContent = switch (tab) {
       // Each section folds (v1.201), the fold kept for the session.
       CampTab.road => [
-          if (campNode != null)
-            InkFold(
-              id: 'camp_places',
-              title: tr(ref, 'places_section'),
-              count: places.length,
-              children: [
-                if (places.isEmpty)
-                  Text(tr(ref, 'places_empty'),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
-                else
-                  for (final place in places) PlaceCard(place: place),
-              ],
-            ),
+        if (campNode != null)
           InkFold(
-            id: 'camp_expeditions',
-            title: tr(ref, 'camp_expeditions_section'),
-            count: shoreZoneIds.length,
+            id: 'camp_places',
+            title: tr(ref, 'places_section'),
+            count: places.length,
             children: [
-              if (shoreZoneIds.isEmpty)
-                Text(tr(ref, 'no_zones_available'))
-              else
-                for (final zoneId in shoreZoneIds)
-                  ZoneCard(
-                    zoneId: zoneId,
-                    zone: zones[zoneId] as Map<String, dynamic>,
-                    zones: zones,
-                    enemies:
-                        ref.watch(localizedDbProvider(enemiesSchema)).value ??
-                            const <String, dynamic>{},
-                    enabled: !busy,
-                    onBegin: () => launchExpedition(context, ref, zoneId,
-                        zones[zoneId] as Map<String, dynamic>),
+              if (places.isEmpty)
+                Text(
+                  tr(ref, 'places_empty'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
+                )
+              else
+                for (final place in places) PlaceCard(place: place),
             ],
           ),
-          if (campNode != null)
-            // Short goals for ordinary fights, paid at the camp (v1.162).
-            InkFold(
-              id: 'camp_bounties',
-              title: tr(ref, 'bounty_board_section'),
-              children: const [BountyBoard()],
-            ),
-        ],
+        InkFold(
+          id: 'camp_expeditions',
+          title: tr(ref, 'camp_expeditions_section'),
+          count: shoreZoneIds.length,
+          children: [
+            if (shoreZoneIds.isEmpty)
+              Text(tr(ref, 'no_zones_available'))
+            else
+              for (final zoneId in shoreZoneIds)
+                ZoneCard(
+                  zoneId: zoneId,
+                  zone: zones[zoneId] as Map<String, dynamic>,
+                  zones: zones,
+                  enemies:
+                      ref.watch(localizedDbProvider(enemiesSchema)).value ??
+                      const <String, dynamic>{},
+                  enabled: !busy,
+                  onBegin: () => launchExpedition(
+                    context,
+                    ref,
+                    zoneId,
+                    zones[zoneId] as Map<String, dynamic>,
+                  ),
+                ),
+          ],
+        ),
+        if (campNode != null)
+          // Short goals for ordinary fights, paid at the camp (v1.162).
+          InkFold(
+            id: 'camp_bounties',
+            title: tr(ref, 'bounty_board_section'),
+            children: const [BountyBoard()],
+          ),
+      ],
       // The camp's town on the cliff: what has been built, and the tray
       // to build more. A house tied to a companion waits for them.
       CampTab.town => [
-          const SizedBox(height: 12),
-          CampTownSection(
-            houses: {
-              for (final id in discoveredHouseIds) id: houses[id],
-            },
-            shops: shops,
-            zones: zones,
-            achievements:
-                ref.watch(localizedDbProvider(achievementsSchema)).value ??
-                    const <String, dynamic>{},
-            harborAction: harborBuilt
-                ? TutorialTarget(
-                    id: 'camp.boat',
-                    child: OutlinedButton.icon(
-                      key: const Key('town_harbor'),
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const HarborScreen()),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 36),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        backgroundColor: const Color(0xE614262A),
-                        foregroundColor: Palette.paper89,
-                        side: const BorderSide(color: Palette.tideDark),
-                        textStyle: const TextStyle(
-                            fontFamily: 'PixelifySans', fontSize: 12),
-                      ),
-                      icon: const Icon(Icons.anchor, size: IconSize.s16),
-                      label: Text(tr(ref, 'harbor_title')),
+        const SizedBox(height: 12),
+        CampTownSection(
+          houses: {for (final id in discoveredHouseIds) id: houses[id]},
+          shops: shops,
+          zones: zones,
+          achievements:
+              ref.watch(localizedDbProvider(achievementsSchema)).value ??
+              const <String, dynamic>{},
+          harborAction: harborBuilt
+              ? TutorialTarget(
+                  id: 'camp.boat',
+                  child: OutlinedButton.icon(
+                    key: const Key('town_harbor'),
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const HarborScreen()),
                     ),
-                  )
-                : null,
-          ),
-          InkFold(
-            id: 'camp_boutiques',
-            title: tr(ref, 'boutiques_section'),
-            count: boutiqueShopIds.length,
-            children: [
-              if (boutiqueShopIds.isEmpty)
-                Text(tr(ref, 'no_boutiques_yet'))
-              else
-                for (final shopId in boutiqueShopIds)
-                  Card(
-                    child: ListTile(
-                      leading: ShopPixelIcon(shopId),
-                      title: Text(
-                          (shops[shopId] as Map<String, dynamic>)['shopName']
-                                  ?.toString() ??
-                              shopId),
-                      subtitle: Text((shops[shopId]
-                                  as Map<String, dynamic>)['shopDescription']
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 36),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      backgroundColor: const Color(0xE614262A),
+                      foregroundColor: Palette.paper89,
+                      side: const BorderSide(color: Palette.tideDark),
+                      textStyle: const TextStyle(
+                        fontFamily: 'PixelifySans',
+                        fontSize: 12,
+                      ),
+                    ),
+                    icon: const Icon(Icons.anchor, size: IconSize.s16),
+                    label: Text(tr(ref, 'harbor_title')),
+                  ),
+                )
+              : null,
+        ),
+        InkFold(
+          id: 'camp_boutiques',
+          title: tr(ref, 'boutiques_section'),
+          count: boutiqueShopIds.length,
+          children: [
+            if (boutiqueShopIds.isEmpty)
+              Text(tr(ref, 'no_boutiques_yet'))
+            else
+              for (final shopId in boutiqueShopIds)
+                Card(
+                  child: ListTile(
+                    leading: ShopPixelIcon(shopId),
+                    title: Text(
+                      (shops[shopId] as Map<String, dynamic>)['shopName']
                               ?.toString() ??
-                          ''),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => ShopDetailScreen(
-                              shopId: shopId,
-                              shop: shops[shopId] as Map<String, dynamic>),
+                          shopId,
+                    ),
+                    subtitle: Text(
+                      (shops[shopId] as Map<String, dynamic>)['shopDescription']
+                              ?.toString() ??
+                          '',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ShopDetailScreen(
+                          shopId: shopId,
+                          shop: shops[shopId] as Map<String, dynamic>,
                         ),
                       ),
                     ),
                   ),
-            ],
-          ),
-        ],
+                ),
+          ],
+        ),
+      ],
       CampTab.party => [
-          section(tr(ref, 'camp_party_section'),
-              trailing: '${tr(ref, 'active_party_label')}: '
-                  '${session.activeAllyIds.length} / $partyCapacity'),
-          PartyFormation(houses: houses),
-        ],
+        section(
+          tr(ref, 'camp_party_section'),
+          trailing:
+              '${tr(ref, 'active_party_label')}: '
+              '${session.activeAllyIds.length} / $partyCapacity',
+        ),
+        PartyFormation(houses: houses),
+      ],
       // The Eel, her harbour (or what building it would give), and the
       // chart to sail by.
       CampTab.sea => [
-          const SizedBox(height: 12),
-          const ShipStatusCard(),
-          const SizedBox(height: 8),
-          _HarbourCard(built: harborBuilt, cost: harbourCost),
-          section(tr(ref, 'camp_sail_section')),
-          Text(
-            tr(ref, 'camp_sail_hint'),
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(height: 12),
+        const ShipStatusCard(),
+        const SizedBox(height: 8),
+        _HarbourCard(built: harborBuilt, cost: harbourCost),
+        section(tr(ref, 'camp_sail_section')),
+        Text(
+          tr(ref, 'camp_sail_hint'),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 4),
-          const PortChart(homeOnChart: false),
-        ],
+        ),
+        const SizedBox(height: 4),
+        const PortChart(homeOnChart: false),
+      ],
     };
 
     final body = ListView(
@@ -353,8 +378,9 @@ class CampScreen extends ConsumerWidget {
                   Text(
                     subtitle,
                     key: const Key('camp_subtitle'),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: InkColors.of(context).ash),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: InkColors.of(context).ash,
+                    ),
                   ),
                 ],
               ),
@@ -391,7 +417,9 @@ class CampScreen extends ConsumerWidget {
         // The camp's first work, until it stands (see harbour.dart): the
         // camp's tour points at it.
         if (harbourAwaited(
-            flags: session.flags, builtHouseIds: session.builtHouseIds)) ...[
+          flags: session.flags,
+          builtHouseIds: session.builtHouseIds,
+        )) ...[
           const SizedBox(height: 12),
           TutorialTarget(
             id: 'camp.harbour',
@@ -440,15 +468,15 @@ class _ChapterCard extends ConsumerWidget {
     // The camp errands follow the camp's own ways (see camp_errands.dart).
     final visible = [
       ...campNode.choices,
-      ...ref.watch(campErrandChoicesProvider)
+      ...ref.watch(campErrandChoicesProvider),
     ].where((c) => !choiceHiddenFor(c, session, gateWorld)).toList();
     bool shut(StoryChoice c) =>
         story == null ||
         isStoryChoiceLocked(c, story, session, world: gateWorld);
     String label(StoryChoice c) =>
         choiceGateFor(c, session, gateWorld) == ChoiceGate.locked
-            ? c.lockedTextFor(fr) ?? c.textFor(fr)
-            : c.textFor(fr);
+        ? c.lockedTextFor(fr) ?? c.textFor(fr)
+        : c.textFor(fr);
     final mainChoices = visible.where((c) => c.mainQuest).toList();
     final otherChoices = visible.where((c) => !c.mainQuest).toList();
     final open = progress?.mainQuestOpen ?? true;
@@ -469,8 +497,11 @@ class _ChapterCard extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(done ? Icons.check_circle : Icons.radio_button_unchecked,
-                size: IconSize.s16, color: done ? ink.heal : ink.ash),
+            Icon(
+              done ? Icons.check_circle : Icons.radio_button_unchecked,
+              size: IconSize.s16,
+              color: done ? ink.heal : ink.ash,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -484,9 +515,12 @@ class _ChapterCard extends ConsumerWidget {
                     ),
                   ),
                   if (sub != null)
-                    Text(sub,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: ink.ash)),
+                    Text(
+                      sub,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: ink.ash,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -503,39 +537,50 @@ class _ChapterCard extends ConsumerWidget {
     if (progress != null && !open) {
       for (final id in progress.missingPlaceIds) {
         stepsLeft++;
-        steps.add(step(
-          key: Key('next_place_$id'),
-          done: false,
-          text:
-              tr(ref, 'next_visit_place').replaceAll('{place}', placeName(id)),
-          sub: tr(ref, 'next_visit_place_sub'),
-          onTap: () => ref.read(campTabProvider.notifier).state = CampTab.road,
-        ));
+        steps.add(
+          step(
+            key: Key('next_place_$id'),
+            done: false,
+            text: tr(
+              ref,
+              'next_visit_place',
+            ).replaceAll('{place}', placeName(id)),
+            sub: tr(ref, 'next_visit_place_sub'),
+            onTap: () =>
+                ref.read(campTabProvider.notifier).state = CampTab.road,
+          ),
+        );
       }
     }
     if (progress != null && progress.goal > 0) {
       final done = progress.done >= progress.goal;
       if (!done) stepsLeft++;
-      steps.add(step(
-        key: const Key('chapter_progress'),
-        done: done,
-        text: tr(ref, 'chapter_progress')
-            .replaceAll('{done}', '${progress.done.clamp(0, progress.goal)}')
-            .replaceAll('{goal}', '${progress.goal}'),
-        sub: done ? null : tr(ref, 'next_explore_sub'),
-      ));
+      steps.add(
+        step(
+          key: const Key('chapter_progress'),
+          done: done,
+          text: tr(ref, 'chapter_progress')
+              .replaceAll('{done}', '${progress.done.clamp(0, progress.goal)}')
+              .replaceAll('{goal}', '${progress.goal}'),
+          sub: done ? null : tr(ref, 'next_explore_sub'),
+        ),
+      );
     }
     if (progress != null && progress.questGoal > 0) {
       final done = progress.questsDone >= progress.questGoal;
       if (!done) stepsLeft++;
-      steps.add(step(
-        key: const Key('chapter_quests_progress'),
-        done: done,
-        text: tr(ref, 'chapter_quests_progress')
-            .replaceAll(
-                '{done}', '${progress.questsDone.clamp(0, progress.questGoal)}')
-            .replaceAll('{goal}', '${progress.questGoal}'),
-      ));
+      steps.add(
+        step(
+          key: const Key('chapter_quests_progress'),
+          done: done,
+          text: tr(ref, 'chapter_quests_progress')
+              .replaceAll(
+                '{done}',
+                '${progress.questsDone.clamp(0, progress.questGoal)}',
+              )
+              .replaceAll('{goal}', '${progress.questGoal}'),
+        ),
+      );
     }
 
     return Container(
@@ -551,31 +596,44 @@ class _ChapterCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (progress != null) ...[
-            Row(children: [
-              Icon(open ? Icons.flag : Icons.flag_outlined,
-                  size: IconSize.s16, color: ink.gold),
-              const SizedBox(width: 6),
-              // Longer in French: cut short rather than overflow.
-              Flexible(
-                child: Text(
+            Row(
+              children: [
+                Icon(
+                  open ? Icons.flag : Icons.flag_outlined,
+                  size: IconSize.s16,
+                  color: ink.gold,
+                ),
+                const SizedBox(width: 6),
+                // Longer in French: cut short rather than overflow.
+                Flexible(
+                  child: Text(
                     (open
                             ? tr(ref, 'main_quest_open_label')
                             : tr(ref, 'next_main_quest_label'))
                         .toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: ink.gold, letterSpacing: 1)),
-              ),
-            ]),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: ink.gold,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 4),
-            Text(progress.loop.mainQuestTitle,
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontFamily: InkFonts.display)),
+            Text(
+              progress.loop.mainQuestTitle,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: InkFonts.display,
+              ),
+            ),
             if (!open && progress.loop.mainQuestHint.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(progress.loop.mainQuestHint,
-                  style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+              Text(
+                progress.loop.mainQuestHint,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
+              ),
             ],
             const SizedBox(height: 6),
             ...steps,
@@ -590,13 +648,18 @@ class _ChapterCard extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.person_add_alt_1_outlined,
-                        size: IconSize.s16, color: ink.voidColor),
+                    Icon(
+                      Icons.person_add_alt_1_outlined,
+                      size: IconSize.s16,
+                      color: ink.voidColor,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        tr(ref, 'companion_hint')
-                            .replaceAll('{place}', placeName(placeId)),
+                        tr(
+                          ref,
+                          'companion_hint',
+                        ).replaceAll('{place}', placeName(placeId)),
                         style: theme.textTheme.bodySmall,
                       ),
                     ),
@@ -614,7 +677,9 @@ class _ChapterCard extends ConsumerWidget {
                     key: Key('main_quest_${choice.nextId}'),
                     style: FilledButton.styleFrom(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                     onPressed: busy || !open || shut(choice)
                         ? null
@@ -627,12 +692,15 @@ class _ChapterCard extends ConsumerWidget {
                       child: Text(
                         stepsLeft == 1
                             ? tr(ref, 'steps_left_one')
-                            : tr(ref, 'steps_left_many')
-                                .replaceAll('{n}', '$stepsLeft'),
+                            : tr(
+                                ref,
+                                'steps_left_many',
+                              ).replaceAll('{n}', '$stepsLeft'),
                         key: const Key('main_quest_steps_left'),
                         textAlign: TextAlign.center,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: ink.ash),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: ink.ash,
+                        ),
                       ),
                     ),
                 ],
@@ -645,8 +713,10 @@ class _ChapterCard extends ConsumerWidget {
                 key: Key('camp_choice_${choice.nextId}'),
                 style: OutlinedButton.styleFrom(
                   alignment: Alignment.centerLeft,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                 ),
                 onPressed: busy || shut(choice)
                     ? null
@@ -663,7 +733,8 @@ class _ChapterCard extends ConsumerWidget {
 final ButtonStyle _compact = ButtonStyle(
   visualDensity: VisualDensity.compact,
   padding: WidgetStateProperty.all(
-      const EdgeInsets.symmetric(horizontal: 12, vertical: 4)),
+    const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+  ),
 );
 
 class _RestButton extends ConsumerWidget {
@@ -673,18 +744,24 @@ class _RestButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Tooltip(
-        message: blocked ? tr(ref, 'rest_blocked_hint') : '',
-        child: OutlinedButton.icon(
-          style: _compact,
-          onPressed: blocked
-              ? null
-              : () => restTheNight(context, ref,
-                  message: tr(ref, 'party_rested_message'), atCamp: true),
-          icon: const Icon(Icons.local_fire_department_outlined,
-              size: IconSize.s16),
-          label: Text(tr(ref, 'rest_button')),
-        ),
-      );
+    message: blocked ? tr(ref, 'rest_blocked_hint') : '',
+    child: OutlinedButton.icon(
+      style: _compact,
+      onPressed: blocked
+          ? null
+          : () => restTheNight(
+              context,
+              ref,
+              message: tr(ref, 'party_rested_message'),
+              atCamp: true,
+            ),
+      icon: const Icon(
+        Icons.local_fire_department_outlined,
+        size: IconSize.s16,
+      ),
+      label: Text(tr(ref, 'rest_button')),
+    ),
+  );
 }
 
 /// The camp's scene as the story tells it this visit (what was built, who
@@ -728,8 +805,10 @@ class _CampSceneCardState extends ConsumerState<_CampSceneCard> {
                   const Icon(Icons.menu_book_outlined, size: IconSize.s16),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(tr(ref, 'camp_scene_title'),
-                        style: theme.textTheme.titleSmall),
+                    child: Text(
+                      tr(ref, 'camp_scene_title'),
+                      style: theme.textTheme.titleSmall,
+                    ),
                   ),
                   Icon(_open ? Icons.expand_less : Icons.expand_more),
                 ],
@@ -746,8 +825,9 @@ class _CampSceneCardState extends ConsumerState<_CampSceneCard> {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     tr(ref, 'camp_scene_read_all'),
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: theme.colorScheme.primary),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
                   ),
                 )
               else
@@ -789,14 +869,16 @@ class _SceneChip extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: Theme.of(sheetContext).textTheme.titleMedium),
+                Text(
+                  title,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
                 const SizedBox(height: 10),
-                Text(stripStoryMarkup(text),
-                    style: Theme.of(sheetContext)
-                        .textTheme
-                        .bodyLarge
-                        ?.copyWith(height: 1.5)),
+                Text(
+                  stripStoryMarkup(text),
+                  style: Theme.of(sheetContext).textTheme.bodyLarge
+                      ?.copyWith(height: 1.5),
+                ),
               ],
             ),
           ),
@@ -825,8 +907,13 @@ class _CampTabs extends ConsumerWidget {
     final ink = InkColors.of(context);
     final theme = Theme.of(context);
     final placesWaiting = ref.watch(companionLeadsProvider).isNotEmpty;
-    Widget tab(CampTab t, IconData icon, String label, String tourId,
-        {bool dot = false}) {
+    Widget tab(
+      CampTab t,
+      IconData icon,
+      String label,
+      String tourId, {
+      bool dot = false,
+    }) {
       final on = t == selected;
       return Expanded(
         child: TutorialTarget(
@@ -839,20 +926,28 @@ class _CampTabs extends ConsumerWidget {
               decoration: BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
-                      color: on ? ink.gold : ink.seam, width: on ? 2 : 1),
+                    color: on ? ink.gold : ink.seam,
+                    width: on ? 2 : 1,
+                  ),
                 ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon,
-                      size: IconSize.s16, color: on ? ink.gold : ink.ash),
+                  Icon(
+                    icon,
+                    size: IconSize.s16,
+                    color: on ? ink.gold : ink.ash,
+                  ),
                   const SizedBox(width: 4),
                   Flexible(
-                    child: Text(label,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: on ? null : ink.ash)),
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: on ? null : ink.ash,
+                      ),
+                    ),
                   ),
                   if (dot) ...[
                     const SizedBox(width: 4),
@@ -860,7 +955,9 @@ class _CampTabs extends ConsumerWidget {
                       width: 6,
                       height: 6,
                       decoration: BoxDecoration(
-                          color: ink.gold, shape: BoxShape.circle),
+                        color: ink.gold,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ],
                 ],
@@ -871,24 +968,41 @@ class _CampTabs extends ConsumerWidget {
       );
     }
 
-    return Row(children: [
-      tab(CampTab.road, Icons.route_outlined, tr(ref, 'camp_tab_road'),
+    return Row(
+      children: [
+        tab(
+          CampTab.road,
+          Icons.route_outlined,
+          tr(ref, 'camp_tab_road'),
           'camp.road',
-          dot: placesWaiting),
-      tab(CampTab.town, Icons.holiday_village_outlined,
-          tr(ref, 'camp_tab_town'), 'camp.town'),
-      tab(CampTab.party, Icons.groups_outlined, tr(ref, 'camp_tab_party'),
-          'camp.roster'),
-      tab(CampTab.sea, Icons.anchor, tr(ref, 'camp_tab_sea'), 'camp.sail'),
-    ]);
+          dot: placesWaiting,
+        ),
+        tab(
+          CampTab.town,
+          Icons.holiday_village_outlined,
+          tr(ref, 'camp_tab_town'),
+          'camp.town',
+        ),
+        tab(
+          CampTab.party,
+          Icons.groups_outlined,
+          tr(ref, 'camp_tab_party'),
+          'camp.roster',
+        ),
+        tab(CampTab.sea, Icons.anchor, tr(ref, 'camp_tab_sea'), 'camp.sail'),
+      ],
+    );
   }
 }
 
 /// The harbour in the Sea tab: the way to refit the Eel once it stands,
 /// and before that what building it gives and costs (a tap goes to Town).
 class _HarbourCard extends ConsumerWidget {
-  const _HarbourCard(
-      {required this.built, required this.cost, this.first = false});
+  const _HarbourCard({
+    required this.built,
+    required this.cost,
+    this.first = false,
+  });
 
   final bool built;
 
@@ -905,15 +1019,17 @@ class _HarbourCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final colour = built ? ink.tide : ink.gold;
     return InkWell(
-      key: Key(first
-          ? 'camp_harbour_first'
-          : built
-              ? 'camp_harbor'
-              : 'camp_harbor_locked'),
+      key: Key(
+        first
+            ? 'camp_harbour_first'
+            : built
+            ? 'camp_harbor'
+            : 'camp_harbor_locked',
+      ),
       borderRadius: BorderRadius.circular(10),
       onTap: built
           ? () => Navigator.of(context)
-              .push(MaterialPageRoute(builder: (_) => const HarborScreen()))
+                .push(MaterialPageRoute(builder: (_) => const HarborScreen()))
           : () => ref.read(campTabProvider.notifier).state = CampTab.town,
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -922,30 +1038,35 @@ class _HarbourCard extends ConsumerWidget {
           border: Border.all(color: colour),
           color: colour.withValues(alpha: 0.06),
         ),
-        child: Row(children: [
-          Icon(Icons.anchor, color: colour),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+        child: Row(
+          children: [
+            Icon(Icons.anchor, color: colour),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     built
                         ? tr(ref, 'harbor_title')
                         : tr(ref, 'harbour_not_built_title'),
-                    style: theme.textTheme.titleSmall?.copyWith(color: colour)),
-                Text(
-                  built
-                      ? tr(ref, 'harbour_built_body')
-                      : tr(ref, 'harbour_not_built_body')
-                          .replaceAll('{cost}', cost),
-                  style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
-                ),
-              ],
+                    style: theme.textTheme.titleSmall?.copyWith(color: colour),
+                  ),
+                  Text(
+                    built
+                        ? tr(ref, 'harbour_built_body')
+                        : tr(
+                            ref,
+                            'harbour_not_built_body',
+                          ).replaceAll('{cost}', cost),
+                    style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Icon(Icons.chevron_right, color: colour),
-        ]),
+            Icon(Icons.chevron_right, color: colour),
+          ],
+        ),
       ),
     );
   }

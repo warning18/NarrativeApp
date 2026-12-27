@@ -15,8 +15,7 @@ import 'package:narrative_data_app/providers/tab_badges_provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-      'five session changes that move no badge and no clan effect notify '
+  test('five session changes that move no badge and no clan effect notify '
       'neither provider', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
@@ -35,8 +34,10 @@ void main() {
     clan = 0;
 
     for (var i = 0; i < 5; i++) {
-      await notifier
-          .applyChoiceEffects(flagsToAdd: ['p4_probe_$i'], goldIsProfit: false);
+      await notifier.applyChoiceEffects(
+        flagsToAdd: ['p4_probe_$i'],
+        goldIsProfit: false,
+      );
       await Future<void>.delayed(Duration.zero);
       container.read(tabBadgesProvider);
       container.read(clanEffectsProvider);

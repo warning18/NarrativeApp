@@ -55,10 +55,7 @@ const Map<String, dynamic> _quest = {
         'standing': {'dominion': 5, 'compact': -10},
       },
     },
-    {
-      'choiceText': 'Walk away',
-      'flag': 'scaffold_left',
-    },
+    {'choiceText': 'Walk away', 'flag': 'scaffold_left'},
   ],
 };
 
@@ -74,14 +71,17 @@ void main() {
       expect(choices[2].politics, isNull);
       expect(choices[2].hasPolitics, isFalse);
       expect(
-          TurnInChoice.fromJson(const {'choiceText': 'x', 'politics': {}})
-              .hasPolitics,
-          isFalse);
+        TurnInChoice.fromJson(const {'choiceText': 'x', 'politics': {}})
+            .hasPolitics,
+        isFalse,
+      );
     });
 
     test('the key names the quest and the choice', () {
-      expect(questTurnInPoliticsKey('q_ch2_unpaid_scaffold', 0),
-          'quest:q_ch2_unpaid_scaffold:turnin0');
+      expect(
+        questTurnInPoliticsKey('q_ch2_unpaid_scaffold', 0),
+        'quest:q_ch2_unpaid_scaffold:turnin0',
+      );
       expect(questTurnInPoliticsKey('q', 2), 'quest:q:turnin2');
       expect(questTurnInPoliticsKey('q', 0), isNot(choicePoliticsKey('q', 0)));
     });
@@ -91,29 +91,37 @@ void main() {
       final world = CoastWorld(data: _data, chapter: 2);
       final key = questTurnInPoliticsKey('q_ch2_unpaid_scaffold', 0);
       final before = PoliticsState.empty.standingOf('compact', _data);
-      final first = applyStoryPolitics(choice.politics!,
-          cause: 'quest:q_ch2_unpaid_scaffold',
-          key: key,
-          politics: PoliticsState.empty,
-          flags: const [],
-          world: world);
+      final first = applyStoryPolitics(
+        choice.politics!,
+        cause: 'quest:q_ch2_unpaid_scaffold',
+        key: key,
+        politics: PoliticsState.empty,
+        flags: const [],
+        world: world,
+      );
       expect(first.applied, isTrue);
       expect(first.politics.standingOf('compact', _data), before + 10);
       expect(first.politics.applied(key), isTrue);
       expect(first.politics.markOf('scaffolders'), SubclanMark.friend);
       expect(
-          first.politics.standingLog
-              .any((e) => e.cause == 'quest:q_ch2_unpaid_scaffold'),
-          isTrue);
-      expect(standingCauseLabel('quest:q_ch2_unpaid_scaffold', AppLanguage.en),
-          'Quest · q_ch2_unpaid_scaffold');
+        first.politics.standingLog.any(
+          (e) => e.cause == 'quest:q_ch2_unpaid_scaffold',
+        ),
+        isTrue,
+      );
+      expect(
+        standingCauseLabel('quest:q_ch2_unpaid_scaffold', AppLanguage.en),
+        'Quest · q_ch2_unpaid_scaffold',
+      );
       // Turned in again (a replay of the dialog): nothing moves.
-      final again = applyStoryPolitics(choice.politics!,
-          cause: 'quest:q_ch2_unpaid_scaffold',
-          key: key,
-          politics: first.politics,
-          flags: const [],
-          world: world);
+      final again = applyStoryPolitics(
+        choice.politics!,
+        cause: 'quest:q_ch2_unpaid_scaffold',
+        key: key,
+        politics: first.politics,
+        flags: const [],
+        world: world,
+      );
       expect(again.applied, isFalse);
       expect(again.politics.standingOf('compact', _data), before + 10);
     });
@@ -134,79 +142,101 @@ void main() {
           await container.read(gameDbProvider(schema).notifier).whenLoaded();
         }
       });
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          home: Scaffold(
-            body: Consumer(
-              builder: (context, ref, _) => TextButton(
-                onPressed: () => showTurnInChoiceDialog(context, ref,
-                    quest: _quest, choices: turnInChoicesOf(_quest)),
-                child: const Text('open'),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showTurnInChoiceDialog(
+                    context,
+                    ref,
+                    quest: _quest,
+                    choices: turnInChoicesOf(_quest),
+                  ),
+                  child: const Text('open'),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('turn_in_choice_0')), findsOneWidget);
-      final hint =
-          tester.widget<Text>(find.byKey(const Key('turn_in_politics_hint_0')));
+      final hint = tester.widget<Text>(
+        find.byKey(const Key('turn_in_politics_hint_0')),
+      );
       expect(hint.data, contains('+10'));
       expect(hint.data, contains('−5'));
       expect(find.byKey(const Key('turn_in_politics_hint_1')), findsOneWidget);
-      expect(find.byKey(const Key('turn_in_politics_hint_2')), findsNothing,
-          reason: 'a choice that moves nothing says nothing');
+      expect(
+        find.byKey(const Key('turn_in_politics_hint_2')),
+        findsNothing,
+        reason: 'a choice that moves nothing says nothing',
+      );
       expect(tester.takeException(), isNull);
     });
   });
 
   testWidgets(
-      'on a cold start the dialog waits for the saved hint setting, so a '
-      'player who turned the hints off never sees one', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'app_language': 'en',
-      'politics_hints_enabled': false,
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    container.read(appLanguageProvider);
-    await tester.runAsync(() async {
-      for (final schema in [
-        factionsSchema,
-        subclansSchema,
-        relationsSchema,
-        titlesSchema,
-        intriguesSchema,
-      ]) {
-        await container.read(gameDbProvider(schema).notifier).whenLoaded();
-      }
-    });
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => TextButton(
-              onPressed: () => showTurnInChoiceDialog(context, ref,
-                  quest: _quest, choices: turnInChoicesOf(_quest)),
-              child: const Text('open'),
+    'on a cold start the dialog waits for the saved hint setting, so a '
+    'player who turned the hints off never sees one',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'app_language': 'en',
+        'politics_hints_enabled': false,
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(appLanguageProvider);
+      await tester.runAsync(() async {
+        for (final schema in [
+          factionsSchema,
+          subclansSchema,
+          relationsSchema,
+          titlesSchema,
+          intriguesSchema,
+        ]) {
+          await container.read(gameDbProvider(schema).notifier).whenLoaded();
+        }
+      });
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showTurnInChoiceDialog(
+                    context,
+                    ref,
+                    quest: _quest,
+                    choices: turnInChoicesOf(_quest),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ));
-    // The first turn-in of the run: the setting has not loaded yet.
-    await tester.tap(find.text('open'));
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('turn_in_choice_0')), findsOneWidget);
-    expect(find.byKey(const Key('turn_in_politics_hint_0')), findsNothing,
-        reason: 'the saved "off" is honoured from the first turn-in');
-    expect(tester.takeException(), isNull);
-  });
+      );
+      // The first turn-in of the run: the setting has not loaded yet.
+      await tester.tap(find.text('open'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('turn_in_choice_0')), findsOneWidget);
+      expect(
+        find.byKey(const Key('turn_in_politics_hint_0')),
+        findsNothing,
+        reason: 'the saved "off" is honoured from the first turn-in',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   group('detours', () {
     test('a quest with its own giver stays out of the random pool', () {
@@ -217,12 +247,14 @@ void main() {
         'q_later': {'chapter': 3},
       };
       expect(
-          SubNodeEngine.filterQuestPool(
-              quests: quests,
-              chapter: 2,
-              unlockedQuestIds: const [],
-              completedQuestIds: const []),
-          ['q_open', 'q_said_so']);
+        SubNodeEngine.filterQuestPool(
+          quests: quests,
+          chapter: 2,
+          unlockedQuestIds: const [],
+          completedQuestIds: const [],
+        ),
+        ['q_open', 'q_said_so'],
+      );
     });
 
     test('every quest with a politics turn-in is written for its giver', () {
@@ -235,8 +267,11 @@ void main() {
         if (!choices.any((c) => c.hasPolitics)) continue;
         expect(quest['detourEligible'], isFalse, reason: entry.key);
         for (final choice in choices) {
-          expect(choice.flag, isNotEmpty,
-              reason: '${entry.key}: ${choice.text}');
+          expect(
+            choice.flag,
+            isNotEmpty,
+            reason: '${entry.key}: ${choice.text}',
+          );
         }
       }
     });

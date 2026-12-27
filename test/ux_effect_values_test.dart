@@ -13,8 +13,9 @@ void main() {
 
   test('each signed percentage is its own coloured bold span', () {
     final spans = effectValueSpans(
-        'The rain dampens the flames (Fire −30%), water bites harder (+20%)',
-        base);
+      'The rain dampens the flames (Fire −30%), water bites harder (+20%)',
+      base,
+    );
     final values = [
       for (final s in spans.cast<TextSpan>())
         if (s.style?.fontWeight == FontWeight.w800) s,
@@ -23,47 +24,54 @@ void main() {
     expect(values[0].style!.color, effectDropColor);
     expect(values[1].style!.color, effectRiseColor);
     // The words are left plain, and nothing is lost.
-    expect(spans.map((s) => (s as TextSpan).text).join(),
-        'The rain dampens the flames (Fire −30%), water bites harder (+20%)');
+    expect(
+      spans.map((s) => (s as TextSpan).text).join(),
+      'The rain dampens the flames (Fire −30%), water bites harder (+20%)',
+    );
     expect((spans.first as TextSpan).style!.fontWeight, isNot(FontWeight.w800));
   });
 
   test(
-      'a hyphen or a French spaced percent is a value too; a bare number is not',
-      () {
-    final fr = effectValueSpans('Feu −30 %, Eau +20 %', base)
-        .cast<TextSpan>()
-        .where((s) => s.style?.fontWeight == FontWeight.w800)
-        .map((s) => s.text);
-    expect(fr, ['−30 %', '+20 %']);
-    final hyphen = effectValueSpans('Fire -30%', base).cast<TextSpan>();
-    expect(hyphen.last.style!.color, effectDropColor);
-    expect(
-        effectValueSpans('3 coins, +1 mark', base)
-            .cast<TextSpan>()
-            .where((s) => s.style?.fontWeight == FontWeight.w800),
-        isEmpty);
-  });
+    'a hyphen or a French spaced percent is a value too; a bare number is not',
+    () {
+      final fr = effectValueSpans('Feu −30 %, Eau +20 %', base)
+          .cast<TextSpan>()
+          .where((s) => s.style?.fontWeight == FontWeight.w800)
+          .map((s) => s.text);
+      expect(fr, ['−30 %', '+20 %']);
+      final hyphen = effectValueSpans('Fire -30%', base).cast<TextSpan>();
+      expect(hyphen.last.style!.color, effectDropColor);
+      expect(
+        effectValueSpans(
+          '3 coins, +1 mark',
+          base,
+        ).cast<TextSpan>().where((s) => s.style?.fontWeight == FontWeight.w800),
+        isEmpty,
+      );
+    },
+  );
 
   testWidgets('the weather tag colours its values', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: InkTag('Rain · Fire −30% · Water +20%'))));
-    final rich = tester.widget<RichText>(find.descendant(
-        of: find.byType(InkTag), matching: find.byType(RichText)));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: InkTag('Rain · Fire −30% · Water +20%')),
+      ),
+    );
+    final rich = tester.widget<RichText>(
+      find.descendant(of: find.byType(InkTag), matching: find.byType(RichText)),
+    );
     final spans = <TextSpan>[];
     rich.text.visitChildren((s) {
       if (s is TextSpan && s.text != null) spans.add(s);
       return true;
     });
     expect(
-        spans
-            .where((s) => s.style?.color == effectDropColor)
-            .map((s) => s.text),
-        ['−30%']);
+      spans.where((s) => s.style?.color == effectDropColor).map((s) => s.text),
+      ['−30%'],
+    );
     expect(
-        spans
-            .where((s) => s.style?.color == effectRiseColor)
-            .map((s) => s.text),
-        ['+20%']);
+      spans.where((s) => s.style?.color == effectRiseColor).map((s) => s.text),
+      ['+20%'],
+    );
   });
 }

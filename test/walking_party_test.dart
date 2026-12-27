@@ -12,8 +12,9 @@ import 'player_session_provider_test.dart' show baseSession;
 AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
 
-List<String> _ids(List<WalkingPartyMember> party) =>
-    [for (final m in party) m.id];
+List<String> _ids(List<WalkingPartyMember> party) => [
+  for (final m in party) m.id,
+];
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,32 +27,36 @@ void main() {
   });
 
   test('a recruited companion left on the bench does not walk', () {
-    final party = walkingPartyOf(baseSession(
+    final party = walkingPartyOf(
+      baseSession(
         recruitedAllies: [_ally('maren'), _ally('malrik')],
-        activeAllyIds: const ['malrik']));
+        activeAllyIds: const ['malrik'],
+      ),
+    );
     expect(_ids(party), ['hero', 'malrik']);
     expect(party[1].spriteKey, 'companion_malrik');
   });
 
   test('only the picked companions walk, at most two, in the order picked', () {
-    final party = walkingPartyOf(baseSession(recruitedAllies: [
-      _ally('maren'),
-      _ally('malrik'),
-      _ally('kelda'),
-    ], activeAllyIds: const [
-      'kelda',
-      'maren',
-      'malrik'
-    ]));
+    final party = walkingPartyOf(
+      baseSession(
+        recruitedAllies: [_ally('maren'), _ally('malrik'), _ally('kelda')],
+        activeAllyIds: const ['kelda', 'maren', 'malrik'],
+      ),
+    );
     expect(_ids(party), ['hero', 'kelda', 'maren']);
   });
 
   test('a companion lost, gone or never recruited does not walk', () {
-    final party = walkingPartyOf(baseSession(
-      recruitedAllies: [_ally('maren'), _ally('malrik'), _ally('kelda')],
-      activeAllyIds: const ['maren', 'malrik', 'ghost', 'kelda'],
-    ).copyWith(
-        lostAllyIds: const ['maren'], departedAllyIds: const ['malrik']));
+    final party = walkingPartyOf(
+      baseSession(
+        recruitedAllies: [_ally('maren'), _ally('malrik'), _ally('kelda')],
+        activeAllyIds: const ['maren', 'malrik', 'ghost', 'kelda'],
+      ).copyWith(
+        lostAllyIds: const ['maren'],
+        departedAllyIds: const ['malrik'],
+      ),
+    );
     expect(_ids(party), ['hero', 'kelda']);
   });
 
@@ -61,9 +66,14 @@ void main() {
     addTearDown(container.dispose);
     expect(_ids(container.read(walkingPartyProvider)), ['hero']);
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    await container.read(playerSessionProvider.notifier).loadSession(
-        baseSession(
-            recruitedAllies: [_ally('maren')], activeAllyIds: const ['maren']));
+    await container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          baseSession(
+            recruitedAllies: [_ally('maren')],
+            activeAllyIds: const ['maren'],
+          ),
+        );
     expect(_ids(container.read(walkingPartyProvider)), ['hero', 'maren']);
   });
 
@@ -103,8 +113,10 @@ void main() {
         lastSpokeAt: first.memory.lastSpokeAt,
         used: first.memory.used,
       );
-      expect(walkRemark(book, later, ['kelda', 'sable']).remark?.companionId,
-          'sable');
+      expect(
+        walkRemark(book, later, ['kelda', 'sable']).remark?.companionId,
+        'sable',
+      );
     });
 
     test('it waits out the cooldown after a remark', () {

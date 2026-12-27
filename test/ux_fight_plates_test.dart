@@ -25,29 +25,47 @@ void main() {
     expect(of('candlehold'), endsWith('/cityroad_candlehold.png'));
   });
 
-  test('a stage version is worn by its places, the shared picture elsewhere',
-      () {
-    String of(FightStage st, String? s, {String? p}) =>
-        fightPlateAsset(st, s, placeId: p);
-    expect(of(FightStage.glass, 'greyhithe'), endsWith('/glass_greyhithe.png'));
-    expect(of(FightStage.glass, 'hollow_shore', p: 'beyond_the_tear'),
-        endsWith('/glass_greyhithe.png'));
-    expect(of(FightStage.glass, 'somewhere'), endsWith('/glass.png'));
-    expect(of(FightStage.ash, 'emberwick'), endsWith('/ash_emberwick.png'));
-    expect(of(FightStage.ash, null), endsWith('/ash.png'));
-    expect(
-        of(FightStage.terraces, 'akagiri'), endsWith('/terraces_akagiri.png'));
-    expect(
-        of(FightStage.waves, 'the_crossing'), endsWith('/waves_crossing.png'));
-    expect(of(FightStage.waves, null), endsWith('/waves.png'));
-    expect(of(FightStage.hall, 'drowned_cloister'), endsWith('/hall_wet.png'));
-    expect(of(FightStage.hall, 'alster', p: 'alster_undercroft'),
-        endsWith('/hall_wet.png'));
-    expect(
-        of(FightStage.hall, 'alster', p: 'alster_hall'), endsWith('/hall.png'));
-    // A version belongs to its stage: a city road at Greyhithe is no glass.
-    expect(of(FightStage.cityRoad, 'greyhithe'), endsWith('/cityroad.png'));
-  });
+  test(
+    'a stage version is worn by its places, the shared picture elsewhere',
+    () {
+      String of(FightStage st, String? s, {String? p}) =>
+          fightPlateAsset(st, s, placeId: p);
+      expect(
+        of(FightStage.glass, 'greyhithe'),
+        endsWith('/glass_greyhithe.png'),
+      );
+      expect(
+        of(FightStage.glass, 'hollow_shore', p: 'beyond_the_tear'),
+        endsWith('/glass_greyhithe.png'),
+      );
+      expect(of(FightStage.glass, 'somewhere'), endsWith('/glass.png'));
+      expect(of(FightStage.ash, 'emberwick'), endsWith('/ash_emberwick.png'));
+      expect(of(FightStage.ash, null), endsWith('/ash.png'));
+      expect(
+        of(FightStage.terraces, 'akagiri'),
+        endsWith('/terraces_akagiri.png'),
+      );
+      expect(
+        of(FightStage.waves, 'the_crossing'),
+        endsWith('/waves_crossing.png'),
+      );
+      expect(of(FightStage.waves, null), endsWith('/waves.png'));
+      expect(
+        of(FightStage.hall, 'drowned_cloister'),
+        endsWith('/hall_wet.png'),
+      );
+      expect(
+        of(FightStage.hall, 'alster', p: 'alster_undercroft'),
+        endsWith('/hall_wet.png'),
+      );
+      expect(
+        of(FightStage.hall, 'alster', p: 'alster_hall'),
+        endsWith('/hall.png'),
+      );
+      // A version belongs to its stage: a city road at Greyhithe is no glass.
+      expect(of(FightStage.cityRoad, 'greyhithe'), endsWith('/cityroad.png'));
+    },
+  );
 
   test('every stage has its picture, bundled, a 180 x 320 palette PNG', () {
     for (final stage in FightStage.values) {
@@ -74,20 +92,26 @@ void main() {
     }
   });
 
-  testWidgets('a backdrop with a picture draws it, none draws the code stage',
-      (tester) async {
+  testWidgets('a backdrop with a picture draws it, none draws the code stage', (
+    tester,
+  ) async {
     FightPlateImages.reset();
     final asset = fightPlateAsset(FightStage.cityRoad, 'saltmouth');
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: SizedBox(
-            width: 200,
-            height: 300,
-            child: FightBackdrop(
-                key: const Key('b'),
-                stage: FightStage.cityRoad,
-                plate: asset,
-                weather: false,
-                events: false))));
+          width: 200,
+          height: 300,
+          child: FightBackdrop(
+            key: const Key('b'),
+            stage: FightStage.cityRoad,
+            plate: asset,
+            weather: false,
+            events: false,
+          ),
+        ),
+      ),
+    );
     await tester.runAsync(() async {
       for (var i = 0; i < 50 && FightPlateImages.of(asset) == null; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 20));

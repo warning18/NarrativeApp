@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -19,23 +20,30 @@ Future<void> _settle(WidgetTester tester) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a companion added in the lab fights, then is put back',
-      (tester) async {
+  testWidgets('a companion added in the lab fights, then is put back', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(420, 2400));
 
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: FightLabScreen())));
+      const ProviderScope(child: MaterialApp(home: FightLabScreen())),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FightLabScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FightLabScreen)),
+    );
     final notifier = container.read(playerSessionProvider.notifier);
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'ownedDiceIds': ['starter_die'],
           'equippedDiceId': 'starter_die',
-        })));
+        }),
+      ),
+    );
     await _settle(tester);
     expect(container.read(playerSessionProvider).recruitedAllies, isEmpty);
 
@@ -46,8 +54,9 @@ void main() {
     await _settle(tester);
     await tester.tap(find.widgetWithText(ListTile, 'Harbour Rat'));
     await _settle(tester);
-    await tester
-        .ensureVisible(find.byKey(const Key('fight_lab_add_companion')));
+    await tester.ensureVisible(
+      find.byKey(const Key('fight_lab_add_companion')),
+    );
     await tester.tap(find.byKey(const Key('fight_lab_add_companion')));
     await _settle(tester);
     await tester.tap(find.byKey(const Key('fight_lab_pick_maren')));
@@ -55,16 +64,18 @@ void main() {
     expect(find.byKey(const Key('fight_lab_companion_maren')), findsOneWidget);
 
     Future<void> fight() async {
-      await tester
-          .ensureVisible(find.byKey(const Key('fight_lab_start_fight')));
+      await tester.ensureVisible(
+        find.byKey(const Key('fight_lab_start_fight')),
+      );
       await tester.tap(find.byKey(const Key('fight_lab_start_fight')));
       await _settle(tester);
       expect(find.byType(FightScreen), findsOneWidget);
       // In the fight Maren is in the party, with her signature die's skills.
       final during = container.read(playerSessionProvider);
       expect(during.activeAllyIds, ['maren']);
-      final maren =
-          during.recruitedAllies.singleWhere((a) => a.companionId == 'maren');
+      final maren = during.recruitedAllies.singleWhere(
+        (a) => a.companionId == 'maren',
+      );
       expect(maren.unlockedSkillIds, isNotEmpty);
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
@@ -89,8 +100,9 @@ void main() {
     expect(session.activeAllyIds, isEmpty);
 
     // The chip takes her off the test again.
-    await tester
-        .ensureVisible(find.byKey(const Key('fight_lab_companion_maren')));
+    await tester.ensureVisible(
+      find.byKey(const Key('fight_lab_companion_maren')),
+    );
     // The chip's delete button: its icon differs between Flutter versions.
     tester
         .widget<InputChip>(find.byKey(const Key('fight_lab_companion_maren')))

@@ -13,6 +13,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/reward_card.dart';
 import 'package:narrative_data_app/widgets/reward_cards.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -21,8 +22,9 @@ final _shotKey = GlobalKey();
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -34,17 +36,20 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 Widget _host(Widget Function(BuildContext) build) => MaterialApp(
-      theme: buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: _shotKey,
-          child: Builder(builder: build),
-        ),
-      ),
-    );
+  theme: buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.dark)),
+  home: Scaffold(
+    body: RepaintBoundary(
+      key: _shotKey,
+      child: Builder(builder: build),
+    ),
+  ),
+);
 
-RewardCardData _quest(BuildContext context,
-    {bool swapped = true, bool banner = false}) {
+RewardCardData _quest(
+  BuildContext context, {
+  bool swapped = true,
+  bool banner = false,
+}) {
   const ink = InkColors.dark;
   return questRewardCard(
     context,
@@ -61,20 +66,23 @@ RewardCardData _quest(BuildContext context,
     leveledUp: false,
     banner: banner,
     found: [
-      rewardItemLine(context,
-          itemId: 'mystic_wand',
-          item: const {
-            'itemName': 'Mystic Wand',
-            'rarity': 'Rare',
-            'attackBonus': 4,
-          },
-          lang: AppLanguage.en),
+      rewardItemLine(
+        context,
+        itemId: 'mystic_wand',
+        item: const {
+          'itemName': 'Mystic Wand',
+          'rarity': 'Rare',
+          'attackBonus': 4,
+        },
+        lang: AppLanguage.en,
+      ),
     ],
     notes: [
       if (swapped)
         const RewardNote(
-            'The Huntsman Die is made for another class: you took its price in gold instead.',
-            chip: '+40 G'),
+          'The Huntsman Die is made for another class: you took its price in gold instead.',
+          chip: '+40 G',
+        ),
     ],
   );
 }
@@ -85,13 +93,18 @@ void main() {
     if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
   });
 
-  testWidgets('quest complete: header, a row each, the note, the button',
-      (tester) async {
+  testWidgets('quest complete: header, a row each, the note, the button', (
+    tester,
+  ) async {
     usePhone(tester, const Size(400, 760));
     var done = 0;
-    await tester.pumpWidget(_host((context) => Center(
+    await tester.pumpWidget(
+      _host(
+        (context) => Center(
           child: RewardCard(data: _quest(context), onDone: () => done++),
-        )));
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('QUEST COMPLETE \u00b7 CHAPTER 1'), findsOneWidget);
     expect(find.text('The High Warden\u2019s Fall'), findsOneWidget);
@@ -100,11 +113,11 @@ void main() {
     expect(find.byKey(const Key('reward_xp')), findsOneWidget);
     expect(find.text('340 \u2192 540 / 600 XP \u00b7 level 7'), findsOneWidget);
     expect(
-        tester
-            .widget<LinearProgressIndicator>(
-                find.byKey(const Key('reward_bar')))
-            .value,
-        closeTo(0.9, 1e-9));
+      tester
+          .widget<LinearProgressIndicator>(find.byKey(const Key('reward_bar')))
+          .value,
+      closeTo(0.9, 1e-9),
+    );
     expect(find.byKey(const Key('reward_item_mystic_wand')), findsOneWidget);
     expect(find.text('Rare'), findsOneWidget);
     expect(find.text('NEW'), findsOneWidget);
@@ -119,66 +132,88 @@ void main() {
 
   testWidgets('a level reached fills the bar and says so', (tester) async {
     usePhone(tester, const Size(360, 700));
-    await tester.pumpWidget(_host((context) => Center(
+    await tester.pumpWidget(
+      _host(
+        (context) => Center(
           child: RewardCard(
-              data: questRewardCard(context,
-                  lang: AppLanguage.fr,
-                  ink: InkColors.dark,
-                  questName: 'La chute',
-                  chapter: 3,
-                  gold: 0,
-                  xp: 200,
-                  xpBefore: 550,
-                  xpAfter: 150,
-                  xpNeeded: 800,
-                  level: 8,
-                  leveledUp: true,
-                  banner: false),
-              onDone: () {}),
-        )));
+            data: questRewardCard(
+              context,
+              lang: AppLanguage.fr,
+              ink: InkColors.dark,
+              questName: 'La chute',
+              chapter: 3,
+              gold: 0,
+              xp: 200,
+              xpBefore: 550,
+              xpAfter: 150,
+              xpNeeded: 800,
+              level: 8,
+              leveledUp: true,
+              banner: false,
+            ),
+            onDone: () {},
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const Key('reward_gold')), findsNothing,
-        reason: 'no gold, no row');
-    expect(find.text('Niveau sup\u00e9rieur\u00a0! Vous \u00eates niveau 8'),
-        findsOneWidget);
     expect(
-        tester
-            .widget<LinearProgressIndicator>(
-                find.byKey(const Key('reward_bar')))
-            .value,
-        1);
+      find.byKey(const Key('reward_gold')),
+      findsNothing,
+      reason: 'no gold, no row',
+    );
+    expect(
+      find.text('Niveau sup\u00e9rieur\u00a0! Vous \u00eates niveau 8'),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .widget<LinearProgressIndicator>(find.byKey(const Key('reward_bar')))
+          .value,
+      1,
+    );
     expect(find.text('QU\u00caTE ACCOMPLIE \u00b7 CHAPITRE 3'), findsOneWidget);
     expect(find.text('Continuer'), findsOneWidget);
   });
 
   testWidgets('with reduced motion the rows are simply there', (tester) async {
     usePhone(tester, const Size(400, 760));
-    await tester.pumpWidget(MediaQuery(
-      data: const MediaQueryData(disableAnimations: true),
-      child: _host((context) => Center(
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(disableAnimations: true),
+        child: _host(
+          (context) => Center(
             child: RewardCard(data: _quest(context), onDone: () {}),
-          )),
-    ));
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(
-        tester
-            .widget<FadeTransition>(find
+      tester
+          .widget<FadeTransition>(
+            find
                 .ancestor(
-                    of: find.byKey(const Key('reward_item_mystic_wand')),
-                    matching: find.byType(FadeTransition))
-                .first)
-            .opacity
-            .value,
-        1);
+                  of: find.byKey(const Key('reward_item_mystic_wand')),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value,
+      1,
+    );
   });
 
   testWidgets('showRewardCard waits for its button', (tester) async {
     usePhone(tester, const Size(400, 760));
     late BuildContext host;
-    await tester.pumpWidget(_host((context) {
-      host = context;
-      return const SizedBox();
-    }));
+    await tester.pumpWidget(
+      _host((context) {
+        host = context;
+        return const SizedBox();
+      }),
+    );
     var closed = false;
     unawaited(showRewardCard(host, _quest(host)).then((_) => closed = true));
     await tester.pump(const Duration(milliseconds: 400));
@@ -191,37 +226,52 @@ void main() {
   });
 
   testWidgets(
-      'quest complete, banner-led: the chapter\u2019s art and two counters',
-      (tester) async {
-    usePhone(tester, const Size(400, 760));
-    await tester.pumpWidget(_host((context) => Center(
-          child: RewardCard(data: _quest(context, banner: true), onDone: () {}),
-        )));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.byKey(const Key('reward_hero')), findsOneWidget);
-    expect(
+    'quest complete, banner-led: the chapter\u2019s art and two counters',
+    (tester) async {
+      usePhone(tester, const Size(400, 760));
+      await tester.pumpWidget(
+        _host(
+          (context) => Center(
+            child: RewardCard(
+              data: _quest(context, banner: true),
+              onDone: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byKey(const Key('reward_hero')), findsOneWidget);
+      expect(
         tester.widget<Image>(find.byKey(const Key('reward_hero'))).image,
-        isA<AssetImage>().having((a) => a.assetName, 'asset',
-            'assets/visuals/chapters/chapter_1.png'));
-    expect(find.text('QUEST COMPLETE \u00b7 CHAPTER 1'), findsOneWidget);
-    // Gold and XP are counters, not rows; no bar.
-    expect(find.byKey(const Key('reward_gold')), findsOneWidget);
-    expect(find.text('+255'), findsOneWidget);
-    expect(find.text('+200'), findsOneWidget);
-    expect(find.text('GOLD'), findsOneWidget);
-    expect(find.text('XP'), findsOneWidget);
-    expect(find.byKey(const Key('reward_bar')), findsNothing);
-    // The rest is as on card A.
-    expect(find.byKey(const Key('reward_item_mystic_wand')), findsOneWidget);
-    expect(find.byKey(const Key('reward_note_chip')), findsOneWidget);
-    await _shot(tester, 'reward_quest_banner');
-    expect(tester.takeException(), isNull);
-  });
+        isA<AssetImage>().having(
+          (a) => a.assetName,
+          'asset',
+          'assets/visuals/chapters/chapter_1.png',
+        ),
+      );
+      expect(find.text('QUEST COMPLETE \u00b7 CHAPTER 1'), findsOneWidget);
+      // Gold and XP are counters, not rows; no bar.
+      expect(find.byKey(const Key('reward_gold')), findsOneWidget);
+      expect(find.text('+255'), findsOneWidget);
+      expect(find.text('+200'), findsOneWidget);
+      expect(find.text('GOLD'), findsOneWidget);
+      expect(find.text('XP'), findsOneWidget);
+      expect(find.byKey(const Key('reward_bar')), findsNothing);
+      // The rest is as on card A.
+      expect(find.byKey(const Key('reward_item_mystic_wand')), findsOneWidget);
+      expect(find.byKey(const Key('reward_note_chip')), findsOneWidget);
+      await _shot(tester, 'reward_quest_banner');
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test('every chapter has its art strip', () {
     for (var chapter = 0; chapter <= 9; chapter++) {
-      expect(File(chapterArtPath(chapter)).existsSync(), isTrue,
-          reason: 'chapter $chapter');
+      expect(
+        File(chapterArtPath(chapter)).existsSync(),
+        isTrue,
+        reason: 'chapter $chapter',
+      );
     }
     expect(chapterArtPath(0), chapterArtPath(1));
     expect(chapterArtPath(9), chapterArtPath(8));

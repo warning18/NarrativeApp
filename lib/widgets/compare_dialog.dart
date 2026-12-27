@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/palette.dart';
 
 /// One stat line in a comparison table: a label plus two numeric values to
@@ -36,8 +37,9 @@ Future<void> showCompareDialog(
   required String closeLabel,
   String? vsLabel,
 }) {
-  final visibleRows =
-      rows.where((r) => r.valueA != 0 || r.valueB != 0).toList();
+  final visibleRows = rows
+      .where((r) => r.valueA != 0 || r.valueB != 0)
+      .toList();
   return showDialog<void>(
     context: context,
     builder: (context) {
@@ -58,9 +60,7 @@ Future<void> showCompareDialog(
                       child: Text(
                         titleA,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelLarge
+                        style: Theme.of(context).textTheme.labelLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -68,9 +68,7 @@ Future<void> showCompareDialog(
                       child: Text(
                         titleB,
                         textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelLarge
+                        style: Theme.of(context).textTheme.labelLarge
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -89,35 +87,38 @@ Future<void> showCompareDialog(
                   final delta = row.valueB - row.valueA;
                   Color? deltaColor;
                   if (row.higherIsBetter != null && delta != 0) {
-                    final isBetter =
-                        row.higherIsBetter! ? delta > 0 : delta < 0;
+                    final isBetter = row.higherIsBetter!
+                        ? delta > 0
+                        : delta < 0;
                     deltaColor = isBetter ? Palette.good : colorScheme.error;
                   }
                   final deltaText = delta == 0
                       ? '='
                       : (delta > 0
-                          ? '+${_formatNum(delta)}'
-                          : _formatNum(delta));
+                            ? '+${_formatNum(delta)}'
+                            : _formatNum(delta));
                   return Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
                       children: [
                         Expanded(flex: 2, child: Text(row.label)),
                         Expanded(
-                          child: Text(_formatNum(row.valueA),
-                              textAlign: TextAlign.center),
+                          child: Text(
+                            _formatNum(row.valueA),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                         Expanded(
                           child: Column(
                             children: [
-                              Text(_formatNum(row.valueB),
-                                  textAlign: TextAlign.center),
+                              Text(
+                                _formatNum(row.valueB),
+                                textAlign: TextAlign.center,
+                              ),
                               Text(
                                 deltaText,
                                 textAlign: TextAlign.center,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelSmall
+                                style: Theme.of(context).textTheme.labelSmall
                                     ?.copyWith(
                                       color: deltaColor,
                                       fontWeight: FontWeight.bold,

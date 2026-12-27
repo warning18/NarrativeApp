@@ -29,19 +29,22 @@ void main() {
   /// [seed]'s rules-1 run standing on [floor] (climbing), full health.
   TowerRun at(int seed, int floor, {int events = 1}) {
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: events,
-            data: data,
-            rules: 1)
-        .copyWith(floor: floor);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: events,
+      data: data,
+      rules: 1,
+    ).copyWith(floor: floor);
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }
 
   /// The first (seed, floor) of seeds 1.. holding an event of [kind].
-  List<(int, int)> floorsOf(TowerEventKind kind,
-      {int count = 10, int events = 1}) {
+  List<(int, int)> floorsOf(
+    TowerEventKind kind, {
+    int count = 10,
+    int events = 1,
+  }) {
     final found = <(int, int)>[];
     for (var seed = 1; found.length < count && seed < 2000; seed++) {
       for (var floor = 1; floor < towerTop; floor++) {
@@ -67,17 +70,28 @@ void main() {
     expect(rivals, isNotEmpty);
     for (final (seed, floor) in rivals) {
       final run = at(seed, floor);
-      final won = towerAfterFight(run, data,
-          won: true, healthLeft: run.health, rounds: towerRivalRounds);
+      final won = towerAfterFight(
+        run,
+        data,
+        won: true,
+        healthLeft: run.health,
+        rounds: towerRivalRounds,
+      );
       final next = towerPick(won, data, null);
       expect(next.floor, floor + 2, reason: '$seed f$floor');
       expect(next.skippedFloors, [floor + 1], reason: '$seed f$floor');
       // Too slow: the climb as usual, nothing skipped.
       final slow = towerPick(
-          towerAfterFight(run, data,
-              won: true, healthLeft: run.health, rounds: towerRivalRounds + 1),
+        towerAfterFight(
+          run,
           data,
-          null);
+          won: true,
+          healthLeft: run.health,
+          rounds: towerRivalRounds + 1,
+        ),
+        data,
+        null,
+      );
       expect(slow.floor, floor + 1);
       expect(slow.skippedFloors, isEmpty);
     }
@@ -90,8 +104,13 @@ void main() {
       final run = at(seed, floor);
       final view = towerEventOf(run, data)!;
       final taken = towerChooseShortcut(run, data, true);
-      final won = towerAfterFight(taken, data,
-          won: true, healthLeft: taken.health, rounds: 9);
+      final won = towerAfterFight(
+        taken,
+        data,
+        won: true,
+        healthLeft: taken.health,
+        rounds: 9,
+      );
       var next = towerPick(won, data, won.offer.isEmpty ? null : 0);
       final skipped = [for (var f = floor + 1; f < view.landsOn!; f++) f];
       expect(skipped, hasLength(view.skip));
@@ -105,10 +124,10 @@ void main() {
       // Declined: nothing skipped.
       final declined = towerChooseShortcut(run, data, false);
       final plain = towerPick(
-          towerAfterFight(declined, data,
-              won: true, healthLeft: declined.health),
-          data,
-          null);
+        towerAfterFight(declined, data, won: true, healthLeft: declined.health),
+        data,
+        null,
+      );
       expect(plain.skippedFloors, isEmpty);
     }
   });
@@ -118,13 +137,15 @@ void main() {
     for (final id in ['shortcut', 'rival']) {
       TowerRun? door;
       for (var seed = 1; seed < 400 && door == null; seed++) {
-        final fork = towerDealDoors(towerStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                rules: 12,
-                data: data)
-            .copyWith(floor: towerForkFloors[1] + 1));
+        final fork = towerDealDoors(
+          towerStart(
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            rules: 12,
+            data: data,
+          ).copyWith(floor: towerForkFloors[1] + 1),
+        );
         final i = towerDoorOfferOf(fork).indexOf(id);
         if (i >= 0) door = towerTakeDoor(fork, data, i);
       }
@@ -133,20 +154,28 @@ void main() {
       final view = towerEventOf(door, data)!;
       // Fork 1's landing is floor 8: the gate of 10 is two floors up.
       expect(view.landsOn, 10);
-      final chose =
-          id == 'shortcut' ? towerChooseShortcut(door, data, true) : door;
-      final won = towerAfterFight(chose, data,
-          won: true, healthLeft: chose.health, rounds: towerRivalRounds);
+      final chose = id == 'shortcut'
+          ? towerChooseShortcut(door, data, true)
+          : door;
+      final won = towerAfterFight(
+        chose,
+        data,
+        won: true,
+        healthLeft: chose.health,
+        rounds: towerRivalRounds,
+      );
       // Moved on with no card (rules 2's loot table refused), then the
       // event lands.
       final next = towerAfterEvent(
-          won,
-          won.copyWith(
-              status: TowerStatus.climbing,
-              floor: floor + 1,
-              offer: const [],
-              clearShortcut: true),
-          data);
+        won,
+        won.copyWith(
+          status: TowerStatus.climbing,
+          floor: floor + 1,
+          offer: const [],
+          clearShortcut: true,
+        ),
+        data,
+      );
       expect(next.skippedFloors, [floor + 1], reason: id);
       expect(next.skippedFloors, [9], reason: id);
     }
@@ -157,9 +186,10 @@ void main() {
     for (final (seed, floor) in floorsOf(TowerEventKind.test, count: 20)) {
       final run = at(seed, floor);
       final next = towerPick(
-          towerAfterFight(run, data, won: true, healthLeft: run.health),
-          data,
-          null);
+        towerAfterFight(run, data, won: true, healthLeft: run.health),
+        data,
+        null,
+      );
       if (next.lastEvent!.passed) continue;
       falls++;
       expect(next.floor, lessThanOrEqualTo(floor));
@@ -170,27 +200,44 @@ void main() {
 
   test('a skipped floor fought after a fall leaves the list', () {
     final run = at(1, 7).copyWith(skippedFloors: [4, 5, 9]);
-    final won = towerAfterFight(run.copyWith(floor: 5), data,
-        won: true, healthLeft: run.health);
+    final won = towerAfterFight(
+      run.copyWith(floor: 5),
+      data,
+      won: true,
+      healthLeft: run.health,
+    );
     expect(won.skippedFloors, [4, 9]);
     // A floor never skipped changes nothing.
-    final other = towerAfterFight(run.copyWith(floor: 6), data,
-        won: true, healthLeft: run.health);
+    final other = towerAfterFight(
+      run.copyWith(floor: 6),
+      data,
+      won: true,
+      healthLeft: run.health,
+    );
     expect(other.skippedFloors, [4, 5, 9]);
     // The last one gone: the save holds no key.
     final last = towerAfterFight(
-        run.copyWith(floor: 4, skippedFloors: [4]), data,
-        won: true, healthLeft: run.health);
+      run.copyWith(floor: 4, skippedFloors: [4]),
+      data,
+      won: true,
+      healthLeft: run.health,
+    );
     expect(last.skippedFloors, isEmpty);
     expect(last.toJson().containsKey('skipped'), isFalse);
   });
 
   test('a parley passed records nothing: its floor was stood on', () {
     var passes = 0;
-    for (final (seed, floor) in floorsOf(TowerEventKind.parley,
-        count: 20, events: towerPeacefulEvents)) {
+    for (final (seed, floor) in floorsOf(
+      TowerEventKind.parley,
+      count: 20,
+      events: towerPeacefulEvents,
+    )) {
       final talked = towerChooseParley(
-          at(seed, floor, events: towerPeacefulEvents), data, true);
+        at(seed, floor, events: towerPeacefulEvents),
+        data,
+        true,
+      );
       if (!talked.lastEvent!.passed) continue;
       passes++;
       expect(talked.floor, floor + 1);
@@ -203,10 +250,16 @@ void main() {
     final (seed, floor) = floorsOf(TowerEventKind.rival, count: 1).first;
     final run = at(seed, floor);
     final next = towerPick(
-        towerAfterFight(run, data,
-            won: true, healthLeft: run.health, rounds: towerRivalRounds),
+      towerAfterFight(
+        run,
         data,
-        null);
+        won: true,
+        healthLeft: run.health,
+        rounds: towerRivalRounds,
+      ),
+      data,
+      null,
+    );
     expect(next.toJson()['skipped'], [floor + 1]);
     final loaded = roundTrip(next);
     expect(loaded.skippedFloors, [floor + 1]);
@@ -214,7 +267,7 @@ void main() {
     // Sorted and each floor once, however the save holds them.
     final messy = TowerRun.fromJson({
       ...next.toJson(),
-      'skipped': [14, 3, 3, 9]
+      'skipped': [14, 3, 3, 9],
     });
     expect(messy.skippedFloors, [3, 9, 14]);
   });
@@ -225,7 +278,9 @@ void main() {
     expect(json, isNot(contains('skipped')));
     expect(TowerRun.fromJson(json).skippedFloors, isEmpty);
     expect(
-        TowerRun.fromJson({...json, 'skipped': 'bad'}).skippedFloors, isEmpty);
+      TowerRun.fromJson({...json, 'skipped': 'bad'}).skippedFloors,
+      isEmpty,
+    );
   });
 
   test('the bot\'s climbs: exactly the floors its skips jumped, doors too', () {
@@ -249,15 +304,21 @@ void main() {
             }
           },
         );
-        expect(run.skippedFloors, expected.toList()..sort(),
-            reason: 'rules $rules seed $seed');
+        expect(
+          run.skippedFloors,
+          expected.toList()..sort(),
+          reason: 'rules $rules seed $seed',
+        );
         skips += expected.length;
         // A fork the climb went past without standing on its landing
         // (towerDoorSkipped) has its landing among the floors skipped.
         for (final (k, id) in run.doors.indexed) {
           if (id == towerDoorSkipped) {
-            expect(run.skippedFloors, contains(towerForkFloors[k] + 1),
-                reason: 'rules $rules seed $seed fork $k');
+            expect(
+              run.skippedFloors,
+              contains(towerForkFloors[k] + 1),
+              reason: 'rules $rules seed $seed fork $k',
+            );
           }
         }
         expect(roundTrip(run).skippedFloors, run.skippedFloors);

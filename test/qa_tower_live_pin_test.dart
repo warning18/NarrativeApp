@@ -29,6 +29,7 @@ import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_skill_face.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 /// (won the top, reached floor 20, sum of the floors reached) over seeds 1..500.
@@ -39,11 +40,12 @@ _Pin _measure(TowerProgress progress) {
   var top = 0, floor20 = 0, floorSum = 0;
   for (var seed = 1; seed <= 500; seed++) {
     final run = playTowerRun(
-        seed: seed,
-        data: data,
-        progress: progress,
-        events: towerEventsLive,
-        rules: towerRulesLive);
+      seed: seed,
+      data: data,
+      progress: progress,
+      events: towerEventsLive,
+      rules: towerRulesLive,
+    );
     if (run.status == TowerStatus.won) top++;
     if (run.floorReached >= 20) floor20++;
     floorSum += run.floorReached;
@@ -360,44 +362,59 @@ void main() {
     expect(towerCalmFirstOverride, isNull);
     expect(towerClansOpenOverride, isNull);
     expect(towerClanRankOverride, isNull);
-    expect([
-      towerSkillFaceOn,
-      towerRiskyGambleOn,
-      towerPresenceOn,
-      towerCoinSinkOn,
-      towerCalmFirstOn,
-      towerClansOpenOn,
-      towerClanRankOn,
-    ], everyElement(isTrue),
-        reason: 'a rule of v2.10.200 is off for new climbs');
+    expect(
+      [
+        towerSkillFaceOn,
+        towerRiskyGambleOn,
+        towerPresenceOn,
+        towerCoinSinkOn,
+        towerCalmFirstOn,
+        towerClansOpenOn,
+        towerClanRankOn,
+      ],
+      everyElement(isTrue),
+      reason: 'a rule of v2.10.200 is off for new climbs',
+    );
     final run = playTowerRun(
-        seed: 1,
-        data: towerDataFromAssets(),
-        events: towerEventsLive,
-        rules: towerRulesLive);
-    expect([
-      run.skillFace,
-      run.riskyGamble,
-      run.presence,
-      run.coinSink,
-      run.calmFirst
-    ], everyElement(isTrue),
-        reason: 'the bot\'s climb does not play a rule of v2.10.200');
+      seed: 1,
+      data: towerDataFromAssets(),
+      events: towerEventsLive,
+      rules: towerRulesLive,
+    );
+    expect(
+      [
+        run.skillFace,
+        run.riskyGamble,
+        run.presence,
+        run.coinSink,
+        run.calmFirst,
+      ],
+      everyElement(isTrue),
+      reason: 'the bot\'s climb does not play a rule of v2.10.200',
+    );
   });
 
   // #1795 (a placed skill takes its face alone, for new climbs): no unlocks
   // was 17 / 143 / 8058; all unlocks unchanged.
   test('the live Tower, no unlocks, is the pinned curve', () {
     final m = _measure(const TowerProgress());
-    expect(m, none,
-        reason: 'live Tower, no unlocks: top ${m.top}, floor 20 ${m.floor20}, '
-            'floor sum ${m.floorSum} (mean ${m.floorSum / 500})');
+    expect(
+      m,
+      none,
+      reason:
+          'live Tower, no unlocks: top ${m.top}, floor 20 ${m.floor20}, '
+          'floor sum ${m.floorSum} (mean ${m.floorSum / 500})',
+    );
   });
 
   test('the live Tower, all unlocks, is the pinned curve', () {
     final m = _measure(towerAllUnlocked);
-    expect(m, all,
-        reason: 'live Tower, all unlocks: top ${m.top}, floor 20 ${m.floor20}, '
-            'floor sum ${m.floorSum} (mean ${m.floorSum / 500})');
+    expect(
+      m,
+      all,
+      reason:
+          'live Tower, all unlocks: top ${m.top}, floor 20 ${m.floor20}, '
+          'floor sum ${m.floorSum} (mean ${m.floorSum / 500})',
+    );
   });
 }

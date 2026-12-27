@@ -20,8 +20,13 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 Future<void> show(WidgetTester tester, Widget bar) async {
-  await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: Center(child: SizedBox(width: 300, child: bar)))));
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Center(child: SizedBox(width: 300, child: bar)),
+      ),
+    ),
+  );
   await tester.pump(const Duration(milliseconds: 400));
 }
 
@@ -33,8 +38,9 @@ Color fillOf(WidgetTester tester) {
 }
 
 void main() {
-  testWidgets('the bar states: normal, poisoned, stunned, weakened',
-      (tester) async {
+  testWidgets('the bar states: normal, poisoned, stunned, weakened', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await show(tester, const InkHpBar(current: 25, max: 29));
     expect(fillOf(tester), inkRed);
@@ -43,16 +49,21 @@ void main() {
       'hp_pending',
       'hp_poison_tick',
       'hp_absorbed',
-      'hp_weaken'
+      'hp_weaken',
     ]) {
       expect(find.byKey(Key(k)), findsNothing, reason: k);
     }
 
-    await show(tester,
-        const InkHpBar(current: 25, max: 29, poisoned: true, poisonTick: 2));
+    await show(
+      tester,
+      const InkHpBar(current: 25, max: 29, poisoned: true, poisonTick: 2),
+    );
     expect(fillOf(tester), inkPoison, reason: 'poison turns the fill green');
-    expect(find.byKey(const Key('hp_poison_tick')), findsOneWidget,
-        reason: 'its next tick is the hatched end');
+    expect(
+      find.byKey(const Key('hp_poison_tick')),
+      findsOneWidget,
+      reason: 'its next tick is the hatched end',
+    );
     expect(find.text('25 » 23 / 29'), findsOneWidget);
 
     await show(tester, const InkHpBar(current: 25, max: 29, stunned: true));
@@ -63,19 +74,26 @@ void main() {
     expect(fillOf(tester), inkRed, reason: 'stripes over the usual fill');
 
     await show(
-        tester,
-        const InkHpBar(
-            current: 25,
-            max: 29,
-            poisoned: true,
-            weakened: true,
-            poisonTick: 2));
+      tester,
+      const InkHpBar(
+        current: 25,
+        max: 29,
+        poisoned: true,
+        weakened: true,
+        poisonTick: 2,
+      ),
+    );
     expect(find.byKey(const Key('hp_weaken')), findsOneWidget);
-    expect(find.byKey(const Key('hp_poison_tick')), findsOneWidget,
-        reason: 'two statuses at once');
+    expect(
+      find.byKey(const Key('hp_poison_tick')),
+      findsOneWidget,
+      reason: 'two statuses at once',
+    );
     // A stun shows on a poisoned (green) bar too: ice-blue rails.
-    await show(tester,
-        const InkHpBar(current: 25, max: 29, poisoned: true, stunned: true));
+    await show(
+      tester,
+      const InkHpBar(current: 25, max: 29, poisoned: true, stunned: true),
+    );
     expect(fillOf(tester), inkPoison);
     expect(find.byKey(const Key('hp_stun')), findsOneWidget);
     await show(tester, const InkHpBar(current: 25, max: 29, stunned: true));
@@ -86,22 +104,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the future: the blow, the poison after it, what a guard soaks',
-      (tester) async {
+  testWidgets('the future: the blow, the poison after it, what a guard soaks', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await show(tester, const InkHpBar(current: 34, max: 34, pending: 5));
     expect(find.byKey(const Key('hp_pending')), findsOneWidget);
     expect(find.text('34 » 29 / 34'), findsOneWidget);
 
     await show(
-        tester,
-        const InkHpBar(
-            current: 25, max: 29, pending: 4, poisoned: true, poisonTick: 2));
-    expect(find.text('25 » 19 / 29'), findsOneWidget,
-        reason: 'the blow, then the tick');
+      tester,
+      const InkHpBar(
+        current: 25,
+        max: 29,
+        pending: 4,
+        poisoned: true,
+        poisonTick: 2,
+      ),
+    );
+    expect(
+      find.text('25 » 19 / 29'),
+      findsOneWidget,
+      reason: 'the blow, then the tick',
+    );
 
     await show(
-        tester, const InkHpBar(current: 25, max: 29, pending: 4, absorbed: 3));
+      tester,
+      const InkHpBar(current: 25, max: 29, pending: 4, absorbed: 3),
+    );
     expect(find.byKey(const Key('hp_absorbed')), findsOneWidget);
     expect(find.text('25 » 21 / 29'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -109,12 +139,18 @@ void main() {
 
   testWidgets('a quarter of health or less has a white frame', (tester) async {
     await tester.runAsync(loadAppFonts);
-    BoxDecoration frame() => tester
-        .widget<Container>(find
-            .descendant(
-                of: find.byType(InkHpBar), matching: find.byType(Container))
-            .first)
-        .decoration! as BoxDecoration;
+    BoxDecoration frame() =>
+        tester
+                .widget<Container>(
+                  find
+                      .descendant(
+                        of: find.byType(InkHpBar),
+                        matching: find.byType(Container),
+                      )
+                      .first,
+                )
+                .decoration!
+            as BoxDecoration;
     await show(tester, const InkHpBar(current: 6, max: 29));
     expect((frame().border! as Border).top.color, Colors.white);
     await show(tester, const InkHpBar(current: 20, max: 29));
@@ -125,29 +161,37 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 800));
     FoeDieView view() => foeDieViewOf(
-        enemyKey: 'e0',
-        enemyId: 'rat',
-        tier: TelegraphTier.full,
-        faces: const [
-          FoeDieFace(
-              skillId: '',
-              intent: EnemyIntent.attack,
-              category: MoveCategory.attack,
-              damage: 4,
-              element: ''),
-        ],
-        landed: 0,
-        targetId: 'hero',
-        locked: false,
-        live: false,
-        broken: false);
+      enemyKey: 'e0',
+      enemyId: 'rat',
+      tier: TelegraphTier.full,
+      faces: const [
+        FoeDieFace(
+          skillId: '',
+          intent: EnemyIntent.attack,
+          category: MoveCategory.attack,
+          damage: 4,
+          element: '',
+        ),
+      ],
+      landed: 0,
+      targetId: 'hero',
+      locked: false,
+      live: false,
+      broken: false,
+    );
     Future<void> tray(bool ambush) async {
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: ProviderContainer(),
           child: MaterialApp(
-              home: Scaffold(
-                  body: Center(
-                      child: FoeDieTray(views: [view()], ambush: ambush))))));
+            home: Scaffold(
+              body: Center(
+                child: FoeDieTray(views: [view()], ambush: ambush),
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pump();
     }
 
@@ -158,36 +202,45 @@ void main() {
     expect(find.byType(FoeAmbushTag), findsOneWidget);
   });
 
-  testWidgets('the foes\' throw at a full die read raises no layout error',
-      (tester) async {
+  testWidgets('the foes\' throw at a full die read raises no layout error', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 640));
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: ProviderContainer(),
         child: MaterialApp(
-            home: Scaffold(
-                body: FoeDieThrow(
-                    views: [
-              foeDieViewOf(
+          home: Scaffold(
+            body: FoeDieThrow(
+              views: [
+                foeDieViewOf(
                   enemyKey: 'e0',
                   enemyId: 'rat',
                   tier: TelegraphTier.full,
                   faces: const [
                     FoeDieFace(
-                        skillId: '',
-                        intent: EnemyIntent.attack,
-                        category: MoveCategory.attack,
-                        damage: 4,
-                        element: ''),
+                      skillId: '',
+                      intent: EnemyIntent.attack,
+                      category: MoveCategory.attack,
+                      damage: 4,
+                      element: '',
+                    ),
                   ],
                   landed: 0,
                   targetId: 'hero',
                   locked: false,
                   live: false,
-                  broken: false),
-            ],
-                    lead: const Duration(milliseconds: 100),
-                    tumble: const Duration(milliseconds: 300))))));
+                  broken: false,
+                ),
+              ],
+              lead: const Duration(milliseconds: 100),
+              tumble: const Duration(milliseconds: 300),
+            ),
+          ),
+        ),
+      ),
+    );
     // Every frame of the throw, the landed label included.
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 50));

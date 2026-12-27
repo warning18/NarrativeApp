@@ -187,8 +187,10 @@ class _SimFight {
   }
 
   /// The hero's meter cap: Bastion's Bedrock raises it (carver_bastion.dart).
-  int get heroMeterCap => bastionMeterCap(c.maxHealth,
-      bedrock: simBastionKit.contains(BastionSkill.bedrock));
+  int get heroMeterCap => bastionMeterCap(
+    c.maxHealth,
+    bedrock: simBastionKit.contains(BastionSkill.bedrock),
+  );
 
   /// The fight opens with the enemies' turn, before the party's first
   /// roll (the fight screen's BattlefieldCondition.ambush, see
@@ -202,8 +204,8 @@ class _SimFight {
   /// [block] raised by the High Ground, as the fight screen's.
   int highGround(int block) =>
       condition == BattlefieldCondition.highGround && block > 0
-          ? (block * highGroundBlockMultiplier).round()
-          : block;
+      ? (block * highGroundBlockMultiplier).round()
+      : block;
 
   /// A damage-only multiplier on every enemy, after the curve (the fight
   /// screen's EncounterModifiers.damageMultiplier).
@@ -247,11 +249,11 @@ class _SimFight {
         final amount = hit.amountFor(c.maxHealth);
         if (!hit.mend) {
           recap?.hit(
-              foe: -1,
-              skill: 'ground',
-              damage:
-                  c.currentHealth - healthAfterHurt(c.currentHealth, amount),
-              round: rounds);
+            foe: -1,
+            skill: 'ground',
+            damage: c.currentHealth - healthAfterHurt(c.currentHealth, amount),
+            round: rounds,
+          );
         }
         c.currentHealth = hit.mend
             ? min(c.maxHealth, c.currentHealth + amount)
@@ -263,8 +265,9 @@ class _SimFight {
           if (e.isAlive) e,
       ];
       if (living.isEmpty) continue;
-      final targets =
-          hit.one ? [living[random.nextInt(living.length)]] : living;
+      final targets = hit.one
+          ? [living[random.nextInt(living.length)]]
+          : living;
       for (final e in targets) {
         final amount = hit.amountFor(e.maxHealth);
         e.health = hit.mend
@@ -358,8 +361,12 @@ class _SimFight {
   /// screen uses (heal_rules.dart), with the ground's rule of [round]
   /// (default this round), the Shrine, and the fatigue when its clash rule
   /// is on.
-  int healed(HealSource source, int raw,
-      {bool noHealFaces = false, int? round}) {
+  int healed(
+    HealSource source,
+    int raw, {
+    bool noHealFaces = false,
+    int? round,
+  }) {
     final healing = healDealt(
       source: source,
       raw: raw,
@@ -371,8 +378,9 @@ class _SimFight {
         final rule? => (amount) => rule.heal(amount, round ?? ctxRound),
         null => null,
       },
-      fatigue:
-          on('fatigue') ? (amount) => fatiguedHeal(amount, healsGiven++) : null,
+      fatigue: on('fatigue')
+          ? (amount) => fatiguedHeal(amount, healsGiven++)
+          : null,
     );
     if (healing > 0) healedBy[source] = (healedBy[source] ?? 0) + healing;
     return healing;
@@ -389,8 +397,10 @@ class _SimFight {
   // affliction.
   void ashenHand(int burned) {
     c.mana = min(c.maxMana, c.mana + ashenManaPerBurn);
-    c.currentHealth =
-        min(c.maxHealth, c.currentHealth + (burned * mods.ashenMend).round());
+    c.currentHealth = min(
+      c.maxHealth,
+      c.currentHealth + (burned * mods.ashenMend).round(),
+    );
     if (c.statusEffects.isNotEmpty) {
       c.statusEffects = c.statusEffects.skip(mods.ashenCleanse).toList();
     }
@@ -447,8 +457,10 @@ class _SimFight {
     for (final e in ens) {
       if (e.isAlive || !specFed.add(e) || c.isKnockedOut) continue;
       if (mods.killHealShare > 0 && has(Spec.berserker)) {
-        c.currentHealth = min(c.maxHealth,
-            c.currentHealth + (c.maxHealth * mods.killHealShare).round());
+        c.currentHealth = min(
+          c.maxHealth,
+          c.currentHealth + (c.maxHealth * mods.killHealShare).round(),
+        );
       }
       if (mods.killReshuffles && has(Spec.corsairsEye)) trail?.reshuffle();
       final rot = poisonDamageFor(e.statusEffects);
@@ -504,7 +516,8 @@ class _SimFight {
   void overhealed(int healing, {int? current, int? full}) {
     if (!has(Spec.stitchThrust)) return;
     final hit = stitchThrust(
-        overheal(healing, current ?? c.currentHealth, full ?? c.maxHealth));
+      overheal(healing, current ?? c.currentHealth, full ?? c.maxHealth),
+    );
     final target = firstLiving();
     if (hit > 0 && target != null) target.health = max(0, target.health - hit);
   }
@@ -513,9 +526,9 @@ class _SimFight {
   // wounded member standing, the healer on a tie. 0 is the hero, then the
   // companions in order.
   int healTargetOf(int healer) => defaultHealTarget([
-        (current: c.currentHealth, max: c.maxHealth),
-        for (final a in allies) (current: a.currentHealth, max: a.maxHealth),
-      ], healer);
+    (current: c.currentHealth, max: c.maxHealth),
+    for (final a in allies) (current: a.currentHealth, max: a.maxHealth),
+  ], healer);
   int currentOf(int i) =>
       i == 0 ? c.currentHealth : allies[i - 1].currentHealth;
   int maxOf(int i) => i == 0 ? c.maxHealth : allies[i - 1].maxHealth;
@@ -529,9 +542,9 @@ class _SimFight {
       a.currentHealth = min(a.maxHealth, a.currentHealth + heal);
       if (armourMeter) {
         a.meter = max(
-            a.meter,
-            min(armourMeterCap(a.maxHealth),
-                a.meter + armourMeterFromHeal(heal)));
+          a.meter,
+          min(armourMeterCap(a.maxHealth), a.meter + armourMeterFromHeal(heal)),
+        );
       }
     }
   }

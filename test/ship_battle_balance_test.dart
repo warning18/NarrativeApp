@@ -49,56 +49,57 @@ class _Fitting {
 }
 
 final _fittings = [
-  _Fitting('early', const [
-    'ballista'
-  ], [
-    _crew('player', player: true, dex: 4),
-    _crew('kelda', str: 5),
-  ]),
-  _Fitting('mid', const [
-    'ballista',
-    'harpoon_rack',
-    'iron_plating'
-  ], [
-    _crew('player', player: true, dex: 4),
-    _crew('kelda', str: 5),
-    _crew('liora', dex: 6),
-  ]),
-  _Fitting('late', const [
-    'harpoon_rack',
-    'fire_pots',
-    'iron_plating',
-    'tar_sealed_hull'
-  ], [
-    _crew('player', player: true, dex: 4),
-    _crew('grosh', str: 6),
-    _crew('maren'),
-    _crew('vess'),
-  ]),
+  _Fitting(
+    'early',
+    const ['ballista'],
+    [_crew('player', player: true, dex: 4), _crew('kelda', str: 5)],
+  ),
+  _Fitting(
+    'mid',
+    const ['ballista', 'harpoon_rack', 'iron_plating'],
+    [
+      _crew('player', player: true, dex: 4),
+      _crew('kelda', str: 5),
+      _crew('liora', dex: 6),
+    ],
+  ),
+  _Fitting(
+    'late',
+    const ['harpoon_rack', 'fire_pots', 'iron_plating', 'tar_sealed_hull'],
+    [
+      _crew('player', player: true, dex: 4),
+      _crew('grosh', str: 6),
+      _crew('maren'),
+      _crew('vess'),
+    ],
+  ),
   // The late Eel with the cheap Grape Swivel beside the ballista, and
   // with the Tide-Mother's beak (a slain beast's trophy) beside the rack.
-  _Fitting('grape', const [
-    'ballista',
-    'grape_swivel',
-    'iron_plating',
-    'tar_sealed_hull'
-  ], [
-    _crew('player', player: true, dex: 4),
-    _crew('grosh', str: 6),
-    _crew('maren'),
-    _crew('vess'),
-  ]),
-  _Fitting('beak', const [
-    'harpoon_rack',
-    'tide_mothers_beak',
-    'iron_plating',
-    'tar_sealed_hull'
-  ], [
-    _crew('player', player: true, dex: 4),
-    _crew('grosh', str: 6),
-    _crew('maren'),
-    _crew('vess'),
-  ]),
+  _Fitting(
+    'grape',
+    const ['ballista', 'grape_swivel', 'iron_plating', 'tar_sealed_hull'],
+    [
+      _crew('player', player: true, dex: 4),
+      _crew('grosh', str: 6),
+      _crew('maren'),
+      _crew('vess'),
+    ],
+  ),
+  _Fitting(
+    'beak',
+    const [
+      'harpoon_rack',
+      'tide_mothers_beak',
+      'iron_plating',
+      'tar_sealed_hull',
+    ],
+    [
+      _crew('player', player: true, dex: 4),
+      _crew('grosh', str: 6),
+      _crew('maren'),
+      _crew('vess'),
+    ],
+  ),
 ];
 
 class _Tally {
@@ -106,7 +107,8 @@ class _Tally {
   int n = 0;
   double get winRate => won / max(1, n);
   @override
-  String toString() => 'win ${(100 * winRate).toStringAsFixed(0).padLeft(3)}%'
+  String toString() =>
+      'win ${(100 * winRate).toStringAsFixed(0).padLeft(3)}%'
       ' lost ${(100 * lost / n).toStringAsFixed(0).padLeft(3)}%'
       ' fled ${(100 * escaped / n).toStringAsFixed(0).padLeft(3)}%'
       ' boarded ${(100 * boarded / n).toStringAsFixed(0).padLeft(3)}%'
@@ -141,8 +143,8 @@ BattleEnd _play({
         aim = r < 0.4
             ? AimResult.perfect
             : r < 0.85
-                ? AimResult.steady
-                : AimResult.wide;
+            ? AimResult.steady
+            : AimResult.wide;
       }
       b.fire(w.id, room, aim: aim);
     }
@@ -188,14 +190,16 @@ void _orders(ShipBattle b) {
         b.player.rooms.values.where((r) => r.damage > 0).length >= 2,
       CrewOrder.brace => threat >= 14,
       CrewOrder.voidWard => threat >= 10,
-      CrewOrder.bless => b.player.rooms.values.any((r) => r.onFire) ||
-          b.crew.any((m) => m.health * 2 < m.maxHealth),
+      CrewOrder.bless =>
+        b.player.rooms.values.any((r) => r.onFire) ||
+            b.crew.any((m) => m.health * 2 < m.maxHealth),
       CrewOrder.shoreUp => b.player.layers == 0,
       CrewOrder.markHelm =>
         b.enemyEvasion >= 20 && b.player.weapons.any(b.canFire),
       CrewOrder.cutRigging => threat >= 10,
-      CrewOrder.eagleEye =>
-        b.player.weapons.any((w) => b.canFire(w) && w.damage >= 20),
+      CrewOrder.eagleEye => b.player.weapons.any(
+        (w) => b.canFire(w) && w.damage >= 20,
+      ),
       CrewOrder.grapple => b.enemy.hull * 2 < b.enemy.maxHull,
     };
     if (use) b.orderFromStation(c);
@@ -215,13 +219,15 @@ void _push(ShipBattle b) {
   final threat = holding
       ? 0
       : b.enemy.weapons
-          .where((w) => readyNextTurn(w, b.enemy) && b.inRange(w))
-          .fold<int>(0, (sum, w) => sum + w.damage);
-  final bigGunShort = b.player.weapons.any((w) =>
-      !w.isReady &&
-      w.damage >= 20 &&
-      w.charge + 1 >= w.chargeTurns &&
-      b.inRange(w));
+            .where((w) => readyNextTurn(w, b.enemy) && b.inRange(w))
+            .fold<int>(0, (sum, w) => sum + w.damage);
+  final bigGunShort = b.player.weapons.any(
+    (w) =>
+        !w.isReady &&
+        w.damage >= 20 &&
+        w.charge + 1 >= w.chargeTurns &&
+        b.inRange(w),
+  );
   if (bigGunShort && worth(ShipRoom.guns)) {
     b.pushRoom(ShipRoom.guns);
   } else if (threat >= 14 && worth(ShipRoom.bulwark)) {
@@ -266,10 +272,14 @@ void _maneuver(ShipBattle b, {required bool tools}) {
   ];
   if (outOfReach.isNotEmpty) {
     final w = outOfReach.first;
-    want = ShipRange.values.where(w.reaches).reduce((a, c) =>
-        (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
-            ? a
-            : c);
+    want = ShipRange.values
+        .where(w.reaches)
+        .reduce(
+          (a, c) =>
+              (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
+              ? a
+              : c,
+        );
   } else if (b.boarding.canBoard &&
       !b.boardingSpent &&
       (bulwarkOpen(b.enemy) ||
@@ -320,10 +330,11 @@ Map<String, Map<String, _Tally>> _run({
         final rng = Random(seed * 7919 + 17);
         final b = ShipBattle(
           player: buildPlayerShip(
-              ship: eel,
-              parts: parts,
-              installedPartIds: fitting.parts,
-              currentHull: -1),
+            ship: eel,
+            parts: parts,
+            installedPartIds: fitting.parts,
+            currentHull: -1,
+          ),
           enemy: buildEnemyShip(record),
           crew: fitting.crew,
           random: Random(seed),
@@ -364,12 +375,21 @@ void main() {
   late final Map<String, Map<String, _Tally>> skilled;
 
   setUpAll(() {
-    classic =
-        _run(rules: ShipBattleRules.classic, tools: false, battles: battles);
-    plain =
-        _run(rules: const ShipBattleRules(), tools: false, battles: battles);
-    skilled =
-        _run(rules: const ShipBattleRules(), tools: true, battles: battles);
+    classic = _run(
+      rules: ShipBattleRules.classic,
+      tools: false,
+      battles: battles,
+    );
+    plain = _run(
+      rules: const ShipBattleRules(),
+      tools: false,
+      battles: battles,
+    );
+    skilled = _run(
+      rules: const ShipBattleRules(),
+      tools: true,
+      battles: battles,
+    );
     final out = StringBuffer();
     for (final fitting in classic.keys) {
       for (final enemy in classic[fitting]!.keys) {
@@ -389,8 +409,11 @@ void main() {
       for (final enemy in classic[fitting]!.keys) {
         final old = classic[fitting]![enemy]!.winRate;
         final now = skilled[fitting]![enemy]!.winRate;
-        expect(now, greaterThanOrEqualTo(old - 0.15),
-            reason: '$fitting vs $enemy: $now vs $old before');
+        expect(
+          now,
+          greaterThanOrEqualTo(old - 0.15),
+          reason: '$fitting vs $enemy: $now vs $old before',
+        );
         // Since v1.183 the shot is the weapon's, not the player's pick: a
         // skilled captain no longer trades half her hull damage for chain
         // shot against a hard ship, so the late void barge falls more
@@ -403,8 +426,11 @@ void main() {
         // late void barge (two layers, 150 hull) 86% of the time against
         // 23% before, and 53% with the old rules and her tools. The plain
         // captain, walled by those layers at 3%, now wins one in four.
-        expect(now, lessThanOrEqualTo(old + 0.65),
-            reason: '$fitting vs $enemy: $now vs $old before');
+        expect(
+          now,
+          lessThanOrEqualTo(old + 0.65),
+          reason: '$fitting vs $enemy: $now vs $old before',
+        );
       }
     }
   });
@@ -417,8 +443,9 @@ void main() {
 
   test('a player who ignores the new tools still wins the early fights', () {
     expect(
-        plain['early']!['raider_skiff']!.winRate +
-            plain['early']!['raider_skiff']!.escaped / battles,
-        greaterThan(0.5));
+      plain['early']!['raider_skiff']!.winRate +
+          plain['early']!['raider_skiff']!.escaped / battles,
+      greaterThan(0.5),
+    );
   });
 }

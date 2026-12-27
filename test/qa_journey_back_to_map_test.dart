@@ -23,6 +23,7 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -37,8 +38,9 @@ bool _walking() =>
     _key('journey_road_skip').evaluate().isNotEmpty;
 
 void main() {
-  testWidgets('"Back to the map" and one tap on the picked way take no step',
-      (tester) async {
+  testWidgets('"Back to the map" and one tap on the picked way take no step', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(412, 892));
@@ -71,8 +73,11 @@ void main() {
     }
     final before = snap();
     expect(before, startsWith('node 1101_scarred'));
-    expect(_key('journey_go'), findsOneWidget,
-        reason: 'the way is picked by the game: Go is ready');
+    expect(
+      _key('journey_go'),
+      findsOneWidget,
+      reason: 'the way is picked by the game: Go is ready',
+    );
     expect(_key('journey_step_0'), findsOneWidget);
 
     // The page, then "Back to the map".
@@ -92,10 +97,16 @@ void main() {
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 500));
     }
-    expect(_walking(), isFalse,
-        reason: 'one tap on the picked way took the step: the party set out');
-    expect(snap(), before,
-        reason: 'one tap on the picked way changed the road');
+    expect(
+      _walking(),
+      isFalse,
+      reason: 'one tap on the picked way took the step: the party set out',
+    );
+    expect(
+      snap(),
+      before,
+      reason: 'one tap on the picked way changed the road',
+    );
 
     // Go takes it: the party sets out.
     expect(_key('journey_go'), findsOneWidget);
@@ -106,8 +117,9 @@ void main() {
     }
     final now = container.read(storyPlayProvider);
     expect(
-        _walking() || now.currentNodeId != '1101_scarred' || now.isInExcursion,
-        isTrue,
-        reason: 'Go takes the step');
+      _walking() || now.currentNodeId != '1101_scarred' || now.isInExcursion,
+      isTrue,
+      reason: 'Go takes the step',
+    );
   });
 }

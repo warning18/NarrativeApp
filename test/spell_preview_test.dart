@@ -75,25 +75,30 @@ void main() {
   final shops = _loadGamedata('shops.json');
 
   group('sessionCasterDamage', () {
-    test('base damage plus a weapon and its element bonus (no stat scaling)',
-        () {
-      const staff = {
-        'staff': {
-          'itemType': 'Weapon',
-          'attackDamage': 6,
-          'scalingStat': 'intelligence',
-          'elecDmgBonus': 3,
-        },
-      };
-      final session =
-          _session(baseDamage: 16, intelligence: 4, equippedItemIds: ['staff']);
-      // 16 base + 6 flat = 22 with no element: the staff's scalingStat
-      // adds nothing since the damage stat raises base damage itself...
-      expect(sessionCasterDamage(session, staff, 'None'), 22);
-      // ...and 25 for an Electricity spell, thanks to the elecDmgBonus.
-      expect(sessionCasterDamage(session, staff, 'Electricity'), 25);
-      expect(sessionCasterDamage(session, staff, 'Fire'), 22);
-    });
+    test(
+      'base damage plus a weapon and its element bonus (no stat scaling)',
+      () {
+        const staff = {
+          'staff': {
+            'itemType': 'Weapon',
+            'attackDamage': 6,
+            'scalingStat': 'intelligence',
+            'elecDmgBonus': 3,
+          },
+        };
+        final session = _session(
+          baseDamage: 16,
+          intelligence: 4,
+          equippedItemIds: ['staff'],
+        );
+        // 16 base + 6 flat = 22 with no element: the staff's scalingStat
+        // adds nothing since the damage stat raises base damage itself...
+        expect(sessionCasterDamage(session, staff, 'None'), 22);
+        // ...and 25 for an Electricity spell, thanks to the elecDmgBonus.
+        expect(sessionCasterDamage(session, staff, 'Electricity'), 25);
+        expect(sessionCasterDamage(session, staff, 'Fire'), 22);
+      },
+    );
   });
 
   group('previewSpellFor', () {
@@ -103,8 +108,13 @@ void main() {
       final preview = previewSpellFor(bolt, session, const {});
       expect(
         preview.amount,
-        spellAmountFor(bolt,
-            intelligence: 4, wisdom: 0, level: 1, casterDamage: 16),
+        spellAmountFor(
+          bolt,
+          intelligence: 4,
+          wisdom: 0,
+          level: 1,
+          casterDamage: 16,
+        ),
       );
       expect(preview.amount, greaterThan(16));
       expect(preview.status, isNull);
@@ -113,22 +123,31 @@ void main() {
     test('a hex previews its level-scaled poison', () {
       final hex = spells['spell_venom_hex']!;
       final preview = previewSpellFor(
-          hex, _session(level: 11, professionId: 'rogue'), const {});
+        hex,
+        _session(level: 11, professionId: 'rogue'),
+        const {},
+      );
       expect(preview.amount, 0);
       expect(preview.status!.type, StatusEffectType.poison);
       expect(
-          preview.status!.magnitude, spellStatusFor(hex, level: 11)!.magnitude);
+        preview.status!.magnitude,
+        spellStatusFor(hex, level: 11)!.magnitude,
+      );
     });
   });
 
   group('spellbookShopsFor', () {
-    test('finds the shops stocking a spell\'s book, none for a starting spell',
-        () {
-      expect(spellbookShopsFor('spell_frost_bind', items, shops),
-          contains('arcane_bazaar'));
-      expect(spellbookShopsFor('spell_arcane_bolt', items, shops), isEmpty);
-      expect(spellbookShopsFor('no_such_spell', items, shops), isEmpty);
-    });
+    test(
+      'finds the shops stocking a spell\'s book, none for a starting spell',
+      () {
+        expect(
+          spellbookShopsFor('spell_frost_bind', items, shops),
+          contains('arcane_bazaar'),
+        );
+        expect(spellbookShopsFor('spell_arcane_bolt', items, shops), isEmpty);
+        expect(spellbookShopsFor('no_such_spell', items, shops), isEmpty);
+      },
+    );
 
     test('every non-starting spell in the data is sold somewhere', () {
       final professions = _loadGamedata('professions.json');
@@ -140,25 +159,37 @@ void main() {
       };
       for (final id in spells.keys) {
         if (starting.contains(id)) continue;
-        expect(spellbookShopsFor(id, items, shops), isNotEmpty,
-            reason: '$id has no shop');
+        expect(
+          spellbookShopsFor(id, items, shops),
+          isNotEmpty,
+          reason: '$id has no shop',
+        );
       }
     });
   });
 
   group('spellsForProfession', () {
-    test('known spells first in learned order, then the profession\'s rest',
-        () {
-      final list = spellsForProfession(
-          spells, 'mage', const ['spell_mana_ward', 'spell_arcane_bolt']);
-      expect(list.map((s) => s.id).take(2),
-          ['spell_mana_ward', 'spell_arcane_bolt']);
-      final rest = list.skip(2).map((s) => s.id).toList();
-      expect(rest, containsAll(['spell_ember_wave', 'spell_frost_bind']));
-      expect(rest, isNot(contains('spell_purge')),
-          reason: 'a Cleric spell never shows for a Mage');
-      expect(rest, isNot(contains('spell_arcane_bolt')));
-    });
+    test(
+      'known spells first in learned order, then the profession\'s rest',
+      () {
+        final list = spellsForProfession(spells, 'mage', const [
+          'spell_mana_ward',
+          'spell_arcane_bolt',
+        ]);
+        expect(list.map((s) => s.id).take(2), [
+          'spell_mana_ward',
+          'spell_arcane_bolt',
+        ]);
+        final rest = list.skip(2).map((s) => s.id).toList();
+        expect(rest, containsAll(['spell_ember_wave', 'spell_frost_bind']));
+        expect(
+          rest,
+          isNot(contains('spell_purge')),
+          reason: 'a Cleric spell never shows for a Mage',
+        );
+        expect(rest, isNot(contains('spell_arcane_bolt')));
+      },
+    );
 
     test('an unknown profession sees only unrestricted spells', () {
       expect(spellsForProfession(spells, 'bard', const []), isEmpty);

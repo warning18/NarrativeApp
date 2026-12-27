@@ -34,9 +34,7 @@ void main() {
   testWidgets('a player starts the story', (tester) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
-    SharedPreferences.setMockInitialValues({
-      'combat_dice_speed': 'quad',
-    });
+    SharedPreferences.setMockInitialValues({'combat_dice_speed': 'quad'});
     usePhone(tester, const Size(412, 860));
     Directory(out).createSync(recursive: true);
     final trace = <String>[];
@@ -48,8 +46,11 @@ void main() {
     final overflows = captureOverflows();
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     Future<void> settle([int n = 6]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
@@ -57,8 +58,9 @@ void main() {
     Future<void> shot(String name) async {
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -68,37 +70,44 @@ void main() {
     }
 
     List<String> texts([int n = 26]) => [
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t when t.isNotEmpty) t
-        ].take(n).toList();
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+    ].take(n).toList();
     List<String> buttons() => [
-          for (final e in find.byType(ButtonStyleButton).evaluate())
-            if ((e.widget as ButtonStyleButton).enabled)
-              find
-                  .descendant(
-                      of: find.byWidget(e.widget), matching: find.byType(Text))
-                  .evaluate()
-                  .map((t) => (t.widget as Text).data)
-                  .join('/')
-        ];
+      for (final e in find.byType(ButtonStyleButton).evaluate())
+        if ((e.widget as ButtonStyleButton).enabled)
+          find
+              .descendant(
+                of: find.byWidget(e.widget),
+                matching: find.byType(Text),
+              )
+              .evaluate()
+              .map((t) => (t.widget as Text).data)
+              .join('/'),
+    ];
     String seen() => 'TEXT ${texts().join(' | ')} || BUTTONS ${buttons()}';
     bool has(String key) =>
         find.byKey(ValueKey(key)).evaluate().isNotEmpty ||
         find.byKey(Key(key)).evaluate().isNotEmpty;
     Finder k(String key) =>
         has(key) && find.byKey(ValueKey(key)).evaluate().isNotEmpty
-            ? find.byKey(ValueKey(key))
-            : find.byKey(Key(key));
+        ? find.byKey(ValueKey(key))
+        : find.byKey(Key(key));
 
     await settle(10);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(themeModeProvider.notifier)
-        .setThemeMode(ThemeMode.dark));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(themeModeProvider.notifier)
+          .setThemeMode(ThemeMode.dark),
+    );
     await settle(10);
     String node() => container.read(storyPlayProvider).currentNodeId;
 
@@ -163,19 +172,25 @@ void main() {
       if (dialog.evaluate().isNotEmpty) {
         await shot('dialog-$here');
         note('DIALOG at $here: ${seen()}');
-        final tf =
-            find.descendant(of: dialog, matching: find.byType(TextField));
+        final tf = find.descendant(
+          of: dialog,
+          matching: find.byType(TextField),
+        );
         if (tf.evaluate().isNotEmpty) {
           await tester.enterText(tf.first, 'Mara');
           await tester.pump();
         }
-        final confirmBtn =
-            find.descendant(of: dialog, matching: find.byType(FilledButton));
+        final confirmBtn = find.descendant(
+          of: dialog,
+          matching: find.byType(FilledButton),
+        );
         if (confirmBtn.evaluate().isNotEmpty) {
           await tester.tap(confirmBtn.last);
         } else {
-          final any =
-              find.descendant(of: dialog, matching: find.byType(TextButton));
+          final any = find.descendant(
+            of: dialog,
+            matching: find.byType(TextButton),
+          );
           await tester.tap(any.last);
         }
         await settle(12);
@@ -207,16 +222,17 @@ void main() {
           var ok = false;
           for (var i = 0; i < 80; i++) {
             final b = find.ancestor(
-                of: back,
-                matching:
-                    find.byWidgetPredicate((w) => w is ButtonStyleButton));
+              of: back,
+              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            );
             if (b.evaluate().isNotEmpty &&
                 (b.evaluate().first.widget as ButtonStyleButton).enabled) {
               ok = true;
               break;
             }
             await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 250)));
+              () => Future<void>.delayed(const Duration(milliseconds: 250)),
+            );
             await tester.pump(const Duration(milliseconds: 250));
           }
           if (!ok) note('STUCK: Victory! Return never enabled. ${seen()}');
@@ -239,7 +255,8 @@ void main() {
         }
         await tester.pump(const Duration(milliseconds: 400));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
         continue;
       }
       // the intro
@@ -262,7 +279,9 @@ void main() {
         final fb = find.byWidgetPredicate((w) => w is FilledButton);
         if (fb.evaluate().isEmpty) {
           await tester.drag(
-              find.byType(Scrollable).last, const Offset(0, -600));
+            find.byType(Scrollable).last,
+            const Offset(0, -600),
+          );
           await settle(4);
           if (stale++ > 30) {
             note('ORIGIN SUMMARY: no begin button: ${seen()}');
@@ -309,7 +328,8 @@ void main() {
           await tester.tap(find.text('Start New Game With This Character'));
           await settle(14);
           note(
-              'after start: node ${node()} ${has('rp_start') ? 'STILL ON CREATION' : 'left'} dialogs=${find.byType(AlertDialog).evaluate().length} routes=${find.byType(ModalBarrier).evaluate().length} text=${seen()}');
+            'after start: node ${node()} ${has('rp_start') ? 'STILL ON CREATION' : 'left'} dialogs=${find.byType(AlertDialog).evaluate().length} routes=${find.byType(ModalBarrier).evaluate().length} text=${seen()}',
+          );
           if (stale > 4 && find.byType(AlertDialog).evaluate().isEmpty) {
             note('STUCK: the start button does nothing. ${seen()}');
             break;
@@ -370,26 +390,33 @@ void main() {
       }
       if (stale > 30) {
         note(
-            'STUCK at $here: Go/Continue taps do not move the story. ${seen()}');
+          'STUCK at $here: Go/Continue taps do not move the story. ${seen()}',
+        );
         break;
       }
       if (!has('journey_continue')) {
         // the map: tap a step, then Go. First the fight, then the others
-        final stepKeys = find.byWidgetPredicate((w) =>
-            w.key is ValueKey &&
-            '${(w.key as ValueKey).value}'.startsWith('journey_step_'));
-        final goOn = has('journey_go') &&
+        final stepKeys = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              '${(w.key as ValueKey).value}'.startsWith('journey_step_'),
+        );
+        final goOn =
+            has('journey_go') &&
             (tester.widget(k('journey_go')) as ButtonStyleButton).enabled;
         if (stepKeys.evaluate().isNotEmpty && !goOn) {
           final n = stepKeys.evaluate().length;
           await shot('map-before-pick');
           note(
-              'MAP has $n steps; picking #${picks.length % n} at $here: ${seen()}');
+            'MAP has $n steps; picking #${picks.length % n} at $here: ${seen()}',
+          );
           await tester.tap(
-              stepKeys.at((here == '106' || here == '110') ? n - 1 : 0),
-              warnIfMissed: false);
+            stepKeys.at((here == '106' || here == '110') ? n - 1 : 0),
+            warnIfMissed: false,
+          );
           await settle(8);
-          final now = has('journey_go') &&
+          final now =
+              has('journey_go') &&
               (tester.widget(k('journey_go')) as ButtonStyleButton).enabled;
           await shot('map-selected');
           note('MAP selected go=$now: ${seen()}');
@@ -442,6 +469,7 @@ void main() {
     note('DONE fights=$fights casino125=$seenCasino node=${node()}');
     File('$out/_trace.txt').writeAsStringSync('${trace.join('\n')}\n');
     File('$out/_overflow.txt').writeAsStringSync(
-        overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n');
+      overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n',
+    );
   }, timeout: const Timeout(Duration(minutes: 30)));
 }

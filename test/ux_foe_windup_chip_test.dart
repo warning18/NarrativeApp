@@ -13,36 +13,43 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/widgets/foe_die.dart';
 
 FoeDieView _view({bool broken = false, bool full = false}) => FoeDieView(
-    enemyKey: 'enemy_0',
-    enemyId: 'street_bandit',
-    tier: full ? TelegraphTier.full : TelegraphTier.none,
-    faces: full
-        ? const [
-            FoeDieFaceView(
-                category: MoveCategory.charge,
-                skillId: '',
-                intent: EnemyIntent.charge,
-                damage: 8)
-          ]
-        : const [],
-    landedFace: full ? 0 : null,
-    targetId: null,
-    locked: false,
-    live: false,
-    next: null,
-    broken: broken,
-    stunned: false,
-    gone: false);
+  enemyKey: 'enemy_0',
+  enemyId: 'street_bandit',
+  tier: full ? TelegraphTier.full : TelegraphTier.none,
+  faces: full
+      ? const [
+          FoeDieFaceView(
+            category: MoveCategory.charge,
+            skillId: '',
+            intent: EnemyIntent.charge,
+            damage: 8,
+          ),
+        ]
+      : const [],
+  landedFace: full ? 0 : null,
+  targetId: null,
+  locked: false,
+  live: false,
+  next: null,
+  broken: broken,
+  stunned: false,
+  gone: false,
+);
 
 void main() {
-  Future<void> pump(WidgetTester tester, Widget child) =>
-      tester.pumpWidget(ProviderScope(
-          child: MaterialApp(home: Scaffold(body: Center(child: child)))));
+  Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(body: Center(child: child)),
+      ),
+    ),
+  );
 
   String en(String key) => trFor(AppLanguage.en, key);
 
-  testWidgets('a wind-up the party cannot read shows the warning',
-      (tester) async {
+  testWidgets('a wind-up the party cannot read shows the warning', (
+    tester,
+  ) async {
     await pump(tester, FoeDieChip(view: _view(), windUp: FoeWindUp.next));
     expect(find.byKey(const Key('foe_windup_plate')), findsOneWidget);
     expect(find.byKey(const Key('foe_windup_sign')), findsOneWidget);
@@ -52,15 +59,22 @@ void main() {
     expect(find.text('?'), findsNothing);
   });
 
-  testWidgets('read in full, the warning keeps the blow\'s number',
-      (tester) async {
+  testWidgets('read in full, the warning keeps the blow\'s number', (
+    tester,
+  ) async {
     await pump(
-        tester, FoeDieChip(view: _view(full: true), windUp: FoeWindUp.next));
+      tester,
+      FoeDieChip(view: _view(full: true), windUp: FoeWindUp.next),
+    );
     expect(find.text('${en('foe_windup_title')} −8'), findsOneWidget);
     await pump(
-        tester,
-        FoeDieChip(
-            view: _view(full: true), windUp: FoeWindUp.next, compact: true));
+      tester,
+      FoeDieChip(
+        view: _view(full: true),
+        windUp: FoeWindUp.next,
+        compact: true,
+      ),
+    );
     expect(find.textContaining('−8'), findsOneWidget);
   });
 
@@ -70,40 +84,50 @@ void main() {
   });
 
   testWidgets('a narrow plate shows the sign alone', (tester) async {
-    await pump(tester,
-        FoeDieChip(view: _view(), windUp: FoeWindUp.next, compact: true));
+    await pump(
+      tester,
+      FoeDieChip(view: _view(), windUp: FoeWindUp.next, compact: true),
+    );
     expect(find.byKey(const Key('foe_windup_sign')), findsOneWidget);
     expect(find.byKey(const Key('foe_windup_plate')), findsNothing);
     expect(find.text(en('foe_windup_title')), findsNothing);
   });
 
-  testWidgets('no warning without a wind-up, or once it is broken',
-      (tester) async {
+  testWidgets('no warning without a wind-up, or once it is broken', (
+    tester,
+  ) async {
     await pump(tester, FoeDieChip(view: _view()));
     expect(find.byKey(const Key('foe_windup_sign')), findsNothing);
     expect(find.text('?'), findsOneWidget);
     await pump(
-        tester, FoeDieChip(view: _view(broken: true), windUp: FoeWindUp.next));
+      tester,
+      FoeDieChip(view: _view(broken: true), windUp: FoeWindUp.next),
+    );
     expect(find.byKey(const Key('foe_windup_sign')), findsNothing);
   });
 
   testWidgets('a tap says what to do in one sentence', (tester) async {
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => TextButton(
-              onPressed: () => showFoeDieDetail(context, ref,
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => TextButton(
+                onPressed: () => showFoeDieDetail(
+                  context,
+                  ref,
                   view: _view(),
                   foeName: 'Bandit',
                   windUp: FoeWindUp.next,
-                  targetName: (_) => null),
-              child: const Text('open'),
+                  targetName: (_) => null,
+                ),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('foe_windup_line_enemy_0')), findsOneWidget);

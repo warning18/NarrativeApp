@@ -24,14 +24,22 @@ void main() {
     final path = <String>[node.id];
     var up = node;
     while (up.depth > 1) {
-      up = map.nodes.values
-          .firstWhere((p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+      up = map.nodes.values.firstWhere(
+        (p) => p.depth == up.depth - 1 && p.next.contains(up.id),
+      );
       path.insert(0, up.id);
     }
     final start = descentStart(
-        seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     return start.copyWith(
-        floor: node.depth, path: path, status: TowerStatus.climbing);
+      floor: node.depth,
+      path: path,
+      status: TowerStatus.climbing,
+    );
   }
 
   /// The first stop of seeds 1 to 60 where [fits] holds, with its seed.
@@ -53,19 +61,19 @@ void main() {
       'a trader',
       first((r) => descentNodeOf(r)?.kind == DescentNodeKind.shop),
       0,
-      TowerEventKind.merchant
+      TowerEventKind.merchant,
     ),
     (
       'the camp\'s trade',
       first((r) => isEvent(r, DescentEvent.camp)),
       0,
-      TowerEventKind.merchant
+      TowerEventKind.merchant,
     ),
     (
       'the pool\'s bargain',
       first((r) => isEvent(r, DescentEvent.pool)),
       1,
-      TowerEventKind.bargain
+      TowerEventKind.bargain,
     ),
   ];
 
@@ -81,7 +89,8 @@ void main() {
       expect(chose.coins, before.coins, reason: 'nothing spent yet');
       // Saved here and read back: the store still waits.
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(chose.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(chose.toJson())) as Map<String, dynamic>,
+      );
       expect(descentStoreWaiting(back), isTrue);
       expect(towerStoreKindOf(back), kind);
       // No way down while it waits: Leave comes first.
@@ -106,8 +115,11 @@ void main() {
 
   test('a Tower climb never has a descent store waiting', () {
     final run = towerStart(
-            seed: 3, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(floor: 4, store: 3);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(floor: 4, store: 3);
     expect(descentStoreWaiting(run), isFalse);
   });
 
@@ -118,13 +130,14 @@ void main() {
     for (var seed = 1; seed <= 30; seed++) {
       final stores = <int>[];
       final run = playTowerRun(
-          seed: seed,
-          data: data,
-          raceId: 'human',
-          professionId: 'warrior',
-          onEvent: (r, e) {
-            if (e is TowerStoreRecord) stores.add(e.floor);
-          });
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+        onEvent: (r, e) {
+          if (e is TowerStoreRecord) stores.add(e.floor);
+        },
+      );
       expect(run.isOver, isTrue);
       // Each stop store's visit: reported on the depth below the stop.
       for (final MapEntry(key: depth, value: code)

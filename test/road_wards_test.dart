@@ -48,17 +48,20 @@ void main() {
   // The Compact, the nemesis: it hunts sworn or not.
   final hunted = updateNemesis(at({'compact': -40}), data, chapter: 3);
 
-  Future<PlayerSessionNotifier> notifierWith(
-      {List<String> built = const ['warding_cairn'],
-      int charges = 3,
-      PoliticsState? politics}) async {
+  Future<PlayerSessionNotifier> notifierWith({
+    List<String> built = const ['warding_cairn'],
+    int charges = 3,
+    PoliticsState? politics,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final notifier = PlayerSessionNotifier();
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    await notifier.loadSession(PlayerSession.fromJson({
-      ...baseSession(builtHouseIds: built).toJson(),
-      'banishCharges': charges,
-    }).copyWith(politics: politics ?? hunted));
+    await notifier.loadSession(
+      PlayerSession.fromJson({
+        ...baseSession(builtHouseIds: built).toJson(),
+        'banishCharges': charges,
+      }).copyWith(politics: politics ?? hunted),
+    );
     return notifier;
   }
 
@@ -85,7 +88,9 @@ void main() {
       expect([for (final r in wardLengths) wardCostOf(r)], [1, 2, 3]);
       expect(wardCostOf(4), 0);
       expect(
-          [for (final o in wardOptions(2)) o.affordable], [true, true, false]);
+        [for (final o in wardOptions(2)) o.affordable],
+        [true, true, false],
+      );
       expect(wardOptions(0).any((o) => o.affordable), isFalse);
     });
   });
@@ -96,21 +101,29 @@ void main() {
       expect(rivalHunterChance(hunted, data, warded: {'compact'}), 0);
       for (var i = 0; i < 400; i++) {
         expect(
-            maybeRivalHunter(
-                politics: hunted,
-                data: data,
-                enemies: enemies,
-                chapter: 3,
-                random: Random(i),
-                warded: {'compact'}),
-            isNull);
+          maybeRivalHunter(
+            politics: hunted,
+            data: data,
+            enemies: enemies,
+            chapter: 3,
+            random: Random(i),
+            warded: {'compact'},
+          ),
+          isNull,
+        );
       }
       // Two clans hunting, one warded: only the other's hunters come.
       final sworn = at({'dominion': 70});
-      final rival =
-          rivalsOf('dominion', sworn, data).firstWhere((r) => r != 'compact');
-      final both = updateNemesis(at({rival: -80, 'compact': -80}, sworn), data,
-          chapter: 3);
+      final rival = rivalsOf(
+        'dominion',
+        sworn,
+        data,
+      ).firstWhere((r) => r != 'compact');
+      final both = updateNemesis(
+        at({rival: -80, 'compact': -80}, sworn),
+        data,
+        chapter: 3,
+      );
       expect(rivalHunts(both, data).keys, containsAll([rival]));
       final ward = both.nemesis.isNotEmpty ? both.nemesis : rival;
       final other = rivalHunts(both, data, warded: {ward});
@@ -119,12 +132,13 @@ void main() {
       final roads = [
         for (var i = 0; i < 400; i++)
           maybeRivalHunter(
-              politics: both,
-              data: data,
-              enemies: enemies,
-              chapter: 4,
-              random: Random(i),
-              warded: {ward}),
+            politics: both,
+            data: data,
+            enemies: enemies,
+            chapter: 4,
+            random: Random(i),
+            warded: {ward},
+          ),
       ].whereType<List<StoryNode>>();
       expect(roads, isNotEmpty);
       for (final road in roads) {
@@ -133,31 +147,33 @@ void main() {
       }
     });
 
-    test('only the hunters: a ward is no ban on the draws, nor peace',
-        () async {
-      final bans = withWard(const [], 'compact', 6);
-      expect(bannedIdsOf(bans, RollBanOn.pick), isEmpty);
-      expect(bannedIdsOf(bans, RollBanOn.offer), isEmpty);
-      // The draws' countdowns leave it be.
-      final drawn = afterFreshDraw(
+    test(
+      'only the hunters: a ward is no ban on the draws, nor peace',
+      () async {
+        final bans = withWard(const [], 'compact', 6);
+        expect(bannedIdsOf(bans, RollBanOn.pick), isEmpty);
+        expect(bannedIdsOf(bans, RollBanOn.offer), isEmpty);
+        // The draws' countdowns leave it be.
+        final drawn = afterFreshDraw(
           on: RollBanOn.offer,
           bans: bans,
           raiseBuilt: false,
           raise: 0,
-          raiseProgress: 0);
-      expect(drawn.bans, bans);
-      // Standing does not move.
-      final n = await notifierWith();
-      final before = n.state.politics.standingOf('compact', data);
-      expect(await n.wardRoad('compact', 6, data), isTrue);
-      expect(n.state.politics.standingOf('compact', data), before);
-      expect(n.state.politics.nemesis, 'compact');
-    });
+          raiseProgress: 0,
+        );
+        expect(drawn.bans, bans);
+        // Standing does not move.
+        final n = await notifierWith();
+        final before = n.state.politics.standingOf('compact', data);
+        expect(await n.wardRoad('compact', 6, data), isTrue);
+        expect(n.state.politics.standingOf('compact', data), before);
+        expect(n.state.politics.nemesis, 'compact');
+      },
+    );
   });
 
   group('the ward set', () {
-    test(
-        'spends its charges; refused without the cairn, the charges, a '
+    test('spends its charges; refused without the cairn, the charges, a '
         'length or a hunter', () async {
       final n = await notifierWith();
       expect(await n.wardRoad('compact', 4, data), isFalse);
@@ -166,8 +182,9 @@ void main() {
       expect(n.state.banishCharges, 3);
       expect(await n.wardRoad('compact', 6, data), isTrue);
       expect(n.state.banishCharges, 1);
-      expect(
-          roadWardsOf(n.state.rollBans), [(clanId: 'compact', roadsLeft: 6)]);
+      expect(roadWardsOf(n.state.rollBans), [
+        (clanId: 'compact', roadsLeft: 6),
+      ]);
       // One charge left: 6 roads cost 2.
       expect(await n.wardRoad('compact', 6, data), isFalse);
       // Set again for less: the longer kept.
@@ -193,11 +210,14 @@ void main() {
       expect(n.state.politics.news.length, news + 1);
       expect(ended.eventId, 'ward_end:compact');
       expect(
-          ended.text,
-          'The ward on the Cinder Compact’s hunters has worn '
-          'off.');
-      expect(ended.textFr,
-          'La garde contre la chasse du Pacte des Cendres s’est dissipée.');
+        ended.text,
+        'The ward on the Cinder Compact’s hunters has worn '
+        'off.',
+      );
+      expect(
+        ended.textFr,
+        'La garde contre la chasse du Pacte des Cendres s’est dissipée.',
+      );
       expect(ended.read, isFalse);
       // Nothing warded: nothing to count.
       expect(await n.tickRoadWards(data: data), isEmpty);
@@ -224,10 +244,14 @@ void main() {
       final n = await notifierWith();
       await n.wardRoad('compact', 9, data);
       final back = PlayerSession.fromJson(
-          jsonDecode(jsonEncode(n.state.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(n.state.toJson())) as Map<String, dynamic>,
+      );
       expect(back.rollBans, n.state.rollBans);
-      expect(back.rollBans.single.toJson(),
-          {'on': 'road', 'id': 'compact', 'left': 9});
+      expect(back.rollBans.single.toJson(), {
+        'on': 'road',
+        'id': 'compact',
+        'left': 9,
+      });
       // Before wards: only draws' bans, or none at all.
       final old = PlayerSession.fromJson({
         ...baseSession().toJson(),
@@ -237,35 +261,47 @@ void main() {
       });
       expect(roadWardsOf(old.rollBans), isEmpty);
       expect(
-          roadWardsOf(PlayerSession.fromJson(baseSession().toJson()).rollBans),
-          isEmpty);
+        roadWardsOf(PlayerSession.fromJson(baseSession().toJson()).rollBans),
+        isEmpty,
+      );
     });
   });
 
   group('the lines', () {
     test('Narrative\'s, the clan named in each language', () {
       expect(
-          wardSetLine('compact', AppLanguage.en, data: data, nemesis: 'vigil'),
-          'The cairn hides your trail from the Cinder Compact.');
+        wardSetLine('compact', AppLanguage.en, data: data, nemesis: 'vigil'),
+        'The cairn hides your trail from the Cinder Compact.',
+      );
       expect(
-          wardSetLine('compact', AppLanguage.fr,
-              data: data, nemesis: 'compact'),
-          'Le cairn cache votre piste aux chasseurs du Pacte des Cendres\u00a0; '
-          'son champion, lui, vous trouvera.');
+        wardSetLine('compact', AppLanguage.fr, data: data, nemesis: 'compact'),
+        'Le cairn cache votre piste aux chasseurs du Pacte des Cendres\u00a0; '
+        'son champion, lui, vous trouvera.',
+      );
       expect(
-          wardSetLine('crows', AppLanguage.en, data: data, nemesis: 'crows'),
-          'The cairn hides your trail from the Salt Crows’ ordinary hunters; '
-          'its champion still comes.');
+        wardSetLine('crows', AppLanguage.en, data: data, nemesis: 'crows'),
+        'The cairn hides your trail from the Salt Crows’ ordinary hunters; '
+        'its champion still comes.',
+      );
       // A plural's possessive.
       expect(
-          wardLine('ward_ended', AppLanguage.en, clanId: 'crows', data: data),
-          'The ward on the Salt Crows’ hunters has worn off.');
+        wardLine('ward_ended', AppLanguage.en, clanId: 'crows', data: data),
+        'The ward on the Salt Crows’ hunters has worn off.',
+      );
       expect(
-          wardLine('ward_mark', AppLanguage.fr,
-              clanId: 'dominion', data: data, n: 4),
-          'Protection contre la chasse du Domaine de la Lanterne\u00a0: 4 routes');
-      expect(wardLine('ward_length', AppLanguage.en, roads: 6, cost: 2),
-          '6 roads · charges: 2');
+        wardLine(
+          'ward_mark',
+          AppLanguage.fr,
+          clanId: 'dominion',
+          data: data,
+          n: 4,
+        ),
+        'Protection contre la chasse du Domaine de la Lanterne\u00a0: 4 routes',
+      );
+      expect(
+        wardLine('ward_length', AppLanguage.en, roads: 6, cost: 2),
+        '6 roads · charges: 2',
+      );
       // The cost is read as a label, so one charge never reads "1 charges".
       for (final language in AppLanguage.values) {
         for (final key in ['ward_length', 'roll_banish_length']) {

@@ -11,6 +11,7 @@ import 'package:narrative_data_app/data/world_leg_path.dart';
 import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -22,12 +23,18 @@ void main() {
     worldMoveTimeScale = 1;
     final short = worldLegPath(chart, 'crash', 'sleeper');
     final long = worldLegPath(chart, 'alster', 'candlehold');
-    expect(worldMoveDuration(short),
-        greaterThanOrEqualTo(const Duration(seconds: 6)));
-    expect(worldMoveDuration(long),
-        lessThanOrEqualTo(const Duration(seconds: 13)));
-    expect(worldMoveDuration(long),
-        greaterThanOrEqualTo(worldMoveDuration(short)));
+    expect(
+      worldMoveDuration(short),
+      greaterThanOrEqualTo(const Duration(seconds: 6)),
+    );
+    expect(
+      worldMoveDuration(long),
+      lessThanOrEqualTo(const Duration(seconds: 13)),
+    );
+    expect(
+      worldMoveDuration(long),
+      greaterThanOrEqualTo(worldMoveDuration(short)),
+    );
   });
 
   test('the walker takes the bends: smoothed, the ends kept', () {
@@ -45,41 +52,50 @@ void main() {
     addTearDown(container.dispose);
     final path = worldLegPath(chart, 'alster', 'candlehold');
     final clock = AnimationController(
-        vsync: tester, duration: const Duration(seconds: 10));
+      vsync: tester,
+      duration: const Duration(seconds: 10),
+    );
     addTearDown(clock.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: Scaffold(
-          body: SizedBox(
-            width: 360,
-            height: 500,
-            child: JourneyWorldMap(
-              level: JourneyMapLevel.world,
-              palette: ChartPalette.of(MapLook.night),
-              here: null,
-              discovered: const {},
-              legs: const [],
-              ahead: null,
-              shopPlaces: const {},
-              campPlaces: const {},
-              chapterColor: (_) => Colors.amber,
-              onLayers: () {},
-              move: path,
-              moveClock: clock,
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: Scaffold(
+            body: SizedBox(
+              width: 360,
+              height: 500,
+              child: JourneyWorldMap(
+                level: JourneyMapLevel.world,
+                palette: ChartPalette.of(MapLook.night),
+                here: null,
+                discovered: const {},
+                legs: const [],
+                ahead: null,
+                shopPlaces: const {},
+                campPlaces: const {},
+                chapterColor: (_) => Colors.amber,
+                onLayers: () {},
+                move: path,
+                moveClock: clock,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 500));
     return clock;
   }
 
-  testWidgets('the camera closes in on the party, follows, pulls back out',
-      (tester) async {
+  testWidgets('the camera closes in on the party, follows, pulls back out', (
+    tester,
+  ) async {
     final clock = await pumpMove(tester);
     double scale() =>
         journeyGlobeOf(tester.element(find.byType(JourneyWorldMap)))!.zoom;
@@ -101,8 +117,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a drag or a zoom takes the camera; recentre gives it back',
-      (tester) async {
+  testWidgets('a drag or a zoom takes the camera; recentre gives it back', (
+    tester,
+  ) async {
     final clock = await pumpMove(tester);
     double scale() =>
         journeyGlobeOf(tester.element(find.byType(JourneyWorldMap)))!.zoom;

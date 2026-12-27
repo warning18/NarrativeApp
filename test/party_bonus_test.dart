@@ -28,18 +28,22 @@ void main() {
     test('stacks with the defeats a boss dealt, capped', () {
       expect(resolveStacksFor(const {}, const ['void_sovereign']), 0);
       expect(
-          resolveStacksFor(const {'void_sovereign': 2}, const ['harbor_rat']),
-          0);
+        resolveStacksFor(const {'void_sovereign': 2}, const ['harbor_rat']),
+        0,
+      );
       expect(
-          resolveStacksFor(
-              const {'void_sovereign': 2}, const ['void_sovereign']),
-          2);
+        resolveStacksFor(const {'void_sovereign': 2}, const ['void_sovereign']),
+        2,
+      );
       expect(
-          resolveStacksFor(
-              const {'void_sovereign': 9}, const ['void_sovereign']),
-          resolveStackCap);
-      expect(resolveStacksFor(const {'a': 1, 'b': 3}, const ['a', 'b']), 3,
-          reason: 'a pack reads the boss beaten most often');
+        resolveStacksFor(const {'void_sovereign': 9}, const ['void_sovereign']),
+        resolveStackCap,
+      );
+      expect(
+        resolveStacksFor(const {'a': 1, 'b': 3}, const ['a', 'b']),
+        3,
+        reason: 'a pack reads the boss beaten most often',
+      );
     });
 
     test('each stack is a small, equal edge on health and damage', () {
@@ -48,8 +52,11 @@ void main() {
       expect(bonus.damagePercent, 2 * resolvePercentPerStack);
       expect(bonus.scaleMaxHealth(100), 110);
       expect(bonus.scaleDamage(20), 22);
-      expect(bonus.scaleCurrentHealth(0), 0,
-          reason: 'a knocked-out companion stays knocked out');
+      expect(
+        bonus.scaleCurrentHealth(0),
+        0,
+        reason: 'a knocked-out companion stays knocked out',
+      );
       expect(bonus.isNone, isFalse);
       expect(PartyBonus.none.isNone, isTrue);
       expect(PartyBonus.none.scaleMaxHealth(37), 37);
@@ -69,18 +76,29 @@ void main() {
     };
 
     test('built works add up; unbuilt and unknown ones do not', () {
-      expect(houseBonusesFor(const ['hut'], houses),
-          (health: 0, damage: 0, companionHealth: 0));
-      expect(houseBonusesFor(const ['hall', 'loft'], houses),
-          (health: 5, damage: 5, companionHealth: 0));
-      expect(houseBonusesFor(const ['hall', 'loft', 'shrine', 'ghost'], houses),
-          (health: 10, damage: 10, companionHealth: 0));
+      expect(houseBonusesFor(const ['hut'], houses), (
+        health: 0,
+        damage: 0,
+        companionHealth: 0,
+      ));
+      expect(houseBonusesFor(const ['hall', 'loft'], houses), (
+        health: 5,
+        damage: 5,
+        companionHealth: 0,
+      ));
+      expect(
+        houseBonusesFor(const ['hall', 'loft', 'shrine', 'ghost'], houses),
+        (health: 10, damage: 10, companionHealth: 0),
+      );
     });
 
     test("the Barracks Annex: the companions' own health, +40% (v1.668)", () {
       final shipped = _loadJson('assets/gamedata/houses.json');
-      expect(houseBonusesFor(const ['barracks_annex'], shipped),
-          (health: 0, damage: 0, companionHealth: 40));
+      expect(houseBonusesFor(const ['barracks_annex'], shipped), (
+        health: 0,
+        damage: 0,
+        companionHealth: 40,
+      ));
       final bonus = partyBonusFor(
         bossDefeatCounts: const {},
         enemyIds: const [],
@@ -118,8 +136,11 @@ void main() {
         return ((h['partyHealthBonus'] as num?) ?? 0) > 0 ||
             ((h['partyDamageBonus'] as num?) ?? 0) > 0;
       }).toList();
-      expect(works.map((e) => e.key).toSet(),
-          {'hearth_hall', 'banner_loft', 'shroud_shrine'});
+      expect(works.map((e) => e.key).toSet(), {
+        'hearth_hall',
+        'banner_loft',
+        'shroud_shrine',
+      });
       var total = 0;
       for (final entry in works) {
         final h = entry.value as Map<String, dynamic>;
@@ -128,20 +149,26 @@ void main() {
         // needing its tier's rare, see materials.dart).
         expect(cost, greaterThanOrEqualTo(1000), reason: entry.key);
         expect(
-            materialCountsOf(h, 'materialCost').keys.any((id) => {
-                  for (final t in materialTiers.values)
-                    if (t.rare != null) t.rare!,
-                }.contains(id)),
-            isTrue,
-            reason: '${entry.key} needs a rare material');
+          materialCountsOf(h, 'materialCost').keys.any(
+            (id) => {
+              for (final t in materialTiers.values)
+                if (t.rare != null) t.rare!,
+            }.contains(id),
+          ),
+          isTrue,
+          reason: '${entry.key} needs a rare material',
+        );
         expect(requiredFlagsOf(h), isNotEmpty, reason: entry.key);
         expect(h['description']?.toString() ?? '', isNotEmpty);
         total += cost;
       }
       // 4 600 once the Shroud Shrine costs 2 000 (so that it comes
       // in its tier's chapters, see sim_houses_test.dart).
-      expect(total, greaterThanOrEqualTo(4500),
-          reason: 'together they sink most of a finished run\'s spare gold');
+      expect(
+        total,
+        greaterThanOrEqualTo(4500),
+        reason: 'together they sink most of a finished run\'s spare gold',
+      );
       // Together a small edge, not a new difficulty: the Sovereign stays
       // the fight of the game (at +10/+10 simulated parties beat it first
       // try 90% of the time, up from 65%).

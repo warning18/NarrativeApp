@@ -19,8 +19,7 @@ Map<String, dynamic> _shipped() =>
         as Map<String, dynamic>;
 
 void main() {
-  test(
-      'every key of game_config.json has a field, its default the shipped '
+  test('every key of game_config.json has a field, its default the shipped '
       'value', () {
     final shipped = _shipped();
     expect([for (final f in gameConfigFields) f.key], shipped.keys.toList());
@@ -29,8 +28,7 @@ void main() {
     }
   });
 
-  testWidgets(
-      'a save keeps the keys the form does not show, and a blank field '
+  testWidgets('a save keeps the keys the form does not show, and a blank field '
       'saves as its default', (tester) async {
     // An override saved before v1.761, with a key the form has no field for.
     SharedPreferences.setMockInitialValues({
@@ -41,22 +39,25 @@ void main() {
       }),
     });
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: GameConfigScreen())));
+      const ProviderScope(child: MaterialApp(home: GameConfigScreen())),
+    );
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
     Finder field(String label) => find.widgetWithText(TextField, label);
     expect(
-        find.descendant(of: field('Starting Gold'), matching: find.text('150')),
-        findsOneWidget);
+      find.descendant(of: field('Starting Gold'), matching: find.text('150')),
+      findsOneWidget,
+    );
     await tester.enterText(field('Max Health'), '');
     await tester.tap(find.byTooltip('Save'));
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();
-    final saved = json.decode(prefs.getString(gameConfigPrefsKey)!)
-        as Map<String, dynamic>;
+    final saved = json.decode(
+      prefs.getString(gameConfigPrefsKey)!,
+    ) as Map<String, dynamic>;
     expect(saved['gold'], 150);
     expect(saved['maxHealth'], 20);
     expect(saved['futureKey'], 7);

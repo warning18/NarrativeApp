@@ -20,31 +20,39 @@ import 'package:narrative_data_app/providers/permadeath_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/death_screen.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map<String, dynamic>;
+            as Map<String, dynamic>)[id]
+        as Map<String, dynamic>;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('the lucky die strikes first; a story loss is no death',
-      (tester) async {
+  testWidgets('the lucky die strikes first; a story loss is no death', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    Future<void> character({required int health}) =>
-        tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    Future<void> character({required int health}) => tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
               'ownedDiceIds': ['starter_die'],
@@ -52,24 +60,30 @@ void main() {
               'gold': 100,
               'maxHealth': 100,
               'currentHealth': health,
-            })));
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
+            }),
+          ),
+    );
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
 
     // The first fight: the bouncer's blow, then the die's sign, before
     // the party has rolled anything.
     await character(health: 100);
-    navigator.push(MaterialPageRoute<bool>(
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'den_bouncer',
-              enemy: _enemy('den_bouncer'),
-              modifiers: const EncounterModifiers(
-                tutorial: true,
-                luckyDieReveal: true,
-                keepWounds: true,
-                lossContinues: true,
-              ),
-            )));
+          enemyId: 'den_bouncer',
+          enemy: _enemy('den_bouncer'),
+          modifiers: const EncounterModifiers(
+            tutorial: true,
+            luckyDieReveal: true,
+            keepWounds: true,
+            lossContinues: true,
+          ),
+        ),
+      ),
+    );
     await settleApp(tester);
     expect(find.text('Lucky Die'), findsOneWidget);
     await tester.tap(find.text('Enter Battle'));
@@ -80,8 +94,12 @@ void main() {
     // A lesson can still be walked away from.
     await tester.tap(find.byTooltip('Retreat'));
     await settleApp(tester);
-    await tester.tap(find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await settleApp(tester);
     expect(find.byType(FightScreen), findsNothing);
     // The die's blow wounded, it did not fell.
@@ -90,9 +108,8 @@ void main() {
 
     // With permadeath on, a fight lost into a story branch is a scene.
     await tester.runAsync(
-        () => container.read(permadeathEnabledProvider.notifier).setEnabled(
-              true,
-            ));
+      () => container.read(permadeathEnabledProvider.notifier).setEnabled(true),
+    );
     final killer = {
       ..._enemy('den_bouncer'),
       'damage': 999,
@@ -112,7 +129,8 @@ void main() {
     };
     Future<Future<bool?>> loseAnAmbush({required bool storyBranch}) async {
       await character(health: 1);
-      final result = navigator.push(MaterialPageRoute<bool>(
+      final result = navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) => storyBranch
               ? FightScreen(
                   enemyId: 'den_bouncer',
@@ -134,7 +152,9 @@ void main() {
                     lossContinues: storyBranch,
                     forcedCondition: BattlefieldCondition.ambush,
                   ),
-                )));
+                ),
+        ),
+      );
       await settleApp(tester);
       // Three foes push the setup's button below the fold.
       await tester.ensureVisible(find.text('Enter Battle'));
@@ -143,8 +163,12 @@ void main() {
       await settleApp(tester);
       await tester.pump(const Duration(seconds: 3));
       await settleApp(tester);
-      await tester.tap(find.widgetWithText(
-          ElevatedButton, storyBranch ? 'Face what comes' : 'Retreat'));
+      await tester.tap(
+        find.widgetWithText(
+          ElevatedButton,
+          storyBranch ? 'Face what comes' : 'Retreat',
+        ),
+      );
       await settleApp(tester);
       return result;
     }

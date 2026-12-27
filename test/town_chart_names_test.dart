@@ -13,6 +13,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -28,35 +29,43 @@ const _hubs = <(String, String)>[
 ];
 
 void main() {
-  testWidgets('on the village hubs no name covers another or a banner',
-      (tester) async {
+  testWidgets('on the village hubs no name covers another or a banner', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(
-        ProviderScope(overrides: [storedCityPlans], child: const MyApp()));
+      ProviderScope(overrides: [storedCityPlans], child: const MyApp()),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
     await settle();
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settle();
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     await settle();
     final play = container.read(storyPlayProvider.notifier);
     var checked = 0;
     for (final (id, name) in _hubs) {
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            if (id == '1200') 'flags': ['lysa_survived', 'vica_follow'],
-          })));
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                if (id == '1200') 'flags': ['lysa_survived', 'vica_follow'],
+              }),
+            ),
+      );
       play.jumpTo(id);
       await settle();
       await tester.pump(const Duration(seconds: 6));
@@ -87,8 +96,11 @@ void main() {
       final names = (state.debugNames() as List).cast<(Rect, String)>();
       for (var a = 0; a < names.length; a++) {
         for (var b = a + 1; b < names.length; b++) {
-          expect(names[a].$1.overlaps(names[b].$1), isFalse,
-              reason: '$name: "${names[a].$2}" over "${names[b].$2}"');
+          expect(
+            names[a].$1.overlaps(names[b].$1),
+            isFalse,
+            reason: '$name: "${names[a].$2}" over "${names[b].$2}"',
+          );
         }
       }
       final chart = tester.widget<CityChartView>(view).chart;
@@ -96,14 +108,18 @@ void main() {
         final banner = state.debugBanner(w.id) as Rect?;
         if (banner == null) continue;
         expect(
-            frame.contains(banner.topLeft) &&
-                frame.contains(banner.bottomRight),
-            isTrue,
-            reason: '$name: the banner of "${w.id}" is cut by the frame: '
-                '$banner in $frame');
+          frame.contains(banner.topLeft) && frame.contains(banner.bottomRight),
+          isTrue,
+          reason:
+              '$name: the banner of "${w.id}" is cut by the frame: '
+              '$banner in $frame',
+        );
         for (final n in names) {
-          expect(n.$1.overlaps(banner), isFalse,
-              reason: '$name: "${n.$2}" over the banner of "${w.id}"');
+          expect(
+            n.$1.overlaps(banner),
+            isFalse,
+            reason: '$name: "${n.$2}" over the banner of "${w.id}"',
+          );
         }
       }
       checked++;

@@ -101,34 +101,42 @@ void main() {
       String linkedSkillID = '',
       int faceIndex = 0,
       String faceName = 'Face',
-    }) =>
-        DiceFaceResult(
-          faceIndex: faceIndex,
-          faceName: faceName,
-          type: type,
-          value: value,
-          linkedSkillID: linkedSkillID,
-          element: 'None',
-        );
+    }) => DiceFaceResult(
+      faceIndex: faceIndex,
+      faceName: faceName,
+      type: type,
+      value: value,
+      linkedSkillID: linkedSkillID,
+      element: 'None',
+    );
 
     test('Attack face adds its value to base damage', () {
-      final result =
-          resolvePlayerFace(face(type: 'Attack', value: 7), skills, 10);
+      final result = resolvePlayerFace(
+        face(type: 'Attack', value: 7),
+        skills,
+        10,
+      );
       expect(result.damageDealt, 17);
       expect(result.healingDone, 0);
       expect(result.blockAmount, 0);
     });
 
     test('Defend face blocks for its value and deals no damage', () {
-      final result =
-          resolvePlayerFace(face(type: 'Defend', value: 12), skills, 10);
+      final result = resolvePlayerFace(
+        face(type: 'Defend', value: 12),
+        skills,
+        10,
+      );
       expect(result.blockAmount, 12);
       expect(result.damageDealt, 0);
     });
 
     test('Heal face heals for its value', () {
-      final result =
-          resolvePlayerFace(face(type: 'Heal', value: 20), skills, 10);
+      final result = resolvePlayerFace(
+        face(type: 'Heal', value: 20),
+        skills,
+        10,
+      );
       expect(result.healingDone, 20);
       expect(result.damageDealt, 0);
     });
@@ -149,11 +157,14 @@ void main() {
         'heavy_attack': {
           'damageMod': 3,
           'damageMultiplier': 1.0,
-          'healAmount': 0
+          'healAmount': 0,
         },
       };
-      final result =
-          resolvePlayerFace(face(type: 'Skill'), skillsWithHeavy, 10);
+      final result = resolvePlayerFace(
+        face(type: 'Skill'),
+        skillsWithHeavy,
+        10,
+      );
       expect(result.damageDealt, 13);
     });
 
@@ -185,29 +196,30 @@ void main() {
       expect(result.blockAmount, 0);
     });
 
-    test('a shield bash\'s Stun carries no source (only Shock\'s is electric)',
-        () {
-      const bash = <String, dynamic>{
-        'warrior_shield_bash': {
-          'damageMod': 2,
-          'damageMultiplier': 1.0,
-          'healAmount': 0,
-          'inflictsStatus': 'Stun',
-          'statusDuration': 1,
-        },
-      };
-      final stun = resolvePlayerFace(
-        face(type: 'Skill', linkedSkillID: 'warrior_shield_bash'),
-        bash,
-        10,
-      ).inflictedStatus!;
-      expect(stun.type, StatusEffectType.stun);
-      expect(stun.source, isNull);
-      expect(isShockStunned([stun]), isFalse);
-    });
-
     test(
-        'a Skill face whose skill sets inflictsStatus returns it on the '
+      'a shield bash\'s Stun carries no source (only Shock\'s is electric)',
+      () {
+        const bash = <String, dynamic>{
+          'warrior_shield_bash': {
+            'damageMod': 2,
+            'damageMultiplier': 1.0,
+            'healAmount': 0,
+            'inflictsStatus': 'Stun',
+            'statusDuration': 1,
+          },
+        };
+        final stun = resolvePlayerFace(
+          face(type: 'Skill', linkedSkillID: 'warrior_shield_bash'),
+          bash,
+          10,
+        ).inflictedStatus!;
+        expect(stun.type, StatusEffectType.stun);
+        expect(stun.source, isNull);
+        expect(isShockStunned([stun]), isFalse);
+      },
+    );
+
+    test('a Skill face whose skill sets inflictsStatus returns it on the '
         'result', () {
       const skillsWithStatus = <String, dynamic>{
         'venomous_ambush': {
@@ -239,8 +251,7 @@ void main() {
       expect(result.inflictedStatus, isNull);
     });
 
-    test(
-        'a statusDuration of 0 (or missing) never inflicts anything even '
+    test('a statusDuration of 0 (or missing) never inflicts anything even '
         'if inflictsStatus is set', () {
       const skillsWithStatus = <String, dynamic>{
         'harmless': {
@@ -259,43 +270,58 @@ void main() {
       expect(result.inflictedStatus, isNull);
     });
 
-    test('active Weaken reduces Attack/Skill damage and the message matches',
-        () {
-      const effects = [
-        StatusEffect(
-            type: StatusEffectType.weaken, remainingTurns: 2, magnitude: 50),
-      ];
-      final attack = resolvePlayerFace(
-        face(type: 'Attack', value: 10),
-        skills,
-        10,
-        activeEffects: effects,
-      );
-      // (10 base + 10 value) halved by 50% Weaken = 10.
-      expect(attack.damageDealt, 10);
-      expect(attack.message, contains('10 damage'));
+    test(
+      'active Weaken reduces Attack/Skill damage and the message matches',
+      () {
+        const effects = [
+          StatusEffect(
+            type: StatusEffectType.weaken,
+            remainingTurns: 2,
+            magnitude: 50,
+          ),
+        ];
+        final attack = resolvePlayerFace(
+          face(type: 'Attack', value: 10),
+          skills,
+          10,
+          activeEffects: effects,
+        );
+        // (10 base + 10 value) halved by 50% Weaken = 10.
+        expect(attack.damageDealt, 10);
+        expect(attack.message, contains('10 damage'));
 
-      final skillHit = resolvePlayerFace(
-        face(type: 'Skill', linkedSkillID: 'power_strike'),
-        skills,
-        10,
-        activeEffects: effects,
-      );
-      // Unweakened this is (10 + 5) * 2.0 = 30; halved = 15.
-      expect(skillHit.damageDealt, 15);
-    });
+        final skillHit = resolvePlayerFace(
+          face(type: 'Skill', linkedSkillID: 'power_strike'),
+          skills,
+          10,
+          activeEffects: effects,
+        );
+        // Unweakened this is (10 + 5) * 2.0 = 30; halved = 15.
+        expect(skillHit.damageDealt, 15);
+      },
+    );
 
     test('Weaken never applies to Heal/Defend faces', () {
       const effects = [
         StatusEffect(
-            type: StatusEffectType.weaken, remainingTurns: 2, magnitude: 100),
+          type: StatusEffectType.weaken,
+          remainingTurns: 2,
+          magnitude: 100,
+        ),
       ];
-      final heal = resolvePlayerFace(face(type: 'Heal', value: 20), skills, 10,
-          activeEffects: effects);
+      final heal = resolvePlayerFace(
+        face(type: 'Heal', value: 20),
+        skills,
+        10,
+        activeEffects: effects,
+      );
       expect(heal.healingDone, 20);
       final block = resolvePlayerFace(
-          face(type: 'Defend', value: 12), skills, 10,
-          activeEffects: effects);
+        face(type: 'Defend', value: 12),
+        skills,
+        10,
+        activeEffects: effects,
+      );
       expect(block.blockAmount, 12);
     });
 
@@ -404,19 +430,21 @@ void main() {
         expect(result.message, contains('Critical Hit'));
       });
 
-      test('an Attack face does not crit when the roll lands over the chance',
-          () {
-        final result = resolvePlayerFace(
-          face(type: 'Attack', value: 7),
-          skills,
-          10,
-          luck: 10,
-          random: _FixedRandom(0.99),
-        );
-        expect(result.damageDealt, 17);
-        expect(result.isCritical, isFalse);
-        expect(result.message, isNot(contains('Critical Hit')));
-      });
+      test(
+        'an Attack face does not crit when the roll lands over the chance',
+        () {
+          final result = resolvePlayerFace(
+            face(type: 'Attack', value: 7),
+            skills,
+            10,
+            luck: 10,
+            random: _FixedRandom(0.99),
+          );
+          expect(result.damageDealt, 17);
+          expect(result.isCritical, isFalse);
+          expect(result.message, isNot(contains('Critical Hit')));
+        },
+      );
 
       test('no random passed means no crit ever, regardless of luck', () {
         final result = resolvePlayerFace(
@@ -431,11 +459,7 @@ void main() {
 
       test('a Skill face crits its damage but never its healAmount', () {
         const skillsWithBoth = <String, dynamic>{
-          'both': {
-            'damageMod': 0,
-            'damageMultiplier': 1.0,
-            'healAmount': 5,
-          },
+          'both': {'damageMod': 0, 'damageMultiplier': 1.0, 'healAmount': 5},
         };
         final result = resolvePlayerFace(
           face(type: 'Skill', linkedSkillID: 'both'),
@@ -478,11 +502,7 @@ void main() {
         'enemyName': 'Test Foe',
         'damage': 10,
         'skillMoves': [
-          {
-            'skillID': 'void_blast',
-            'condition': 'Always',
-            'priority': 1,
-          },
+          {'skillID': 'void_blast', 'condition': 'Always', 'priority': 1},
         ],
       };
       const skills = <String, dynamic>{
@@ -507,7 +527,7 @@ void main() {
             'skillID': 'never_happens',
             'condition': 'Chance',
             'chance': 0,
-            'priority': 1
+            'priority': 1,
           },
         ],
       };
@@ -524,8 +544,11 @@ void main() {
           enemyMaxHealth: 100,
           random: Random(seed),
         );
-        expect(result.damage, 10,
-            reason: 'seed $seed produced the 0%-chance move');
+        expect(
+          result.damage,
+          10,
+          reason: 'seed $seed produced the 0%-chance move',
+        );
       }
     });
 
@@ -538,7 +561,7 @@ void main() {
             'skillID': 'always_at_100',
             'condition': 'Chance',
             'chance': 100,
-            'priority': 1
+            'priority': 1,
           },
         ],
       };
@@ -553,8 +576,11 @@ void main() {
           enemyMaxHealth: 100,
           random: Random(seed),
         );
-        expect(result.damage, 15,
-            reason: 'seed $seed did not produce the 100%-chance move');
+        expect(
+          result.damage,
+          15,
+          reason: 'seed $seed did not produce the 100%-chance move',
+        );
       }
     });
 
@@ -581,8 +607,11 @@ void main() {
         enemyMaxHealth: 100,
         random: Random(1),
       );
-      expect(atFullHealth.damage, 10,
-          reason: 'should not fire above the health threshold');
+      expect(
+        atFullHealth.damage,
+        10,
+        reason: 'should not fire above the health threshold',
+      );
 
       final atLowHealth = resolveEnemyMove(
         enemy: enemy,
@@ -591,24 +620,27 @@ void main() {
         enemyMaxHealth: 100,
         random: Random(1),
       );
-      expect(atLowHealth.damage, 50,
-          reason: 'should fire at or below the health threshold');
+      expect(
+        atLowHealth.damage,
+        50,
+        reason: 'should fire at or below the health threshold',
+      );
     });
 
     test('OnLowHealth honors its chance once the health gate is open', () {
       Map<String, dynamic> enemyWithChance(int chance) => <String, dynamic>{
-            'enemyName': 'Test Foe',
-            'damage': 10,
-            'skillMoves': [
-              {
-                'skillID': 'desperate_strike',
-                'condition': 'OnLowHealth',
-                'healthThreshold': 30,
-                'chance': chance,
-                'priority': 1,
-              },
-            ],
-          };
+        'enemyName': 'Test Foe',
+        'damage': 10,
+        'skillMoves': [
+          {
+            'skillID': 'desperate_strike',
+            'condition': 'OnLowHealth',
+            'healthThreshold': 30,
+            'chance': chance,
+            'priority': 1,
+          },
+        ],
+      };
       const skills = <String, dynamic>{
         'desperate_strike': {'damageMod': 40, 'damageMultiplier': 1.0},
       };
@@ -620,8 +652,11 @@ void main() {
           enemyMaxHealth: 100,
           random: Random(seed),
         );
-        expect(never.damage, 10,
-            reason: 'chance 0 must never fire, even below the threshold');
+        expect(
+          never.damage,
+          10,
+          reason: 'chance 0 must never fire, even below the threshold',
+        );
         final always = resolveEnemyMove(
           enemy: enemyWithChance(100),
           skills: skills,
@@ -634,34 +669,35 @@ void main() {
     });
 
     test(
-        'higher-priority move is checked first, but a match always wins the '
-        'turn even without a resolvable skill (no fallthrough to lower moves)',
-        () {
-      final enemy = <String, dynamic>{
-        'enemyName': 'Test Foe',
-        'damage': 10,
-        'skillMoves': [
-          // Matches (Always) but its skill isn't in the skills map --
-          // matches the exact shape of a mis-keyed enemies.json entry.
-          {'skillID': 'missing_skill', 'condition': 'Always', 'priority': 10},
-          {'skillID': 'low_priority', 'condition': 'Always', 'priority': 1},
-        ],
-      };
-      const skills = <String, dynamic>{
-        'low_priority': {'damageMod': 999, 'damageMultiplier': 1.0},
-      };
-      final result = resolveEnemyMove(
-        enemy: enemy,
-        skills: skills,
-        enemyCurrentHealth: 100,
-        enemyMaxHealth: 100,
-        random: Random(1),
-      );
-      // The first matching move consumes the turn even though its skill
-      // doesn't resolve -- the enemy falls back to a plain attack, it does
-      // NOT fall through to try the second, lower-priority move.
-      expect(result.damage, 10);
-    });
+      'higher-priority move is checked first, but a match always wins the '
+      'turn even without a resolvable skill (no fallthrough to lower moves)',
+      () {
+        final enemy = <String, dynamic>{
+          'enemyName': 'Test Foe',
+          'damage': 10,
+          'skillMoves': [
+            // Matches (Always) but its skill isn't in the skills map --
+            // matches the exact shape of a mis-keyed enemies.json entry.
+            {'skillID': 'missing_skill', 'condition': 'Always', 'priority': 10},
+            {'skillID': 'low_priority', 'condition': 'Always', 'priority': 1},
+          ],
+        };
+        const skills = <String, dynamic>{
+          'low_priority': {'damageMod': 999, 'damageMultiplier': 1.0},
+        };
+        final result = resolveEnemyMove(
+          enemy: enemy,
+          skills: skills,
+          enemyCurrentHealth: 100,
+          enemyMaxHealth: 100,
+          random: Random(1),
+        );
+        // The first matching move consumes the turn even though its skill
+        // doesn't resolve -- the enemy falls back to a plain attack, it does
+        // NOT fall through to try the second, lower-priority move.
+        expect(result.damage, 10);
+      },
+    );
 
     test('with no skill moves at all, the enemy just uses base damage', () {
       final enemy = <String, dynamic>{'enemyName': 'Plain Foe', 'damage': 7};
@@ -763,16 +799,18 @@ void main() {
       expect(result.inflictedStatus, isNull);
     });
 
-    test(
-        'the enemy\'s own active Weaken reduces its move damage, including '
+    test('the enemy\'s own active Weaken reduces its move damage, including '
         'the plain-attack fallback', () {
       const effects = [
         StatusEffect(
-            type: StatusEffectType.weaken, remainingTurns: 2, magnitude: 50),
+          type: StatusEffectType.weaken,
+          remainingTurns: 2,
+          magnitude: 50,
+        ),
       ];
       final enemy = <String, dynamic>{
         'enemyName': 'Weakened Foe',
-        'damage': 20
+        'damage': 20,
       };
       final result = resolveEnemyMove(
         enemy: enemy,
@@ -797,7 +835,7 @@ void main() {
         'fireball': {
           'damageMod': 5,
           'damageMultiplier': 1.0,
-          'element': 'Fire'
+          'element': 'Fire',
         },
       };
       final result = resolveEnemyMove(
@@ -852,8 +890,7 @@ void main() {
         expect(result.damage, 39);
       });
 
-      test(
-          'does not fire when the element is absent, falling back to the '
+      test('does not fire when the element is absent, falling back to the '
           'plain attack', () {
         final result = resolveEnemyMove(
           enemy: enemy,
@@ -866,17 +903,19 @@ void main() {
         expect(result.damage, 19);
       });
 
-      test('does not fire with no elementsHitThisRound at all (the default)',
-          () {
-        final result = resolveEnemyMove(
-          enemy: enemy,
-          skills: skills,
-          enemyCurrentHealth: 100,
-          enemyMaxHealth: 100,
-          random: Random(1),
-        );
-        expect(result.damage, 19);
-      });
+      test(
+        'does not fire with no elementsHitThisRound at all (the default)',
+        () {
+          final result = resolveEnemyMove(
+            enemy: enemy,
+            skills: skills,
+            enemyCurrentHealth: 100,
+            enemyMaxHealth: 100,
+            random: Random(1),
+          );
+          expect(result.damage, 19);
+        },
+      );
     });
   });
 
@@ -885,29 +924,28 @@ void main() {
       // Mirrors elementOptions in lib/gamedata/db_schema.dart minus 'None'
       // -- kept in sync by hand since the schema layer deliberately avoids
       // depending on gameplay code.
-      expect(
-        elementFieldPrefixes.keys.toSet(),
-        {
-          'Fire',
-          'Wind',
-          'Earth',
-          'Water',
-          'Electricity',
-          'Void',
-          'Ice',
-          'Light',
-        },
-      );
+      expect(elementFieldPrefixes.keys.toSet(), {
+        'Fire',
+        'Wind',
+        'Earth',
+        'Water',
+        'Electricity',
+        'Void',
+        'Ice',
+        'Light',
+      });
     });
   });
 
   group('level scaling formulas', () {
-    test('at level 1, every scaling function returns the base value unchanged',
-        () {
-      expect(scaledMaxHealth(100, 1), 100);
-      expect(scaledDamage(20, 1), 20);
-      expect(scaledReward(50, 1), 50);
-    });
+    test(
+      'at level 1, every scaling function returns the base value unchanged',
+      () {
+        expect(scaledMaxHealth(100, 1), 100);
+        expect(scaledDamage(20, 1), 20);
+        expect(scaledReward(50, 1), 50);
+      },
+    );
 
     test('scaledMaxHealth grows by 12% per level above 1', () {
       // 100 * (1 + 0.12 * 4) = 148
@@ -939,18 +977,20 @@ void main() {
       expect(result['damageMultiplier'], 1.5);
     });
 
-    test('each tier adds 25% to damageMod/healAmount and 0.1 to the multiplier',
-        () {
-      final tier1 = applySkillTier(baseSkill, 1);
-      expect(tier1['damageMod'], 13); // 10 * 1.25 = 12.5 -> rounds to 13
-      expect(tier1['healAmount'], 10); // 8 * 1.25 = 10
-      expect(tier1['damageMultiplier'], closeTo(1.6, 0.0001));
+    test(
+      'each tier adds 25% to damageMod/healAmount and 0.1 to the multiplier',
+      () {
+        final tier1 = applySkillTier(baseSkill, 1);
+        expect(tier1['damageMod'], 13); // 10 * 1.25 = 12.5 -> rounds to 13
+        expect(tier1['healAmount'], 10); // 8 * 1.25 = 10
+        expect(tier1['damageMultiplier'], closeTo(1.6, 0.0001));
 
-      final tier3 = applySkillTier(baseSkill, 3);
-      expect(tier3['damageMod'], 18); // 10 * 1.75 = 17.5 -> rounds to 18
-      expect(tier3['healAmount'], 14); // 8 * 1.75 = 14
-      expect(tier3['damageMultiplier'], closeTo(1.8, 0.0001));
-    });
+        final tier3 = applySkillTier(baseSkill, 3);
+        expect(tier3['damageMod'], 18); // 10 * 1.75 = 17.5 -> rounds to 18
+        expect(tier3['healAmount'], 14); // 8 * 1.75 = 14
+        expect(tier3['damageMultiplier'], closeTo(1.8, 0.0001));
+      },
+    );
 
     test('never mutates the input map (enemies share the same skills db)', () {
       final original = Map<String, dynamic>.from(baseSkill);
@@ -980,21 +1020,26 @@ void main() {
         'alignment': 'Good',
       },
     };
-    DiceFaceResult face(
-            {required String type, int value = 0, String skill = ''}) =>
-        DiceFaceResult(
-          faceIndex: 0,
-          faceName: 'f',
-          type: type,
-          value: value,
-          linkedSkillID: skill,
-          element: 'None',
-        );
+    DiceFaceResult face({
+      required String type,
+      int value = 0,
+      String skill = '',
+    }) => DiceFaceResult(
+      faceIndex: 0,
+      faceName: 'f',
+      type: type,
+      value: value,
+      linkedSkillID: skill,
+      element: 'None',
+    );
 
     test('forceCritical lands a crit with no Luck and no RNG', () {
       final result = resolvePlayerFace(
-          face(type: 'Attack', value: 6), skills, 10,
-          forceCritical: true);
+        face(type: 'Attack', value: 6),
+        skills,
+        10,
+        forceCritical: true,
+      );
       expect(result.isCritical, isTrue);
       expect(result.damageDealt, criticalDamage(16));
     });
@@ -1005,13 +1050,22 @@ void main() {
       // the attacker's Luck or gear crit bonus.
       for (var i = 0; i < 50; i++) {
         final attack = resolvePlayerFace(
-            face(type: 'Attack', value: 6), skills, 10,
-            luck: 40, critChanceBonus: 30);
+          face(type: 'Attack', value: 6),
+          skills,
+          10,
+          luck: 40,
+          critChanceBonus: 30,
+        );
         expect(attack.isCritical, isFalse);
         expect(attack.damageDealt, 16);
         final skill = resolvePlayerFace(
-            face(type: 'Skill', skill: 'smite'), skills, 10,
-            luck: 40, critChanceBonus: 30, alignmentLabel: 'Good');
+          face(type: 'Skill', skill: 'smite'),
+          skills,
+          10,
+          luck: 40,
+          critChanceBonus: 30,
+          alignmentLabel: 'Good',
+        );
         expect(skill.isCritical, isFalse);
         expect(skill.damageDealt, 18);
       }
@@ -1019,13 +1073,22 @@ void main() {
 
     test('a matching alignment strengthens a tagged skill by a quarter', () {
       final good = resolvePlayerFace(
-          face(type: 'Skill', skill: 'smite'), skills, 10,
-          alignmentLabel: 'Good');
-      final neutral =
-          resolvePlayerFace(face(type: 'Skill', skill: 'smite'), skills, 10);
+        face(type: 'Skill', skill: 'smite'),
+        skills,
+        10,
+        alignmentLabel: 'Good',
+      );
+      final neutral = resolvePlayerFace(
+        face(type: 'Skill', skill: 'smite'),
+        skills,
+        10,
+      );
       final evil = resolvePlayerFace(
-          face(type: 'Skill', skill: 'smite'), skills, 10,
-          alignmentLabel: 'Evil');
+        face(type: 'Skill', skill: 'smite'),
+        skills,
+        10,
+        alignmentLabel: 'Evil',
+      );
       expect(neutral.damageDealt, 14);
       expect(good.damageDealt, 18);
       expect(evil.damageDealt, 11);
@@ -1033,12 +1096,18 @@ void main() {
 
     test('the multiplier applies to a tagged heal too', () {
       final good = resolvePlayerFace(
-          face(type: 'Skill', skill: 'ward'), skills, 10,
-          alignmentLabel: 'Good');
+        face(type: 'Skill', skill: 'ward'),
+        skills,
+        10,
+        alignmentLabel: 'Good',
+      );
       expect(good.healingDone, 25);
       final evil = resolvePlayerFace(
-          face(type: 'Skill', skill: 'ward'), skills, 10,
-          alignmentLabel: 'Evil');
+        face(type: 'Skill', skill: 'ward'),
+        skills,
+        10,
+        alignmentLabel: 'Evil',
+      );
       expect(evil.healingDone, 15);
     });
   });
@@ -1074,8 +1143,11 @@ void main() {
           linkedSkillID: '',
           element: 'None',
         );
-        expect(resolvePlayerFace(other, const {}, 10).manaGained, 0,
-            reason: '$type gained mana');
+        expect(
+          resolvePlayerFace(other, const {}, 10).manaGained,
+          0,
+          reason: '$type gained mana',
+        );
       }
     });
   });

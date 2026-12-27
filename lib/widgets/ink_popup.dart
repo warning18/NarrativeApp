@@ -67,24 +67,24 @@ class InkPopupLook extends ThemeExtension<InkPopupLook> {
 /// [inset] clear of the edge, the width of the corner rivets.
 class InkPopupBorder extends OutlinedBorder {
   const InkPopupBorder({this.pixel = 2})
-      : piece = InkPopupPiece.frame,
-        super(side: BorderSide.none);
+    : piece = InkPopupPiece.frame,
+      super(side: BorderSide.none);
 
   /// The bottom sheet's frame (sheet_9slice_24x16): the top corners, the top
   /// and the sides, its foot open on the screen's edge.
   const InkPopupBorder.sheet({this.pixel = 2})
-      : piece = InkPopupPiece.sheet,
-        super(side: BorderSide.none);
+    : piece = InkPopupPiece.sheet,
+      super(side: BorderSide.none);
 
   /// The thin one-line notice (notice_9slice_16x12): a toast.
   const InkPopupBorder.notice({this.pixel = 2})
-      : piece = InkPopupPiece.notice,
-        super(side: BorderSide.none);
+    : piece = InkPopupPiece.notice,
+      super(side: BorderSide.none);
 
   /// The tooltip's body (tooltip_9slice_16).
   const InkPopupBorder.tooltip({this.pixel = 2})
-      : piece = InkPopupPiece.tooltip,
-        super(side: BorderSide.none);
+    : piece = InkPopupPiece.tooltip,
+      super(side: BorderSide.none);
 
   final double pixel;
 
@@ -151,21 +151,24 @@ class InkPopupBorder extends OutlinedBorder {
     // border over its child, so only the ring is drawn: the centre is the
     // dialog's own fill.
     canvas.save();
-    canvas.clipPath(Path()
-      ..fillType = PathFillType.evenOdd
-      ..addRect(rect)
-      ..addRect(_ring.deflateRect(rect)));
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(rect)
+        ..addRect(_ring.deflateRect(rect)),
+    );
     canvas.translate(rect.left, rect.top);
     canvas.scale(pixel);
     canvas.drawImageNine(
-        img,
-        // The middle: the slice in from each side (a sheet's art ends at
-        // its middle's foot, open).
-        piece.middle,
-        Rect.fromLTWH(0, 0, rect.width / pixel, rect.height / pixel),
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false);
+      img,
+      // The middle: the slice in from each side (a sheet's art ends at
+      // its middle's foot, open).
+      piece.middle,
+      Rect.fromLTWH(0, 0, rect.width / pixel, rect.height / pixel),
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false,
+    );
     canvas.restore();
   }
 
@@ -230,7 +233,9 @@ ThemeData inkPopupNotices(ThemeData theme, {required double pixel}) =>
       ),
       tooltipTheme: theme.tooltipTheme.copyWith(
         decoration: ShapeDecoration(
-            color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: pixel)),
+          color: inkPopupFill,
+          shape: InkPopupBorder.tooltip(pixel: pixel),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         // Never to the screen's very edge.
         margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -246,20 +251,25 @@ ThemeData inkPopupNotices(ThemeData theme, {required double pixel}) =>
 ShapeDecoration inkPopupPanel(BuildContext context, {bool thin = false}) {
   final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
   return ShapeDecoration(
-      color: inkPopupFill,
-      shape: thin
-          ? InkPopupBorder.notice(pixel: pixel)
-          : InkPopupBorder(pixel: pixel));
+    color: inkPopupFill,
+    shape: thin
+        ? InkPopupBorder.notice(pixel: pixel)
+        : InkPopupBorder(pixel: pixel),
+  );
 }
 
 /// Inside a single box: the padding of a Container wearing [inkPopupPanel],
 /// [gap] clear of the iron ring. The Container adds the shape's own edge
 /// (its dimensions) itself, so only the rest of the ring is asked here.
-EdgeInsets inkPopupInside(BuildContext context,
-    {double gap = 6, bool thin = false}) {
+EdgeInsets inkPopupInside(
+  BuildContext context, {
+  double gap = 6,
+  bool thin = false,
+}) {
   final pixel = InkPopupLook.of(context)?.pixel ?? inkPopupPixel(context);
-  final border =
-      thin ? InkPopupBorder.notice(pixel: pixel) : InkPopupBorder(pixel: pixel);
+  final border = thin
+      ? InkPopupBorder.notice(pixel: pixel)
+      : InkPopupBorder(pixel: pixel);
   final edge = (border.dimensions as EdgeInsets).top;
   return EdgeInsets.all(border.inset - edge + gap);
 }
@@ -286,32 +296,39 @@ class _NineSlice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final px = inkPopupPixel(context, times: times);
-    final centre = Rect.fromLTRB(insets.left, insets.top,
-        size.width - insets.right, size.height - insets.bottom);
-    return Stack(children: [
-      Positioned.fill(
-        child: Image.asset(
-          asset,
-          // One art pixel = px dp: the image's own scale is its inverse.
-          scale: 1 / px,
-          centerSlice: centre,
-          fit: BoxFit.fill,
-          filterQuality: FilterQuality.none,
-          isAntiAlias: false,
+    final centre = Rect.fromLTRB(
+      insets.left,
+      insets.top,
+      size.width - insets.right,
+      size.height - insets.bottom,
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Image.asset(
+            asset,
+            // One art pixel = px dp: the image's own scale is its inverse.
+            scale: 1 / px,
+            centerSlice: centre,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.none,
+            isAntiAlias: false,
+          ),
         ),
-      ),
-      Padding(padding: insets * px + pad, child: child),
-    ]);
+        Padding(padding: insets * px + pad, child: child),
+      ],
+    );
   }
 }
 
 /// The pop-up frame (frame_9slice_24: 8 art pixels on every side).
 class InkPopupFrame extends StatelessWidget {
-  const InkPopupFrame(
-      {super.key,
-      required this.child,
-      this.pad = const EdgeInsets.all(8),
-      this.times = 2});
+  const InkPopupFrame({
+    super.key,
+    required this.child,
+    this.pad = const EdgeInsets.all(8),
+    this.times = 2,
+  });
 
   final Widget child;
   final EdgeInsets pad;
@@ -319,22 +336,24 @@ class InkPopupFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-      asset: '$_dir/frame_9slice_24.png',
-      size: const Size(24, 24),
-      insets: const EdgeInsets.all(8),
-      pad: pad,
-      times: times,
-      child: child);
+    asset: '$_dir/frame_9slice_24.png',
+    size: const Size(24, 24),
+    insets: const EdgeInsets.all(8),
+    pad: pad,
+    times: times,
+    child: child,
+  );
 }
 
 /// The bottom sheet (sheet_9slice_24x16): top corners, top and side edges,
 /// an open foot.
 class InkPopupSheet extends StatelessWidget {
-  const InkPopupSheet(
-      {super.key,
-      required this.child,
-      this.pad = const EdgeInsets.fromLTRB(12, 8, 12, 16),
-      this.times = 2});
+  const InkPopupSheet({
+    super.key,
+    required this.child,
+    this.pad = const EdgeInsets.fromLTRB(12, 8, 12, 16),
+    this.times = 2,
+  });
 
   final Widget child;
   final EdgeInsets pad;
@@ -342,21 +361,23 @@ class InkPopupSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-      asset: '$_dir/sheet_9slice_24x16.png',
-      size: const Size(24, 16),
-      insets: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-      pad: pad,
-      times: times,
-      child: child);
+    asset: '$_dir/sheet_9slice_24x16.png',
+    size: const Size(24, 16),
+    insets: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+    pad: pad,
+    times: times,
+    child: child,
+  );
 }
 
 /// The thin one-line notice (notice_9slice_16x12, 4 on every side).
 class InkPopupNotice extends StatelessWidget {
-  const InkPopupNotice(
-      {super.key,
-      required this.child,
-      this.pad = const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      this.times = 2});
+  const InkPopupNotice({
+    super.key,
+    required this.child,
+    this.pad = const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    this.times = 2,
+  });
 
   final Widget child;
   final EdgeInsets pad;
@@ -364,23 +385,25 @@ class InkPopupNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _NineSlice(
-      asset: '$_dir/notice_9slice_16x12.png',
-      size: const Size(16, 12),
-      insets: const EdgeInsets.all(4),
-      pad: pad,
-      times: times,
-      child: child);
+    asset: '$_dir/notice_9slice_16x12.png',
+    size: const Size(16, 12),
+    insets: const EdgeInsets.all(4),
+    pad: pad,
+    times: times,
+    child: child,
+  );
 }
 
 /// A tooltip's body (tooltip_9slice_16, 5 on every side) with its tail
 /// pointing down under the middle of its foot (tooltip_tail_9x5).
 class InkPopupTooltip extends StatelessWidget {
-  const InkPopupTooltip(
-      {super.key,
-      required this.child,
-      this.pad = const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      this.times = 2,
-      this.tail = true});
+  const InkPopupTooltip({
+    super.key,
+    required this.child,
+    this.pad = const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+    this.times = 2,
+    this.tail = true,
+  });
 
   final Widget child;
   final EdgeInsets pad;
@@ -391,25 +414,31 @@ class InkPopupTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final px = inkPopupPixel(context, times: times);
     final body = _NineSlice(
-        asset: '$_dir/tooltip_9slice_16.png',
-        size: const Size(16, 16),
-        insets: const EdgeInsets.all(5),
-        pad: pad,
-        times: times,
-        child: child);
+      asset: '$_dir/tooltip_9slice_16.png',
+      size: const Size(16, 16),
+      insets: const EdgeInsets.all(5),
+      pad: pad,
+      times: times,
+      child: child,
+    );
     if (!tail) return body;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      body,
-      // The tail's top row sits on the body's bottom edge.
-      Transform.translate(
-        offset: Offset(0, -px),
-        child: Image.asset('$_dir/tooltip_tail_9x5.png',
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        body,
+        // The tail's top row sits on the body's bottom edge.
+        Transform.translate(
+          offset: Offset(0, -px),
+          child: Image.asset(
+            '$_dir/tooltip_tail_9x5.png',
             key: const Key('ink_popup_tooltip_tail'),
             scale: 1 / px,
             filterQuality: FilterQuality.none,
-            isAntiAlias: false),
-      ),
-    ]);
+            isAntiAlias: false,
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -420,12 +449,13 @@ enum InkPopupButtonKind { take, second }
 /// An iron button (btn_*: 16 x 14, 4 on every side), its pressed picture
 /// while held, the disabled one without [onPressed].
 class InkPopupButton extends StatefulWidget {
-  const InkPopupButton(
-      {super.key,
-      required this.label,
-      required this.onPressed,
-      this.kind = InkPopupButtonKind.take,
-      this.times = 2});
+  const InkPopupButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.kind = InkPopupButtonKind.take,
+    this.times = 2,
+  });
 
   final String label;
   final VoidCallback? onPressed;
@@ -445,7 +475,7 @@ class _InkPopupButtonState extends State<InkPopupButton> {
     final name = !on
         ? 'btn_disabled'
         : '${widget.kind == InkPopupButtonKind.take ? 'btn_take' : 'btn_second'}'
-            '${_down ? '_pressed' : ''}';
+              '${_down ? '_pressed' : ''}';
     return Semantics(
       button: true,
       enabled: on,
@@ -466,11 +496,14 @@ class _InkPopupButtonState extends State<InkPopupButton> {
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
-              child: Text(widget.label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      color: on ? inkPopupText : inkPopupTextOff,
-                      fontWeight: FontWeight.w600)),
+              child: Text(
+                widget.label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: on ? inkPopupText : inkPopupTextOff,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ),
@@ -510,10 +543,12 @@ class _InkPopupCloseState extends State<InkPopupClose> {
           width: 44,
           height: 44,
           child: Center(
-            child: Image.asset('$_dir/${_down ? 'close_pressed' : 'close'}.png',
-                scale: 1 / px,
-                filterQuality: FilterQuality.none,
-                isAntiAlias: false),
+            child: Image.asset(
+              '$_dir/${_down ? 'close_pressed' : 'close'}.png',
+              scale: 1 / px,
+              filterQuality: FilterQuality.none,
+              isAntiAlias: false,
+            ),
           ),
         ),
       ),

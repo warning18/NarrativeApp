@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_fight_launcher.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
@@ -28,28 +29,32 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
 
-  TowerRun start(
-          {int seed = 7,
-          int rules = 4,
-          List<String> perks = const [],
-          String professionId = 'warrior'}) =>
-      towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: professionId,
-          perks: perks,
-          events: towerEventsLive,
-          rules: rules,
-          data: data);
+  TowerRun start({
+    int seed = 7,
+    int rules = 4,
+    List<String> perks = const [],
+    String professionId = 'warrior',
+  }) => towerStart(
+    seed: seed,
+    raceId: 'human',
+    professionId: professionId,
+    perks: perks,
+    events: towerEventsLive,
+    rules: rules,
+    data: data,
+  );
 
   /// [run]'s fight won with its health as it stands.
   TowerRun win(TowerRun run) {
     final hero = towerHeroOf(run, data);
-    return towerAfterFight(run, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: run.potions,
-        maxHealthBefore: hero.maxHealth);
+    return towerAfterFight(
+      run,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: run.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
   }
 
   /// [run] played on (fights won, a face-up card taken: the first that is
@@ -64,9 +69,11 @@ void main() {
         continue;
       }
       if (run.table == kind) return run;
-      final i = run.offer.indexWhere((c) =>
-          c.kind != TowerRewardKind.gamble &&
-          c.kind != TowerRewardKind.statPick);
+      final i = run.offer.indexWhere(
+        (c) =>
+            c.kind != TowerRewardKind.gamble &&
+            c.kind != TowerRewardKind.statPick,
+      );
       run = towerPick(run, data, i < 0 ? null : i);
     }
     return null;
@@ -75,13 +82,15 @@ void main() {
   /// The first table of [kind] of a climb from seed [from] on, all its
   /// cards face up (no gamble, no stat pick).
   TowerRun faceUpTable(TowerTableKind kind, {int from = 11}) {
-    for (var seed = from;; seed++) {
+    for (var seed = from; ; seed++) {
       final run = toTable(start(seed: seed), kind);
       if (run != null &&
           run.offer.length >= 3 &&
-          run.offer.every((c) =>
-              c.kind != TowerRewardKind.gamble &&
-              c.kind != TowerRewardKind.statPick)) {
+          run.offer.every(
+            (c) =>
+                c.kind != TowerRewardKind.gamble &&
+                c.kind != TowerRewardKind.statPick,
+          )) {
         return run;
       }
     }
@@ -90,9 +99,9 @@ void main() {
   /// [run] at its table with card [at] made the gamble, [outcome] under it.
   TowerRun gambled(TowerRun run, TowerGambleOutcome outcome, {int at = 0}) =>
       run.copyWith(
-          offer: [...run.offer]..[at] =
-              const TowerReward(TowerRewardKind.gamble),
-          gambleOutcome: outcome);
+        offer: [...run.offer]..[at] = const TowerReward(TowerRewardKind.gamble),
+        gambleOutcome: outcome,
+      );
 
   group('the gamble card', () {
     final cards = [
@@ -119,12 +128,18 @@ void main() {
           ];
           expect(gambles.length, lessThanOrEqualTo(1));
           expect(gambles.isEmpty, deal.outcome == null);
-          expect(deal.offer.first.kind, TowerRewardKind.clanOath,
-              reason: 'an oath is never turned face down');
+          expect(
+            deal.offer.first.kind,
+            TowerRewardKind.clanOath,
+            reason: 'an oath is never turned face down',
+          );
           if (gambles.isNotEmpty) {
             dealt++;
-            expect(deal.offer[gambles.first].id, isEmpty,
-                reason: 'the card never names its outcome');
+            expect(
+              deal.offer[gambles.first].id,
+              isEmpty,
+              reason: 'the card never names its outcome',
+            );
             outcomes[deal.outcome!] = (outcomes[deal.outcome!] ?? 0) + 1;
           }
         }
@@ -132,21 +147,26 @@ void main() {
         final weights = table == TowerTableKind.loot
             ? towerGambleLootWeights
             : towerGambleLevelUpWeights;
-        expect(outcomes.keys.toSet(), weights.keys.toSet(),
-            reason: '${table.name}: every outcome of its own list');
+        expect(
+          outcomes.keys.toSet(),
+          weights.keys.toSet(),
+          reason: '${table.name}: every outcome of its own list',
+        );
         for (final MapEntry(:key, :value) in weights.entries) {
-          expect(outcomes[key]! / dealt, closeTo(value / 100, .05),
-              reason: '${table.name} ${key.name}');
+          expect(
+            outcomes[key]! / dealt,
+            closeTo(value / 100, .05),
+            reason: '${table.name} ${key.name}',
+          );
         }
       }
     });
 
     test('an oath alone is never gambled', () {
       for (var seed = 1; seed <= 500; seed++) {
-        final deal = towerDealRoundTwo(
-            start(seed: seed),
-            const [TowerReward(TowerRewardKind.clanOath, id: 'crows')],
-            TowerTableKind.loot);
+        final deal = towerDealRoundTwo(start(seed: seed), const [
+          TowerReward(TowerRewardKind.clanOath, id: 'crows'),
+        ], TowerTableKind.loot);
         expect(deal.outcome, isNull);
       }
     });
@@ -156,59 +176,77 @@ void main() {
         final run = toTable(start(seed: seed), TowerTableKind.loot);
         if (run == null || run.gambleOutcome == null) continue;
         final back = TowerRun.fromJson(
-            jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+        );
         expect(back.gambleOutcome, run.gambleOutcome);
         expect(back.offer, run.offer);
         expect(jsonEncode(back.toJson()), jsonEncode(run.toJson()));
         // Dealt again from the same run, the same table.
-        final again = towerDealTable(run.copyWith(clearTable: true), data,
-            towerHeroOf(run, data), TowerTableKind.loot);
+        final again = towerDealTable(
+          run.copyWith(clearTable: true),
+          data,
+          towerHeroOf(run, data),
+          TowerTableKind.loot,
+        );
         expect(again.offer, run.offer);
         expect(again.gambleOutcome, run.gambleOutcome);
         // The card on the table never names the outcome.
-        expect(jsonEncode([for (final c in run.offer) c.toJson()]),
-            isNot(contains(run.gambleOutcome!.name)));
+        expect(
+          jsonEncode([for (final c in run.offer) c.toJson()]),
+          isNot(contains(run.gambleOutcome!.name)),
+        );
         return;
       }
       fail('no loot gamble dealt in 300 seeds');
     });
 
-    test('the hint: nothing under PER 3, good or bad from 3, the kind from 5',
-        () {
-      final table = toTable(start(), TowerTableKind.loot)!;
-      final hero = towerHeroOf(table, data);
-      for (final outcome in towerGambleLootWeights.keys) {
-        final run = gambled(table, outcome);
-        for (final (per, hint) in [
-          (0, TowerGambleHint.none),
-          (2, TowerGambleHint.none),
-          (
-            3,
-            towerGambleIsGood(outcome)
-                ? TowerGambleHint.good
-                : TowerGambleHint.bad
-          ),
-          (
-            4,
-            towerGambleIsGood(outcome)
-                ? TowerGambleHint.good
-                : TowerGambleHint.bad
-          ),
-          (5, TowerGambleHint.kind),
-          (8, TowerGambleHint.kind),
-        ]) {
-          final h = hero.copy()..perception = per;
-          expect(towerGambleHintOf(run, h), hint, reason: '$outcome PER $per');
-          expect(towerGambleOutcomeShown(run, h),
-              hint == TowerGambleHint.kind ? outcome : null);
+    test(
+      'the hint: nothing under PER 3, good or bad from 3, the kind from 5',
+      () {
+        final table = toTable(start(), TowerTableKind.loot)!;
+        final hero = towerHeroOf(table, data);
+        for (final outcome in towerGambleLootWeights.keys) {
+          final run = gambled(table, outcome);
+          for (final (per, hint) in [
+            (0, TowerGambleHint.none),
+            (2, TowerGambleHint.none),
+            (
+              3,
+              towerGambleIsGood(outcome)
+                  ? TowerGambleHint.good
+                  : TowerGambleHint.bad,
+            ),
+            (
+              4,
+              towerGambleIsGood(outcome)
+                  ? TowerGambleHint.good
+                  : TowerGambleHint.bad,
+            ),
+            (5, TowerGambleHint.kind),
+            (8, TowerGambleHint.kind),
+          ]) {
+            final h = hero.copy()..perception = per;
+            expect(
+              towerGambleHintOf(run, h),
+              hint,
+              reason: '$outcome PER $per',
+            );
+            expect(
+              towerGambleOutcomeShown(run, h),
+              hint == TowerGambleHint.kind ? outcome : null,
+            );
+          }
         }
-      }
-      // No gamble on the table: no hint.
-      expect(
+        // No gamble on the table: no hint.
+        expect(
           towerGambleHintOf(
-              table.copyWith(clearGamble: true), hero.copy()..perception = 9),
-          TowerGambleHint.none);
-    });
+            table.copyWith(clearGamble: true),
+            hero.copy()..perception = 9,
+          ),
+          TowerGambleHint.none,
+        );
+      },
+    );
 
     group('a loot table\'s outcomes', () {
       late TowerRun table;
@@ -223,8 +261,10 @@ void main() {
 
       test('Gilded: a piece of gear one chest tier up', () {
         final after = take(TowerGambleOutcome.gilded);
-        expect(after.loot[table.floor]!.kind,
-            anyOf(TowerRewardKind.gear, TowerRewardKind.bundle));
+        expect(
+          after.loot[table.floor]!.kind,
+          anyOf(TowerRewardKind.gear, TowerRewardKind.bundle),
+        );
         expect(after.lastGamble, TowerGambleOutcome.gilded);
         expect(after.gambleOutcome, isNull);
       });
@@ -253,8 +293,10 @@ void main() {
       test('Hoard: 4 coins on floors 1 to 10', () {
         final after = take(TowerGambleOutcome.hoard);
         expect(after.coins, table.coins + 4);
-        expect(after.loot[table.floor],
-            const TowerReward(TowerRewardKind.gamble, id: 'hoard'));
+        expect(
+          after.loot[table.floor],
+          const TowerReward(TowerRewardKind.gamble, id: 'hoard'),
+        );
       });
 
       test('Dud: nothing', () {
@@ -318,50 +360,66 @@ void main() {
         expect(wound.health, (table.health - (max * .2).round()).clamp(1, max));
       });
 
-      test('Hex: the next floor\'s foes 15% stronger, in the app\'s fight too',
-          () {
-        var after = take(TowerGambleOutcome.hex);
-        expect(after.gambles[table.floor], [towerHexMark]);
-        // On to the next floor's fight.
-        for (var g = 0; after.status == TowerStatus.choosing && g < 10; g++) {
-          after = towerPick(after, data, null);
-        }
-        if (after.store != null) after = towerLeaveStore(after);
-        expect(after.floor, table.floor + 1);
-        expect(towerHexedOf(after), isTrue);
-        final plain = after.copyWith(gambles: const {});
-        final hexed = towerFloorOf(after, data);
-        final base = towerFloorOf(plain, data);
-        expect(
+      test(
+        'Hex: the next floor\'s foes 15% stronger, in the app\'s fight too',
+        () {
+          var after = take(TowerGambleOutcome.hex);
+          expect(after.gambles[table.floor], [towerHexMark]);
+          // On to the next floor's fight.
+          for (var g = 0; after.status == TowerStatus.choosing && g < 10; g++) {
+            after = towerPick(after, data, null);
+          }
+          if (after.store != null) after = towerLeaveStore(after);
+          expect(after.floor, table.floor + 1);
+          expect(towerHexedOf(after), isTrue);
+          final plain = after.copyWith(gambles: const {});
+          final hexed = towerFloorOf(after, data);
+          final base = towerFloorOf(plain, data);
+          expect(
             hexed.extraFor(after.professionId),
+            closeTo(base.extraFor(after.professionId) * towerHexFoeScale, 1e-9),
+          );
+          // The app's fight screen reads it (tower_fight_launcher.dart).
+          final records = {
+            for (final id in hexed.enemyIds)
+              id: (data.enemies[id] as Map).cast<String, dynamic>(),
+          };
+          expect(
+            towerFightScreen(
+              after,
+              hexed,
+              records,
+            ).modifiers.difficultyMultiplier,
             closeTo(
-                base.extraFor(after.professionId) * towerHexFoeScale, 1e-9));
-        // The app's fight screen reads it (tower_fight_launcher.dart).
-        final records = {
-          for (final id in hexed.enemyIds)
-            id: (data.enemies[id] as Map).cast<String, dynamic>(),
-        };
-        expect(
-            towerFightScreen(after, hexed, records)
-                .modifiers
-                .difficultyMultiplier,
-            closeTo(
-                base.modifiersFor(after.professionId).difficultyMultiplier *
-                    towerHexFoeScale,
-                1e-9));
-        // The bot's floor is the same builder's.
-        final floors = towerFloorsFor(after.seed, data.enemies,
-            events: after.events, heat: after.heat, rules: after.rules);
-        expect(
-            towerHexFloor(after, floors[after.floor - 1])
-                .extraFor(after.professionId),
-            hexed.extraFor(after.professionId));
-        // Only the next floor.
-        expect(towerHexedOf(after.copyWith(floor: after.floor + 1)), isFalse);
-        // A rules-3 climb is never hexed, whatever it holds.
-        expect(towerHexedOf(TowerRun.fromJson({...after.toJson(), 'rules': 3})),
-            isFalse);
-      });
+              base.modifiersFor(after.professionId).difficultyMultiplier *
+                  towerHexFoeScale,
+              1e-9,
+            ),
+          );
+          // The bot's floor is the same builder's.
+          final floors = towerFloorsFor(
+            after.seed,
+            data.enemies,
+            events: after.events,
+            heat: after.heat,
+            rules: after.rules,
+          );
+          expect(
+            towerHexFloor(
+              after,
+              floors[after.floor - 1],
+            ).extraFor(after.professionId),
+            hexed.extraFor(after.professionId),
+          );
+          // Only the next floor.
+          expect(towerHexedOf(after.copyWith(floor: after.floor + 1)), isFalse);
+          // A rules-3 climb is never hexed, whatever it holds.
+          expect(
+            towerHexedOf(TowerRun.fromJson({...after.toJson(), 'rules': 3})),
+            isFalse,
+          );
+        },
+      );
     });
 
     test('the pick is final; a reroll deals face up; never banished', () {
@@ -370,7 +428,9 @@ void main() {
       expect(towerCanBanish(run, 0), isFalse);
       final rerolled = towerReroll(run, data);
       expect(
-          rerolled.offer.any((c) => c.kind == TowerRewardKind.gamble), isFalse);
+        rerolled.offer.any((c) => c.kind == TowerRewardKind.gamble),
+        isFalse,
+      );
       expect(rerolled.gambleOutcome, isNull);
     });
   });
@@ -389,17 +449,21 @@ void main() {
         final run = start(seed: seed).copyWith(floor: 1 + seed % 29);
         final loot = towerDealRoundTwo(run, cards, TowerTableKind.loot);
         expect(
-            loot.offer.any((c) => c.kind == TowerRewardKind.statPick), isFalse);
+          loot.offer.any((c) => c.kind == TowerRewardKind.statPick),
+          isFalse,
+        );
         final level = towerDealRoundTwo(run, cards, TowerTableKind.levelUp);
-        final at =
-            level.offer.indexWhere((c) => c.kind == TowerRewardKind.statPick);
+        final at = level.offer.indexWhere(
+          (c) => c.kind == TowerRewardKind.statPick,
+        );
         if (at < 0) continue;
         dealt++;
         expect(
-            level.offer[0].clan == 'crows' ||
-                level.offer[0].kind == TowerRewardKind.gamble,
-            isTrue,
-            reason: 'the clan\'s card stays');
+          level.offer[0].clan == 'crows' ||
+              level.offer[0].kind == TowerRewardKind.gamble,
+          isTrue,
+          reason: 'the clan\'s card stays',
+        );
         // The die (the last card), or the skill when the die is the gamble.
         expect(at, level.offer[2].kind == TowerRewardKind.gamble ? 1 : 2);
       }
@@ -409,35 +473,51 @@ void main() {
     test('+1 to the chosen stat, outside the nudge caps; saved', () {
       final table = faceUpTable(TowerTableKind.levelUp);
       final run = table.copyWith(
-          offer: [...table.offer]..[table.offer.length - 1] =
-              const TowerReward(TowerRewardKind.statPick));
+        offer: [...table.offer]
+          ..[table.offer.length - 1] = const TowerReward(
+            TowerRewardKind.statPick,
+          ),
+      );
       final i = run.offer.length - 1;
       final before = towerHeroOf(run, data);
       // A stat the hero has not: refused.
       expect(identical(towerPick(run, data, i, stat: 'mana'), run), isTrue);
       final after = towerPick(run, data, i, stat: 'dexterity');
-      expect(after.levelUps[run.floor]!.last,
-          const TowerReward(TowerRewardKind.statPick, id: 'dexterity'));
+      expect(
+        after.levelUps[run.floor]!.last,
+        const TowerReward(TowerRewardKind.statPick, id: 'dexterity'),
+      );
       final hero = towerHeroOf(after, data);
       expect(hero.dexterity, before.dexterity + 1);
-      expect(hero.pickedPoints, before.pickedPoints,
-          reason: 'not counted in the nudges');
+      expect(
+        hero.pickedPoints,
+        before.pickedPoints,
+        reason: 'not counted in the nudges',
+      );
       // With every nudge cap reached it still gives its point.
       final capped = before.copy()
         ..pickedPoints['dexterity'] = towerNudgeStatCapOf(4)
         ..pickedPoints['strength'] = towerNudgeClimbCapOf(4);
       final dex = capped.dexterity;
-      towerApplyReward(capped,
-          const TowerReward(TowerRewardKind.statPick, id: 'dexterity'), data);
+      towerApplyReward(
+        capped,
+        const TowerReward(TowerRewardKind.statPick, id: 'dexterity'),
+        data,
+      );
       expect(capped.dexterity, dex + 1);
       expect(
-          towerNudgeOn(capped,
-              const TowerReward(TowerRewardKind.statPick, id: 'luck'), data,
-              rules: 4),
-          isNull);
+        towerNudgeOn(
+          capped,
+          const TowerReward(TowerRewardKind.statPick, id: 'luck'),
+          data,
+          rules: 4,
+        ),
+        isNull,
+      );
       // Saved and replayed.
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+      );
       expect(towerHeroOf(back, data).dexterity, hero.dexterity);
       // No stat given: the hero's damage stat.
       final plain = towerPick(run, data, i);
@@ -455,12 +535,18 @@ void main() {
       expect(bought.coins, 15 - towerPedlarPrice);
       expect(bought.potions, run.potions + 1);
       // The bag's cap, the coins, a landing, the perk, the rules.
-      expect(towerCanBuyPotion(run.copyWith(potions: towerBagCapOf(run))),
-          isFalse);
-      expect(towerCanBuyPotion(run.copyWith(coins: towerPedlarPrice - 1)),
-          isFalse);
-      expect(towerCanBuyPotion(run.copyWith(status: TowerStatus.choosing)),
-          isFalse);
+      expect(
+        towerCanBuyPotion(run.copyWith(potions: towerBagCapOf(run))),
+        isFalse,
+      );
+      expect(
+        towerCanBuyPotion(run.copyWith(coins: towerPedlarPrice - 1)),
+        isFalse,
+      );
+      expect(
+        towerCanBuyPotion(run.copyWith(status: TowerStatus.choosing)),
+        isFalse,
+      );
       expect(towerCanBuyPotion(run.copyWith(fightBegun: true)), isFalse);
       expect(towerCanBuyPotion(start().copyWith(coins: 20)), isFalse);
       final r3 = start(perks: [towerPerkPurse], rules: 3).copyWith(coins: 20);
@@ -488,7 +574,9 @@ void main() {
       expect(towerFlaskOf(r4.copyWith(floor: 10)), flask + 2);
       expect(towerFlaskOf(r3.copyWith(floor: 5)), flask);
       expect(
-          towerSessionOf(r4.copyWith(floor: 5), data).potionCount, flask + 2);
+        towerSessionOf(r4.copyWith(floor: 5), data).potionCount,
+        flask + 2,
+      );
     });
 
     test('Old friend: a piece of gear at the start', () {
@@ -503,11 +591,14 @@ void main() {
           expect(gear.kind, TowerRewardKind.gear);
           expect(towerHeroOf(r4, data).ownedItemIds, contains(gear.id));
           final back = TowerRun.fromJson(
-              jsonDecode(jsonEncode(r4.toJson())) as Map<String, dynamic>);
+            jsonDecode(jsonEncode(r4.toJson())) as Map<String, dynamic>,
+          );
           expect(back.startGear, gear);
           // The same seed, the same piece.
           expect(
-              start(seed: seed, perks: [towerPerkOldFriend]).startGear, gear);
+            start(seed: seed, perks: [towerPerkOldFriend]).startGear,
+            gear,
+          );
         }
       }
       expect(given, greaterThan(15));
@@ -530,48 +621,62 @@ void main() {
       final r3 = start(perks: [towerPerkKeenEye], rules: 3);
       expect(towerLootTierBonusOf(r4.copyWith(floor: 10)), 0);
       expect(towerKeenEyeRaisesRarity(r4), isFalse);
-      expect(towerKeenEyeRaisesRarity(r3), isTrue,
-          reason: 'a rules-3 climb keeps its perk as its line says');
+      expect(
+        towerKeenEyeRaisesRarity(r3),
+        isTrue,
+        reason: 'a rules-3 climb keeps its perk as its line says',
+      );
       final table = toTable(r4, TowerTableKind.loot)!;
       final hero = towerHeroOf(table, data)..perception = 0;
       for (final outcome in towerGambleLootWeights.keys) {
         final run = gambled(table, outcome);
-        expect(towerGambleHintOf(run, hero), TowerGambleHint.kind,
-            reason: '$outcome');
+        expect(
+          towerGambleHintOf(run, hero),
+          TowerGambleHint.kind,
+          reason: '$outcome',
+        );
         expect(towerGambleOutcomeShown(run, hero), outcome);
       }
       // Without the perk, PER 0 reads nothing.
       final plain = toTable(start(), TowerTableKind.loot)!;
       final h = towerHeroOf(plain, data)..perception = 0;
       expect(
-          towerGambleHintOf(
-              gambled(plain, towerGambleLootWeights.keys.first), h),
-          TowerGambleHint.none);
+        towerGambleHintOf(gambled(plain, towerGambleLootWeights.keys.first), h),
+        TowerGambleHint.none,
+      );
     });
 
-    test('Free hand: the first reroll of each table free on floors 1 to 10',
-        () {
-      final r4 = start(perks: [towerPerkFreeHand])
-          .copyWith(rerolls: {1: 1}, floor: 3, status: TowerStatus.choosing);
-      final r3 = start(perks: [towerPerkFreeHand], rules: 3)
-          .copyWith(rerolls: {1: 1}, floor: 3, status: TowerStatus.choosing);
-      expect(towerRerollPriceOf(r4), 0);
-      expect(towerRerollPriceOf(r4.copyWith(rerolls: {1: 1, 3: 1})),
-          towerRerollPrice + towerRerollStep);
-      expect(towerRerollPriceOf(r4.copyWith(floor: 11)), towerRerollPrice);
-      expect(towerRerollPriceOf(r3), towerRerollPrice);
-      // The climb's first, free as before on both.
-      expect(towerRerollPriceOf(r3.copyWith(rerolls: const {})), 0);
-    });
+    test(
+      'Free hand: the first reroll of each table free on floors 1 to 10',
+      () {
+        final r4 = start(perks: [towerPerkFreeHand])
+            .copyWith(rerolls: {1: 1}, floor: 3, status: TowerStatus.choosing);
+        final r3 = start(
+          perks: [towerPerkFreeHand],
+          rules: 3,
+        ).copyWith(rerolls: {1: 1}, floor: 3, status: TowerStatus.choosing);
+        expect(towerRerollPriceOf(r4), 0);
+        expect(
+          towerRerollPriceOf(r4.copyWith(rerolls: {1: 1, 3: 1})),
+          towerRerollPrice + towerRerollStep,
+        );
+        expect(towerRerollPriceOf(r4.copyWith(floor: 11)), towerRerollPrice);
+        expect(towerRerollPriceOf(r3), towerRerollPrice);
+        // The climb's first, free as before on both.
+        expect(towerRerollPriceOf(r3.copyWith(rerolls: const {})), 0);
+      },
+    );
 
     test('Fourth card: a 4th loot card on floors 1 to 20', () {
       final r4 = start(perks: [towerPerkFourthCard]);
       expect(towerLootCardsOf(r4.copyWith(floor: 20)), 4);
       expect(towerLootCardsOf(r4.copyWith(floor: 21)), 3);
       expect(
-          towerLootCardsOf(
-              start(perks: [towerPerkFourthCard], rules: 3).copyWith(floor: 2)),
-          3);
+        towerLootCardsOf(
+          start(perks: [towerPerkFourthCard], rules: 3).copyWith(floor: 2),
+        ),
+        3,
+      );
       final table = toTable(r4, TowerTableKind.loot)!;
       expect(table.offer.length, 4);
     });
@@ -580,7 +685,9 @@ void main() {
       expect(towerPerkLineKey('purse', rules: 4), 'tower_perk_purse_line_r4');
       expect(towerPerkLineKey('purse', rules: 3), 'tower_perk_purse_line');
       expect(
-          towerPerkLineKey('keen_eye', rules: 1), 'tower_perk_keen_eye_line');
+        towerPerkLineKey('keen_eye', rules: 1),
+        'tower_perk_keen_eye_line',
+      );
       for (final p in towerPerks) {
         expect(p.lineKeyFor(3), p.lineKey);
         expect(p.lineKeyFor(4), '${p.lineKey}_r4');
@@ -593,9 +700,11 @@ void main() {
       for (final p in towerProfessionScale.keys) {
         for (var f = 1; f <= towerTop; f++) {
           final r3 = towerRulesScaleOf(3, p, floor: f);
-          expect(towerRulesScaleOf(4, p, floor: f),
-              closeTo(f >= 11 ? r3 * 1.03 : r3, 1e-12),
-              reason: '$p floor $f');
+          expect(
+            towerRulesScaleOf(4, p, floor: f),
+            closeTo(f >= 11 ? r3 * 1.03 : r3, 1e-12),
+            reason: '$p floor $f',
+          );
         }
       }
     });
@@ -609,19 +718,21 @@ void main() {
     test('a rules-4 climb saves and loads at every step', () {
       for (final seed in [3, 8]) {
         playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            perks: const [towerPerkPurse],
-            rules: 4,
-            choice: (run) {
-              final json = jsonEncode(run.toJson());
-              final back =
-                  TowerRun.fromJson(jsonDecode(json) as Map<String, dynamic>);
-              expect(jsonEncode(back.toJson()), json);
-              return towerBotRoundTwoChoice(run, towerHeroOf(run, data), data);
-            });
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          events: towerEventsLive,
+          perks: const [towerPerkPurse],
+          rules: 4,
+          choice: (run) {
+            final json = jsonEncode(run.toJson());
+            final back = TowerRun.fromJson(
+              jsonDecode(json) as Map<String, dynamic>,
+            );
+            expect(jsonEncode(back.toJson()), json);
+            return towerBotRoundTwoChoice(run, towerHeroOf(run, data), data);
+          },
+        );
       }
     });
 
@@ -629,12 +740,13 @@ void main() {
       for (final perk in [null, ...towerPerks.map((p) => p.id)]) {
         for (final seed in [1, 2, 5]) {
           final run = playTowerRun(
-              seed: seed,
-              data: data,
-              progress: towerAllUnlocked,
-              events: towerEventsLive,
-              perks: [if (perk != null) perk],
-              rules: 3);
+            seed: seed,
+            data: data,
+            progress: towerAllUnlocked,
+            events: towerEventsLive,
+            perks: [if (perk != null) perk],
+            rules: 3,
+          );
           final json = jsonEncode(run.toJson());
           for (final key in [
             'gamble',
@@ -653,21 +765,22 @@ void main() {
       var gambles = 0, statPicks = 0;
       for (var seed = 1; seed <= 40; seed++) {
         playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            rules: 4,
-            choice: (run) {
-              if (run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
-                gambles++;
-              }
-              if (run.offer.any((c) => c.kind == TowerRewardKind.statPick)) {
-                statPicks++;
-                expect(run.table, TowerTableKind.levelUp);
-              }
-              return towerBotRoundTwoChoice(run, towerHeroOf(run, data), data);
-            });
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          events: towerEventsLive,
+          rules: 4,
+          choice: (run) {
+            if (run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
+              gambles++;
+            }
+            if (run.offer.any((c) => c.kind == TowerRewardKind.statPick)) {
+              statPicks++;
+              expect(run.table, TowerTableKind.levelUp);
+            }
+            return towerBotRoundTwoChoice(run, towerHeroOf(run, data), data);
+          },
+        );
       }
       expect(gambles, greaterThan(40));
       expect(statPicks, greaterThan(10));

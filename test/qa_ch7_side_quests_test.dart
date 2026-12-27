@@ -34,19 +34,22 @@ void main() {
 
   // The party stands at 7400 with the claim flag the sail needs.
   bool open(Set<String> flags, List<String> done) => mainQuestOpen(
-        loop: loop,
-        story: story,
-        activityCount: 0,
-        questCount: chapterQuestCount(
-            chapter: 7, quests: quests, completedQuestIds: done),
-        flags: flags,
-        visitedNodeIds: const [],
-      );
+    loop: loop,
+    story: story,
+    activityCount: 0,
+    questCount: chapterQuestCount(
+      chapter: 7,
+      quests: quests,
+      completedQuestIds: done,
+    ),
+    flags: flags,
+    visitedNodeIds: const [],
+  );
 
   List<String> hub(Set<String> flags) => [
-        for (final c in story.nodeFor('7400')!.choices)
-          if (!c.isHiddenFor(flags)) c.nextId,
-      ];
+    for (final c in story.nodeFor('7400')!.choices)
+      if (!c.isHiddenFor(flags)) c.nextId,
+  ];
 
   // A save with objective tracking (a save from before it grandfathers every
   // active quest, which then counts as met).
@@ -77,8 +80,11 @@ void main() {
       // Back at the hub: the opener is gone, the follow-up is there.
       expect(hub(flags), isNot(contains('7400_$stem')));
       expect(hub(flags), contains('7400_${stem}_later'));
-      expect(questGoalFor(id, quests[id], save(flags, id)).ready, isFalse,
-          reason: 'not finished before the follow-up');
+      expect(
+        questGoalFor(id, quests[id], save(flags, id)).ready,
+        isFalse,
+        reason: 'not finished before the follow-up',
+      );
       final later = story.nodeFor('7400_${stem}_later')!.choices.single;
       expect(later.flagsToAdd, contains(laterFlag));
       flags.addAll(later.flagsToAdd);
@@ -106,20 +112,22 @@ void main() {
     expect(choices.last.mainQuest, isTrue);
   });
 
-  test('each turn-in flag has a gate line at Candlehold, in both languages',
-      () {
-    final lines = {
-      for (final c in story.nodeFor('7500')!.flagCallbacks) c.flag: c,
-    };
-    for (final id in visits.keys) {
-      final turnIns = quests[id]['turnInChoices'] as List;
-      expect(turnIns.length, 2, reason: id);
-      for (final t in turnIns) {
-        final flag = (t as Map)['flag'] as String;
-        expect(lines, contains(flag), reason: '$id: $flag has no gate line');
-        expect(lines[flag]!.line.en.trim(), isNotEmpty);
-        expect((lines[flag]!.line.fr ?? '').trim(), isNotEmpty);
+  test(
+    'each turn-in flag has a gate line at Candlehold, in both languages',
+    () {
+      final lines = {
+        for (final c in story.nodeFor('7500')!.flagCallbacks) c.flag: c,
+      };
+      for (final id in visits.keys) {
+        final turnIns = quests[id]['turnInChoices'] as List;
+        expect(turnIns.length, 2, reason: id);
+        for (final t in turnIns) {
+          final flag = (t as Map)['flag'] as String;
+          expect(lines, contains(flag), reason: '$id: $flag has no gate line');
+          expect(lines[flag]!.line.en.trim(), isNotEmpty);
+          expect((lines[flag]!.line.fr ?? '').trim(), isNotEmpty);
+        }
       }
-    }
-  });
+    },
+  );
 }

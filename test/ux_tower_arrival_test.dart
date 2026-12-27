@@ -31,12 +31,13 @@ void main() {
 
   TowerRun climb(int seed, {int heat = 0}) {
     final start = towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     return TowerRun.fromJson({...start.toJson(), 'heat': heat});
   }
 
@@ -47,8 +48,11 @@ void main() {
       if (towerFloorEffectsOf(climb(s), data).isEmpty) climb(s),
   ].first;
 
-  Future<GlobalKey> open(WidgetTester tester, TowerRun run,
-      {Map<String, Object> prefs = const {}}) async {
+  Future<GlobalKey> open(
+    WidgetTester tester,
+    TowerRun run, {
+    Map<String, Object> prefs = const {},
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -58,17 +62,26 @@ void main() {
     });
     usePhone(tester, const Size(360, 780));
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: boundary,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: boundary,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 8, realMs: 20);
     return boundary;
   }
 
   Future<void> shot(
-      WidgetTester tester, GlobalKey boundary, String name) async {
+    WidgetTester tester,
+    GlobalKey boundary,
+    String name,
+  ) async {
     if (shots == null) return;
     await tester.runAsync(() async {
       final b =
@@ -81,8 +94,9 @@ void main() {
     });
   }
 
-  testWidgets('a floor with effects: a pop-in, a row each, a tap closes it',
-      (tester) async {
+  testWidgets('a floor with effects: a pop-in, a row each, a tap closes it', (
+    tester,
+  ) async {
     final effects = towerFloorEffectsOf(busy, data);
     expect(effects, isNotEmpty);
     final framed = await open(tester, busy);
@@ -117,8 +131,10 @@ void main() {
           'weather': true,
           'floor': floor,
         });
-        if (towerFloorEffectsOf(run, data)
-            .any((e) => towerArrivalVignetteOf(e) != null)) {
+        if (towerFloorEffectsOf(
+          run,
+          data,
+        ).any((e) => towerArrivalVignetteOf(e) != null)) {
           return run;
         }
       }
@@ -128,21 +144,24 @@ void main() {
 
   test('the weather and the certain storms have a vignette', () {
     const rain = TowerFloorEffect(
-        kind: TowerFloorEffectKind.weather,
-        nameKey: 'weather_rain',
-        lineKey: 'x',
-        red: false);
+      kind: TowerFloorEffectKind.weather,
+      nameKey: 'weather_rain',
+      lineKey: 'x',
+      red: false,
+    );
     const cloud = TowerFloorEffect(
-        kind: TowerFloorEffectKind.weather,
-        nameKey: 'weather_cloud',
-        lineKey: 'x',
-        red: false);
+      kind: TowerFloorEffectKind.weather,
+      nameKey: 'weather_cloud',
+      lineKey: 'x',
+      red: false,
+    );
     const storm = TowerFloorEffect(
-        kind: TowerFloorEffectKind.storm,
-        nameKey: 'anomaly_thunderstorm',
-        lineKey: 'x',
-        red: true,
-        args: {'name': 'anomaly_thunderstorm'});
+      kind: TowerFloorEffectKind.storm,
+      nameKey: 'anomaly_thunderstorm',
+      lineKey: 'x',
+      red: true,
+      args: {'name': 'anomaly_thunderstorm'},
+    );
     expect(towerArrivalVignetteOf(rain), 'rain');
     expect(towerArrivalVignetteOf(cloud), isNull);
     expect(towerArrivalVignetteOf(storm), 'storm');
@@ -153,16 +172,19 @@ void main() {
       'dust',
       'sandstorm',
       'ash',
-      'snow'
+      'snow',
     ]) {
-      expect(File('assets/visuals/tower_arrival/weather_$k.png').existsSync(),
-          isTrue,
-          reason: k);
+      expect(
+        File('assets/visuals/tower_arrival/weather_$k.png').existsSync(),
+        isTrue,
+        reason: k,
+      );
     }
   });
 
-  testWidgets('the weather stays until a tap, with its vignette',
-      (tester) async {
+  testWidgets('the weather stays until a tap, with its vignette', (
+    tester,
+  ) async {
     towerArrivalWeatherStays = true;
     addTearDown(() => towerArrivalWeatherStays = false);
     final run = weatherRun();
@@ -174,8 +196,11 @@ void main() {
     await shot(tester, framed, 'arrival_weather_vignette');
     await tester.pump(towerArrivalStay + const Duration(seconds: 5));
     await settleRounds(tester, rounds: 4, realMs: 20);
-    expect(find.byKey(const Key('tower_arrival')), findsOneWidget,
-        reason: 'it does not close by itself');
+    expect(
+      find.byKey(const Key('tower_arrival')),
+      findsOneWidget,
+      reason: 'it does not close by itself',
+    );
     await tester.tapAt(const Offset(180, 700));
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
@@ -186,16 +211,21 @@ void main() {
     expect(find.byKey(const Key('tower_arrival_banner')), findsOneWidget);
     expect(find.byKey(const Key('tower_arrival_panel')), findsNothing);
     await shot(tester, framed, 'arrival_banner_360');
-    await tester
-        .pump(towerArrivalBannerStay + const Duration(milliseconds: 300));
+    await tester.pump(
+      towerArrivalBannerStay + const Duration(milliseconds: 300),
+    );
     await settleRounds(tester, rounds: 4, realMs: 20);
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
   });
 
-  testWidgets('once a floor: a resume of the same landing does not repeat it',
-      (tester) async {
-    await open(tester, busy,
-        prefs: {'tower_arrival_seen': '${busy.seed}:${busy.floor}'});
+  testWidgets('once a floor: a resume of the same landing does not repeat it', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      busy,
+      prefs: {'tower_arrival_seen': '${busy.seed}:${busy.floor}'},
+    );
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
   });
 }

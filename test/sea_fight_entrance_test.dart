@@ -21,13 +21,15 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/fight_entrance.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -56,28 +58,31 @@ void main() {
     expect(shipHasEntranceCard('x', null), isFalse);
   });
 
-  testWidgets('the card shows only what she meets, not the Eel',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: FightEntrance(
-          enemyId: 'brinejaw',
-          name: 'The Brinejaw',
-          line: 'A long pale back.',
-          boss: true,
-          art: SizedBox(
-            width: 240,
-            child: SeaSideScene(
-              waters: SeaWaters.open,
-              meeting: SeaMeeting(SeaMeetingKind.beast, id: 'brinejaw'),
-              showShip: false,
-              height: 100,
+  testWidgets('the card shows only what she meets, not the Eel', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: FightEntrance(
+            enemyId: 'brinejaw',
+            name: 'The Brinejaw',
+            line: 'A long pale back.',
+            boss: true,
+            art: SizedBox(
+              width: 240,
+              child: SeaSideScene(
+                waters: SeaWaters.open,
+                meeting: SeaMeeting(SeaMeetingKind.beast, id: 'brinejaw'),
+                showShip: false,
+                height: 100,
+              ),
             ),
+            child: SizedBox.expand(),
           ),
-          child: SizedBox.expand(),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('fight_entrance_card')), findsOneWidget);
     expect(find.text('The Brinejaw'), findsOneWidget);
@@ -87,8 +92,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a beast fight opens on its card, over the water',
-      (tester) async {
+  testWidgets('a beast fight opens on its card, over the water', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(420, 1400));
 
@@ -98,25 +104,36 @@ void main() {
     addTearDown(container.dispose);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 100,
-        })));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_smugglers_wharf',
-          toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-          debugRandom: Random(1),
-          debugEvents:
-              withBeastDay(const [_quiet, _quiet], 1, 'brinejaw', brinejaw),
+        }),
+      ),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            debugRandom: Random(1),
+            debugEvents: withBeastDay(
+              const [_quiet, _quiet],
+              1,
+              'brinejaw',
+              brinejaw,
+            ),
+          ),
         ),
       ),
-    ));
+    );
     final sailOn = find.byKey(const Key('sea_choice_sailOn'));
     await _pumpUntil(tester, () => sailOn.evaluate().isNotEmpty);
     await tester.tap(sailOn);
@@ -124,9 +141,9 @@ void main() {
     await _pumpUntil(tester, () => fight.evaluate().isNotEmpty);
     await tester.tap(fight);
     await _pumpUntil(
-        tester,
-        () =>
-            find.byKey(const Key('fight_entrance_card')).evaluate().isNotEmpty);
+      tester,
+      () => find.byKey(const Key('fight_entrance_card')).evaluate().isNotEmpty,
+    );
     expect(find.byKey(const Key('fight_entrance_card')), findsOneWidget);
     expect(find.byKey(const Key('fight_entrance_name')), findsOneWidget);
     // It goes by itself (the fight may restart its key once as it sets up).
@@ -143,39 +160,52 @@ void main() {
     usePhone(tester, const Size(1080, 700), pixelRatio: 2);
     final key = GlobalKey();
     Widget card(String id, String name, String line, bool beast) => Expanded(
-          child: FightEntrance(
-            enemyId: id,
-            name: name,
-            line: line,
-            boss: beast,
-            art: SizedBox(
-              width: 240,
-              child: SeaSideScene(
-                waters: SeaWaters.open,
-                meeting: SeaMeeting(
-                    beast ? SeaMeetingKind.beast : SeaMeetingKind.raider,
-                    id: id),
-                showShip: false,
-                moving: false,
-                height: 100,
-              ),
+      child: FightEntrance(
+        enemyId: id,
+        name: name,
+        line: line,
+        boss: beast,
+        art: SizedBox(
+          width: 240,
+          child: SeaSideScene(
+            waters: SeaWaters.open,
+            meeting: SeaMeeting(
+              beast ? SeaMeetingKind.beast : SeaMeetingKind.raider,
+              id: id,
             ),
-            child: const SizedBox.expand(),
+            showShip: false,
+            moving: false,
+            height: 100,
           ),
-        );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Row(children: [
-            card('brinejaw', 'The Brinejaw',
-                'A long pale back that rises where the fish have gone.', true),
-            card('corsair_brig', 'The Corsair Brig',
-                'A brig under black sail, and a captain who counts.', false),
-          ]),
+        ),
+        child: const SizedBox.expand(),
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Row(
+              children: [
+                card(
+                  'brinejaw',
+                  'The Brinejaw',
+                  'A long pale back that rises where the fish have gone.',
+                  true,
+                ),
+                card(
+                  'corsair_brig',
+                  'The Corsair Brig',
+                  'A brig under black sail, and a captain who counts.',
+                  false,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(() async {
       final boundary =

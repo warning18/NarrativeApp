@@ -20,7 +20,9 @@ const double _towerTabsDrop = 58;
 double _towerLineWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
     text: TextSpan(
-        text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      text: text,
+      style: DefaultTextStyle.of(context).style.merge(style),
+    ),
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,
@@ -33,8 +35,11 @@ double _towerLineWidth(BuildContext context, String text, TextStyle? style) {
 /// Whether [lines] start below the tabs in a box [maxWidth] wide (they would
 /// have to shrink under [minScale] beside them), as [TowerTabsClear] decides.
 bool towerTabsBelow(
-    BuildContext context, List<(String, TextStyle?)> lines, double maxWidth,
-    {double minScale = 0.72}) {
+  BuildContext context,
+  List<(String, TextStyle?)> lines,
+  double maxWidth, {
+  double minScale = 0.72,
+}) {
   final room = maxWidth - towerTabsReach;
   for (final l in lines) {
     final need = _towerLineWidth(context, l.$1, l.$2);
@@ -50,14 +55,15 @@ enum _TowerTabsFit { beside, shrink, below }
 /// are those words, to measure; [builder] draws them with `shrink` true when
 /// each line must scale down to the room beside the tabs.
 class TowerTabsClear extends StatelessWidget {
-  const TowerTabsClear(
-      {super.key,
-      required this.lines,
-      required this.builder,
-      this.after,
-      this.centreBelow = false,
-      this.minScale = 0.72,
-      this.drop = _towerTabsDrop});
+  const TowerTabsClear({
+    super.key,
+    required this.lines,
+    required this.builder,
+    this.after,
+    this.centreBelow = false,
+    this.minScale = 0.72,
+    this.drop = _towerTabsDrop,
+  });
 
   /// Drawn under the lines (a floor's chips: coins, next loot, heat), kept
   /// clear of the tabs while the lines stand beside them (#1881).
@@ -82,38 +88,38 @@ class TowerTabsClear extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          final room = box.maxWidth - towerTabsReach;
-          var worst = 1.0;
-          for (final l in lines) {
-            final need = _towerLineWidth(context, l.$1, l.$2);
-            if (need > room) worst = worst < room / need ? worst : room / need;
-          }
-          final fit = worst >= 1
-              ? _TowerTabsFit.beside
-              : worst >= minScale
-                  ? _TowerTabsFit.shrink
-                  : _TowerTabsFit.below;
-          final drawn = Padding(
-            padding: switch (fit) {
-              _TowerTabsFit.beside => EdgeInsets.zero,
-              _TowerTabsFit.shrink =>
-                const EdgeInsets.only(right: towerTabsReach),
-              _TowerTabsFit.below => EdgeInsets.only(top: drop),
-            },
-            child: centreBelow && fit == _TowerTabsFit.below
-                ? Center(child: builder(false))
-                : builder(fit == _TowerTabsFit.shrink),
-          );
-          if (after == null) return drawn;
-          // The chips on one line at the page's width: under the lines, and
-          // never higher than the tabs' foot while the lines stand beside
-          // them (a chip squeezed beside the tabs broke onto two lines).
-          return _UnderTabs(
-              drop: fit == _TowerTabsFit.below ? 0 : drop,
-              children: [drawn, after!]);
+    builder: (context, box) {
+      final room = box.maxWidth - towerTabsReach;
+      var worst = 1.0;
+      for (final l in lines) {
+        final need = _towerLineWidth(context, l.$1, l.$2);
+        if (need > room) worst = worst < room / need ? worst : room / need;
+      }
+      final fit = worst >= 1
+          ? _TowerTabsFit.beside
+          : worst >= minScale
+          ? _TowerTabsFit.shrink
+          : _TowerTabsFit.below;
+      final drawn = Padding(
+        padding: switch (fit) {
+          _TowerTabsFit.beside => EdgeInsets.zero,
+          _TowerTabsFit.shrink => const EdgeInsets.only(right: towerTabsReach),
+          _TowerTabsFit.below => EdgeInsets.only(top: drop),
         },
+        child: centreBelow && fit == _TowerTabsFit.below
+            ? Center(child: builder(false))
+            : builder(fit == _TowerTabsFit.shrink),
       );
+      if (after == null) return drawn;
+      // The chips on one line at the page's width: under the lines, and
+      // never higher than the tabs' foot while the lines stand beside
+      // them (a chip squeezed beside the tabs broke onto two lines).
+      return _UnderTabs(
+        drop: fit == _TowerTabsFit.below ? 0 : drop,
+        children: [drawn, after!],
+      );
+    },
+  );
 }
 
 /// [children]'s first (the lines) at the top, its second (the chips) under
@@ -161,8 +167,10 @@ class _RenderUnderTabs extends RenderBox
     final lines = firstChild!;
     final chips = childAfter(lines)!;
     final loose = BoxConstraints(maxWidth: width);
-    lines.layout(BoxConstraints(minWidth: width, maxWidth: width),
-        parentUsesSize: true);
+    lines.layout(
+      BoxConstraints(minWidth: width, maxWidth: width),
+      parentUsesSize: true,
+    );
     chips.layout(loose, parentUsesSize: true);
     final top = lines.size.height > _drop ? lines.size.height : _drop;
     (lines.parentData! as _UnderTabsData).offset = Offset.zero;
@@ -183,8 +191,12 @@ class _RenderUnderTabs extends RenderBox
 /// scrolled under the bookmarks' tags, #1881). Always in the tree, so
 /// turning the fade on or off keeps the page's scroll where it is.
 class TowerTabsFade extends SingleChildRenderObjectWidget {
-  const TowerTabsFade(
-      {super.key, required this.on, required this.hang, super.child});
+  const TowerTabsFade({
+    super.key,
+    required this.on,
+    required this.hang,
+    super.child,
+  });
 
   final bool on;
   final double hang;

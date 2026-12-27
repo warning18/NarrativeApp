@@ -12,8 +12,13 @@ Future<PlayerSessionNotifier> _notifier(Map<String, dynamic> json) async {
   SharedPreferences.setMockInitialValues({});
   final notifier = PlayerSessionNotifier();
   await Future<void>.delayed(const Duration(milliseconds: 200));
-  await notifier.loadSession(PlayerSession.fromJson(
-      {'raceId': 'human', 'professionId': 'warrior', ...json}));
+  await notifier.loadSession(
+    PlayerSession.fromJson({
+      'raceId': 'human',
+      'professionId': 'warrior',
+      ...json,
+    }),
+  );
   return notifier;
 }
 
@@ -30,10 +35,14 @@ void main() {
     test('enemies gather strength past the grace, up to a ceiling', () {
       expect(threatFor(0, chapter: 2), 0);
       expect(threatFor(threatGraceDays, chapter: 2), 0);
-      expect(threatFor(threatGraceDays + 1, chapter: 2),
-          closeTo(threatPerDay, 1e-9));
-      expect(threatFor(threatGraceDays + 4, chapter: 2),
-          closeTo(4 * threatPerDay, 1e-9));
+      expect(
+        threatFor(threatGraceDays + 1, chapter: 2),
+        closeTo(threatPerDay, 1e-9),
+      );
+      expect(
+        threatFor(threatGraceDays + 4, chapter: 2),
+        closeTo(4 * threatPerDay, 1e-9),
+      );
       expect(threatFor(1000, chapter: 2), threatMax);
     });
 
@@ -48,8 +57,10 @@ void main() {
       expect(threatGraceDaysFor(6), 36);
       for (final chapter in [4, 5, 6]) {
         expect(threatFor(24, chapter: chapter), 0);
-        expect(threatFor(threatGraceDaysFor(chapter) + 2, chapter: chapter),
-            closeTo(2 * threatPerDay, 1e-9));
+        expect(
+          threatFor(threatGraceDaysFor(chapter) + 2, chapter: chapter),
+          closeTo(2 * threatPerDay, 1e-9),
+        );
       }
       // The Lantern Throne and Beyond the Tear are a crossing and a war,
       // the muster and the tear: longer than a chapter on foot, shorter
@@ -135,51 +146,57 @@ void main() {
       expect(notifier.state.day, 1);
     });
 
-    test('each step eats a ration and is a watch: four from dawn end the day',
-        () async {
-      final notifier = await _notifier(const {'watch': 0});
-      for (var i = 1; i < watchesPerDay; i++) {
-        final step = await notifier.takeRoadStep(chapter: 2);
-        expect(step.counted, isTrue);
-        expect(step.dayEnded, isFalse);
-        expect(notifier.state.watch, i);
-      }
-      final last = await notifier.takeRoadStep(chapter: 2);
-      expect(last.dayEnded, isTrue);
-      expect(last.day, 2);
-      expect(notifier.state.watch, 0);
-      expect(notifier.state.provisions, provisionsStart - watchesPerDay);
-    });
+    test(
+      'each step eats a ration and is a watch: four from dawn end the day',
+      () async {
+        final notifier = await _notifier(const {'watch': 0});
+        for (var i = 1; i < watchesPerDay; i++) {
+          final step = await notifier.takeRoadStep(chapter: 2);
+          expect(step.counted, isTrue);
+          expect(step.dayEnded, isFalse);
+          expect(notifier.state.watch, i);
+        }
+        final last = await notifier.takeRoadStep(chapter: 2);
+        expect(last.dayEnded, isTrue);
+        expect(last.day, 2);
+        expect(notifier.state.watch, 0);
+        expect(notifier.state.provisions, provisionsStart - watchesPerDay);
+      },
+    );
 
-    test('the steps keep to the watch, whatever else passed the time',
-        () async {
-      // Two watches gone (an expedition) from dawn: dusk, and the second
-      // step after it ends the day.
-      final notifier = await _notifier(const {'watch': 0});
-      await notifier.passTime(2, chapter: 3);
-      expect((await notifier.takeRoadStep(chapter: 3)).dayEnded, isFalse);
-      expect(notifier.state.watch, 3);
-      final step = await notifier.takeRoadStep(chapter: 3);
-      expect(step.dayEnded, isTrue);
-      expect(notifier.state.day, 2);
-      expect(notifier.state.watch, 0);
-      // Days lost keep the hour; a rest wakes at dawn.
-      await notifier.takeRoadStep(chapter: 3);
-      await notifier.passDays(2, chapter: 3);
-      expect(notifier.state.day, 4);
-      expect(notifier.state.watch, 1);
-      await notifier.restNight(chapter: 3);
-      expect(notifier.state.day, 5);
-      expect(notifier.state.watch, 0);
-    });
+    test(
+      'the steps keep to the watch, whatever else passed the time',
+      () async {
+        // Two watches gone (an expedition) from dawn: dusk, and the second
+        // step after it ends the day.
+        final notifier = await _notifier(const {'watch': 0});
+        await notifier.passTime(2, chapter: 3);
+        expect((await notifier.takeRoadStep(chapter: 3)).dayEnded, isFalse);
+        expect(notifier.state.watch, 3);
+        final step = await notifier.takeRoadStep(chapter: 3);
+        expect(step.dayEnded, isTrue);
+        expect(notifier.state.day, 2);
+        expect(notifier.state.watch, 0);
+        // Days lost keep the hour; a rest wakes at dawn.
+        await notifier.takeRoadStep(chapter: 3);
+        await notifier.passDays(2, chapter: 3);
+        expect(notifier.state.day, 4);
+        expect(notifier.state.watch, 1);
+        await notifier.restNight(chapter: 3);
+        expect(notifier.state.day, 5);
+        expect(notifier.state.watch, 0);
+      },
+    );
 
     test('a walk between places is two watches for one ration', () async {
       final notifier = await _notifier(const {'watch': 0});
       final out = await notifier.takeRoadStep(chapter: 3, watches: walkWatches);
       expect(out.dayEnded, isFalse);
       expect(notifier.state.watch, walkWatches);
-      final back =
-          await notifier.takeRoadStep(chapter: 3, watches: walkWatches);
+      final back = await notifier.takeRoadStep(
+        chapter: 3,
+        watches: walkWatches,
+      );
       expect(back.dayEnded, isTrue);
       expect(notifier.state.day, 2);
       expect(notifier.state.watch, 0);
@@ -254,8 +271,10 @@ void main() {
     });
 
     test('rations are bought up to what the pack holds', () async {
-      final notifier =
-          await _notifier({'gold': 100, 'provisions': provisionsMax - 2});
+      final notifier = await _notifier({
+        'gold': 100,
+        'provisions': provisionsMax - 2,
+      });
       expect(await notifier.buyProvisions(3, price: 10), isFalse);
       expect(await notifier.buyProvisions(2, price: 10), isTrue);
       expect(notifier.state.provisions, provisionsMax);
@@ -282,7 +301,10 @@ void main() {
       expect(retreatCostFor(300), 60);
       final notifier = await _notifier(const {'gold': 300, 'potionCount': 2});
       await notifier.applyRetreat(
-          hpAfter: 10, goldLost: retreatCostFor(300), dropPotion: true);
+        hpAfter: 10,
+        goldLost: retreatCostFor(300),
+        dropPotion: true,
+      );
       expect(notifier.state.gold, 240);
       expect(notifier.state.potionCount, 1);
     });

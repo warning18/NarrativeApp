@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/factions.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/skills/skills_screen.dart';
 import 'package:narrative_data_app/screens/skills/skills_view_model.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -31,10 +32,10 @@ void main() {
   final clans = ClanData.fromTables(factions: _data('factions'));
 
   PlayerSession warrior(Map<String, dynamic> extra) => PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        ...extra,
-      });
+    'raceId': 'human',
+    'professionId': 'warrior',
+    ...extra,
+  });
 
   group('the model', () {
     test('known, next and locked follow the branch; the clans offer them', () {
@@ -67,7 +68,10 @@ void main() {
 
     test('everyone\'s basic strike is known and has no tiers', () {
       final model = SkillsModel.forPlayer(
-          session: warrior({}), skills: skills, trees: trees);
+        session: warrior({}),
+        skills: skills,
+        trees: trees,
+      );
       final basic = model['heavy_attack']!;
       expect(basic.known, isTrue);
       expect(basic.tierable, isFalse);
@@ -108,9 +112,10 @@ void main() {
 
     test('reputation skills wait on the standing they need', () {
       final saint = SkillsModel.forPlayer(
-          session: warrior({'alignmentScore': 5}),
-          skills: skills,
-          trees: trees);
+        session: warrior({'alignmentScore': 5}),
+        skills: skills,
+        trees: trees,
+      );
       expect(saint.reputationIds, contains('zealous_conviction'));
       expect(saint['zealous_conviction']!.status, SkillStatus.ready);
       expect(saint['ruthless_edge']!.status, SkillStatus.locked);
@@ -129,8 +134,10 @@ void main() {
       expect(model['rogue_poison_blade']!.readyNow, isTrue);
       expect(model['rogue_poison_blade']!.cost, 1);
       expect(model['power_strike'], isNull);
-      expect(model.entries.values.where((e) => e.status == SkillStatus.locked),
-          isEmpty);
+      expect(
+        model.entries.values.where((e) => e.status == SkillStatus.locked),
+        isEmpty,
+      );
     });
 
     test('the tier table and the summary read the tier numbers', () {
@@ -139,10 +146,10 @@ void main() {
       expect(table.first.key, 'damage_mod_label');
       expect(table.first.values, ['+1', '+1', '+2', '+2']);
       String t(String key) => switch (key) {
-            'summary_damage' => '+{n} damage',
-            'summary_heal' => 'heals {n}',
-            _ => key,
-          };
+        'summary_damage' => '+{n} damage',
+        'summary_heal' => 'heals {n}',
+        _ => key,
+      };
       expect(skillSummary(bash, 1, t), '+1 damage · ×1.1');
       final stance = skills['bulwark_stance'] as Map<String, dynamic>;
       expect(skillSummary(stance, 0, t), 'heals 3 · Earth');
@@ -162,32 +169,41 @@ void main() {
   });
 
   group('the screen', () {
-    Future<ProviderContainer> open(WidgetTester tester, PlayerSession session,
-        {String? allyId}) async {
+    Future<ProviderContainer> open(
+      WidgetTester tester,
+      PlayerSession session, {
+      String? allyId,
+    }) async {
       mockTts();
       SharedPreferences.setMockInitialValues({});
       usePhone(tester, const Size(420, 1200));
       final container = ProviderContainer();
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(home: SkillsScreen(allyId: allyId)),
-      ));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(home: SkillsScreen(allyId: allyId)),
+        ),
+      );
       await _settle(tester);
-      await tester.runAsync(() =>
-          container.read(playerSessionProvider.notifier).loadSession(session));
+      await tester.runAsync(
+        () =>
+            container.read(playerSessionProvider.notifier).loadSession(session),
+      );
       await _settle(tester);
       return container;
     }
 
-    testWidgets('My skills raises a tier from the sheet, and says why not',
-        (tester) async {
+    testWidgets('My skills raises a tier from the sheet, and says why not', (
+      tester,
+    ) async {
       final container = await open(
-          tester,
-          warrior({
-            'unlockedSkillIds': ['warrior_shield_bash', 'power_strike'],
-            'skillEssence': 1500,
-          }));
+        tester,
+        warrior({
+          'unlockedSkillIds': ['warrior_shield_bash', 'power_strike'],
+          'skillEssence': 1500,
+        }),
+      );
       // The purse says what the essence is for.
       expect(find.byKey(const Key('purse_essence')), findsOneWidget);
       expect(find.textContaining('/ 1000'), findsOneWidget);
@@ -205,8 +221,9 @@ void main() {
       expect(s.skillTiers['warrior_shield_bash'], 1);
       expect(s.skillEssence, 500);
       // The next tier costs 2,000: greyed, and it says how far.
-      final raise = tester
-          .widget<ButtonStyleButton>(find.byKey(const Key('skill_raise')));
+      final raise = tester.widget<ButtonStyleButton>(
+        find.byKey(const Key('skill_raise')),
+      );
       expect(raise.onPressed, isNull);
       expect(find.textContaining('1500'), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));

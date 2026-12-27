@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -35,18 +36,23 @@ void main() {
       SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
       await tester.runAsync(() async {
         await (await SharedPreferences.getInstance()).clear();
-        await (await SharedPreferences.getInstance())
-            .setBool('tutorial_enabled', false);
+        await (await SharedPreferences.getInstance()).setBool(
+          'tutorial_enabled',
+          false,
+        );
       });
       usePhone(tester, cfg.$1);
       tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
-      await tester
-          .pumpWidget(ProviderScope(key: UniqueKey(), child: const MyApp()));
+      await tester.pumpWidget(
+        ProviderScope(key: UniqueKey(), child: const MyApp()),
+      );
       await settleApp(tester);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2));
+        () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2),
+      );
       await settleApp(tester);
 
       Future<void> reachable(String key) async {
@@ -57,14 +63,20 @@ void main() {
         final r = tester.getRect(f);
         // Half a pixel of room: the buttons are tilted a degree or two (v1.1010),
         // so the box that holds a tilted button sticks out of its own by a hair.
-        expect(r.top >= -0.5 && r.bottom <= cfg.$1.height + 0.5, isTrue,
-            reason: '$name: $key is on the screen after a scroll ($r)');
+        expect(
+          r.top >= -0.5 && r.bottom <= cfg.$1.height + 0.5,
+          isTrue,
+          reason: '$name: $key is on the screen after a scroll ($r)',
+        );
         expect(r.width, greaterThan(100), reason: '$name: $key is wide enough');
       }
 
       // A fresh game.
-      expect(find.byKey(const Key('menu_continue')), findsNothing,
-          reason: name);
+      expect(
+        find.byKey(const Key('menu_continue')),
+        findsNothing,
+        reason: name,
+      );
       for (final k in const [
         'menu_new_game',
         'menu_load',
@@ -78,18 +90,30 @@ void main() {
       // The Tower opens from it and comes back.
       await tester.tap(find.byKey(const Key('menu_tower')));
       await settleApp(tester);
-      expect(find.byKey(const Key('tower_climb')), findsOneWidget,
-          reason: '$name: the Tower door');
+      expect(
+        find.byKey(const Key('tower_climb')),
+        findsOneWidget,
+        reason: '$name: the Tower door',
+      );
       await tester.pageBack();
       await settleApp(tester);
-      expect(find.byKey(const Key('menu_new_game')), findsOneWidget,
-          reason: '$name: back at the menu');
+      expect(
+        find.byKey(const Key('menu_new_game')),
+        findsOneWidget,
+        reason: '$name: back at the menu',
+      );
 
       // A game in progress.
-      await tester.runAsync(() => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson(
-              {'raceId': 'human', 'professionId': 'warrior'})));
+      await tester.runAsync(
+        () => c
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+              }),
+            ),
+      );
       await settleApp(tester);
       await reachable('menu_continue');
       await reachable('menu_new_game');

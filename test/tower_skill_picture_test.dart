@@ -19,15 +19,18 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  Widget? pictureOf(String id,
-          [TowerRewardKind kind = TowerRewardKind.skill]) =>
-      towerSkillPictureOf(
-          TowerReward(kind, id: id), '${data.skills[id]?['element'] ?? ''}');
+  Widget? pictureOf(
+    String id, [
+    TowerRewardKind kind = TowerRewardKind.skill,
+  ]) => towerSkillPictureOf(
+    TowerReward(kind, id: id),
+    '${data.skills[id]?['element'] ?? ''}',
+  );
 
   test('every skill with a drawing shows it, the others keep the book', () {
     final book = [
       for (final id in data.skills.keys)
-        if (pictureOf(id) == null) id
+        if (pictureOf(id) == null) id,
     ]..sort();
     expect(book, [
       'basic_focus',
@@ -60,44 +63,52 @@ void main() {
   });
 
   test('the icon keeps whole pixels at every size of the window', () {
-    expect([
-      for (final h in [120.0, 64.0, 63.0, 32.0, 20.0])
-        TowerSkillPicture.sideFor(h)
-    ], [
-      64,
-      64,
-      32,
-      32,
-      16
-    ]);
+    expect(
+      [
+        for (final h in [120.0, 64.0, 63.0, 32.0, 20.0])
+          TowerSkillPicture.sideFor(h),
+      ],
+      [64, 64, 32, 32, 16],
+    );
   });
 
-  testWidgets('on the card the picture takes the book\'s place',
-      (tester) async {
+  testWidgets('on the card the picture takes the book\'s place', (
+    tester,
+  ) async {
     Widget card(String id) => MaterialApp(
-        home: Center(
-            child: SizedBox(
-                width: 122,
-                height: 201,
-                child: TowerStyledCard(
-                    style: TowerCardStyle.skill,
-                    kind: '',
-                    name: id,
-                    text: '',
-                    vignette: towerCardEmblem('skill')!,
-                    art: pictureOf(id),
-                    badge: const SizedBox()))));
-    Finder asset(String path) => find.byWidgetPredicate((w) =>
-        w is Image &&
-        w.image is AssetImage &&
-        (w.image as AssetImage).assetName == path);
+      home: Center(
+        child: SizedBox(
+          width: 122,
+          height: 201,
+          child: TowerStyledCard(
+            style: TowerCardStyle.skill,
+            kind: '',
+            name: id,
+            text: '',
+            vignette: towerCardEmblem('skill')!,
+            art: pictureOf(id),
+            badge: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    Finder asset(String path) => find.byWidgetPredicate(
+      (w) =>
+          w is Image &&
+          w.image is AssetImage &&
+          (w.image as AssetImage).assetName == path,
+    );
     await tester.pumpWidget(card('fireball'));
     expect(asset(SkillIcons.pathFor('fireball')), findsOneWidget);
     expect(asset(towerCardEmblem('skill')!), findsNothing);
     expect(
-        find.byKey(const Key('tower_skill_picture_fireball')), findsOneWidget);
-    expect(tester.getSize(asset(SkillIcons.pathFor('fireball'))),
-        const Size(64, 64));
+      find.byKey(const Key('tower_skill_picture_fireball')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSize(asset(SkillIcons.pathFor('fireball'))),
+      const Size(64, 64),
+    );
     await tester.pumpWidget(card('rotting_mark'));
     expect(asset(towerCardEmblem('skill')!), findsOneWidget);
     expect(find.byType(TowerSkillPicture), findsNothing);
@@ -106,24 +117,32 @@ void main() {
 
   testWidgets('a rank-up\'s stamp stands clear of the drawing', (tester) async {
     await tester.runAsync(loadAppFonts);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Center(
-            child: SizedBox(
-                width: 122,
-                height: 201,
-                child: TowerStyledCard(
-                    style: TowerCardStyle.rankUp,
-                    kind: '',
-                    name: 'Fireball',
-                    text: '',
-                    vignette: towerCardEmblem('upgrade')!,
-                    art: pictureOf('fireball', TowerRewardKind.rankUp),
-                    stamp: '+1',
-                    badge: const SizedBox())))));
+          child: SizedBox(
+            width: 122,
+            height: 201,
+            child: TowerStyledCard(
+              style: TowerCardStyle.rankUp,
+              kind: '',
+              name: 'Fireball',
+              text: '',
+              vignette: towerCardEmblem('upgrade')!,
+              art: pictureOf('fireball', TowerRewardKind.rankUp),
+              stamp: '+1',
+              badge: const SizedBox(),
+            ),
+          ),
+        ),
+      ),
+    );
     final icon = tester.getRect(find.byType(Image).first);
-    final stamp = tester.getRect(find
-        .ancestor(of: find.text('+1'), matching: find.byType(Container))
-        .first);
+    final stamp = tester.getRect(
+      find
+          .ancestor(of: find.text('+1'), matching: find.byType(Container))
+          .first,
+    );
     // At most the empty corner of the icon's square.
     final over = icon.intersect(stamp);
     expect(over.width <= 8 || over.height <= 0, isTrue, reason: '$over');
@@ -134,8 +153,11 @@ void main() {
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
       if (f.path.contains('screens/tower/')) continue;
-      expect(f.readAsStringSync(), isNot(contains('tower_skill_picture')),
-          reason: f.path);
+      expect(
+        f.readAsStringSync(),
+        isNot(contains('tower_skill_picture')),
+        reason: f.path,
+      );
     }
   });
 }

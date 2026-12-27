@@ -41,13 +41,18 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -61,16 +66,20 @@ void main() {
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
     final key = GlobalKey();
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
             theme: buildAppTheme(
-                container.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: const TowerFloorScreen()),
+              container.read(appPaletteProvider).schemeFor(Brightness.light),
+            ),
+            home: const TowerFloorScreen(),
+          ),
+        ),
       ),
-    ));
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
     expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget);
     if (shots != null) {
@@ -84,8 +93,11 @@ void main() {
             .writeAsBytesSync(bytes!.buffer.asUint8List());
       });
     }
-    expect(find.byKey(const Key('tower_foe_banner')), findsNothing,
-        reason: 'the banner is the bonfire scene\'s alone');
+    expect(
+      find.byKey(const Key('tower_foe_banner')),
+      findsNothing,
+      reason: 'the banner is the bonfire scene\'s alone',
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }

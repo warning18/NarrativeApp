@@ -4,6 +4,7 @@
 // rules, once a win at Smoke or more has opened it). One Climb button answers
 // the step with the climb's Heat (TowerRun.heat) or backs out with null.
 import 'descent_words.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,8 +29,11 @@ import 'tower_vica.dart';
 
 /// The Heat step, in the Tower's night theme; pops with the Heat chosen.
 class TowerHeatStepScreen extends StatelessWidget {
-  const TowerHeatStepScreen(
-      {super.key, required this.progress, this.descent = false});
+  const TowerHeatStepScreen({
+    super.key,
+    required this.progress,
+    this.descent = false,
+  });
 
   final TowerProgress progress;
 
@@ -37,8 +41,9 @@ class TowerHeatStepScreen extends StatelessWidget {
   final bool descent;
 
   @override
-  Widget build(BuildContext context) =>
-      TowerNight(child: _HeatStepBody(progress: progress, descent: descent));
+  Widget build(BuildContext context) => TowerNight(
+    child: _HeatStepBody(progress: progress, descent: descent),
+  );
 }
 
 class _HeatStepBody extends ConsumerStatefulWidget {
@@ -72,8 +77,13 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
   }
 
   Widget _tab(
-      ThemeData theme, String key, String label, bool on, VoidCallback onTap,
-      {bool locked = false}) {
+    ThemeData theme,
+    String key,
+    String label,
+    bool on,
+    VoidCallback onTap, {
+    bool locked = false,
+  }) {
     return Expanded(
       child: InkWell(
         key: Key(key),
@@ -86,22 +96,31 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
             color: on ? inkRed : inkBlack,
             border: Border.all(color: on ? inkRed : inkGrey, width: 1.5),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (locked) ...[
-              const Icon(Icons.lock_outline,
-                  size: IconSize.s16, color: inkGrey),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(label,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (locked) ...[
+                const Icon(
+                  Icons.lock_outline,
+                  size: IconSize.s16,
+                  color: inkGrey,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
                     style: theme.textTheme.titleSmall?.copyWith(
-                        fontFamily: InkFonts.display,
-                        color: locked ? inkGrey : inkPaper)),
+                      fontFamily: InkFonts.display,
+                      color: locked ? inkGrey : inkPaper,
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -120,52 +139,73 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
           onTap: full
               ? null
               : () => setState(() {
-                    on ? _picks.remove(rule) : _picks.add(rule);
-                  }),
+                  on ? _picks.remove(rule) : _picks.add(rule);
+                }),
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(towerSeamRadius),
               color: inkBlack,
               border: Border.all(
-                  color: on ? towerHeatEmber : inkGrey, width: on ? 2.5 : 1),
+                color: on ? towerHeatEmber : inkGrey,
+                width: on ? 2.5 : 1,
+              ),
             ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(
-                width: 36,
-                child: Icon(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: 36,
+                  child: Icon(
                     on ? Icons.check_box : Icons.check_box_outline_blank,
                     size: IconSize.s24,
-                    color: on ? towerHeatEmber : inkPaper),
-              ),
-              Expanded(
-                child: Column(
+                    color: on ? towerHeatEmber : inkPaper,
+                  ),
+                ),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(children: [
-                        Flexible(
-                          child: Text(tr(ref, level.nameKey),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              tr(ref, level.nameKey),
                               style: theme.textTheme.titleSmall?.copyWith(
-                                  fontFamily: InkFonts.display,
-                                  color: inkPaper)),
-                        ),
-                        const SizedBox(width: 8),
-                        const PixelGlyph(PixelGlyphs.towerHeat,
-                            size: IconSize.s16),
-                      ]),
-                      Text(tr(ref, level.lineKey),
-                          style: theme.textTheme.bodySmall
-                              ?.copyWith(color: inkPaper)),
+                                fontFamily: InkFonts.display,
+                                color: inkPaper,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const PixelGlyph(
+                            PixelGlyphs.towerHeat,
+                            size: IconSize.s16,
+                          ),
+                        ],
+                      ),
                       Text(
-                          tr(ref, 'tower_carte_weight').replaceAll(
-                              '{n}', '${(rule.weight * 100).round()}'),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              fontFamily: InkFonts.prose,
-                              color: inkGrey,
-                              fontWeight: FontWeight.w700)),
-                    ]),
-              ),
-            ]),
+                        tr(ref, level.lineKey),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: inkPaper,
+                        ),
+                      ),
+                      Text(
+                        tr(
+                          ref,
+                          'tower_carte_weight',
+                        ).replaceAll('{n}', '${(rule.weight * 100).round()}'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontFamily: InkFonts.prose,
+                          color: inkGrey,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -178,14 +218,14 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Text(
-              tr(
-                      ref,
-                      towerKeyFor('tower_carte_locked',
-                          descent: widget.descent))
-                  .replaceAll('{heat}', towerHeatName(ref, towerCarteOpenHeat)),
-              key: const Key('tower_carte_locked'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyLarge?.copyWith(color: inkGrey)),
+            tr(
+              ref,
+              towerKeyFor('tower_carte_locked', descent: widget.descent),
+            ).replaceAll('{heat}', towerHeatName(ref, towerCarteOpenHeat)),
+            key: const Key('tower_carte_locked'),
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyLarge?.copyWith(color: inkGrey),
+          ),
         ),
       ];
     }
@@ -196,24 +236,32 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
       for (final rule in TowerHeatRule.values) _ruleRow(theme, rule),
       const SizedBox(height: 6),
       Text(
-          key == null
-              ? tr(ref, 'tower_carte_hint')
-              : tr(ref, 'tower_carte_marks')
-                  .replaceAll('{n}', _marksText(towerCarteMarksFactor(_picks))),
-          key: const Key('tower_carte_footer'),
-          style: theme.textTheme.titleSmall
-              ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+        key == null
+            ? tr(ref, 'tower_carte_hint')
+            : tr(
+                ref,
+                'tower_carte_marks',
+              ).replaceAll('{n}', _marksText(towerCarteMarksFactor(_picks))),
+        key: const Key('tower_carte_footer'),
+        style: theme.textTheme.titleSmall?.copyWith(
+          fontFamily: InkFonts.display,
+          color: inkPaper,
+        ),
+      ),
       if (recordKey != null && (progress.carteBest[recordKey] ?? 0) > 0) ...[
         const SizedBox(height: 4),
         Text(
-            [
-              tr(ref, 'tower_carte_best')
-                  .replaceAll('{n}', '${progress.carteBest[recordKey]}'),
-              if (progress.carteWon.contains(recordKey))
-                tr(ref, 'tower_carte_won'),
-            ].join(' · '),
-            key: const Key('tower_carte_record'),
-            style: theme.textTheme.bodySmall?.copyWith(color: inkGrey)),
+          [
+            tr(
+              ref,
+              'tower_carte_best',
+            ).replaceAll('{n}', '${progress.carteBest[recordKey]}'),
+            if (progress.carteWon.contains(recordKey))
+              tr(ref, 'tower_carte_won'),
+          ].join(' · '),
+          key: const Key('tower_carte_record'),
+          style: theme.textTheme.bodySmall?.copyWith(color: inkGrey),
+        ),
       ],
     ];
   }
@@ -231,73 +279,85 @@ class _HeatStepState extends ConsumerState<_HeatStepBody> {
         if (mounted) ref.read(towerDiscoveryProvider.notifier).reach('heat');
       });
     }
-    return Stack(children: [
-      Scaffold(
-        appBar: AppBar(
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: AppBar(
             title: FitTitle(tr(ref, 'tower_heat_step_title')),
-            actions: const [FeedbackSlot()]),
-        body: TowerBackdrop(
-          floor: 1,
-          child: SafeArea(
-            child: Column(children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                  children: [
-                    Row(children: [
-                      _tab(
-                          theme,
-                          'tower_heat_tab_ladder',
-                          tr(ref, 'tower_heat_tab_ladder'),
-                          !_carteTab,
-                          () => setState(() => _carteTab = false)),
-                      const SizedBox(width: 8),
-                      _tab(
-                          theme,
-                          'tower_heat_tab_carte',
-                          tr(ref, 'tower_heat_tab_carte'),
-                          _carteTab,
-                          () => setState(() => _carteTab = true),
-                          locked: !_carteOpen),
-                    ]),
-                    const SizedBox(height: 12),
-                    if (_carteTab)
-                      ..._carte(theme)
-                    else ...[
-                      if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
-                        TowerHeatRecord(wonBy: progress.heatWonBy),
-                        const SizedBox(height: 10),
+            actions: const [FeedbackSlot()],
+          ),
+          body: TowerBackdrop(
+            floor: 1,
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                      children: [
+                        Row(
+                          children: [
+                            _tab(
+                              theme,
+                              'tower_heat_tab_ladder',
+                              tr(ref, 'tower_heat_tab_ladder'),
+                              !_carteTab,
+                              () => setState(() => _carteTab = false),
+                            ),
+                            const SizedBox(width: 8),
+                            _tab(
+                              theme,
+                              'tower_heat_tab_carte',
+                              tr(ref, 'tower_heat_tab_carte'),
+                              _carteTab,
+                              () => setState(() => _carteTab = true),
+                              locked: !_carteOpen,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        if (_carteTab)
+                          ..._carte(theme)
+                        else ...[
+                          if (progress.heatWonBy.values.any((h) => h >= 0)) ...[
+                            TowerHeatRecord(wonBy: progress.heatWonBy),
+                            const SizedBox(height: 10),
+                          ],
+                          TowerVicaTarget(
+                            id: 'heat',
+                            child: TowerHeatPicker(
+                              open: progress.heatOpen,
+                              selected: _ladder,
+                              descent: widget.descent,
+                              onChanged: (h) => setState(() => _ladder = h),
+                            ),
+                          ),
+                        ],
                       ],
-                      TowerVicaTarget(
-                        id: 'heat',
-                        child: TowerHeatPicker(
-                            open: progress.heatOpen,
-                            selected: _ladder,
-                            descent: widget.descent,
-                            onChanged: (h) => setState(() => _ladder = h)),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: InkButton(
+                      buttonKey: const Key('tower_heat_climb'),
+                      primary: true,
+                      height: 46,
+                      label: tr(
+                        ref,
+                        towerKeyFor('tower_climb', descent: widget.descent),
                       ),
-                    ],
-                  ],
-                ),
+                      onPressed: heat == null
+                          ? null
+                          : () => Navigator.of(context).pop(heat),
+                    ),
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: InkButton(
-                  buttonKey: const Key('tower_heat_climb'),
-                  primary: true,
-                  height: 46,
-                  label: tr(
-                      ref, towerKeyFor('tower_climb', descent: widget.descent)),
-                  onPressed: heat == null
-                      ? null
-                      : () => Navigator.of(context).pop(heat),
-                ),
-              ),
-            ]),
+            ),
           ),
         ),
-      ),
-      const Positioned.fill(child: TowerVicaGuide(ids: towerVicaHeatIds)),
-    ]);
+        const Positioned.fill(child: TowerVicaGuide(ids: towerVicaHeatIds)),
+      ],
+    );
   }
 }

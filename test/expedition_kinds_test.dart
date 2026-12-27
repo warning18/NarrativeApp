@@ -11,10 +11,14 @@ void main() {
     expect(expeditionKindOf(const {}), ExpeditionKind.clear);
     expect(expeditionKindOf(const {'kind': 'escort'}), ExpeditionKind.escort);
     expect(
-        expeditionKindOf(const {'kind': 'delivery'}), ExpeditionKind.delivery);
+      expeditionKindOf(const {'kind': 'delivery'}),
+      ExpeditionKind.delivery,
+    );
     expect(deliveryDeadlineOf(const {'expeditionCount': 4}), 6);
     expect(
-        deliveryDeadlineOf(const {'expeditionCount': 4, 'deadlineDays': 5}), 5);
+      deliveryDeadlineOf(const {'expeditionCount': 4, 'deadlineDays': 5}),
+      5,
+    );
   });
 
   test('an escort pays for what arrives; a late delivery pays half', () {
@@ -30,15 +34,27 @@ void main() {
 
   test('a choice costs load and days by how it went', () {
     const ambush = StepOutcome(cargo: -5, fightCargo: -10);
-    expect(ambush.resolve(failed: false, fought: false),
-        (cargo: -5, days: 0, hurt: 0));
-    expect(ambush.resolve(failed: true, fought: true),
-        (cargo: -15, days: 0, hurt: 0));
+    expect(ambush.resolve(failed: false, fought: false), (
+      cargo: -5,
+      days: 0,
+      hurt: 0,
+    ));
+    expect(ambush.resolve(failed: true, fought: true), (
+      cargo: -15,
+      days: 0,
+      hurt: 0,
+    ));
     const bridge = StepOutcome(failDays: 1, hurtOnFail: 10);
-    expect(bridge.resolve(failed: true, fought: false),
-        (cargo: 0, days: 1, hurt: 10));
-    expect(const StepOutcome(days: -1).resolve(failed: false, fought: false),
-        (cargo: 0, days: -1, hurt: 0));
+    expect(bridge.resolve(failed: true, fought: false), (
+      cargo: 0,
+      days: 1,
+      hurt: 10,
+    ));
+    expect(const StepOutcome(days: -1).resolve(failed: false, fought: false), (
+      cargo: 0,
+      days: -1,
+      hurt: 0,
+    ));
   });
 
   for (final kind in [ExpeditionKind.escort, ExpeditionKind.delivery]) {
@@ -49,12 +65,14 @@ void main() {
         final seen = <String>{};
         for (var seed = 0; seed < 300; seed++) {
           for (final chapter in [2, 4, 6]) {
-            final step = buildKindStep(kind,
-                chapter: chapter,
-                random: Random(seed),
-                used: const {},
-                enemyPool: const ['harbor_rat', 'slum_thug'],
-                packPool: const ['harbor_rat']);
+            final step = buildKindStep(
+              kind,
+              chapter: chapter,
+              random: Random(seed),
+              used: const {},
+              enemyPool: const ['harbor_rat', 'slum_thug'],
+              packPool: const ['harbor_rat'],
+            );
             seen.add(step.key);
             expect(step.node.description, isNotEmpty);
             expect(step.node.descriptionFr, isNotEmpty);
@@ -62,8 +80,11 @@ void main() {
             expect(step.outcomes.length, step.node.choices.length);
             for (final (i, choice) in step.node.choices.indexed) {
               expect(choice.textFr, isNotEmpty, reason: choice.text);
-              expect(choice.text.length, lessThanOrEqualTo(55),
-                  reason: choice.text);
+              expect(
+                choice.text.length,
+                lessThanOrEqualTo(55),
+                reason: choice.text,
+              );
               // A choice that costs a day says so.
               if (step.outcomeFor(i).days > 0) {
                 expect(choice.text, contains('a day'), reason: choice.text);
@@ -82,11 +103,13 @@ void main() {
         final used = <String>{};
         final random = Random(7);
         for (var i = 0; i < kindSceneKeys(kind).length; i++) {
-          final step = buildKindStep(kind,
-              chapter: 3,
-              random: random,
-              used: used,
-              enemyPool: const ['harbor_rat']);
+          final step = buildKindStep(
+            kind,
+            chapter: 3,
+            random: random,
+            used: used,
+            enemyPool: const ['harbor_rat'],
+          );
           expect(used, isNot(contains(step.key)));
           used.add(step.key);
         }
@@ -95,11 +118,13 @@ void main() {
 
       test('with no foe to draw, a scene without a fight comes instead', () {
         for (var seed = 0; seed < 100; seed++) {
-          final step = buildKindStep(kind,
-              chapter: 4,
-              random: Random(seed),
-              used: const {},
-              enemyPool: const []);
+          final step = buildKindStep(
+            kind,
+            chapter: 4,
+            random: Random(seed),
+            used: const {},
+            enemyPool: const [],
+          );
           expect(step.node.choices, isNotEmpty);
           expect(step.node.choices.every((c) => !c.triggersCombat), isTrue);
         }
@@ -109,18 +134,22 @@ void main() {
 
   test('only escorts carry a load; a delivery counts days', () {
     for (var seed = 0; seed < 200; seed++) {
-      final delivery = buildKindStep(ExpeditionKind.delivery,
-          chapter: 3,
-          random: Random(seed),
-          used: const {},
-          enemyPool: const ['harbor_rat']);
+      final delivery = buildKindStep(
+        ExpeditionKind.delivery,
+        chapter: 3,
+        random: Random(seed),
+        used: const {},
+        enemyPool: const ['harbor_rat'],
+      );
       for (final outcome in delivery.outcomes) {
         expect(outcome.cargo, 0);
         expect(outcome.failCargo, 0);
         expect(outcome.fightCargo, 0);
       }
     }
-    expect(escortBossOutcome.resolve(failed: false, fought: true).cargo,
-        lessThan(0));
+    expect(
+      escortBossOutcome.resolve(failed: false, fought: true).cargo,
+      lessThan(0),
+    );
   });
 }

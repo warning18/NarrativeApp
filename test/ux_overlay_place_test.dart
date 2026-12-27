@@ -24,25 +24,33 @@ import 'support/pump.dart';
 
 /// The app as main.dart draws it: between the bars, 12 dp under.
 Widget _app(Widget home) => MaterialApp(
-      builder: (context, child) => SafeArea(
-          child: Padding(
-              padding: const EdgeInsets.only(bottom: 12), child: child)),
-      home: home,
-    );
+  builder: (context, child) => SafeArea(
+    child: Padding(padding: const EdgeInsets.only(bottom: 12), child: child),
+  ),
+  home: home,
+);
 
 void main() {
   const bars = (41.0, 48.0);
 
-  testWidgets('the helper turns a place on the screen into the overlay\'s',
-      (tester) async {
+  testWidgets('the helper turns a place on the screen into the overlay\'s', (
+    tester,
+  ) async {
     usePhone(tester, const Size(384, 832), bars: bars);
     late BuildContext ctx;
-    await tester.pumpWidget(_app(Builder(builder: (c) {
-      ctx = c;
-      return const Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(key: Key('box'), width: 50, height: 20));
-    })));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (c) {
+            ctx = c;
+            return const Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(key: Key('box'), width: 50, height: 20),
+            );
+          },
+        ),
+      ),
+    );
     final screenRect = tester.getRect(find.byKey(const Key('box')));
     expect(screenRect.top, 41, reason: 'the page starts under the status bar');
     final overlay = rectToOverlay(ctx, screenRect);
@@ -51,34 +59,50 @@ void main() {
     expect(overlayToGlobal(ctx, overlay.topLeft), screenRect.topLeft);
   });
 
-  testWidgets('a pop-in stands clear of its icon, whatever the bars',
-      (tester) async {
+  testWidgets('a pop-in stands clear of its icon, whatever the bars', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     for (final b in [(0.0, 0.0), bars, (24.0, 56.0)]) {
       usePhone(tester, const Size(384, 832), bars: b);
       late BuildContext ctx;
-      await tester.pumpWidget(_app(Builder(builder: (c) {
-        ctx = c;
-        return const Align(
-            alignment: Alignment(0, .5),
-            child: SizedBox(key: Key('icon'), width: 34, height: 34));
-      })));
+      await tester.pumpWidget(
+        _app(
+          Builder(
+            builder: (c) {
+              ctx = c;
+              return const Align(
+                alignment: Alignment(0, .5),
+                child: SizedBox(key: Key('icon'), width: 34, height: 34),
+              );
+            },
+          ),
+        ),
+      );
       final icon = tester.getRect(find.byKey(const Key('icon')));
-      unawaited(showFightEffectPopin(ctx,
+      unawaited(
+        showFightEffectPopin(
+          ctx,
           anchor: icon,
           leading: const SizedBox(width: 34, height: 34),
           color: Colors.red,
           title: 'Burn',
           subtitle: 'sub',
           body: 'It loses health each turn.',
-          closeHint: 'close'));
+          closeHint: 'close',
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 400));
-      final card =
-          tester.getRect(find.byKey(const Key('fight_effect_popin')).first);
+      final card = tester.getRect(
+        find.byKey(const Key('fight_effect_popin')).first,
+      );
       // (A shift by the bars would be 24 dp and more.)
       final over = card.intersect(icon);
-      expect(over.width > 0 && over.height > 2, isFalse,
-          reason: 'bars $b: the pop-in $card covers its icon $icon');
+      expect(
+        over.width > 0 && over.height > 2,
+        isFalse,
+        reason: 'bars $b: the pop-in $card covers its icon $icon',
+      );
       final gap = card.bottom <= icon.top
           ? icon.top - card.bottom
           : card.top - icon.bottom;
@@ -94,39 +118,50 @@ void main() {
     (const Size(384, 832), (0.0, 0.0)),
   ]) {
     testWidgets(
-        '${size.width.toInt()}x${size.height.toInt()} bars '
-        '${b.$1.toInt()}/${b.$2.toInt()}: the spells list opens under its meter',
-        (tester) async {
-      await tester.runAsync(loadAppFonts);
-      rootBundle.clear();
-      InkSprites.reset();
-      final was = simpleFightPage;
-      simpleFightPage = true;
-      addTearDown(() => simpleFightPage = was);
-      final scene = await openStill(
+      '${size.width.toInt()}x${size.height.toInt()} bars '
+      '${b.$1.toInt()}/${b.$2.toInt()}: the spells list opens under its meter',
+      (tester) async {
+        await tester.runAsync(loadAppFonts);
+        rootBundle.clear();
+        InkSprites.reset();
+        final was = simpleFightPage;
+        simpleFightPage = true;
+        addTearDown(() => simpleFightPage = was);
+        final scene = await openStill(
           tester,
-          Still('spells', (_) async {},
-              calling: 'mage',
-              floor: 4,
-              faces: [attack()],
-              foes: [('harbor_rat', foe('harbor_rat', health: 60))]),
+          Still(
+            'spells',
+            (_) async {},
+            calling: 'mage',
+            floor: 4,
+            faces: [attack()],
+            foes: [('harbor_rat', foe('harbor_rat', health: 60))],
+          ),
           AppLanguage.en,
           '',
           size: size,
-          bars: b);
-      await scene.roll();
-      await tester.tap(keyed((k) => k == 'spells_button').first);
-      await scene.tick(12);
-      Rect r(String k) => tester.getRect(keyed((x) => x == k).first);
-      final panel = r('spells_panel');
-      final strip = r('simple_strip');
-      // The list opens from the strip's top (the strip is short since 516: it
-      // tells the mana in its first line) and ends on the strip's foot: the
-      // places are the overlay's, whatever the bars.
-      expect(panel.top - strip.top, inInclusiveRange(0, 12),
-          reason: 'the list $panel does not open from the strip $strip');
-      expect(panel.bottom, lessThanOrEqualTo(strip.bottom + 1),
-          reason: 'the list $panel runs past the strip $strip');
-    });
+          bars: b,
+        );
+        await scene.roll();
+        await tester.tap(keyed((k) => k == 'spells_button').first);
+        await scene.tick(12);
+        Rect r(String k) => tester.getRect(keyed((x) => x == k).first);
+        final panel = r('spells_panel');
+        final strip = r('simple_strip');
+        // The list opens from the strip's top (the strip is short since 516: it
+        // tells the mana in its first line) and ends on the strip's foot: the
+        // places are the overlay's, whatever the bars.
+        expect(
+          panel.top - strip.top,
+          inInclusiveRange(0, 12),
+          reason: 'the list $panel does not open from the strip $strip',
+        );
+        expect(
+          panel.bottom,
+          lessThanOrEqualTo(strip.bottom + 1),
+          reason: 'the list $panel runs past the strip $strip',
+        );
+      },
+    );
   }
 }

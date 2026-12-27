@@ -65,7 +65,12 @@ TowerRun _chosen(TowerRun run, TowerData data, bool equip) {
     return towerAskGear(next, data, twin);
   }
   return towerAfterTable(
-      run, next, data, towerHeroOf(next, data), TowerTableKind.levelUp);
+    run,
+    next,
+    data,
+    towerHeroOf(next, data),
+    TowerTableKind.levelUp,
+  );
 }
 
 /// [run] with [gear] waiting for its answer; for an empty slot there is only
@@ -100,7 +105,11 @@ TowerPendingGear? towerTwinGearWaiting(TowerRun run) {
 /// [after], when it is to be asked for (#1743): null when nothing was bought,
 /// or nothing was worn in its slot (worn at once, #1944).
 String? towerSealedPieceToAsk(
-    TowerRun before, TowerRun after, TowerData data, String ware) {
+  TowerRun before,
+  TowerRun after,
+  TowerData data,
+  String ware,
+) {
   if (!towerGearChoiceOn ||
       identical(before, after) ||
       ware != towerStrangerWareId(TowerStockKind.sealedGear)) {
@@ -119,10 +128,14 @@ TowerRun towerAnswerSealed(TowerRun run, String itemId, bool wear) {
   final floor = run.store;
   final cards = [...?run.stallExtra[floor]];
   final i = cards.lastIndexWhere(
-      (c) => c.kind == TowerRewardKind.gear && c.id == itemId && c.amount == 0);
+    (c) => c.kind == TowerRewardKind.gear && c.id == itemId && c.amount == 0,
+  );
   if (floor == null || i < 0) return run;
-  cards[i] =
-      TowerReward(TowerRewardKind.gear, id: itemId, amount: wear ? 1 : -1);
+  cards[i] = TowerReward(
+    TowerRewardKind.gear,
+    id: itemId,
+    amount: wear ? 1 : -1,
+  );
   return run.copyWith(stallExtra: {...run.stallExtra, floor: cards});
 }
 
@@ -130,8 +143,12 @@ TowerRun towerAnswerSealed(TowerRun run, String itemId, bool wear) {
 /// items.json, the worn piece's value (0 with none worn) and the new one's.
 /// [higherIsBetter] false for a requirement (req*).
 class TowerGearStat {
-  const TowerGearStat(this.key, this.worn, this.offered,
-      {this.higherIsBetter = true});
+  const TowerGearStat(
+    this.key,
+    this.worn,
+    this.offered, {
+    this.higherIsBetter = true,
+  });
 
   final String key;
   final num worn;
@@ -178,7 +195,10 @@ class TowerGearCompare {
 /// waits (TowerRun.pendingGear), the hero is as it stood before the floor's
 /// loot, so the comparison is the one the choice is made on.
 TowerGearCompare towerGearCompareOf(
-    TowerRun run, TowerData data, String itemId) {
+  TowerRun run,
+  TowerData data,
+  String itemId,
+) {
   final hero = towerHeroOf(run, data);
   final item = (data.items[itemId] as Map?) ?? const {};
   final slot = item['equipSlot']?.toString() ?? '';
@@ -193,8 +213,7 @@ TowerGearCompare towerGearCompareOf(
             value is num &&
             value != 0)
           key,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
   final reqs = <String>{
     for (final m in [worn, item])
       for (final MapEntry(:key, :value) in m.entries)
@@ -203,13 +222,13 @@ TowerGearCompare towerGearCompareOf(
             value is num &&
             value != 0)
           key,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
   return TowerGearCompare(
     itemId: itemId,
     slot: slot,
     wornId: wornId,
-    better: wornId == null ||
+    better:
+        wornId == null ||
         towerGearScore(itemId, data) >= towerGearScore(wornId, data),
     rows: [
       for (final key in ['attackDamage', 'damage', 'armor', ...keys])

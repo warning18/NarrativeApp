@@ -37,30 +37,37 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _table() =>
-    towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: _data)
-        .copyWith(
-            floor: 5,
-            coins: 20,
-            status: TowerStatus.choosing,
-            offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'second_wind'),
-          TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
-          TowerReward(TowerRewardKind.skill, id: 'void_blast'),
-        ]);
+    towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: _data,
+    ).copyWith(
+      floor: 5,
+      coins: 20,
+      status: TowerStatus.choosing,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'second_wind'),
+        TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
+        TowerReward(TowerRewardKind.skill, id: 'void_blast'),
+      ],
+    );
 
 final _full = TowerProgress(
-    marks: 214,
-    bestFloor: 23,
-    runs: 9,
-    wins: 3,
-    heatWon: 1,
-    unlocked: {for (final u in towerUnlocks) u.id},
-    perks: const {'purse', 'early_word'},
-    worn: const ['purse']);
+  marks: 214,
+  bestFloor: 23,
+  runs: 9,
+  wins: 3,
+  heatWon: 1,
+  unlocked: {for (final u in towerUnlocks) u.id},
+  perks: const {'purse', 'early_word'},
+  worn: const ['purse'],
+);
 
 void main() {
-  testWidgets('every visible snow cap sits on its piece\'s top edge',
-      (tester) async {
+  testWidgets('every visible snow cap sits on its piece\'s top edge', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await tester.runAsync(loadFrameMargins);
     towerSkyOverride = const TowerSky(WeatherKind.snow);
@@ -78,7 +85,8 @@ void main() {
       Future<void> settle([int n = 12]) async {
         for (var i = 0; i < n; i++) {
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 30)));
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
@@ -90,8 +98,12 @@ void main() {
         problems.addAll(sweepSnow(field!, '$tag $where', () => seenPieces++));
       }
 
-      Future<void> open(String where, Widget screen,
-          {Map<String, Object> prefs = const {}, bool scroll = false}) async {
+      Future<void> open(
+        String where,
+        Widget screen, {
+        Map<String, Object> prefs = const {},
+        bool scroll = false,
+      }) async {
         final initial = <String, Object>{
           'app_language': lang.name,
           'tutorial_enabled': false,
@@ -111,13 +123,18 @@ void main() {
         addTearDown(c.dispose);
         await c.read(appLanguageProvider.notifier).setLanguage(lang);
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(UncontrolledProviderScope(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
             container: c,
             child: MaterialApp(
-                key: UniqueKey(),
-                theme: buildAppTheme(
-                    c.read(appPaletteProvider).schemeFor(Brightness.light)),
-                home: screen)));
+              key: UniqueKey(),
+              theme: buildAppTheme(
+                c.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: screen,
+            ),
+          ),
+        );
         await settle();
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
@@ -139,24 +156,40 @@ void main() {
         }
       }
 
-      await open('the door', const TowerStartScreen(), scroll: true, prefs: {
-        towerMarksPrefsKey: jsonEncode(_full.toJson()),
-        towerRunPrefsKey: jsonEncode(_table()
-            .copyWith(status: TowerStatus.climbing, offer: const []).toJson()),
-      });
-      await open('the marks screen', const TowerMarksScreen(),
-          scroll: true,
-          prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())});
-      await open('the card table', const TowerFloorScreen(),
-          scroll: true,
-          prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())});
       await open(
-          'the end screen',
-          TowerEndScreen(
-              run: _table().copyWith(status: TowerStatus.dead, floor: 23),
-              progress: _full,
-              firstWinBonus: 20),
-          scroll: true);
+        'the door',
+        const TowerStartScreen(),
+        scroll: true,
+        prefs: {
+          towerMarksPrefsKey: jsonEncode(_full.toJson()),
+          towerRunPrefsKey: jsonEncode(
+            _table()
+                .copyWith(status: TowerStatus.climbing, offer: const [])
+                .toJson(),
+          ),
+        },
+      );
+      await open(
+        'the marks screen',
+        const TowerMarksScreen(),
+        scroll: true,
+        prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())},
+      );
+      await open(
+        'the card table',
+        const TowerFloorScreen(),
+        scroll: true,
+        prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())},
+      );
+      await open(
+        'the end screen',
+        TowerEndScreen(
+          run: _table().copyWith(status: TowerStatus.dead, floor: 23),
+          progress: _full,
+          firstWinBonus: 20,
+        ),
+        scroll: true,
+      );
     }
     expect(seenPieces, greaterThan(40), reason: 'the sweep saw too few pieces');
     expect(problems, isEmpty, reason: '\n${problems.take(12).join('\n')}');

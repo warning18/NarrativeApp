@@ -61,26 +61,29 @@ class InkButton extends StatelessWidget {
     final fill = paper
         ? inkPaper
         : primary
-            ? red
-            : (onPaper ? inkOnPaper : inkBlack);
+        ? red
+        : (onPaper ? inkOnPaper : inkBlack);
     final line = paper
         ? inkOnPaper
         : primary
-            ? red
-            : (onPaper ? inkOnPaper : seed.paper);
+        ? red
+        : (onPaper ? inkOnPaper : seed.paper);
     // The piece is as wide as the button (left, as the button always sat), not
     // the row it is in: the snow rests on the button, never on a rule of the
     // screen's width.
     return Align(
-        alignment: Alignment.centerLeft,
-        heightFactor: 1,
-        child: InkWeatherPiece(
-            seed: seed,
-            child: InkWorn(
-                // No stains on the paper one: they read as dirt on it.
-                seed: seed,
-                marks: !paper,
-                child: _button(fill, line))));
+      alignment: Alignment.centerLeft,
+      heightFactor: 1,
+      child: InkWeatherPiece(
+        seed: seed,
+        child: InkWorn(
+          // No stains on the paper one: they read as dirt on it.
+          seed: seed,
+          marks: !paper,
+          child: _button(fill, line),
+        ),
+      ),
+    );
   }
 
   Widget _button(Color fill, Color line) {
@@ -98,20 +101,26 @@ class InkButton extends StatelessWidget {
           foregroundColor: paper ? inkOnPaper : inkPaper,
           disabledForegroundColor: inkGrey,
           shape: RoundedRectangleBorder(
-              side: BorderSide(
-                  color: onPressed == null ? inkSlate : line,
-                  width: paper ? 3 : 1.5)),
+            side: BorderSide(
+              color: onPressed == null ? inkSlate : line,
+              width: paper ? 3 : 1.5,
+            ),
+          ),
           textStyle: TextStyle(
-              fontFamily: InkFonts.display,
-              fontSize: paper ? 18 : 14,
-              height: 1.05),
+            fontFamily: InkFonts.display,
+            fontSize: paper ? 18 : 14,
+            height: 1.05,
+          ),
         ),
         child: Transform(
-            transform: Matrix4.skewX(inkSkew),
-            child: FitWordsText(label,
-                maxLines: maxLines,
-                textAlign: TextAlign.center,
-                intrinsicSafe: intrinsicSafe)),
+          transform: Matrix4.skewX(inkSkew),
+          child: FitWordsText(
+            label,
+            maxLines: maxLines,
+            textAlign: TextAlign.center,
+            intrinsicSafe: intrinsicSafe,
+          ),
+        ),
       ),
     );
   }

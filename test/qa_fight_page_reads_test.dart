@@ -25,13 +25,16 @@ import 'support/fonts.dart';
 const _sturdy = {'maxHealth': 400, 'currentHealth': 400};
 
 /// A foe with nothing that changes a blow: no weakness, no resistance.
-Map<String, dynamic> _plain(String id,
-        {String? move, Map<String, dynamic> also = const {}}) =>
-    foe(id, health: 300, move: move, also: {
-      'weakTo': <String>[],
-      'resists': <String>[],
-      ...also,
-    });
+Map<String, dynamic> _plain(
+  String id, {
+  String? move,
+  Map<String, dynamic> also = const {},
+}) => foe(
+  id,
+  health: 300,
+  move: move,
+  also: {'weakTo': <String>[], 'resists': <String>[], ...also},
+);
 
 void main() {
   final was = simpleFightPage;
@@ -53,25 +56,33 @@ void main() {
   FightHeroPlate hero(WidgetTester tester) =>
       tester.widget<FightHeroPlate>(find.byType(FightHeroPlate));
 
-  testWidgets('the die goes to the foe tapped, by its figure or its plate',
-      (tester) async {
+  testWidgets('the die goes to the foe tapped, by its figure or its plate', (
+    tester,
+  ) async {
     final scene = await openStill(
-        tester,
-        Still('aim', (_) async {},
-            faces: [attack()],
-            foes: [
-              ('street_bandit', _plain('street_bandit')),
-              ('white_soldier', _plain('white_soldier')),
-            ],
-            session: _sturdy),
-        AppLanguage.en,
-        '');
+      tester,
+      Still(
+        'aim',
+        (_) async {},
+        faces: [attack()],
+        foes: [
+          ('street_bandit', _plain('street_bandit')),
+          ('white_soldier', _plain('white_soldier')),
+        ],
+        session: _sturdy,
+      ),
+      AppLanguage.en,
+      '',
+    );
     await scene.roll();
     void aimedAt(int i, String how) {
       final other = 1 - i;
       expect(plate(tester, i).aimed, isTrue, reason: '$how: the gold rim');
-      expect(plate(tester, i).preview, greaterThan(0),
-          reason: '$how: the blow is said on it');
+      expect(
+        plate(tester, i).preview,
+        greaterThan(0),
+        reason: '$how: the blow is said on it',
+      );
       expect(plate(tester, other).aimed, isFalse, reason: how);
       expect(plate(tester, other).preview, 0, reason: how);
     }
@@ -87,8 +98,9 @@ void main() {
     await tap('simple_foe_enemy_0');
     aimedAt(0, 'back to the first');
     await tester.tapAt(
-        tester.getTopLeft(keyed((k) => k == 'enemy_slot_enemy_1')) +
-            const Offset(12, 12));
+      tester.getTopLeft(keyed((k) => k == 'enemy_slot_enemy_1')) +
+          const Offset(12, 12),
+    );
     await scene.tick(6);
     aimedAt(1, 'its plate');
     final said = plate(tester, 1).preview;
@@ -102,87 +114,101 @@ void main() {
 
   for (final read in [true, false]) {
     testWidgets(
-        read
-            ? 'a blow that is read: its number on the foe, and on the hero'
-            : 'a blow that is not read: no number on the foe nor on the hero',
-        (tester) async {
-      final scene = await openStill(
-          tester,
-          Still('read', (_) async {},
-              faces: [attack()],
-              foes: [
-                (
-                  'street_bandit',
-                  _plain('street_bandit',
-                      // Guile alone hides nothing in the Tower (2.10.518):
-                      // the blow is unread in fog, under an eye too weak.
-                      also: {'guile': 60, 'damage': 7})
-                )
-              ],
-              read: 0,
-              sky: read ? null : WeatherKind.fog,
-              skyPairs: !read,
-              session: _sturdy),
-          AppLanguage.en,
-          '');
-      await scene.until(() => scene.page.canRoll);
-      for (var step = 0; step < 2; step++) {
-        final next = plate(tester, 0).next;
-        final when = step == 0 ? 'before the roll' : 'the die on the table';
-        if (read) {
-          expect(int.tryParse(next!.text ?? ''), greaterThan(0), reason: when);
-          expect(hero(tester).incoming, greaterThan(0), reason: when);
-        } else {
-          expect(next!.icon, Icons.help_outline, reason: when);
-          expect(next.text, isNull, reason: when);
-          expect(hero(tester).incoming, 0,
-              reason: '$when: the plate gives the blow away');
-        }
-        if (step == 0) await scene.roll();
-      }
-      await close(tester);
-    });
-  }
-
-  // The witness is the fighter's sheet, read at each of the hero's turns.
-  testWidgets('a status shows on a plate while it lasts, and no longer',
+      read
+          ? 'a blow that is read: its number on the foe, and on the hero'
+          : 'a blow that is not read: no number on the foe nor on the hero',
       (tester) async {
-    final scene = await openStill(
-        tester,
-        Still('status', (_) async {},
-            faces: [
-              skillFace('plague_bite'),
-              skillFace('void_drain'),
-              guard,
-              guard,
-            ],
+        final scene = await openStill(
+          tester,
+          Still(
+            'read',
+            (_) async {},
+            faces: [attack()],
             foes: [
               (
                 'street_bandit',
-                {
-                  ..._plain('street_bandit', also: {'damage': 1}),
-                  'skillMoves': [
-                    for (final m in [
-                      'plague_bite',
-                      'void_drain',
-                      'brace',
-                      'brace'
-                    ])
-                      {
-                        'skillID': m,
-                        'condition': 'Chance',
-                        'requiredElement': 'None',
-                        'chance': 25,
-                        'healthThreshold': 0,
-                        'priority': 1,
-                      },
-                  ],
-                }
-              )
+                _plain(
+                  'street_bandit',
+                  // Guile alone hides nothing in the Tower (2.10.518):
+                  // the blow is unread in fog, under an eye too weak.
+                  also: {'guile': 60, 'damage': 7},
+                ),
+              ),
             ],
-            session: _sturdy),
-        AppLanguage.en,
-        '');
+            read: 0,
+            sky: read ? null : WeatherKind.fog,
+            skyPairs: !read,
+            session: _sturdy,
+          ),
+          AppLanguage.en,
+          '',
+        );
+        await scene.until(() => scene.page.canRoll);
+        for (var step = 0; step < 2; step++) {
+          final next = plate(tester, 0).next;
+          final when = step == 0 ? 'before the roll' : 'the die on the table';
+          if (read) {
+            expect(
+              int.tryParse(next!.text ?? ''),
+              greaterThan(0),
+              reason: when,
+            );
+            expect(hero(tester).incoming, greaterThan(0), reason: when);
+          } else {
+            expect(next!.icon, Icons.help_outline, reason: when);
+            expect(next.text, isNull, reason: when);
+            expect(
+              hero(tester).incoming,
+              0,
+              reason: '$when: the plate gives the blow away',
+            );
+          }
+          if (step == 0) await scene.roll();
+        }
+        await close(tester);
+      },
+    );
+  }
+
+  // The witness is the fighter's sheet, read at each of the hero's turns.
+  testWidgets('a status shows on a plate while it lasts, and no longer', (
+    tester,
+  ) async {
+    final scene = await openStill(
+      tester,
+      Still(
+        'status',
+        (_) async {},
+        faces: [
+          skillFace('plague_bite'),
+          skillFace('void_drain'),
+          guard,
+          guard,
+        ],
+        foes: [
+          (
+            'street_bandit',
+            {
+              ..._plain('street_bandit', also: {'damage': 1}),
+              'skillMoves': [
+                for (final m in ['plague_bite', 'void_drain', 'brace', 'brace'])
+                  {
+                    'skillID': m,
+                    'condition': 'Chance',
+                    'requiredElement': 'None',
+                    'chance': 25,
+                    'healthThreshold': 0,
+                    'priority': 1,
+                  },
+              ],
+            },
+          ),
+        ],
+        session: _sturdy,
+      ),
+      AppLanguage.en,
+      '',
+    );
     final onHero = <Set<String>>[], onFoe = <Set<String>>[];
     // A tap above the sheet.
     Future<void> away() async {
@@ -192,11 +218,11 @@ void main() {
     }
 
     Set<String> marks(List<FightPlateStatus> of) => {
-          for (final s in of)
-            if (s.icon == Icons.science_outlined) 'poison',
-          for (final s in of)
-            if (s.icon == Icons.trending_down) 'weaken',
-        };
+      for (final s in of)
+        if (s.icon == Icons.science_outlined) 'poison',
+      for (final s in of)
+        if (s.icon == Icons.trending_down) 'weaken',
+    };
     for (var round = 0; round < 7; round++) {
       await scene.until(() => scene.page.canRoll);
       await scene.tick(10);
@@ -205,8 +231,9 @@ void main() {
       hero(tester).onLongPress!();
       await scene.tick(12);
       final sheet = {
-        for (final c in tester.widgetList<FightEffectChip>(find.descendant(
-            of: anySheet, matching: find.byType(FightEffectChip))))
+        for (final c in tester.widgetList<FightEffectChip>(
+          find.descendant(of: anySheet, matching: find.byType(FightEffectChip)),
+        ))
           c.effect.name,
       }.intersection({'poison', 'weaken'});
       expect(anySheet, findsOneWidget);
@@ -239,34 +266,46 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the notes button is there, over nothing, and opens the note',
-      (tester) async {
+  testWidgets('the notes button is there, over nothing, and opens the note', (
+    tester,
+  ) async {
     final scene = await openStill(
-        tester,
-        Still('notes', (_) async {},
-            faces: [attack()],
-            foes: [
-              for (final id in ['street_bandit', 'white_soldier', 'demon_imp'])
-                (id, _plain(id)),
-            ],
-            session: _sturdy),
-        AppLanguage.en,
-        '',
-        size: const Size(360, 640));
+      tester,
+      Still(
+        'notes',
+        (_) async {},
+        faces: [attack()],
+        foes: [
+          for (final id in ['street_bandit', 'white_soldier', 'demon_imp'])
+            (id, _plain(id)),
+        ],
+        session: _sturdy,
+      ),
+      AppLanguage.en,
+      '',
+      size: const Size(360, 640),
+    );
     await scene.roll();
     final button = keyed((k) => k == 'feedback_button');
     expect(button, findsOneWidget);
     final at = tester.getRect(button);
     expect(
-        (Offset.zero & const Size(360, 640)).contains(at.bottomRight), isTrue);
-    for (final e in keyed((k) =>
-        k.startsWith('enemy_slot_') ||
-        k.startsWith('party_slot_') ||
-        k.startsWith('simple_foe_enemy') ||
-        k == 'simple_floor_tag' ||
-        k == 'simple_sky_tag').evaluate()) {
-      expect(tester.getRect(find.byWidget(e.widget)).overlaps(at), isFalse,
-          reason: 'it lies over ${e.widget.key}');
+      (Offset.zero & const Size(360, 640)).contains(at.bottomRight),
+      isTrue,
+    );
+    for (final e in keyed(
+      (k) =>
+          k.startsWith('enemy_slot_') ||
+          k.startsWith('party_slot_') ||
+          k.startsWith('simple_foe_enemy') ||
+          k == 'simple_floor_tag' ||
+          k == 'simple_sky_tag',
+    ).evaluate()) {
+      expect(
+        tester.getRect(find.byWidget(e.widget)).overlaps(at),
+        isFalse,
+        reason: 'it lies over ${e.widget.key}',
+      );
     }
     await tester.tap(button);
     await scene.tick(12);
@@ -274,17 +313,22 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('a potion at full health stays in the bag, and says so',
-      (tester) async {
+  testWidgets('a potion at full health stays in the bag, and says so', (
+    tester,
+  ) async {
     for (final health in [400, 300]) {
       final scene = await openStill(
-          tester,
-          Still('potion', (_) async {},
-              faces: [guard],
-              foes: [('street_bandit', _plain('street_bandit'))],
-              session: {'maxHealth': 400, 'currentHealth': health}),
-          AppLanguage.en,
-          '');
+        tester,
+        Still(
+          'potion',
+          (_) async {},
+          faces: [guard],
+          foes: [('street_bandit', _plain('street_bandit'))],
+          session: {'maxHealth': 400, 'currentHealth': health},
+        ),
+        AppLanguage.en,
+        '',
+      );
       int potions() => scene.container.read(playerSessionProvider).potionCount;
       expect(potions(), 2);
       // The first tap says what it gives, the second drinks.
@@ -294,22 +338,29 @@ void main() {
       await tester.tap(keyed((k) => k == 'simple_potion'));
       await scene.tick(4);
       expect(potions(), health == 400 ? 2 : 1, reason: 'at $health');
-      expect(find.text('You are at full health: the potion stays in the bag.'),
-          health == 400 ? findsOneWidget : findsNothing);
+      expect(
+        find.text('You are at full health: the potion stays in the bag.'),
+        health == 400 ? findsOneWidget : findsNothing,
+      );
       await close(tester);
     }
   });
 
-  testWidgets('with no reroll left the throw waits for Confirm',
-      (tester) async {
+  testWidgets('with no reroll left the throw waits for Confirm', (
+    tester,
+  ) async {
     final scene = await openStill(
-        tester,
-        Still('last', (_) async {},
-            faces: [guard],
-            foes: [('street_bandit', _plain('street_bandit'))],
-            session: _sturdy),
-        AppLanguage.en,
-        '');
+      tester,
+      Still(
+        'last',
+        (_) async {},
+        faces: [guard],
+        foes: [('street_bandit', _plain('street_bandit'))],
+        session: _sturdy,
+      ),
+      AppLanguage.en,
+      '',
+    );
     await scene.roll();
     var rerolls = 0;
     while (scene.page.canReroll && rerolls < 9) {

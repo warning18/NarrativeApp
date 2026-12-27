@@ -15,14 +15,14 @@ Future<void> _settle() =>
     Future<void>.delayed(const Duration(milliseconds: 200));
 
 String _slot(String name) => json.encode({
-      'session': PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'characterName': name
-      }).toJson(),
-      'currentNodeId': '2015',
-      'history': ['0', '100'],
-    });
+  'session': PlayerSession.fromJson({
+    'raceId': 'human',
+    'professionId': 'warrior',
+    'characterName': name,
+  }).toJson(),
+  'currentNodeId': '2015',
+  'history': ['0', '100'],
+});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -41,36 +41,40 @@ void main() {
       expect(story.state.visitedNodeIds, containsAll(['0', '300']));
     });
 
-    test('rebuilds what it has read when its visited set is unreadable',
-        () async {
-      SharedPreferences.setMockInitialValues({
-        'autosave_story_node': '300',
-        'autosave_story_history': '["0","100","250"]',
-        'autosave_story_visited': 'not json',
-      });
-      final story = StoryPlayNotifier('0');
-      await _settle();
-      expect(story.state.currentNodeId, '300');
-      expect(story.state.history, ['0', '100', '250']);
-      expect(story.state.visitedNodeIds, {'0', '100', '250', '300'});
-    });
+    test(
+      'rebuilds what it has read when its visited set is unreadable',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'autosave_story_node': '300',
+          'autosave_story_history': '["0","100","250"]',
+          'autosave_story_visited': 'not json',
+        });
+        final story = StoryPlayNotifier('0');
+        await _settle();
+        expect(story.state.currentNodeId, '300');
+        expect(story.state.history, ['0', '100', '250']);
+        expect(story.state.visitedNodeIds, {'0', '100', '250', '300'});
+      },
+    );
   });
 
-  test('a corrupt old two-key save is kept, and the slots still read',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      'saved_game_session': '{"level": 3}',
-      'saved_game_story': '{broken',
-      'saved_game_slot_2': _slot('Bea'),
-    });
-    final saves = SavedGamesNotifier();
-    await _settle();
-    expect(saves.state[1]?.characterName, 'Bea');
-    final prefs = await SharedPreferences.getInstance();
-    // Never deleted: a later version may still read it.
-    expect(prefs.getString('saved_game_story'), '{broken');
-    expect(prefs.getString('saved_game_session'), '{"level": 3}');
-  });
+  test(
+    'a corrupt old two-key save is kept, and the slots still read',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'saved_game_session': '{"level": 3}',
+        'saved_game_story': '{broken',
+        'saved_game_slot_2': _slot('Bea'),
+      });
+      final saves = SavedGamesNotifier();
+      await _settle();
+      expect(saves.state[1]?.characterName, 'Bea');
+      final prefs = await SharedPreferences.getInstance();
+      // Never deleted: a later version may still read it.
+      expect(prefs.getString('saved_game_story'), '{broken');
+      expect(prefs.getString('saved_game_session'), '{"level": 3}');
+    },
+  );
 
   group('corrupt new-game defaults (the editor\'s game config)', () {
     test('a fresh session falls back to the shipped defaults', () async {
@@ -87,10 +91,11 @@ void main() {
       final notifier = PlayerSessionNotifier();
       await _settle();
       await notifier.startNewGame(
-          raceId: 'human',
-          race: const {},
-          professionId: 'warrior',
-          profession: const {});
+        raceId: 'human',
+        race: const {},
+        professionId: 'warrior',
+        profession: const {},
+      );
       expect(notifier.state.professionId, 'warrior');
       expect(notifier.state.gold, 100);
     });

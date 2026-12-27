@@ -82,10 +82,10 @@ String towerSmithKey(String dieId, int face) => '$dieId:$face';
 /// others by id. A die index (towerSmithableFaces, towerSmith) is a place
 /// in this list.
 List<String> towerSmithDiceOf(SimCharacter hero) => [
-      if (hero.ownedDice.containsKey(hero.diceId)) hero.diceId,
-      for (final id in hero.ownedDice.keys.toList()..sort())
-        if (id != hero.diceId) id,
-    ];
+  if (hero.ownedDice.containsKey(hero.diceId)) hero.diceId,
+  for (final id in hero.ownedDice.keys.toList()..sort())
+    if (id != hero.diceId) id,
+];
 
 /// One face of a die at the smith: its place, type, value now (with the
 /// hones), and the hones it can still take.
@@ -97,7 +97,11 @@ typedef TowerSmithFace = ({int face, String type, int value, int honesLeft});
 /// the number Strike and Guard ranks raise it to (#1842; a climb begun before
 /// keeps the count it was shown).
 List<TowerSmithFace> towerSmithFacesOf(
-    TowerRun run, SimCharacter hero, int dieIndex, TowerData data) {
+  TowerRun run,
+  SimCharacter hero,
+  int dieIndex,
+  TowerData data,
+) {
   final dice = towerSmithDiceOf(hero);
   if (dieIndex < 0 || dieIndex >= dice.length) return const [];
   final dieId = dice[dieIndex];
@@ -112,8 +116,9 @@ List<TowerSmithFace> towerSmithFacesOf(
         final own = i < printed.length
             ? (printed[i]['value'] as num?)?.toInt() ?? 0
             : value - hones;
-        final left =
-            towerSmithTypes.contains(type) ? maxHonesFor(own) - hones : 0;
+        final left = towerSmithTypes.contains(type)
+            ? maxHonesFor(own) - hones
+            : 0;
         return (
           face: i,
           type: type,

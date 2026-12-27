@@ -75,44 +75,46 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
     }
 
     Widget skill(String id, double width) => SizedBox(
-          width: width,
-          child: Material(
-            color: theme.colorScheme.surfaceContainer,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(4),
-              side: BorderSide(color: ink.seam),
-            ),
-            child: InkWell(
-              key: Key('character_skill_$id'),
-              borderRadius: BorderRadius.circular(4),
-              onTap: () => showSkillSheet(context, id),
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: ink.seam),
-                      ),
-                      child: SkillPixelIcon(id, size: IconSize.s16),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(skillDisplayName(id, language: lang),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyMedium),
-                    ),
-                  ],
+      width: width,
+      child: Material(
+        color: theme.colorScheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(4),
+          side: BorderSide(color: ink.seam),
+        ),
+        child: InkWell(
+          key: Key('character_skill_$id'),
+          borderRadius: BorderRadius.circular(4),
+          onTap: () => showSkillSheet(context, id),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Row(
+              children: [
+                Container(
+                  width: 26,
+                  height: 26,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: ink.seam),
+                  ),
+                  child: SkillPixelIcon(id, size: IconSize.s16),
                 ),
-              ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    skillDisplayName(id, language: lang),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
 
     final unlocked = isFeatureUnlocked(ref, GameFeature.skills.id);
     // A locked Skills page has nothing to show: the card stays on the
@@ -138,52 +140,59 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
               RadarAxis(label: elementName(e), value: '${byElement[e]}'),
           ],
           layers: [
-            RadarLayer(values: [
-              for (final e in elementChartOrder) byElement[e]! + 0.0
-            ], color: radarGold),
+            RadarLayer(
+              values: [for (final e in elementChartOrder) byElement[e]! + 0.0],
+              color: radarGold,
+            ),
           ],
           semanticsLabel: [
             for (final e in elementChartOrder)
-              '${elementName(e)} ${byElement[e]}'
+              '${elementName(e)} ${byElement[e]}',
           ].join(', '),
         ),
       );
     }
 
     Widget bar(String label, int value, int highest) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Row(
-            children: [
-              SizedBox(
-                width: 72,
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall),
-              ),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: highest == 0 ? 0 : value / highest,
-                    minHeight: 8,
-                    backgroundColor: ink.seam,
-                    color: radarGold,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              StoryGem('$value', radarGold, size: 30),
-            ],
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 72,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
           ),
-        );
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: highest == 0 ? 0 : value / highest,
+                minHeight: 8,
+                backgroundColor: ink.seam,
+                color: radarGold,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          StoryGem('$value', radarGold, size: 30),
+        ],
+      ),
+    );
 
     Widget heading(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
-          child: Text(text.toUpperCase(),
-              style: theme.textTheme.labelMedium
-                  ?.copyWith(color: ink.gold, letterSpacing: 1.2)),
-        );
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 4),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: ink.gold,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
 
     Widget detail() {
       final top = abilities.values.fold(0, (m, v) => v > m ? v : m);
@@ -198,37 +207,49 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
             for (final k in abilityRadarOrder)
               InkWell(
                 onTap: () => showStatSheet(context, k),
-                child:
-                    bar(tr(ref, abilityAbbrevKey(k)), abilities[k] ?? 0, top),
+                child: bar(
+                  tr(ref, abilityAbbrevKey(k)),
+                  abilities[k] ?? 0,
+                  top,
+                ),
               ),
             heading(tr(ref, 'skills')),
             if (known.isEmpty)
-              Text(tr(ref, 'skills_none_short'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: ink.ash))
+              Text(
+                tr(ref, 'skills_none_short'),
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
+              )
             else ...[
               for (final e in elementChartOrder)
                 if (byElement[e]! > 0)
                   bar(elementName(e), byElement[e]!, topElement),
               const SizedBox(height: 8),
-              LayoutBuilder(builder: (context, box) {
-                final width = (box.maxWidth - 6) / 2;
-                return Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [for (final id in shown) skill(id, width)],
-                );
-              }),
+              LayoutBuilder(
+                builder: (context, box) {
+                  final width = (box.maxWidth - 6) / 2;
+                  return Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [for (final id in shown) skill(id, width)],
+                  );
+                },
+              ),
               Align(
                 alignment: Alignment.centerRight,
                 child: InkWell(
                   key: const Key('character_skills_all'),
                   onTap: openSkills,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    child: Text('${tr(ref, 'skills_see_all')} ›',
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: ink.ash)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 8,
+                    ),
+                    child: Text(
+                      '${tr(ref, 'skills_see_all')} ›',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: ink.ash,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -260,30 +281,43 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
                       style: const ButtonStyle(
                         visualDensity: VisualDensity.compact,
                         padding: WidgetStatePropertyAll(
-                            EdgeInsets.symmetric(horizontal: 4)),
+                          EdgeInsets.symmetric(horizontal: 4),
+                        ),
                       ),
                       segments: [
                         ButtonSegment(
-                            value: _RadarView.abilities,
-                            label: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(tr(ref, 'abilities_label'),
-                                    key: const Key('character_view_abilities'),
-                                    maxLines: 1))),
+                          value: _RadarView.abilities,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tr(ref, 'abilities_label'),
+                              key: const Key('character_view_abilities'),
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
                         ButtonSegment(
-                            value: _RadarView.skills,
-                            label: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(tr(ref, 'skills'),
-                                    key: const Key('character_view_skills'),
-                                    maxLines: 1))),
+                          value: _RadarView.skills,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tr(ref, 'skills'),
+                              key: const Key('character_view_skills'),
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
                         ButtonSegment(
-                            value: _RadarView.detail,
-                            label: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(tr(ref, 'radar_view_detail'),
-                                    key: const Key('character_view_detail'),
-                                    maxLines: 1))),
+                          value: _RadarView.detail,
+                          label: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              tr(ref, 'radar_view_detail'),
+                              key: const Key('character_view_detail'),
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
                       ],
                       selected: {view},
                       onSelectionChanged: (picked) =>
@@ -302,23 +336,30 @@ class _SkillsRadarCardState extends ConsumerState<SkillsRadarCard> {
                   ),
                   // The corner labels hang below the radar's own box.
                   const SizedBox(height: 14),
-                  Text(tr(ref, 'stat_radar_hint'),
-                      key: const Key('character_radar_hint'),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: ink.ash, fontStyle: FontStyle.italic)),
+                  Text(
+                    tr(ref, 'stat_radar_hint'),
+                    key: const Key('character_radar_hint'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: ink.ash,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                 ] else if (view == _RadarView.skills) ...[
                   skillsRadar(),
                   const SizedBox(height: 14),
                   Text(
-                      known.isEmpty
-                          ? tr(ref, 'skills_none_short')
-                          : tr(ref, 'skills_radar_hint'),
-                      key: const Key('character_skills_radar_hint'),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: ink.ash, fontStyle: FontStyle.italic)),
+                    known.isEmpty
+                        ? tr(ref, 'skills_none_short')
+                        : tr(ref, 'skills_radar_hint'),
+                    key: const Key('character_skills_radar_hint'),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: ink.ash,
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                 ] else
                   detail(),

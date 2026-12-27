@@ -44,28 +44,36 @@ void main() {
   const callings = ['warrior', 'mage', 'rogue', 'cleric', 'ranger'];
 
   List<_Face> read(
-          List<Map<String, dynamic>> faces, Map<String, String> assigned) =>
-      [
-        for (var i = 0; i < faces.length; i++)
-          (
-            type: '${faces[i]['type']}',
-            value: (faces[i]['value'] as num?)?.toInt() ?? 0,
-            skill: faceSkillId(faces[i], assigned['$i']),
-          ),
-      ];
+    List<Map<String, dynamic>> faces,
+    Map<String, String> assigned,
+  ) => [
+    for (var i = 0; i < faces.length; i++)
+      (
+        type: '${faces[i]['type']}',
+        value: (faces[i]['value'] as num?)?.toInt() ?? 0,
+        skill: faceSkillId(faces[i], assigned['$i']),
+      ),
+  ];
 
   // The die as the simulator's fight rolls it (tower_bot.dart), and as the
   // hero's sheet draws it, with the skills that hold.
   ({List<_Face> sim, List<_Face> sheet, List<_Face> plain}) truthOf(
-      TowerRun run) {
+    TowerRun run,
+  ) {
     final hero = towerHeroOf(run, data);
     final faces = hero.ownedDice[hero.diceId]!;
-    final kept =
-        limitedFaceAssignments(faces, hero.diceSkillAssignments, skills);
+    final kept = limitedFaceAssignments(
+      faces,
+      hero.diceSkillAssignments,
+      skills,
+    );
     final bastion = carverBastionFor(run.professionId) && towerCoresOf(run);
     final rolled = bastion
         ? bastionFaces(
-            faces, hero.diceSkillAssignments, bastionKitAt(run.floor))
+            faces,
+            hero.diceSkillAssignments,
+            bastionKitAt(run.floor),
+          )
         : faces;
     return (
       sim: read(rolled, kept),
@@ -87,10 +95,13 @@ void main() {
 
   Future<void> openApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         key: UniqueKey(),
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settle(tester, 10);
   }
 
@@ -98,28 +109,31 @@ void main() {
     final f = find.byKey(Key(key));
     for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 200));
     }
     for (var i = 0; i < 80 && f.evaluate().isEmpty; i++) {
       if (find.textContaining('Still gathering').evaluate().isEmpty) break;
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
       await tester.pump(const Duration(milliseconds: 250));
     }
     for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
       final lists = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if (lists.evaluate().isEmpty) break;
       await tester.drag(lists.first, const Offset(0, -200));
       await tester.pump(const Duration(milliseconds: 100));
     }
     if (f.evaluate().isEmpty) {
       // ignore: avoid_print
-      print('no "$key" on: ${[
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d when d.isNotEmpty) d
-      ].take(30).join(' | ')}');
+      print(
+        'no "$key" on: ${[for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(30).join(' | ')}',
+      );
       return false;
     }
     await tester.ensureVisible(f.first);
@@ -132,7 +146,9 @@ void main() {
   // The climb [run] opened from its save, its floor's fight entered: the
   // die the played fight built.
   Future<({List<_Face> faces, int empty})> playedDie(
-      WidgetTester tester, TowerRun run) async {
+    WidgetTester tester,
+    TowerRun run,
+  ) async {
     {
       final initial = <String, Object>{
         'tutorial_enabled': false,
@@ -157,8 +173,11 @@ void main() {
     {
       // The Tower's door: "Continue the climb", then the floor's fight.
       await tapKey(tester, 'tower_continue');
-      expect(await tapKey(tester, 'tower_fight'), isTrue,
-          reason: 'the floor holds its fight');
+      expect(
+        await tapKey(tester, 'tower_fight'),
+        isTrue,
+        reason: 'the floor holds its fight',
+      );
     }
     final die = debugFightPlayerDie;
     expect(die, isNotNull, reason: 'the fight built no die');
@@ -171,28 +190,49 @@ void main() {
   // The played die against the simulator's (every face) and the sheet's
   // (every face the Bastion kit leaves), and the Empty Face [wantEmpty]
   // (null: holding a skill now).
-  void judge(String label, TowerRun run, List<_Face> played, int index,
-      {required bool wantEmpty}) {
+  void judge(
+    String label,
+    TowerRun run,
+    List<_Face> played,
+    int index, {
+    required bool wantEmpty,
+  }) {
     final truth = truthOf(run);
-    expect(played, truth.sim,
-        reason: '$label: the played fight and the '
-            'simulator roll different faces');
+    expect(
+      played,
+      truth.sim,
+      reason:
+          '$label: the played fight and the '
+          'simulator roll different faces',
+    );
     for (var i = 0; i < played.length; i++) {
       if (truth.sim[i] != truth.plain[i]) continue; // the Bastion's face
-      expect(played[i], truth.sheet[i],
-          reason: '$label: face ${i + 1} differs from the hero\'s sheet');
+      expect(
+        played[i],
+        truth.sheet[i],
+        reason: '$label: face ${i + 1} differs from the hero\'s sheet',
+      );
     }
     expect(index, greaterThanOrEqualTo(0), reason: '$label: no Empty Face');
     final face = played[index];
     if (wantEmpty) {
-      expect(face, (type: 'Skill', value: 0, skill: towerBlankSkillId),
-          reason: '$label: the Empty Face is not empty in the fight');
+      expect(face, (
+        type: 'Skill',
+        value: 0,
+        skill: towerBlankSkillId,
+      ), reason: '$label: the Empty Face is not empty in the fight');
     } else {
-      expect(face.skill, isNot(towerBlankSkillId),
-          reason: '$label: the skill placed on the Empty Face is not rolled');
+      expect(
+        face.skill,
+        isNot(towerBlankSkillId),
+        reason: '$label: the skill placed on the Empty Face is not rolled',
+      );
     }
-    expect(face.skill, isNot(bastionSlamSkillId),
-        reason: '$label: Bastion Slam on the Empty Face');
+    expect(
+      face.skill,
+      isNot(bastionSlamSkillId),
+      reason: '$label: Bastion Slam on the Empty Face',
+    );
   }
 
   // A climb of [calling] at its first skill table with the card taken and
@@ -202,31 +242,32 @@ void main() {
       TowerRun? found;
       try {
         playTowerRun(
-            seed: seed,
-            data: data,
-            raceId: 'human',
-            professionId: calling,
-            onTable: (run, _) {
-              if (run.table != TowerTableKind.levelUp) return;
-              for (var i = 0; i < run.offer.length; i++) {
-                if (run.offer[i].kind != TowerRewardKind.skill) continue;
-                final taken = towerPick(run, data, i);
-                if (towerPendingSkillOf(taken, data) != run.offer[i].id) {
-                  continue;
-                }
-                final at = emptyIndex(taken);
-                if (at < 0) return;
-                var next = towerPlaceSkill(taken, data, at);
-                for (var n = 0; n < 6 && next.table != null; n++) {
-                  next = towerPick(next, data, null);
-                }
-                // Back on the first floor, whose fight opens at once (a
-                // later landing may hold doors or a store first); the
-                // hero keeps what the climb gave it.
-                if (next.table == null) found = next.copyWith(floor: 1);
-                throw StateError('found');
+          seed: seed,
+          data: data,
+          raceId: 'human',
+          professionId: calling,
+          onTable: (run, _) {
+            if (run.table != TowerTableKind.levelUp) return;
+            for (var i = 0; i < run.offer.length; i++) {
+              if (run.offer[i].kind != TowerRewardKind.skill) continue;
+              final taken = towerPick(run, data, i);
+              if (towerPendingSkillOf(taken, data) != run.offer[i].id) {
+                continue;
               }
-            });
+              final at = emptyIndex(taken);
+              if (at < 0) return;
+              var next = towerPlaceSkill(taken, data, at);
+              for (var n = 0; n < 6 && next.table != null; n++) {
+                next = towerPick(next, data, null);
+              }
+              // Back on the first floor, whose fight opens at once (a
+              // later landing may hold doors or a store first); the
+              // hero keeps what the climb gave it.
+              if (next.table == null) found = next.copyWith(floor: 1);
+              throw StateError('found');
+            }
+          },
+        );
       } on StateError {
         // The table is found: the rest of the climb is not played.
       }
@@ -243,8 +284,9 @@ void main() {
   });
 
   for (final calling in callings) {
-    testWidgets('$calling: the played fight rolls the Empty Face as shown',
-        (tester) async {
+    testWidgets('$calling: the played fight rolls the Empty Face as shown', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       usePhone(tester, const Size(412, 860));
       // The Carver's whole Bastion kit from the first floor (Bastion Slam
@@ -252,33 +294,49 @@ void main() {
       bastionKitOverride = BastionSkill.values.toSet();
       addTearDown(() => bastionKitOverride = null);
       final tower = towerStart(
-          seed: 3, raceId: 'human', professionId: calling, data: data);
+        seed: 3,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+      );
       expect(tower.emptyFace, isTrue);
       final a = await playedDie(tester, tower);
       judge('$calling tower', tower, a.faces, a.empty, wantEmpty: true);
       if (calling == 'warrior') {
-        expect(a.faces.where((f) => f.skill == bastionSlamSkillId), isNotEmpty,
-            reason: 'the Carver\'s Slam is on its die');
+        expect(
+          a.faces.where((f) => f.skill == bastionSlamSkillId),
+          isNotEmpty,
+          reason: 'the Carver\'s Slam is on its die',
+        );
       }
 
       // The Descent's first depth.
       final descent = descentStart(
-          seed: 3, raceId: 'human', professionId: calling, data: data);
+        seed: 3,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+      );
       final b = await playedDie(tester, descent);
       judge('$calling descent', descent, b.faces, b.empty, wantEmpty: true);
 
       // A skill placed on the Empty Face; then that climb written as the
       // app saves it, read back and opened in a new app.
       final placed = placedOnEmpty(calling);
-      final at = emptyIndex(towerStart(
-          seed: 3, raceId: 'human', professionId: calling, data: data));
+      final at = emptyIndex(
+        towerStart(seed: 3, raceId: 'human', professionId: calling, data: data),
+      );
       final c = await playedDie(tester, placed);
       judge('$calling placed', placed, c.faces, at, wantEmpty: false);
       final saved = TowerRun.fromJson(
-          jsonDecode(jsonEncode(placed.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(placed.toJson())) as Map<String, dynamic>,
+      );
       final d = await playedDie(tester, saved);
-      expect(d.faces, c.faces,
-          reason: '$calling: the reopened fight rolls another die');
+      expect(
+        d.faces,
+        c.faces,
+        reason: '$calling: the reopened fight rolls another die',
+      );
       judge('$calling reopened', placed, d.faces, at, wantEmpty: false);
     });
   }

@@ -44,9 +44,8 @@ int openHandStageFrom(Iterable<String> flags) {
 /// The flags of remembrance [stage]: every stage up to it, so a scene
 /// asking for an earlier one still finds it.
 List<String> openHandFlagsUpTo(int stage) => [
-      for (var n = 1; n <= stage.clamp(0, openHandStages); n++)
-        _openHandFlag(n),
-    ];
+  for (var n = 1; n <= stage.clamp(0, openHandStages); n++) _openHandFlag(n),
+];
 
 /// Whether the banner has been raised (see [bannerRaisedFlag]).
 bool bannerRaisedIn(Iterable<String> flags) => flags.contains(bannerRaisedFlag);
@@ -85,42 +84,42 @@ List<String> remembranceTitlesFor(Iterable<String> flags, ClanData data) {
 /// Records of a gamedata table: every entry that is a record, leaving out
 /// notes (a key starting with `_`, like factions.json's `_newKinds`).
 Iterable<MapEntry<String, Map<String, dynamic>>> _records(
-        Map<String, dynamic> db) =>
-    [
-      for (final entry in db.entries)
-        if (!entry.key.startsWith('_') && entry.value is Map)
-          MapEntry(entry.key, (entry.value as Map).cast<String, dynamic>()),
-    ];
+  Map<String, dynamic> db,
+) => [
+  for (final entry in db.entries)
+    if (!entry.key.startsWith('_') && entry.value is Map)
+      MapEntry(entry.key, (entry.value as Map).cast<String, dynamic>()),
+];
 
 /// factions.json parsed, by id, in the file's order.
 Map<String, Faction> parseFactions(Map<String, dynamic> db) => {
-      for (final e in _records(db)) e.key: Faction.fromJson(e.key, e.value),
-    };
+  for (final e in _records(db)) e.key: Faction.fromJson(e.key, e.value),
+};
 
 /// subclans.json parsed, by id.
 Map<String, SubClan> parseSubclans(Map<String, dynamic> db) => {
-      for (final e in _records(db)) e.key: SubClan.fromJson(e.key, e.value),
-    };
+  for (final e in _records(db)) e.key: SubClan.fromJson(e.key, e.value),
+};
 
 /// relations.json parsed.
 Relations parseRelations(Map<String, dynamic> db) => Relations.fromJson(db);
 
 /// titles.json parsed, by id.
 Map<String, TitleDef> parseTitles(Map<String, dynamic> db) => {
-      for (final e in _records(db)) e.key: TitleDef.fromJson(e.key, e.value),
-    };
+  for (final e in _records(db)) e.key: TitleDef.fromJson(e.key, e.value),
+};
 
 /// intrigues.json parsed, by id.
 Map<String, Intrigue> parseIntrigues(Map<String, dynamic> db) => {
-      for (final e in _records(db)) e.key: Intrigue.fromJson(e.key, e.value),
-    };
+  for (final e in _records(db)) e.key: Intrigue.fromJson(e.key, e.value),
+};
 
 /// Every faction as Signs' patron (see signs.dart): the Choir and the Pit
 /// keep their alignment rules and the tribes their unlock flags, all
 /// from factions.json.
 Map<String, Patron> patronsFromFactions(Map<String, Faction> factions) => {
-      for (final faction in factions.values) faction.id: faction.patron,
-    };
+  for (final faction in factions.values) faction.id: faction.patron,
+};
 
 /// All the clan data in one place: what the rules read.
 class ClanData {
@@ -147,23 +146,22 @@ class ClanData {
     Map<String, dynamic> relations = const {},
     Map<String, dynamic> titles = const {},
     Map<String, dynamic> intrigues = const {},
-  }) =>
-      ClanData(
-        factions: parseFactions(factions),
-        subclans: parseSubclans(subclans),
-        relations: parseRelations(relations),
-        titles: parseTitles(titles),
-        intrigues: parseIntrigues(intrigues),
-      );
+  }) => ClanData(
+    factions: parseFactions(factions),
+    subclans: parseSubclans(subclans),
+    relations: parseRelations(relations),
+    titles: parseTitles(titles),
+    intrigues: parseIntrigues(intrigues),
+  );
 
   Faction? faction(String id) => factions[id];
   SubClan? subclan(String id) => subclans[id];
 
   /// Factions of [kind], in the file's order.
   List<Faction> ofKind(FactionKind kind) => [
-        for (final f in factions.values)
-          if (f.kind == kind) f,
-      ];
+    for (final f in factions.values)
+      if (f.kind == kind) f,
+  ];
 
   /// The Dominion and the five clans, in the file's order.
   List<Faction> get clans => ofKind(PatronKind.clan);
@@ -197,9 +195,9 @@ class ClanData {
   /// The titles of [factionId] (any faction when null) from [source]
   /// (any when null).
   List<TitleDef> titlesFor({String? factionId, String? source}) => [
-        for (final t in titles.values)
-          if ((factionId == null || t.factionId == factionId) &&
-              (source == null || t.source == source))
-            t,
-      ];
+    for (final t in titles.values)
+      if ((factionId == null || t.factionId == factionId) &&
+          (source == null || t.source == source))
+        t,
+  ];
 }

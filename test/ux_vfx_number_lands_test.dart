@@ -10,19 +10,22 @@ import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
-VfxBurst _burst(VfxStyle style,
-        {String? skill, bool hit = true, bool landed = false}) =>
-    VfxBurst(
-      style: style,
-      palette: paletteFor(style, 'None'),
-      target: GlobalKey(),
-      text: '-5',
-      textKind: hit ? VfxTextKind.damage : VfxTextKind.heal,
-      hit: hit,
-      landed: landed,
-      painted: skill == null ? null : paintedFxFor(skill),
-      seed: 1,
-    );
+VfxBurst _burst(
+  VfxStyle style, {
+  String? skill,
+  bool hit = true,
+  bool landed = false,
+}) => VfxBurst(
+  style: style,
+  palette: paletteFor(style, 'None'),
+  target: GlobalKey(),
+  text: '-5',
+  textKind: hit ? VfxTextKind.damage : VfxTextKind.heal,
+  hit: hit,
+  landed: landed,
+  painted: skill == null ? null : paintedFxFor(skill),
+  seed: 1,
+);
 
 void main() {
   test('a fireball\'s number waits for the ball to land', () {
@@ -32,8 +35,10 @@ void main() {
     final arrow = _burst(VfxStyle.arrow, skill: 'ranger_aimed_shot');
     expect(arrow.textDelayMs, greaterThan(200));
     final bolt = _burst(VfxStyle.bolt);
-    expect(bolt.textDelayMs,
-        (vfxImpactAt(VfxStyle.bolt) * bolt.durationMs).round());
+    expect(
+      bolt.textDelayMs,
+      (vfxImpactAt(VfxStyle.bolt) * bolt.durationMs).round(),
+    );
   });
 
   test('a heal or a landed number shows at once', () {

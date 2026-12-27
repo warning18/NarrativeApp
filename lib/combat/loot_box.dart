@@ -41,21 +41,21 @@ const Map<ChestTier, int> _chestBaseGold = {
 };
 
 String chestTierLabelKey(ChestTier tier) => switch (tier) {
-      ChestTier.wooden => 'chest_tier_wooden',
-      ChestTier.iron => 'chest_tier_iron',
-      ChestTier.silver => 'chest_tier_silver',
-      ChestTier.gold => 'chest_tier_gold',
-      ChestTier.voidTier => 'chest_tier_void',
-    };
+  ChestTier.wooden => 'chest_tier_wooden',
+  ChestTier.iron => 'chest_tier_iron',
+  ChestTier.silver => 'chest_tier_silver',
+  ChestTier.gold => 'chest_tier_gold',
+  ChestTier.voidTier => 'chest_tier_void',
+};
 
 /// The asset id (also the icon file stem) for [tier].
 String chestTierAssetName(ChestTier tier) => switch (tier) {
-      ChestTier.wooden => 'wooden',
-      ChestTier.iron => 'iron',
-      ChestTier.silver => 'silver',
-      ChestTier.gold => 'gold',
-      ChestTier.voidTier => 'void',
-    };
+  ChestTier.wooden => 'wooden',
+  ChestTier.iron => 'iron',
+  ChestTier.silver => 'silver',
+  ChestTier.gold => 'gold',
+  ChestTier.voidTier => 'void',
+};
 
 ChestTier? chestTierFromName(String? name) {
   if (name == null) return null;
@@ -67,8 +67,11 @@ ChestTier? chestTierFromName(String? name) {
 
 ChestTier _maxTier(ChestTier a, ChestTier b) => a.index >= b.index ? a : b;
 
-ChestTier _shiftTier(ChestTier tier, int steps) => ChestTier
-    .values[(tier.index + steps).clamp(0, ChestTier.values.length - 1)];
+ChestTier _shiftTier(ChestTier tier, int steps) =>
+    ChestTier.values[(tier.index + steps).clamp(
+      0,
+      ChestTier.values.length - 1,
+    )];
 
 /// One line of the fortune roll's visible breakdown.
 class FortuneModifier {
@@ -203,15 +206,20 @@ class LootBoxResult {
 /// same context always gives the same list.
 List<FortuneModifier> fortuneModifiersFor(LootContext context) {
   final mods = <FortuneModifier>[];
-  final luck = context.playerLuck * _luckFortuneWeight +
+  final luck =
+      context.playerLuck * _luckFortuneWeight +
       context.bestAllyLuck * _allyLuckFortuneWeight;
   if (luck != 0) mods.add(FortuneModifier('fortune_luck', luck));
   if (context.isElite) {
     mods.add(const FortuneModifier('fortune_elite', _eliteFortuneBonus));
   }
   if (context.enemyCount > 1) {
-    mods.add(FortuneModifier('fortune_pack',
-        (context.enemyCount - 1) * _packFortuneBonusPerExtraEnemy));
+    mods.add(
+      FortuneModifier(
+        'fortune_pack',
+        (context.enemyCount - 1) * _packFortuneBonusPerExtraEnemy,
+      ),
+    );
   }
   if (context.flawless) {
     mods.add(const FortuneModifier('fortune_flawless', _flawlessFortuneBonus));
@@ -220,19 +228,31 @@ List<FortuneModifier> fortuneModifiersFor(LootContext context) {
     mods.add(const FortuneModifier('fortune_swift', _swiftFortuneBonus));
   }
   if (context.finalBlowCritical) {
-    mods.add(const FortuneModifier(
-        'fortune_critical_finish', _criticalFinishFortuneBonus));
+    mods.add(
+      const FortuneModifier(
+        'fortune_critical_finish',
+        _criticalFinishFortuneBonus,
+      ),
+    );
   }
   if (context.affixCount > 0) {
-    mods.add(FortuneModifier(
-        'fortune_affixes', context.affixCount * _affixFortuneBonusEach));
+    mods.add(
+      FortuneModifier(
+        'fortune_affixes',
+        context.affixCount * _affixFortuneBonusEach,
+      ),
+    );
   }
   if (context.conditionBonus != 0) {
     mods.add(FortuneModifier('fortune_condition', context.conditionBonus));
   }
   if (context.pityStreak > 0) {
-    mods.add(FortuneModifier(
-        'fortune_pity', context.pityStreak * _pityFortuneBonusPerStreak));
+    mods.add(
+      FortuneModifier(
+        'fortune_pity',
+        context.pityStreak * _pityFortuneBonusPerStreak,
+      ),
+    );
   }
   return mods;
 }
@@ -281,16 +301,20 @@ ChestTier finalTierFor(LootContext context, ChestTier rolled) {
 
 /// Slots a chest of [tier] holds (before the Perception extra slot).
 int _slotCountFor(ChestTier tier, Random random) => switch (tier) {
-      ChestTier.wooden => 1,
-      ChestTier.iron => 1 + random.nextInt(2),
-      ChestTier.silver => 2,
-      ChestTier.gold => 2 + random.nextInt(2),
-      ChestTier.voidTier => 3,
-    };
+  ChestTier.wooden => 1,
+  ChestTier.iron => 1 + random.nextInt(2),
+  ChestTier.silver => 2,
+  ChestTier.gold => 2 + random.nextInt(2),
+  ChestTier.voidTier => 3,
+};
 
 /// Gold for a chest of [tier] in [chapter].
-int _chestGoldFor(ChestTier tier, int chapter, Random random,
-    {bool isElite = false}) {
+int _chestGoldFor(
+  ChestTier tier,
+  int chapter,
+  Random random, {
+  bool isElite = false,
+}) {
   final base = _chestBaseGold[tier] ?? 0;
   final variance = 0.7 + random.nextDouble() * 0.6;
   var gold = (base * variance * (1 + 0.25 * (chapter - 1))).round();
@@ -341,8 +365,8 @@ Set<String> gearRaritiesFor(ChestTier tier, {bool rareOnly = false}) {
 
 String _rarityOf(Map<String, dynamic> item) =>
     item['rarity']?.toString().isNotEmpty ?? false
-        ? item['rarity'].toString()
-        : 'Common';
+    ? item['rarity'].toString()
+    : 'Common';
 
 /// Whether [item] is a Rare or a Relic: gear that never ages out of the
 /// chest once introduced, and the scarce draw among charms and tomes.
@@ -423,7 +447,10 @@ String? _pickWeighted(Map<String, double> weights, Random random) {
 }
 
 Map<String, double> _idsOfType(
-    Map<String, dynamic> items, String itemType, LootContext context) {
+  Map<String, dynamic> items,
+  String itemType,
+  LootContext context,
+) {
   final weights = <String, double>{};
   for (final entry in items.entries) {
     final item = entry.value as Map<String, dynamic>;
@@ -437,19 +464,26 @@ Map<String, double> _idsOfType(
 /// Consumable weights per tier -- a Wooden chest only ever holds a minor
 /// potion; a Gold chest is as likely to hold a major one.
 Map<String, double> _consumableWeightsFor(
-    ChestTier tier, Map<String, dynamic> items) {
+  ChestTier tier,
+  Map<String, dynamic> items,
+) {
   Map<String, double> only(Map<String, double> wanted) => {
-        for (final e in wanted.entries)
-          if (items.containsKey(e.key)) e.key: e.value,
-      };
+    for (final e in wanted.entries)
+      if (items.containsKey(e.key)) e.key: e.value,
+  };
   return switch (tier) {
     ChestTier.wooden => only({'potion_minor': 1}),
     ChestTier.iron => only({'potion_minor': 7, 'antidote': 3}),
-    ChestTier.silver =>
-      only({'potion_minor': 5, 'antidote': 2.5, 'potion_major': 2.5}),
-    ChestTier.gold ||
-    ChestTier.voidTier =>
-      only({'potion_major': 6, 'antidote': 2, 'potion_minor': 2}),
+    ChestTier.silver => only({
+      'potion_minor': 5,
+      'antidote': 2.5,
+      'potion_major': 2.5,
+    }),
+    ChestTier.gold || ChestTier.voidTier => only({
+      'potion_major': 6,
+      'antidote': 2,
+      'potion_minor': 2,
+    }),
   };
 }
 
@@ -468,11 +502,16 @@ LootBoxResult rollLootBox(
   final rolled = tierForRoll(roll);
   final tier = finalTierFor(context, rolled);
   final floor = _tierFloorFor(context);
-  final floorApplied =
-      floor != null && floor.index > rolled.index ? floor : null;
+  final floorApplied = floor != null && floor.index > rolled.index
+      ? floor
+      : null;
 
-  var gold =
-      _chestGoldFor(tier, context.chapter, random, isElite: context.isElite);
+  var gold = _chestGoldFor(
+    tier,
+    context.chapter,
+    random,
+    isElite: context.isElite,
+  );
   final slotCount =
       _slotCountFor(tier, random) + (context.fullTelegraphRead ? 1 : 0);
   final itemIds = <String>[];
@@ -504,9 +543,13 @@ LootBoxResult rollLootBox(
           continue;
         case _SlotKind.gear:
           final id = _pickWeighted(
-            gearWeightsFor(context, items, tier,
-                rareOnly: tier == ChestTier.voidTier && slot == 0,
-                alreadyInChest: chestGear),
+            gearWeightsFor(
+              context,
+              items,
+              tier,
+              rareOnly: tier == ChestTier.voidTier && slot == 0,
+              alreadyInChest: chestGear,
+            ),
             random,
           );
           if (id != null) {
@@ -559,14 +602,17 @@ LootBoxResult rollLootBox(
 /// chest extends it, anything Silver or better resets it, Iron leaves it
 /// alone.
 int nextPityStreak(int current, ChestTier tier) => switch (tier) {
-      ChestTier.wooden => current + 1,
-      ChestTier.iron => current,
-      _ => 0,
-    };
+  ChestTier.wooden => current + 1,
+  ChestTier.iron => current,
+  _ => 0,
+};
 
 /// The last-[keep] drops list to persist after [dropped] joined it.
-List<String> nextRecentLootIds(List<String> current, List<String> dropped,
-    {int keep = 3}) {
+List<String> nextRecentLootIds(
+  List<String> current,
+  List<String> dropped, {
+  int keep = 3,
+}) {
   final merged = [...current, ...dropped];
   return merged.length <= keep ? merged : merged.sublist(merged.length - keep);
 }

@@ -27,62 +27,83 @@ import 'package:narrative_data_app/widgets/fight_plates.dart'
 import 'support/fonts.dart';
 
 void main() {
-  testWidgets('two Tower fights in one tree build without a duplicate key',
-      (t) async {
+  testWidgets('two Tower fights in one tree build without a duplicate key', (
+    t,
+  ) async {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (c) async => 1);
+          const MethodChannel('flutter_tts'),
+          (c) async => 1,
+        );
     SharedPreferences.setMockInitialValues({'app_language': 'en'});
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(412, 860);
     addTearDown(t.view.reset);
-    await t.pumpWidget(ProviderScope(
+    await t.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     Future<void> settle([int n = 8]) async {
       for (var i = 0; i < n; i++) {
         await t.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await t.pump(const Duration(milliseconds: 100));
       }
     }
 
     await settle();
-    final container =
-        ProviderScope.containerOf(t.element(find.byType(MaterialApp)));
-    await t.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      t.element(find.byType(MaterialApp)),
+    );
+    await t.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final enemy = {
-      ...jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
-          'slum_thug'] as Map<String, dynamic>,
+      ...jsonDecode(
+            File('assets/gamedata/enemies.json').readAsStringSync(),
+          )['slum_thug']
+          as Map<String, dynamic>,
       'maxHealth': 900,
     };
     final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
     for (var n = 0; n < 2; n++) {
-      navigator.push(MaterialPageRoute<bool>(
+      navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) => TowerNight(
+            floor: 5,
+            frames: false,
+            child: FightPlateOverride(
+              asset: 'assets/visuals/tower_ink/tower_ward5.png',
+              boardStage: FightStage.hall,
               floor: 5,
-              frames: false,
-              child: FightPlateOverride(
-                  asset: 'assets/visuals/tower_ink/tower_ward5.png',
-                  boardStage: FightStage.hall,
-                  floor: 5,
-                  child: FightScreen(
-                      enemyId: 'slum_thug',
-                      enemy: enemy,
-                      modifiers: const EncounterModifiers(
-                          tower: true,
-                          forcedStage: FightStage.hall,
-                          forcedGoal: FightGoal.slay))))));
+              child: FightScreen(
+                enemyId: 'slum_thug',
+                enemy: enemy,
+                modifiers: const EncounterModifiers(
+                  tower: true,
+                  forcedStage: FightStage.hall,
+                  forcedGoal: FightGoal.slay,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       await settle();
       await t.tap(find.text('Enter Battle').last);
       await settle(12);

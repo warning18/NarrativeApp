@@ -25,8 +25,12 @@ void main() {
   testWidgets('after a descent, the same hero goes down again', (tester) async {
     mockTts();
     descentOverride = true;
-    final progress = const TowerProgress()
-        .copyWith(marks: 1, bestFloor: 30, runs: 2, wins: 1);
+    final progress = const TowerProgress().copyWith(
+      marks: 1,
+      bestFloor: 30,
+      runs: 2,
+      wins: 1,
+    );
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       'tutorial_enabled': false,
@@ -34,17 +38,25 @@ void main() {
     });
     usePhone(tester, const Size(412, 860));
     final data = towerDataFromAssets();
-    final run =
-        descentStart(seed: 3, raceId: 'orc', professionId: 'rogue', data: data)
-            .copyWith(floor: 3, status: TowerStatus.dead);
+    final run = descentStart(
+      seed: 3,
+      raceId: 'orc',
+      professionId: 'rogue',
+      data: data,
+    ).copyWith(floor: 3, status: TowerStatus.dead);
     expect(run.isDescent, isTrue);
-    await tester.pumpWidget(ProviderScope(
-        child:
-            MaterialApp(home: TowerEndScreen(run: run, progress: progress))));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: TowerEndScreen(run: run, progress: progress),
+        ),
+      ),
+    );
     Future<void> settle() async {
       for (var i = 0; i < 20; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
@@ -52,8 +64,11 @@ void main() {
     await settle();
     final same = find.byKey(const Key('tower_end_again_same'));
     expect(same, findsOneWidget);
-    expect(find.text('Go down again, same hero'), findsOneWidget,
-        reason: 'the button says the descent');
+    expect(
+      find.text('Go down again, same hero'),
+      findsOneWidget,
+      reason: 'the button says the descent',
+    );
     await tester.ensureVisible(same);
     await tester.tap(same, warnIfMissed: false);
     await settle();
@@ -62,7 +77,8 @@ void main() {
       await settle();
     }
     final saved = TowerRun.fromJson(
-        jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>);
+      jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>,
+    );
     expect(saved.isDescent, isTrue, reason: 'a new descent, not the Tower');
     expect(saved.floor, 1);
     expect(saved.raceId, 'orc');

@@ -10,7 +10,8 @@ extension _FightQuick on _FightScreenState {
   /// enemies the party has beaten many times, with the player in shape.
   bool _quickOffered(PlayerSession session) {
     final modifiers = widget.modifiers;
-    final eligible = !modifiers.tutorial &&
+    final eligible =
+        !modifiers.tutorial &&
         !modifiers.isTest &&
         !modifiers.isZoneBoss &&
         !modifiers.isHunt &&
@@ -46,13 +47,18 @@ extension _FightQuick on _FightScreenState {
     var safety = 0;
     while (mounted && _quick && !_over && safety++ < 400) {
       final player = _party.first;
-      final share =
-          player.maxHealth <= 0 ? 0.0 : player.currentHealth / player.maxHealth;
+      final share = player.maxHealth <= 0
+          ? 0.0
+          : player.currentHealth / player.maxHealth;
       if (quickResolveShouldStop(
-          playerHealthShare: share,
-          anyAllyDown: _party.any((m) => !m.isPlayer && m.isKnockedOut))) {
-        _update(() => _log.add(
-            _LogEntry(trFor(lang, 'quick_resolve_paused'), _LogKind.info)));
+        playerHealthShare: share,
+        anyAllyDown: _party.any((m) => !m.isPlayer && m.isKnockedOut),
+      )) {
+        _update(
+          () => _log.add(
+            _LogEntry(trFor(lang, 'quick_resolve_paused'), _LogKind.info),
+          ),
+        );
         break;
       }
       if (_rolling) {
@@ -81,9 +87,10 @@ extension _FightQuick on _FightScreenState {
       child: Row(
         children: [
           const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(strokeWidth: 2)),
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
           const SizedBox(width: 10),
           Expanded(child: Text(tr(ref, 'quick_resolve_running'))),
           OutlinedButton.icon(
@@ -108,7 +115,8 @@ extension _FightQuick on _FightScreenState {
     PlayerSession session,
   ) {
     final player = _party.first;
-    final faces = ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
+    final faces =
+        ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
             ?.cast<Map<String, dynamic>>() ??
         const <Map<String, dynamic>>[];
     if (faces.isEmpty) return;
@@ -116,20 +124,26 @@ extension _FightQuick on _FightScreenState {
       _selectedDiceId = dieId;
       player.equippedDiceId = dieId;
       player.diceSkillAssignments = limitedFaceAssignments(
-          faces, session.diceSkillAssignments[dieId] ?? const {}, skills);
+        faces,
+        session.diceSkillAssignments[dieId] ?? const {},
+        skills,
+      );
       player.unlockedSkillIds = [
         ...session.unlockedSkillIds,
         ...dieSignatureSkillIds(dice[dieId] as Map<String, dynamic>?),
       ];
       player.dieFaces = _resonating(
-          smithedFaces(faces, session.upgradesOfDie(dieId)), dieId, session);
+        smithedFaces(faces, session.upgradesOfDie(dieId)),
+        dieId,
+        session,
+      );
     });
   }
 
   /// The elements the party knows its enemies are weak to, all together.
   Set<String> _knownWeaknesses() => {
-        for (final enemy in _enemies) ..._knownElementsFor(enemy).weak,
-      };
+    for (final enemy in _enemies) ..._knownElementsFor(enemy).weak,
+  };
 
   /// The die chooser on the setup screen: one chip per die owned, starred
   /// when it can hit a known weakness, and a line saying what this die
@@ -142,14 +156,19 @@ extension _FightQuick on _FightScreenState {
     final lang = ref.watch(appLanguageProvider);
     final weak = _knownWeaknesses();
     Set<String> elementsOf(String dieId) {
-      final faces = ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
+      final faces =
+          ((dice[dieId] as Map<String, dynamic>?)?['faces'] as List?)
               ?.cast<Map<String, dynamic>>() ??
           const <Map<String, dynamic>>[];
       return dieElements(
+        faces,
+        limitedFaceAssignments(
           faces,
-          limitedFaceAssignments(
-              faces, session.diceSkillAssignments[dieId] ?? const {}, skills),
-          skills);
+          session.diceSkillAssignments[dieId] ?? const {},
+          skills,
+        ),
+        skills,
+      );
     }
 
     final current = elementsOf(_selectedDiceId ?? '');
@@ -160,8 +179,10 @@ extension _FightQuick on _FightScreenState {
       key: const Key('loadout_picker'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(tr(ref, 'loadout_title'),
-            style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          tr(ref, 'loadout_title'),
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
@@ -172,8 +193,9 @@ extension _FightQuick on _FightScreenState {
                 ChoiceChip(
                   key: Key('loadout_die_$dieId'),
                   label: Text(
-                      '${weaknessesHit(elementsOf(dieId), weak).isNotEmpty ? '★ ' : ''}'
-                      '${dieDisplayName(dieId, language: lang)}'),
+                    '${weaknessesHit(elementsOf(dieId), weak).isNotEmpty ? '★ ' : ''}'
+                    '${dieDisplayName(dieId, language: lang)}',
+                  ),
                   selected: _selectedDiceId == dieId,
                   onSelected: _started || _selectedDiceId == dieId
                       ? null

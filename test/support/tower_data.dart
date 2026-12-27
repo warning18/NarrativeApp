@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 TowerData towerDataFromAssets([String dir = 'assets/gamedata']) =>
     TowerData.fromTables({
       for (final name in TowerData.tableNames)
-        name: jsonDecode(File('$dir/$name.json').readAsStringSync())
-            as Map<String, dynamic>,
+        name: jsonDecode(
+          File('$dir/$name.json').readAsStringSync(),
+        ) as Map<String, dynamic>,
     });

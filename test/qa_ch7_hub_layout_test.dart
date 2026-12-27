@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -55,26 +56,33 @@ void main() {
       testWidgets('the cove camp story page fits, $label', (tester) async {
         final overflows = _collectOverflows(tester);
         mockTts();
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
         usePhone(tester, size);
         tester.platformDispatcher.accessibilityFeaturesTestValue =
             const FakeAccessibilityFeatures(disableAnimations: true);
         addTearDown(
-            tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
         await tester.pumpWidget(const ProviderScope(child: MyApp()));
         await settleApp(tester);
-        final container =
-            ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'flags': ['banner_five', 'hub_7400_reed'],
-              'activeQuestIds': ['q_ch7_reed_gate_grievance'],
-              'enemyKillCounts': <String, int>{},
-            })));
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(MaterialApp)),
+        );
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'warrior',
+                  'flags': ['banner_five', 'hub_7400_reed'],
+                  'activeQuestIds': ['q_ch7_reed_gate_grievance'],
+                  'enemyKillCounts': <String, int>{},
+                }),
+              ),
+        );
         await settleApp(tester);
         final edit = find.byKey(const Key('menu_edit_mode'));
         await tester.ensureVisible(edit);
@@ -87,13 +95,18 @@ void main() {
         // The ways on sit under the scene: scroll down to them.
         for (var i = 0; i < 12; i++) {
           await tester.dragFrom(
-              Offset(size.width / 2, size.height * 0.3), const Offset(0, -300));
+            Offset(size.width / 2, size.height * 0.3),
+            const Offset(0, -300),
+          );
           await tester.pump(const Duration(milliseconds: 200));
         }
         expect(
-            find.textContaining(french ? 'Roseaux' : 'Reed Gate',
-                skipOffstage: false),
-            findsWidgets);
+          find.textContaining(
+            french ? 'Roseaux' : 'Reed Gate',
+            skipOffstage: false,
+          ),
+          findsWidgets,
+        );
         // The visitors' ways on that are acted out at the camp are choices
         // in the Journey's scene view (a button under its map opens it).
         // They used to be found here only because the Journey tab, offstage,
@@ -103,9 +116,12 @@ void main() {
         await tester.tap(find.byKey(const ValueKey('journey_open_choices')));
         await settleApp(tester);
         expect(
-            find.textContaining(french ? 'héraut' : 'herald',
-                skipOffstage: false),
-            findsWidgets);
+          find.textContaining(
+            french ? 'héraut' : 'herald',
+            skipOffstage: false,
+          ),
+          findsWidgets,
+        );
         expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
       }, skip: size.width < 340 && skipUntilFixPack);
     }

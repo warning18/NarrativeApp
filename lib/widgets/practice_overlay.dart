@@ -57,10 +57,14 @@ class PracticeHint extends StatefulWidget {
 
 class _PracticeHintState extends State<PracticeHint>
     with TickerProviderStateMixin {
-  late final AnimationController _move =
-      AnimationController(vsync: this, value: 1);
+  late final AnimationController _move = AnimationController(
+    vsync: this,
+    value: 1,
+  );
   late final AnimationController _gait = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 800));
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  );
   Offset _from = Offset.zero;
   Offset _to = Offset.zero;
   bool _placed = false;
@@ -78,8 +82,8 @@ class _PracticeHintState extends State<PracticeHint>
   /// text size, the title line, the counter row, the padding and the tail.
   double _bubbleHeight(double width) {
     final scaler = MediaQuery.textScalerOf(context);
-    final style =
-        Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.25);
+    final style = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(height: 1.25);
     final painter = TextPainter(
       text: TextSpan(text: widget.text, style: style),
       textDirection: Directionality.of(context),
@@ -108,11 +112,12 @@ class _PracticeHintState extends State<PracticeHint>
     if (t == null || t.height > size.height * 0.5) {
       return (
         Offset(
-            (size.width - vicaDogSize) / 2,
-            math.min(
-                math.max(
-                    (top + bottom + room) / 2 - vicaDogSize / 2, top + room),
-                bottom - vicaDogSize)),
+          (size.width - vicaDogSize) / 2,
+          math.min(
+            math.max((top + bottom + room) / 2 - vicaDogSize / 2, top + room),
+            bottom - vicaDogSize,
+          ),
+        ),
         true,
       );
     }
@@ -121,8 +126,10 @@ class _PracticeHintState extends State<PracticeHint>
         .toDouble();
     final below = bottom - t.bottom - room >= t.top - top - room;
     if (below) {
-      final y =
-          math.min(t.bottom + 8 - vicaSitTop, bottom - vicaDogSize - room);
+      final y = math.min(
+        t.bottom + 8 - vicaSitTop,
+        bottom - vicaDogSize - room,
+      );
       return (Offset(x, math.max(top, y)), false);
     }
     final y = math.max(t.top - 6 - vicaDogSize, top + room);
@@ -147,7 +154,8 @@ class _PracticeHintState extends State<PracticeHint>
       return;
     }
     _move.duration = Duration(
-        milliseconds: (distance / 320 * 1000).clamp(250, 1500).round());
+      milliseconds: (distance / 320 * 1000).clamp(250, 1500).round(),
+    );
     _gait.repeat();
     await _move.forward(from: 0).orCancel.catchError((_) {});
     if (!mounted || id != _walkId) return;
@@ -165,8 +173,9 @@ class _PracticeHintState extends State<PracticeHint>
     final width = math.min(size.width - 24, 340.0);
     final left = (size.width - width) / 2;
     final dogOn = w.portrait != null;
-    final (dogAt, above) =
-        dogOn ? _place(_bubbleHeight(width)) : (Offset.zero, false);
+    final (dogAt, above) = dogOn
+        ? _place(_bubbleHeight(width))
+        : (Offset.zero, false);
     if (dogOn && dogAt != _wanted) {
       _wanted = dogAt;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -178,10 +187,11 @@ class _PracticeHintState extends State<PracticeHint>
     final tailX = dogOn
         ? (_to.dx + vicaDogSize / 2 - left).clamp(24.0, width - 24)
         : (t == null
-            ? width / 2
-            : (t.center.dx - left).clamp(24.0, width - 24));
-    final bubbleAbove =
-        dogOn ? above : (t != null && t.center.dy > size.height / 2);
+              ? width / 2
+              : (t.center.dx - left).clamp(24.0, width - 24));
+    final bubbleAbove = dogOn
+        ? above
+        : (t != null && t.center.dy > size.height / 2);
     final bubble = SizedBox(
       key: w.stepKey,
       width: width,
@@ -214,72 +224,87 @@ class _PracticeHintState extends State<PracticeHint>
           final delta = _to - _from;
           final walking = !_arrived && delta.distance > 1;
           final dogTop = _to.dy + (_arrived ? vicaSitTop : 0);
-          return Stack(children: [
-            Positioned(
-              left: dog.dx,
-              top: dog.dy,
-              child: IgnorePointer(
-                child: VicaDog(
+          return Stack(
+            children: [
+              Positioned(
+                left: dog.dx,
+                top: dog.dy,
+                child: IgnorePointer(
+                  child: VicaDog(
                     alignment: alignment,
                     walking: walking,
                     delta: delta,
-                    gait: _gait.value),
+                    gait: _gait.value,
+                  ),
+                ),
               ),
-            ),
-            if (_arrived)
-              if (bubbleAbove)
-                Positioned(
+              if (_arrived)
+                if (bubbleAbove)
+                  Positioned(
                     left: left,
                     bottom: math.max(pad.bottom + 4, size.height - dogTop - 4),
                     width: width,
-                    child: bubble)
-              else
-                Positioned(
+                    child: bubble,
+                  )
+                else
+                  Positioned(
                     left: left,
                     top: math.min(size.height - 170, _to.dy + vicaDogSize + 2),
                     width: width,
-                    child: bubble),
-          ]);
+                    child: bubble,
+                  ),
+            ],
+          );
         },
       );
     } else if (t == null) {
       placed = Positioned(
-          left: left, top: size.height * 0.3, width: width, child: bubble);
+        left: left,
+        top: size.height * 0.3,
+        width: width,
+        child: bubble,
+      );
     } else if (bubbleAbove) {
       placed = Positioned(
-          left: left,
-          bottom: math.max(8, size.height - t.top + 18),
-          width: width,
-          child: bubble);
+        left: left,
+        bottom: math.max(8, size.height - t.top + 18),
+        width: width,
+        child: bubble,
+      );
     } else {
       placed = Positioned(
-          left: left,
-          top: math.min(size.height - 170, t.bottom + 18),
-          width: width,
-          child: bubble);
+        left: left,
+        top: math.min(size.height - 170, t.bottom + 18),
+        width: width,
+        child: bubble,
+      );
     }
-    return Stack(children: [
-      Positioned.fill(
-        child: IgnorePointer(
-          child: CustomPaint(
-              key: const Key('practice_dim'), painter: _DimPainter(t)),
-        ),
-      ),
-      if (t != null)
-        Positioned.fromRect(
-          rect: t.inflate(4),
+    return Stack(
+      children: [
+        Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(
-              key: const Key('practice_light'),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Palette.goldDark, width: 3),
-              ),
+            child: CustomPaint(
+              key: const Key('practice_dim'),
+              painter: _DimPainter(t),
             ),
           ),
         ),
-      if (dogOn) Positioned.fill(child: placed) else placed,
-    ]);
+        if (t != null)
+          Positioned.fromRect(
+            rect: t.inflate(4),
+            child: IgnorePointer(
+              child: DecoratedBox(
+                key: const Key('practice_light'),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Palette.goldDark, width: 3),
+                ),
+              ),
+            ),
+          ),
+        if (dogOn) Positioned.fill(child: placed) else placed,
+      ],
+    );
   }
 }
 
@@ -297,7 +322,8 @@ class _DimPainter extends CustomPainter {
     final h = hole;
     if (h != null) {
       all.addRRect(
-          RRect.fromRectAndRadius(h.inflate(4), const Radius.circular(8)));
+        RRect.fromRectAndRadius(h.inflate(4), const Radius.circular(8)),
+      );
     }
     canvas.drawPath(all..fillType = PathFillType.evenOdd, dim);
   }
@@ -335,96 +361,121 @@ class _Bubble extends StatelessWidget {
       key: nextKey,
       onPressed: onNext,
       style: FilledButton.styleFrom(
-          backgroundColor: Palette.practiceGreen,
-          foregroundColor: Palette.apolloCream,
-          minimumSize: const Size(64, 36)),
+        backgroundColor: Palette.practiceGreen,
+        foregroundColor: Palette.apolloCream,
+        minimumSize: const Size(64, 36),
+      ),
       child: Text(nextLabel),
     );
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      if (tailUp) _tail(up: true),
-      Material(
-        color: Palette.practiceParchment,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Palette.practiceEdge, width: 2.5),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (title.isNotEmpty) ...[
-                          Text(title,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (tailUp) _tail(up: true),
+        Material(
+          color: Palette.practiceParchment,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: Palette.practiceEdge, width: 2.5),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (title.isNotEmpty) ...[
+                            Text(
+                              title,
                               key: const Key('practice_speaker'),
                               style: theme.textTheme.titleSmall?.copyWith(
-                                  color: Palette.practiceEdge,
-                                  fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                        ],
-                        Text(text,
+                                color: Palette.practiceEdge,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                          ],
+                          Text(
+                            text,
                             style: theme.textTheme.bodyMedium?.copyWith(
-                                color: Palette.practiceInk, height: 1.25)),
-                      ]),
-                ),
-              ]),
-              const SizedBox(height: 8),
-              if (skipLabel.isEmpty && counter.isEmpty)
-                // One button (the Tower's lines): at the bubble's right edge.
-                Align(
-                    alignment: Alignment.centerRight,
-                    child: nextLabel.isEmpty ? const SizedBox.shrink() : next)
-              else
-                Row(children: [
-                  Text(counter,
-                      style: theme.textTheme.labelSmall
-                          ?.copyWith(color: Palette.practiceQuiet)),
-                  const Spacer(),
-                  Flexible(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        if (skipLabel.isNotEmpty) ...[
-                          TextButton(
-                            key: skipKey,
-                            onPressed: onSkip,
-                            style: TextButton.styleFrom(
-                                foregroundColor: Palette.practiceQuiet,
-                                minimumSize: const Size(44, 36)),
-                            child: Text(skipLabel),
+                              color: Palette.practiceInk,
+                              height: 1.25,
+                            ),
                           ),
-                          const SizedBox(width: 4),
                         ],
-                        // No Next while a gesture moves the bubble on.
-                        if (nextLabel.isNotEmpty) next,
-                      ]),
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                if (skipLabel.isEmpty && counter.isEmpty)
+                  // One button (the Tower's lines): at the bubble's right edge.
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: nextLabel.isEmpty ? const SizedBox.shrink() : next,
+                  )
+                else
+                  Row(
+                    children: [
+                      Text(
+                        counter,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: Palette.practiceQuiet,
+                        ),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (skipLabel.isNotEmpty) ...[
+                                TextButton(
+                                  key: skipKey,
+                                  onPressed: onSkip,
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: Palette.practiceQuiet,
+                                    minimumSize: const Size(44, 36),
+                                  ),
+                                  child: Text(skipLabel),
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              // No Next while a gesture moves the bubble on.
+                              if (nextLabel.isNotEmpty) next,
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      if (tailDown) _tail(up: false),
-    ]);
+        if (tailDown) _tail(up: false),
+      ],
+    );
   }
 
   // The tail only points: a touch on it reaches what it points at (the die
   // a gesture step asks to hold, 2.10.445).
   Widget _tail({required bool up}) => IgnorePointer(
-        child: SizedBox(
-          height: 14,
-          width: double.infinity,
-          child: CustomPaint(painter: _TailPainter(tailX, up)),
-        ),
-      );
+    child: SizedBox(
+      height: 14,
+      width: double.infinity,
+      child: CustomPaint(painter: _TailPainter(tailX, up)),
+    ),
+  );
 }
 
 class _TailPainter extends CustomPainter {
@@ -450,11 +501,12 @@ class _TailPainter extends CustomPainter {
     path.close();
     canvas.drawPath(path, Paint()..color = Palette.practiceParchment);
     canvas.drawPath(
-        path,
-        Paint()
-          ..color = Palette.practiceEdge
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5);
+      path,
+      Paint()
+        ..color = Palette.practiceEdge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
+    );
   }
 
   @override

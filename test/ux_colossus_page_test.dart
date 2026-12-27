@@ -28,14 +28,18 @@ void main() {
   pinTodaysFightPage();
   test('only a Tower or Descent fight against one giant uses the page', () {
     expect(
-        colossusPageOf('descent_waking_finger', tower: true, foes: 1), 'titan');
+      colossusPageOf('descent_waking_finger', tower: true, foes: 1),
+      'titan',
+    );
     expect(colossusPageOf('claimant_morrow', tower: true, foes: 1), 'statue');
     expect(colossusPageOf('void_sovereign', tower: true, foes: 1), 'hollow');
     // The story's copies of the same ids (not a Tower fight): today's page.
     expect(colossusPageOf('claimant_morrow', tower: false, foes: 1), isNull);
     expect(colossusPageOf('void_sovereign', tower: false, foes: 1), isNull);
     expect(
-        colossusPageOf('descent_waking_finger', tower: false, foes: 1), isNull);
+      colossusPageOf('descent_waking_finger', tower: false, foes: 1),
+      isNull,
+    );
     // Another boss, another warden, a pack: today's page.
     expect(colossusPageOf('inquisition_legate', tower: true, foes: 1), isNull);
     expect(colossusPageOf('descent_bone_keeper', tower: true, foes: 1), isNull);
@@ -47,18 +51,22 @@ void main() {
     (10, true),
     (15, true),
     (20, true),
-    (25, true)
+    (25, true),
   ]) {
-    testWidgets('Tower floor $floor: the colossus page is $page',
-        (tester) async {
+    testWidgets('Tower floor $floor: the colossus page is $page', (
+      tester,
+    ) async {
       rootBundle.clear();
       InkSprites.reset();
       await tester.runAsync(loadAppFonts);
       mockTts();
       final data = towerDataFromAssets();
       final run = towerStart(
-              seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: floor, events: 0, crest: 0);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(floor: floor, events: 0, crest: 0);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
         'tutorial_enabled': false,
@@ -76,18 +84,22 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
       await tapKey('tower_fight');
       await settle(12);
-      expect(find.byKey(const Key('colossus_dice_zone')),
-          page ? findsOneWidget : findsNothing,
-          reason: 'floor $floor');
+      expect(
+        find.byKey(const Key('colossus_dice_zone')),
+        page ? findsOneWidget : findsNothing,
+        reason: 'floor $floor',
+      );
       await tester.pumpWidget(const SizedBox());
     });
   }

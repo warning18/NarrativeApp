@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/street_view/street_view.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -52,29 +53,35 @@ void main() {
   test('Alster is one world node, where the roads start', () {
     expect(alsterScenes, containsAll(['100', '250', '260', '270', '300']));
     // Every scene in Alster stands on the one landmark.
-    final landmarks = {
-      for (final id in alsterScenes) landmarkOfScene(id)?.id,
-    };
+    final landmarks = {for (final id in alsterScenes) landmarkOfScene(id)?.id};
     expect(landmarks, {'alster'});
     expect(geo.placeOfLandmark('alster')!.id, 'alster');
     expect(geo.placeOfLandmark('alster')!.level, GeoLevel.location);
     // No other landmark lies in Alster.
     for (final landmark in worldMapLandmarks) {
       if (landmark.id == 'alster') continue;
-      expect(geo.locationOf(geo.placeOfLandmark(landmark.id)?.id)?.id,
-          isNot('alster'),
-          reason: landmark.id);
+      expect(
+        geo.locationOf(geo.placeOfLandmark(landmark.id)?.id)?.id,
+        isNot('alster'),
+        reason: landmark.id,
+      );
     }
     // One road out of Alster, by sea from the High Quay: no road inside it.
     expect([for (final r in roadsAt('alster')) r.id], ['alster_crash']);
     expect(roadRoute('alster', 'wells')!.places.first, 'alster');
     // On every chart, Alster is one spot.
     for (final shape in MapShape.values) {
-      expect(chartOf(shape).places.containsKey('alster'), isTrue,
-          reason: shape.name);
+      expect(
+        chartOf(shape).places.containsKey('alster'),
+        isTrue,
+        reason: shape.name,
+      );
       for (final gone in ['beggar', 'alley', 'hovel', 'bridge', 'docks']) {
-        expect(chartOf(shape).places.containsKey(gone), isFalse,
-            reason: '${shape.name}: $gone');
+        expect(
+          chartOf(shape).places.containsKey(gone),
+          isFalse,
+          reason: '${shape.name}: $gone',
+        );
       }
     }
   });
@@ -90,8 +97,11 @@ void main() {
     }
     for (final id in alsterScenes) {
       final place = geo.placeOfNode(story.nodeFor(id))!;
-      expect(place.level, anyOf(GeoLevel.district, GeoLevel.building),
-          reason: id);
+      expect(
+        place.level,
+        anyOf(GeoLevel.district, GeoLevel.building),
+        reason: id,
+      );
     }
   });
 
@@ -99,34 +109,50 @@ void main() {
     // The Lower Town to the Stone Bridge, the bridge to the family house.
     for (final (from, to) in [('250', '260'), ('261', '300'), ('270', '300')]) {
       expect(geo.travelsBetween(story, from, to), isFalse, reason: '$from>$to');
-      expect(worldLegPathForScenes(chartOf(MapShape.story), from, to), isNull,
-          reason: '$from>$to');
+      expect(
+        worldLegPathForScenes(chartOf(MapShape.story), from, to),
+        isNull,
+        reason: '$from>$to',
+      );
     }
-    expect(townMoveView(geo, 'alster_lower_town', 'alster_stone_bridge'),
-        JourneyTownView.town);
-    expect(townMoveView(geo, 'alster_family_house', 'alster_high_quay'),
-        JourneyTownView.town);
+    expect(
+      townMoveView(geo, 'alster_lower_town', 'alster_stone_bridge'),
+      JourneyTownView.town,
+    );
+    expect(
+      townMoveView(geo, 'alster_family_house', 'alster_high_quay'),
+      JourneyTownView.town,
+    );
     // Out of Alster is a journey along the world's roads.
     expect(geo.travelsBetween(story, '960', '965'), isTrue);
     expect(townMoveView(geo, 'alster_high_quay', 'lark_wreck'), isNull);
   });
 
   test('a move inside one district stays on the district', () {
-    expect(townMoveView(geo, 'alster_lower_town', 'alster_family_house'),
-        JourneyTownView.district);
-    expect(townMoveView(geo, 'blind_beggar', 'alster_lower_town'),
-        JourneyTownView.district);
+    expect(
+      townMoveView(geo, 'alster_lower_town', 'alster_family_house'),
+      JourneyTownView.district,
+    );
+    expect(
+      townMoveView(geo, 'blind_beggar', 'alster_lower_town'),
+      JourneyTownView.district,
+    );
     // As in Saltmouth.
-    expect(townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tide_cellar'),
-        JourneyTownView.district);
-    expect(townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tern_row'),
-        JourneyTownView.town);
+    expect(
+      townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tide_cellar'),
+      JourneyTownView.district,
+    );
+    expect(
+      townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tern_row'),
+      JourneyTownView.town,
+    );
     // A first placing decides nothing.
     expect(townMoveView(geo, null, 'alster_lower_town'), isNull);
   });
 
-  testWidgets('the level tabs follow a move in Alster, with no world road',
-      (tester) async {
+  testWidgets('the level tabs follow a move in Alster, with no world road', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -165,15 +191,20 @@ void main() {
     // The Lower Town to the Stone Bridge: another district, the whole town.
     // (261, the toll paid: 260, the toll itself, is played in the toll
     // booth's street since Narrative's scene tags, v1.589; see below.)
-    await moveTo('261', whileWalking: () {
-      // The walk between districts is told (v1.537).
-      expect(
+    await moveTo(
+      '261',
+      whileWalking: () {
+        // The walk between districts is told (v1.537).
+        expect(
           tester
               .widget<Text>(
-                  find.byKey(const ValueKey('journey_transit_caption')))
+                find.byKey(const ValueKey('journey_transit_caption')),
+              )
               .data,
-          'You walk to the Stone Bridge\u2026');
-    });
+          'You walk to the Stone Bridge\u2026',
+        );
+      },
+    );
     expect(container.read(partyDistrictProvider), 'alster_stone_bridge');
     expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
     expect(townRows, findsOneWidget);
@@ -204,7 +235,10 @@ void main() {
     expect(find.byType(JourneyWorldMap), findsNothing);
     expect(find.byKey(const ValueKey('journey_transit')), findsNothing);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

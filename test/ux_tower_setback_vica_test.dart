@@ -51,8 +51,8 @@ void main() {
       ...runPrefs152(run),
       'tower_discovery_v1':
           '{"unlocked":["stats","gear","dice","gold","marks","weather","kept",'
-              '"odds","spells","oaths","descent","heat","facetip","flag",'
-              '"foedie"]}',
+          '"odds","spells","oaths","descent","heat","facetip","flag",'
+          '"foedie"]}',
       'tower_inventory_hint_seen': true,
     }, size: const Size(384, 832));
     await rig.openTower();
@@ -60,10 +60,13 @@ void main() {
     final full = {
       'dexterity': 'Dexterity',
       'strength': 'Strength',
-      'wisdom': 'Wisdom'
+      'wisdom': 'Wisdom',
     }[ability]!;
-    expect(find.text('After this fight, a test of $full.'), findsOneWidget,
-        reason: 'the line, once');
+    expect(
+      find.text('After this fight, a test of $full.'),
+      findsOneWidget,
+      reason: 'the line, once',
+    );
     await rig.tapKey('tower_vica_ok');
     await rig.settle(6);
     expect(find.textContaining('After this fight'), findsNothing);
@@ -72,7 +75,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await rig.openTower();
     await rig.settle(12);
-    expect(find.textContaining('After this fight'), findsNothing,
-        reason: 'said once only');
+    expect(
+      find.textContaining('After this fight'),
+      findsNothing,
+      reason: 'said once only',
+    );
   });
 }

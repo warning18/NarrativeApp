@@ -49,14 +49,15 @@ void _collect(Object? o, String key, Set<String> into) {
 }
 
 void main() {
-  final graph =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Json;
+  final graph = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Json;
   final nodes = {for (final e in graph.entries) e.key: e.value as Json};
   const ends = {'END', 'EXIT'};
 
-  List<Json> choicesOf(String n) =>
-      [for (final c in nodes[n]!['choices'] as List) c as Json];
+  List<Json> choicesOf(String n) => [
+    for (final c in nodes[n]!['choices'] as List) c as Json,
+  ];
   bool fight(Json c) =>
       c['triggerEnemyId'] != null ||
       ((c['triggerEnemyIds'] as List?)?.isNotEmpty ?? false) ||
@@ -189,8 +190,9 @@ void main() {
           for (final (c, t, fl) in edgesFrom(n)) {
             if (!open(c, may[n]!, must[n]!)) continue;
             final reqs = _strings(nodes[t]!['reqFlags']);
-            if (reqs
-                .any((f) => !gameFlag(f) && !{...may[n]!, ...fl}.contains(f))) {
+            if (reqs.any(
+              (f) => !gameFlag(f) && !{...may[n]!, ...fl}.contains(f),
+            )) {
               continue;
             }
             final newMay = {...may[n]!, ...fl};
@@ -216,7 +218,7 @@ void main() {
       // 270, the Weaver's Alley, is parked off the run (v1.620).
       expect([
         for (final n in nodes.keys)
-          if (!may.containsKey(n) && n != '270') n
+          if (!may.containsKey(n) && n != '270') n,
       ], isEmpty);
     });
 
@@ -259,8 +261,11 @@ void main() {
           }
         }
       }
-      expect(noFail, isEmpty,
-          reason: 'skill challenges with no failure branch');
+      expect(
+        noFail,
+        isEmpty,
+        reason: 'skill challenges with no failure branch',
+      );
       expect(apart, isEmpty, reason: 'branches that never meet the main way');
     });
 
@@ -279,13 +284,17 @@ void main() {
       }
       for (final n in nodes.keys) {
         final cs = choicesOf(n);
-        final leadsToGate = cs.any((c) =>
-            nodes.containsKey(c['next_id']) && gated(c['next_id'].toString()));
+        final leadsToGate = cs.any(
+          (c) =>
+              nodes.containsKey(c['next_id']) && gated(c['next_id'].toString()),
+        );
         if (!leadsToGate) continue;
-        final free = cs.any((c) =>
-            nodes.containsKey(c['next_id']) &&
-            !gated(c['next_id'].toString()) &&
-            c['pays'] != true);
+        final free = cs.any(
+          (c) =>
+              nodes.containsKey(c['next_id']) &&
+              !gated(c['next_id'].toString()) &&
+              c['pays'] != true,
+        );
         if (!free) bad.add('$n: only gated ways on');
       }
       expect(bad, isEmpty);
@@ -310,7 +319,7 @@ void main() {
       }
       expect([
         for (final n in nodes.keys)
-          if (!good.contains(n)) n
+          if (!good.contains(n)) n,
       ], isEmpty);
     });
   });

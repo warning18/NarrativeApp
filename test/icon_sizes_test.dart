@@ -16,13 +16,17 @@ void main() {
       if (f is! File || !f.path.endsWith('.png')) continue;
       count++;
       final header = ByteData.sublistView(
-          Uint8List.fromList(f.readAsBytesSync().sublist(0, 24)));
+        Uint8List.fromList(f.readAsBytesSync().sublist(0, 24)),
+      );
       final w = header.getUint32(16);
       final h = header.getUint32(20);
       if (w > 32 || h > 32) tooBig.add('${f.path} ${w}x$h');
     }
     expect(count, greaterThan(300));
-    expect(tooBig, isEmpty,
-        reason: 'store an icon at its own size, not enlarged: $tooBig');
+    expect(
+      tooBig,
+      isEmpty,
+      reason: 'store an icon at its own size, not enlarged: $tooBig',
+    );
   });
 }

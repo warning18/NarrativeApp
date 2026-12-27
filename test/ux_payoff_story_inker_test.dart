@@ -13,7 +13,8 @@ import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 int _drop(WidgetTester tester) {
   final bar = find.byWidgetPredicate(
-      (w) => w is Text && RegExp(r'\d+ [→»] \d+ / \d+').hasMatch(w.data ?? ''));
+    (w) => w is Text && RegExp(r'\d+ [→»] \d+ / \d+').hasMatch(w.data ?? ''),
+  );
   final nums = RegExp(r'\d+')
       .allMatches(tester.widget<Text>(bar.first).data!)
       .map((m) => int.parse(m.group(0)!))
@@ -24,8 +25,9 @@ int _drop(WidgetTester tester) {
 /// The foe's health on its bar (its max is over the hero's 400).
 int _health(WidgetTester tester) => tester
     .widgetList<Text>(find.byType(Text))
-    .map((t) =>
-        RegExp(r'^(\d+)(?: [→»] \d+)? / (\d+)$').firstMatch(t.data ?? ''))
+    .map(
+      (t) => RegExp(r'^(\d+)(?: [→»] \d+)? / (\d+)$').firstMatch(t.data ?? ''),
+    )
     .nonNulls
     .where((m) => int.parse(m.group(2)!) > 400)
     .map((m) => int.parse(m.group(1)!))
@@ -33,14 +35,17 @@ int _health(WidgetTester tester) => tester
 
 void main() {
   testWidgets('a story rogue previews what its Flurry deals', (tester) async {
-    await enterCarverFight(tester,
-        professionId: 'rogue',
-        faces: const [
-          {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
-        ],
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay));
+    await enterCarverFight(
+      tester,
+      professionId: 'rogue',
+      faces: const [
+        {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
+      ],
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+      ),
+    );
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));
     await settle(tester);

@@ -31,8 +31,10 @@ class BeastProfile {
       regen: max(0, (spec['regen'] as num?)?.toInt() ?? 0),
       diveEvery: max(0, (spec['diveEvery'] as num?)?.toInt() ?? 0),
       breach: max(0, (spec['breach'] as num?)?.toInt() ?? 0),
-      fleeShare:
-          ((spec['fleeShare'] as num?)?.toDouble() ?? 0.3).clamp(0.0, 1.0),
+      fleeShare: ((spec['fleeShare'] as num?)?.toDouble() ?? 0.3).clamp(
+        0.0,
+        1.0,
+      ),
       edge: max(0, edge),
     );
   }
@@ -110,12 +112,12 @@ class BeastState {
   });
 
   factory BeastState.fromJson(Map<String, dynamic> json) => BeastState(
-        seen: json['seen'] == true,
-        clues: (json['clues'] as num?)?.toInt() ?? 0,
-        wounds: (json['wounds'] as num?)?.toInt() ?? 0,
-        encounters: (json['encounters'] as num?)?.toInt() ?? 0,
-        slain: json['slain'] == true,
-      );
+    seen: json['seen'] == true,
+    clues: (json['clues'] as num?)?.toInt() ?? 0,
+    wounds: (json['wounds'] as num?)?.toInt() ?? 0,
+    encounters: (json['encounters'] as num?)?.toInt() ?? 0,
+    slain: json['slain'] == true,
+  );
 
   /// The crew has laid eyes on it: the Harbor lists it.
   final bool seen;
@@ -142,22 +144,21 @@ class BeastState {
     int? wounds,
     int? encounters,
     bool? slain,
-  }) =>
-      BeastState(
-        seen: seen ?? this.seen,
-        clues: (clues ?? this.clues).clamp(0, cluesNeeded),
-        wounds: max(0, wounds ?? this.wounds),
-        encounters: encounters ?? this.encounters,
-        slain: slain ?? this.slain,
-      );
+  }) => BeastState(
+    seen: seen ?? this.seen,
+    clues: (clues ?? this.clues).clamp(0, cluesNeeded),
+    wounds: max(0, wounds ?? this.wounds),
+    encounters: encounters ?? this.encounters,
+    slain: slain ?? this.slain,
+  );
 
   Map<String, dynamic> toJson() => {
-        'seen': seen,
-        'clues': clues,
-        'wounds': wounds,
-        'encounters': encounters,
-        'slain': slain,
-      };
+    'seen': seen,
+    'clues': clues,
+    'wounds': wounds,
+    'encounters': encounters,
+    'slain': slain,
+  };
 }
 
 /// Signs of a beast the Harbor needs before it can send the Eel hunting.
@@ -200,8 +201,9 @@ int beastEdge(BeastState state, {required bool hunt}) =>
 /// The hull a beast of [maxHull] starts a battle with, carrying [state]'s
 /// wounds.
 int beastStartHull(int maxHull, BeastState state) => max(
-    maxHull - (maxHull * maxWoundShare).round(),
-    maxHull - max(0, state.wounds));
+  maxHull - (maxHull * maxWoundShare).round(),
+  maxHull - max(0, state.wounds),
+);
 
 /// The wounds a beast of [maxHull] carries away from a battle it ended
 /// with [hullAtEnd].
@@ -218,14 +220,13 @@ BeastState beastAfterBattle(
   required int hullAtEnd,
   required bool slain,
   bool learned = true,
-}) =>
-    state.copyWith(
-      seen: true,
-      encounters: state.encounters + (learned ? 1 : 0),
-      slain: slain || state.slain,
-      clues: slain ? 0 : state.clues + (learned ? 1 : 0),
-      wounds: slain ? 0 : woundsAfter(maxHull: maxHull, hullAtEnd: hullAtEnd),
-    );
+}) => state.copyWith(
+  seen: true,
+  encounters: state.encounters + (learned ? 1 : 0),
+  slain: slain || state.slain,
+  clues: slain ? 0 : state.clues + (learned ? 1 : 0),
+  wounds: slain ? 0 : woundsAfter(maxHull: maxHull, hullAtEnd: hullAtEnd),
+);
 
 /// The beast met on a crossing at [chapter], or null: one that roams those
 /// waters and still lives, [beastEncounterChance] of the time
@@ -242,10 +243,12 @@ String? rollBeastEncounter({
           beastWaters(enemyShips[id] as Map<String, dynamic>).contains(chapter))
         id,
   ];
-  final firstLook = roaming.any((id) =>
-      !(beasts[id]?.seen ?? false) &&
-      beastWaters(enemyShips[id] as Map<String, dynamic>).reduce(min) ==
-          chapter);
+  final firstLook = roaming.any(
+    (id) =>
+        !(beasts[id]?.seen ?? false) &&
+        beastWaters(enemyShips[id] as Map<String, dynamic>).reduce(min) ==
+            chapter,
+  );
   final chance = firstLook ? firstWatersEncounterChance : beastEncounterChance;
   if (roaming.isEmpty || random.nextDouble() >= chance) return null;
   return roaming[random.nextInt(roaming.length)];

@@ -10,8 +10,9 @@ import 'skill_fight_harness.dart' show settle;
 import 'support/practice_open.dart';
 
 void main() {
-  testWidgets('Back leaves the practice, in the middle of a round',
-      (tester) async {
+  testWidgets('Back leaves the practice, in the middle of a round', (
+    tester,
+  ) async {
     await openPractice(tester, 'warrior');
     await practicePress(tester);
     expect(practiceIsOpen(), isTrue);

@@ -10,8 +10,12 @@ import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 void main() {
   testWidgets('Drawer Mana face shows +now (+at confirm)', (tester) async {
     drawerStartersOverride = false;
-    await enterDrawerFight(tester,
-        faceValue: 1, size: const Size(412, 860), wisdom: 3);
+    await enterDrawerFight(
+      tester,
+      faceValue: 1,
+      size: const Size(412, 860),
+      wisdom: 3,
+    );
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));
     await settle(tester);

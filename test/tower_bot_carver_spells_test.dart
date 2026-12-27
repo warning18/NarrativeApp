@@ -19,15 +19,23 @@ void main() {
     var differs = false;
     for (var seed = 1; seed <= 12; seed++) {
       final run = towerStart(
-              seed: seed, data: data, raceId: 'human', professionId: calling)
-          .copyWith(floor: 6, status: TowerStatus.climbing);
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: calling,
+      ).copyWith(floor: 6, status: TowerStatus.climbing);
       final floor = towerFloorOf(run, data);
       (int, int) fight({required bool knows}) {
         final hero = towerHeroOf(run, data)..mana = 20;
         hero.knownSpells.clear();
         if (knows) hero.knownSpells.add(data.spellSpecs['spell_arcane_bolt']!);
         final out = towerBotFight(
-            run: run, floor: floor, hero: hero, data: data, random: Random(1));
+          run: run,
+          floor: floor,
+          hero: hero,
+          data: data,
+          random: Random(1),
+        );
         expect(hero.knownSpells, hasLength(knows ? 1 : 0));
         return (out.rounds, hero.currentHealth);
       }

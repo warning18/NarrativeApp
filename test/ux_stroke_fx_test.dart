@@ -13,15 +13,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
 void main() {
-  test('every stroke skill exists and its hits follow its damage multiplier',
-      () {
-    final raw =
-        jsonDecode(File('assets/gamedata/skills.json').readAsStringSync());
+  test('every stroke skill exists and its hits follow its damage multiplier', () {
+    final raw = jsonDecode(
+      File('assets/gamedata/skills.json').readAsStringSync(),
+    );
     final skills = raw is Map
         ? raw.cast<String, dynamic>()
         : {
             for (final s in raw as List)
-              ((s as Map)['skillId'] ?? s['id']).toString(): s
+              ((s as Map)['skillId'] ?? s['id']).toString(): s,
           };
     for (final MapEntry(:key, :value) in strokeFxMap.entries) {
       final skill = skills[key] as Map?;
@@ -37,8 +37,11 @@ void main() {
       }
       if (value.split > 1) {
         // The rogue's chain: 3 hits a plain skill, 4 at x1.4 and up, 5 at x1.7.
-        expect(value.split, mult >= 1.7 ? 5 : (mult >= 1.4 ? 4 : 3),
-            reason: '$key x$mult');
+        expect(
+          value.split,
+          mult >= 1.7 ? 5 : (mult >= 1.4 ? 4 : 3),
+          reason: '$key x$mult',
+        );
         continue;
       }
       final always =
@@ -46,8 +49,8 @@ void main() {
       final want = always || mult >= 1.5
           ? 3
           : mult >= 1.4
-              ? 2
-              : 1;
+          ? 2
+          : 1;
       expect(value.hits, want, reason: '$key x$mult');
     }
   });
@@ -56,8 +59,11 @@ void main() {
     for (var total = 1; total <= 40; total++) {
       for (final hits in [3, 4, 5]) {
         final parts = splitDamage(total, hits);
-        expect(parts.fold<int>(0, (a, b) => a + b), total,
-            reason: '$total over $hits');
+        expect(
+          parts.fold<int>(0, (a, b) => a + b),
+          total,
+          reason: '$total over $hits',
+        );
         expect(parts.length, lessThanOrEqualTo(hits));
         expect(parts.every((p) => p >= 1), isTrue, reason: '$total/$hits');
       }
@@ -75,7 +81,7 @@ void main() {
       'Wind',
       'Water',
       'Light',
-      'Void'
+      'Void',
     ];
     for (final element in elements) {
       for (final kind in ['cut', 'heavy', 'impact', 'lance', 'flick', 'stab']) {
@@ -83,8 +89,10 @@ void main() {
         final plan = fx.plan;
         expect(plan.element, element);
         // The ramp colours the strokes: not the Apollo golds.
-        expect(plan.strokes.first.core.toARGB32() & 0xFFFFFF,
-            isNot(0xFFF6E0 & 0xFFFFFF));
+        expect(
+          plan.strokes.first.core.toARGB32() & 0xFFFFFF,
+          isNot(0xFFF6E0 & 0xFFFFFF),
+        );
         for (var ms = 0.0; ms <= plan.ms + 50; ms += 25) {
           final rec = ui.PictureRecorder();
           paintStrokes(Canvas(rec), plan, const Offset(100, 100), 90, ms);
@@ -100,7 +108,7 @@ void main() {
       'warrior_bastion_slam',
       'rogue_gale_cut',
       'cleric_dawn_lance',
-      'ranger_camouflage'
+      'ranger_camouflage',
     ]) {
       expect(strokeFxMap[id]!.element, isNot('None'), reason: id);
     }
@@ -156,8 +164,15 @@ void main() {
     expect(strokeFxMap['wrath_of_dawn']!.forHit(0, 5).plan.script, isNull);
     for (var ms = 0.0; ms <= 1300; ms += 25) {
       final rec = ui.PictureRecorder();
-      paintShow(Canvas(rec), rain.forHit(0, 5).plan, const Size(400, 300),
-          const Rect.fromLTWH(200, 60, 90, 90), null, 90, ms);
+      paintShow(
+        Canvas(rec),
+        rain.forHit(0, 5).plan,
+        const Size(400, 300),
+        const Rect.fromLTWH(200, 60, 90, 90),
+        null,
+        90,
+        ms,
+      );
       rec.endRecording();
     }
     final pillars = strokeFxMap['arcane_convergence']!.withMix('meteor');
@@ -165,7 +180,9 @@ void main() {
     expect(big.layers.map((l) => l.strip), ['fx_meteor']);
     expect(pillars.forHit(0, 4).plan.layers, isEmpty);
     expect(
-        strokeFxMap['arcane_convergence']!.forHit(3, 4).plan.layers, isEmpty);
+      strokeFxMap['arcane_convergence']!.forHit(3, 4).plan.layers,
+      isEmpty,
+    );
     expect(pillars.forHit(3, 4).mix, 'meteor', reason: 'the mix rides the hit');
   });
 

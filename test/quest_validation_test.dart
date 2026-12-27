@@ -11,9 +11,9 @@ Map<String, dynamic> _quest(String category, int chapter, [String next = '']) =>
 
 void main() {
   test('the shipped quests have one start and one end per main chain', () {
-    final quests =
-        json.decode(File('assets/gamedata/quests.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final quests = json.decode(
+      File('assets/gamedata/quests.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(validateQuestChapters(quests), isEmpty);
   });
 

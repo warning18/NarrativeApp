@@ -46,8 +46,7 @@ bool portUnlocked(
   Map<String, dynamic> port, {
   required int chapter,
   required Iterable<String> flags,
-}) =>
-    portChapter(port) <= chapter && meetsRequiredFlags(port, flags);
+}) => portChapter(port) <= chapter && meetsRequiredFlags(port, flags);
 
 /// Where the boat is moored: the saved port, else the home port, else the
 /// first port on the chart.

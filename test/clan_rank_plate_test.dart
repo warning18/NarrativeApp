@@ -13,11 +13,12 @@ import 'package:narrative_data_app/widgets/clan_rank_plate.dart';
 
 ClanPowerRank _r(String id, int rank, int before, int power, int was) =>
     ClanPowerRank(
-        clanId: id,
-        rank: rank,
-        previousRank: before,
-        power: power,
-        previousPower: was);
+      clanId: id,
+      rank: rank,
+      previousRank: before,
+      power: power,
+      previousPower: was,
+    );
 
 final _ranking = [
   _r('dominion', 1, 2, 60, 55),
@@ -25,28 +26,39 @@ final _ranking = [
   _r('mire', 3, 3, 25, 25),
 ];
 
-Future<void> _pump(WidgetTester tester, Widget child,
-    {AppLanguage lang = AppLanguage.en}) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Widget child, {
+  AppLanguage lang = AppLanguage.en,
+}) async {
   SharedPreferences.setMockInitialValues({'app_language': lang.name});
-  await tester.pumpWidget(ProviderScope(
-    overrides: [clanPowerRankingProvider.overrideWithValue(_ranking)],
-    child: MaterialApp(home: Scaffold(body: Center(child: child))),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [clanPowerRankingProvider.overrideWithValue(_ranking)],
+      child: MaterialApp(
+        home: Scaffold(body: Center(child: child)),
+      ),
+    ),
+  );
   await tester.pump();
   await tester.pump();
 }
 
 void main() {
-  testWidgets('the plate shows the rank and an arrow up, down or steady',
-      (tester) async {
+  testWidgets('the plate shows the rank and an arrow up, down or steady', (
+    tester,
+  ) async {
     await _pump(
-        tester,
-        const Column(children: [
+      tester,
+      const Column(
+        children: [
           ClanRankPlate(clanId: 'dominion'),
           ClanRankPlate(clanId: 'vigil'),
           ClanRankPlate(clanId: 'mire'),
           ClanRankPlate(clanId: 'choir'),
-        ]));
+        ],
+      ),
+    );
     expect(find.text('#1'), findsOneWidget);
     expect(find.text('#2'), findsOneWidget);
     String arrow(String id) =>
@@ -58,20 +70,29 @@ void main() {
     expect(find.byKey(const Key('clan_rank_plate_choir')), findsNothing);
   });
 
-  testWidgets('the Clans page line says the rank and the power change',
-      (tester) async {
+  testWidgets('the Clans page line says the rank and the power change', (
+    tester,
+  ) async {
     await _pump(tester, const ClanRankLine(clanId: 'vigil'));
-    expect(find.text('Rank 2 of 3 in power · −8 power since the last chapter'),
-        findsOneWidget);
+    expect(
+      find.text('Rank 2 of 3 in power · −8 power since the last chapter'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the line reads in French', (tester) async {
-    await _pump(tester, const ClanRankLine(clanId: 'dominion'),
-        lang: AppLanguage.fr);
+    await _pump(
+      tester,
+      const ClanRankLine(clanId: 'dominion'),
+      lang: AppLanguage.fr,
+    );
     expect(
-        find.text('Rang 1 sur 3 en puissance · +5 de puissance depuis le '
-            'dernier chapitre'),
-        findsOneWidget);
+      find.text(
+        'Rang 1 sur 3 en puissance · +5 de puissance depuis le '
+        'dernier chapitre',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a steady clan has no change in its line', (tester) async {

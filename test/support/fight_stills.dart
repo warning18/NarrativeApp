@@ -56,42 +56,47 @@ Map<String, dynamic> gameData(String name) =>
 final _enemies = gameData('enemies');
 
 Map<String, dynamic> attack([String element = 'None', int value = 2]) => {
-      'faceName': element == 'None' ? 'Slash' : element,
-      'type': 'Attack',
-      'value': value,
-      if (element != 'None') 'element': element,
-    };
-Map<String, dynamic> skillFace(String id) =>
-    {'faceName': id, 'type': 'Skill', 'value': 2, 'linkedSkillID': id};
+  'faceName': element == 'None' ? 'Slash' : element,
+  'type': 'Attack',
+  'value': value,
+  if (element != 'None') 'element': element,
+};
+Map<String, dynamic> skillFace(String id) => {
+  'faceName': id,
+  'type': 'Skill',
+  'value': 2,
+  'linkedSkillID': id,
+};
 const guard = {'faceName': 'Guard', 'type': 'Defend', 'value': 9};
 
 /// A foe's record: always the same move, [health] of health.
-Map<String, dynamic> foe(String id,
-        {int health = 60,
-        String? move,
-        Map<String, dynamic> also = const {}}) =>
-    {
-      ..._enemies[id] as Map<String, dynamic>,
-      if (_env['QA_STILLS_LANG'] == 'fr')
-        'enemyName': (_enemies[id] as Map)['enemyName_fr'],
-      if (_env['QA_STILLS_LANG'] == 'fr' &&
-          (_enemies[id] as Map).containsKey('towerName_fr'))
-        'towerName': (_enemies[id] as Map)['towerName_fr'],
-      'maxHealth': health,
-      'reaction': '',
-      'skillMoves': [
-        if (move != null)
-          {
-            'skillID': move,
-            'condition': 'Chance',
-            'requiredElement': 'None',
-            'chance': 100,
-            'healthThreshold': 0,
-            'priority': 9,
-          },
-      ],
-      ...also,
-    };
+Map<String, dynamic> foe(
+  String id, {
+  int health = 60,
+  String? move,
+  Map<String, dynamic> also = const {},
+}) => {
+  ..._enemies[id] as Map<String, dynamic>,
+  if (_env['QA_STILLS_LANG'] == 'fr')
+    'enemyName': (_enemies[id] as Map)['enemyName_fr'],
+  if (_env['QA_STILLS_LANG'] == 'fr' &&
+      (_enemies[id] as Map).containsKey('towerName_fr'))
+    'towerName': (_enemies[id] as Map)['towerName_fr'],
+  'maxHealth': health,
+  'reaction': '',
+  'skillMoves': [
+    if (move != null)
+      {
+        'skillID': move,
+        'condition': 'Chance',
+        'requiredElement': 'None',
+        'chance': 100,
+        'healthThreshold': 0,
+        'priority': 9,
+      },
+  ],
+  ...also,
+};
 
 /// A fight on screen, and what a scene does with it.
 class Scene {
@@ -115,7 +120,8 @@ class Scene {
     for (var i = 0; i < n; i++) {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 4)));
+        () => Future<void>.delayed(const Duration(milliseconds: 4)),
+      );
     }
   }
 
@@ -172,30 +178,33 @@ class Scene {
 
 /// A scene: who fights whom, where, and what is pictured.
 class Still {
-  const Still(this.name, this.play,
-      {this.calling = 'warrior',
-      required this.faces,
-      required this.foes,
-      this.floor = 3,
-      this.descent = false,
-      this.affixes = const [],
-      this.elite = false,
-      this.session = const {},
-      this.armourMeter = false,
-      this.sky,
-      this.skyPairs = false,
-      this.anomaly,
-      this.runRules,
-      this.ambush = false,
-      this.dark = false,
-      this.onFirstRoll,
-      this.dieSheet,
-      this.onFirstFrame,
-      this.read = 20,
-      this.winLoot,
-      this.descentRun = false,
-      this.coreSleeps = false,
-      this.seed = 7});
+  const Still(
+    this.name,
+    this.play, {
+    this.calling = 'warrior',
+    required this.faces,
+    required this.foes,
+    this.floor = 3,
+    this.descent = false,
+    this.affixes = const [],
+    this.elite = false,
+    this.session = const {},
+    this.armourMeter = false,
+    this.sky,
+    this.skyPairs = false,
+    this.anomaly,
+    this.runRules,
+    this.ambush = false,
+    this.dark = false,
+    this.onFirstRoll,
+    this.dieSheet,
+    this.onFirstFrame,
+    this.read = 20,
+    this.winLoot,
+    this.descentRun = false,
+    this.coreSleeps = false,
+    this.seed = 7,
+  });
   final String name, calling;
   final Future<void> Function(Scene s) play;
   final List<Map<String, dynamic>> faces;
@@ -252,8 +261,14 @@ class Still {
 
 /// Opens [still]'s fight, up to the first Roll.
 Future<Scene> openStill(
-    WidgetTester tester, Still still, AppLanguage lang, String folder,
-    {Size? size, (double, double)? bars, double dpr = 1}) async {
+  WidgetTester tester,
+  Still still,
+  AppLanguage lang,
+  String folder, {
+  Size? size,
+  (double, double)? bars,
+  double dpr = 1,
+}) async {
   final asked = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final page = size ?? Size(double.parse(asked[0]), double.parse(asked[1]));
   mockTts();
@@ -269,29 +284,37 @@ Future<Scene> openStill(
       },
     }),
     if (still.descentRun)
-      ...runPrefs152(descentStart(
-              seed: 0,
-              raceId: 'human',
-              professionId: still.calling,
-              data: data152)
-          .copyWith(floor: still.floor))
+      ...runPrefs152(
+        descentStart(
+          seed: 0,
+          raceId: 'human',
+          professionId: still.calling,
+          data: data152,
+        ).copyWith(floor: still.floor),
+      )
     else if (still.runRules != null)
-      ...runPrefs152(towerStart(
+      ...runPrefs152(
+        towerStart(
           seed: 0,
           raceId: 'human',
           professionId: still.calling,
           rules: still.runRules!,
-          data: data152)),
+          data: data152,
+        ),
+      ),
   });
   usePhone(tester, page * dpr, pixelRatio: dpr, bars: bars ?? _bars);
   final boundary = GlobalKey();
   await tester.pumpWidget(const SizedBox());
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(),
       overrides: [
         fightRandomProvider.overrideWithValue(() => Random(still.seed)),
       ],
-      child: RepaintBoundary(key: boundary, child: const MyApp())));
+      child: RepaintBoundary(key: boundary, child: const MyApp()),
+    ),
+  );
   final scene = Scene(tester, still.name, lang, folder, boundary);
   await settleRounds(tester, rounds: 14, realMs: 60);
   await pushStill(scene, still);
@@ -301,93 +324,107 @@ Future<Scene> openStill(
 /// Opens [still]'s fight in the app [scene] already runs, as a player goes
 /// from one fight to the next (what the app keeps is kept); [onFrame] is told
 /// of every frame drawn from the entrance to the first Roll.
-Future<void> pushStill(Scene scene, Still still,
-    {void Function()? onFrame}) async {
+Future<void> pushStill(
+  Scene scene,
+  Still still, {
+  void Function()? onFrame,
+}) async {
   final tester = scene.tester;
   final lang = scene.lang;
   final c = scene.container;
-  await tester
-      .runAsync(() => c.read(appLanguageProvider.notifier).setLanguage(lang));
-  await tester.runAsync(() => c
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': still.calling,
-        'ownedDiceIds': ['qa_die'],
-        'equippedDiceId': 'qa_die',
-        'maxHealth': 90,
-        'currentHealth': 90,
-        'potionCount': 2,
-        'antidoteCount': 1,
-        ...still.session,
-      })));
+  await tester.runAsync(
+    () => c.read(appLanguageProvider.notifier).setLanguage(lang),
+  );
+  await tester.runAsync(
+    () => c
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': still.calling,
+            'ownedDiceIds': ['qa_die'],
+            'equippedDiceId': 'qa_die',
+            'maxHealth': 90,
+            'currentHealth': 90,
+            'potionCount': 2,
+            'antidoteCount': 1,
+            ...still.session,
+          }),
+        ),
+  );
   final events = c.read(fightEventsProvider);
   final a = events.hits.listen(scene.hits.add);
   final b = events.ended.listen((e) => scene.won = e.won);
   addTearDown(a.cancel);
   addTearDown(b.cancel);
   final (id, record) = still.foes.first;
-  tester.state<NavigatorState>(find.byType(Navigator).first).push(
-      MaterialPageRoute<bool>(
+  tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => TowerNight(
+            floor: still.floor,
+            frames: false,
+            sky: true,
+            snow: !simpleFightPage,
+            skyOverlay: !simpleFightPage,
+            drift: false,
+            child: FightPlateOverride(
+              asset: still.descent
+                  ? simpleFightPlate(floor: still.floor, descent: true) ??
+                        descentPlate(still.floor)
+                  : simpleFightPlate(floor: still.floor, descent: false) ??
+                        towerFloorPlate(still.floor) ??
+                        towerBackdropAsset(towerPlateBandOf(still.floor)),
+              boardStage: FightStage.hall,
               floor: still.floor,
-              frames: false,
-              sky: true,
-              snow: !simpleFightPage,
-              skyOverlay: !simpleFightPage,
-              drift: false,
-              child: FightPlateOverride(
-                  asset: still.descent
-                      ? simpleFightPlate(floor: still.floor, descent: true) ??
-                          descentPlate(still.floor)
-                      : simpleFightPlate(floor: still.floor, descent: false) ??
-                          towerFloorPlate(still.floor) ??
-                          towerBackdropAsset(towerPlateBandOf(still.floor)),
-                  boardStage: FightStage.hall,
-                  floor: still.floor,
-                  child: FightScreen(
-                    towerWinLoot:
-                        still.winLoot == null ? null : () => still.winLoot,
-                    enemyId: id,
-                    enemy: record,
-                    onFirstRoll: still.onFirstRoll,
-                    dieSheet: still.dieSheet,
-                    additionalEnemyIds: [
-                      for (final f in still.foes.skip(1)) f.$1,
-                    ],
-                    additionalEnemies: {
-                      for (final f in still.foes.skip(1)) f.$1: f.$2,
-                    },
-                    modifiers: EncounterModifiers(
-                      tower: true,
-                      towerCoreSleeps: still.coreSleeps,
-                      armourMeter: still.armourMeter,
-                      calmOpening: !still.elite && !still.ambush,
-                      noAmbush: !still.ambush,
-                      forcedCondition: still.ambush
-                          ? BattlefieldCondition.ambush
-                          : still.dark
-                              ? BattlefieldCondition.dark
-                              : null,
-                      forcedGoal: FightGoal.slay,
-                      towerFloor: still.floor,
-                      forceElite: still.elite,
-                      sky: still.sky,
-                      towerSkyPairs: still.skyPairs,
-                      forcedAnomaly: forcedFieldAnomaly(still.anomaly),
-                      forcedAffixes: still.affixes,
-                      foeDice: true,
-                      foeDiceRead: still.read,
-                      towerMageMana: still.calling == 'mage' ? 4 : 0,
-                    ),
-                  )))));
+              child: FightScreen(
+                towerWinLoot: still.winLoot == null
+                    ? null
+                    : () => still.winLoot,
+                enemyId: id,
+                enemy: record,
+                onFirstRoll: still.onFirstRoll,
+                dieSheet: still.dieSheet,
+                additionalEnemyIds: [for (final f in still.foes.skip(1)) f.$1],
+                additionalEnemies: {
+                  for (final f in still.foes.skip(1)) f.$1: f.$2,
+                },
+                modifiers: EncounterModifiers(
+                  tower: true,
+                  towerCoreSleeps: still.coreSleeps,
+                  armourMeter: still.armourMeter,
+                  calmOpening: !still.elite && !still.ambush,
+                  noAmbush: !still.ambush,
+                  forcedCondition: still.ambush
+                      ? BattlefieldCondition.ambush
+                      : still.dark
+                      ? BattlefieldCondition.dark
+                      : null,
+                  forcedGoal: FightGoal.slay,
+                  towerFloor: still.floor,
+                  forceElite: still.elite,
+                  sky: still.sky,
+                  towerSkyPairs: still.skyPairs,
+                  forcedAnomaly: forcedFieldAnomaly(still.anomaly),
+                  forcedAffixes: still.affixes,
+                  foeDice: true,
+                  foeDiceRead: still.read,
+                  towerMageMana: still.calling == 'mage' ? 4 : 0,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
   if (still.onFirstFrame != null) {
     // The first frame the fight's scene is drawn (its data loaded, the
     // fight started): the hero's place is on the page.
     final hero = find.byKey(const Key('simple_hero'));
     for (var i = 0; i < 200 && hero.evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)));
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
+      );
       await tester.pump();
     }
     still.onFirstFrame!();
@@ -412,8 +449,13 @@ Future<void> pushStill(Scene scene, Still still,
 
 /// The fight of [run], opened as a player does; [again]: left after the first
 /// roll (the app closed), and taken up.
-Future<Scene> openStillRun(WidgetTester tester, String name, TowerRun run,
-    AppLanguage lang, String folder) async {
+Future<Scene> openStillRun(
+  WidgetTester tester,
+  String name,
+  TowerRun run,
+  AppLanguage lang,
+  String folder,
+) async {
   final size = (_env['QA_STILLS_SIZE'] ?? '360x800').split('x');
   final boundary = GlobalKey();
   mockTts();
@@ -423,8 +465,11 @@ Future<Scene> openStillRun(WidgetTester tester, String name, TowerRun run,
     'tower_auto_first_roll': false,
     ...runPrefs152(run),
   });
-  usePhone(tester, Size(double.parse(size[0]), double.parse(size[1])),
-      bars: _bars);
+  usePhone(
+    tester,
+    Size(double.parse(size[0]), double.parse(size[1])),
+    bars: _bars,
+  );
   await tester.pumpWidget(const SizedBox());
   final scene = Scene(tester, name, lang, folder, boundary);
   await reopenStill(scene);
@@ -433,13 +478,18 @@ Future<Scene> openStillRun(WidgetTester tester, String name, TowerRun run,
 
 Future<void> reopenStill(Scene scene) async {
   final tester = scene.tester;
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(),
-      child: RepaintBoundary(key: scene.boundary, child: const MyApp())));
+      child: RepaintBoundary(key: scene.boundary, child: const MyApp()),
+    ),
+  );
   await settleRounds(tester, rounds: 14, realMs: 60);
-  await tester.runAsync(() => scene.container
-      .read(appLanguageProvider.notifier)
-      .setLanguage(scene.lang));
+  await tester.runAsync(
+    () => scene.container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(scene.lang),
+  );
   Future<void> tap(Finder f) async {
     for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
       await scene.tick(2);
@@ -464,7 +514,8 @@ Future<void> reopenStill(Scene scene) async {
   await tap(find.byKey(const Key('tower_continue')));
   if (!await scene.page.enter()) {
     await tap(
-        keyed((k) => k.startsWith('tower_fight') && !k.contains('faces')));
+      keyed((k) => k.startsWith('tower_fight') && !k.contains('faces')),
+    );
     final enter = trFor(scene.lang, 'enter_battle_button');
     await scene.page.enter();
     // A giant's entrance may swallow the first press.

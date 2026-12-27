@@ -20,14 +20,17 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final plans = cityPlanRecordsFrom(_table('city_plans'));
   CityPlanRecord planOf(String nodeId) =>
       plans[geo.locationOfNode(story.nodeFor(nodeId))!.id]!;
@@ -51,8 +54,10 @@ void main() {
       expect(doorstep.at, record.doorstepOf(building.id), reason: id);
     }
     // The toll booth on the Stone Bridge, by its plan name.
-    expect(sceneStreetOf(geo, planOf('260'), story.nodeFor('260'))!.name,
-        planOf('260').nameOf('alster_b032', french: false));
+    expect(
+      sceneStreetOf(geo, planOf('260'), story.nodeFor('260'))!.name,
+      planOf('260').nameOf('alster_b032', french: false),
+    );
   });
 
   test('an untagged doorstep scene keeps its geography building', () {
@@ -60,8 +65,10 @@ void main() {
     expect(node.sceneInStreet, isFalse);
     final street = sceneStreetOf(geo, planOf('300'), node)!;
     expect(street.id, 'alster_family_house');
-    expect(sceneDoorstep(geo, planOf('300'), node)!.buildingId,
-        planOf('300').anchors['300']);
+    expect(
+      sceneDoorstep(geo, planOf('300'), node)!.buildingId,
+      planOf('300').anchors['300'],
+    );
     // A scene in the street of neither plays nowhere's street.
     expect(sceneStreetOf(geo, planOf('270'), story.nodeFor('270')), isNull);
     expect(scenePlaysInStreet(geo, story.nodeFor('270')), isFalse);

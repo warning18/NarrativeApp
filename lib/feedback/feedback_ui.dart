@@ -14,7 +14,8 @@ import 'feedback_notes.dart';
 /// One key per app (per ProviderScope), so a restarted app never inherits
 /// the old navigator and its routes.
 final feedbackNavigatorKeyProvider = Provider<GlobalKey<NavigatorState>>(
-    (ref) => GlobalKey<NavigatorState>(debugLabel: 'app_navigator'));
+  (ref) => GlobalKey<NavigatorState>(debugLabel: 'app_navigator'),
+);
 
 /// The width of the slot a Tower header keeps for the button.
 const double feedbackSlotWidth = 44;
@@ -102,68 +103,89 @@ class FeedbackButton extends ConsumerWidget {
 
   /// In the Tower's header: round, whole, ringed, the count a red badge.
   Widget _headerButton(int count) => SizedBox(
-        key: const Key('feedback_button_header'),
-        width: feedbackButtonSize,
-        height: feedbackButtonSize,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Container(
-            width: feedbackButtonSize,
-            height: feedbackButtonSize,
-            decoration: BoxDecoration(
-                color: const Color(0xE6101014),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white70, width: 1.5)),
-            child: const Icon(Icons.rate_review_outlined,
-                size: IconSize.inline, color: Colors.white),
+    key: const Key('feedback_button_header'),
+    width: feedbackButtonSize,
+    height: feedbackButtonSize,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: feedbackButtonSize,
+          height: feedbackButtonSize,
+          decoration: BoxDecoration(
+            color: const Color(0xE6101014),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white70, width: 1.5),
           ),
-          if (count > 0)
-            Positioned(
-              right: -4,
-              top: -4,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                decoration: BoxDecoration(
-                    color: const Color(0xFFB3141B),
-                    borderRadius: BorderRadius.circular(8)),
-                child: Text('$count',
-                    key: const Key('feedback_count'),
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        height: 1,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.none)),
+          child: const Icon(
+            Icons.rate_review_outlined,
+            size: IconSize.inline,
+            color: Colors.white,
+          ),
+        ),
+        if (count > 0)
+          Positioned(
+            right: -4,
+            top: -4,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              decoration: BoxDecoration(
+                color: const Color(0xFFB3141B),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '$count',
+                key: const Key('feedback_count'),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  height: 1,
+                  fontWeight: FontWeight.w700,
+                  decoration: TextDecoration.none,
+                ),
               ),
             ),
-        ]),
-      );
+          ),
+      ],
+    ),
+  );
 
   /// Elsewhere: the small tab in the status bar's strip, as it always was.
   Widget _stripButton(int count) => Opacity(
-        opacity: 0.7,
-        child: Container(
-          height: 20,
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          decoration: BoxDecoration(
-              color: const Color(0xCC000000),
-              borderRadius: BorderRadius.circular(4)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.rate_review_outlined,
-                size: IconSize.inline, color: Colors.white),
-            if (count > 0) ...[
-              const SizedBox(width: 3),
-              Text('$count',
-                  key: const Key('feedback_count'),
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      height: 1,
-                      fontWeight: FontWeight.w700,
-                      decoration: TextDecoration.none)),
-            ],
-          ]),
-        ),
-      );
+    opacity: 0.7,
+    child: Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xCC000000),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.rate_review_outlined,
+            size: IconSize.inline,
+            color: Colors.white,
+          ),
+          if (count > 0) ...[
+            const SizedBox(width: 3),
+            Text(
+              '$count',
+              key: const Key('feedback_count'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                height: 1,
+                fontWeight: FontWeight.w700,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 
   /// Whether the note sheet is open: a second tap on the button closes it.
   static bool _sheetOpen = false;
@@ -181,8 +203,13 @@ class FeedbackButton extends ConsumerWidget {
     // What the app shows is read now, before the sheet covers it.
     final page = routes.topPage;
     final overlay = routes.overlayOpen;
-    final probe =
-        captureFeedback(ref, nav, comment: '', page: page, overlay: overlay);
+    final probe = captureFeedback(
+      ref,
+      nav,
+      comment: '',
+      page: page,
+      overlay: overlay,
+    );
     _sheetOpen = true;
     try {
       await showModalBottomSheet<void>(
@@ -223,13 +250,18 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     final comment = _text.text.trim();
     if (comment.isEmpty) return;
     final p = widget.probe;
-    await ref.read(feedbackNotesProvider.notifier).add(FeedbackNote(
-        comment: comment,
-        screen: p.screen,
-        time: p.time,
-        lines: p.lines,
-        tower: p.tower,
-        fight: p.fight));
+    await ref
+        .read(feedbackNotesProvider.notifier)
+        .add(
+          FeedbackNote(
+            comment: comment,
+            screen: p.screen,
+            time: p.time,
+            lines: p.lines,
+            tower: p.tower,
+            fight: p.fight,
+          ),
+        );
     if (!mounted) return;
     _text.clear();
     setState(() => _said = tr(ref, 'feedback_added'));
@@ -250,10 +282,13 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
           children: [
             Text(tr(ref, 'feedback_title'), style: theme.textTheme.titleMedium),
             const SizedBox(height: 2),
-            Text('${tr(ref, 'feedback_about')}: ${widget.probe.screen}',
-                key: const Key('feedback_screen'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              '${tr(ref, 'feedback_about')}: ${widget.probe.screen}',
+              key: const Key('feedback_screen'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 10),
             TextField(
               key: const Key('feedback_text'),
@@ -278,8 +313,10 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 child: Text(_said, key: const Key('feedback_said')),
               ),
             const Divider(height: 24),
-            Text(tr(ref, 'feedback_saved').replaceAll('{n}', '${notes.length}'),
-                style: theme.textTheme.labelLarge),
+            Text(
+              tr(ref, 'feedback_saved').replaceAll('{n}', '${notes.length}'),
+              style: theme.textTheme.labelLarge,
+            ),
             const SizedBox(height: 6),
             if (notes.isEmpty)
               Text(tr(ref, 'feedback_empty'), style: theme.textTheme.bodySmall)
@@ -288,46 +325,53 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                      '${i + 1}. ${notes[i].screen}: '
-                      '${notes[i].comment.replaceAll('\n', ' ')}',
-                      key: Key('feedback_note_$i'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium),
+                    '${i + 1}. ${notes[i].screen}: '
+                    '${notes[i].comment.replaceAll('\n', ' ')}',
+                    key: Key('feedback_note_$i'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
             const SizedBox(height: 8),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  key: const Key('feedback_copy'),
-                  onPressed: notes.isEmpty
-                      ? null
-                      : () async {
-                          await copyFeedback(notes);
-                          if (!mounted) return;
-                          setState(() => _said = tr(ref, 'feedback_copied')
-                              .replaceAll('{n}', '${notes.length}'));
-                        },
-                  child: Text(tr(ref, 'feedback_copy_all')),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('feedback_copy'),
+                    onPressed: notes.isEmpty
+                        ? null
+                        : () async {
+                            await copyFeedback(notes);
+                            if (!mounted) return;
+                            setState(
+                              () => _said = tr(
+                                ref,
+                                'feedback_copied',
+                              ).replaceAll('{n}', '${notes.length}'),
+                            );
+                          },
+                    child: Text(tr(ref, 'feedback_copy_all')),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton(
-                  key: const Key('feedback_clear'),
-                  onPressed: notes.isEmpty
-                      ? null
-                      : () async {
-                          await ref
-                              .read(feedbackNotesProvider.notifier)
-                              .clear();
-                          if (!mounted) return;
-                          setState(() => _said = tr(ref, 'feedback_cleared'));
-                        },
-                  child: Text(tr(ref, 'feedback_clear')),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    key: const Key('feedback_clear'),
+                    onPressed: notes.isEmpty
+                        ? null
+                        : () async {
+                            await ref
+                                .read(feedbackNotesProvider.notifier)
+                                .clear();
+                            if (!mounted) return;
+                            setState(() => _said = tr(ref, 'feedback_cleared'));
+                          },
+                    child: Text(tr(ref, 'feedback_clear')),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ],
         ),
       ),

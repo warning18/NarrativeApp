@@ -29,14 +29,14 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun at(int seed, int floor) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: data,
-          // A die in the bag beside the one in play, to pick again.
-          startUnlocks: const ['flame_die'],
-          unlocksOwned: towerAllUnlocked.unlocksOwned)
-      .copyWith(floor: floor, fightOpen: true);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    // A die in the bag beside the one in play, to pick again.
+    startUnlocks: const ['flame_die'],
+    unlocksOwned: towerAllUnlocked.unlocksOwned,
+  ).copyWith(floor: floor, fightOpen: true);
 
   /// Everything the fight of [run]'s floor is set up with, but the die.
   String fightOf(TowerRun run) {
@@ -60,8 +60,10 @@ void main() {
     final left = towerLeaveFight(open);
     expect(left.fightOpen, isFalse);
     expect(left.fightBegun, isFalse);
-    expect({...left.toJson()}..remove('fightOpen'),
-        {...open.toJson()}..remove('fightOpen'));
+    expect(
+      {...left.toJson()}..remove('fightOpen'),
+      {...open.toJson()}..remove('fightOpen'),
+    );
     // Once begun there is nothing to leave.
     final begun = towerBeginFight(open);
     expect(begun.fightBegun, isTrue);
@@ -82,8 +84,11 @@ void main() {
         for (final die in dice.where((d) => !d.inPlay)) {
           final other = towerRepickDie(open, data, die.id);
           expect(other.dieChoice, die.id);
-          expect(fightOf(other), first,
-              reason: 'seed $seed floor $floor die ${die.id}');
+          expect(
+            fightOf(other),
+            first,
+            reason: 'seed $seed floor $floor die ${die.id}',
+          );
           repicked++;
         }
       }
@@ -120,8 +125,11 @@ void main() {
         final run = at(seed, floor).copyWith(fightOpen: false);
         final step = towerLandingStepOf(run, data);
         final choice = towerChoiceBeforeFight(run, data);
-        expect(choice, step == TowerLandingStep.fight ? isNull : step,
-            reason: 'seed $seed floor $floor');
+        expect(
+          choice,
+          step == TowerLandingStep.fight ? isNull : step,
+          reason: 'seed $seed floor $floor',
+        );
       }
     }
   });
@@ -133,7 +141,8 @@ void main() {
         final run = at(seed, floor).copyWith(fightOpen: false);
         final event = towerEventOf(run, data);
         final banner = towerSetbackOnBanner(run, data);
-        final holds = event?.kind == TowerEventKind.test &&
+        final holds =
+            event?.kind == TowerEventKind.test &&
             !event!.revisit &&
             event.setbacksLeft > 0 &&
             towerLandingStepOf(run, data) == TowerLandingStep.fight;
@@ -167,8 +176,10 @@ void main() {
       final f = towerFloorOf(run, data);
       if (f.elitePack && !f.elite) {
         packs++;
-        final e = effects.firstWhere((e) => e.id == 'elite_pack',
-            orElse: () => throw TestFailure('$where: no elite_pack in $ids'));
+        final e = effects.firstWhere(
+          (e) => e.id == 'elite_pack',
+          orElse: () => throw TestFailure('$where: no elite_pack in $ids'),
+        );
         expect(e.kind, TowerFloorEffectKind.elite);
         expect(e.nameKey, 'tower_floor_elite_pack');
       }
@@ -180,14 +191,20 @@ void main() {
       }
       // The Descent's Elite nodes, where packs are Elites (towerShortcutFloor).
       final start = descentStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       for (final node in descentMapOfRun(start).nodes.values) {
         if (node.depth < 2) continue;
         check(
-            start.copyWith(
-                floor: node.depth,
-                path: [for (var d = 1; d < node.depth; d++) '', node.id]),
-            'descent $seed ${node.id}');
+          start.copyWith(
+            floor: node.depth,
+            path: [for (var d = 1; d < node.depth; d++) '', node.id],
+          ),
+          'descent $seed ${node.id}',
+        );
       }
     }
     expect(packs, greaterThan(0), reason: 'no Elite pack met');

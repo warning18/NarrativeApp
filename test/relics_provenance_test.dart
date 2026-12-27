@@ -23,17 +23,19 @@ import 'package:narrative_data_app/widgets/item_lore.dart';
 
 import 'player_session_provider_test.dart' show baseSession, notifierWith;
 
-Map<String, dynamic> _gear(String id,
-        {String rarity = 'Rare', int lootChapter = 1}) =>
-    {
-      'id': id,
-      'itemName': id,
-      'itemType': 'Weapon',
-      'isEquippable': true,
-      'equipSlot': 'Weapon',
-      'rarity': rarity,
-      'lootChapter': lootChapter,
-    };
+Map<String, dynamic> _gear(
+  String id, {
+  String rarity = 'Rare',
+  int lootChapter = 1,
+}) => {
+  'id': id,
+  'itemName': id,
+  'itemType': 'Weapon',
+  'isEquippable': true,
+  'equipSlot': 'Weapon',
+  'rarity': rarity,
+  'lootChapter': lootChapter,
+};
 
 const LootContext _context = LootContext(chapter: 5);
 
@@ -45,8 +47,10 @@ void main() {
       expect(gearRaritiesFor(ChestTier.gold), contains('Relic'));
       expect(gearRaritiesFor(ChestTier.voidTier), contains('Relic'));
       expect(gearRaritiesFor(ChestTier.silver), isNot(contains('Relic')));
-      expect(
-          gearRaritiesFor(ChestTier.wooden, rareOnly: true), {'Rare', 'Relic'});
+      expect(gearRaritiesFor(ChestTier.wooden, rareOnly: true), {
+        'Rare',
+        'Relic',
+      });
       final items = {
         'relic': _gear('relic', rarity: 'Relic', lootChapter: 1),
         'old_rare': _gear('old_rare', lootChapter: 1),
@@ -86,15 +90,19 @@ void main() {
       expect(once, {'sword': here});
       final again = withItemOrigins(once, ['sword', 'helm'], later);
       expect(again, {'sword': here, 'helm': later});
-      expect(identical(withItemOrigins(again, ['sword'], later), again), isTrue,
-          reason: 'nothing new: the same map');
+      expect(
+        identical(withItemOrigins(again, ['sword'], later), again),
+        isTrue,
+        reason: 'nothing new: the same map',
+      );
       expect(identical(withItemOrigins(again, ['axe'], null), again), isTrue);
       expect(withItemOrigins(const {}, ['', 'x'], here), {'x': here});
     });
 
     test('every adding method records it once', () async {
       final notifier = await notifierWith(
-          baseSession(activeQuestIds: ['q_a', 'q_b'], gold: 500));
+        baseSession(activeQuestIds: ['q_a', 'q_b'], gold: 500),
+      );
       await notifier.completeQuest('q_a', rewardItemId: 'sword', origin: here);
       expect(notifier.state.itemOrigins, {'sword': here});
       // The same sword a second time keeps the first origin.
@@ -103,7 +111,10 @@ void main() {
       expect(notifier.state.inventoryItemIds, ['sword', 'sword']);
       await notifier.applyChoiceEffects(itemId: 'charm', origin: later);
       await notifier.applyCombatResult(
-          hpAfter: 50, itemsGained: const ['helm', 'sword'], origin: later);
+        hpAfter: 50,
+        itemsGained: const ['helm', 'sword'],
+        origin: later,
+      );
       await notifier.completeZone('z', rewardItemId: 'ring', origin: later);
       await notifier.buyItem('shop', 'cloak', 10, 5, origin: later);
       expect(notifier.state.itemOrigins, {
@@ -114,21 +125,25 @@ void main() {
         'cloak': later,
       });
       // A potion becomes charges, never a pack entry: no origin.
-      await notifier.completeQuest('q_c',
-          rewardItemId: 'potion_minor',
-          rewardItem: const {'itemType': 'Potion'},
-          origin: later);
+      await notifier.completeQuest(
+        'q_c',
+        rewardItemId: 'potion_minor',
+        rewardItem: const {'itemType': 'Potion'},
+        origin: later,
+      );
       expect(notifier.state.itemOrigins.containsKey('potion_minor'), isFalse);
     });
 
     test('the save round-trips, and an older save has none', () {
       final session = baseSession().copyWith(
-          inventoryItemIds: const ['sword'], itemOrigins: {'sword': here});
+        inventoryItemIds: const ['sword'],
+        itemOrigins: {'sword': here},
+      );
       final json = jsonDecode(jsonEncode(session.toJson()));
       final back = PlayerSession.fromJson(json as Map<String, dynamic>);
       expect(back.itemOrigins, {'sword': here});
       expect(json['itemOrigins'], {
-        'sword': {'placeId': 'alster_lower_town', 'chapter': 1}
+        'sword': {'placeId': 'alster_lower_town', 'chapter': 1},
       });
       final old = Map<String, dynamic>.from(json)..remove('itemOrigins');
       expect(PlayerSession.fromJson(old).itemOrigins, isEmpty);
@@ -140,26 +155,37 @@ void main() {
     });
 
     test('the line names the place mid-sentence, or the chapter alone', () {
-      final geography = Geography.parse(geography: {
-        'alster_lower_town': {
-          'level': 'district',
-          'name': 'The Lower Town',
-          'name_fr': 'La Ville basse',
+      final geography = Geography.parse(
+        geography: {
+          'alster_lower_town': {
+            'level': 'district',
+            'name': 'The Lower Town',
+            'name_fr': 'La Ville basse',
+          },
         },
-      });
-      expect(itemOriginLineFor(here, geography, AppLanguage.en),
-          'Yours since the Lower Town, chapter 1');
-      expect(itemOriginLineFor(here, geography, AppLanguage.fr),
-          'À vous depuis la Ville basse, chapitre 1');
-      expect(itemOriginLineFor(later, geography, AppLanguage.en),
-          'Yours since chapter 2');
-      expect(itemOriginLineFor(later, geography, AppLanguage.fr),
-          'À vous depuis le chapitre 2');
+      );
+      expect(
+        itemOriginLineFor(here, geography, AppLanguage.en),
+        'Yours since the Lower Town, chapter 1',
+      );
+      expect(
+        itemOriginLineFor(here, geography, AppLanguage.fr),
+        'À vous depuis la Ville basse, chapitre 1',
+      );
+      expect(
+        itemOriginLineFor(later, geography, AppLanguage.en),
+        'Yours since chapter 2',
+      );
+      expect(
+        itemOriginLineFor(later, geography, AppLanguage.fr),
+        'À vous depuis le chapitre 2',
+      );
       expect(itemOriginLineFor(null, geography, AppLanguage.en), isNull);
     });
 
-    testWidgets('the inventory sheet shows lore, rarity and provenance',
-        (tester) async {
+    testWidgets('the inventory sheet shows lore, rarity and provenance', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({
         'app_language': 'en',
         'tutorial_enabled': false,
@@ -186,34 +212,48 @@ void main() {
       container.read(appLanguageProvider);
       final notifier = container.read(playerSessionProvider.notifier);
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
-      await tester.runAsync(() => notifier.loadSession(baseSession().copyWith(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.runAsync(
+        () => notifier.loadSession(
+          baseSession().copyWith(
             inventoryItemIds: const ['saint_bone'],
             itemOrigins: {'saint_bone': here},
-          )));
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: InventoryScreen()),
-      ));
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: InventoryScreen()),
+        ),
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await tester.pumpAndSettle();
 
       // The row says the rarity in its one quiet line.
       expect(
-          find.descendant(
-              of: find.byKey(const Key('inv_row_saint_bone')),
-              matching: find.textContaining('Relic')),
-          findsOneWidget);
+        find.descendant(
+          of: find.byKey(const Key('inv_row_saint_bone')),
+          matching: find.textContaining('Relic'),
+        ),
+        findsOneWidget,
+      );
       await tester.ensureVisible(find.text('Saint’s Knucklebone'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Saint’s Knucklebone'));
       await tester.pumpAndSettle();
-      expect(find.text('A finger-bone the Reliquary swore it had burned.'),
-          findsOneWidget);
+      expect(
+        find.text('A finger-bone the Reliquary swore it had burned.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('item_origin')), findsOneWidget);
       expect(
-          find.text('Yours since the Lower Town, chapter 1'), findsOneWidget);
+        find.text('Yours since the Lower Town, chapter 1'),
+        findsOneWidget,
+      );
       expect(find.text('Relic'), findsOneWidget, reason: 'the sheet\'s tag');
       expect(tester.takeException(), isNull);
     });

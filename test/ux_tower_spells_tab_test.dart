@@ -17,15 +17,19 @@ void main() {
     expect(towerTabOf(TowerRewardKind.skill), TowerBookmark.dice);
   });
 
-  testWidgets('the Spells tab lists the known spells and opens their info',
-      (tester) async {
+  testWidgets('the Spells tab lists the known spells and opens their info', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     // A calling that starts with no spell and may learn some: the Carver
     // casts none from rules 27 (#1854), the mage starts with two.
-    final run = climb152(5, calling: 'rogue').copyWith(floor: 5, taken: {
-      1: const TowerReward(TowerRewardKind.spell, id: 'spell_arcane_bolt'),
-      2: const TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
-    });
+    final run = climb152(5, calling: 'rogue').copyWith(
+      floor: 5,
+      taken: {
+        1: const TowerReward(TowerRewardKind.spell, id: 'spell_arcane_bolt'),
+        2: const TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
+      },
+    );
     final rig = Rig152(tester, '/tmp/ux_spells_tab', AppLanguage.en);
     rig.listen();
     await rig.boot(runPrefs152(run), size: const Size(412, 892), fightSeed: 7);
@@ -34,12 +38,18 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_bookmark_spells')));
     await rig.settle(30);
     expect(
-        find.byKey(const Key('tower_spell_spell_arcane_bolt')), findsOneWidget);
+      find.byKey(const Key('tower_spell_spell_arcane_bolt')),
+      findsOneWidget,
+    );
     expect(
-        find.byKey(const Key('tower_spell_spell_ember_wave')), findsOneWidget);
+      find.byKey(const Key('tower_spell_spell_ember_wave')),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('tower_spells_list')), findsOneWidget);
-    expect(find.byKey(const Key('tower_spell_mana_spell_arcane_bolt')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('tower_spell_mana_spell_arcane_bolt')),
+      findsOneWidget,
+    );
     expect(find.text('2 Mana'), findsOneWidget);
     final row = find.byKey(const Key('tower_spell_spell_arcane_bolt'));
     await tester.tap(row);

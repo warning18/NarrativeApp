@@ -25,6 +25,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -36,24 +37,26 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      events: 0,
-      rules: 2);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    events: 0,
+    rules: 2,
+  );
   final shots = Platform.environment['UX_SHOTS'];
 
   // The gifts of the three start clans; and a run whose Mire stands at the
   // oath's step (three of its gifts taken), its oath on the table.
   final gifts = start.copyWith(
-      status: TowerStatus.choosing,
-      table: TowerTableKind.levelUp,
-      offer: const [
-        TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
-        TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
-        TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
-      ]);
+    status: TowerStatus.choosing,
+    table: TowerTableKind.levelUp,
+    offer: const [
+      TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
+      TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
+      TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
+    ],
+  );
   final oath = start.copyWith(
     floor: 4,
     status: TowerStatus.choosing,
@@ -77,22 +80,31 @@ void main() {
   // On rules 2 the loot table comes first; none taken, the Level Up table
   // follows with the oath in front.
   final pity = towerPick(
-      towerAfterFight(
-          start.copyWith(floor: 16, levelUps: {
-            for (var f = 1; f <= 2; f++)
-              f: const [
-                TowerReward(TowerRewardKind.skill,
-                    id: 'human_resolve', clan: 'mire'),
-              ],
-          }),
-          data,
-          won: true,
-          healthLeft: start.health),
+    towerAfterFight(
+      start.copyWith(
+        floor: 16,
+        levelUps: {
+          for (var f = 1; f <= 2; f++)
+            f: const [
+              TowerReward(
+                TowerRewardKind.skill,
+                id: 'human_resolve',
+                clan: 'mire',
+              ),
+            ],
+        },
+      ),
       data,
-      null);
+      won: true,
+      healthLeft: start.health,
+    ),
+    data,
+    null,
+  );
 
-  testWidgets('the clans\' offer and the oath, English and French',
-      (tester) async {
+  testWidgets('the clans\' offer and the oath, English and French', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     for (final (lang, width) in [
@@ -104,7 +116,7 @@ void main() {
       for (final (name, run) in [
         ('gifts', gifts),
         ('oath', oath),
-        ('pity', pity)
+        ('pity', pity),
       ]) {
         SharedPreferences.setMockInitialValues({
           'app_language': lang.name,
@@ -116,30 +128,37 @@ void main() {
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
         final key = GlobalKey();
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         Future<void> settle([int n = 30]) =>
             settleRounds(tester, rounds: n, realMs: 20);
 
         await settle();
-        for (var i = 0;
-            i < 20 &&
-                find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
-                find
-                    .byKey(const Key('tower_oath_moment_mire'))
-                    .evaluate()
-                    .isEmpty;
-            i++) {
+        for (
+          var i = 0;
+          i < 20 &&
+              find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
+              find
+                  .byKey(const Key('tower_oath_moment_mire'))
+                  .evaluate()
+                  .isEmpty;
+          i++
+        ) {
           final level = find.byType(LevelUpScreen);
           if (level.evaluate().isNotEmpty) {
             Navigator.of(tester.element(level)).pop();
@@ -154,11 +173,13 @@ void main() {
         if (shots != null) {
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$shots/floor16-$name-${lang.name}-${width.toInt()}.png')
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });
@@ -167,15 +188,22 @@ void main() {
         // The floor-15 oath is the oath moment of rules 2 (its own screen:
         // the standing, the die, Swear and Not now), not a card on the table.
         expect(
-            find.byKey(Key(
-                name == 'pity' ? 'tower_oath_moment_mire' : 'tower_card_0')),
-            findsOneWidget,
-            reason: '$name ${lang.name}');
+          find.byKey(
+            Key(name == 'pity' ? 'tower_oath_moment_mire' : 'tower_card_0'),
+          ),
+          findsOneWidget,
+          reason: '$name ${lang.name}',
+        );
         if (name == 'pity') {
-          expect(find.text('4/$towerOathStep'), findsOneWidget,
-              reason: 'the Mire stands at 4');
           expect(
-              find.byKey(const Key('tower_oath_swear_mire')), findsOneWidget);
+            find.text('4/$towerOathStep'),
+            findsOneWidget,
+            reason: 'the Mire stands at 4',
+          );
+          expect(
+            find.byKey(const Key('tower_oath_swear_mire')),
+            findsOneWidget,
+          );
           expect(find.byKey(const Key('tower_oath_not_now')), findsOneWidget);
         }
         if (name == 'gifts') {
@@ -190,12 +218,16 @@ void main() {
           // The styled card sets the kind in capitals.
           final kind = trFor(lang, 'tower_kind_oath').toLowerCase();
           expect(
-              find.byWidgetPredicate(
-                  (w) => w is Text && (w.data ?? '').toLowerCase() == kind),
-              findsWidgets);
+            find.byWidgetPredicate(
+              (w) => w is Text && (w.data ?? '').toLowerCase() == kind,
+            ),
+            findsWidgets,
+          );
         } else {
-          expect(run.offer.first,
-              const TowerReward(TowerRewardKind.clanOath, id: 'mire'));
+          expect(
+            run.offer.first,
+            const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
+          );
         }
       }
     }

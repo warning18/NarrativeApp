@@ -13,7 +13,7 @@ import 'package:narrative_data_app/models/story_node.dart';
 StoryData _story() {
   for (final path in [
     'assets/Cleaned_Narrative_DAG.json',
-    '../assets/Cleaned_Narrative_DAG.json'
+    '../assets/Cleaned_Narrative_DAG.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -32,8 +32,9 @@ void main() {
   group('openingLine', () {
     test('drops the chapter heading and keeps the first sentence', () {
       expect(
-          openingLine('[CHAPTER 3: THE SPIRE] Landfall came. The Eel stopped.'),
-          'Landfall came.');
+        openingLine('[CHAPTER 3: THE SPIRE] Landfall came. The Eel stopped.'),
+        'Landfall came.',
+      );
     });
 
     test('cuts a long sentence at a word', () {

@@ -20,8 +20,9 @@ import 'support/fonts.dart';
 import 'support/tower_data.dart';
 
 void main() {
-  testWidgets('Climb again, same hero starts the next climb at once',
-      (t) async {
+  testWidgets('Climb again, same hero starts the next climb at once', (
+    t,
+  ) async {
     await t.runAsync(loadAppFonts);
     // Heat 2 is open on this record, so a new climb may take it.
     const record = TowerProgress(heatWon: 2);
@@ -37,35 +38,46 @@ void main() {
     addTearDown(c.dispose);
     await c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en);
     final ended = towerStart(
-            seed: 5,
-            raceId: 'dwarf',
-            professionId: 'cleric',
-            data: towerDataFromAssets(),
-            heat: 2)
-        .copyWith(status: TowerStatus.dead, floor: 3);
-    await t.pumpWidget(UncontrolledProviderScope(
+      seed: 5,
+      raceId: 'dwarf',
+      professionId: 'cleric',
+      data: towerDataFromAssets(),
+      heat: 2,
+    ).copyWith(status: TowerStatus.dead, floor: 3);
+    await t.pumpWidget(
+      UncontrolledProviderScope(
         container: c,
         child: MaterialApp(
-            theme: buildAppTheme(
-                c.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: TowerEndScreen(
-                run: ended,
-                progress: const TowerProgress(),
-                firstWinBonus: 0))));
+          theme: buildAppTheme(
+            c.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: TowerEndScreen(
+            run: ended,
+            progress: const TowerProgress(),
+            firstWinBonus: 0,
+          ),
+        ),
+      ),
+    );
     for (var i = 0; i < 8; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await t.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byKey(const Key('tower_end_again')), findsOneWidget,
-        reason: 'the other-hero route stays');
+    expect(
+      find.byKey(const Key('tower_end_again')),
+      findsOneWidget,
+      reason: 'the other-hero route stays',
+    );
     final same = find.byKey(const Key('tower_end_again_same'));
     await t.ensureVisible(same);
     await t.pump();
     await t.tap(same);
     for (var i = 0; i < 30; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('tower_floor_label')), findsOneWidget);

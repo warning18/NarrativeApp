@@ -33,13 +33,16 @@ class RiskyOddsBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-                flex: odds.gift,
-                child: ColoredBox(color: ink.gold, child: const SizedBox())),
+              flex: odds.gift,
+              child: ColoredBox(color: ink.gold, child: const SizedBox()),
+            ),
             Expanded(
-                flex: odds.price,
-                child: ColoredBox(
-                    color: Theme.of(context).colorScheme.error,
-                    child: const SizedBox())),
+              flex: odds.price,
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.error,
+                child: const SizedBox(),
+              ),
+            ),
           ],
         ),
       ),
@@ -56,17 +59,16 @@ Future<void> showRiskyRoll(
   required int luck,
   required bool won,
   required AppLanguage lang,
-}) =>
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _RiskyRollDialog(
-        roll: roll,
-        bonus: riskyLuckBonus(luck),
-        won: won,
-        lang: lang,
-      ),
-    );
+}) => showDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => _RiskyRollDialog(
+    roll: roll,
+    bonus: riskyLuckBonus(luck),
+    won: won,
+    lang: lang,
+  ),
+);
 
 class _RiskyRollDialog extends StatefulWidget {
   const _RiskyRollDialog({
@@ -89,7 +91,10 @@ class _RiskyRollDialogState extends State<_RiskyRollDialog> {
   bool _landed = false;
 
   bool get _reduced => WidgetsBinding
-      .instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+      .instance
+      .platformDispatcher
+      .accessibilityFeatures
+      .disableAnimations;
 
   @override
   void initState() {
@@ -130,10 +135,12 @@ class _RiskyRollDialogState extends State<_RiskyRollDialog> {
                 Text(
                   widget.bonus > 0
                       ? trFor(lang, 'offer_risky_roll_sum')
-                          .replaceAll('{roll}', '${widget.roll}')
-                          .replaceAll('{bonus}', '${widget.bonus}')
-                          .replaceAll(
-                              '{total}', '${widget.roll + widget.bonus}')
+                            .replaceAll('{roll}', '${widget.roll}')
+                            .replaceAll('{bonus}', '${widget.bonus}')
+                            .replaceAll(
+                              '{total}',
+                              '${widget.roll + widget.bonus}',
+                            )
                       : '${widget.roll}',
                   key: const Key('risky_roll_sum'),
                   style: theme.textTheme.titleMedium,
@@ -141,13 +148,16 @@ class _RiskyRollDialogState extends State<_RiskyRollDialog> {
                 const SizedBox(height: 4),
                 Text(
                   trFor(
-                      lang,
-                      widget.won
-                          ? 'offer_risky_roll_gift'
-                          : 'offer_risky_roll_price'),
+                    lang,
+                    widget.won
+                        ? 'offer_risky_roll_gift'
+                        : 'offer_risky_roll_price',
+                  ),
                   key: const Key('risky_roll_verdict'),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: colour, fontWeight: FontWeight.w700),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colour,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),

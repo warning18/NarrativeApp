@@ -116,28 +116,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('completeQuest', () {
-    test('applies gold, XP, and item rewards, and marks the quest complete',
-        () async {
-      final notifier = await notifierWith(
-        baseSession(activeQuestIds: ['q_test']),
-      );
-      final leveledUp = await notifier.completeQuest(
-        'q_test',
-        rewardGold: 50,
-        rewardXP: 30,
-        rewardItemId: 'sword_001',
-      );
-      expect(leveledUp, isFalse);
-      expect(notifier.state.gold, 50);
-      expect(notifier.state.currentXP, 30);
-      expect(notifier.state.inventoryItemIds, contains('sword_001'));
-      expect(notifier.state.completedQuestIds, contains('q_test'));
-      expect(notifier.state.activeQuestIds, isNot(contains('q_test')));
-    });
-
     test(
-        'XP that crosses the level threshold levels the player up and full-heals them',
-        () async {
+      'applies gold, XP, and item rewards, and marks the quest complete',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(activeQuestIds: ['q_test']),
+        );
+        final leveledUp = await notifier.completeQuest(
+          'q_test',
+          rewardGold: 50,
+          rewardXP: 30,
+          rewardItemId: 'sword_001',
+        );
+        expect(leveledUp, isFalse);
+        expect(notifier.state.gold, 50);
+        expect(notifier.state.currentXP, 30);
+        expect(notifier.state.inventoryItemIds, contains('sword_001'));
+        expect(notifier.state.completedQuestIds, contains('q_test'));
+        expect(notifier.state.activeQuestIds, isNot(contains('q_test')));
+      },
+    );
+
+    test('XP that crosses the level threshold levels the player up and full-heals them', () async {
       // Level 1 needs level*100 = 100 XP to reach level 2.
       final notifier = await notifierWith(
         baseSession(
@@ -154,49 +154,61 @@ void main() {
       expect(notifier.state.currentXP, 10); // 90 + 20 - 100
       expect(notifier.state.statPoints, 1); // one stat pick a level
       // A level brings an offer from the clans (it was a skill point).
-      expect(notifier.state.pendingOffers.map((t) => t.source),
-          [OfferSource.level]);
+      expect(notifier.state.pendingOffers.map((t) => t.source), [
+        OfferSource.level,
+      ]);
       expect(notifier.state.maxHealth, 103); // +3 per level
       expect(notifier.state.currentHealth, 103); // full-healed on level-up
     });
 
-    test('grantsBannerPieceId adds the piece once, even if called again',
-        () async {
-      final notifier = await notifierWith(
-        baseSession(activeQuestIds: ['q_test']),
-      );
-      await notifier.completeQuest('q_test',
-          grantsBannerPieceId: 'heirloom_shroud');
-      expect(notifier.state.bannerPiecesCollected, ['heirloom_shroud']);
+    test(
+      'grantsBannerPieceId adds the piece once, even if called again',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(activeQuestIds: ['q_test']),
+        );
+        await notifier.completeQuest(
+          'q_test',
+          grantsBannerPieceId: 'heirloom_shroud',
+        );
+        expect(notifier.state.bannerPiecesCollected, ['heirloom_shroud']);
 
-      await notifier.completeQuest('q_test',
-          grantsBannerPieceId: 'heirloom_shroud');
-      expect(notifier.state.bannerPiecesCollected, ['heirloom_shroud']);
-    });
+        await notifier.completeQuest(
+          'q_test',
+          grantsBannerPieceId: 'heirloom_shroud',
+        );
+        expect(notifier.state.bannerPiecesCollected, ['heirloom_shroud']);
+      },
+    );
   });
 
   group('completeZone', () {
-    test('banks gold, item, and flag rewards and marks the zone complete',
-        () async {
-      final notifier = await notifierWith(baseSession());
-      await notifier.completeZone(
-        'z_test',
-        rewardGold: 40,
-        rewardItemId: 'armor_leather',
-        rewardFlag: 'a_test_flag',
-      );
-      expect(notifier.state.gold, 40);
-      expect(notifier.state.inventoryItemIds, contains('armor_leather'));
-      expect(notifier.state.flags, contains('a_test_flag'));
-      expect(notifier.state.completedZoneIds, contains('z_test'));
-    });
+    test(
+      'banks gold, item, and flag rewards and marks the zone complete',
+      () async {
+        final notifier = await notifierWith(baseSession());
+        await notifier.completeZone(
+          'z_test',
+          rewardGold: 40,
+          rewardItemId: 'armor_leather',
+          rewardFlag: 'a_test_flag',
+        );
+        expect(notifier.state.gold, 40);
+        expect(notifier.state.inventoryItemIds, contains('armor_leather'));
+        expect(notifier.state.flags, contains('a_test_flag'));
+        expect(notifier.state.completedZoneIds, contains('z_test'));
+      },
+    );
 
     test('a zone only pays out once', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.completeZone('z_test', rewardGold: 40);
       await notifier.completeZone('z_test', rewardGold: 40);
-      expect(notifier.state.gold, 40,
-          reason: 'the second completion should be a no-op');
+      expect(
+        notifier.state.gold,
+        40,
+        reason: 'the second completion should be a no-op',
+      );
     });
   });
 
@@ -220,8 +232,10 @@ void main() {
       final notifier = await notifierWith(
         baseSession(level: 1, currentXP: 95, maxHealth: 100),
       );
-      final leveledUp =
-          await notifier.applyCombatResult(hpAfter: 5, xpGain: 10);
+      final leveledUp = await notifier.applyCombatResult(
+        hpAfter: 5,
+        xpGain: 10,
+      );
       expect(leveledUp, isTrue);
       expect(notifier.state.level, 2);
       expect(notifier.state.currentHealth, notifier.state.maxHealth);
@@ -254,8 +268,7 @@ void main() {
       expect(notifier.state.enemyKillCounts, isEmpty);
     });
 
-    test(
-        'looted potions and antidotes become drinkable charges, not inert '
+    test('looted potions and antidotes become drinkable charges, not inert '
         'inventory items', () async {
       final notifier = await notifierWith(baseSession(currentHealth: 100));
       await notifier.applyCombatResult(
@@ -275,31 +288,47 @@ void main() {
   });
 
   group('buyItem', () {
-    test('a bought potion adds a charge and never lands in the inventory',
-        () async {
-      final notifier = await notifierWith(baseSession(gold: 100));
-      await notifier.buyItem('shop', 'potion_minor', 15, 3,
-          item: const {'itemType': 'Potion'});
-      await notifier.buyItem('shop', 'antidote', 45, 1,
-          item: const {'itemType': 'Potion'});
-      expect(notifier.state.gold, 40);
-      expect(notifier.state.potionCount, 1);
-      expect(notifier.state.antidoteCount, 1);
-      expect(notifier.state.inventoryItemIds, isEmpty);
-    });
+    test(
+      'a bought potion adds a charge and never lands in the inventory',
+      () async {
+        final notifier = await notifierWith(baseSession(gold: 100));
+        await notifier.buyItem(
+          'shop',
+          'potion_minor',
+          15,
+          3,
+          item: const {'itemType': 'Potion'},
+        );
+        await notifier.buyItem(
+          'shop',
+          'antidote',
+          45,
+          1,
+          item: const {'itemType': 'Potion'},
+        );
+        expect(notifier.state.gold, 40);
+        expect(notifier.state.potionCount, 1);
+        expect(notifier.state.antidoteCount, 1);
+        expect(notifier.state.inventoryItemIds, isEmpty);
+      },
+    );
 
     test('a bought weapon still goes into the inventory', () async {
       final notifier = await notifierWith(baseSession(gold: 100));
-      await notifier.buyItem('shop', 'sword_001', 30, 1,
-          item: const {'itemType': 'Weapon', 'isEquippable': true});
+      await notifier.buyItem(
+        'shop',
+        'sword_001',
+        30,
+        1,
+        item: const {'itemType': 'Weapon', 'isEquippable': true},
+      );
       expect(notifier.state.inventoryItemIds, ['sword_001']);
       expect(notifier.state.potionCount, 0);
     });
   });
 
   group('meetsRequirements', () {
-    test(
-        'a negative-Charisma character is not locked out of a node that '
+    test('a negative-Charisma character is not locked out of a node that '
         'never asked for Charisma', () {
       final session = baseSession(charisma: -2).copyWith(flags: ['hull_ok']);
       expect(session.meetsRequirements(reqFlags: ['hull_ok']), isTrue);
@@ -308,9 +337,13 @@ void main() {
 
     test('a real reqCharisma gate still applies', () {
       expect(
-          baseSession(charisma: 2).meetsRequirements(reqCharisma: 3), isFalse);
+        baseSession(charisma: 2).meetsRequirements(reqCharisma: 3),
+        isFalse,
+      );
       expect(
-          baseSession(charisma: 3).meetsRequirements(reqCharisma: 3), isTrue);
+        baseSession(charisma: 3).meetsRequirements(reqCharisma: 3),
+        isTrue,
+      );
     });
   });
 
@@ -342,17 +375,21 @@ void main() {
 
       // `*` takes whoever stands first in the party.
       await notifier.applyChoiceEffects(
-          loseAllyId: '*', flagsToAdd: const ['sovereign_took_companion']);
-      expect(
-          notifier.state.recruitedAllies.map((a) => a.companionId), ['sable']);
+        loseAllyId: '*',
+        flagsToAdd: const ['sovereign_took_companion'],
+      );
+      expect(notifier.state.recruitedAllies.map((a) => a.companionId), [
+        'sable',
+      ]);
       expect(notifier.state.activeAllyIds, ['sable']);
       expect(notifier.state.lostAllyIds, ['kelda']);
       expect(notifier.state.flags, contains('sovereign_took_companion'));
 
       // Never recruited again this run.
       await notifier.recruitAlly('kelda', race: race, profession: profession);
-      expect(
-          notifier.state.recruitedAllies.map((a) => a.companionId), ['sable']);
+      expect(notifier.state.recruitedAllies.map((a) => a.companionId), [
+        'sable',
+      ]);
 
       // A named id works too; an unknown one is a no-op.
       await notifier.applyChoiceEffects(loseAllyId: 'nobody');
@@ -378,18 +415,22 @@ void main() {
     const race = {'standardSkillID': 'human_resolve'};
     const profession = {'standardSkillID': 'warrior_technique'};
 
-    test('adds a new ally at full health with starter skills unlocked',
-        () async {
-      final notifier = await notifierWith(baseSession());
-      await notifier.recruitAlly('kelda', race: race, profession: profession);
+    test(
+      'adds a new ally at full health with starter skills unlocked',
+      () async {
+        final notifier = await notifierWith(baseSession());
+        await notifier.recruitAlly('kelda', race: race, profession: profession);
 
-      expect(notifier.state.recruitedAllies, hasLength(1));
-      final ally = notifier.state.recruitedAllies.single;
-      expect(ally.companionId, 'kelda');
-      expect(ally.currentHealth, AllyState.fullHealthSentinel);
-      expect(ally.unlockedSkillIds,
-          containsAll(['human_resolve', 'warrior_technique']));
-    });
+        expect(notifier.state.recruitedAllies, hasLength(1));
+        final ally = notifier.state.recruitedAllies.single;
+        expect(ally.companionId, 'kelda');
+        expect(ally.currentHealth, AllyState.fullHealthSentinel);
+        expect(
+          ally.unlockedSkillIds,
+          containsAll(['human_resolve', 'warrior_technique']),
+        );
+      },
+    );
 
     test('recruiting the same companion twice is a no-op', () async {
       final notifier = await notifierWith(baseSession());
@@ -398,8 +439,7 @@ void main() {
       expect(notifier.state.recruitedAllies, hasLength(1));
     });
 
-    test(
-        'auto-activates the new ally when the party has room -- Camp is '
+    test('auto-activates the new ally when the party has room -- Camp is '
         'where the roster is managed, not a precondition for a fresh '
         'recruit actually fighting', () async {
       final notifier = await notifierWith(baseSession());
@@ -407,16 +447,18 @@ void main() {
       expect(notifier.state.activeAllyIds, ['kelda']);
     });
 
-    test('does not auto-activate once the party is already at capacity',
-        () async {
-      final notifier =
-          await notifierWith(baseSession(activeAllyIds: ['sable', 'liora']));
-      await notifier.recruitAlly('kelda', race: race, profession: profession);
-      expect(notifier.state.activeAllyIds, ['sable', 'liora']);
-    });
-
     test(
-        'does not auto-activate a companion whose required house is not '
+      'does not auto-activate once the party is already at capacity',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(activeAllyIds: ['sable', 'liora']),
+        );
+        await notifier.recruitAlly('kelda', race: race, profession: profession);
+        expect(notifier.state.activeAllyIds, ['sable', 'liora']);
+      },
+    );
+
+    test('does not auto-activate a companion whose required house is not '
         'yet built', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.recruitAlly(
@@ -428,8 +470,7 @@ void main() {
       expect(notifier.state.activeAllyIds, isEmpty);
     });
 
-    test(
-        'every skill linked on the signature die is unlocked at recruit, so '
+    test('every skill linked on the signature die is unlocked at recruit, so '
         'no face fizzles', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.recruitAlly(
@@ -483,11 +524,14 @@ void main() {
   group('checkAchievements', () {
     test('first_companion unlocks once an ally is recruited', () async {
       final notifier = await notifierWith(
-        baseSession(recruitedAllies: const [
-          AllyState(
+        baseSession(
+          recruitedAllies: const [
+            AllyState(
               companionId: 'kelda',
-              currentHealth: AllyState.fullHealthSentinel),
-        ]),
+              currentHealth: AllyState.fullHealthSentinel,
+            ),
+          ],
+        ),
       );
       final newly = await notifier.checkAchievements();
       expect(newly, contains('first_companion'));
@@ -508,9 +552,7 @@ void main() {
       expect(await withOne.checkAchievements(), isNot(contains('full_party')));
     });
 
-    test(
-        'an already-unlocked achievement is never reported as newly unlocked again',
-        () async {
+    test('an already-unlocked achievement is never reported as newly unlocked again', () async {
       final notifier = await notifierWith(
         baseSession(
           completedQuestIds: const ['q_anything'],
@@ -521,50 +563,67 @@ void main() {
       expect(newly, isNot(contains('first_quest')));
     });
 
-    test('full_roster only unlocks once totalCompanionCount is reached',
-        () async {
-      final notifier = await notifierWith(
-        baseSession(recruitedAllies: const [
-          AllyState(
-              companionId: 'kelda',
-              currentHealth: AllyState.fullHealthSentinel),
-        ]),
-      );
-      expect(await notifier.checkAchievements(totalCompanionCount: 3),
-          isNot(contains('full_roster')));
+    test(
+      'full_roster only unlocks once totalCompanionCount is reached',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(
+            recruitedAllies: const [
+              AllyState(
+                companionId: 'kelda',
+                currentHealth: AllyState.fullHealthSentinel,
+              ),
+            ],
+          ),
+        );
+        expect(
+          await notifier.checkAchievements(totalCompanionCount: 3),
+          isNot(contains('full_roster')),
+        );
 
-      final fullNotifier = await notifierWith(
-        baseSession(recruitedAllies: const [
-          AllyState(
-              companionId: 'kelda',
-              currentHealth: AllyState.fullHealthSentinel),
-          AllyState(
-              companionId: 'sable',
-              currentHealth: AllyState.fullHealthSentinel),
-          AllyState(
-              companionId: 'maren',
-              currentHealth: AllyState.fullHealthSentinel),
-        ]),
-      );
-      expect(await fullNotifier.checkAchievements(totalCompanionCount: 3),
-          contains('full_roster'));
-    });
+        final fullNotifier = await notifierWith(
+          baseSession(
+            recruitedAllies: const [
+              AllyState(
+                companionId: 'kelda',
+                currentHealth: AllyState.fullHealthSentinel,
+              ),
+              AllyState(
+                companionId: 'sable',
+                currentHealth: AllyState.fullHealthSentinel,
+              ),
+              AllyState(
+                companionId: 'maren',
+                currentHealth: AllyState.fullHealthSentinel,
+              ),
+            ],
+          ),
+        );
+        expect(
+          await fullNotifier.checkAchievements(totalCompanionCount: 3),
+          contains('full_roster'),
+        );
+      },
+    );
   });
 
   group('PlayerSession.fromJson objective-tracking migration', () {
-    test('a save with no enemyKillCounts key grandfathers its active quests',
-        () {
-      final session = PlayerSession.fromJson({
-        'activeQuestIds': ['q_first_blood', 'q_retrieve_banner'],
-        // No 'enemyKillCounts' key at all -- the pre-this-feature shape.
-      });
-      expect(session.grandfatheredQuestIds,
-          containsAll(['q_first_blood', 'q_retrieve_banner']));
-      expect(session.enemyKillCounts, isEmpty);
-    });
-
     test(
-        'a save that already has enemyKillCounts (even empty) is never '
+      'a save with no enemyKillCounts key grandfathers its active quests',
+      () {
+        final session = PlayerSession.fromJson({
+          'activeQuestIds': ['q_first_blood', 'q_retrieve_banner'],
+          // No 'enemyKillCounts' key at all -- the pre-this-feature shape.
+        });
+        expect(
+          session.grandfatheredQuestIds,
+          containsAll(['q_first_blood', 'q_retrieve_banner']),
+        );
+        expect(session.enemyKillCounts, isEmpty);
+      },
+    );
+
+    test('a save that already has enemyKillCounts (even empty) is never '
         're-grandfathered', () {
       final session = PlayerSession.fromJson({
         'activeQuestIds': ['q_new_quest'],
@@ -575,8 +634,9 @@ void main() {
     });
 
     test('enemyKillCounts round-trips through toJson/fromJson', () {
-      final original =
-          baseSession().copyWith(enemyKillCounts: {'slum_thug': 3});
+      final original = baseSession().copyWith(
+        enemyKillCounts: {'slum_thug': 3},
+      );
       final restored = PlayerSession.fromJson(original.toJson());
       expect(restored.enemyKillCounts['slum_thug'], 3);
     });
@@ -584,20 +644,18 @@ void main() {
 
   group('upgradeSkillTier', () {
     test('spends essence and raises the tier by one', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball'],
-        skillEssence: 1200,
-      ));
+      final notifier = await notifierWith(
+        baseSession(unlockedSkillIds: ['fireball'], skillEssence: 1200),
+      );
       await notifier.upgradeSkillTier('fireball');
       expect(notifier.state.skillTiers['fireball'], 1);
       expect(notifier.state.skillEssence, 200); // tier 0->1 costs 1,000
     });
 
     test('cost rises each subsequent tier', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball'],
-        skillEssence: 3500,
-      ));
+      final notifier = await notifierWith(
+        baseSession(unlockedSkillIds: ['fireball'], skillEssence: 3500),
+      );
       await notifier.upgradeSkillTier('fireball'); // 0->1, costs 1,000
       await notifier.upgradeSkillTier('fireball'); // 1->2, costs 2,000
       expect(notifier.state.skillTiers['fireball'], 2);
@@ -612,21 +670,22 @@ void main() {
     });
 
     test('is a no-op if essence is short', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball'],
-        skillEssence: 999,
-      ));
+      final notifier = await notifierWith(
+        baseSession(unlockedSkillIds: ['fireball'], skillEssence: 999),
+      );
       await notifier.upgradeSkillTier('fireball');
       expect(notifier.state.skillTiers['fireball'], isNull);
       expect(notifier.state.skillEssence, 999);
     });
 
     test('is a no-op once the skill is already at max tier', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball'],
-        skillTiers: {'fireball': maxSkillTier},
-        skillEssence: 10000,
-      ));
+      final notifier = await notifierWith(
+        baseSession(
+          unlockedSkillIds: ['fireball'],
+          skillTiers: {'fireball': maxSkillTier},
+          skillEssence: 10000,
+        ),
+      );
       await notifier.upgradeSkillTier('fireball');
       expect(notifier.state.skillTiers['fireball'], maxSkillTier);
     });
@@ -634,11 +693,13 @@ void main() {
 
   group('mergeSkills', () {
     test('consumes both inputs and unlocks the result', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball', 'shadow_step'],
-        skillTiers: {'fireball': 2},
-        builtHouseIds: [skillwrightHouseId],
-      ));
+      final notifier = await notifierWith(
+        baseSession(
+          unlockedSkillIds: ['fireball', 'shadow_step'],
+          skillTiers: {'fireball': 2},
+          builtHouseIds: [skillwrightHouseId],
+        ),
+      );
       await notifier.mergeSkills(
         inputSkillIds: ['fireball', 'shadow_step'],
         resultSkillId: 'blazing_shadow',
@@ -653,23 +714,28 @@ void main() {
     test('is a no-op if either input is not unlocked', () async {
       final notifier = await notifierWith(
         baseSession(
-            unlockedSkillIds: ['fireball'],
-            builtHouseIds: [skillwrightHouseId]),
+          unlockedSkillIds: ['fireball'],
+          builtHouseIds: [skillwrightHouseId],
+        ),
       );
       await notifier.mergeSkills(
         inputSkillIds: ['fireball', 'shadow_step'],
         resultSkillId: 'blazing_shadow',
       );
       expect(
-          notifier.state.unlockedSkillIds, isNot(contains('blazing_shadow')));
+        notifier.state.unlockedSkillIds,
+        isNot(contains('blazing_shadow')),
+      );
       expect(notifier.state.unlockedSkillIds, contains('fireball'));
     });
 
     test('is a no-op if the result is already unlocked', () async {
-      final notifier = await notifierWith(baseSession(
-        unlockedSkillIds: ['fireball', 'shadow_step', 'blazing_shadow'],
-        builtHouseIds: [skillwrightHouseId],
-      ));
+      final notifier = await notifierWith(
+        baseSession(
+          unlockedSkillIds: ['fireball', 'shadow_step', 'blazing_shadow'],
+          builtHouseIds: [skillwrightHouseId],
+        ),
+      );
       await notifier.mergeSkills(
         inputSkillIds: ['fireball', 'shadow_step'],
         resultSkillId: 'blazing_shadow',
@@ -688,66 +754,80 @@ void main() {
         resultSkillId: 'blazing_shadow',
       );
       expect(
-          notifier.state.unlockedSkillIds, isNot(contains('blazing_shadow')));
+        notifier.state.unlockedSkillIds,
+        isNot(contains('blazing_shadow')),
+      );
       expect(notifier.state.unlockedSkillIds, contains('fireball'));
     });
   });
 
   group('applyPermadeath', () {
     test(
-        'resets the skill build to class basics but keeps level/gold/dice intact',
-        () async {
-      final notifier = await notifierWith(baseSession(
-        level: 5,
-        gold: 200,
-        unlockedSkillIds: ['warrior_shield_bash', 'fireball', 'power_strike'],
-        skillTiers: {'fireball': 2},
-        skillEssence: 40,
-        pendingOffers: const [
-          OfferTicket(source: OfferSource.level),
-          OfferTicket(source: OfferSource.boss),
-          OfferTicket(source: OfferSource.level),
-        ],
-        ownedDiceIds: ['starter_die', 'kelda_die'],
-        inventoryItemIds: ['sword_iron'],
-      ));
-      final result = await notifier.applyPermadeath(
-        race: const {'standardSkillID': 'human_resolve'},
-        profession: const {
-          'standardSkillID': 'warrior_shield_bash',
-          'startingSkillPoints': 1,
-        },
-      );
+      'resets the skill build to class basics but keeps level/gold/dice intact',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(
+            level: 5,
+            gold: 200,
+            unlockedSkillIds: [
+              'warrior_shield_bash',
+              'fireball',
+              'power_strike',
+            ],
+            skillTiers: {'fireball': 2},
+            skillEssence: 40,
+            pendingOffers: const [
+              OfferTicket(source: OfferSource.level),
+              OfferTicket(source: OfferSource.boss),
+              OfferTicket(source: OfferSource.level),
+            ],
+            ownedDiceIds: ['starter_die', 'kelda_die'],
+            inventoryItemIds: ['sword_iron'],
+          ),
+        );
+        final result = await notifier.applyPermadeath(
+          race: const {'standardSkillID': 'human_resolve'},
+          profession: const {
+            'standardSkillID': 'warrior_shield_bash',
+            'startingSkillPoints': 1,
+          },
+        );
 
-      expect(result.skillsLost, 3);
-      expect(notifier.state.unlockedSkillIds,
-          unorderedEquals(['human_resolve', 'warrior_shield_bash']));
-      expect(notifier.state.skillTiers, isEmpty);
-      expect(notifier.state.skillEssence, 0);
-      // The offers waiting go with the life, back to the starting ones.
-      expect(notifier.state.pendingOffers.map((t) => t.source),
-          [OfferSource.start]);
-      // Untouched by a skill-build reset.
-      expect(notifier.state.level, 5);
-      expect(notifier.state.gold, 200);
-      expect(notifier.state.ownedDiceIds, contains('kelda_die'));
-      // Inventory is still cleared, per the existing permadeath behavior.
-      expect(notifier.state.inventoryItemIds, isEmpty);
-      expect(result.lostItemIds, contains('sword_iron'));
-    });
+        expect(result.skillsLost, 3);
+        expect(
+          notifier.state.unlockedSkillIds,
+          unorderedEquals(['human_resolve', 'warrior_shield_bash']),
+        );
+        expect(notifier.state.skillTiers, isEmpty);
+        expect(notifier.state.skillEssence, 0);
+        // The offers waiting go with the life, back to the starting ones.
+        expect(notifier.state.pendingOffers.map((t) => t.source), [
+          OfferSource.start,
+        ]);
+        // Untouched by a skill-build reset.
+        expect(notifier.state.level, 5);
+        expect(notifier.state.gold, 200);
+        expect(notifier.state.ownedDiceIds, contains('kelda_die'));
+        // Inventory is still cleared, per the existing permadeath behavior.
+        expect(notifier.state.inventoryItemIds, isEmpty);
+        expect(result.lostItemIds, contains('sword_iron'));
+      },
+    );
   });
 
   group('consumeAntidote', () {
     test('decrements antidoteCount by one', () async {
-      final notifier =
-          await notifierWith(baseSession().copyWith(antidoteCount: 2));
+      final notifier = await notifierWith(
+        baseSession().copyWith(antidoteCount: 2),
+      );
       await notifier.consumeAntidote();
       expect(notifier.state.antidoteCount, 1);
     });
 
     test('is a no-op once antidoteCount reaches zero', () async {
-      final notifier =
-          await notifierWith(baseSession().copyWith(antidoteCount: 0));
+      final notifier = await notifierWith(
+        baseSession().copyWith(antidoteCount: 0),
+      );
       await notifier.consumeAntidote();
       expect(notifier.state.antidoteCount, 0);
     });
@@ -766,9 +846,13 @@ void main() {
 
     test('never above two companions: three fighters (v1.667)', () {
       expect(
-          partyCapacityFor(
-              ['keldas_hall', 'barracks_annex', 'big_annex'], houses),
-          basePartyCapacity);
+        partyCapacityFor([
+          'keldas_hall',
+          'barracks_annex',
+          'big_annex',
+        ], houses),
+        basePartyCapacity,
+      );
       expect(basePartyCapacity, 2);
     });
   });
@@ -786,14 +870,20 @@ void main() {
         'builtHouseIds': ['barracks_annex'],
       });
       expect(session.activeAllyIds, ['sable', 'liora']);
-      expect(session.recruitedAllies.map((a) => a.companionId),
-          ['sable', 'liora', 'kelda']);
+      expect(session.recruitedAllies.map((a) => a.companionId), [
+        'sable',
+        'liora',
+        'kelda',
+      ]);
     });
 
     test('no seat past two, even when a caller passes more', () async {
-      final notifier = await notifierWith(baseSession(
+      final notifier = await notifierWith(
+        baseSession(
           recruitedAllies: [ally('sable'), ally('liora'), ally('kelda')],
-          activeAllyIds: ['sable', 'liora']));
+          activeAllyIds: ['sable', 'liora'],
+        ),
+      );
       await notifier.setAllyActive('kelda', true, partyCapacity: 3);
       expect(notifier.state.activeAllyIds, ['sable', 'liora']);
     });
@@ -802,8 +892,11 @@ void main() {
   group('buildHouse', () {
     test('spends gold, marks the house built, and unlocks its shop', () async {
       final notifier = await notifierWith(baseSession(gold: 500));
-      await notifier.buildHouse('hammersmith', 350,
-          unlocksShopId: 'hammersmith_forge');
+      await notifier.buildHouse(
+        'hammersmith',
+        350,
+        unlocksShopId: 'hammersmith_forge',
+      );
       expect(notifier.state.gold, 150);
       expect(notifier.state.builtHouseIds, contains('hammersmith'));
       expect(notifier.state.unlockedShopIds, contains('hammersmith_forge'));
@@ -819,23 +912,31 @@ void main() {
         'flags': ['camp_founded'],
         'builtHouseIds': ['keldas_hall', 'hearth_hall'],
       });
-      expect(session.flags,
-          ['camp_founded', 'house_keldas_hall', 'house_hearth_hall']);
+      expect(session.flags, [
+        'camp_founded',
+        'house_keldas_hall',
+        'house_hearth_hall',
+      ]);
       expect(PlayerSession.fromJson(session.toJson()).flags, session.flags);
     });
 
-    test('a house with no unlocksShopId never touches unlockedShopIds',
-        () async {
-      final notifier = await notifierWith(baseSession(gold: 500));
-      await notifier.buildHouse('barracks_annex', 200);
-      expect(notifier.state.builtHouseIds, contains('barracks_annex'));
-      expect(notifier.state.unlockedShopIds, isEmpty);
-    });
+    test(
+      'a house with no unlocksShopId never touches unlockedShopIds',
+      () async {
+        final notifier = await notifierWith(baseSession(gold: 500));
+        await notifier.buildHouse('barracks_annex', 200);
+        expect(notifier.state.builtHouseIds, contains('barracks_annex'));
+        expect(notifier.state.unlockedShopIds, isEmpty);
+      },
+    );
 
     test('is a no-op if unaffordable', () async {
       final notifier = await notifierWith(baseSession(gold: 100));
-      await notifier.buildHouse('hammersmith', 350,
-          unlocksShopId: 'hammersmith_forge');
+      await notifier.buildHouse(
+        'hammersmith',
+        350,
+        unlocksShopId: 'hammersmith_forge',
+      );
       expect(notifier.state.gold, 100);
       expect(notifier.state.builtHouseIds, isEmpty);
       expect(notifier.state.unlockedShopIds, isEmpty);
@@ -843,18 +944,25 @@ void main() {
 
     test('is a no-op if the house is already built', () async {
       final notifier = await notifierWith(
-          baseSession(gold: 500, builtHouseIds: ['hammersmith']));
-      await notifier.buildHouse('hammersmith', 350,
-          unlocksShopId: 'hammersmith_forge');
+        baseSession(gold: 500, builtHouseIds: ['hammersmith']),
+      );
+      await notifier.buildHouse(
+        'hammersmith',
+        350,
+        unlocksShopId: 'hammersmith_forge',
+      );
       expect(notifier.state.gold, 500);
       expect(notifier.state.unlockedShopIds, isEmpty);
     });
 
     test('is a no-op while a required flag is unset', () async {
       final notifier = await notifierWith(baseSession(gold: 500));
-      await notifier.buildHouse('hammersmith', 350,
-          unlocksShopId: 'hammersmith_forge',
-          requiredFlags: ['scaffold_yards_cleared']);
+      await notifier.buildHouse(
+        'hammersmith',
+        350,
+        unlocksShopId: 'hammersmith_forge',
+        requiredFlags: ['scaffold_yards_cleared'],
+      );
       expect(notifier.state.gold, 500);
       expect(notifier.state.builtHouseIds, isEmpty);
       expect(notifier.state.unlockedShopIds, isEmpty);
@@ -863,9 +971,12 @@ void main() {
     test('builds once every required flag is set', () async {
       final notifier = await notifierWith(baseSession(gold: 500));
       await notifier.applyChoiceEffects(flagsToAdd: ['scaffold_yards_cleared']);
-      await notifier.buildHouse('hammersmith', 350,
-          unlocksShopId: 'hammersmith_forge',
-          requiredFlags: ['scaffold_yards_cleared']);
+      await notifier.buildHouse(
+        'hammersmith',
+        350,
+        unlocksShopId: 'hammersmith_forge',
+        requiredFlags: ['scaffold_yards_cleared'],
+      );
       expect(notifier.state.gold, 150);
       expect(notifier.state.builtHouseIds, contains('hammersmith'));
       expect(notifier.state.unlockedShopIds, contains('hammersmith_forge'));
@@ -904,16 +1015,18 @@ void main() {
       expect(notifier.state.gold, 10);
     });
 
-    test('repairShip restores a full hull for the price, or not at all',
-        () async {
-      final notifier = await notifierWith(baseSession(gold: 30));
-      await notifier.setShipHull(60);
-      expect(await notifier.repairShip(40), isFalse);
-      expect(notifier.state.shipHull, 60);
-      expect(await notifier.repairShip(30), isTrue);
-      expect(notifier.state.shipHull, -1);
-      expect(notifier.state.gold, 0);
-    });
+    test(
+      'repairShip restores a full hull for the price, or not at all',
+      () async {
+        final notifier = await notifierWith(baseSession(gold: 30));
+        await notifier.setShipHull(60);
+        expect(await notifier.repairShip(40), isFalse);
+        expect(notifier.state.shipHull, 60);
+        expect(await notifier.repairShip(30), isTrue);
+        expect(notifier.state.shipHull, -1);
+        expect(notifier.state.gold, 0);
+      },
+    );
 
     test('arriveAtPort records each port once', () async {
       final notifier = await notifierWith(baseSession());
@@ -938,29 +1051,33 @@ void main() {
         },
       );
       expect(notifier.state.statPoints, 1);
-      expect(notifier.state.pendingOffers.map((t) => t.source),
-          [OfferSource.tome]);
+      expect(notifier.state.pendingOffers.map((t) => t.source), [
+        OfferSource.tome,
+      ]);
       expect(notifier.state.inventoryItemIds, ['sword_t1']);
     });
 
-    test('pity streak and recent drops persist through applyCombatResult',
-        () async {
-      final notifier = await notifierWith(baseSession());
-      await notifier.applyCombatResult(
-        hpAfter: 50,
-        lootPityStreak: 2,
-        recentLootIds: const ['a', 'b'],
-      );
-      expect(notifier.state.lootPityStreak, 2);
-      expect(notifier.state.recentLootIds, ['a', 'b']);
-      final restored = PlayerSession.fromJson(notifier.state.toJson());
-      expect(restored.lootPityStreak, 2);
-      expect(restored.recentLootIds, ['a', 'b']);
-    });
+    test(
+      'pity streak and recent drops persist through applyCombatResult',
+      () async {
+        final notifier = await notifierWith(baseSession());
+        await notifier.applyCombatResult(
+          hpAfter: 50,
+          lootPityStreak: 2,
+          recentLootIds: const ['a', 'b'],
+        );
+        expect(notifier.state.lootPityStreak, 2);
+        expect(notifier.state.recentLootIds, ['a', 'b']);
+        final restored = PlayerSession.fromJson(notifier.state.toJson());
+        expect(restored.lootPityStreak, 2);
+        expect(restored.recentLootIds, ['a', 'b']);
+      },
+    );
 
     test('consumeInventoryItems removes one copy per id', () async {
-      final notifier = await notifierWith(baseSession(
-          inventoryItemIds: const ['charm_x', 'charm_x', 'sword_t1']));
+      final notifier = await notifierWith(
+        baseSession(inventoryItemIds: const ['charm_x', 'charm_x', 'sword_t1']),
+      );
       await notifier.consumeInventoryItems(const ['charm_x', 'missing']);
       expect(notifier.state.inventoryItemIds, ['charm_x', 'sword_t1']);
     });
@@ -1002,35 +1119,50 @@ void main() {
       expect(notifier.state.mana, 3);
     });
 
-    test('a bought spellbook is learned, never carried, and never bought twice',
-        () async {
-      final notifier = await notifierWith(baseSession(gold: 200));
-      const book = {
-        'itemType': 'Spellbook',
-        'teachesSpellId': 'spell_war_shout',
-      };
-      await notifier.buyItem('shop', 'spellbook_war_shout', 80, 3, item: book);
-      expect(notifier.state.gold, 120);
-      expect(notifier.state.knownSpellIds, ['spell_war_shout']);
-      expect(notifier.state.inventoryItemIds, isEmpty);
-      await notifier.buyItem('shop', 'spellbook_war_shout', 80, 3, item: book);
-      expect(notifier.state.gold, 120);
-      expect(notifier.state.knownSpellIds, ['spell_war_shout']);
-    });
+    test(
+      'a bought spellbook is learned, never carried, and never bought twice',
+      () async {
+        final notifier = await notifierWith(baseSession(gold: 200));
+        const book = {
+          'itemType': 'Spellbook',
+          'teachesSpellId': 'spell_war_shout',
+        };
+        await notifier.buyItem(
+          'shop',
+          'spellbook_war_shout',
+          80,
+          3,
+          item: book,
+        );
+        expect(notifier.state.gold, 120);
+        expect(notifier.state.knownSpellIds, ['spell_war_shout']);
+        expect(notifier.state.inventoryItemIds, isEmpty);
+        await notifier.buyItem(
+          'shop',
+          'spellbook_war_shout',
+          80,
+          3,
+          item: book,
+        );
+        expect(notifier.state.gold, 120);
+        expect(notifier.state.knownSpellIds, ['spell_war_shout']);
+      },
+    );
 
     test('resting refills mana along with health', () async {
       final notifier = await notifierWith(
-          baseSession(wisdom: 2, currentHealth: 10).copyWith(mana: 1));
+        baseSession(wisdom: 2, currentHealth: 10).copyWith(mana: 1),
+      );
       await notifier.healPartyToFull();
       expect(notifier.state.mana, 6);
       expect(notifier.state.currentHealth, 100);
     });
 
-    test(
-        'applyCombatResult persists manaAfter clamped, and reads a looted '
+    test('applyCombatResult persists manaAfter clamped, and reads a looted '
         'spellbook', () async {
-      final notifier =
-          await notifierWith(baseSession(wisdom: 2).copyWith(mana: 6));
+      final notifier = await notifierWith(
+        baseSession(wisdom: 2).copyWith(mana: 6),
+      );
       await notifier.applyCombatResult(
         hpAfter: 50,
         manaAfter: 2,
@@ -1051,8 +1183,7 @@ void main() {
       expect(notifier.state.mana, 6, reason: 'no manaAfter leaves mana alone');
     });
 
-    test(
-        'a mage starts with the apprentice die alone, its Channel skill and '
+    test('a mage starts with the apprentice die alone, its Channel skill and '
         'spells, at full mana', () async {
       final notifier = await notifierWith(baseSession());
       await notifier.startNewGame(
@@ -1078,58 +1209,72 @@ void main() {
         '4': 'mage_arcane_missile',
         '5': 'human_resolve',
       });
-      expect(s.unlockedSkillIds,
-          ['mage_arcane_missile', 'mage_channel', 'human_resolve']);
+      expect(s.unlockedSkillIds, [
+        'mage_arcane_missile',
+        'mage_channel',
+        'human_resolve',
+      ]);
       expect(s.knownSpellIds, ['spell_arcane_bolt', 'spell_mana_ward']);
       expect(s.mana, s.maxMana);
       expect(s.maxMana, greaterThanOrEqualTo(6));
     });
 
-    test('a profession with no starting die keeps the starter die alone',
-        () async {
-      final notifier = await notifierWith(baseSession());
-      await notifier.startNewGame(
-        raceId: 'human',
-        race: const {},
-        professionId: 'warrior',
-        profession: const {'standardSkillID': 'warrior_shield_bash'},
-      );
-      expect(notifier.state.ownedDiceIds, ['starter_die']);
-      expect(notifier.state.equippedDiceId, 'starter_die');
-      expect(notifier.state.knownSpellIds, isEmpty);
-    });
+    test(
+      'a profession with no starting die keeps the starter die alone',
+      () async {
+        final notifier = await notifierWith(baseSession());
+        await notifier.startNewGame(
+          raceId: 'human',
+          race: const {},
+          professionId: 'warrior',
+          profession: const {'standardSkillID': 'warrior_shield_bash'},
+        );
+        expect(notifier.state.ownedDiceIds, ['starter_die']);
+        expect(notifier.state.equippedDiceId, 'starter_die');
+        expect(notifier.state.knownSpellIds, isEmpty);
+      },
+    );
 
-    test('permadeath resets spells to the starting ones and refills mana',
-        () async {
-      final notifier = await notifierWith(baseSession(wisdom: 2).copyWith(
-          mana: 0,
-          knownSpellIds: const ['spell_arcane_bolt', 'spell_ember_wave']));
-      await notifier.applyPermadeath(
-        race: const {},
-        profession: const {
-          'startingDiceId': 'apprentice_die',
-          'startingSpellIds': ['spell_arcane_bolt'],
-        },
-      );
-      expect(notifier.state.knownSpellIds, ['spell_arcane_bolt']);
-      expect(notifier.state.mana, 6);
-    });
+    test(
+      'permadeath resets spells to the starting ones and refills mana',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(wisdom: 2).copyWith(
+            mana: 0,
+            knownSpellIds: const ['spell_arcane_bolt', 'spell_ember_wave'],
+          ),
+        );
+        await notifier.applyPermadeath(
+          race: const {},
+          profession: const {
+            'startingDiceId': 'apprentice_die',
+            'startingSpellIds': ['spell_arcane_bolt'],
+          },
+        );
+        expect(notifier.state.knownSpellIds, ['spell_arcane_bolt']);
+        expect(notifier.state.mana, 6);
+      },
+    );
   });
 
   group('New Game+', () {
-    test('beginNewGamePlus banks a quarter of the gold, the dice and spells',
-        () async {
-      final notifier = await notifierWith(baseSession(
-        gold: 401,
-        ownedDiceIds: const ['starter_die', 'iron_die'],
-      ).copyWith(knownSpellIds: const ['spell_frost_bind']));
-      await notifier.beginNewGamePlus();
-      final s = notifier.state;
-      expect(s.newGamePlusCycle, 1);
-      expect(s.legacyGold, 100);
-      expect(s.legacyDiceIds, containsAll(['starter_die', 'iron_die']));
-      expect(s.legacySpellIds, ['spell_frost_bind']);
-    });
+    test(
+      'beginNewGamePlus banks a quarter of the gold, the dice and spells',
+      () async {
+        final notifier = await notifierWith(
+          baseSession(
+            gold: 401,
+            ownedDiceIds: const ['starter_die', 'iron_die'],
+          ).copyWith(knownSpellIds: const ['spell_frost_bind']),
+        );
+        await notifier.beginNewGamePlus();
+        final s = notifier.state;
+        expect(s.newGamePlusCycle, 1);
+        expect(s.legacyGold, 100);
+        expect(s.legacyDiceIds, containsAll(['starter_die', 'iron_die']));
+        expect(s.legacySpellIds, ['spell_frost_bind']);
+      },
+    );
 
     test('a plain reset keeps the legacy, a full reset wipes it', () async {
       final notifier = await notifierWith(baseSession(gold: 200));
@@ -1146,10 +1291,12 @@ void main() {
     });
 
     test('startNewGame spends the legacy on the new character', () async {
-      final notifier = await notifierWith(baseSession(
-        gold: 400,
-        ownedDiceIds: const ['starter_die', 'iron_die'],
-      ).copyWith(knownSpellIds: const ['spell_frost_bind']));
+      final notifier = await notifierWith(
+        baseSession(
+          gold: 400,
+          ownedDiceIds: const ['starter_die', 'iron_die'],
+        ).copyWith(knownSpellIds: const ['spell_frost_bind']),
+      );
       await notifier.beginNewGamePlus();
       await notifier.resetSession();
       final defaultGold = notifier.state.gold;
@@ -1165,8 +1312,11 @@ void main() {
       final s = notifier.state;
       expect(s.gold, defaultGold + 100);
       expect(s.ownedDiceIds, ['apprentice_die', 'iron_die']);
-      expect(s.knownSpellIds,
-          ['spell_arcane_bolt', 'spell_mana_ward', 'spell_frost_bind']);
+      expect(s.knownSpellIds, [
+        'spell_arcane_bolt',
+        'spell_mana_ward',
+        'spell_frost_bind',
+      ]);
       expect(s.newGamePlusCycle, 1);
       expect(s.legacyGold, 0);
       expect(s.legacyDiceIds, isEmpty);
@@ -1196,14 +1346,21 @@ void main() {
       await notifier.recordBossDefeat(const ['void_sovereign']);
       await notifier.recordBossDefeat(const ['void_sovereign', 'void_archon']);
       await notifier.recordBossDefeat(const []);
-      expect(notifier.state.bossDefeatCounts,
-          {'void_sovereign': 2, 'void_archon': 1});
+      expect(notifier.state.bossDefeatCounts, {
+        'void_sovereign': 2,
+        'void_archon': 1,
+      });
       final restored = PlayerSession.fromJson(notifier.state.toJson());
-      expect(
-          restored.bossDefeatCounts, {'void_sovereign': 2, 'void_archon': 1});
+      expect(restored.bossDefeatCounts, {
+        'void_sovereign': 2,
+        'void_archon': 1,
+      });
       final older = notifier.state.toJson()..remove('bossDefeatCounts');
-      expect(PlayerSession.fromJson(older).bossDefeatCounts, isEmpty,
-          reason: 'an older save has no defeats on the books');
+      expect(
+        PlayerSession.fromJson(older).bossDefeatCounts,
+        isEmpty,
+        reason: 'an older save has no defeats on the books',
+      );
     });
   });
 }

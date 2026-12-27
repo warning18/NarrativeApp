@@ -29,16 +29,22 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('a lone oath card is a third of the width, centred, and short',
-      (tester) async {
+  testWidgets('a lone oath card is a third of the width, centred, and short', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final data = towerDataFromAssets();
     final at = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     var run = at.copyWith(
-        status: TowerStatus.choosing,
-        offer: [TowerReward(TowerRewardKind.clanOath, id: at.oathsLeft.first)]);
+      status: TowerStatus.choosing,
+      offer: [TowerReward(TowerRewardKind.clanOath, id: at.oathsLeft.first)],
+    );
     while (towerPendingPicks(run) > 0) {
       final picks = towerStatPickOffer(run, data, hero: towerHeroOf(run, data));
       if (picks.isEmpty) break;

@@ -24,8 +24,9 @@ void main() {
     expect(ContextRule.tide.blow(10, 12, byParty: false), 15);
   });
 
-  testWidgets('a mage who rerolls all takes 1 a round, past round 8',
-      (tester) async {
+  testWidgets('a mage who rerolls all takes 1 a round, past round 8', (
+    tester,
+  ) async {
     await openPractice(tester, 'mage');
     int hp() => tester.widget<FightHeroPlate>(find.byType(FightHeroPlate)).hp;
     // The rounds are counted, not the blows: some are dodged or blocked. The

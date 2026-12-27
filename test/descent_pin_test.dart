@@ -19,23 +19,24 @@ void main() {
 
   /// (descents won, sum of the depths reached) per calling.
   Map<String, (int, int)> play() => {
-        for (final c in callings)
-          c: () {
-            var won = 0, depths = 0;
-            for (var seed = 1; seed <= 20; seed++) {
-              final run = playTowerRun(
-                  seed: seed,
-                  data: data,
-                  professionId: c,
-                  progress: towerAllUnlocked,
-                  descent: true);
-              expect(run.isDescent, isTrue);
-              if (run.status == TowerStatus.won) won++;
-              depths += run.floorReached;
-            }
-            return (won, depths);
-          }(),
-      };
+    for (final c in callings)
+      c: () {
+        var won = 0, depths = 0;
+        for (var seed = 1; seed <= 20; seed++) {
+          final run = playTowerRun(
+            seed: seed,
+            data: data,
+            professionId: c,
+            progress: towerAllUnlocked,
+            descent: true,
+          );
+          expect(run.isDescent, isTrue);
+          if (run.status == TowerStatus.won) won++;
+          depths += run.floorReached;
+        }
+        return (won, depths);
+      }(),
+  };
 
   tearDown(() => descentGateOverride = null);
 

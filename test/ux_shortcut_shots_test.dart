@@ -17,9 +17,12 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'dart:convert';
+
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -27,23 +30,28 @@ Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/root/fl/sdk/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/root/fl/sdk/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -55,13 +63,13 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
   TowerRun base(int seed, int floor) => TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: 1,
-      );
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: 1,
+  );
   // The first shortcut floors: one a lone foe (made an Elite), one a pack.
   (int, int) pick({required bool pack}) {
     for (var seed = 1; seed < 400; seed++) {
@@ -84,8 +92,7 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
@@ -103,23 +110,28 @@ void main() {
           'tower_run_v1': jsonEncode(run.toJson()),
         });
         usePhone(tester, Size(width, 1500));
-        final container = ProviderContainer(overrides: [
-          towerDataProvider.overrideWith((ref) async => data),
-        ]);
+        final container = ProviderContainer(
+          overrides: [towerDataProvider.overrideWith((ref) async => data)],
+        );
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         await settle();
       }
 
@@ -133,8 +145,12 @@ void main() {
         await shot('shortcut-taken-$name-$tag');
         if (pack) continue;
         // The fight won: the floor's cards, with the way up above them.
-        final won = towerAfterFight(run.copyWith(shortcut: true), data,
-            won: true, healthLeft: 30);
+        final won = towerAfterFight(
+          run.copyWith(shortcut: true),
+          data,
+          won: true,
+          healthLeft: 30,
+        );
         await open(won);
         // A level gained opens its pick first: closed, so the cards show.
         final levelUp = find.byType(LevelUpScreen);

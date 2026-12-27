@@ -92,8 +92,8 @@ class FaceSkillChoice {
   FaceChoiceEffect get effect => delta.abs() < 0.05
       ? FaceChoiceEffect.same
       : delta > 0
-          ? FaceChoiceEffect.gain
-          : FaceChoiceEffect.loss;
+      ? FaceChoiceEffect.gain
+      : FaceChoiceEffect.loss;
 }
 
 /// What face [faceIndex] of a die of [faces] does with [skillId] on it
@@ -138,14 +138,33 @@ FaceSkillChoice faceSkillChoice({
 }) {
   final kept = limitedFaceAssignments(faces, assignments, skills);
   final current = kept['$faceIndex'];
-  final before = faceOutputWith(faces, faceIndex, current, skills,
-      baseDamage: baseDamage, armor: armor);
-  final after = faceOutputWith(faces, faceIndex, candidateId, skills,
-      baseDamage: baseDamage, armor: armor);
-  final used = facesCastingSkill(candidateId, faces, assignments, skills,
-      exceptIndex: faceIndex);
-  final max = maxFacesForSkill(skills[candidateId] as Map<String, dynamic>?,
-      faceCount: faces.length);
+  final before = faceOutputWith(
+    faces,
+    faceIndex,
+    current,
+    skills,
+    baseDamage: baseDamage,
+    armor: armor,
+  );
+  final after = faceOutputWith(
+    faces,
+    faceIndex,
+    candidateId,
+    skills,
+    baseDamage: baseDamage,
+    armor: armor,
+  );
+  final used = facesCastingSkill(
+    candidateId,
+    faces,
+    assignments,
+    skills,
+    exceptIndex: faceIndex,
+  );
+  final max = maxFacesForSkill(
+    skills[candidateId] as Map<String, dynamic>?,
+    faceCount: faces.length,
+  );
   final FaceChoiceBlock? block;
   if (!isAssignableFace(faces[faceIndex])) {
     block = FaceChoiceBlock.notOpen;

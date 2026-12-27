@@ -19,13 +19,14 @@ import 'support/mocks.dart';
 import 'support/pump.dart';
 
 TowerRun _dead(TowerKiller killer) => TowerRun(
-    seed: 1,
-    raceId: 'human',
-    professionId: 'warrior',
-    floor: killer.floor,
-    health: 0,
-    status: TowerStatus.dead,
-    killer: killer);
+  seed: 1,
+  raceId: 'human',
+  professionId: 'warrior',
+  floor: killer.floor,
+  health: 0,
+  status: TowerStatus.dead,
+  killer: killer,
+);
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -80,31 +81,47 @@ void main() {
           SharedPreferences.setMockInitialValues({'app_language': lang});
           usePhone(tester, Size(width, 1500));
           final key = GlobalKey();
-          await tester.pumpWidget(ProviderScope(
+          await tester.pumpWidget(
+            ProviderScope(
               child: RepaintBoundary(
-                  key: key,
-                  child: MaterialApp(
-                      home: TowerEndScreen(
+                key: key,
+                child: MaterialApp(
+                  home: TowerEndScreen(
                     run: _dead(killer),
                     progress: const TowerProgress(bestFloor: 14),
-                  )))));
+                  ),
+                ),
+              ),
+            ),
+          );
           await settleRounds(tester, rounds: 12, realMs: 30);
           final why = '$name $lang';
           expect(tester.takeException(), isNull, reason: why);
-          expect(find.byKey(const Key('tower_recap_panel')), findsOneWidget,
-              reason: why);
-          expect(find.byKey(const Key('tower_recap_foe')), findsOneWidget,
-              reason: why);
-          expect(find.byKey(const Key('tower_recap_hint')), findsOneWidget,
-              reason: '$why: Narrative\'s hint line');
+          expect(
+            find.byKey(const Key('tower_recap_panel')),
+            findsOneWidget,
+            reason: why,
+          );
+          expect(
+            find.byKey(const Key('tower_recap_foe')),
+            findsOneWidget,
+            reason: why,
+          );
+          expect(
+            find.byKey(const Key('tower_recap_hint')),
+            findsOneWidget,
+            reason: '$why: Narrative\'s hint line',
+          );
           if (shots != null) {
             Directory(shots).createSync(recursive: true);
             await tester.runAsync(() async {
-              final b = key.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+              final b =
+                  key.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
               final image = await b.toImage(pixelRatio: 2);
-              final bytes =
-                  await image.toByteData(format: ui.ImageByteFormat.png);
+              final bytes = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
               File('$shots/recap-$name-$lang-${width.toInt()}-panel.png')
                   .writeAsBytesSync(bytes!.buffer.asUint8List());
             });

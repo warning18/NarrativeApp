@@ -36,9 +36,9 @@ class _Faces implements Random {
   bool nextBool() => true;
 }
 
-final Map<String, dynamic> _items =
-    jsonDecode(File('assets/gamedata/items.json').readAsStringSync())
-        as Map<String, dynamic>;
+final Map<String, dynamic> _items = jsonDecode(
+  File('assets/gamedata/items.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 Future<PlayerSessionNotifier> _notifierWith(Map<String, dynamic> json) async {
   SharedPreferences.setMockInitialValues({});
@@ -54,16 +54,24 @@ void main() {
   group('the forge', () {
     test('only a Flawed piece is worth the coin', () {
       for (final (face, worth) in [(2, true), (10, false), (17, false)]) {
-        expect(fateCoinWorthFlippingForge(ForgeRoll(face: face)), worth,
-            reason: 'd20 $face');
+        expect(
+          fateCoinWorthFlippingForge(ForgeRoll(face: face)),
+          worth,
+          reason: 'd20 $face',
+        );
       }
     });
 
     test('forged once more: a new d20, the same modifiers', () {
-      const dwarf =
-          ForgeModifier(source: 'dwarf', labelKey: 'forge_mod_dwarf', value: 2);
-      final again =
-          reforgedRoll(ForgeRoll(face: 1, modifiers: [dwarf]), _Faces([15]));
+      const dwarf = ForgeModifier(
+        source: 'dwarf',
+        labelKey: 'forge_mod_dwarf',
+        value: 2,
+      );
+      final again = reforgedRoll(
+        ForgeRoll(face: 1, modifiers: [dwarf]),
+        _Faces([15]),
+      );
       expect(again.face, 15);
       expect(again.modifiers, [dwarf]);
       expect(again.tier, ForgeTier.fine);
@@ -79,27 +87,38 @@ void main() {
         ],
       });
       final boots = _items['boots_iron_shod'] as Map<String, dynamic>;
-      final roll = await notifier.craftItem('boots_iron_shod', boots,
-          random: _Faces([2]), modifiers: const []);
+      final roll = await notifier.craftItem(
+        'boots_iron_shod',
+        boots,
+        random: _Faces([2]),
+        modifiers: const [],
+      );
       expect(roll!.tier, ForgeTier.flawed);
       final again = await notifier.reforgeWithFateCoin(
-          'boots_iron_shod@flawed', roll,
-          random: _Faces([20]));
+        'boots_iron_shod@flawed',
+        roll,
+        random: _Faces([20]),
+      );
       expect(again!.tier, ForgeTier.masterwork);
-      expect(notifier.state.inventoryItemIds,
-          ['material_iron_ore', 'boots_iron_shod@masterwork']);
+      expect(notifier.state.inventoryItemIds, [
+        'material_iron_ore',
+        'boots_iron_shod@masterwork',
+      ]);
       // No coin left: no second chance.
       expect(
-          await notifier.reforgeWithFateCoin(
-              'boots_iron_shod@masterwork', again),
-          isNull);
+        await notifier.reforgeWithFateCoin('boots_iron_shod@masterwork', again),
+        isNull,
+      );
       expect(
-          notifier.state.inventoryItemIds.last, 'boots_iron_shod@masterwork');
+        notifier.state.inventoryItemIds.last,
+        'boots_iron_shod@masterwork',
+      );
     });
   });
 
-  testWidgets('a thief slips by; the coin rolls the Perception once more',
-      (tester) async {
+  testWidgets('a thief slips by; the coin rolls the Perception once more', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     const camp = FateContext(
       chapter: 4,
@@ -110,38 +129,43 @@ void main() {
       rumorPlaceIds: [],
     );
     const roll = FateRoll(faceIndex: 4, face: FateFace.theft);
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => CampFateDialog(
-                  fateContext: camp,
-                  roll: roll,
-                  // The first check lands a 1, the coin's a 20.
-                  random: _Faces([1, 20]),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => CampFateDialog(
+                    fateContext: camp,
+                    roll: roll,
+                    // The first check lands a 1, the coin's a 20.
+                    random: _Faces([1, 20]),
+                  ),
                 ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(() async {
       final notifier = container.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 500,
-        'provisions': 8,
-        'inventoryItemIds': [fateCoinId],
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'gold': 500,
+          'provisions': 8,
+          'inventoryItemIds': [fateCoinId],
+        }),
+      );
     });
 
     await tester.tap(find.text('open'));
@@ -151,11 +175,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('fate_coin_offer')), findsOneWidget);
     await tester.tap(find.byKey(const Key('fate_coin_flip')));
-    for (var i = 0;
-        i < 20 && find.textContaining('thin hand').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 20 && find.textContaining('thin hand').evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.textContaining('The coin lands'), findsOneWidget);
@@ -176,36 +203,41 @@ void main() {
       rumorPlaceIds: [],
     );
     const roll = FateRoll(faceIndex: 4, face: FateFace.theft);
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => CampFateDialog(
-                  fateContext: camp,
-                  roll: roll,
-                  random: _Faces([1]),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => CampFateDialog(
+                    fateContext: camp,
+                    roll: roll,
+                    random: _Faces([1]),
+                  ),
                 ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(() async {
       final notifier = container.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 500,
-        'provisions': 8,
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'gold': 500,
+          'provisions': 8,
+        }),
+      );
     });
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
@@ -213,11 +245,14 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('fate_coin_offer')), findsNothing);
-    for (var i = 0;
-        i < 20 && find.textContaining('long gone').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 20 && find.textContaining('long gone').evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.textContaining('long gone'), findsOneWidget);

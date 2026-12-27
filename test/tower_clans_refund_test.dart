@@ -26,19 +26,25 @@ void main() {
     expect(identical(paid.withClansRefunded(), paid), isTrue);
     // Saved and read back.
     final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(paid.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(paid.toJson())) as Map<String, dynamic>,
+    );
     expect(back.clansRefunded, isTrue);
     expect(back.marks, 35);
     expect(
-        const TowerProgress().toJson().containsKey('clansRefunded'), isFalse);
+      const TowerProgress().toJson().containsKey('clansRefunded'),
+      isFalse,
+    );
   });
 
   test('the record loads with the refund paid, once, and saved', () async {
     towerClansOpenOverride = true;
     SharedPreferences.setMockInitialValues({
       towerMarksPrefsKey: jsonEncode(
-          const TowerProgress(marks: 3, unlocked: {'crows', 'vigil', 'compact'})
-              .toJson()),
+        const TowerProgress(
+          marks: 3,
+          unlocked: {'crows', 'vigil', 'compact'},
+        ).toJson(),
+      ),
     });
     final save = await TowerSave.open();
     final first = save.loadProgress();
@@ -51,7 +57,8 @@ void main() {
     towerClansOpenOverride = false;
     SharedPreferences.setMockInitialValues({
       towerMarksPrefsKey: jsonEncode(
-          const TowerProgress(marks: 3, unlocked: {'crows'}).toJson()),
+        const TowerProgress(marks: 3, unlocked: {'crows'}).toJson(),
+      ),
     });
     expect((await TowerSave.open()).loadProgress().marks, 3);
   });

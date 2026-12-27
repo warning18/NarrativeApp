@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/factions.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/title_detail_view.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -32,27 +33,33 @@ Future<void> _open(
   VoidCallback? onToggle,
 }) async {
   usePhone(tester, const Size(390 * 2, 844 * 2), pixelRatio: 2);
-  await tester.pumpWidget(MaterialApp(
-    theme: buildAppTheme(brightness == Brightness.dark
-        ? const ColorScheme.dark()
-        : const ColorScheme.light()),
-    builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-    home: Builder(
-      builder: (context) => Scaffold(
-        body: Center(
-          child: TextButton(
-            onPressed: () => showTitleSheet(context,
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildAppTheme(
+        brightness == Brightness.dark
+            ? const ColorScheme.dark()
+            : const ColorScheme.light(),
+      ),
+      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => showTitleSheet(
+                context,
                 title: title,
                 faction: faction,
                 language: language,
                 worn: worn,
-                onToggle: onToggle),
-            child: const Text('open'),
+                onToggle: onToggle,
+              ),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }
@@ -60,8 +67,9 @@ Future<void> _open(
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -90,13 +98,16 @@ void main() {
     };
   });
 
-  testWidgets('Road Dust shows the Penitents, its effect and its words',
-      (tester) async {
+  testWidgets('Road Dust shows the Penitents, its effect and its words', (
+    tester,
+  ) async {
     var toggled = 0;
-    await _open(tester,
-        title: titles['road_dust']!,
-        faction: factions['penitents'],
-        onToggle: () => toggled++);
+    await _open(
+      tester,
+      title: titles['road_dust']!,
+      faction: factions['penitents'],
+      onToggle: () => toggled++,
+    );
     expect(find.text('Road Dust'), findsOneWidget);
     expect(find.byKey(const Key('title_badge')), findsOneWidget);
     expect(find.byKey(const Key('title_banner')), findsOneWidget);
@@ -112,14 +123,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a worn title offers to be taken off; a bad one has no action',
-      (tester) async {
-    await _open(tester,
-        title: titles['road_dust']!,
-        faction: factions['penitents'],
-        worn: true,
-        language: AppLanguage.fr,
-        onToggle: () {});
+  testWidgets('a worn title offers to be taken off; a bad one has no action', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      title: titles['road_dust']!,
+      faction: factions['penitents'],
+      worn: true,
+      language: AppLanguage.fr,
+      onToggle: () {},
+    );
     expect(find.text('Retirer'), findsOneWidget);
     expect(find.text('Porté'), findsOneWidget);
     await _shot(tester, 'title_worn_fr');
@@ -127,20 +141,27 @@ void main() {
     await tester.pumpAndSettle();
 
     final bad = titles.values.firstWhere((t) => t.negative);
-    await _open(tester,
-        title: bad,
-        faction: factions[bad.factionId],
-        brightness: Brightness.light,
-        onToggle: () {});
+    await _open(
+      tester,
+      title: bad,
+      faction: factions[bad.factionId],
+      brightness: Brightness.light,
+      onToggle: () {},
+    );
     expect(find.byKey(const Key('title_toggle')), findsNothing);
     await _shot(tester, 'title_bad_light');
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a title with no clan says it was earned on the road',
-      (tester) async {
-    await _open(tester,
-        title: titles['road_dust']!, faction: null, onToggle: () {});
+  testWidgets('a title with no clan says it was earned on the road', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      title: titles['road_dust']!,
+      faction: null,
+      onToggle: () {},
+    );
     expect(find.text('Earned on the road'), findsOneWidget);
     expect(find.byKey(const Key('title_banner')), findsNothing);
     expect(tester.takeException(), isNull);

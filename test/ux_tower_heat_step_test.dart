@@ -21,16 +21,19 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
-TowerProgress _progress(int heatWon,
-        {Map<String, int> best = const {}, Set<String> won = const {}}) =>
-    TowerProgress(
-        marks: 120,
-        bestFloor: 14,
-        runs: 9,
-        wins: heatWon < 0 ? 0 : 3,
-        heatWon: heatWon,
-        carteBest: best,
-        carteWon: won);
+TowerProgress _progress(
+  int heatWon, {
+  Map<String, int> best = const {},
+  Set<String> won = const {},
+}) => TowerProgress(
+  marks: 120,
+  bestFloor: 14,
+  runs: 9,
+  wins: heatWon < 0 ? 0 : 3,
+  heatWon: heatWon,
+  carteBest: best,
+  carteWon: won,
+);
 
 void main() {
   testWidgets('the door asks the Heat on a step of its own', (t) async {
@@ -41,7 +44,8 @@ void main() {
     });
     usePhone(t, const Size(360, 800));
     await t.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerStartScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerStartScreen())),
+    );
     await settleRounds(t, rounds: 12, realMs: 30);
     // The door: one card with Climb, Marks in the corner, no picker.
     expect(find.byKey(const Key('tower_climb')), findsOneWidget);
@@ -59,20 +63,29 @@ void main() {
     int? answer;
     Future<void> openStep(TowerProgress progress) async {
       answer = null;
-      await t.pumpWidget(ProviderScope(
+      await t.pumpWidget(
+        ProviderScope(
           child: MaterialApp(
-              home: Builder(
-                  builder: (context) => Scaffold(
-                          body: Center(
-                              child: TextButton(
-                        key: const Key('go'),
-                        onPressed: () async => answer = await Navigator.of(
-                                context)
-                            .push<int>(MaterialPageRoute(
-                                builder: (_) =>
-                                    TowerHeatStepScreen(progress: progress))),
-                        child: const Text('go'),
-                      )))))));
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: TextButton(
+                    key: const Key('go'),
+                    onPressed: () async => answer = await Navigator.of(context)
+                        .push<int>(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                TowerHeatStepScreen(progress: progress),
+                          ),
+                        ),
+                    child: const Text('go'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       await t.tap(find.byKey(const Key('go')));
       await settleRounds(t, rounds: 12, realMs: 30);
     }
@@ -95,7 +108,8 @@ void main() {
 
     // Open: pick 2 or 3; Climb waits for two; a fourth is off.
     await openStep(
-        _progress(2, best: {'embers+smoke': 12}, won: {'embers+smoke'}));
+      _progress(2, best: {'embers+smoke': 12}, won: {'embers+smoke'}),
+    );
     await t.tap(find.byKey(const Key('tower_heat_tab_carte')));
     await t.pump();
     expect(find.text('Pick 2 or 3 rules.'), findsOneWidget);
@@ -118,17 +132,24 @@ void main() {
     await t.pump();
     await t.tap(find.byKey(const Key('tower_carte_ash')));
     await t.pump();
-    expect(find.text('Marks ×1.65'), findsOneWidget,
-        reason: 'embers, smoke and flame: 1 + .2 + .2 + .25');
+    expect(
+      find.text('Marks ×1.65'),
+      findsOneWidget,
+      reason: 'embers, smoke and flame: 1 + .2 + .2 + .25',
+    );
     // Un-pick flame; climb with embers + smoke.
     await t.tap(find.byKey(const Key('tower_carte_flame')));
     await t.pump();
     await t.tap(find.byKey(const Key('tower_heat_climb')));
     await settleRounds(t, rounds: 12, realMs: 30);
     expect(
-        answer, towerCarteHeatOf({TowerHeatRule.embers, TowerHeatRule.smoke}));
-    expect(towerCartePicksOf(answer!),
-        [TowerHeatRule.embers, TowerHeatRule.smoke]);
+      answer,
+      towerCarteHeatOf({TowerHeatRule.embers, TowerHeatRule.smoke}),
+    );
+    expect(towerCartePicksOf(answer!), [
+      TowerHeatRule.embers,
+      TowerHeatRule.smoke,
+    ]);
     expect(TowerHeatChip, isNotNull);
   });
 }

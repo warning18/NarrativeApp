@@ -64,13 +64,13 @@ void main() {
   /// The setback of [seed]'s [floor] with its check waiting.
   TowerRun waiting(int seed, int floor) {
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: towerEventsLive,
-            rules: 4,
-            data: data)
-        .copyWith(floor: floor);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: towerEventsLive,
+      rules: 4,
+      data: data,
+    ).copyWith(floor: floor);
     final hp = run.copyWith(health: towerHeroOf(run, data).maxHealth);
     var next = towerAfterFight(hp, data, won: true, healthLeft: hp.health);
     for (var i = 0; i < 6 && next.status == TowerStatus.choosing; i++) {
@@ -92,26 +92,35 @@ void main() {
     passFight = waiting(1, 6);
   });
 
-  test('the landing after each check: its next step says if it is an ambush',
-      () {
-    final failed = towerResolveCheck(failFight, data);
-    expect(failed.lastEvent!.passed, isFalse);
-    expect(towerCheckAmbushOf(failed, data), isTrue);
-    final calm = towerResolveCheck(passFight, data);
-    expect(calm.lastEvent!.passed, isTrue);
-    expect(towerCheckAmbushOf(calm, data), isTrue);
-    final passed = towerResolveCheck(passEvent, data);
-    expect(passed.lastEvent!.passed, isTrue);
-    expect(towerCheckAmbushOf(passed, data), isFalse);
-    // Any other step first (a store here): shown as ever, never skipped.
-    final store = failed.copyWith(stallOffer: [
-      TowerReward(TowerRewardKind.skill, id: data.skills.keys.first)
-    ]);
-    expect(towerCheckAmbushOf(store, data), isFalse);
-  });
+  test(
+    'the landing after each check: its next step says if it is an ambush',
+    () {
+      final failed = towerResolveCheck(failFight, data);
+      expect(failed.lastEvent!.passed, isFalse);
+      expect(towerCheckAmbushOf(failed, data), isTrue);
+      final calm = towerResolveCheck(passFight, data);
+      expect(calm.lastEvent!.passed, isTrue);
+      expect(towerCheckAmbushOf(calm, data), isTrue);
+      final passed = towerResolveCheck(passEvent, data);
+      expect(passed.lastEvent!.passed, isTrue);
+      expect(towerCheckAmbushOf(passed, data), isFalse);
+      // Any other step first (a store here): shown as ever, never skipped.
+      final store = failed.copyWith(
+        stallOffer: [
+          TowerReward(TowerRewardKind.skill, id: data.skills.keys.first),
+        ],
+      );
+      expect(towerCheckAmbushOf(store, data), isFalse);
+    },
+  );
 
-  Future<ProviderContainer> boot(WidgetTester tester, TowerRun run,
-      {bool reduce = false, double width = 412, String lang = 'en'}) async {
+  Future<ProviderContainer> boot(
+    WidgetTester tester,
+    TowerRun run, {
+    bool reduce = false,
+    double width = 412,
+    String lang = 'en',
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -120,19 +129,28 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(width, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: MediaQuery(
-                data: MediaQueryData(
-                    size: Size(width, 860), disableAnimations: reduce),
-                child: const MaterialApp(
-                    debugShowCheckedModeBanner: false,
-                    home: TowerFloorScreen())))));
+          key: shotKey,
+          child: MediaQuery(
+            data: MediaQueryData(
+              size: Size(width, 860),
+              disableAnimations: reduce,
+            ),
+            child: const MaterialApp(
+              debugShowCheckedModeBanner: false,
+              home: TowerFloorScreen(),
+            ),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
     await dismissPopins(tester);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> face(WidgetTester tester) async {
@@ -148,8 +166,9 @@ void main() {
     }
   }
 
-  testWidgets('a passed check goes back to the floor by itself, no tap',
-      (tester) async {
+  testWidgets('a passed check goes back to the floor by itself, no tap', (
+    tester,
+  ) async {
     await boot(tester, passEvent);
     await face(tester);
     expect(find.byKey(const Key('tower_check_roll')), findsOneWidget);
@@ -166,8 +185,9 @@ void main() {
     expect(find.byType(TowerFloorScreen), findsOneWidget);
   });
 
-  testWidgets('a failed check whose next step is the fight: the alert waits',
-      (tester) async {
+  testWidgets('a failed check whose next step is the fight: the alert waits', (
+    tester,
+  ) async {
     await boot(tester, failFight);
     await face(tester);
     expect(find.byKey(const Key('tower_check_roll')), findsOneWidget);
@@ -187,27 +207,33 @@ void main() {
     expect(find.byType(FightScreen), findsOneWidget);
     // The pop-in stays under the fight: the floor's old screen is never
     // shown between the two (the user, 10 December).
-    expect(find.byKey(const Key('tower_check_roll'), skipOffstage: false),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('tower_check_roll'), skipOffstage: false),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a passed check that ends in the fight: a calm fade, no alert',
-      (tester) async {
+  testWidgets('a passed check that ends in the fight: a calm fade, no alert', (
+    tester,
+  ) async {
     await boot(tester, passFight);
     await face(tester);
     var alert = false;
     for (var t = 0; t < 6000; t += 50) {
       await tester.pump(const Duration(milliseconds: 50));
-      alert |=
-          find.byKey(const Key('tower_check_ambush')).evaluate().isNotEmpty;
+      alert |= find
+          .byKey(const Key('tower_check_ambush'))
+          .evaluate()
+          .isNotEmpty;
     }
     expect(alert, isFalse);
     await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
     expect(find.byType(FightScreen), findsOneWidget);
   });
 
-  testWidgets('the alert shows the word and the red edge before the fight',
-      (tester) async {
+  testWidgets('the alert shows the word and the red edge before the fight', (
+    tester,
+  ) async {
     await boot(tester, failFight);
     await face(tester);
     // Until the die lands and the verdict has held: the alert is not up.
@@ -224,26 +250,31 @@ void main() {
     expect(find.byKey(const Key('tower_check_verdict')), findsOneWidget);
   });
 
-  testWidgets('Reduce Motion: the die is set down at once, the alert is still',
-      (tester) async {
-    await boot(tester, failFight, reduce: true);
-    await face(tester);
-    // No tumble: the verdict is there at once.
-    expect(find.byKey(const Key('tower_check_line')), findsOneWidget);
-    var seen = false;
-    for (var t = 0; t < 3000 && !seen; t += 50) {
-      await tester.pump(const Duration(milliseconds: 50));
-      seen = find.byKey(const Key('tower_check_ambush')).evaluate().isNotEmpty;
-    }
-    expect(seen, isTrue);
-    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
-    // Still, and still waiting for a tap.
-    expect(find.byKey(const Key('tower_check_ambush')), findsOneWidget);
-    expect(find.byType(FightScreen), findsNothing);
-    await tester.tap(find.byKey(const Key('tower_check_roll')));
-    await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
-    expect(find.byType(FightScreen), findsOneWidget);
-  });
+  testWidgets(
+    'Reduce Motion: the die is set down at once, the alert is still',
+    (tester) async {
+      await boot(tester, failFight, reduce: true);
+      await face(tester);
+      // No tumble: the verdict is there at once.
+      expect(find.byKey(const Key('tower_check_line')), findsOneWidget);
+      var seen = false;
+      for (var t = 0; t < 3000 && !seen; t += 50) {
+        await tester.pump(const Duration(milliseconds: 50));
+        seen = find
+            .byKey(const Key('tower_check_ambush'))
+            .evaluate()
+            .isNotEmpty;
+      }
+      expect(seen, isTrue);
+      await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+      // Still, and still waiting for a tap.
+      expect(find.byKey(const Key('tower_check_ambush')), findsOneWidget);
+      expect(find.byType(FightScreen), findsNothing);
+      await tester.tap(find.byKey(const Key('tower_check_roll')));
+      await settleRounds(tester, rounds: 10, realMs: 60, frameMs: 100);
+      expect(find.byType(FightScreen), findsOneWidget);
+    },
+  );
 
   testWidgets('the waiting alert in French at 320', (tester) async {
     await boot(tester, failFight, width: 320, lang: 'fr');

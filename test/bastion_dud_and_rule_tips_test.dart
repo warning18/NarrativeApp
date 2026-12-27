@@ -12,23 +12,33 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 void main() {
   test('bastionArtDud: only an art that would do nothing', () {
     // Shoulder In adds a quarter of the meter: nothing under 4.
-    expect(bastionArtDud(BastionSkill.shoulderIn, meter: 0, cap: 20),
-        'bastion_dud_shoulder');
-    expect(bastionArtDud(BastionSkill.shoulderIn, meter: 3, cap: 20),
-        'bastion_dud_shoulder');
+    expect(
+      bastionArtDud(BastionSkill.shoulderIn, meter: 0, cap: 20),
+      'bastion_dud_shoulder',
+    );
+    expect(
+      bastionArtDud(BastionSkill.shoulderIn, meter: 3, cap: 20),
+      'bastion_dud_shoulder',
+    );
     expect(bastionArtDud(BastionSkill.shoulderIn, meter: 4, cap: 20), isNull);
     // Brace adds 3 to the meter: nothing at the cap.
-    expect(bastionArtDud(BastionSkill.brace, meter: 20, cap: 20),
-        'bastion_dud_brace');
+    expect(
+      bastionArtDud(BastionSkill.brace, meter: 20, cap: 20),
+      'bastion_dud_brace',
+    );
     expect(bastionArtDud(BastionSkill.brace, meter: 19, cap: 20), isNull);
     // Ram before the roll: never refused. Once the die is on the table an
     // empty meter stays empty to the strike (the heal and mana fill it
     // after): Ram would take 4 Fury for nothing.
     expect(bastionArtDud(BastionSkill.ram, meter: 0, cap: 20), isNull);
-    expect(bastionArtDud(BastionSkill.ram, meter: 0, cap: 20, rolled: true),
-        'bastion_dud_ram');
-    expect(bastionArtDud(BastionSkill.ram, meter: 1, cap: 20, rolled: true),
-        isNull);
+    expect(
+      bastionArtDud(BastionSkill.ram, meter: 0, cap: 20, rolled: true),
+      'bastion_dud_ram',
+    );
+    expect(
+      bastionArtDud(BastionSkill.ram, meter: 1, cap: 20, rolled: true),
+      isNull,
+    );
     for (final key in [
       'bastion_dud_shoulder',
       'bastion_dud_brace',
@@ -53,7 +63,9 @@ void main() {
     test('a climb on the live rules: the Tower\'s words', () {
       labelTower = true;
       expect(
-          tip('watchfire_tip'), trFor(AppLanguage.en, 'watchfire_tip_tower'));
+        tip('watchfire_tip'),
+        trFor(AppLanguage.en, 'watchfire_tip_tower'),
+      );
       expect(tip('fury_tip'), trFor(AppLanguage.en, 'fury_tip_tower'));
       expect(tip('block_tip'), contains('armour meter'));
     });
@@ -61,8 +73,10 @@ void main() {
     test('a new Green Descent: the core, not the spells', () {
       labelTower = true;
       labelTowerSpells = false;
-      expect(tip('watchfire_tip'),
-          trFor(AppLanguage.en, 'watchfire_tip_tower_nospell'));
+      expect(
+        tip('watchfire_tip'),
+        trFor(AppLanguage.en, 'watchfire_tip_tower_nospell'),
+      );
       expect(tip('watchfire_tip'), isNot(contains('spell')));
     });
 
@@ -73,9 +87,7 @@ void main() {
       labelTowerArmour = false;
       labelTowerPresence = false;
       labelTower = false;
-      final old = {
-        for (final k in towerRuleKeys) k: trFor(AppLanguage.en, k),
-      };
+      final old = {for (final k in towerRuleKeys) k: trFor(AppLanguage.en, k)};
       labelTower = true;
       for (final k in towerRuleKeys) {
         expect(tip(k), old[k], reason: k);

@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_face_disc.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/utils/pixel_icons/game_pixel_icons.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -32,14 +33,17 @@ void main() {
   final data = towerDataFromAssets();
   final shots = Platform.environment['UX_SHOTS'];
 
-  testWidgets('a skill face shows its skill, a bare one the star',
-      (tester) async {
+  testWidgets('a skill face shows its skill, a bare one the star', (
+    tester,
+  ) async {
     Widget disc({String? skill}) => Directionality(
-        textDirection: TextDirection.ltr,
-        child: TowerFaceDisc(
-            face: const {'type': 'Skill', 'value': 0},
-            side: 60,
-            skillId: skill));
+      textDirection: TextDirection.ltr,
+      child: TowerFaceDisc(
+        face: const {'type': 'Skill', 'value': 0},
+        side: 60,
+        skillId: skill,
+      ),
+    );
     await tester.pumpWidget(disc());
     expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
     expect(find.byType(SkillPixelIcon), findsNothing);
@@ -48,15 +52,24 @@ void main() {
     expect(find.byIcon(Icons.auto_awesome), findsNothing);
   });
 
-  testWidgets('the Dice tab shows a placed skill on the die in play',
-      (tester) async {
+  testWidgets('the Dice tab shows a placed skill on the die in play', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'mage', data: data, rules: 2);
-    final run = start.copyWith(floor: 4, levelUps: {
-      2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
-    });
+      seed: 5,
+      raceId: 'human',
+      professionId: 'mage',
+      data: data,
+      rules: 2,
+    );
+    final run = start.copyWith(
+      floor: 4,
+      levelUps: {
+        2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
+      },
+    );
     final hero = towerHeroOf(run, data);
     final placed = hero.diceSkillAssignments.values.toSet();
     SharedPreferences.setMockInitialValues({
@@ -66,9 +79,14 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     final key = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key, child: const MaterialApp(home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(home: TowerFloorScreen()),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
     await tester.tap(find.byKey(const Key('tower_bookmark_dice')));
     await settleRounds(tester, rounds: 10, realMs: 40);
@@ -76,10 +94,12 @@ void main() {
     // Every skill placed on the die in play has its icon on a disc.
     expect(placed, isNotEmpty, reason: 'the hero has a skill on a face');
     expect(
-        find.descendant(
-            of: find.byKey(const Key('tower_bookmark_panel_dice')),
-            matching: find.byType(SkillPixelIcon)),
-        findsWidgets);
+      find.descendant(
+        of: find.byKey(const Key('tower_bookmark_panel_dice')),
+        matching: find.byType(SkillPixelIcon),
+      ),
+      findsWidgets,
+    );
     if (shots != null) {
       Directory(shots).createSync(recursive: true);
       await tester.runAsync(() async {

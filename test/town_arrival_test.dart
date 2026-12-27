@@ -17,10 +17,13 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -32,26 +35,33 @@ void main() {
 
   // A scene played in the town itself, in none of its districts.
   String townScene(String city) => [
-        for (final id in raw.keys)
-          if (geo.locationOfNode(story.nodeFor(id))?.id == city &&
-              districtOfNode(geo, story.nodeFor(id)) == null)
-            id,
-      ].first;
+    for (final id in raw.keys)
+      if (geo.locationOfNode(story.nodeFor(id))?.id == city &&
+          districtOfNode(geo, story.nodeFor(id)) == null)
+        id,
+  ].first;
 
-  Set<String> found(String city,
-          {List<String> flags = const [], String? scene}) =>
-      foundDistricts(geo, story,
-          cityId: city,
-          visitedNodeIds: const [],
-          currentNodeId: scene ?? townScene(city),
-          flags: flags);
+  Set<String> found(
+    String city, {
+    List<String> flags = const [],
+    String? scene,
+  }) => foundDistricts(
+    geo,
+    story,
+    cityId: city,
+    visitedNodeIds: const [],
+    currentNodeId: scene ?? townScene(city),
+    flags: flags,
+  );
 
   test('a town scene with districts opens on one found district', () {
     var checked = 0;
     for (final city in cities) {
-      final hasTownScene = raw.keys.any((id) =>
-          geo.locationOfNode(story.nodeFor(id))?.id == city &&
-          districtOfNode(geo, story.nodeFor(id)) == null);
+      final hasTownScene = raw.keys.any(
+        (id) =>
+            geo.locationOfNode(story.nodeFor(id))?.id == city &&
+            districtOfNode(geo, story.nodeFor(id)) == null,
+      );
       if (!hasTownScene) continue;
       checked++;
       final open = [
@@ -70,9 +80,12 @@ void main() {
 
   test('a district walked into joins the arrival one, which stays found', () {
     expect(
-        found('white_wells',
-            flags: [districtFoundFlag('white_wells_caravan_ring')]),
-        {'white_wells_pool', 'white_wells_caravan_ring'});
+      found(
+        'white_wells',
+        flags: [districtFoundFlag('white_wells_caravan_ring')],
+      ),
+      {'white_wells_pool', 'white_wells_caravan_ring'},
+    );
   });
 
   test('a scene in a district finds that district only, as before', () {

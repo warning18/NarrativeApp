@@ -20,6 +20,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
 import 'package:narrative_data_app/widgets/mercy_dialog.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -45,10 +46,10 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 Widget _app(Widget home) => MaterialApp(
-      theme: buildAppTheme(const ColorScheme.dark()),
-      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-      home: home,
-    );
+  theme: buildAppTheme(const ColorScheme.dark()),
+  builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
+  home: home,
+);
 
 void main() {
   setUpAll(() async {
@@ -57,38 +58,53 @@ void main() {
   });
 
   final factions = parseFactions(
-      jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-          as Map<String, dynamic>);
+    jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
 
   /// Opens the mercy card; [answer] fills when a choice is made.
-  Future<void> open(WidgetTester tester, List<bool> answer,
-      {({String side, bool close})? read,
-      AppLanguage lang = AppLanguage.en}) async {
+  Future<void> open(
+    WidgetTester tester,
+    List<bool> answer, {
+    ({String side, bool close})? read,
+    AppLanguage lang = AppLanguage.en,
+  }) async {
     usePhone(tester, const Size(360, 740));
-    await tester.pumpWidget(_app(Builder(
-      builder: (context) => TextButton(
-        onPressed: () async => answer.add(await showMercyDialog(context,
-            enemyId: 'vigil_spearman_halvard',
-            name: 'Halvard',
-            clan: factions['dominion'],
-            lang: lang,
-            read: read)),
-        child: const Text('go'),
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => answer.add(
+              await showMercyDialog(
+                context,
+                enemyId: 'vigil_spearman_halvard',
+                name: 'Halvard',
+                clan: factions['dominion'],
+                lang: lang,
+                read: read,
+              ),
+            ),
+            child: const Text('go'),
+          ),
+        ),
       ),
-    )));
+    );
     await tester.tap(find.text('go'));
     await tester.pump(const Duration(milliseconds: 400));
   }
 
-  testWidgets('spare returns true, with what it costs and gives',
-      (tester) async {
+  testWidgets('spare returns true, with what it costs and gives', (
+    tester,
+  ) async {
     final answer = <bool>[];
     await open(tester, answer);
     expect(find.byKey(const Key('mercy_dialog')), findsOneWidget);
     expect(
-        find.text(trFor(AppLanguage.en, 'mercy_title')
-            .replaceAll('{name}', 'Halvard')),
-        findsOneWidget);
+      find.text(
+        trFor(AppLanguage.en, 'mercy_title').replaceAll('{name}', 'Halvard'),
+      ),
+      findsOneWidget,
+    );
     expect(find.textContaining('+3'), findsOneWidget);
     expect(find.textContaining('\u22122'), findsOneWidget);
     // No Perception, no read.
@@ -99,8 +115,9 @@ void main() {
     expect(answer, [true]);
   });
 
-  testWidgets('finish returns false; a read shows the hunter\'s side',
-      (tester) async {
+  testWidgets('finish returns false; a read shows the hunter\'s side', (
+    tester,
+  ) async {
     final answer = <bool>[];
     await open(tester, answer, read: (side: 'evil', close: true));
     expect(find.byKey(const Key('mercy_read_evil')), findsOneWidget);
@@ -114,29 +131,43 @@ void main() {
 
   /// The level-up pop-up for a character whose clan log is [log] on [day].
   Future<void> levelUp(
-      WidgetTester tester, int day, List<StandingLogEntry> log) async {
+    WidgetTester tester,
+    int day,
+    List<StandingLogEntry> log,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1000));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [factionsProvider.overrideWithValue(factions)],
-      child: _app(Consumer(
-        builder: (context, ref, _) => TextButton(
-          onPressed: () => showLevelUpDialog(context, ref, newLevel: 3),
-          child: const Text('go'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [factionsProvider.overrideWithValue(factions)],
+        child: _app(
+          Consumer(
+            builder: (context, ref, _) => TextButton(
+              onPressed: () => showLevelUpDialog(context, ref, newLevel: 3),
+              child: const Text('go'),
+            ),
+          ),
         ),
-      )),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     container.read(playerSessionProvider);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    final base =
-        PlayerSession.fromJson({'professionId': 'warrior', 'day': day});
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(
-            base.copyWith(politics: base.politics.copyWith(standingLog: log))));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    final base = PlayerSession.fromJson({
+      'professionId': 'warrior',
+      'day': day,
+    });
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            base.copyWith(politics: base.politics.copyWith(standingLog: log)),
+          ),
+    );
     await tester.tap(find.text('go'));
     await tester.pump(const Duration(milliseconds: 400));
   }
@@ -144,27 +175,31 @@ void main() {
   testWidgets('the level-up pop-up names what the patron gave', (tester) async {
     await levelUp(tester, 4, [
       const StandingLogEntry(
-          chapter: 1,
-          day: 4,
-          cause: 'patron:dominion',
-          factionId: 'dominion',
-          note: '+1 Strength, +5 max health',
-          noteFr: '+1 Force, +5 vie max'),
+        chapter: 1,
+        day: 4,
+        cause: 'patron:dominion',
+        factionId: 'dominion',
+        note: '+1 Strength, +5 max health',
+        noteFr: '+1 Force, +5 vie max',
+      ),
     ]);
     expect(find.byKey(const Key('level_up_patron_line')), findsOneWidget);
-    expect(find.textContaining('favour: +1 Strength, +5 max health'),
-        findsOneWidget);
+    expect(
+      find.textContaining('favour: +1 Strength, +5 max health'),
+      findsOneWidget,
+    );
     await _shot(tester, 'level-up-patron-line');
   });
 
   testWidgets('a gift of another day is not shown', (tester) async {
     await levelUp(tester, 9, [
       const StandingLogEntry(
-          chapter: 1,
-          day: 4,
-          cause: 'patron:dominion',
-          factionId: 'dominion',
-          note: '+1 Strength'),
+        chapter: 1,
+        day: 4,
+        cause: 'patron:dominion',
+        factionId: 'dominion',
+        note: '+1 Strength',
+      ),
     ]);
     expect(find.byKey(const Key('level_up_patron_line')), findsNothing);
   });

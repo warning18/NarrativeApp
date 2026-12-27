@@ -27,8 +27,12 @@ String towerSkySignAsset(WeatherKind kind, {bool storm = false}) =>
 /// One sign of the route: [kind]'s picture at 1x in a 1 px frame, gold for
 /// the sky in force, paper for the next.
 class TowerSkySign extends StatelessWidget {
-  const TowerSkySign(this.kind,
-      {super.key, this.now = false, this.storm = false});
+  const TowerSkySign(
+    this.kind, {
+    super.key,
+    this.now = false,
+    this.storm = false,
+  });
 
   final WeatherKind kind;
   final bool now;
@@ -38,21 +42,27 @@ class TowerSkySign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 20,
-        height: 20,
-        padding: const EdgeInsets.all(1),
-        decoration: BoxDecoration(
-            color: inkBlack,
-            border: Border.all(
-                color: storm
-                    ? Palette.warnRed
-                    : now
-                        ? inkGold
-                        : inkPaper,
-                width: 1)),
-        child: Image.asset(towerSkySignAsset(kind, storm: storm),
-            width: 16, height: 16, filterQuality: FilterQuality.none),
-      );
+    width: 20,
+    height: 20,
+    padding: const EdgeInsets.all(1),
+    decoration: BoxDecoration(
+      color: inkBlack,
+      border: Border.all(
+        color: storm
+            ? Palette.warnRed
+            : now
+            ? inkGold
+            : inkPaper,
+        width: 1,
+      ),
+    ),
+    child: Image.asset(
+      towerSkySignAsset(kind, storm: storm),
+      width: 16,
+      height: 16,
+      filterQuality: FilterQuality.none,
+    ),
+  );
 }
 
 /// The route's sign for [run]: the coming change of sky, at the floor it
@@ -108,9 +118,12 @@ List<InlineSpan> _figures(String template, List<int> values, Color figure) {
       spans.add(TextSpan(text: template.substring(at, m.start)));
     }
     final n = used < values.length ? values[used++] : 0;
-    spans.add(TextSpan(
+    spans.add(
+      TextSpan(
         text: m.group(0)!.replaceFirst('{n}', '$n'),
-        style: TextStyle(color: figure)));
+        style: TextStyle(color: figure),
+      ),
+    );
     at = m.end;
   }
   if (at < template.length) spans.add(TextSpan(text: template.substring(at)));
@@ -124,13 +137,14 @@ List<InlineSpan> _figures(String template, List<int> values, Color figure) {
 /// long press reads the whole sentence. Nothing on a climb that foretells no
 /// sky.
 class TowerSkyBox extends ConsumerWidget {
-  const TowerSkyBox(
-      {super.key,
-      required this.run,
-      this.fire = false,
-      this.onOpen,
-      this.rail = false,
-      this.bare = false});
+  const TowerSkyBox({
+    super.key,
+    required this.run,
+    this.fire = false,
+    this.onOpen,
+    this.rail = false,
+    this.bare = false,
+  });
 
   /// Inside a frame of its own (the opened forecast): no edge, no margin.
   final bool bare;
@@ -157,26 +171,29 @@ class TowerSkyBox extends ConsumerWidget {
     String lower(String w) =>
         w.isEmpty ? w : w[0].toLowerCase() + w.substring(1);
     final head = next == null
-        ? tr(ref,
-                run.isDescent ? 'descent_forecast_last' : 'tower_forecast_last')
-            .replaceAll('{sky}', sky(now.kind))
+        ? tr(
+            ref,
+            run.isDescent ? 'descent_forecast_last' : 'tower_forecast_last',
+          ).replaceAll('{sky}', sky(now.kind))
         : tr(
                 ref,
                 run.isDescent
                     ? 'descent_forecast_until'
-                    : 'tower_forecast_until')
-            .replaceAll('{sky}', sky(now.kind))
-            .replaceAll('{n}', '${now.until}')
-            .replaceAll('{next}', lower(sky(next.kind)));
+                    : 'tower_forecast_until',
+              )
+              .replaceAll('{sky}', sky(now.kind))
+              .replaceAll('{n}', '${now.until}')
+              .replaceAll('{next}', lower(sky(next.kind)));
     // The row of effects: the sky in force, else the next one when a clear
     // sky gives way to a harsh one.
     final told = now.pair != null ? now : next;
     final pair = told?.pair;
     const style = TextStyle(
-        fontFamily: InkFonts.system,
-        fontSize: 12,
-        color: inkPaper,
-        height: 1.3);
+      fontFamily: InkFonts.system,
+      fontSize: 12,
+      color: inkPaper,
+      height: 1.3,
+    );
     InlineSpan? effects;
     if (pair != null && _skiesTold.contains(told!.kind)) {
       // Good first, bad second, as Narrative's row reads; a half with no
@@ -184,19 +201,22 @@ class TowerSkyBox extends ConsumerWidget {
       // After the next sky's name and its colon the row reads on: its first
       // word takes a small letter.
       final row = tr(ref, 'tower_forecast_${told.kind.name}_effect');
-      final halves =
-          (identical(told, now) ? row : towerLowerFirst(row)).split(' \u00b7 ');
+      final halves = (identical(told, now) ? row : towerLowerFirst(row)).split(
+        ' \u00b7 ',
+      );
       List<int> of((TowerSkyLever, int) l) =>
           l.$1 == TowerSkyLever.hidden ? const [] : [l.$2.abs()];
-      effects = TextSpan(children: [
-        if (!identical(told, now))
-          TextSpan(text: '${sky(told.kind)}${towerColon(ref)}'),
-        ..._figures(halves.first, of(pair.good), Palette.gainGreen),
-        if (halves.length > 1) ...[
-          const TextSpan(text: ' \u00b7 '),
-          ..._figures(halves[1], of(pair.bad), Palette.warnRed),
+      effects = TextSpan(
+        children: [
+          if (!identical(told, now))
+            TextSpan(text: '${sky(told.kind)}${towerColon(ref)}'),
+          ..._figures(halves.first, of(pair.good), Palette.gainGreen),
+          if (halves.length > 1) ...[
+            const TextSpan(text: ' \u00b7 '),
+            ..._figures(halves[1], of(pair.bad), Palette.warnRed),
+          ],
         ],
-      ]);
+      );
     }
     final warns =
         fire && next != null && towerSkiesVicaWarns.contains(next.kind);
@@ -210,19 +230,24 @@ class TowerSkyBox extends ConsumerWidget {
                 ref,
                 run.isDescent
                     ? 'descent_forecast_storm'
-                    : 'tower_forecast_storm')
-            .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
-            .replaceAll('{n}', '${storm.floor}');
+                    : 'tower_forecast_storm',
+              )
+              .replaceAll('{name}', tr(ref, 'anomaly_${storm.id}'))
+              .replaceAll('{n}', '${storm.floor}');
     final stormSentence = storm == null
         ? null
-        : tr(ref, 'tower_storm_${storm.id}')
-            .replaceAll('{n}', '${storm.percent}');
+        : tr(
+            ref,
+            'tower_storm_${storm.id}',
+          ).replaceAll('{n}', '${storm.percent}');
     final sentence = pair == null
         ? null
         // Alone (the box's long-press tip), the sentence starts with a capital.
-        : towerUpperFirst(tr(ref, 'tower_weather_${told!.kind.name}')
-            .replaceAll('{good}', '${pair.good.$2.abs()}')
-            .replaceAll('{bad}', '${pair.bad.$2.abs()}'));
+        : towerUpperFirst(
+            tr(ref, 'tower_weather_${told!.kind.name}')
+                .replaceAll('{good}', '${pair.good.$2.abs()}')
+                .replaceAll('{bad}', '${pair.bad.$2.abs()}'),
+          );
     final box = Container(
       key: const Key('tower_sky_box'),
       margin: bare ? EdgeInsets.zero : EdgeInsets.only(top: fire ? 6 : 10),
@@ -230,50 +255,62 @@ class TowerSkyBox extends ConsumerWidget {
       decoration: bare
           ? const BoxDecoration(color: inkBlack)
           : BoxDecoration(
-              color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
+              color: inkBlack,
+              border: Border.all(color: inkPaper, width: 1.5),
+            ),
       child: DefaultTextStyle.merge(
         style: style,
         child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 // The route's sign, so the box and the rail read as one sky.
                 TowerSkySign(now.kind, now: true),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(head, key: const Key('tower_sky_head')),
-                        if (effects != null)
-                          Text.rich(effects,
-                              key: const Key('tower_sky_effects')),
-                        if (stormLine != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 2),
-                            child: Row(children: [
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(head, key: const Key('tower_sky_head')),
+                      if (effects != null)
+                        Text.rich(effects, key: const Key('tower_sky_effects')),
+                      if (stormLine != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
                               Image.asset(
-                                  towerSkySignAsset(now.kind, storm: true),
-                                  width: 16,
-                                  height: 16,
-                                  filterQuality: FilterQuality.none),
+                                towerSkySignAsset(now.kind, storm: true),
+                                width: 16,
+                                height: 16,
+                                filterQuality: FilterQuality.none,
+                              ),
                               const SizedBox(width: 4),
                               Expanded(
-                                child: Text(stormLine,
-                                    key: const Key('tower_sky_storm'),
-                                    style: const TextStyle(
-                                        color: Palette.warnRed)),
+                                child: Text(
+                                  stormLine,
+                                  key: const Key('tower_sky_storm'),
+                                  style: const TextStyle(
+                                    color: Palette.warnRed,
+                                  ),
+                                ),
                               ),
-                            ]),
+                            ],
                           ),
-                      ]),
+                        ),
+                    ],
+                  ),
                 ),
-              ]),
-              if (rail && run.isDescent) DescentStretchRail(run: run),
-              if (warns) TowerSkyVicaLine(kind: next.kind),
-            ]),
+              ],
+            ),
+            if (rail && run.isDescent) DescentStretchRail(run: run),
+            if (warns) TowerSkyVicaLine(kind: next.kind),
+          ],
+        ),
       ),
     );
     final tip = [sentence, stormSentence].nonNulls.join('\n\n');
@@ -284,10 +321,14 @@ class TowerSkyBox extends ConsumerWidget {
             key: const Key('tower_sky_open'),
             behavior: HitTestBehavior.opaque,
             onTap: open,
-            child: box);
+            child: box,
+          );
     if (tip.isEmpty) return tapped;
     return Tooltip(
-        message: tip, triggerMode: TooltipTriggerMode.longPress, child: tapped);
+      message: tip,
+      triggerMode: TooltipTriggerMode.longPress,
+      child: tapped,
+    );
   }
 }
 
@@ -300,30 +341,36 @@ class TowerSkyVicaLine extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Padding(
-        key: Key('tower_sky_vica_${kind.name}'),
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(
-            width: 28,
-            height: 28,
-            child: Image.asset(
-                guidePortraitAsset(
-                    ref.watch(playerSessionProvider).alignmentLabel),
-                fit: BoxFit.contain,
-                filterQuality: FilterQuality.none),
+    key: Key('tower_sky_vica_${kind.name}'),
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 28,
+          height: 28,
+          child: Image.asset(
+            guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
+            fit: BoxFit.contain,
+            filterQuality: FilterQuality.none,
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(tr(ref, 'vica_weather_${kind.name}'),
-                style: const TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontStyle: FontStyle.italic,
-                    fontSize: 13,
-                    height: 1.3,
-                    color: inkPaper)),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            tr(ref, 'vica_weather_${kind.name}'),
+            style: const TextStyle(
+              fontFamily: InkFonts.prose,
+              fontStyle: FontStyle.italic,
+              fontSize: 13,
+              height: 1.3,
+              color: inkPaper,
+            ),
           ),
-        ]),
-      );
+        ),
+      ],
+    ),
+  );
 }
 
 /// The red tag of a fight's [condition] on the floor's sheet, before it
@@ -332,11 +379,17 @@ String towerConditionTag(WidgetRef ref, BattlefieldCondition condition) {
   final words = tr(ref, '${conditionLabelKey(condition)}_tag');
   return switch (condition) {
     BattlefieldCondition.highGround => words.replaceAll(
-        '{n}', '${((highGroundBlockMultiplier - 1) * 100).round()}'),
-    BattlefieldCondition.shrine =>
-      words.replaceAll('{n}', '${((shrineHealMultiplier - 1) * 100).round()}'),
-    BattlefieldCondition.cramped =>
-      words.replaceAll('{n}', '$crampedMaxActingEnemies'),
+      '{n}',
+      '${((highGroundBlockMultiplier - 1) * 100).round()}',
+    ),
+    BattlefieldCondition.shrine => words.replaceAll(
+      '{n}',
+      '${((shrineHealMultiplier - 1) * 100).round()}',
+    ),
+    BattlefieldCondition.cramped => words.replaceAll(
+      '{n}',
+      '$crampedMaxActingEnemies',
+    ),
     _ => words,
   };
 }
@@ -367,52 +420,68 @@ class DescentStretchRail extends ConsumerWidget {
     final depth = run.floor;
     final stretchNow = ((depth - 1) ~/ 6).clamp(0, 3);
     const small = TextStyle(
-        fontFamily: InkFonts.system, fontSize: 10, color: inkGrey, height: 1.2);
+      fontFamily: InkFonts.system,
+      fontSize: 10,
+      color: inkGrey,
+      height: 1.2,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(
-          key: const Key('descent_stretch_rail'),
-          height: 28,
-          child: Row(children: [
-            for (var s = 0; s < 4; s++) ...[
-              if (s > 0) const SizedBox(width: 3),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(children: [
-                        for (var d = 1; d <= 6; d++)
-                          Expanded(
-                            child: Container(
-                              height: 10,
-                              margin: const EdgeInsets.only(right: 1),
-                              decoration: BoxDecoration(
-                                  color: s * 6 + d == depth
-                                      ? inkGold
-                                      : s * 6 + d < depth
-                                          ? inkSlate
-                                          : inkDark,
-                                  border: d == 6
-                                      ? Border.all(color: inkPaper)
-                                      : null),
-                            ),
-                          ),
-                      ]),
-                      const SizedBox(height: 3),
-                      Text(tr(ref, 'descent_stretch_${s + 1}'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            key: const Key('descent_stretch_rail'),
+            height: 28,
+            child: Row(
+              children: [
+                for (var s = 0; s < 4; s++) ...[
+                  if (s > 0) const SizedBox(width: 3),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            for (var d = 1; d <= 6; d++)
+                              Expanded(
+                                child: Container(
+                                  height: 10,
+                                  margin: const EdgeInsets.only(right: 1),
+                                  decoration: BoxDecoration(
+                                    color: s * 6 + d == depth
+                                        ? inkGold
+                                        : s * 6 + d < depth
+                                        ? inkSlate
+                                        : inkDark,
+                                    border: d == 6
+                                        ? Border.all(color: inkPaper)
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          tr(ref, 'descent_stretch_${s + 1}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: small.copyWith(
-                              color: s == stretchNow ? inkGold : inkGrey)),
-                    ]),
-              ),
-            ],
-          ]),
-        ),
-        const SizedBox(height: 4),
-        Text(tr(ref, 'descent_forecast_legend'), style: small),
-      ]),
+                            color: s == stretchNow ? inkGold : inkGrey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(tr(ref, 'descent_forecast_legend'), style: small),
+        ],
+      ),
     );
   }
 }
@@ -423,13 +492,14 @@ class DescentStretchRail extends ConsumerWidget {
 /// comes) or a guardian's storm is announced in this stretch (the storm's
 /// sign and its depth). A tap opens the forecast ([onOpen]).
 class TowerSkyChip extends ConsumerWidget {
-  const TowerSkyChip(
-      {super.key,
-      required this.run,
-      required this.onOpen,
-      this.soon = 2,
-      this.floorWord = false,
-      this.stormColor = Palette.warnRed});
+  const TowerSkyChip({
+    super.key,
+    required this.run,
+    required this.onOpen,
+    this.soon = 2,
+    this.floorWord = false,
+    this.stormColor = Palette.warnRed,
+  });
 
   final TowerRun run;
   final VoidCallback onOpen;
@@ -451,7 +521,11 @@ class TowerSkyChip extends ConsumerWidget {
     final changing = next != null && next.from - run.floor <= soon;
     final storm = now.storm;
     const style = TextStyle(
-        fontFamily: InkFonts.system, fontSize: 12, color: inkPaper, height: 1);
+      fontFamily: InkFonts.system,
+      fontSize: 12,
+      color: inkPaper,
+      height: 1,
+    );
     String at(int n) => floorWord
         ? tr(ref, 'tower_sky_chip_floor').replaceAll('{n}', '$n')
         : '$n';
@@ -467,9 +541,12 @@ class TowerSkyChip extends ConsumerWidget {
             const SizedBox(width: 4),
             TowerSkySign(next.kind),
             const SizedBox(width: 3),
-            Text(at(next.from),
-                key: const Key('tower_sky_next_floor'), style: style),
-          ]
+            Text(
+              at(next.from),
+              key: const Key('tower_sky_next_floor'),
+              style: style,
+            ),
+          ],
         ),
       if (storm != null)
         (
@@ -478,10 +555,12 @@ class TowerSkyChip extends ConsumerWidget {
             const SizedBox(width: 6),
             TowerSkySign(now.kind, storm: true),
             const SizedBox(width: 3),
-            Text(at(storm.floor),
-                key: const Key('tower_sky_storm_floor'),
-                style: style.copyWith(color: stormColor)),
-          ]
+            Text(
+              at(storm.floor),
+              key: const Key('tower_sky_storm_floor'),
+              style: style.copyWith(color: stormColor),
+            ),
+          ],
         ),
     ]..sort((a, b) => a.at.compareTo(b.at));
     return Semantics(
@@ -493,10 +572,13 @@ class TowerSkyChip extends ConsumerWidget {
         onTap: onOpen,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            TowerSkySign(now.kind, now: true),
-            for (final p in parts) ...p.kids,
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TowerSkySign(now.kind, now: true),
+              for (final p in parts) ...p.kids,
+            ],
+          ),
         ),
       ),
     );
@@ -510,17 +592,21 @@ class TowerSkyChip extends ConsumerWidget {
 /// fire B: the next sky's effect is said nowhere else).
 Future<void> showTowerForecast(BuildContext context, TowerRun run) =>
     showDialog<void>(
-        context: context,
-        builder: (dialogContext) => Center(
-            key: const Key('tower_forecast'),
-            child: Material(
-                type: MaterialType.transparency,
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: InkPopupFrame(
-                        pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
-                        child: TowerSkyBox(
-                            run: run, rail: run.isDescent, bare: true))))));
+      context: context,
+      builder: (dialogContext) => Center(
+        key: const Key('tower_forecast'),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: InkPopupFrame(
+              pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
+              child: TowerSkyBox(run: run, rail: run.isDescent, bare: true),
+            ),
+          ),
+        ),
+      ),
+    );
 
 /// The Descent's forecast, opened from the weather chip: the approved box
 /// (the sky until which depth and what follows, its two effects, a storm
@@ -528,14 +614,18 @@ Future<void> showTowerForecast(BuildContext context, TowerRun run) =>
 /// pop-up; a tap outside closes it.
 Future<void> showDescentForecast(BuildContext context, TowerRun run) =>
     showDialog<void>(
-        context: context,
-        builder: (dialogContext) => Center(
-            key: const Key('descent_forecast'),
-            child: Material(
-                type: MaterialType.transparency,
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: InkPopupFrame(
-                        pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
-                        child:
-                            TowerSkyBox(run: run, rail: true, bare: true))))));
+      context: context,
+      builder: (dialogContext) => Center(
+        key: const Key('descent_forecast'),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: InkPopupFrame(
+              pad: const EdgeInsets.fromLTRB(10, 2, 10, 12),
+              child: TowerSkyBox(run: run, rail: true, bare: true),
+            ),
+          ),
+        ),
+      ),
+    );

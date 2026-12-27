@@ -38,13 +38,18 @@ TowerRun _run({required bool descent}) {
   for (var seed = 1; seed < 200; seed++) {
     var run = descent
         ? descentStart(
-            seed: seed, raceId: 'human', professionId: 'warrior', data: data152)
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data152,
+          )
         : towerStart(
             seed: seed,
             raceId: 'human',
             professionId: 'warrior',
             data: data152,
-            events: 0);
+            events: 0,
+          );
     if (descentNeedsRoute(run)) {
       run = descentStep(run, towerBotWayOf(run, data152).id);
     }
@@ -65,20 +70,29 @@ void main() {
   });
 
   for (final descent in [false, true]) {
-    testWidgets('${descent ? 'the Green Descent' : 'the Tower'}: the new page',
-        (tester) async {
-      await openStillRun(
-          tester, 'which', _run(descent: descent), AppLanguage.en, '');
-      expect(find.byType(FightScreen), findsOneWidget);
-      expect(_newPage, isTrue);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 5));
-    });
+    testWidgets(
+      '${descent ? 'the Green Descent' : 'the Tower'}: the new page',
+      (tester) async {
+        await openStillRun(
+          tester,
+          'which',
+          _run(descent: descent),
+          AppLanguage.en,
+          '',
+        );
+        expect(find.byType(FightScreen), findsOneWidget);
+        expect(_newPage, isTrue);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
   }
 
   testWidgets('a story fight: today\'s page', (tester) async {
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(forcedGoal: FightGoal.slay));
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(forcedGoal: FightGoal.slay),
+    );
     expect(find.byType(FightScreen), findsOneWidget);
     expect(find.text('Roll Dice'), findsOneWidget);
     expect(_newPage, isFalse);
@@ -93,14 +107,24 @@ void main() {
     usePhone(tester, const Size(600, 1600));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settle(tester);
-    tester.state<NavigatorState>(find.byType(Navigator).first).push(
-        MaterialPageRoute<void>(
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
             builder: (_) => Consumer(
-                builder: (context, ref, _) => TextButton(
-                    key: const Key('host'),
-                    onPressed: () => offerTowerPractice(context, ref,
-                        raceId: 'human', calling: 'warrior'),
-                    child: const Text('host')))));
+              builder: (context, ref, _) => TextButton(
+                key: const Key('host'),
+                onPressed: () => offerTowerPractice(
+                  context,
+                  ref,
+                  raceId: 'human',
+                  calling: 'warrior',
+                ),
+                child: const Text('host'),
+              ),
+            ),
+          ),
+        );
     await settle(tester);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);

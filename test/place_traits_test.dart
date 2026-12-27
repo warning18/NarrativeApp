@@ -44,7 +44,7 @@ Geography _world() {
   set('lower_town', {
     'light': 'dark',
     'controller': 'crows',
-    'tags': ['market']
+    'tags': ['market'],
   });
   set('dunes', {'danger': '2', 'light': 'noon', 'watches': -2});
   return Geography.parse(geography: geo, biomes: biomesFixture());
@@ -87,8 +87,12 @@ void main() {
     });
 
     test('tags are the place\'s own and every place above it', () {
-      expect(
-          world.tagsOf('lower_town'), {'market', 'stronghold', 'ruin', 'wild'});
+      expect(world.tagsOf('lower_town'), {
+        'market',
+        'stronghold',
+        'ruin',
+        'wild',
+      });
       expect(world.tagsOf('stone_bridge'), {'stronghold', 'ruin', 'wild'});
       expect(world.tagsOf('vale'), {'wild'});
       expect(world.tagsOf('old'), isEmpty);
@@ -107,8 +111,9 @@ void main() {
 
     test('a scene walks to the watches of its place', () {
       expect(
-          world.watchesToNode(node('x', location: 'lower_town'), fallback: 2),
-          4);
+        world.watchesToNode(node('x', location: 'lower_town'), fallback: 2),
+        4,
+      );
       expect(world.watchesToNode(node('x', location: 'wells'), fallback: 2), 2);
       expect(world.watchesToNode(null, fallback: 2), 2);
     });
@@ -149,7 +154,10 @@ void main() {
         var any = 0;
         for (var seed = 0; seed < 2000; seed++) {
           if (rollBattlefieldCondition(
-                  enemyCount: 1, random: Random(seed), light: light) !=
+                enemyCount: 1,
+                random: Random(seed),
+                light: light,
+              ) !=
               null) {
             any++;
           }
@@ -161,7 +169,11 @@ void main() {
         var n = 0;
         for (var seed = 0; seed < 4000; seed++) {
           final c = rollBattlefieldCondition(
-              enemyCount: 1, random: Random(seed), chance: 1, light: light);
+            enemyCount: 1,
+            random: Random(seed),
+            chance: 1,
+            light: light,
+          );
           if (c == BattlefieldCondition.dark) n++;
         }
         return n;
@@ -195,10 +207,11 @@ void main() {
         var n = 0;
         for (var seed = 0; seed < 3000; seed++) {
           final plan = pickFieldAnomaly(
-              stage: FightStage.fields,
-              sky: null,
-              random: Random(seed),
-              tags: tags);
+            stage: FightStage.fields,
+            sky: null,
+            random: Random(seed),
+            tags: tags,
+          );
           if (plan?.anomaly.id == 'wellspring') n++;
         }
         return n;
@@ -212,10 +225,11 @@ void main() {
         var n = 0;
         for (var seed = 0; seed < 3000; seed++) {
           if (rollFieldAnomaly(
-                  stage: FightStage.fields,
-                  sky: null,
-                  random: Random(seed),
-                  chanceFactor: factor) !=
+                stage: FightStage.fields,
+                sky: null,
+                random: Random(seed),
+                chanceFactor: factor,
+              ) !=
               null) {
             n++;
           }
@@ -229,39 +243,41 @@ void main() {
       expect(met(100), lessThan(3000 * 0.75));
     });
 
-    test('roads to a dangerous place hold events oftener than to a safe one',
-        () {
-      final story = StoryData({
-        for (final n in [
-          node('a', location: 'wells'),
-          node('safe', location: 'vale'),
-          node('deadly', location: 'alster'),
-        ])
-          n.id: n,
-      });
-      final world = _world();
-      int events(String to) {
-        var n = 0;
-        for (var at = 0; at < 1500; at++) {
-          if (roadEventFor(
-                story: story,
-                fromNodeId: 'a',
-                toNodeId: to,
-                historyLength: at,
-                chapter: 4,
-                world: world,
-              ) !=
-              null) {
-            n++;
+    test(
+      'roads to a dangerous place hold events oftener than to a safe one',
+      () {
+        final story = StoryData({
+          for (final n in [
+            node('a', location: 'wells'),
+            node('safe', location: 'vale'),
+            node('deadly', location: 'alster'),
+          ])
+            n.id: n,
+        });
+        final world = _world();
+        int events(String to) {
+          var n = 0;
+          for (var at = 0; at < 1500; at++) {
+            if (roadEventFor(
+                  story: story,
+                  fromNodeId: 'a',
+                  toNodeId: to,
+                  historyLength: at,
+                  chapter: 4,
+                  world: world,
+                ) !=
+                null) {
+              n++;
+            }
           }
+          return n;
         }
-        return n;
-      }
 
-      final safe = events('safe');
-      final deadly = events('deadly');
-      expect(deadly, greaterThan(safe), reason: '$deadly vs $safe');
-    });
+        final safe = events('safe');
+        final deadly = events('deadly');
+        expect(deadly, greaterThan(safe), reason: '$deadly vs $safe');
+      },
+    );
   });
 
   group('the backdrop dims with the light', () {
@@ -269,13 +285,16 @@ void main() {
       for (final stage in FightStage.values) {
         for (final light in [1.0, 0.75, 0.45, 0.15, 0.0]) {
           final recorder = ui.PictureRecorder();
-          paintFightBackdrop(ui.Canvas(recorder), const ui.Size(360, 640),
-              stage: stage,
-              sky: WeatherKind.rain,
-              anomalyId: null,
-              t: 2,
-              level: 0,
-              light: light);
+          paintFightBackdrop(
+            ui.Canvas(recorder),
+            const ui.Size(360, 640),
+            stage: stage,
+            sky: WeatherKind.rain,
+            anomalyId: null,
+            t: 2,
+            level: 0,
+            light: light,
+          );
           recorder.endRecording().dispose();
         }
       }
@@ -348,7 +367,9 @@ void main() {
 
     test('the parsed world gives a dark, a safe and a held place', () {
       final world = Geography.parse(
-          geography: geo, biomes: _json('assets/gamedata/biomes.json'));
+        geography: geo,
+        biomes: _json('assets/gamedata/biomes.json'),
+      );
       expect(world.dangerOf('alster_black_hold'), 3);
       expect(world.lightOf('alster_black_hold'), 'dark');
       expect(world.heldBy('alster_black_hold'), 'dominion');

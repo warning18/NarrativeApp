@@ -164,8 +164,7 @@ bool guardianTakesBlow({
   required bool guardianStanding,
   required int guardianBlock,
   required bool aimedAtGuardian,
-}) =>
-    guardianStanding && guardianBlock > 0 && !aimedAtGuardian;
+}) => guardianStanding && guardianBlock > 0 && !aimedAtGuardian;
 
 /// An element's name in [language] ('Fire' → 'Feu'); the id itself when no
 /// name is written for it.

@@ -13,13 +13,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/sea_events.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -37,8 +39,9 @@ const _quiet = SeaEvent(
 );
 
 void main() {
-  testWidgets('the omen, the beast, and a sign of it for keeping still',
-      (tester) async {
+  testWidgets('the omen, the beast, and a sign of it for keeping still', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
@@ -49,29 +52,40 @@ void main() {
     addTearDown(container.dispose);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     // A mind still enough that keeping still can't fail.
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 100,
           'wisdom': 40,
-        })));
+        }),
+      ),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_smugglers_wharf',
-          toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-          // A natural 1 or 20 settles a check: seeded, so no run differs.
-          debugRandom: Random(1),
-          debugEvents:
-              withBeastDay(const [_quiet, _quiet], 1, 'brinejaw', brinejaw),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            // A natural 1 or 20 settles a check: seeded, so no run differs.
+            debugRandom: Random(1),
+            debugEvents: withBeastDay(
+              const [_quiet, _quiet],
+              1,
+              'brinejaw',
+              brinejaw,
+            ),
+          ),
         ),
       ),
-    ));
+    );
     final sailOn = find.byKey(const Key('sea_choice_sailOn'));
     await _pumpUntil(tester, () => sailOn.evaluate().isNotEmpty);
 
@@ -87,14 +101,18 @@ void main() {
     expect(find.byKey(const Key('sea_choice_fight')), findsOneWidget);
     expect(find.byKey(const Key('sea_choice_outrun')), findsOneWidget);
     await tester.tap(keepStill);
-    await _pumpUntil(tester,
-        () => container.read(playerSessionProvider).currentPortId.isNotEmpty);
+    await _pumpUntil(
+      tester,
+      () => container.read(playerSessionProvider).currentPortId.isNotEmpty,
+    );
 
     final beast = container.read(playerSessionProvider).seaBeasts['brinejaw']!;
     expect(beast.seen, isTrue);
     expect(beast.clues, 1);
     expect(beast.encounters, 0, reason: 'no battle was fought');
-    expect(container.read(playerSessionProvider).currentPortId,
-        'port_smugglers_wharf');
+    expect(
+      container.read(playerSessionProvider).currentPortId,
+      'port_smugglers_wharf',
+    );
   });
 }

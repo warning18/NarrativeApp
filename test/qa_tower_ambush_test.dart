@@ -38,10 +38,13 @@ void main() {
   test('the app has the ambush straight into the fight on by default', () {
     // The tests turn the flag off (flutter_test_config.dart), so the app's own
     // default is read from the source.
-    final src =
-        File('lib/screens/tower/tower_floor_screen.dart').readAsStringSync();
-    expect(src.contains('bool towerAmbushSkipsFire = true;'), isTrue,
-        reason: 'the ambush flow is off in the app');
+    final src = File('lib/screens/tower/tower_floor_screen.dart')
+        .readAsStringSync();
+    expect(
+      src.contains('bool towerAmbushSkipsFire = true;'),
+      isTrue,
+      reason: 'the ambush flow is off in the app',
+    );
   });
 
   /// [run] landed on, the real screen, the fights it launches counted.
@@ -53,29 +56,40 @@ void main() {
     });
     usePhone(tester, const Size(412, 860));
     var fights = 0;
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        towerFightLauncherProvider
-            .overrideWithValue((context, run, data) async {
-          fights++;
-          return null;
-        }),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
-        home: const Scaffold(body: TowerFloorScreen()),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          towerFightLauncherProvider.overrideWithValue((
+            context,
+            run,
+            data,
+          ) async {
+            fights++;
+            return null;
+          }),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
+          home: const Scaffold(body: TowerFloorScreen()),
+        ),
       ),
-    ));
+    );
     await settleRounds(tester, rounds: 12, realMs: 30);
     return () => fights;
   }
 
   Future<void> straightIn(WidgetTester tester, TowerRun run) async {
     final fights = await land(tester, run);
-    expect(find.byKey(const Key('tower_bonfire')), findsNothing,
-        reason: 'the ambush floor stops at the bonfire');
-    expect(find.byKey(const Key('tower_ambush_banner')), findsOneWidget,
-        reason: 'no ambush banner');
+    expect(
+      find.byKey(const Key('tower_bonfire')),
+      findsNothing,
+      reason: 'the ambush floor stops at the bonfire',
+    );
+    expect(
+      find.byKey(const Key('tower_ambush_banner')),
+      findsOneWidget,
+      reason: 'no ambush banner',
+    );
     expect(fights(), 0, reason: 'the fight starts under the banner');
     await tester.tap(find.byKey(const Key('tower_ambush_banner')));
     await settleRounds(tester, rounds: 6, realMs: 30);
@@ -85,8 +99,9 @@ void main() {
   }
 
   for (final floor in [2, 3]) {
-    testWidgets('early floor $floor: banner, then the fight, no bonfire',
-        (tester) async {
+    testWidgets('early floor $floor: banner, then the fight, no bonfire', (
+      tester,
+    ) async {
       // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
       final run = climb152(11, events: 0, rules: 21).copyWith(floor: floor);
       expect(towerAmbushFloor(run), isTrue, reason: 'floor $floor');

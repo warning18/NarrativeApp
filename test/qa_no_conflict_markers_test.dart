@@ -29,8 +29,10 @@ const _binary = {
 };
 
 List<String> _trackedFiles() {
-  final result =
-      Process.runSync('git', ['ls-files', '-z'], stdoutEncoding: utf8);
+  final result = Process.runSync('git', [
+    'ls-files',
+    '-z',
+  ], stdoutEncoding: utf8);
   if (result.exitCode != 0) {
     fail('git ls-files failed (${result.exitCode}): ${result.stderr}');
   }
@@ -49,8 +51,9 @@ bool _isBinary(String path, List<int> head) {
 /// "file:line: text" for each marker found in [path], or nothing.
 List<String> markersIn(String path, List<int> bytes) {
   if (_isBinary(path, bytes.take(8192).toList())) return const [];
-  final lines =
-      const LineSplitter().convert(utf8.decode(bytes, allowMalformed: true));
+  final lines = const LineSplitter().convert(
+    utf8.decode(bytes, allowMalformed: true),
+  );
   final found = <(int, String)>[];
   var hasOpen = false;
   final middles = <int>[];
@@ -84,9 +87,13 @@ void main() {
       if (!file.existsSync()) continue; // deleted in the working tree
       found.addAll(markersIn(path, file.readAsBytesSync()));
     }
-    expect(found, isEmpty,
-        reason: 'Conflict markers were committed. Resolve them, keeping both '
-            'sides\' work:\n${found.join('\n')}');
+    expect(
+      found,
+      isEmpty,
+      reason:
+          'Conflict markers were committed. Resolve them, keeping both '
+          'sides\' work:\n${found.join('\n')}',
+    );
   });
 
   test('the checker sees markers and lets table rules through', () {
@@ -94,7 +101,7 @@ void main() {
     expect(check('a\n${'<' * 7} HEAD\nb\n$_middle\n${'>' * 7} origin/main\n'), [
       'x.md:2: ${'<' * 7} HEAD',
       'x.md:4: $_middle',
-      'x.md:5: ${'>' * 7} origin/main'
+      'x.md:5: ${'>' * 7} origin/main',
     ]);
     // A rule or an underline alone is not a conflict.
     expect(check('Title\n$_middle\n\n| a |\n|=======|\n'), isEmpty);
@@ -104,6 +111,8 @@ void main() {
     expect(check('${'<' * 7}\n'), ['x.md:1: ${'<' * 7}']);
     // A binary file is not read.
     expect(
-        markersIn('a.png', [0, 1, 2, ...utf8.encode('${'<' * 7} x')]), isEmpty);
+      markersIn('a.png', [0, 1, 2, ...utf8.encode('${'<' * 7} x')]),
+      isEmpty,
+    );
   });
 }

@@ -27,52 +27,64 @@ class _Mode extends AppModeNotifier {
 
 Future<void> _show(WidgetTester tester, AppMode mode) async {
   SharedPreferences.setMockInitialValues({});
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      appModeProvider.overrideWith((ref) => _Mode(mode)),
-    ],
-    child: const MaterialApp(
-      home: Scaffold(
-        body: EchoLine(
-          key: ValueKey('echo_5004_altar|court_fled'),
-          echo: _echo,
-          caption: 'Because you chose “Confront them”',
-          colour: Colors.amber,
-          style: TextStyle(fontSize: 17),
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [appModeProvider.overrideWith((ref) => _Mode(mode))],
+      child: const MaterialApp(
+        home: Scaffold(
+          body: EchoLine(
+            key: ValueKey('echo_5004_altar|court_fled'),
+            echo: _echo,
+            caption: 'Because you chose “Confront them”',
+            colour: Colors.amber,
+            style: TextStyle(fontSize: 17),
+          ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pump();
 }
 
 void main() {
-  testWidgets('in play the echoed line is plain prose, with no label',
-      (tester) async {
+  testWidgets('in play the echoed line is plain prose, with no label', (
+    tester,
+  ) async {
     await _show(tester, AppMode.inGame);
     expect(find.byType(StoryText), findsOneWidget);
-    expect(find.textContaining('court door slam', findRichText: true),
-        findsOneWidget);
+    expect(
+      find.textContaining('court door slam', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.text('Because you chose “Confront them”'), findsNothing);
     expect(find.byIcon(Icons.history), findsNothing);
     // No side rule: nothing in it is decorated.
     expect(
-        find.descendant(
-            of: find.byType(EchoLine), matching: find.byType(DecoratedBox)),
-        findsNothing);
+      find.descendant(
+        of: find.byType(EchoLine),
+        matching: find.byType(DecoratedBox),
+      ),
+      findsNothing,
+    );
   });
 
-  testWidgets('in Edit Mode the preview keeps the label, icon and rule',
-      (tester) async {
+  testWidgets('in Edit Mode the preview keeps the label, icon and rule', (
+    tester,
+  ) async {
     await _show(tester, AppMode.edit);
     expect(find.text('Because you chose “Confront them”'), findsOneWidget);
     expect(find.byIcon(Icons.history), findsOneWidget);
-    expect(find.textContaining('court door slam', findRichText: true),
-        findsOneWidget);
     expect(
-        find.descendant(
-            of: find.byType(EchoLine), matching: find.byType(DecoratedBox)),
-        findsOneWidget);
+      find.textContaining('court door slam', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(EchoLine),
+        matching: find.byType(DecoratedBox),
+      ),
+      findsOneWidget,
+    );
   });
 
   test('the text writes itself out about a third slower', () {
@@ -82,7 +94,9 @@ void main() {
     expect(storyTypeDuration(10), const Duration(milliseconds: 600));
     expect(storyTypeDuration(5000), const Duration(seconds: 6));
     // Was 260 a second: the same text takes 1.5 times as long.
-    expect(storyTypeDuration(260).inMilliseconds / 1000,
-        closeTo(260 / 175, 0.001));
+    expect(
+      storyTypeDuration(260).inMilliseconds / 1000,
+      closeTo(260 / 175, 0.001),
+    );
   });
 }

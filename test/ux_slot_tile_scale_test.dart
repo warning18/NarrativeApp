@@ -9,25 +9,29 @@ import 'package:narrative_data_app/widgets/inventory_parts.dart';
 
 void main() {
   for (final name in const ['Godslayer Zweihander', 'Emberproof Plate']) {
-    testWidgets('$name stays whole on a narrow tile at 1.3x text',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
-          child: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 130,
-                height: 98,
-                child: InventorySlotTile(
+    testWidgets('$name stays whole on a narrow tile at 1.3x text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+            child: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 130,
+                  height: 98,
+                  child: InventorySlotTile(
                     slotLabel: 'Body',
                     icon: const SizedBox(height: 32),
-                    worn: name),
+                    worn: name,
+                  ),
+                ),
               ),
             ),
           ),
         ),
-      ));
+      );
       expect(tester.takeException(), isNull);
       // No word is wider than the tile's text box, so none is split.
       final paragraph = tester.renderObject<RenderParagraph>(find.text(name));
@@ -38,8 +42,11 @@ void main() {
           textScaler: paragraph.textScaler,
           textDirection: TextDirection.ltr,
         )..layout();
-        expect(p.width, lessThanOrEqualTo(paragraph.size.width),
-            reason: '"$word" is wider than its box');
+        expect(
+          p.width,
+          lessThanOrEqualTo(paragraph.size.width),
+          reason: '"$word" is wider than its box',
+        );
       }
     });
   }

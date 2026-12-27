@@ -52,33 +52,45 @@ void main() {
   /// A loot table (rules 4) whose card 0 is the gear [id].
   TowerRun table(String id) {
     final start = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    final run = towerAfterFight(
+      start,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
     expect(run.table, TowerTableKind.loot);
-    final withOffer = run.copyWith(offer: [
-      TowerReward(TowerRewardKind.gear, id: id),
-      ...run.offer.skip(1),
-    ]);
+    final withOffer = run.copyWith(
+      offer: [
+        TowerReward(TowerRewardKind.gear, id: id),
+        ...run.offer.skip(1),
+      ],
+    );
     // The worn piece: an old friend's gift, read back from the saved run.
     final json =
         jsonDecode(jsonEncode(withOffer.toJson())) as Map<String, dynamic>;
-    json['startGear'] =
-        TowerReward(TowerRewardKind.gear, id: _worn(data)).toJson();
+    json['startGear'] = TowerReward(
+      TowerRewardKind.gear,
+      id: _worn(data),
+    ).toJson();
     return TowerRun.fromJson(json);
   }
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, double w, String lang) async {
+    WidgetTester tester,
+    TowerRun run,
+    double w,
+    String lang,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -87,14 +99,21 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(w, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settle(tester, 30);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -111,24 +130,26 @@ void main() {
   }
 
   String skillOf(String rarity) => ([
-        for (final MapEntry(:key, :value) in data.skills.entries)
-          if (value is Map && value['rarity'] == rarity) key,
-      ]..sort())
-          .first;
+    for (final MapEntry(:key, :value) in data.skills.entries)
+      if (value is Map && value['rarity'] == rarity) key,
+  ]..sort()).first;
 
   testWidgets('petals go behind every card: gear and skills', (tester) async {
-    final run = table('sword_t1').copyWith(offer: [
-      const TowerReward(TowerRewardKind.gear, id: 'sword_t1'),
-      const TowerReward(TowerRewardKind.gear, id: 'sword_t6'),
-      TowerReward(TowerRewardKind.skill, id: skillOf('common')),
-      TowerReward(TowerRewardKind.skill, id: skillOf('epic')),
-    ]);
+    final run = table('sword_t1').copyWith(
+      offer: [
+        const TowerReward(TowerRewardKind.gear, id: 'sword_t1'),
+        const TowerReward(TowerRewardKind.gear, id: 'sword_t6'),
+        TowerReward(TowerRewardKind.skill, id: skillOf('common')),
+        TowerReward(TowerRewardKind.skill, id: skillOf('epic')),
+      ],
+    );
     await boot(tester, run, 360, 'en');
     // The styled card of a hand card sits inside its gesture box (tower_card_i).
     bool wrapped(int i) => find
         .descendant(
-            of: find.byKey(Key('tower_card_$i')),
-            matching: find.byType(InkSeasonBehind))
+          of: find.byKey(Key('tower_card_$i')),
+          matching: find.byType(InkSeasonBehind),
+        )
         .evaluate()
         .isNotEmpty;
     // Common and rare, gear and skill alike stand in front of the petals.

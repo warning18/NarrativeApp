@@ -19,12 +19,13 @@ import '../../data/tower/descent_map.dart' show descentDepths;
 import 'tower_heat_view.dart' show TowerHeatChip;
 
 class TowerFloorHeader extends ConsumerWidget {
-  const TowerFloorHeader(
-      {super.key,
-      required this.run,
-      required this.floor,
-      this.floorKey,
-      this.extra = const []});
+  const TowerFloorHeader({
+    super.key,
+    required this.run,
+    required this.floor,
+    this.floorKey,
+    this.extra = const [],
+  });
 
   /// Lines under the chips (the door step's title, an Elite's warning), the
   /// page's whole width: they stand below the bookmarks' tags (#1881: a fixed
@@ -43,12 +44,13 @@ class TowerFloorHeader extends ConsumerWidget {
     final band = floor <= 10
         ? 1
         : floor <= 20
-            ? 2
-            : 3;
+        ? 2
+        : 3;
     final title = run.isDescent
-        ? tr(ref, 'descent_depth_short')
-            .replaceAll('{n}', '$floor')
-            .replaceAll('{max}', '$descentDepths')
+        ? tr(
+            ref,
+            'descent_depth_short',
+          ).replaceAll('{n}', '$floor').replaceAll('{max}', '$descentDepths')
         : tr(ref, 'tower_floor_of').replaceAll('{n}', '$floor');
     final bandName = tr(ref, 'tower_band_$band').toUpperCase();
     return Column(
@@ -59,58 +61,79 @@ class TowerFloorHeader extends ConsumerWidget {
             if (!run.isDescent)
               (
                 bandName,
-                theme.textTheme.labelMedium
-                    ?.copyWith(letterSpacing: 1.2, color: inkGrey)
+                theme.textTheme.labelMedium?.copyWith(
+                  letterSpacing: 1.2,
+                  color: inkGrey,
+                ),
               ),
             (
               title,
-              theme.textTheme.headlineMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)
+              theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ],
           builder: (shrink) {
             Widget fit(Widget text) => InkSeasonBehind(
-                minWidth: 0,
-                tight: true,
-                child: shrink
-                    ? FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: text)
-                    : text);
+              minWidth: 0,
+              tight: true,
+              child: shrink
+                  ? FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: text,
+                    )
+                  : text,
+            );
             return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!run.isDescent)
-                    fit(Text(bandName,
-                        maxLines: shrink ? 1 : null,
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(letterSpacing: 1.2, color: inkGrey))),
-                  fit(Text(title,
-                      key: floorKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!run.isDescent)
+                  fit(
+                    Text(
+                      bandName,
                       maxLines: shrink ? 1 : null,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                          color: inkPaper,
-                          fontWeight: FontWeight.w800,
-                          shadows: const [
-                            Shadow(blurRadius: 8, color: inkBlack)
-                          ]))),
-                ]);
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        letterSpacing: 1.2,
+                        color: inkGrey,
+                      ),
+                    ),
+                  ),
+                fit(
+                  Text(
+                    title,
+                    key: floorKey,
+                    maxLines: shrink ? 1 : null,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: inkPaper,
+                      fontWeight: FontWeight.w800,
+                      shadows: const [Shadow(blurRadius: 8, color: inkBlack)],
+                    ),
+                  ),
+                ),
+              ],
+            );
           },
           // The chips under the title, clear of the tags too (#1881).
           after: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Wrap(spacing: 8, children: [
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: 8,
+                children: [
                   if (towerShows(ref, 'gold'))
                     TowerVicaTarget(
-                        id: 'gold', child: TowerCoinChip(coins: run.coins)),
+                      id: 'gold',
+                      child: TowerCoinChip(coins: run.coins),
+                    ),
                   TowerNextLootChip(run: run),
                   TowerMapScrapChip(run: run),
                   if (run.heat > 0) TowerHeatChip(heat: run.heat),
-                ])
-              ]),
+                ],
+              ),
+            ],
+          ),
         ),
         ...extra,
       ],

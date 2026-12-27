@@ -30,8 +30,10 @@ void main() {
     expect(towerSeasonFits(const TowerSky(WeatherKind.clear)), isTrue);
     expect(towerSeasonFits(const TowerSky(WeatherKind.fog)), isTrue);
     expect(towerSeasonFits(const TowerSky(WeatherKind.rain)), isTrue);
-    expect(towerSeasonFits(const TowerSky(WeatherKind.rain, storm: true)),
-        isFalse);
+    expect(
+      towerSeasonFits(const TowerSky(WeatherKind.rain, storm: true)),
+      isFalse,
+    );
     expect(towerSeasonFits(const TowerSky(WeatherKind.ash)), isFalse);
     expect(towerSeasonFits(const TowerSky(WeatherKind.snow)), isFalse);
   });
@@ -40,12 +42,16 @@ void main() {
 
   testWidgets('the layer paints and stops under reduce motion', (t) async {
     await t.pumpWidget(
-        const MaterialApp(home: InkSeasonLayer(season: TowerSeason.winter)));
+      const MaterialApp(home: InkSeasonLayer(season: TowerSeason.winter)),
+    );
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('tower_season_winter')), findsOneWidget);
-    await t.pumpWidget(const MediaQuery(
+    await t.pumpWidget(
+      const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
-        child: MaterialApp(home: InkSeasonLayer(season: TowerSeason.winter))));
+        child: MaterialApp(home: InkSeasonLayer(season: TowerSeason.winter)),
+      ),
+    );
     await t.pump();
     expect(find.byKey(const Key('tower_season_winter')), findsNothing);
   });
@@ -53,8 +59,7 @@ void main() {
   // A door climb crosses a season's floors: the painter must not trust a
   // picture map that holds another season's sprites (it threw "Null check
   // operator used on a null value" on `images[name]!`).
-  testWidgets(
-      'a painter given another season\'s pictures paints nothing, '
+  testWidgets('a painter given another season\'s pictures paints nothing, '
       'and does not throw', (t) async {
     rootBundle.clear();
     final autumn = <String, ui.Image>{};
@@ -80,23 +85,32 @@ void main() {
       recorder.endRecording();
     }
     // An empty map too.
-    InkSeasonPainter(TowerSeason.autumn, ValueNotifier(3.0), const {})
-        .paint(ui.Canvas(ui.PictureRecorder()), const Size(360, 700));
+    InkSeasonPainter(
+      TowerSeason.autumn,
+      ValueNotifier(3.0),
+      const {},
+    ).paint(ui.Canvas(ui.PictureRecorder()), const Size(360, 700));
   });
 
-  testWidgets('the season changes while the other season\'s pictures load',
-      (t) async {
+  testWidgets('the season changes while the other season\'s pictures load', (
+    t,
+  ) async {
     rootBundle.clear();
     final season = ValueNotifier(TowerSeason.autumn);
-    await t.pumpWidget(MaterialApp(
+    await t.pumpWidget(
+      MaterialApp(
         home: ValueListenableBuilder<TowerSeason>(
-            valueListenable: season,
-            builder: (_, s, __) => InkSeasonLayer(season: s))));
+          valueListenable: season,
+          builder: (_, s, __) => InkSeasonLayer(season: s),
+        ),
+      ),
+    );
     season.value = TowerSeason.spring; // before the autumn load ends
     await t.pump();
     for (var i = 0; i < 6; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('tower_season_spring')), findsOneWidget);

@@ -14,6 +14,7 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -23,12 +24,16 @@ Finder _step(int i) => find.byKey(ValueKey('journey_step_$i'));
 /// Whether step [i] is the one picked, as its mark tells it.
 bool _picked(WidgetTester tester, int i) =>
     tester
-        .widget<Semantics>(find
-            .ancestor(
+        .widget<Semantics>(
+          find
+              .ancestor(
                 of: _step(i),
                 matching: find.byWidgetPredicate(
-                    (w) => w is Semantics && (w.properties.button ?? false)))
-            .first)
+                  (w) => w is Semantics && (w.properties.button ?? false),
+                ),
+              )
+              .first,
+        )
         .properties
         .selected ??
     false;
@@ -58,8 +63,9 @@ List<int> _everyPair(int n) {
 }
 
 void main() {
-  testWidgets('a tap on a step\'s mark picks that step, never a neighbour',
-      (tester) async {
+  testWidgets('a tap on a step\'s mark picks that step, never a neighbour', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 640));
@@ -113,15 +119,24 @@ void main() {
         // chain walks every ordered pair (a, then b) exactly once.
         final chain = [for (final k in _everyPair(n)) marks[k]];
         await tapMark(chain.first);
-        expect(_picked(tester, chain.first), isTrue,
-            reason: '$id at $size: ${chain.first}');
+        expect(
+          _picked(tester, chain.first),
+          isTrue,
+          reason: '$id at $size: ${chain.first}',
+        );
         for (var k = 1; k < chain.length; k++) {
           final from = chain[k - 1], to = chain[k];
           await tapMark(to);
-          expect(_picked(tester, to), isTrue,
-              reason: '$id at $size: $to after $from');
-          expect(_picked(tester, from), isFalse,
-              reason: '$id at $size: $to after $from');
+          expect(
+            _picked(tester, to),
+            isTrue,
+            reason: '$id at $size: $to after $from',
+          );
+          expect(
+            _picked(tester, from),
+            isFalse,
+            reason: '$id at $size: $to after $from',
+          );
         }
         // Picking never takes a step.
         expect(container.read(storyPlayProvider).currentNodeId, id);

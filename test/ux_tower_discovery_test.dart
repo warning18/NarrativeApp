@@ -8,7 +8,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/settings_fold.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
@@ -29,7 +31,10 @@ void main() {
   tearDown(() => towerDiscoveryOn = false);
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, Map<String, Object> more) async {
+    WidgetTester tester,
+    TowerRun run,
+    Map<String, Object> more,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
@@ -39,9 +44,12 @@ void main() {
     usePhone(tester, const Size(384, 832));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: TowerFloorScreen())));
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
     return container;
   }
@@ -82,31 +90,40 @@ void main() {
     await settleRounds(tester, rounds: 6, realMs: 20);
     expect(key('tower_bookmark_gear'), findsOneWidget);
     expect(key('tower_bookmark_dice'), findsOneWidget);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // Floor 2 and a coin open the Stats tab, the weather's numbers and the
     // purse by themselves (the watch a floor carries).
     SharedPreferences.setMockInitialValues(fresh);
     final cw = ProviderContainer();
     addTearDown(cw.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: cw,
         child: const MaterialApp(
-            home: Scaffold(body: TowerDiscoveryWatch(floor: 2, coins: 3)))));
+          home: Scaffold(body: TowerDiscoveryWatch(floor: 2, coins: 3)),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 12, realMs: 30);
-    expect(cw.read(towerDiscoveryProvider).unlocked,
-        containsAll(['stats', 'weather', 'gold']));
+    expect(
+      cw.read(towerDiscoveryProvider).unlocked,
+      containsAll(['stats', 'weather', 'gold']),
+    );
     expect(cw.read(towerDiscoveryProvider).unlocked, isNot(contains('gear')));
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // Show everything opens all, and tells nothing.
     c = await boot(tester, first, {'tower_show_all': true, ...fresh});
     expect(key('tower_bookmark_dice'), findsOneWidget);
     expect(key('tower_coin_chip'), findsOneWidget);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // A player with Tower data already (nothing saved here yet) finds it all
     // open and is told nothing.
@@ -114,21 +131,29 @@ void main() {
     expect(key('tower_bookmark_gear'), findsOneWidget);
     expect(key('tower_coin_chip'), findsOneWidget);
     expect(c.read(towerDiscoveryProvider).pending, isEmpty);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // The Settings switch turns "Show everything" on.
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
     final cs = ProviderContainer();
     addTearDown(cs.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: cs, child: const MaterialApp(home: SettingsScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: cs,
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
     await tester.pump();
     final row = key('tower_show_all_switch');
     await openSettingsFoldFor(tester, row);
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(cs.read(towerDiscoveryProvider).showAll, isFalse);
     await tester.tap(row);
     await tester.pump();
@@ -140,24 +165,32 @@ void main() {
       known.told(id);
     }
     final again = key('tower_vica_replay');
-    await tester.scrollUntilVisible(again, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      again,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(again);
     await tester.pump();
-    expect(cs.read(towerDiscoveryProvider).pending,
-        containsAll(['stats', 'gear', 'dice']));
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    expect(
+      cs.read(towerDiscoveryProvider).pending,
+      containsAll(['stats', 'gear', 'dice']),
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // The oaths panel waits for floor 10 on a climb begun with them held back.
     await boot(tester, first.copyWith(oathsLate: true), fresh);
     expect(find.text('Unsworn'), findsNothing);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await boot(tester, first, fresh);
     expect(find.text('Unsworn'), findsOneWidget);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
 
     // Core's locks on the entry page: a new player has no Marks button; after
     // the first climb the Marks shop opens, with a line, once.
@@ -170,21 +203,27 @@ void main() {
       usePhone(tester, const Size(384, 832));
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-          container: c, child: const MaterialApp(home: TowerStartScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: const MaterialApp(home: TowerStartScreen()),
+        ),
+      );
       await settleRounds(tester, rounds: 24, realMs: 30);
     }
 
     await entry(const TowerProgress());
     expect(key('tower_marks_button'), findsNothing);
     expect(key('tower_climb'), findsOneWidget);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await entry(const TowerProgress(runs: 1, bestFloor: 6));
     expect(key('tower_marks_button'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(key('tower_reveal_marks'), findsOneWidget);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
   });
 }

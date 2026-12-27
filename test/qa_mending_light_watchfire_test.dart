@@ -56,9 +56,10 @@ Map<String, dynamic> _gamedata(String name) =>
 
 /// The number [pattern] catches in the full log's sheet.
 int _logged(RegExp pattern) {
-  for (final element in find
-      .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
-      .evaluate()) {
+  for (final element
+      in find
+          .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
+          .evaluate()) {
     final match = pattern.firstMatch((element.widget as Text).data ?? '');
     if (match != null) return int.parse(match.group(1)!);
   }
@@ -82,9 +83,9 @@ void main() {
   testWidgets('a Mending Light past full feeds the Watchfire', (tester) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('flutter_tts'),
-      (call) async => 1,
-    );
+          const MethodChannel('flutter_tts'),
+          (call) async => 1,
+        );
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',
       'gamedb_dice': jsonEncode({
@@ -112,7 +113,9 @@ void main() {
     );
     // Two short of full: all but two of the heal spills into the fire.
     await tester.runAsync(
-      () => container.read(playerSessionProvider.notifier).loadSession(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
             PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'cleric',

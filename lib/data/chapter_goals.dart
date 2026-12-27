@@ -131,8 +131,10 @@ const Map<int, List<ChapterGoal>> chapterGoalTable = {
   7: [
     ChapterGoal(ChapterGoalKind.rounds, value: 4),
     ChapterGoal(ChapterGoalKind.weakness),
-    ChapterGoal(ChapterGoalKind.firstTry,
-        bossIds: {'claimant_tallis', 'claimant_morrow', 'claimant_vane'}),
+    ChapterGoal(
+      ChapterGoalKind.firstTry,
+      bossIds: {'claimant_tallis', 'claimant_morrow', 'claimant_vane'},
+    ),
   ],
   8: [
     ChapterGoal(ChapterGoalKind.rounds, value: 4),
@@ -142,12 +144,14 @@ const Map<int, List<ChapterGoal>> chapterGoalTable = {
 };
 
 /// The ids of [goals] newly met by [facts], beyond those of [met].
-List<String> chapterGoalsNewlyMet(List<ChapterGoal> goals, Iterable<String> met,
-        ChapterFightFacts facts) =>
-    [
-      for (final g in goals)
-        if (!met.contains(g.id) && g.metBy(facts)) g.id,
-    ];
+List<String> chapterGoalsNewlyMet(
+  List<ChapterGoal> goals,
+  Iterable<String> met,
+  ChapterFightFacts facts,
+) => [
+  for (final g in goals)
+    if (!met.contains(g.id) && g.metBy(facts)) g.id,
+];
 
 /// The chapter chest's tier for [met] goals of the chapter's three:
 /// Wooden, Iron, Silver, Gold.

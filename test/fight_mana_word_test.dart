@@ -29,39 +29,48 @@ void main() {
   });
   tearDown(() => simpleFightPage = was);
 
-  testWidgets('a Mana face says the mana it gives, Wisdom\'s bonus in it',
-      (tester) async {
+  testWidgets('a Mana face says the mana it gives, Wisdom\'s bonus in it', (
+    tester,
+  ) async {
     const wisdom = 4;
     final gives = 1 + wisdomManaBonusFor(wisdom);
     expect(gives, 3);
     expect(armourMeterFromMana(gives), 4);
     final scene = await openStill(
-        tester,
-        Still('mana_word', (_) async {},
-            calling: 'cleric',
-            armourMeter: true,
-            faces: const [
-              {'faceName': 'Mana', 'type': 'Mana', 'value': 1}
-            ],
-            foes: [
-              (
-                'harbor_rat',
-                foe('harbor_rat', health: 900, also: {
-                  'weakTo': <String>[],
-                  'resists': <String>[],
-                  'damage': 1,
-                  'phases': <dynamic>[],
-                })
-              )
-            ],
-            session: const {
-              'wisdom': wisdom,
-              'baseArmor': 2,
-              'maxHealth': 400,
-              'currentHealth': 400
-            }),
-        _en,
-        '');
+      tester,
+      Still(
+        'mana_word',
+        (_) async {},
+        calling: 'cleric',
+        armourMeter: true,
+        faces: const [
+          {'faceName': 'Mana', 'type': 'Mana', 'value': 1},
+        ],
+        foes: [
+          (
+            'harbor_rat',
+            foe(
+              'harbor_rat',
+              health: 900,
+              also: {
+                'weakTo': <String>[],
+                'resists': <String>[],
+                'damage': 1,
+                'phases': <dynamic>[],
+              },
+            ),
+          ),
+        ],
+        session: const {
+          'wisdom': wisdom,
+          'baseArmor': 2,
+          'maxHealth': 400,
+          'currentHealth': 400,
+        },
+      ),
+      _en,
+      '',
+    );
     int? shown(String key) {
       final f = find.byKey(Key(key));
       if (f.evaluate().isEmpty) return null;
@@ -73,10 +82,12 @@ void main() {
     // A face with two parts says each by its sign and number, no words: the
     // mana it gives (Wisdom's bonus in it) and the armour the meter takes.
     final word = find.descendant(
-        of: find.byKey(const Key('simple_strike_word')),
-        matching: find.byType(Text));
-    expect([for (final e in word.evaluate()) (e.widget as Text).data!.trim()],
-        contains('+$gives'));
+      of: find.byKey(const Key('simple_strike_word')),
+      matching: find.byType(Text),
+    );
+    expect([
+      for (final e in word.evaluate()) (e.widget as Text).data!.trim(),
+    ], contains('+$gives'));
     final told =
         shown('fight_plate_armour_after') ?? shown('fight_plate_armour')!;
     // The meter at the foes' turn holds the face's share; the rat's blow of
@@ -84,8 +95,11 @@ void main() {
     expect(told, inInclusiveRange(before + 4 - 1, before + 4));
     await scene.confirm();
     await scene.until(() => scene.page.canRoll);
-    expect(shown('fight_plate_armour'), told,
-        reason: 'the armour told before Confirm is not what it came to');
+    expect(
+      shown('fight_plate_armour'),
+      told,
+      reason: 'the armour told before Confirm is not what it came to',
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

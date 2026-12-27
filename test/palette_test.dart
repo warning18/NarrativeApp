@@ -41,10 +41,14 @@ void main() {
     }
     final shared = {
       for (final e in files.entries)
-        if (e.value.length >= 2) '0x${e.key}': e.value.length
+        if (e.value.length >= 2) '0x${e.key}': e.value.length,
     };
-    expect(shared, isEmpty,
-        reason: 'these colours are drawn in 2+ files: add them to '
-            'lib/theme/palette.dart and use the name');
+    expect(
+      shared,
+      isEmpty,
+      reason:
+          'these colours are drawn in 2+ files: add them to '
+          'lib/theme/palette.dart and use the name',
+    );
   });
 }

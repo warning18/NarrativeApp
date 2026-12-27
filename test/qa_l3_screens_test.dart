@@ -67,20 +67,25 @@ void main() {
   });
 
   testWidgets('the L3 screens, at the sizes of a phone', (tester) async {
-    final cfgText = Platform.environment['QA_L3_CFG'] ??
+    final cfgText =
+        Platform.environment['QA_L3_CFG'] ??
         '412x892:en:1,360x740:en:1,320x568:en:1,360x740:fr:1,320x568:fr:1,'
             '360x740:en:1.3,320x568:en:1.3,360x740:fr:1.3,320x568:fr:1.3';
     final only = (Platform.environment['QA_L3_ONLY'] ?? '')
         .split(',')
         .where((s) => s.isNotEmpty)
         .toSet();
-    final builds = jsonDecode(File(Platform.environment['QA_L3_BUILDS'] ??
-            'docs/simulation/typical-player-builds.json')
-        .readAsStringSync()) as Map<String, dynamic>;
+    final builds = jsonDecode(
+      File(
+        Platform.environment['QA_L3_BUILDS'] ??
+            'docs/simulation/typical-player-builds.json',
+      ).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final fight = builds['7810'] as Map<String, dynamic>;
-    final build = (fight['byProfession']
-            as Map<String, dynamic>)[fight['mostCommonProfession']]
-        as Map<String, dynamic>;
+    final build =
+        (fight['byProfession']
+                as Map<String, dynamic>)[fight['mostCommonProfession']]
+            as Map<String, dynamic>;
     final save = Map<String, dynamic>.from(build['save'] as Map);
     final assigned = save['diceSkillAssignments'];
     if (assigned is Map && assigned.values.any((v) => v is! Map)) {
@@ -90,9 +95,9 @@ void main() {
     // A fuller bag and a merge ready to craft, to show the rarity frames of the
     // worn rows and the merge plate: one item of each rarity, and the two
     // skills of the first merge with the gold to craft it.
-    final items =
-        jsonDecode(File('assets/gamedata/items.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final items = jsonDecode(
+      File('assets/gamedata/items.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final byRarity = <String, String>{};
     for (final e in items.entries) {
       byRarity.putIfAbsent('${(e.value as Map)['rarity']}', () => e.key);
@@ -101,12 +106,12 @@ void main() {
       ...((save['inventoryItemIds'] as List?) ?? const []),
       ...byRarity.values,
     ];
-    final merges =
-        jsonDecode(File('assets/gamedata/skill_merges.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final merges = jsonDecode(
+      File('assets/gamedata/skill_merges.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final ingredients = [
       for (final id in ((merges.values.first as Map)['inputSkillIDs'] as List))
-        '$id'
+        '$id',
     ];
     save['unlockedSkillIds'] = {
       ...((save['unlockedSkillIds'] as List?) ?? const []).map((e) => '$e'),
@@ -159,25 +164,33 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 60);
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [storedCityPlans],
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await settle(10);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settle(10);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(save)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(PlayerSession.fromJson(save)),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settle(10);
 
     Future<void> picture(String cfg, String name) async {
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -193,17 +206,20 @@ void main() {
       final scale = double.parse(parts[2]);
       tester.view.physicalSize = Size(size[0], size[1]);
       tester.platformDispatcher.textScaleFactorTestValue = scale;
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+      );
       await settle(6);
       final tag = cfg.replaceAll(':', '_');
       for (final shot in shots) {
         if (only.isNotEmpty && !only.contains(shot.name)) continue;
         where = '$tag/${shot.name}';
         try {
-          final nav =
-              tester.state<NavigatorState>(find.byType(Navigator).first);
+          final nav = tester.state<NavigatorState>(
+            find.byType(Navigator).first,
+          );
           if (shot.node != null) {
             nav.popUntil((r) => r.isFirst);
             container.read(storyPlayProvider.notifier).jumpTo(shot.node!);
@@ -229,7 +245,8 @@ void main() {
     }
     Directory(out).createSync(recursive: true);
     File('$out/overflow.txt').writeAsStringSync(
-        overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n');
+      overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n',
+    );
     File('$out/_trace.txt').writeAsStringSync('${trace.join('\n')}\n');
   }, timeout: const Timeout(Duration(minutes: 60)));
 }

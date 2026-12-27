@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/utils/fight_orientation.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -24,14 +25,15 @@ List<List<String>> _recordOrientations() {
   final calls = <List<String>>[];
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-    if (call.method == 'SystemChrome.setPreferredOrientations') {
-      calls.add([for (final o in call.arguments as List) '$o']);
-    }
-    return null;
-  });
-  addTearDown(() => TestDefaultBinaryMessengerBinding
-      .instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(SystemChannels.platform, null));
+        if (call.method == 'SystemChrome.setPreferredOrientations') {
+          calls.add([for (final o in call.arguments as List) '$o']);
+        }
+        return null;
+      });
+  addTearDown(
+    () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null),
+  );
   return calls;
 }
 
@@ -47,19 +49,26 @@ void main() {
     expect(holdsFightUpright(const Size(1280, 800)), isFalse);
   });
 
-  testWidgets('two fights hold once and let go when the last one leaves',
-      (tester) async {
+  testWidgets('two fights hold once and let go when the last one leaves', (
+    tester,
+  ) async {
     final calls = _recordOrientations();
     usePhone(tester, const Size(360, 740));
     late BuildContext context;
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
-      context = c;
-      return const SizedBox();
-    })));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(holdFightUpright(context), isTrue);
     expect(holdFightUpright(context), isTrue);
     expect(calls, [
-      ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown']
+      ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown'],
     ]);
     releaseFightUpright();
     expect(calls.length, 1, reason: 'one fight is still open');
@@ -73,52 +82,70 @@ void main() {
     final calls = _recordOrientations();
     usePhone(tester, const Size(800, 1280));
     late BuildContext context;
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (c) {
-      context = c;
-      return const SizedBox();
-    })));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
     expect(holdFightUpright(context), isFalse);
     expect(calls, isEmpty);
   });
 
   // One fight in this file: the game's tables are read once per test file.
-  testWidgets('a fight on a phone holds the screen upright until it closes',
-      (tester) async {
+  testWidgets('a fight on a phone holds the screen upright until it closes', (
+    tester,
+  ) async {
     mockTts();
     final calls = _recordOrientations();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-        })));
-    final thug =
-        (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)['slum_thug'];
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+            }),
+          ),
+    );
+    final thug = (jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>)['slum_thug'];
     expect(calls, isEmpty, reason: 'nothing is held outside a fight');
 
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-            enemyId: 'slum_thug', enemy: thug as Map<String, dynamic>)));
+          enemyId: 'slum_thug',
+          enemy: thug as Map<String, dynamic>,
+        ),
+      ),
+    );
     await _settle(tester);
-    expect(
-        calls,
-        [
-          ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown']
-        ],
-        reason: 'the fight holds the screen upright');
+    expect(calls, [
+      ['DeviceOrientation.portraitUp', 'DeviceOrientation.portraitDown'],
+    ], reason: 'the fight holds the screen upright');
 
     navigator.pop();
     await _settle(tester);

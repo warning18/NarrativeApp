@@ -25,18 +25,18 @@ SideLayer? hourWash(DayPhase phase) {
 /// The wash's colour, by phase: the town plan's own, so a place reads the
 /// same hour on the plan and on the road to it.
 Color? hourWashColour(DayPhase phase) => switch (phase) {
-      DayPhase.day => null,
-      DayPhase.dawn => Palette.orange68.withValues(alpha: 0.10),
-      DayPhase.dusk => Palette.stone39.withValues(alpha: 0.20),
-      DayPhase.night => Palette.blue12.withValues(alpha: 0.42),
-    };
+  DayPhase.day => null,
+  DayPhase.dawn => Palette.orange68.withValues(alpha: 0.10),
+  DayPhase.dusk => Palette.stone39.withValues(alpha: 0.20),
+  DayPhase.night => Palette.blue12.withValues(alpha: 0.42),
+};
 
 /// How many stars the sky shows at [phase].
 int hourStarCount(DayPhase phase) => switch (phase) {
-      DayPhase.night => 34,
-      DayPhase.dusk => 8,
-      _ => 0,
-    };
+  DayPhase.night => 34,
+  DayPhase.dusk => 8,
+  _ => 0,
+};
 
 /// The stars: one layer, painted just after the sky so the far hills and
 /// everything in front of it cover them.

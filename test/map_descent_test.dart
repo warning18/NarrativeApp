@@ -47,8 +47,10 @@ void main() {
     expect(progress.ways.map((n) => n.id), map.nodes[path.last]!.next);
     // The heart can always be reached; a node above the party that was not
     // walked cannot.
-    expect(progress.stateOf(descentNodeId(descentDepths, descentMiddleLane)),
-        DescentNodeState.ahead);
+    expect(
+      progress.stateOf(descentNodeId(descentDepths, descentMiddleLane)),
+      DescentNodeState.ahead,
+    );
     final passed = map.atDepth(2).where((n) => !path.contains(n.id));
     for (final n in passed) {
       expect(progress.stateOf(n.id), DescentNodeState.lost);
@@ -76,8 +78,10 @@ void main() {
       }
       // Two nodes of a depth never touch.
       for (var i = 1; i < row.length; i++) {
-        expect(layout.at(row[i]).dx - layout.at(row[i - 1]).dx,
-            greaterThanOrEqualTo(44));
+        expect(
+          layout.at(row[i]).dx - layout.at(row[i - 1]).dx,
+          greaterThanOrEqualTo(44),
+        );
       }
     }
   });
@@ -85,8 +89,9 @@ void main() {
   for (final (width, height) in [(412.0, 860.0), (320.0, 640.0)]) {
     for (final language in [AppLanguage.en, AppLanguage.fr]) {
       final tag = '${width.toInt()}-${language.name}';
-      testWidgets('one depth at a time, then the whole map, at $tag',
-          (tester) async {
+      testWidgets('one depth at a time, then the whole map, at $tag', (
+        tester,
+      ) async {
         await tester.runAsync(loadAppFonts);
         SharedPreferences.setMockInitialValues({});
         usePhone(tester, Size(width, height));
@@ -105,45 +110,58 @@ void main() {
         final nav = GlobalKey<NavigatorState>();
         late StateSetter rebuild;
         Widget page(BuildContext context) => Scaffold(
-              backgroundColor: Colors.black,
-              // The run's own screen will give the header; a stand-in here.
-              appBar: AppBar(
-                  leading: const BackButton(),
-                  title: Text(trFor(language, 'descent_title'))),
-              body: StatefulBuilder(builder: (context, setState) {
-                rebuild = setState;
-                final progress = DescentProgress(map, path);
-                return DescentDepthView(
-                  progress: progress,
-                  onGo: (n) => gone.add(n.id),
-                  onOpenMap: () => nav.currentState!.push(MaterialPageRoute(
-                      builder: (_) => DescentMapScreen(
-                          progress: progress, onGo: (n) => gone.add(n.id)))),
-                );
-              }),
-            );
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+          backgroundColor: Colors.black,
+          // The run's own screen will give the header; a stand-in here.
+          appBar: AppBar(
+            leading: const BackButton(),
+            title: Text(trFor(language, 'descent_title')),
+          ),
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              rebuild = setState;
+              final progress = DescentProgress(map, path);
+              return DescentDepthView(
+                progress: progress,
+                onGo: (n) => gone.add(n.id),
+                onOpenMap: () => nav.currentState!.push(
+                  MaterialPageRoute(
+                    builder: (_) => DescentMapScreen(
+                      progress: progress,
+                      onGo: (n) => gone.add(n.id),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 navigatorKey: nav,
                 debugShowCheckedModeBanner: false,
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.dark)),
-                home: Builder(builder: page)),
+                theme: buildAppTheme(
+                  container.read(appPaletteProvider).schemeFor(Brightness.dark),
+                ),
+                home: Builder(builder: page),
+              ),
+            ),
           ),
-        ));
+        );
         await tester.pump();
         Future<void> shot(String name) async {
           if (shots == null) return;
           await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$shots/descent-$name-$tag.png')
               ..createSync(recursive: true)
               ..writeAsBytesSync(bytes!.buffer.asUint8List());
@@ -153,14 +171,20 @@ void main() {
         expect(tester.takeException(), isNull);
         // The wall beside the strip stays out of it (it once spilled over
         // the strip's right-hand marks).
-        final wall = tester.renderObjectList<RenderCustomPaint>(find.descendant(
+        final wall = tester.renderObjectList<RenderCustomPaint>(
+          find.descendant(
             of: find.byType(DescentDepthView),
             matching: find.byWidgetPredicate(
-                (w) => w is CustomPaint && w.painter is DescentWallPainter)));
+              (w) => w is CustomPaint && w.painter is DescentWallPainter,
+            ),
+          ),
+        );
         final strip = tester.getRect(find.byKey(const Key('descent_minimap')));
         for (final w in wall) {
-          expect(w.localToGlobal(Offset.zero).dx,
-              greaterThanOrEqualTo(strip.right));
+          expect(
+            w.localToGlobal(Offset.zero).dx,
+            greaterThanOrEqualTo(strip.right),
+          );
         }
         final ways = map.nodes[path.last]!.next;
         // Nothing is picked yet: "Go down" does nothing.
@@ -168,16 +192,20 @@ void main() {
         expect(gone, isEmpty);
         // Each way is a card at least 48 px tall; picking one arms the button.
         for (final id in ways) {
-          expect(tester.getSize(find.byKey(Key('descent_way_$id'))).height,
-              greaterThanOrEqualTo(48));
+          expect(
+            tester.getSize(find.byKey(Key('descent_way_$id'))).height,
+            greaterThanOrEqualTo(48),
+          );
         }
         await tester.tap(find.byKey(Key('descent_way_${ways.last}')));
         await tester.pump();
         await shot('1-depth');
         await tester.tap(find.byKey(const Key('descent_go')));
         expect(gone, [ways.last]);
-        expect(tester.getSize(find.byKey(const Key('descent_go'))).height,
-            greaterThanOrEqualTo(48));
+        expect(
+          tester.getSize(find.byKey(const Key('descent_go'))).height,
+          greaterThanOrEqualTo(48),
+        );
 
         // The strip opens the whole map, on the depth stood on.
         await tester.tap(find.byKey(const Key('descent_minimap')));
@@ -190,10 +218,11 @@ void main() {
         final box = tester.getSize(route);
         final narrow = width < 360;
         final layout = DescentLayout(
-            width: box.width,
-            rowHeight: narrow ? 58 : 72,
-            node: narrow ? 34 : 40,
-            top: 12);
+          width: box.width,
+          rowHeight: narrow ? 58 : 72,
+          node: narrow ? 34 : 40,
+          top: 12,
+        );
         final target = map.nodes[ways.first]!;
         await tester.tapAt(tester.getTopLeft(route) + layout.at(target));
         await tester.pump();
@@ -226,71 +255,87 @@ void main() {
     for (final language in [AppLanguage.en, AppLanguage.fr]) {
       for (final depth in [1, 6, 18]) {
         testWidgets(
-            'pictures: depth $depth at ${width.toInt()} ${language.name}',
-            skip: shots == null, (tester) async {
-          await tester.runAsync(loadAppFonts);
-          SharedPreferences.setMockInitialValues({});
-          usePhone(tester, Size(width, width > 400 ? 860 : 760));
-          final container = ProviderContainer();
-          addTearDown(container.dispose);
-          await container
-              .read(appLanguageProvider.notifier)
-              .setLanguage(language);
-          final progress = DescentProgress(map, _walk(map, depth));
-          final key = GlobalKey();
-          final nav = GlobalKey<NavigatorState>();
-          await tester.pumpWidget(UncontrolledProviderScope(
-            container: container,
-            child: RepaintBoundary(
-              key: key,
-              child: MaterialApp(
-                  navigatorKey: nav,
-                  debugShowCheckedModeBanner: false,
-                  theme: buildAppTheme(container
-                      .read(appPaletteProvider)
-                      .schemeFor(Brightness.dark)),
-                  home: Scaffold(
-                    backgroundColor: Colors.black,
-                    appBar: AppBar(
-                        leading: const BackButton(),
-                        title: Text(trFor(language, 'descent_title'))),
-                    body: DescentDepthView(
-                      progress: progress,
-                      onGo: (_) {},
-                      onOpenMap: () => nav.currentState!.push(MaterialPageRoute(
-                          builder: (_) => DescentMapScreen(
-                              progress: progress, onGo: (_) {}))),
+          'pictures: depth $depth at ${width.toInt()} ${language.name}',
+          skip: shots == null,
+          (tester) async {
+            await tester.runAsync(loadAppFonts);
+            SharedPreferences.setMockInitialValues({});
+            usePhone(tester, Size(width, width > 400 ? 860 : 760));
+            final container = ProviderContainer();
+            addTearDown(container.dispose);
+            await container
+                .read(appLanguageProvider.notifier)
+                .setLanguage(language);
+            final progress = DescentProgress(map, _walk(map, depth));
+            final key = GlobalKey();
+            final nav = GlobalKey<NavigatorState>();
+            await tester.pumpWidget(
+              UncontrolledProviderScope(
+                container: container,
+                child: RepaintBoundary(
+                  key: key,
+                  child: MaterialApp(
+                    navigatorKey: nav,
+                    debugShowCheckedModeBanner: false,
+                    theme: buildAppTheme(
+                      container
+                          .read(appPaletteProvider)
+                          .schemeFor(Brightness.dark),
                     ),
-                  )),
-            ),
-          ));
-          await tester.pump(const Duration(milliseconds: 300));
-          Future<void> shot(String name) async {
-            await tester.runAsync(() async {
-              final b = key.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
-              final image = await b.toImage(pixelRatio: 2);
-              final bytes =
-                  await image.toByteData(format: ui.ImageByteFormat.png);
-              File(
-                  '$shots/pass-d$depth-$name-${width.toInt()}-${language.name}.png')
-                ..createSync(recursive: true)
-                ..writeAsBytesSync(bytes!.buffer.asUint8List());
-            });
-          }
+                    home: Scaffold(
+                      backgroundColor: Colors.black,
+                      appBar: AppBar(
+                        leading: const BackButton(),
+                        title: Text(trFor(language, 'descent_title')),
+                      ),
+                      body: DescentDepthView(
+                        progress: progress,
+                        onGo: (_) {},
+                        onOpenMap: () => nav.currentState!.push(
+                          MaterialPageRoute(
+                            builder: (_) => DescentMapScreen(
+                              progress: progress,
+                              onGo: (_) {},
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pump(const Duration(milliseconds: 300));
+            Future<void> shot(String name) async {
+              await tester.runAsync(() async {
+                final b =
+                    key.currentContext!.findRenderObject()!
+                        as RenderRepaintBoundary;
+                final image = await b.toImage(pixelRatio: 2);
+                final bytes = await image.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                File(
+                    '$shots/pass-d$depth-$name-${width.toInt()}-${language.name}.png',
+                  )
+                  ..createSync(recursive: true)
+                  ..writeAsBytesSync(bytes!.buffer.asUint8List());
+              });
+            }
 
-          final ways = progress.ways;
-          if (ways.length > 1) {
-            await tester.tap(find.byKey(Key('descent_way_${ways.first.id}')));
-            await tester.pump();
-          }
-          await shot('view');
-          await tester.tap(find.byKey(const Key('descent_minimap')));
-          await tester.pumpAndSettle();
-          await tester.pump(const Duration(milliseconds: 300));
-          await shot('map');
-          expect(tester.takeException(), isNull);
-        });
+            final ways = progress.ways;
+            if (ways.length > 1) {
+              await tester.tap(find.byKey(Key('descent_way_${ways.first.id}')));
+              await tester.pump();
+            }
+            await shot('view');
+            await tester.tap(find.byKey(const Key('descent_minimap')));
+            await tester.pumpAndSettle();
+            await tester.pump(const Duration(milliseconds: 300));
+            await shot('map');
+            expect(tester.takeException(), isNull);
+          },
+        );
       }
     }
   }

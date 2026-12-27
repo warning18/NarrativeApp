@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import '../widgets/overlay_place.dart';
 import 'tower/tower_discovery.dart' show towerDiscoveryProvider, towerShows;
 import 'tower/tower_vica.dart' show TowerVicaDock, TowerVicaTarget;
+
 import 'dart:ui' as ui;
 import 'dart:math';
 
@@ -383,7 +385,11 @@ class FightScreen extends ConsumerStatefulWidget {
   /// the die's swap mark opens on the fight page before the first roll, at most
   /// [maxHeight] tall; [close] puts it away. Null: no mark.
   final Widget Function(
-      BuildContext context, double maxHeight, VoidCallback close)? dieSheet;
+    BuildContext context,
+    double maxHeight,
+    VoidCallback close,
+  )?
+  dieSheet;
 
   /// Told the round's foes' dice as they land (fight_foe_dice.dart's
   /// FoeDieView list, read at the party's tier), each round of a fight
@@ -421,10 +427,10 @@ class FightScreen extends ConsumerStatefulWidget {
   /// followed by [additionalEnemyIds] in order — the one place that
   /// resolves "which enemies" for the whole screen.
   List<MapEntry<String, Map<String, dynamic>>> get _allEnemyEntries => [
-        MapEntry(enemyId, enemy),
-        for (final id in additionalEnemyIds)
-          MapEntry(id, additionalEnemies[id] ?? const {}),
-      ];
+    MapEntry(enemyId, enemy),
+    for (final id in additionalEnemyIds)
+      MapEntry(id, additionalEnemies[id] ?? const {}),
+  ];
 
   @override
   ConsumerState<FightScreen> createState() => _FightScreenState();
@@ -756,9 +762,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// The companions fielded beside the player, in seat order: the
   /// pre-fight pick (UX-2's) reads it.
   List<String> get _fieldedAllyIds => [
-        for (final m in _party)
-          if (!m.isPlayer) m.id,
-      ];
+    for (final m in _party)
+      if (!m.isPlayer) m.id,
+  ];
 
   /// This fight's one-off circumstance, if any -- see
   /// battlefield_condition.dart. Rolled once in [_ensureEnemiesBuilt].
@@ -810,13 +816,17 @@ class _FightScreenState extends ConsumerState<FightScreen>
     final core = coreOfProfession(session.professionId);
     final clans = ref.read(clanDataProvider);
     final held = specsByStanding(
-        session.specIds, (id) => session.politics.standingOf(id, clans));
+      session.specIds,
+      (id) => session.politics.standingOf(id, clans),
+    );
     final specs = specsFor(held.ids, core);
-    return _HeroCore(core,
-        specs: specs,
-        halved: held.halved,
-        roundOf: () => _roundsStarted,
-        mods: specs.isEmpty ? SpecMods.none : SpecMods(held.ids));
+    return _HeroCore(
+      core,
+      specs: specs,
+      halved: held.halved,
+      roundOf: () => _roundsStarted,
+      mods: specs.isEmpty ? SpecMods.none : SpecMods(held.ids),
+    );
   }();
 
   /// The member whose kept Defend face draws the enemies' attacks this
@@ -1048,28 +1058,32 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What struck the party in the foes' turn, until the next roll (the new
   /// page's one line: "Jaguar: 7, blocked 3").
   final List<
-      ({
-        String name,
-        int dealt,
-        int stopped,
-        bool dodged,
-        bool crit,
-        bool heavy,
-        int round
-      })> _strikes = [];
+    ({
+      String name,
+      int dealt,
+      int stopped,
+      bool dodged,
+      bool crit,
+      bool heavy,
+      int round,
+    })
+  >
+  _strikes = [];
 
   /// What the ground did at a round's start ("Wellspring: Caged Flame +5"),
   /// told once on the new pages.
   final List<
-      ({
-        String name,
-        String who,
-        bool foe,
-        bool you,
-        int change,
-        bool mend,
-        int round
-      })> _notes = [];
+    ({
+      String name,
+      String who,
+      bool foe,
+      bool you,
+      int change,
+      bool mend,
+      int round,
+    })
+  >
+  _notes = [];
 
   /// A boss's change of phase, said across the giants' page for a moment
   /// ("White Out: +23"), as Victory is.
@@ -1129,9 +1143,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// What the fight waits on before its next action: every word, number and
   /// effect played (fight_beat_queue.dart). Skipped fights wait for nothing.
   late final FightBeatQueue _beats = FightBeatQueue(
-      words: _words,
-      vfx: _vfx,
-      skip: () => !mounted || _quick || !_effectsOn || _hurry);
+    words: _words,
+    vfx: _vfx,
+    skip: () => !mounted || _quick || !_effectsOn || _hurry,
+  );
   StreamSubscription<FightHitEvent>? _wordHitSub;
   StreamSubscription<FightDouseEvent>? _wordDouseSub;
   StreamSubscription<FightStatusEvent>? _wordStatusSub;
@@ -1167,14 +1182,16 @@ class _FightScreenState extends ConsumerState<FightScreen>
     _maxMana = session.maxMana;
     _mana = session.mana.clamp(0, _maxMana);
     // The starters unlock by Tower floor (starters_by_floor.dart).
-    starterTowerFloor =
-        widget.modifiers.tower ? widget.modifiers.towerFloor : 0;
+    starterTowerFloor = widget.modifiers.tower
+        ? widget.modifiers.towerFloor
+        : 0;
     // The foes' own dice: the screen's hooks (foe_real_dice.dart).
     if (widget.modifiers.foeRealDice) {
       foeRealDiceApi = _foeDiceApi = FoeRealDiceApi(
-          changes: _foeDiceTick,
-          throws: _foeThrows,
-          foesTurn: () => _foeTurn || _foePhase);
+        changes: _foeDiceTick,
+        throws: _foeThrows,
+        foesTurn: () => _foeTurn || _foePhase,
+      );
     }
     // The fight's own hero words its calling's labels (app_strings.dart).
     _labelCallingBefore = labelCallingOverride;
@@ -1186,7 +1203,7 @@ class _FightScreenState extends ConsumerState<FightScreen>
       labelTowerCores,
       labelTowerSpells,
       labelTowerArmour,
-      labelTowerPresence
+      labelTowerPresence,
     );
     labelTowerCores = widget.modifiers.towerCarver;
     labelTowerSpells = widget.modifiers.towerKindlerSpells;
@@ -1197,47 +1214,50 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // with (EncounterModifiers.towerCarver).
     _carver =
         carverCoreFor(session.professionId, tower: widget.modifiers.tower) &&
-            (!widget.modifiers.tower || widget.modifiers.towerCarver);
+        (!widget.modifiers.tower || widget.modifiers.towerCarver);
     // The Inker: the rogue's Edge, in a Tower climb on the reworked
     // callings' rules (EncounterModifiers.towerCarver), as the Carver.
     _inker =
         inkerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
-            widget.modifiers.towerCarver;
+        widget.modifiers.towerCarver;
     // The Kindler: the cleric's Watchfire kindled as the die lands, in a
     // Tower climb on the reworked callings' rules, as the Carver.
     _kindler =
         kindlerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
-            widget.modifiers.towerCarver;
+        widget.modifiers.towerCarver;
     if (_kindler) {
       kindlerFireApi = _fireApi = KindlerFireApi(
-          fire: () => _core.fire,
-          cap: () {
-            final hero = _party.where((m) => m.isPlayer);
-            return hero.isEmpty
-                ? 0
-                : (hero.first.maxHealth * watchfireCapShare).round();
-          },
-          changes: _kindlerTick,
-          wardUsed: () => _kindlerWardUsed);
+        fire: () => _core.fire,
+        cap: () {
+          final hero = _party.where((m) => m.isPlayer);
+          return hero.isEmpty
+              ? 0
+              : (hero.first.maxHealth * watchfireCapShare).round();
+        },
+        changes: _kindlerTick,
+        wardUsed: () => _kindlerWardUsed,
+      );
     }
     // The Tracker: the ranger's Aim, in a Tower climb on the reworked
     // callings' rules, as the Carver.
     _tracker =
         trackerCoreFor(session.professionId, tower: widget.modifiers.tower) &&
-            widget.modifiers.towerCarver;
+        widget.modifiers.towerCarver;
     if (_tracker) {
       trackerAimApi = _aimApi = TrackerAimApi(
-          aim: () => _trackerAim,
-          changes: _trackerTick,
-          breathUsed: () => _trackerBreathUsed,
-          patienceUsed: () => _trackerPatienceUsed,
-          nextScatters: _trackerNextScatters);
+        aim: () => _trackerAim,
+        changes: _trackerTick,
+        breathUsed: () => _trackerBreathUsed,
+        patienceUsed: () => _trackerPatienceUsed,
+        nextScatters: _trackerNextScatters,
+      );
     }
     if (_inker) {
       inkerEdgeApi = _edgeApi = InkerEdgeApi(
-          edge: () => _inkerEdge,
-          changes: _inkerTick,
-          quickUsed: () => _inkerQuickUsed);
+        edge: () => _inkerEdge,
+        changes: _inkerTick,
+        quickUsed: () => _inkerQuickUsed,
+      );
     }
     if (_carver) {
       _carverFeetOn = carverStarterFor(session.professionId, 'feet');
@@ -1247,18 +1267,19 @@ class _FightScreenState extends ConsumerState<FightScreen>
       }
       _carverEdgeOn = carverStarterFor(session.professionId, 'edge');
       carverFuryApi = _furyApi = CarverFuryApi(
-          fury: () => _core.fury,
-          overflow: () => _carverOverflow,
-          canPayPrice: _carverCanPayPrice,
-          payPrice: _carverPayPrice,
-          canUseArt: _bastionCanUseArt,
-          artDud: _bastionArtDudKey,
-          useArt: _bastionUseArt,
-          isArtUnlocked: (art) {
-            final skill = _bastionArt(art);
-            return skill != null && _bastionKit.contains(skill);
-          },
-          changes: _carverTick);
+        fury: () => _core.fury,
+        overflow: () => _carverOverflow,
+        canPayPrice: _carverCanPayPrice,
+        payPrice: _carverPayPrice,
+        canUseArt: _bastionCanUseArt,
+        artDud: _bastionArtDudKey,
+        useArt: _bastionUseArt,
+        isArtUnlocked: (art) {
+          final skill = _bastionArt(art);
+          return skill != null && _bastionKit.contains(skill);
+        },
+        changes: _carverTick,
+      );
     }
     _drawerStarters = drawerStartersFor(session.professionId);
     _rime = drawerRimeFor(session.professionId);
@@ -1266,12 +1287,14 @@ class _FightScreenState extends ConsumerState<FightScreen>
     drawerPoolApi = _poolApi = DrawerPoolApi(changes: _drawerTick);
     // The trial kit: in the Tower, Rime's skills by floor as the sweeps
     // grant them (drawer_rime.dart); elsewhere the whole first build.
-    _rimeSkills =
-        _rime ? rimeTrialKitAt(widget.modifiers.towerFloor) : const {};
+    _rimeSkills = _rime
+        ? rimeTrialKitAt(widget.modifiers.towerFloor)
+        : const {};
     _ensureEnemiesBuilt();
     // The skill effects in pixel art (see pixel_vfx.dart).
     PixelStrips.preload(allPixelVfxAssets);
-    _selectedDiceId = session.equippedDiceId ??
+    _selectedDiceId =
+        session.equippedDiceId ??
         (session.ownedDiceIds.isNotEmpty ? session.ownedDiceIds.first : null);
     _shakeController = AnimationController(
       vsync: this,
@@ -1352,10 +1375,10 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // A fight opened again (its die picked again) plays it once only.
     final named =
         widget.reopened || widget.modifiers.isTest || widget.modifiers.tutorial
-            ? null
-            : widget._allEnemyEntries
-                .where((e) => hasEntranceCard(e.key, e.value))
-                .firstOrNull;
+        ? null
+        : widget._allEnemyEntries
+              .where((e) => hasEntranceCard(e.key, e.value))
+              .firstOrNull;
     if (named == null) return child;
     return FightEntrance(
       enemyId: named.key,
@@ -1370,7 +1393,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
   /// [FightScreen.onFirstRoll] starts as it opens, its ground alone shown for
   /// the one frame before; null on every other fight (its pre-battle page).
   Widget? _directStart(
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
     if (!_direct) return null;
     if (!_directStartAsked) {
       _directStartAsked = true;
@@ -1390,21 +1415,21 @@ class _FightScreenState extends ConsumerState<FightScreen>
 
   /// This round's foe throws, in turn order (FoeRealDiceApi.throws).
   List<FoeDieThrowView> _foeThrows() => [
-        for (final e in _enemies)
-          if (e.pendingMove?.roll case final roll?)
-            FoeDieThrowView(
-              enemyKey: e.key,
-              enemyId: e.enemyId,
-              dieId: roll.dieId,
-              face: roll.face,
-              faceType: roll.faceType,
-              step: _foeActing == e.key
-                  ? FoeDieStep.acting
-                  : _foeActed.contains(e.key) || e.pendingSpent
-                      ? FoeDieStep.done
-                      : FoeDieStep.landed,
-            ),
-      ];
+    for (final e in _enemies)
+      if (e.pendingMove?.roll case final roll?)
+        FoeDieThrowView(
+          enemyKey: e.key,
+          enemyId: e.enemyId,
+          dieId: roll.dieId,
+          face: roll.face,
+          faceType: roll.faceType,
+          step: _foeActing == e.key
+              ? FoeDieStep.acting
+              : _foeActed.contains(e.key) || e.pendingSpent
+              ? FoeDieStep.done
+              : FoeDieStep.landed,
+        ),
+  ];
 
   /// Members stunned when this round began. Their stun counts down at the
   /// start of the round (a one-turn stun is gone by the time the dice
@@ -1451,8 +1476,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
     final signsDb = signsAsync.value;
     final titlesDb = titlesAsync.value;
     final factionsDb = factionsAsync.value;
-    final subclansDb =
-        subclansAsync == null ? const <String, dynamic>{} : subclansAsync.value;
+    final subclansDb = subclansAsync == null
+        ? const <String, dynamic>{}
+        : subclansAsync.value;
 
     if (dice == null ||
         skills == null ||
@@ -1469,7 +1495,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
         titlesDb == null ||
         factionsDb == null ||
         subclansDb == null) {
-      final error = diceAsync.error ??
+      final error =
+          diceAsync.error ??
           skillsAsync.error ??
           itemsAsync.error ??
           companionsAsync.error ??
@@ -1503,35 +1530,51 @@ class _FightScreenState extends ConsumerState<FightScreen>
     if (!_partyBuilt) {
       _itemSets = parseItemSets(itemSetsDb);
       final clanData = ClanData(
-          factions: parseFactions(factionsDb),
-          subclans: parseSubclans(subclansDb),
-          titles: parseTitles(titlesDb));
+        factions: parseFactions(factionsDb),
+        subclans: parseSubclans(subclansDb),
+        titles: parseTitles(titlesDb),
+      );
       // One of the last battles (v1.196, see throne.dart): the Host fights
       // beside the party, its effects through the signs' machinery.
       if (widget.modifiers.hostFight) {
         _hostData = clanData;
         _host = fieldedHost(
-            politics: session.politics,
-            data: clanData,
-            signPatrons: session.signPatronsThisLife);
-      }
-      _ensurePartyBuilt(session, companions, races, professions, gameConfig,
-          items, _itemSets, houses, dice, skillTrees, skills, signsDb, [
-        ...clanEffectsFor(
-          activeTitleId: session.activeTitleId,
-          heldTitleIds: session.heldTitleIds,
-          swornBoonIds: session.swornBoonIds,
-          swornFactionId: session.politics.swornFactionId,
+          politics: session.politics,
           data: clanData,
-        ),
-        ...hostEffects(_host, clanData),
-        // A temple's blessing (temple.dart), a fight of it spent at the start.
-        if (!widget.modifiers.isTest)
-          ...activeBlessingEffects(
+          signPatrons: session.signPatronsThisLife,
+        );
+      }
+      _ensurePartyBuilt(
+        session,
+        companions,
+        races,
+        professions,
+        gameConfig,
+        items,
+        _itemSets,
+        houses,
+        dice,
+        skillTrees,
+        skills,
+        signsDb,
+        [
+          ...clanEffectsFor(
+            activeTitleId: session.activeTitleId,
+            heldTitleIds: session.heldTitleIds,
+            swornBoonIds: session.swornBoonIds,
+            swornFactionId: session.politics.swornFactionId,
+            data: clanData,
+          ),
+          ...hostEffects(_host, clanData),
+          // A temple's blessing (temple.dart), a fight of it spent at the start.
+          if (!widget.modifiers.isTest)
+            ...activeBlessingEffects(
               blessingFights: session.blessingFights,
               blessingClan: session.blessingClan,
-              data: clanData),
-      ]);
+              data: clanData,
+            ),
+        ],
+      );
       _spells = {
         ...parseSpells(spellsDb),
         // Rime's spells (drawer_rime.dart), offered to no calling.
@@ -1546,7 +1589,8 @@ class _FightScreenState extends ConsumerState<FightScreen>
     // the story records it.
     return PopScope(
       // The practice is a lesson: back leaves it at any time, as Skip does.
-      canPop: !_started ||
+      canPop:
+          !_started ||
           widget.modifiers.practice ||
           // The direct path: Back until the first roll (or an ambush's
           // first blow), nothing spent.
@@ -1562,12 +1606,15 @@ class _FightScreenState extends ConsumerState<FightScreen>
           icon: Icons.sports_martial_arts,
           // The Tower has no way out of a fight: it says so.
           message: tr(
-              ref,
-              widget.modifiers.tower
-                  ? towerKeyFor('tower_no_retreat',
-                      descent: ref.read(towerProvider).value?.run?.isDescent ??
-                          false)
-                  : 'fight_not_over_notice'),
+            ref,
+            widget.modifiers.tower
+                ? towerKeyFor(
+                    'tower_no_retreat',
+                    descent:
+                        ref.read(towerProvider).value?.run?.isDescent ?? false,
+                  )
+                : 'fight_not_over_notice',
+          ),
         );
       },
       child: Scaffold(
@@ -1592,8 +1639,9 @@ class _FightScreenState extends ConsumerState<FightScreen>
                     IconButton(
                       icon: const Icon(Icons.emoji_events_outlined),
                       tooltip: tr(ref, 'edit_auto_win_tooltip'),
-                      onPressed:
-                          _rolling ? null : () => _autoWin(skills, items),
+                      onPressed: _rolling
+                          ? null
+                          : () => _autoWin(skills, items),
                     ),
                   // The Tower's fight keeps the feedback button in its header.
                   if (widget.modifiers.tower) const FeedbackSlot(),
@@ -1601,18 +1649,24 @@ class _FightScreenState extends ConsumerState<FightScreen>
               ),
         extendBodyBehindAppBar:
             (_colossus != null || _simple) && (_started || _direct),
-        body: _withEntrance(_victoryTapArea(!_started
-            ? _directStart(skills, items) ??
-                _buildSetup(dice, skills, items, session)
-            : _colossus != null
+        body: _withEntrance(
+          _victoryTapArea(
+            !_started
+                ? _directStart(skills, items) ??
+                      _buildSetup(dice, skills, items, session)
+                : _colossus != null
                 ? FightNoticeScope(
                     show: _fightNoticeShow,
-                    child: _buildColossusBattle(dice, skills, items, session))
+                    child: _buildColossusBattle(dice, skills, items, session),
+                  )
                 : _simple
-                    ? FightNoticeScope(
-                        show: _fightNoticeShow,
-                        child: _buildSimpleBattle(dice, skills, items, session))
-                    : _buildBattle(dice, skills, items, session))),
+                ? FightNoticeScope(
+                    show: _fightNoticeShow,
+                    child: _buildSimpleBattle(dice, skills, items, session),
+                  )
+                : _buildBattle(dice, skills, items, session),
+          ),
+        ),
       ),
     );
   }

@@ -89,8 +89,8 @@ const Set<String> storySceneBandIds = {
 /// The band's file for a story node's [location], or null when it has none.
 String? storySceneBandAsset(String? location) =>
     location != null && storySceneBandIds.contains(location)
-        ? 'assets/visuals/scenes/$location.png'
-        : null;
+    ? 'assets/visuals/scenes/$location.png'
+    : null;
 
 /// The 240x100 band at the full width of the story, its pixels kept square
 /// (no smoothing), the page's colour fading in over its foot so the words
@@ -111,25 +111,31 @@ class StorySceneBand extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: AspectRatio(
           aspectRatio: 240 / 100,
-          child: Stack(fit: StackFit.expand, children: [
-            Image.asset(
-              asset,
-              key: Key('story_scene_$location'),
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              gaplessPlayback: true,
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [0.62, 1],
-                  colors: [Palette.alpha33Night0.withValues(alpha: 0), ground],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(
+                asset,
+                key: Key('story_scene_$location'),
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                gaplessPlayback: true,
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.62, 1],
+                    colors: [
+                      Palette.alpha33Night0.withValues(alpha: 0),
+                      ground,
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );

@@ -93,11 +93,14 @@ int seatBacking(
       : statPatron(state);
   if (clanId.isEmpty || clanId != main) return 0;
   var held = 0;
-  for (final MapEntry(key: placeId, value: holder)
-      in holdings(geography, state).entries) {
+  for (final MapEntry(key: placeId, value: holder) in holdings(
+    geography,
+    state,
+  ).entries) {
     if (geography.place(placeId)?.level != GeoLevel.district) continue;
-    final step =
-        holder == clanId ? null : state.relationStep(clanId, holder, data);
+    final step = holder == clanId
+        ? null
+        : state.relationStep(clanId, holder, data);
     if (holder == clanId || (step != null && step >= maxRelationStep)) held++;
   }
   return min(held, seatBackingMax);
@@ -136,10 +139,10 @@ const int _nemesisWarStep = 3;
 PowerTier powerTierFor(int power) => power >= ascendantPower
     ? PowerTier.ascendant
     : power >= dominantPower
-        ? PowerTier.dominant
-        : power >= risingPower
-            ? PowerTier.rising
-            : PowerTier.minor;
+    ? PowerTier.dominant
+    : power >= risingPower
+    ? PowerTier.rising
+    : PowerTier.minor;
 
 /// Whether [clanId] has power at all (a `power` in factions.json).
 bool hasPower(String clanId, ClanData data) =>
@@ -201,9 +204,9 @@ List<ClanPowerRank> clanPowerRanking(PoliticsState state, ClanData data) {
   int previous(String id) =>
       state.powerAtTurn[id] ?? data.faction(id)!.startPower;
   Map<String, int> ranks(int Function(String id) powerOfClan) => {
-        for (final id in ids)
-          id: 1 + ids.where((o) => powerOfClan(o) > powerOfClan(id)).length,
-      };
+    for (final id in ids)
+      id: 1 + ids.where((o) => powerOfClan(o) > powerOfClan(id)).length,
+  };
   final now = ranks((id) => powerOf(state, id, data));
   final before = ranks(previous);
   return [
@@ -215,9 +218,11 @@ List<ClanPowerRank> clanPowerRanking(PoliticsState state, ClanData data) {
         power: powerOf(state, id, data),
         previousPower: previous(id),
       ),
-  ]..sort((a, b) => a.rank != b.rank
-      ? a.rank.compareTo(b.rank)
-      : ids.indexOf(a.clanId).compareTo(ids.indexOf(b.clanId)));
+  ]..sort(
+    (a, b) => a.rank != b.rank
+        ? a.rank.compareTo(b.rank)
+        : ids.indexOf(a.clanId).compareTo(ids.indexOf(b.clanId)),
+  );
 }
 
 /// [state] with [clanId]'s power moved by [delta] (kept in 0..[maxPower]);
@@ -244,8 +249,8 @@ PoliticsState addPower(
 /// brings: the heroic ones, the legendary, more.
 int giftPowerFor(String rarity) =>
     const {'heroic', 'legendary'}.contains(rarity.toLowerCase())
-        ? legendaryGiftPower
-        : giftPower;
+    ? legendaryGiftPower
+    : giftPower;
 
 /// The holder written on [place] itself: changed hands, or geography's.
 String _ownHolder(GeoPlace place, PoliticsState state) =>
@@ -265,18 +270,20 @@ String holderOf(String? placeId, Geography geography, PoliticsState state) {
 /// Every place with a holder of its own (place id -> faction), in the
 /// geography's order.
 Map<String, String> holdings(Geography geography, PoliticsState state) => {
-      for (final place in geography.places.values)
-        if (_ownHolder(place, state) case final holder when holder.isNotEmpty)
-          place.id: holder,
-    };
+  for (final place in geography.places.values)
+    if (_ownHolder(place, state) case final holder when holder.isNotEmpty)
+      place.id: holder,
+};
 
 /// The places [clanId] holds, in the geography's order.
 List<String> placesOf(
-        String clanId, Geography geography, PoliticsState state) =>
-    [
-      for (final e in holdings(geography, state).entries)
-        if (e.value == clanId) e.key,
-    ];
+  String clanId,
+  Geography geography,
+  PoliticsState state,
+) => [
+  for (final e in holdings(geography, state).entries)
+    if (e.value == clanId) e.key,
+];
 
 /// How many of its claims [clanId] may hold at its power: a tier for each
 /// tier risen above where it started; a fallen clan, one (its seat) once
@@ -337,18 +344,28 @@ PoliticsState givePlace(
     crisis: state.crisis['place'] == placeId ? const {} : null,
   );
   changes?.add(
-      TerritoryChange(placeId: placeId, from: from, to: to, cause: cause));
+    TerritoryChange(placeId: placeId, from: from, to: to, cause: cause),
+  );
   if (from.isNotEmpty) {
-    next = shiftRelation(next, from, to, -1, 'territory:$placeId',
-            data: data, chapter: chapter, day: day)
-        .state;
+    next = shiftRelation(
+      next,
+      from,
+      to,
+      -1,
+      'territory:$placeId',
+      data: data,
+      chapter: chapter,
+      day: day,
+    ).state;
   }
   final variant = placeId.codeUnits.fold(0, (a, b) => a + b) % 2;
   String told(AppLanguage language) => cause == 'influence'
-      ? _districtFlippedNews(language,
+      ? _districtFlippedNews(
+          language,
           district: place.nameFor(language == AppLanguage.fr),
           to: data.faction(to),
-          from: data.faction(from))
+          from: data.faction(from),
+        )
       : territoryNews(
           language,
           place: place.nameFor(language == AppLanguage.fr),
@@ -359,16 +376,18 @@ PoliticsState givePlace(
           variant: variant,
         );
 
-  next = next.copyWith(news: [
-    ...next.news,
-    CoastNews(
-      eventId: 'territory:$placeId',
-      chapter: chapter,
-      day: day,
-      text: told(AppLanguage.en),
-      textFr: told(AppLanguage.fr),
-    ),
-  ]);
+  next = next.copyWith(
+    news: [
+      ...next.news,
+      CoastNews(
+        eventId: 'territory:$placeId',
+        chapter: chapter,
+        day: day,
+        text: told(AppLanguage.en),
+        textFr: told(AppLanguage.fr),
+      ),
+    ],
+  );
   // The clan log (Narrative's 2e): "Kindly Hill: the Kindly Ones → the
   // Mire Courts."
   String logged(AppLanguage language) {
@@ -379,17 +398,18 @@ PoliticsState givePlace(
   }
 
   next = withStandingLogEntry(
-      next,
-      StandingLogEntry(
-        chapter: chapter,
-        day: day,
-        cause: 'territory',
-        factionId: to,
-        note: logged(AppLanguage.en),
-        noteFr: logged(AppLanguage.fr),
-        placeId: placeId,
-        how: cause,
-      ));
+    next,
+    StandingLogEntry(
+      chapter: chapter,
+      day: day,
+      cause: 'territory',
+      factionId: to,
+      note: logged(AppLanguage.en),
+      noteFr: logged(AppLanguage.fr),
+      placeId: placeId,
+      how: cause,
+    ),
+  );
   // The fallen: the old holder with nothing left falls; the new one rises.
   final fallen = [...next.fallen]..remove(to);
   if (from.isNotEmpty &&
@@ -398,22 +418,28 @@ PoliticsState givePlace(
       !fallen.contains(from)) {
     fallen.add(from);
     next = next.copyWith(
-        power: {...next.power, from: 0}, fellTo: {...next.fellTo, from: to});
-    String fell(AppLanguage language) => fallenNews(language,
-        clan: data.faction(from),
-        winner: data.faction(to),
-        seat: place.nameFor(language == AppLanguage.fr),
-        variant: variant);
-    next = next.copyWith(news: [
-      ...next.news,
-      CoastNews(
-        eventId: 'fallen:$from',
-        chapter: chapter,
-        day: day,
-        text: fell(AppLanguage.en),
-        textFr: fell(AppLanguage.fr),
-      ),
-    ]);
+      power: {...next.power, from: 0},
+      fellTo: {...next.fellTo, from: to},
+    );
+    String fell(AppLanguage language) => fallenNews(
+      language,
+      clan: data.faction(from),
+      winner: data.faction(to),
+      seat: place.nameFor(language == AppLanguage.fr),
+      variant: variant,
+    );
+    next = next.copyWith(
+      news: [
+        ...next.news,
+        CoastNews(
+          eventId: 'fallen:$from',
+          chapter: chapter,
+          day: day,
+          text: fell(AppLanguage.en),
+          textFr: fell(AppLanguage.fr),
+        ),
+      ],
+    );
   }
   next = next.copyWith(fallen: fallen);
   final over = next.news.length - maxCoastNews;
@@ -435,10 +461,12 @@ PoliticsState givePlace(
 }) {
   // The powers as the turn begins: the clan power sign's arrow compares
   // with them (clanPowerRanking).
-  var next = state.copyWith(powerAtTurn: {
-    for (final id in data.factions.keys)
-      if (hasPower(id, data)) id: powerOf(state, id, data),
-  });
+  var next = state.copyWith(
+    powerAtTurn: {
+      for (final id in data.factions.keys)
+        if (hasPower(id, data)) id: powerOf(state, id, data),
+    },
+  );
   // Holdings and neglect.
   final held = holdings(geography, next);
   final powers = <String, int>{};
@@ -481,7 +509,8 @@ PoliticsState givePlace(
     final seat = data.faction(protect)?.seat ?? '';
     if (placeId != seat && places.length > 1) return false;
     next = next.copyWith(
-        crisis: {'clan': protect, 'attacker': taker, 'place': placeId});
+      crisis: {'clan': protect, 'attacker': taker, 'place': placeId},
+    );
     moved
       ..add(protect)
       ..add(taker);
@@ -515,13 +544,17 @@ PoliticsState givePlace(
         continue;
       }
       if (crisisFirst(placeId, holder, id)) break;
-      next = givePlace(next, placeId, id,
-          cause: 'claim',
-          data: data,
-          geography: geography,
-          chapter: chapter,
-          day: day,
-          changes: changes);
+      next = givePlace(
+        next,
+        placeId,
+        id,
+        cause: 'claim',
+        data: data,
+        geography: geography,
+        chapter: chapter,
+        day: day,
+        changes: changes,
+      );
       moved
         ..add(id)
         ..add(holder);
@@ -548,8 +581,9 @@ PoliticsState givePlace(
     ]) {
       if (other == id || !free(other)) continue;
       final step = next.relationStep(id, other, data);
-      final limit =
-          id == nemesis && other == patron ? _nemesisWarStep : warStep;
+      final limit = id == nemesis && other == patron
+          ? _nemesisWarStep
+          : warStep;
       if (step == null || step > limit) continue;
       if (powerOf(next, id, data) - powerOf(next, other, data) < warLead) {
         continue;
@@ -570,18 +604,26 @@ PoliticsState givePlace(
               chapter > seatWarToChapter ||
               powerOf(next, id, data) - powerOf(next, other, data) <
                   seatLead -
-                      seatBacking(next, id,
-                          data: data, geography: geography))) {
+                      seatBacking(
+                        next,
+                        id,
+                        data: data,
+                        geography: geography,
+                      ))) {
         continue;
       }
       if (crisisFirst(ordered.first, other, id)) break;
-      next = givePlace(next, ordered.first, id,
-          cause: 'war',
-          data: data,
-          geography: geography,
-          chapter: chapter,
-          day: day,
-          changes: changes);
+      next = givePlace(
+        next,
+        ordered.first,
+        id,
+        cause: 'war',
+        data: data,
+        geography: geography,
+        chapter: chapter,
+        day: day,
+        changes: changes,
+      );
       // The spoils of war: the taker gains, the loser (still standing)
       // bleeds.
       next = addPower(next, id, warSpoils, data);
@@ -636,30 +678,30 @@ String territoryNews(
   if (war && from != null) {
     return en
         ? (variant == 0
-            ? 'War: $winner took $place from $loser.'
-            : '$loser lost $place to $winner, and neither side is pretending '
-                'it was an accident.')
+              ? 'War: $winner took $place from $loser.'
+              : '$loser lost $place to $winner, and neither side is pretending '
+                    'it was an accident.')
         : (variant == 0
-            ? 'Guerre\u00a0: $winner ${_agree(to, 'a', 'ont')} pris $place '
-                '${_to(from)}.'
-            : '$loser ${_agree(from, 'a', 'ont')} perdu $place au profit '
-                '${_of(to, language)}, et personne ne fait semblant d’y voir '
-                'un accident.');
+              ? 'Guerre\u00a0: $winner ${_agree(to, 'a', 'ont')} pris $place '
+                    '${_to(from)}.'
+              : '$loser ${_agree(from, 'a', 'ont')} perdu $place au profit '
+                    '${_of(to, language)}, et personne ne fait semblant d’y voir '
+                    'un accident.');
   }
   if (from != null && !fromClan) {
     return en
         ? '$place has new masters. $winner did not ask.'
         : '$place a de nouveaux maîtres. $winner '
-            '${_agree(to, 'n’a', 'n’ont')} rien demandé à personne.';
+              '${_agree(to, 'n’a', 'n’ont')} rien demandé à personne.';
   }
   return en
       ? (variant == 0
-          ? '$winner hold $place now.'
-          : 'The banners over $place have changed: it is $winner’s now.')
+            ? '$winner hold $place now.'
+            : 'The banners over $place have changed: it is $winner’s now.')
       : (variant == 0
-          ? '$winner ${_agree(to, 'tient', 'tiennent')} $place désormais.'
-          : 'Les bannières ont changé sur $place\u00a0: c’est ${_to(to)} '
-              'désormais.');
+            ? '$winner ${_agree(to, 'tient', 'tiennent')} $place désormais.'
+            : 'Les bannières ont changé sur $place\u00a0: c’est ${_to(to)} '
+                  'désormais.');
 }
 
 /// The news of a district taken by influence (wave 18): app_strings'
@@ -669,11 +711,10 @@ String _districtFlippedNews(
   required String district,
   required Faction? to,
   required Faction? from,
-}) =>
-    trFor(language, 'district_flipped')
-        .replaceAll('{district}', district)
-        .replaceAll('{clan}', _name(to, language))
-        .replaceAll('{from}', _name(from, language));
+}) => trFor(language, 'district_flipped')
+    .replaceAll('{district}', district)
+    .replaceAll('{clan}', _name(to, language))
+    .replaceAll('{from}', _name(from, language));
 
 /// The news of [clan] falling: [winner] took its last place, [seat].
 String fallenNews(
@@ -688,13 +729,13 @@ String fallenNews(
   final taker = _name(winner, language);
   return en
       ? (variant == 0
-          ? '$name has fallen: $taker holds $seat.'
-          : '$seat is $taker’s. $name has no place left to stand.')
+            ? '$name has fallen: $taker holds $seat.'
+            : '$seat is $taker’s. $name has no place left to stand.')
       : (variant == 0
-          ? '$name ${_agree(clan, 'est', 'sont')} ${_fallen(clan)}\u00a0: '
-              '$taker ${_agree(winner, 'tient', 'tiennent')} $seat.'
-          : '$seat est ${_to(winner)}. $name '
-              '${_agree(clan, 'n’a', 'n’ont')} plus un pouce de terrain.');
+            ? '$name ${_agree(clan, 'est', 'sont')} ${_fallen(clan)}\u00a0: '
+                  '$taker ${_agree(winner, 'tient', 'tiennent')} $seat.'
+            : '$seat est ${_to(winner)}. $name '
+                  '${_agree(clan, 'n’a', 'n’ont')} plus un pouce de terrain.');
 }
 
 /// Who joins a fight at [placeId] (context_rules.dart's reinforcements):
@@ -702,7 +743,11 @@ String fallenNews(
 /// better with it, against them when it hunts them or is their nemesis;
 /// none where no clan holds the place, or stands between.
 Reinforcement reinforcementAt(
-    String? placeId, Geography geography, PoliticsState state, ClanData data) {
+  String? placeId,
+  Geography geography,
+  PoliticsState state,
+  ClanData data,
+) {
   final holder = holderOf(placeId, geography, state);
   if (holder.isEmpty || data.faction(holder) == null) {
     return Reinforcement.none;

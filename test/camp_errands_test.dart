@@ -9,27 +9,32 @@ import 'package:narrative_data_app/data/scene_flow.dart';
 import 'package:narrative_data_app/data/story_graph_integrity.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
-const _back =
-    StoryChoice(text: 'Back to camp', nextId: 'camp3', returnToCamp: true);
+const _back = StoryChoice(
+  text: 'Back to camp',
+  nextId: 'camp3',
+  returnToCamp: true,
+);
 
 Map<String, StoryNode> _nodes() {
   StoryNode camp(String id, int chapter, String next) => StoryNode(
-        id: id,
-        description: 'The camp.',
-        settlement: Settlement(kind: 'camp', name: id, chapter: chapter),
-        choices: [StoryChoice(text: 'On', nextId: next)],
-      );
+    id: id,
+    description: 'The camp.',
+    settlement: Settlement(kind: 'camp', name: id, chapter: chapter),
+    choices: [StoryChoice(text: 'On', nextId: next)],
+  );
   return {
     '0': const StoryNode(
-        id: '0',
-        description: 'start',
-        choices: [StoryChoice(text: 'Go', nextId: 'camp3')]),
+      id: '0',
+      description: 'start',
+      choices: [StoryChoice(text: 'Go', nextId: 'camp3')],
+    ),
     'camp3': camp('camp3', 3, 'camp4'),
     'camp4': camp('camp4', 4, 'end'),
     'end': const StoryNode(
-        id: 'end',
-        description: 'the end',
-        choices: [StoryChoice(text: 'End', nextId: 'EXIT')]),
+      id: 'end',
+      description: 'the end',
+      choices: [StoryChoice(text: 'End', nextId: 'EXIT')],
+    ),
     'errand_mira': const StoryNode(
       id: 'errand_mira',
       description: 'Mira asks a favour.\nShe says it plainly.',
@@ -37,9 +42,7 @@ Map<String, StoryNode> _nodes() {
       campErrand: true,
       showIfFlags: ['mira_joined'],
       hideIfFlags: ['mira_errand_done'],
-      choices: [
-        StoryChoice(text: 'Help her', nextId: 'errand_mira_end'),
-      ],
+      choices: [StoryChoice(text: 'Help her', nextId: 'errand_mira_end')],
     ),
     'errand_mira_end': const StoryNode(
       id: 'errand_mira_end',
@@ -52,28 +55,28 @@ Map<String, StoryNode> _nodes() {
       campErrand: true,
       campErrandText: "Tom's errand",
       campErrandTextFr: 'La course de Tom',
-      choices: [
-        StoryChoice(text: 'Home', nextId: '', returnToCamp: true),
-      ],
+      choices: [StoryChoice(text: 'Home', nextId: '', returnToCamp: true)],
     ),
   };
 }
 
 const _loops = [
   ChapterLoop(
-      id: 'c3',
-      chapter: 3,
-      label: '',
-      title: '',
-      campNodeId: 'camp3',
-      activityGoal: 0),
+    id: 'c3',
+    chapter: 3,
+    label: '',
+    title: '',
+    campNodeId: 'camp3',
+    activityGoal: 0,
+  ),
   ChapterLoop(
-      id: 'c4',
-      chapter: 4,
-      label: '',
-      title: '',
-      campNodeId: 'camp4',
-      activityGoal: 0),
+    id: 'c4',
+    chapter: 4,
+    label: '',
+    title: '',
+    campNodeId: 'camp4',
+    activityGoal: 0,
+  ),
 ];
 
 void main() {
@@ -99,22 +102,24 @@ void main() {
       'showIfFlags',
       'hideIfFlags',
       'campErrandText',
-      'campErrandText_fr'
+      'campErrandText_fr',
     ]) {
       expect(plain.containsKey(key), isFalse, reason: key);
     }
     expect(
-        const StoryChoice(text: 'Go', nextId: '1')
-            .toJson()
-            .containsKey('returnToCamp'),
-        isFalse);
+      const StoryChoice(
+        text: 'Go',
+        nextId: '1',
+      ).toJson().containsKey('returnToCamp'),
+      isFalse,
+    );
   });
 
   test('an errand is listed only while its flags let it show', () {
     List<String> ids(Set<String> flags) => [
-          for (final c in campErrandChoices(nodes.values))
-            if (!c.isHiddenFor(flags)) c.nextId
-        ];
+      for (final c in campErrandChoices(nodes.values))
+        if (!c.isHiddenFor(flags)) c.nextId,
+    ];
     expect(ids({}), ['errand_tom']);
     expect(ids({'mira_joined'}), ['errand_mira', 'errand_tom']);
     expect(ids({'mira_joined', 'mira_errand_done'}), ['errand_tom']);
@@ -136,8 +141,11 @@ void main() {
   test('errands sit in no camp\'s choices, so no hub limit counts them', () {
     for (final node in nodes.values) {
       for (final choice in node.choices) {
-        expect(nodes[choice.nextId]?.campErrand ?? false, isFalse,
-            reason: '${node.id} lists an errand');
+        expect(
+          nodes[choice.nextId]?.campErrand ?? false,
+          isFalse,
+          reason: '${node.id} lists an errand',
+        );
       }
     }
     expect(campErrandChoices(nodes.values), hasLength(2));
@@ -146,11 +154,14 @@ void main() {
 
   test('returnToCamp goes to the camp of the chapter the party is in', () {
     String target(StoryChoice choice, List<String> history) =>
-        storyChoiceTarget(choice,
-            campNodeId: currentCampNodeId(
-                currentNodeId: 'errand_mira_end',
-                history: history,
-                loops: _loops));
+        storyChoiceTarget(
+          choice,
+          campNodeId: currentCampNodeId(
+            currentNodeId: 'errand_mira_end',
+            history: history,
+            loops: _loops,
+          ),
+        );
     // Left from the chapter 4 camp: back there, not to the editor's camp3.
     expect(target(_back, ['0', 'camp3', 'camp4', 'errand_mira']), 'camp4');
     expect(target(_back, ['0', 'camp3', 'errand_mira']), 'camp3');
@@ -186,9 +197,10 @@ void main() {
         if (e.value.settlement == null) e.key: e.value,
     };
     noCamps['0'] = const StoryNode(
-        id: '0',
-        description: 'start',
-        choices: [StoryChoice(text: 'Go', nextId: 'end')]);
+      id: '0',
+      description: 'start',
+      choices: [StoryChoice(text: 'Go', nextId: 'end')],
+    );
     final report = checkStoryGraphIntegrity(noCamps, startNodeId: '0');
     expect(report.unreachableNodeIds, contains('errand_mira'));
   });

@@ -37,8 +37,8 @@ void main() {
           final intrigue = data.intrigues[step.id];
           final stageChapter =
               intrigue == null || stage > intrigue.stages.length
-                  ? null
-                  : int.tryParse(intrigue.stages[stage - 1].chapter.trim());
+              ? null
+              : int.tryParse(intrigue.stages[stage - 1].chapter.trim());
           if (event.triggers.isEmpty) {
             problems.add('${event.id}: no trigger');
           }
@@ -69,10 +69,10 @@ void main() {
 
   test('the coal stops only after the Hook, in chapter 4', () {
     CoastChange run(int chapter, List<String> flags) => runDueEvents(
-          politics: PoliticsState.empty,
-          flags: flags,
-          world: CoastWorld(data: data, events: events, chapter: chapter),
-        );
+      politics: PoliticsState.empty,
+      flags: flags,
+      world: CoastWorld(data: data, events: events, chapter: chapter),
+    );
     const clue = 'intrigue_broken_charter_stage_1';
     const hook = 'intrigue_broken_charter_stage_2';
 

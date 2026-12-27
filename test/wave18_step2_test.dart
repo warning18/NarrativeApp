@@ -28,38 +28,43 @@ void main() {
     relations: _table('relations'),
     titles: _table('titles'),
   );
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   const empty = PoliticsState.empty;
 
   group('the big towns (item 2)', () {
     test('the Ashen Quarter and the Reliquary hold as Narrative set them', () {
-      expect({
-        for (final d in [
-          'ashen_quarter_gate',
-          'ashen_quarter_ash_market',
-          'ashen_quarter_wall_of_names',
-          'ashen_quarter_cinder_row',
-          'ashen_quarter_spire_stair',
-          'reliquary_quarter',
-          'reliquary_chapels',
-          'reliquary_last_lantern',
-          'reliquary_frost_line',
-          'dead_heart',
-        ])
-          d: holderOf(d, geo, empty)
-      }, {
-        'ashen_quarter_gate': 'vigil',
-        'ashen_quarter_ash_market': 'compact',
-        'ashen_quarter_wall_of_names': 'penitents',
-        'ashen_quarter_cinder_row': 'compact',
-        'ashen_quarter_spire_stair': 'dominion',
-        'reliquary_quarter': 'dominion',
-        'reliquary_chapels': 'compact',
-        'reliquary_last_lantern': 'penitents',
-        'reliquary_frost_line': 'vigil',
-        'dead_heart': '',
-      });
+      expect(
+        {
+          for (final d in [
+            'ashen_quarter_gate',
+            'ashen_quarter_ash_market',
+            'ashen_quarter_wall_of_names',
+            'ashen_quarter_cinder_row',
+            'ashen_quarter_spire_stair',
+            'reliquary_quarter',
+            'reliquary_chapels',
+            'reliquary_last_lantern',
+            'reliquary_frost_line',
+            'dead_heart',
+          ])
+            d: holderOf(d, geo, empty),
+        },
+        {
+          'ashen_quarter_gate': 'vigil',
+          'ashen_quarter_ash_market': 'compact',
+          'ashen_quarter_wall_of_names': 'penitents',
+          'ashen_quarter_cinder_row': 'compact',
+          'ashen_quarter_spire_stair': 'dominion',
+          'reliquary_quarter': 'dominion',
+          'reliquary_chapels': 'compact',
+          'reliquary_last_lantern': 'penitents',
+          'reliquary_frost_line': 'vigil',
+          'dead_heart': '',
+        },
+      );
       // Both start open: the Compact leads the Quarter, the Reliquary ties.
       final rulers = townRulers(geo, empty, const {});
       expect(rulers['ashen_quarter']!.clanId, 'compact');
@@ -69,12 +74,25 @@ void main() {
     test('the Dead Heart is never held, by war, event or influence', () {
       expect(geo.place('dead_heart')!.unheld, isTrue);
       for (final cause in ['war', 'event', 'influence']) {
-        final next = givePlace(empty, 'dead_heart', 'vigil',
-            cause: cause, data: data, geography: geo);
+        final next = givePlace(
+          empty,
+          'dead_heart',
+          'vigil',
+          cause: cause,
+          data: data,
+          geography: geo,
+        );
         expect(holderOf('dead_heart', geo, next), '', reason: cause);
       }
-      final pushed = addInfluence(empty, 'dead_heart', 'vigil', 100,
-          flags: const [], data: data, geography: geo);
+      final pushed = addInfluence(
+        empty,
+        'dead_heart',
+        'vigil',
+        100,
+        flags: const [],
+        data: data,
+        geography: geo,
+      );
       expect(holderOf('dead_heart', geo, pushed.state), '');
     });
 
@@ -89,18 +107,32 @@ void main() {
     test('three of the Quarter\'s districts take the town', () {
       var state = empty;
       for (final d in ['ashen_quarter_gate', 'ashen_quarter_ash_market']) {
-        state = givePlace(state, d, 'vigil',
-            cause: 'influence', data: data, geography: geo);
+        state = givePlace(
+          state,
+          d,
+          'vigil',
+          cause: 'influence',
+          data: data,
+          geography: geo,
+        );
       }
       // The Gate is the Vigil's already: the Ash-Market makes two.
       expect(
-          townTurn(state, 'ashen_quarter', data: data, geography: geo).takenBy,
-          '');
-      state = givePlace(state, 'ashen_quarter_cinder_row', 'vigil',
-          cause: 'influence', data: data, geography: geo);
+        townTurn(state, 'ashen_quarter', data: data, geography: geo).takenBy,
+        '',
+      );
+      state = givePlace(
+        state,
+        'ashen_quarter_cinder_row',
+        'vigil',
+        cause: 'influence',
+        data: data,
+        geography: geo,
+      );
       expect(
-          townTurn(state, 'ashen_quarter', data: data, geography: geo).takenBy,
-          'vigil');
+        townTurn(state, 'ashen_quarter', data: data, geography: geo).takenBy,
+        'vigil',
+      );
     });
   });
 
@@ -110,45 +142,48 @@ void main() {
     test('a seat war\'s backing: districts of the main clan and allies', () {
       // The Compact holds 3 districts at the start (Saltmouth's Yard, the
       // Ash-Market and Cinder Row, the Chapels).
-      final own = holdings(geo, sworn)
-          .entries
-          .where((e) =>
-              e.value == 'compact' &&
-              geo.place(e.key)?.level == GeoLevel.district)
+      final own = holdings(geo, sworn).entries
+          .where(
+            (e) =>
+                e.value == 'compact' &&
+                geo.place(e.key)?.level == GeoLevel.district,
+          )
           .length;
-      expect(seatBacking(sworn, 'compact', data: data, geography: geo),
-          own.clamp(0, seatBackingMax));
+      expect(
+        seatBacking(sworn, 'compact', data: data, geography: geo),
+        own.clamp(0, seatBackingMax),
+      );
       // Not the main clan: nothing.
       expect(seatBacking(sworn, 'vigil', data: data, geography: geo), 0);
       // An ally's districts count, up to the cap.
-      final allied = sworn.copyWith(relationSteps: {
-        relationKey('compact', 'dominion'): maxRelationStep,
-        relationKey('compact', 'vigil'): maxRelationStep,
-      });
-      expect(seatBacking(allied, 'compact', data: data, geography: geo),
-          seatBackingMax);
+      final allied = sworn.copyWith(
+        relationSteps: {
+          relationKey('compact', 'dominion'): maxRelationStep,
+          relationKey('compact', 'vigil'): maxRelationStep,
+        },
+      );
+      expect(
+        seatBacking(allied, 'compact', data: data, geography: geo),
+        seatBackingMax,
+      );
     });
 
     test('the backing takes a seat the main clan could not otherwise', () {
       // The Crows down to their seat, the Wharf; the Compact 18 stronger,
       // at war, in chapter 6. Sworn to it, its districts back it.
-      PoliticsState base(String sworn) =>
-          empty.copyWith(swornFactionId: sworn, control: {
-            'alster_lower_town': 'mire',
-            'saltmouth_card_row': 'compact'
-          }, power: {
-            'compact': 58,
-            'crows': 40
-          }, helped: [
-            'compact',
-            'crows'
-          ], relationSteps: {
-            relationKey('compact', 'crows'): warStep
-          });
-      bool took(String sworn) =>
-          territoryTurn(base(sworn), data: data, geography: geo, chapter: 6)
-              .changes
-              .any((c) => c.placeId == 'saltmouth_wharf' && c.to == 'compact');
+      PoliticsState base(String sworn) => empty.copyWith(
+        swornFactionId: sworn,
+        control: {'alster_lower_town': 'mire', 'saltmouth_card_row': 'compact'},
+        power: {'compact': 58, 'crows': 40},
+        helped: ['compact', 'crows'],
+        relationSteps: {relationKey('compact', 'crows'): warStep},
+      );
+      bool took(String sworn) => territoryTurn(
+        base(sworn),
+        data: data,
+        geography: geo,
+        chapter: 6,
+      ).changes.any((c) => c.placeId == 'saltmouth_wharf' && c.to == 'compact');
       expect(took('compact'), isTrue);
       expect(took('vigil'), isFalse);
     });
@@ -157,9 +192,12 @@ void main() {
       expect(seatGuarded('penitents'), isTrue);
       var state = empty.copyWith(power: {'dominion': 90, 'penitents': 5});
       for (var chapter = 2; chapter <= 8; chapter++) {
-        state =
-            territoryTurn(state, data: data, geography: geo, chapter: chapter)
-                .state;
+        state = territoryTurn(
+          state,
+          data: data,
+          geography: geo,
+          chapter: chapter,
+        ).state;
       }
       expect(holderOf('ashen_quarter_wall_of_names', geo, state), 'penitents');
       expect(state.fallen, isNot(contains('penitents')));
@@ -170,24 +208,33 @@ void main() {
       expect(most, isNotEmpty);
       for (final clan in most) {
         expect(
-            hostFor(politics: empty, data: data).allies, isNot(contains(clan)));
-        expect(hostFor(politics: empty, data: data, geography: geo).allies,
-            contains(clan));
+          hostFor(politics: empty, data: data).allies,
+          isNot(contains(clan)),
+        );
+        expect(
+          hostFor(politics: empty, data: data, geography: geo).allies,
+          contains(clan),
+        );
       }
       // Hostile or worse, it stays away.
       final hated = empty.copyWith(standings: {for (final c in most) c: -100});
       for (final clan in most) {
-        expect(hostFor(politics: hated, data: data, geography: geo).allies,
-            isNot(contains(clan)));
+        expect(
+          hostFor(politics: hated, data: data, geography: geo).allies,
+          isNot(contains(clan)),
+        );
       }
     });
   });
 
   group('clan roads (item 5)', () {
-    final route =
-        landRouteFor(_table('land_routes'), 'stair_to_court')!; // 1 in 3
+    final route = landRouteFor(
+      _table('land_routes'),
+      'stair_to_court',
+    )!; // 1 in 3
     final both = empty.copyWith(
-        control: {'drowned_cloister': 'mire', 'hollow_court': 'mire'});
+      control: {'drowned_cloister': 'mire', 'hollow_court': 'mire'},
+    );
 
     test('a road both of whose ends one clan holds is its road', () {
       expect(clanRoadOf(route, geo, both), 'mire');
@@ -199,22 +246,25 @@ void main() {
       // district): the route as it is.
       final one = empty.copyWith(control: {'hollow_court': 'vigil'});
       expect(clanRoadOf(route, geo, one), '');
-      expect(crossingRuler(route, geo, one, data).route.rulerOneIn,
-          route.rulerOneIn);
+      expect(
+        crossingRuler(route, geo, one, data).route.rulerOneIn,
+        route.rulerOneIn,
+      );
     });
 
     test('a route that never meets its ruler still never does', () {
       final cliffs = landRouteFor(_table('land_routes'), 'lantern_cliffs')!;
       expect(cliffs.rulerOneIn, 0);
-      final held = empty.copyWith(control: {
-        geo.placeOfLandmark(cliffs.from)!.id: 'dominion',
-        geo.placeOfLandmark(cliffs.to)!.id: 'dominion',
-      });
+      final held = empty.copyWith(
+        control: {
+          geo.placeOfLandmark(cliffs.from)!.id: 'dominion',
+          geo.placeOfLandmark(cliffs.to)!.id: 'dominion',
+        },
+      );
       expect(crossingRuler(cliffs, geo, held, data).route.rulerOneIn, 0);
     });
 
-    test(
-        'on its own road a clan is friendly from Friend, hard from '
+    test('on its own road a clan is friendly from Friend, hard from '
         'Unfriendly', () {
       expect(clanRoadBandFor(StandingTier.friend), RulerBand.friend);
       expect(clanRoadBandFor(StandingTier.friendly), RulerBand.neutral);
@@ -237,8 +287,10 @@ void main() {
       final reliquary = town(empty, 'black_reliquary');
       expect(reliquary.how, EpilogueHow.none);
       expect(reliquary.districts['reliquary_frost_line'], 'vigil');
-      expect(epilogueLine(reliquary, data, AppLanguage.en),
-          'No clan holds The Black Reliquary. It answers to no one.');
+      expect(
+        epilogueLine(reliquary, data, AppLanguage.en),
+        'No clan holds The Black Reliquary. It answers to no one.',
+      );
     });
 
     test('a town taken by influence, or by war, says so', () {
@@ -247,47 +299,80 @@ void main() {
         'ashen_quarter_ash_market',
         'ashen_quarter_cinder_row',
       ]) {
-        state = givePlace(state, d, 'vigil',
-            cause: 'influence', data: data, geography: geo);
+        state = givePlace(
+          state,
+          d,
+          'vigil',
+          cause: 'influence',
+          data: data,
+          geography: geo,
+        );
       }
       final won = town(state, 'ashen_quarter');
       expect(won.clanId, 'vigil');
       expect(won.how, EpilogueHow.influence);
-      expect(epilogueLine(won, data, AppLanguage.en),
-          'The Grey Vigil took the Ashen Quarter by being the one who stayed.');
       expect(
-          epilogueLine(won, data, AppLanguage.fr),
-          'La Veille Grise a pris le Quartier des Cendres en étant celui qui '
-          'est resté.');
+        epilogueLine(won, data, AppLanguage.en),
+        'The Grey Vigil took the Ashen Quarter by being the one who stayed.',
+      );
+      expect(
+        epilogueLine(won, data, AppLanguage.fr),
+        'La Veille Grise a pris le Quartier des Cendres en étant celui qui '
+        'est resté.',
+      );
 
-      state = givePlace(empty, 'ashen_quarter_ash_market', 'mire',
-          cause: 'war', data: data, geography: geo);
-      state = givePlace(state, 'ashen_quarter_cinder_row', 'mire',
-          cause: 'war', data: data, geography: geo);
+      state = givePlace(
+        empty,
+        'ashen_quarter_ash_market',
+        'mire',
+        cause: 'war',
+        data: data,
+        geography: geo,
+      );
+      state = givePlace(
+        state,
+        'ashen_quarter_cinder_row',
+        'mire',
+        cause: 'war',
+        data: data,
+        geography: geo,
+      );
       final taken = town(state, 'ashen_quarter');
       expect(taken.how, EpilogueHow.war);
       expect(
-          epilogueLine(taken, data, AppLanguage.fr),
-          'Les Cours du Marais ont pris le Quartier des Cendres à même la '
-          'cendre.');
+        epilogueLine(taken, data, AppLanguage.fr),
+        'Les Cours du Marais ont pris le Quartier des Cendres à même la '
+        'cendre.',
+      );
     });
 
     test('a seat kept reads in French with the clan\'s « à » form', () {
       final kept = town(empty, 'ashen_quarter');
-      expect(epilogueLine(kept, data, AppLanguage.en),
-          'The Ashen Quarter was the Cinder Compact’s own, and it kept it.');
-      expect(epilogueLine(kept, data, AppLanguage.fr),
-          'Le Quartier des Cendres était au Pacte des Cendres, qui l’a gardé.');
+      expect(
+        epilogueLine(kept, data, AppLanguage.en),
+        'The Ashen Quarter was the Cinder Compact’s own, and it kept it.',
+      );
+      expect(
+        epilogueLine(kept, data, AppLanguage.fr),
+        'Le Quartier des Cendres était au Pacte des Cendres, qui l’a gardé.',
+      );
     });
 
     test('the territory log keeps the place and how, saved and loaded', () {
-      final state = givePlace(empty, 'ashen_quarter_gate', 'mire',
-          cause: 'war', data: data, geography: geo);
+      final state = givePlace(
+        empty,
+        'ashen_quarter_gate',
+        'mire',
+        cause: 'war',
+        data: data,
+        geography: geo,
+      );
       final entry = state.standingLog.last;
       expect(entry.placeId, 'ashen_quarter_gate');
       expect(entry.how, 'war');
       final loaded = StandingLogEntry.fromJson(
-          jsonDecode(jsonEncode(entry.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(entry.toJson())) as Map<String, dynamic>,
+      );
       expect(loaded.placeId, 'ashen_quarter_gate');
       expect(loaded.how, 'war');
     });

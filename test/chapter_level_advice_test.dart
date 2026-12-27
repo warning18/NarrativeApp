@@ -36,10 +36,10 @@ void main() {
 
     test('an absent, empty or nonsense field is no recommendation', () {
       ChapterLoop? read(Object? level) => ChapterLoop.fromJson('x', {
-            'chapter': 4,
-            'campNodeId': 'c',
-            if (level != null) 'recommendedLevel': level,
-          });
+        'chapter': 4,
+        'campNodeId': 'c',
+        if (level != null) 'recommendedLevel': level,
+      });
       expect(read(null)!.recommendedLevel, isNull);
       expect(read(0)!.recommendedLevel, isNull);
       expect(read('')!.recommendedLevel, isNull);
@@ -59,16 +59,23 @@ void main() {
         },
       };
       expect(
-          chapterLoopsFrom(rows).single.recommendedLevelNote, 'Get stronger.');
-      expect(chapterLoopsFrom(frenchOverlay(rows)).single.recommendedLevelNote,
-          'Devenez plus fort.');
+        chapterLoopsFrom(rows).single.recommendedLevelNote,
+        'Get stronger.',
+      );
+      expect(
+        chapterLoopsFrom(frenchOverlay(rows)).single.recommendedLevelNote,
+        'Devenez plus fort.',
+      );
     });
   });
 
   group('advice', () {
     test('under the recommended level is below, by how many levels', () {
-      final advice =
-          chapterLevelAdvice(chapter: 4, playerLevel: 6, loops: loops)!;
+      final advice = chapterLevelAdvice(
+        chapter: 4,
+        playerLevel: 6,
+        loops: loops,
+      )!;
       expect(advice.chapter, 4);
       expect(advice.recommendedLevel, 9);
       expect(advice.playerLevel, 6);
@@ -77,17 +84,24 @@ void main() {
 
     test('at or over it is not below', () {
       for (final level in [9, 12]) {
-        final advice =
-            chapterLevelAdvice(chapter: 4, playerLevel: level, loops: loops)!;
+        final advice = chapterLevelAdvice(
+          chapter: 4,
+          playerLevel: level,
+          loops: loops,
+        )!;
         expect(advice.below, isFalse, reason: 'level $level');
       }
     });
 
     test('a chapter without a recommendation gives no advice', () {
       expect(
-          chapterLevelAdvice(chapter: 3, playerLevel: 1, loops: loops), isNull);
-      expect(chapterLevelAdvice(chapter: 4, playerLevel: 1, loops: const []),
-          isNull);
+        chapterLevelAdvice(chapter: 3, playerLevel: 1, loops: loops),
+        isNull,
+      );
+      expect(
+        chapterLevelAdvice(chapter: 4, playerLevel: 1, loops: const []),
+        isNull,
+      );
     });
   });
 }

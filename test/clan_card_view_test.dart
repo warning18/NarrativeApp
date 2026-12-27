@@ -7,28 +7,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 
 Widget _card({String? backdropId, String? effect}) => MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: ClanCardView(
-            tier: CardTier.rare,
-            color: const Color(0xFF2F62B5),
-            flag: const SizedBox(width: 64, height: 128),
-            icon: const SizedBox(width: 48, height: 48),
-            name: 'Fireball',
-            tags: const [Text('Skill')],
-            greeting: 'Kneel to the flame.',
-            clanName: 'The Lantern Dominion',
-            effect: effect,
-            backdropId: backdropId,
-            standing: '+6 Dominion',
-          ),
-        ),
+  home: Scaffold(
+    body: Center(
+      child: ClanCardView(
+        tier: CardTier.rare,
+        color: const Color(0xFF2F62B5),
+        flag: const SizedBox(width: 64, height: 128),
+        icon: const SizedBox(width: 48, height: 48),
+        name: 'Fireball',
+        tags: const [Text('Skill')],
+        greeting: 'Kneel to the flame.',
+        clanName: 'The Lantern Dominion',
+        effect: effect,
+        backdropId: backdropId,
+        standing: '+6 Dominion',
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
-  testWidgets('a clan with no backdrop file keeps the tier backdrop',
-      (tester) async {
+  testWidgets('a clan with no backdrop file keeps the tier backdrop', (
+    tester,
+  ) async {
     await tester.pumpWidget(_card(backdropId: 'no_such_clan'));
     await tester.pump();
     expect(tester.takeException(), isNull);

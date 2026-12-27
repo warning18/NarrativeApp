@@ -77,7 +77,10 @@ void main() {
   }
 
   Future<Rig152> rig(
-      WidgetTester tester, AppLanguage lang, String group) async {
+    WidgetTester tester,
+    AppLanguage lang,
+    String group,
+  ) async {
     await tester.runAsync(loadAppFonts);
     final r = Rig152(tester, out, lang)..screen = group;
     r.listen();
@@ -96,8 +99,12 @@ void main() {
       TowerRun at(int floor, {int heat = 0, int seed = 5}) =>
           withHeat152(climb152(seed).copyWith(floor: floor), heat);
       // The first seed whose [floor] (at [heat]) has a row of [kind].
-      TowerRun? scan(TowerFloorEffectKind kind,
-          {List<int>? floors, int heat = 0, int minRows = 1}) {
+      TowerRun? scan(
+        TowerFloorEffectKind kind, {
+        List<int>? floors,
+        int heat = 0,
+        int minRows = 1,
+      }) {
         for (var seed = 1; seed < 200; seed++) {
           for (final f in floors ?? [for (var i = 2; i <= 30; i++) i]) {
             final run = at(f, heat: heat, seed: seed);
@@ -125,8 +132,8 @@ void main() {
           if (towerFloorEffectsOf(run, data152).isEmpty) plainQuiet = run;
         }
       }
-      final hexed =
-          at(7).copyWith(bargainDeals: {6: 'courtier:4'}, bargainTaken: {6});
+      final hexed = at(7)
+          .copyWith(bargainDeals: {6: 'courtier:4'}, bargainTaken: {6});
       final cases = <(String, TowerRun?)>[
         ('plain-banner', plain),
         ('plain-banner-no-event', plainQuiet),
@@ -135,19 +142,25 @@ void main() {
         ('ambush', scan(TowerFloorEffectKind.ambush)),
         (
           'elite',
-          scan(TowerFloorEffectKind.elite, floors: [
-            for (var i = 2; i <= 30; i++)
-              if (i % 5 != 0) i
-          ])
+          scan(
+            TowerFloorEffectKind.elite,
+            floors: [
+              for (var i = 2; i <= 30; i++)
+                if (i % 5 != 0) i,
+            ],
+          ),
         ),
         ('hex', hexed),
         ('affixes', scan(TowerFloorEffectKind.affix, minRows: 2)),
         (
           'weather',
-          scan(TowerFloorEffectKind.weather, floors: [
-            for (var i = 11; i <= 30; i++)
-              if (i % 5 != 0) i
-          ])
+          scan(
+            TowerFloorEffectKind.weather,
+            floors: [
+              for (var i = 11; i <= 30; i++)
+                if (i % 5 != 0) i,
+            ],
+          ),
         ),
         ('storm', scan(TowerFloorEffectKind.storm, floors: [5, 10, 15, 20])),
         ('heat3-floor-8', at(8, heat: 3)),
@@ -161,7 +174,9 @@ void main() {
       for (var seed = 1; seed < 120; seed++) {
         for (final f in [5, 10, 15, 20, 25, 30]) {
           final run = at(f, heat: 5, seed: seed).copyWith(
-              bargainDeals: {f - 1: 'courtier:4'}, bargainTaken: {f - 1});
+            bargainDeals: {f - 1: 'courtier:4'},
+            bargainTaken: {f - 1},
+          );
           final n = towerFloorEffectsOf(run, data152).length;
           if (n > most) {
             most = n;
@@ -179,8 +194,10 @@ void main() {
           continue;
         }
         final rows = towerFloorEffectsOf(run, data152);
-        note('[${r.code}] arrival $name: seed ${run.seed} floor ${run.floor} '
-            'heat ${run.heat} rows ${rows.map((e) => e.kind.name).join(',')}');
+        note(
+          '[${r.code}] arrival $name: seed ${run.seed} floor ${run.floor} '
+          'heat ${run.heat} rows ${rows.map((e) => e.kind.name).join(',')}',
+        );
         await r.boot(runPrefs152(run, arrival: true));
         await r.tapKey('menu_tower', rounds: 6);
         await r.tapKey('tower_continue', rounds: 2);
@@ -191,8 +208,9 @@ void main() {
           await r.settle(1);
         }
         await tester.pump(const Duration(milliseconds: 50));
-        await tester
-            .pump(Duration(milliseconds: name.startsWith('plain') ? 120 : 250));
+        await tester.pump(
+          Duration(milliseconds: name.startsWith('plain') ? 120 : 250),
+        );
         if (!(r.has('tower_arrival_panel') || r.has('tower_arrival_banner'))) {
           note('[${r.code}] arrival $name: THE POP-IN NEVER SHOWED');
         }
@@ -212,27 +230,32 @@ void main() {
         final floors = deal == TowerBargainDeal.tally
             ? [2, 3, 4]
             : deal == TowerBargainDeal.broker
-                ? [12, 13, 14, 16, 17]
-                : [7, 8, 9];
+            ? [12, 13, 14, 16, 17]
+            : [7, 8, 9];
         var run = findEvent152(TowerEventKind.bargain, floors);
         if (run == null) {
           note('[${r.code}] bargain ${deal.name}: NO BARGAIN LANDING FOUND');
           continue;
         }
         run = run.copyWith(
-            coins: 60,
-            potions: 2,
-            bargainDeals: {...run.bargainDeals, run.store!: deal.name});
+          coins: 60,
+          potions: 2,
+          bargainDeals: {...run.bargainDeals, run.store!: deal.name},
+        );
         r.screen = 'bargain ${deal.name}';
         final view = towerEventOf(run, data152)!;
-        note('[${r.code}] bargain ${deal.name}: seed ${run.seed} store floor '
-            '${run.store} deal ${view.deal} cost ${view.dealCost} gain '
-            '${view.dealGain} maxHealthCost ${view.maxHealthCost}');
+        note(
+          '[${r.code}] bargain ${deal.name}: seed ${run.seed} store floor '
+          '${run.store} deal ${view.deal} cost ${view.dealCost} gain '
+          '${view.dealGain} maxHealthCost ${view.maxHealthCost}',
+        );
         await r.boot(runPrefs152(run));
         await r.openTower();
         if (!r.has('tower_bargain')) {
-          note('[${r.code}] bargain ${deal.name}: THE CARD IS NOT ON SCREEN: '
-              '${r.texts()}');
+          note(
+            '[${r.code}] bargain ${deal.name}: THE CARD IS NOT ON SCREEN: '
+            '${r.texts()}',
+          );
         }
         await r.shotScrolling('bargain-${deal.name}', pages: 2);
         final accept = find.byKey(const Key('tower_bargain_accept'));
@@ -258,26 +281,30 @@ void main() {
 
       // The door step (a fork's landing): the Shrine, the Cache.
       towerDoorsOverride = true;
-      TowerRun fork(int k, List<String> doors,
-              {List<String> taken = const []}) =>
-          towerDealDoors(
-              climb152(5, rules: 12).copyWith(
-                  floor: towerForkFloors[k] + 1,
-                  crest: towerForkFloors[k],
-                  doors: taken,
-                  doorOffer: doors,
-                  health: 15,
-                  coins: 20),
-              data: data152);
+      TowerRun fork(
+        int k,
+        List<String> doors, {
+        List<String> taken = const [],
+      }) => towerDealDoors(
+        climb152(5, rules: 12).copyWith(
+          floor: towerForkFloors[k] + 1,
+          crest: towerForkFloors[k],
+          doors: taken,
+          doorOffer: doors,
+          health: 15,
+          coins: 20,
+        ),
+        data: data152,
+      );
       for (final (name, run) in [
         ('shrine-cache-parley', fork(0, ['shrine', 'cache', 'parley'])),
         (
           'rest-shortcut-elite',
-          fork(1, ['rest', 'shortcut', 'elite'], taken: ['merchant'])
+          fork(1, ['rest', 'shortcut', 'elite'], taken: ['merchant']),
         ),
         (
           'merchant-cache-shrine',
-          fork(2, ['merchant', 'cache', 'shrine'], taken: ['rest', 'parley'])
+          fork(2, ['merchant', 'cache', 'shrine'], taken: ['rest', 'parley']),
         ),
       ]) {
         r.screen = 'door step $name';
@@ -304,23 +331,27 @@ void main() {
         await r.boot(runPrefs152(shop.copyWith(coins: 40)));
         await r.openTower();
         await r.shotScrolling('store-menu', pages: 2);
-        final goods = find.byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
-            !(w.key! as ValueKey<String>)
-                .value
-                .startsWith('tower_good_dialog') &&
-            (w.key! as ValueKey<String>).value != 'tower_good_buy');
+        final goods = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
+              !(w.key! as ValueKey<String>).value.startsWith(
+                'tower_good_dialog',
+              ) &&
+              (w.key! as ValueKey<String>).value != 'tower_good_buy',
+        );
         final n = goods.evaluate().length;
         note('[${r.code}] store: $n goods');
         for (var i = 0; i < n && i < 4; i++) {
-          final g = find.byWidgetPredicate((w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
-              !(w.key! as ValueKey<String>)
-                  .value
-                  .startsWith('tower_good_dialog') &&
-              (w.key! as ValueKey<String>).value != 'tower_good_buy');
+          final g = find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('tower_good_') &&
+                !(w.key! as ValueKey<String>).value.startsWith(
+                  'tower_good_dialog',
+                ) &&
+                (w.key! as ValueKey<String>).value != 'tower_good_buy',
+          );
           if (g.evaluate().length <= i) break;
           await tester.ensureVisible(g.at(i));
           await tester.pump();
@@ -342,7 +373,7 @@ void main() {
       for (final kind in [TowerEventKind.shortcut, TowerEventKind.parley]) {
         final run = findEvent152(kind, [
           for (var f = 2; f < 29; f++)
-            if (f % 5 != 0) f
+            if (f % 5 != 0) f,
         ]);
         if (run == null) {
           note('[${r.code}] event ${kind.name}: NO LANDING FOUND');
@@ -350,7 +381,8 @@ void main() {
         }
         r.screen = 'event ${kind.name}';
         note(
-            '[${r.code}] event ${kind.name}: seed ${run.seed} floor ${run.floor}');
+          '[${r.code}] event ${kind.name}: seed ${run.seed} floor ${run.floor}',
+        );
         await r.boot(runPrefs152(run));
         await r.openTower();
         await r.shotScrolling('event-${kind.name}', pages: 2);
@@ -360,16 +392,16 @@ void main() {
       TowerRun? purse;
       for (final id in data152.dice.keys) {
         final run = towerStart(
-                seed: 3,
-                raceId: 'human',
-                professionId: 'warrior',
-                events: towerEventsLive,
-                rules: towerRulesLive,
-                perks: [towerPerkPurse],
-                startUnlocks: [id],
-                unlocksOwned: 1,
-                data: data152)
-            .copyWith(floor: 3, coins: 9);
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          rules: towerRulesLive,
+          perks: [towerPerkPurse],
+          startUnlocks: [id],
+          unlocksOwned: 1,
+          data: data152,
+        ).copyWith(floor: 3, coins: 9);
         if (towerDiceOf(run, data152).length >= 2) {
           purse = run;
           break;
@@ -412,9 +444,15 @@ void main() {
         return towerAfterFight(run, data152, won: true, healthLeft: run.health);
       }
 
-      final lone = climb152(5).copyWith(status: TowerStatus.choosing, offer: [
-        TowerReward(TowerRewardKind.clanOath, id: climb152(5).oathsLeft.first)
-      ]);
+      final lone = climb152(5).copyWith(
+        status: TowerStatus.choosing,
+        offer: [
+          TowerReward(
+            TowerRewardKind.clanOath,
+            id: climb152(5).oathsLeft.first,
+          ),
+        ],
+      );
       for (final (name, run) in [
         ('hand-floor-4', won(3, 4)),
         ('hand-floor-4-one-stat-card', won(3, 4, one: true)),
@@ -423,9 +461,11 @@ void main() {
         ('lone-oath', lone),
       ]) {
         r.screen = 'table $name';
-        note('[${r.code}] table $name: status ${run.status.name} offer '
-            '${run.offer.map((o) => '${o.kind.name}:${o.id}').join(',')} '
-            'picks ${towerPendingPicks(run)}');
+        note(
+          '[${r.code}] table $name: status ${run.status.name} offer '
+          '${run.offer.map((o) => '${o.kind.name}:${o.id}').join(',')} '
+          'picks ${towerPendingPicks(run)}',
+        );
         await r.boot(runPrefs152(run));
         await r.openTower();
         if (r.has('loot_sheet_take')) {
@@ -454,8 +494,11 @@ void main() {
         ('rogue-single-floor-3', 3, 3, 'human', 'rogue'),
       ]) {
         r.screen = 'foe dice $name';
-        final run =
-            climb152(seed, race: race, calling: calling).copyWith(floor: floor);
+        final run = climb152(
+          seed,
+          race: race,
+          calling: calling,
+        ).copyWith(floor: floor);
         await r.boot(runPrefs152(run), fightSeed: 1);
         await r.openTower();
         await r.tapKey('tower_fight', rounds: 12);
@@ -483,9 +526,11 @@ void main() {
           note('[${r.code}] foe dice $name: no Roll button: ${r.texts()}');
         }
         await r.shot('fight-$name-6-icons');
-        final chips = find.byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('foe_die_chip_'));
+        final chips = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('foe_die_chip_'),
+        );
         note('[${r.code}] foe dice $name: ${chips.evaluate().length} chips');
         for (var i = 0; i < chips.evaluate().length && i < 2; i++) {
           await tester.tap(chips.at(i), warnIfMissed: false);
@@ -589,7 +634,8 @@ void main() {
         final f = find.byKey(Key(key));
         for (var i = 0; i < 40 && f.evaluate().isEmpty; i++) {
           final v = find.byWidgetPredicate(
-              (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          );
           await tester.drag(v.first, const Offset(0, -250));
           await tester.pump(const Duration(milliseconds: 60));
         }
@@ -602,7 +648,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
         // Put the row near the top of the window.
         final v = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         final dy = tester.getTopLeft(f.first).dy - 80;
         await tester.drag(v.first, Offset(0, -dy), warnIfMissed: false);
         await tester.pump(const Duration(milliseconds: 200));

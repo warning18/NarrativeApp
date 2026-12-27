@@ -32,8 +32,10 @@ void main() {
 
   test('every folder of images under assets/ is declared in pubspec.yaml', () {
     final declared = {
-      for (final m in RegExp(r'^\s+- (assets/\S+)', multiLine: true)
-          .allMatches(File('pubspec.yaml').readAsStringSync()))
+      for (final m in RegExp(
+        r'^\s+- (assets/\S+)',
+        multiLine: true,
+      ).allMatches(File('pubspec.yaml').readAsStringSync()))
         m.group(1)!,
     };
     final missing = <String>{};
@@ -48,15 +50,21 @@ void main() {
       if (_sourceOnly.contains(folder)) continue;
       missing.add(folder);
     }
-    expect(missing, isEmpty,
-        reason: 'These folders hold images pubspec.yaml does not list, so the '
-            'build leaves them out (a folder entry is not recursive). List '
-            'them, or, if they are source art, add them to _sourceOnly in '
-            'this test:\n${missing.join('\n')}');
+    expect(
+      missing,
+      isEmpty,
+      reason:
+          'These folders hold images pubspec.yaml does not list, so the '
+          'build leaves them out (a folder entry is not recursive). List '
+          'them, or, if they are source art, add them to _sourceOnly in '
+          'this test:\n${missing.join('\n')}',
+    );
     for (final s in _sourceOnly) {
-      expect(Directory(s).existsSync(), isTrue,
-          reason:
-              '$s is named as source art but is gone: drop it from the list');
+      expect(
+        Directory(s).existsSync(),
+        isTrue,
+        reason: '$s is named as source art but is gone: drop it from the list',
+      );
     }
   });
 

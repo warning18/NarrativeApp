@@ -23,27 +23,33 @@ import '../../widgets/empty_face.dart';
 /// The short word a face's kind wears on a row (Attack, Defend, Skill, Heal,
 /// Mana) in [lang], shared by every die list of the Tower.
 String towerFaceKindAbbr(String type, AppLanguage lang) => switch (type) {
-      'Attack' => trFor(lang, 'atk_abbrev'),
-      'Defend' => trFor(lang, 'face_kind_def_abbr'),
-      'Skill' => trFor(lang, 'face_kind_skill_abbr'),
-      'Heal' => trFor(lang, 'face_kind_heal_abbr'),
-      'Mana' => trFor(lang, 'face_kind_mana_abbr'),
-      _ => '',
-    };
+  'Attack' => trFor(lang, 'atk_abbrev'),
+  'Defend' => trFor(lang, 'face_kind_def_abbr'),
+  'Skill' => trFor(lang, 'face_kind_skill_abbr'),
+  'Heal' => trFor(lang, 'face_kind_heal_abbr'),
+  'Mana' => trFor(lang, 'face_kind_mana_abbr'),
+  _ => '',
+};
 
 const String towerInkTabFolder = 'assets/visuals/tower_ink/';
 
-Image _piece(String name,
-        {double? width, double? height, BoxFit fit = BoxFit.fill, Key? key}) =>
-    Image.asset('$towerInkTabFolder$name.png',
-        key: key,
-        width: width,
-        height: height,
-        fit: fit,
-        filterQuality: FilterQuality.none,
-        isAntiAlias: false,
-        errorBuilder: (_, __, ___) =>
-            SizedBox(width: width ?? 0, height: height ?? 0));
+Image _piece(
+  String name, {
+  double? width,
+  double? height,
+  BoxFit fit = BoxFit.fill,
+  Key? key,
+}) => Image.asset(
+  '$towerInkTabFolder$name.png',
+  key: key,
+  width: width,
+  height: height,
+  fit: fit,
+  filterQuality: FilterQuality.none,
+  isAntiAlias: false,
+  errorBuilder: (_, __, ___) =>
+      SizedBox(width: width ?? 0, height: height ?? 0),
+);
 
 /// The panel's top edge: Art's chipped stone, tiled across the width.
 class InkPanelEdge extends StatelessWidget {
@@ -51,16 +57,18 @@ class InkPanelEdge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 16,
-        width: double.infinity,
-        child: Image.asset('${towerInkTabFolder}ink_panel_edge.png',
-            repeat: ImageRepeat.repeatX,
-            fit: BoxFit.fitHeight,
-            alignment: Alignment.topLeft,
-            filterQuality: FilterQuality.none,
-            isAntiAlias: false,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-      );
+    height: 16,
+    width: double.infinity,
+    child: Image.asset(
+      '${towerInkTabFolder}ink_panel_edge.png',
+      repeat: ImageRepeat.repeatX,
+      fit: BoxFit.fitHeight,
+      alignment: Alignment.topLeft,
+      filterQuality: FilterQuality.none,
+      isAntiAlias: false,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    ),
+  );
 }
 
 /// A hanging tag for a tab: the dark cloth, or the red one when it is open;
@@ -73,50 +81,66 @@ class InkTabTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 40,
-        height: 72,
-        child: Stack(children: [
-          Positioned.fill(
-              child: _piece(open ? 'ink_tab_active' : 'ink_tab_idle')),
-          Positioned.fill(
-              child: Padding(
-                  padding: const EdgeInsets.only(top: 10), child: child)),
-        ]),
-      );
+    width: 40,
+    height: 72,
+    child: Stack(
+      children: [
+        Positioned.fill(
+          child: _piece(open ? 'ink_tab_active' : 'ink_tab_idle'),
+        ),
+        Positioned.fill(
+          child: Padding(padding: const EdgeInsets.only(top: 10), child: child),
+        ),
+      ],
+    ),
+  );
 }
 
 /// A round stone seal with a number in it and a word under it (HP, Level,
 /// Armour, Damage); red for the health.
 class InkSeal extends StatelessWidget {
-  const InkSeal(
-      {super.key, required this.value, required this.label, this.red = false});
+  const InkSeal({
+    super.key,
+    required this.value,
+    required this.label,
+    this.red = false,
+  });
 
   final String value;
   final String label;
   final bool red;
 
   @override
-  Widget build(BuildContext context) =>
-      Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: 64,
-          height: 64,
-          child: Stack(alignment: Alignment.center, children: [
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SizedBox(
+        width: 64,
+        height: 64,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
             Positioned.fill(child: _piece(red ? 'ink_seal_red' : 'ink_seal')),
             FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(value,
-                      style: inkDisplay(17, inkPaper, height: null)),
-                )),
-          ]),
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  value,
+                  style: inkDisplay(17, inkPaper, height: null),
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 2),
-        Text(label,
-            style: inkProse(10.5, red ? inkRed : inkGrey,
-                weight: FontWeight.w700)),
-      ]);
+      ),
+      const SizedBox(height: 2),
+      Text(
+        label,
+        style: inkProse(10.5, red ? inkRed : inkGrey, weight: FontWeight.w700),
+      ),
+    ],
+  );
 }
 
 /// The ability radar's parchment: a round wash under the grid and the shape.
@@ -133,12 +157,13 @@ class InkRadarPaper extends StatelessWidget {
 /// A round slot token of the Gear tab: empty with the silhouette of what it
 /// takes, or holding [child]; red-ringed when [active].
 class InkSlotToken extends StatelessWidget {
-  const InkSlotToken(
-      {super.key,
-      required this.silhouette,
-      required this.active,
-      this.child,
-      this.size = 72});
+  const InkSlotToken({
+    super.key,
+    required this.silhouette,
+    required this.active,
+    this.child,
+    this.size = 72,
+  });
 
   /// 'head', 'weapon', 'banner', 'body', 'legs' or 'feet'.
   final String silhouette;
@@ -148,18 +173,19 @@ class InkSlotToken extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: Stack(alignment: Alignment.center, children: [
-          Positioned.fill(
-              child: _piece(active ? 'ink_slot_active' : 'ink_slot')),
-          if (child != null)
-            child!
-          else
-            _piece('ink_slot_$silhouette',
-                width: size * 0.5, height: size * 0.5),
-        ]),
-      );
+    width: size,
+    height: size,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(child: _piece(active ? 'ink_slot_active' : 'ink_slot')),
+        if (child != null)
+          child!
+        else
+          _piece('ink_slot_$silhouette', width: size * 0.5, height: size * 0.5),
+      ],
+    ),
+  );
 }
 
 /// The standing hero's plinth: a plain stone slab under the feet.
@@ -182,16 +208,20 @@ class InkAlcove extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 192,
-        height: 256,
-        child: Stack(alignment: Alignment.center, children: [
-          Positioned.fill(child: _piece('ink_alcove')),
-          Positioned(
-              bottom: 22,
-              child: _piece('ink_alcove_pedestal', width: 112, height: 84)),
-          Positioned(top: 78, child: die),
-        ]),
-      );
+    width: 192,
+    height: 256,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(child: _piece('ink_alcove')),
+        Positioned(
+          bottom: 22,
+          child: _piece('ink_alcove_pedestal', width: 112, height: 84),
+        ),
+        Positioned(top: 78, child: die),
+      ],
+    ),
+  );
 }
 
 /// One face of the die as a row of the list under the alcove: its number in a
@@ -235,17 +265,18 @@ class InkFaceRow extends ConsumerWidget {
     // row names it (Strike, Guard...) and shows its mark (v2.10.280).
     final basic = skill
         ? null
-        : ref.watch(
-            towerBasicMarksProvider)[type == 'skill' ? '' : '${face['type']}'];
+        : ref.watch(towerBasicMarksProvider)[type == 'skill'
+              ? ''
+              : '${face['type']}'];
     final name = empty
         ? tr(ref, 'die_face_empty')
         : basic != null
-            ? skillDisplayName(basic.skillId, language: lang)
-            : skill
-                ? (skillId != null && skillId!.isNotEmpty
-                    ? skillDisplayName(skillId!, language: lang)
-                    : '${face['faceName'] ?? face['type']}')
-                : (kindName == 'face_kind_$type' ? type : kindName);
+        ? skillDisplayName(basic.skillId, language: lang)
+        : skill
+        ? (skillId != null && skillId!.isNotEmpty
+              ? skillDisplayName(skillId!, language: lang)
+              : '${face['faceName'] ?? face['type']}')
+        : (kindName == 'face_kind_$type' ? type : kindName);
     final panel = inkDeep.withValues(alpha: selected ? 0.96 : 0.82);
     // A double tap opens the skill's info pop-in (v2.10.333).
     final infoId = skill
@@ -256,67 +287,100 @@ class InkFaceRow extends ConsumerWidget {
       onTap: onTap,
       onDoubleTap: infoId == null
           ? null
-          : () => showTowerSkillInfo(context, ref, infoId,
-              faceType: basic == null ? null : '${face['type']}'),
+          : () => showTowerSkillInfo(
+              context,
+              ref,
+              infoId,
+              faceType: basic == null ? null : '${face['type']}',
+            ),
       child: Container(
         constraints: BoxConstraints(minHeight: effect == null ? 40 : 52),
         margin: const EdgeInsets.only(bottom: 3),
         // Ink, not stone (the user's word on the cobbled plates): a dark ink
         // panel under a thin rule, a red thread down the left of the one open.
         decoration: BoxDecoration(
-            color: panel,
-            border: Border(
-                left: BorderSide(
-                    color: selected ? inkRed : Colors.transparent, width: 3),
-                bottom: BorderSide(
-                    color: inkSlate.withValues(alpha: 0.7), width: 1))),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Row(children: [
-          SizedBox(
-              width: 18,
-              child: Text('${index + 1}',
-                  style: inkProse(11, inkGrey, weight: FontWeight.w700))),
-          SizedBox(
-            width: 32,
-            height: 32,
-            child: Stack(alignment: Alignment.center, children: [
-              Positioned.fill(child: _piece('ink_value_badge')),
-              empty
-                  ? const EmptyFaceMark(size: 22)
-                  : skill
-                      ? (skillId != null && skillId!.isNotEmpty
-                          ? SkillPixelIcon(skillId!, size: IconSize.s24)
-                          : const Icon(Icons.auto_awesome,
-                              size: IconSize.s16, color: inkGold))
-                      : Text('${face['value']}',
-                          style: inkDisplay(15, inkPaper, height: null)),
-            ]),
+          color: panel,
+          border: Border(
+            left: BorderSide(
+              color: selected ? inkRed : Colors.transparent,
+              width: 3,
+            ),
+            bottom: BorderSide(
+              color: inkSlate.withValues(alpha: 0.7),
+              width: 1,
+            ),
           ),
-          const SizedBox(width: 10),
-          // The empty face has no kind: its word stands at the kind's place.
-          if (!empty) ...[
-            Text(kindAbbr,
-                style: inkProse(11, inkGrey, weight: FontWeight.w700)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              child: Text(
+                '${index + 1}',
+                style: inkProse(11, inkGrey, weight: FontWeight.w700),
+              ),
+            ),
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Positioned.fill(child: _piece('ink_value_badge')),
+                  empty
+                      ? const EmptyFaceMark(size: 22)
+                      : skill
+                      ? (skillId != null && skillId!.isNotEmpty
+                            ? SkillPixelIcon(skillId!, size: IconSize.s24)
+                            : const Icon(
+                                Icons.auto_awesome,
+                                size: IconSize.s16,
+                                color: inkGold,
+                              ))
+                      : Text(
+                          '${face['value']}',
+                          style: inkDisplay(15, inkPaper, height: null),
+                        ),
+                ],
+              ),
+            ),
             const SizedBox(width: 10),
-          ],
-          Expanded(
+            // The empty face has no kind: its word stands at the kind's place.
+            if (!empty) ...[
+              Text(
+                kindAbbr,
+                style: inkProse(11, inkGrey, weight: FontWeight.w700),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
               child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text(name,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: inkProse(13,
-                        skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper,
-                        weight: FontWeight.w400)),
-                if (effect != null && effect!.isNotEmpty)
-                  Text(effect!,
+                    style: inkProse(
+                      13,
+                      skill || (basic?.rank ?? 0) > 0 ? inkGold : inkPaper,
+                      weight: FontWeight.w400,
+                    ),
+                  ),
+                  if (effect != null && effect!.isNotEmpty)
+                    Text(
+                      effect!,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: inkProse(11, inkGrey, weight: FontWeight.w400)),
-              ])),
-        ]),
+                      style: inkProse(11, inkGrey, weight: FontWeight.w400),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

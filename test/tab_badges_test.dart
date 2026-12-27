@@ -10,6 +10,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/providers/tab_badges_provider.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -31,12 +32,15 @@ void main() {
     expect(hasPointsToSpend(_session()), isFalse);
     expect(hasPointsToSpend(_session({'statPoints': 1})), isTrue);
     expect(
-        hasPointsToSpend(_session({
+      hasPointsToSpend(
+        _session({
           'pendingOffers': [
             {'source': 'level'},
           ],
-        })),
-        isTrue);
+        }),
+      ),
+      isTrue,
+    );
     // An old save's unspent skill points are offers now.
     expect(hasPointsToSpend(_session({'skillPoints': 2})), isTrue);
   });
@@ -57,33 +61,39 @@ void main() {
     };
     expect(affordableHouseIds(_session({'gold': 400}), withHall), isEmpty);
     expect(
-        affordableHouseIds(
-            _session({
-              'gold': 400,
-              'recruitedAllies': [
-                {'companionId': 'kelda', 'currentHealth': 30},
-              ],
-            }),
-            withHall),
-        ['kelda_hall']);
+      affordableHouseIds(
+        _session({
+          'gold': 400,
+          'recruitedAllies': [
+            {'companionId': 'kelda', 'currentHealth': 30},
+          ],
+        }),
+        withHall,
+      ),
+      ['kelda_hall'],
+    );
     expect(affordableHouseIds(_session({'gold': 400}), houses), ['hall']);
     expect(
-        affordableHouseIds(
-            _session({
-              'gold': 400,
-              'flags': ['yards_cleared'],
-            }),
-            houses),
-        ['hall', 'forge']);
+      affordableHouseIds(
+        _session({
+          'gold': 400,
+          'flags': ['yards_cleared'],
+        }),
+        houses,
+      ),
+      ['hall', 'forge'],
+    );
     expect(
-        affordableHouseIds(
-            _session({
-              'gold': 400,
-              'flags': ['yards_cleared'],
-              'builtHouseIds': ['hall'],
-            }),
-            houses),
-        ['forge']);
+      affordableHouseIds(
+        _session({
+          'gold': 400,
+          'flags': ['yards_cleared'],
+          'builtHouseIds': ['hall'],
+        }),
+        houses,
+      ),
+      ['forge'],
+    );
   });
 
   test('a quest is ready once every objective is met', () {
@@ -106,31 +116,40 @@ void main() {
     expect(questsReadyToTurnIn(session, quests), ['q_kill']);
     // Not taken, not counted.
     expect(
-        questsReadyToTurnIn(
-            _session({
-              'enemyKillCounts': {'slum_thug': 1},
-            }),
-            quests),
-        isEmpty);
+      questsReadyToTurnIn(
+        _session({
+          'enemyKillCounts': {'slum_thug': 1},
+        }),
+        quests,
+      ),
+      isEmpty,
+    );
   });
 
-  testWidgets('the tab bar shows the dots and the Quests section the count',
-      (tester) async {
+  testWidgets('the tab bar shows the dots and the Quests section the count', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(420, 1400));
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() =>
-        container.read(playerSessionProvider.notifier).loadSession(_session({
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            _session({
               'characterName': 'Maren',
               'gold': 400,
               'statPoints': 2,
               'activeQuestIds': ['q_first_blood'],
               'enemyKillCounts': {'slum_thug': 1},
-            })));
+            }),
+          ),
+    );
     container.read(storyPlayProvider.notifier).jumpTo('960');
     await _settle(tester);
 
@@ -158,8 +177,11 @@ void main() {
     expect(find.byTooltip('Camp · a house you can build'), findsOneWidget);
 
     // Points spent, quest turned in: the dots go.
-    await tester.runAsync(() =>
-        container.read(playerSessionProvider.notifier).loadSession(_session({
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            _session({
               'gold': 400,
               'completedQuestIds': ['q_first_blood'],
               'builtHouseIds': [
@@ -172,7 +194,9 @@ void main() {
                 'warding_cairn',
               ],
               'enemyKillCounts': {'slum_thug': 1},
-            })));
+            }),
+          ),
+    );
     await _settle(tester);
     expect(find.byTooltip('Character'), findsOneWidget);
     expect(find.byTooltip('Camp'), findsOneWidget);

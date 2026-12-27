@@ -18,19 +18,21 @@ void main() {
     expect(owed({'wins': 1, 'heatWon': 1}), towerFirstWinMarks);
     expect(owed({'wins': 2, 'heatWon': 2}), towerFirstWinMarks);
     expect(
-        owed({'wins': 1, 'descentWins': 1, 'heatWon': 1, 'descentHeatWon': 1}),
-        towerFirstWinMarks,
-        reason: 'the Descent\'s');
+      owed({'wins': 1, 'descentWins': 1, 'heatWon': 1, 'descentHeatWon': 1}),
+      towerFirstWinMarks,
+      reason: 'the Descent\'s',
+    );
     expect(
-        owed({
-          'wins': 2,
-          'descentWins': 1,
-          'heatWon': 2,
-          'towerHeatWon': 1,
-          'descentHeatWon': 2,
-        }),
-        2 * towerFirstWinMarks,
-        reason: 'one win in each, both at a Heat');
+      owed({
+        'wins': 2,
+        'descentWins': 1,
+        'heatWon': 2,
+        'towerHeatWon': 1,
+        'descentHeatWon': 2,
+      }),
+      2 * towerFirstWinMarks,
+      reason: 'one win in each, both at a Heat',
+    );
   });
 
   test('left as it is where the 30 may have been paid', () {
@@ -47,13 +49,9 @@ void main() {
     // One win in each mode on a save whose Heat record was shared: the
     // Descent's is known, the Tower's may have been the plain climb.
     expect(
-        owed({
-          'wins': 2,
-          'descentWins': 1,
-          'heatWon': 1,
-          'descentHeatWon': 1,
-        }),
-        towerFirstWinMarks);
+      owed({'wins': 2, 'descentWins': 1, 'heatWon': 1, 'descentHeatWon': 1}),
+      towerFirstWinMarks,
+    );
   });
 
   test('paid once, saved, and never on top of the new rule', () async {
@@ -73,12 +71,13 @@ void main() {
     // A first win at Embers under the new rule: 30 and 20, nothing more.
     SharedPreferences.setMockInitialValues({});
     const won = TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        health: 1,
-        status: TowerStatus.won,
-        heat: 1);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      health: 1,
+      status: TowerStatus.won,
+      heat: 1,
+    );
     final banked = await (await TowerSave.open()).endRun(won);
     expect(banked.marks, won.marks + 50);
     expect((await TowerSave.open()).loadProgress().marks, banked.marks);

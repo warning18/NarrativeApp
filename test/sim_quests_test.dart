@@ -8,77 +8,77 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/sim_quests.dart';
 
 Map<String, dynamic> _quests() => {
-      'bounty': {
-        'questName': 'Bounty',
-        'requiredAlignment': 'Neutral',
-        'requiredFlags': <String>[],
-        'requiredGold': 0,
-        'rewardGold': 50,
-        'rewardXP': 60,
-        'alignmentChange': 0,
-        'nextQuestID': 'after',
-        'rewardItemID': 'trinket',
-        'objectives': [
-          {
-            'type': 'Kill',
-            'targetEnemyID': 'rat',
-            'requiredAmount': 2,
-            'countFromAccept': true,
-          },
-        ],
+  'bounty': {
+    'questName': 'Bounty',
+    'requiredAlignment': 'Neutral',
+    'requiredFlags': <String>[],
+    'requiredGold': 0,
+    'rewardGold': 50,
+    'rewardXP': 60,
+    'alignmentChange': 0,
+    'nextQuestID': 'after',
+    'rewardItemID': 'trinket',
+    'objectives': [
+      {
+        'type': 'Kill',
+        'targetEnemyID': 'rat',
+        'requiredAmount': 2,
+        'countFromAccept': true,
       },
-      'after': {
-        'questName': 'After',
-        'requiredAlignment': 'Neutral',
-        'requiredFlags': <String>[],
-        'requiredGold': 0,
-        'rewardGold': 5,
-        'rewardXP': 5,
-        'alignmentChange': 0,
-        'objectives': [
-          {'type': 'Flag', 'targetFlag': 'met_her', 'requiredAmount': 1},
-        ],
-      },
-      'dark': {
-        'questName': 'Dark',
-        'requiredAlignment': 'Evil',
-        'requiredFlags': <String>[],
-        'requiredGold': 0,
-        'rewardGold': 10,
-        'rewardXP': 10,
-        'alignmentChange': 0,
-        'objectives': <Map<String, dynamic>>[],
-      },
-      'choosy': {
-        'questName': 'Choosy',
-        'requiredAlignment': 'Neutral',
-        'requiredFlags': <String>[],
-        'requiredGold': 0,
-        'rewardGold': 100,
-        'rewardXP': 0,
-        'alignmentChange': 0,
-        'objectives': <Map<String, dynamic>>[],
-        'turnInChoices': [
-          {'choiceText': 'Keep it', 'rewardGold': 150, 'alignmentChange': -5},
-          {
-            'choiceText': 'Give it back',
-            'rewardGold': 20,
-            'alignmentChange': 5
-          },
-        ],
-      },
-    };
+    ],
+  },
+  'after': {
+    'questName': 'After',
+    'requiredAlignment': 'Neutral',
+    'requiredFlags': <String>[],
+    'requiredGold': 0,
+    'rewardGold': 5,
+    'rewardXP': 5,
+    'alignmentChange': 0,
+    'objectives': [
+      {'type': 'Flag', 'targetFlag': 'met_her', 'requiredAmount': 1},
+    ],
+  },
+  'dark': {
+    'questName': 'Dark',
+    'requiredAlignment': 'Evil',
+    'requiredFlags': <String>[],
+    'requiredGold': 0,
+    'rewardGold': 10,
+    'rewardXP': 10,
+    'alignmentChange': 0,
+    'objectives': <Map<String, dynamic>>[],
+  },
+  'choosy': {
+    'questName': 'Choosy',
+    'requiredAlignment': 'Neutral',
+    'requiredFlags': <String>[],
+    'requiredGold': 0,
+    'rewardGold': 100,
+    'rewardXP': 0,
+    'alignmentChange': 0,
+    'objectives': <Map<String, dynamic>>[],
+    'turnInChoices': [
+      {'choiceText': 'Keep it', 'rewardGold': 150, 'alignmentChange': -5},
+      {'choiceText': 'Give it back', 'rewardGold': 20, 'alignmentChange': 5},
+    ],
+  },
+};
 
-bool _take(SimQuestLog log, String id,
-        {Set<String> flags = const {},
-        String alignment = 'Neutral',
-        Map<String, int>? before}) =>
-    log.accept(id,
-        step: 1,
-        flags: flags,
-        gold: 0,
-        alignmentLabel: alignment,
-        killsBefore: before);
+bool _take(
+  SimQuestLog log,
+  String id, {
+  Set<String> flags = const {},
+  String alignment = 'Neutral',
+  Map<String, int>? before,
+}) => log.accept(
+  id,
+  step: 1,
+  flags: flags,
+  gold: 0,
+  alignmentLabel: alignment,
+  killsBefore: before,
+);
 
 void main() {
   test('a quest asks the character\'s alignment, once', () {
@@ -110,10 +110,16 @@ void main() {
     final log = SimQuestLog(_quests());
     _take(log, 'bounty');
     log.recordKills(['rat', 'rat']);
-    final pay = log.complete('bounty',
-        step: 9, bias: SimTurnInBias.any, random: Random(1));
-    expect((pay.gold, pay.xp, pay.itemId, pay.nextQuestId),
-        (50, 60, 'trinket', 'after'));
+    final pay = log.complete(
+      'bounty',
+      step: 9,
+      bias: SimTurnInBias.any,
+      random: Random(1),
+    );
+    expect(
+      (pay.gold, pay.xp, pay.itemId, pay.nextQuestId),
+      (50, 60, 'trinket', 'after'),
+    );
     expect(log.active, isEmpty);
     expect(log.completed, {'bounty'});
     expect(log.inventory, contains('trinket'));

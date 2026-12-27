@@ -21,21 +21,23 @@ Future<ByteData> _draw(SideParticles kind, double intensity, bool soft) async {
 int _alpha(ByteData d, int x, int y) => d.getUint8((y * 200 + x) * 4 + 3);
 
 void main() {
-  test('soft fog: nothing over the bottom third, no hard edge anywhere',
-      () async {
-    final d = await _draw(SideParticles.fog, 1.0, true);
-    var lowest = 0, steepest = 0;
-    for (var y = 0; y < 400; y++) {
-      final a = _alpha(d, 100, y);
-      if (y >= 268 && a > lowest) lowest = a;
-      if (y > 0) {
-        final step = (a - _alpha(d, 100, y - 1)).abs();
-        if (step > steepest) steepest = step;
+  test(
+    'soft fog: nothing over the bottom third, no hard edge anywhere',
+    () async {
+      final d = await _draw(SideParticles.fog, 1.0, true);
+      var lowest = 0, steepest = 0;
+      for (var y = 0; y < 400; y++) {
+        final a = _alpha(d, 100, y);
+        if (y >= 268 && a > lowest) lowest = a;
+        if (y > 0) {
+          final step = (a - _alpha(d, 100, y - 1)).abs();
+          if (step > steepest) steepest = step;
+        }
       }
-    }
-    expect(lowest, 0, reason: 'the controls stay clear');
-    expect(steepest, lessThan(8), reason: 'a soft edge, not a slab');
-  });
+      expect(lowest, 0, reason: 'the controls stay clear');
+      expect(steepest, lessThan(8), reason: 'a soft edge, not a slab');
+    },
+  );
 
   test('soft dust: no wash over the screen', () async {
     final d = await _draw(SideParticles.dust, 1.0, true);

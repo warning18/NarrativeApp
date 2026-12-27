@@ -28,14 +28,10 @@ void main() {
     (Size(360, 640), (24.0, 56.0)),
     (Size(412, 892), (40.0, 24.0)), // a notch and a gesture bar
   ];
-  final cases = [
-    ('mage', 'human', 1),
-    ('warrior', 'orc', 3),
-  ];
+  final cases = [('mage', 'human', 1), ('warrior', 'orc', 3)];
   for (final (size, insets) in phones) {
     for (final (calling, race, count) in cases) {
-      testWidgets(
-          '${size.width.toInt()}x${size.height.toInt()} bars '
+      testWidgets('${size.width.toInt()}x${size.height.toInt()} bars '
           '${insets.$1.toInt()}/${insets.$2.toInt()} $calling vs '
           '$count', (tester) async {
         await tester.runAsync(loadAppFonts);
@@ -46,35 +42,53 @@ void main() {
         simpleFightPage = true;
         addTearDown(() => simpleFightPage = was);
         final ids = ['harbor_rat', 'demon_imp', 'white_soldier'];
-        final still = Still('room', (s) async {},
-            calling: calling,
-            faces: [attack('None', 3)],
-            foes: [
-              for (var i = 0; i < count; i++)
-                (ids[i], foe(ids[i], health: 90, also: const {'damage': 3})),
-            ],
-            floor: 4,
-            session: {'raceId': race});
+        final still = Still(
+          'room',
+          (s) async {},
+          calling: calling,
+          faces: [attack('None', 3)],
+          foes: [
+            for (var i = 0; i < count; i++)
+              (ids[i], foe(ids[i], health: 90, also: const {'damage': 3})),
+          ],
+          floor: 4,
+          session: {'raceId': race},
+        );
         final dir = Directory.systemTemp.createTempSync('room');
         addTearDown(() => dir.deleteSync(recursive: true));
-        final scene = await openStill(tester, still, AppLanguage.en, dir.path,
-            size: size, bars: insets);
+        final scene = await openStill(
+          tester,
+          still,
+          AppLanguage.en,
+          dir.path,
+          size: size,
+          bars: insets,
+        );
         void check(String when) {
           final strip = tester.getRect(find.byKey(const Key('simple_strip')));
           final hero = tester.getRect(find.byKey(const Key('simple_hero')));
-          expect(hero.bottom, lessThanOrEqualTo(strip.top + 0.5),
-              reason: '$when: the hero\'s feet are under the strip '
-                  '(${hero.bottom} > ${strip.top})');
+          expect(
+            hero.bottom,
+            lessThanOrEqualTo(strip.top + 0.5),
+            reason:
+                '$when: the hero\'s feet are under the strip '
+                '(${hero.bottom} > ${strip.top})',
+          );
           expect(hero.top, greaterThan(0), reason: '$when: hero on screen');
-          final hp = tester.getRect(find
-              .byWidgetPredicate((w) => '${w.key}'.contains("party_slot_")));
+          final hp = tester.getRect(
+            find.byWidgetPredicate((w) => '${w.key}'.contains("party_slot_")),
+          );
           final foes = find.byWidgetPredicate(
-              (w) => '${w.key}'.startsWith("[<'simple_foe_enemy_"));
+            (w) => '${w.key}'.startsWith("[<'simple_foe_enemy_"),
+          );
           expect(foes, findsNWidgets(count));
           for (final e in foes.evaluate()) {
             final f = tester.getRect(find.byWidget(e.widget));
-            expect(hp.overlaps(f.deflate(2)), isFalse,
-                reason: '$when: the hero\'s plate $hp covers a foe $f');
+            expect(
+              hp.overlaps(f.deflate(2)),
+              isFalse,
+              reason: '$when: the hero\'s plate $hp covers a foe $f',
+            );
           }
         }
 

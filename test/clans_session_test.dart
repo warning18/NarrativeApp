@@ -39,10 +39,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('the notifier changes standing, marks and relations, dated', () async {
-    final notifier =
-        await _notifierWith(baseSession().copyWith(day: 14, clockChapter: 3));
-    final result = await notifier.changeStanding('penitents', 6,
-        data: _data, cause: 'offer', chapter: 4);
+    final notifier = await _notifierWith(
+      baseSession().copyWith(day: 14, clockChapter: 3),
+    );
+    final result = await notifier.changeStanding(
+      'penitents',
+      6,
+      data: _data,
+      cause: 'offer',
+      chapter: 4,
+    );
     // The Penitents' ally, the Vigil, a quarter; their rivals half.
     expect(result.deltas['penitents'], 6);
     expect(result.deltas['vigil'], 1.5);
@@ -56,17 +62,29 @@ void main() {
     expect([entry.chapter, entry.day, entry.cause], [4, 14, 'offer']);
 
     expect(
-        await notifier.setSubclanMark('inquisition', SubclanMark.foe,
-            data: _data, cause: 'intrigue'),
-        isTrue);
+      await notifier.setSubclanMark(
+        'inquisition',
+        SubclanMark.foe,
+        data: _data,
+        cause: 'intrigue',
+      ),
+      isTrue,
+    );
     politics = notifier.state.politics;
     expect(politics.markOf('inquisition'), SubclanMark.foe);
     expect(politics.standingLog.last.chapter, 3, reason: 'the clock\'s');
 
     expect(
-        await notifier.shiftRelation('dominion', 'vigil', -1,
-            data: _data, cause: 'intrigue', chapter: 5),
-        isTrue);
+      await notifier.shiftRelation(
+        'dominion',
+        'vigil',
+        -1,
+        data: _data,
+        cause: 'intrigue',
+        chapter: 5,
+      ),
+      isTrue,
+    );
     politics = notifier.state.politics;
     expect(politics.relationStep('vigil', 'dominion', _data), 2);
     expect(politics.relationSnapshots.keys, [5]);
@@ -82,19 +100,33 @@ void main() {
 
   test('the save keeps it all; an old save starts where they start', () {
     var politics = applyStandingChange(
-            PoliticsState.empty, 'vigil', 30, 'quest',
-            data: _data, chapter: 2, day: 9)
-        .state;
+      PoliticsState.empty,
+      'vigil',
+      30,
+      'quest',
+      data: _data,
+      chapter: 2,
+      day: 9,
+    ).state;
     politics = setSubclanMark(
-            politics, 'stitchers', SubclanMark.friend, 'favour',
-            data: _data)
-        .state;
-    politics =
-        shiftRelation(politics, 'compact', 'mire', 1, 'story', data: _data)
-            .state;
+      politics,
+      'stitchers',
+      SubclanMark.friend,
+      'favour',
+      data: _data,
+    ).state;
+    politics = shiftRelation(
+      politics,
+      'compact',
+      'mire',
+      1,
+      'story',
+      data: _data,
+    ).state;
     final session = baseSession().copyWith(politics: politics);
-    final back =
-        PlayerSession.fromJson(jsonDecode(jsonEncode(session.toJson())));
+    final back = PlayerSession.fromJson(
+      jsonDecode(jsonEncode(session.toJson())),
+    );
     expect(back.politics.standings, politics.standings);
     expect(back.politics.markOf('stitchers'), SubclanMark.friend);
     expect(back.politics.relationStep('mire', 'compact', _data), 7);
@@ -111,15 +143,26 @@ void main() {
 
   group('the world starts over', () {
     Future<PlayerSessionNotifier> involved() async {
-      final notifier = await _notifierWith(baseSession(level: 5).copyWith(
-        patronFavour: const {'vigil': 4},
-        patronsMet: const ['vigil'],
-      ));
+      final notifier = await _notifierWith(
+        baseSession(level: 5).copyWith(
+          patronFavour: const {'vigil': 4},
+          patronsMet: const ['vigil'],
+        ),
+      );
       await notifier.changeStanding('vigil', 40, data: _data, cause: 'quest');
-      await notifier.setSubclanMark('stitchers', SubclanMark.foe,
-          data: _data, cause: 'intrigue');
-      await notifier.shiftRelation('vigil', 'crows', 2,
-          data: _data, cause: 'story');
+      await notifier.setSubclanMark(
+        'stitchers',
+        SubclanMark.foe,
+        data: _data,
+        cause: 'intrigue',
+      );
+      await notifier.shiftRelation(
+        'vigil',
+        'crows',
+        2,
+        data: _data,
+        cause: 'story',
+      );
       expect(notifier.state.politics.isEmpty, isFalse);
       return notifier;
     }

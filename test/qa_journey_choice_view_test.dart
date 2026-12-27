@@ -26,6 +26,7 @@ import 'package:narrative_data_app/providers/politics_provider.dart'
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -42,14 +43,17 @@ int _visibleChoices(ProviderContainer c, String id) {
 
 /// The numbers of the Journey spots (journey_step_N) on the map now.
 List<int> _spots(WidgetTester tester) => [
-      for (var i = 0; i < 12; i++)
-        if (_key('journey_step_$i').evaluate().isNotEmpty) i,
-    ];
+  for (var i = 0; i < 12; i++)
+    if (_key('journey_step_$i').evaluate().isNotEmpty) i,
+];
 
 /// Opens the Journey on scene [id] with nothing over the map: the new
 /// place's card and the chapter's notice closed.
 Future<void> _arrive(
-    WidgetTester tester, ProviderContainer container, String id) async {
+  WidgetTester tester,
+  ProviderContainer container,
+  String id,
+) async {
   container.read(storyPlayProvider.notifier).jumpTo(id);
   await settleApp(tester);
   await tester.pump(const Duration(seconds: 6));
@@ -60,18 +64,18 @@ Future<void> _arrive(
   }
 }
 
-Future<ProviderContainer> _open(WidgetTester tester,
-    {Map<String, dynamic>? session}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester, {
+  Map<String, dynamic>? session,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   usePhone(tester, const Size(412, 892));
-  final container = await openGame(tester,
-      overrides: [storedCityPlans],
-      session: session ??
-          const {
-            'raceId': 'human',
-            'professionId': 'warrior',
-          });
+  final container = await openGame(
+    tester,
+    overrides: [storedCityPlans],
+    session: session ?? const {'raceId': 'human', 'professionId': 'warrior'},
+  );
   container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
   await settleApp(tester);
   // The first scene of a test draws the map before the town's data is read
@@ -81,25 +85,36 @@ Future<ProviderContainer> _open(WidgetTester tester,
 }
 
 Future<void> _roomSpots(
-    WidgetTester tester, ProviderContainer container) async {
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
   for (final (id, count) in [('100', 3), ('110', 2)]) {
     await _arrive(tester, container, id);
     expect(_visibleChoices(container, id), count, reason: 'scene $id');
     expect(_key('journey_room'), findsOneWidget, reason: 'scene $id');
-    expect(_spots(tester), [for (var i = 0; i < count; i++) i],
-        reason: 'scene $id: every choice is a spot of the room plan');
-    expect(_key('journey_open_choices'), findsNothing,
-        reason: 'scene $id: no "choices here" list behind a button');
+    expect(_spots(tester), [
+      for (var i = 0; i < count; i++) i,
+    ], reason: 'scene $id: every choice is a spot of the room plan');
+    expect(
+      _key('journey_open_choices'),
+      findsNothing,
+      reason: 'scene $id: no "choices here" list behind a button',
+    );
   }
 }
 
 Future<void> _singleChoice(
-    WidgetTester tester, ProviderContainer container) async {
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
   await _arrive(tester, container, '100_dice');
   expect(_visibleChoices(container, '100_dice'), 1);
   expect(_key('journey_room'), findsOneWidget);
-  expect(_key('journey_go'), findsOneWidget,
-      reason: 'the way is picked already: Go is ready, no map to choose on');
+  expect(
+    _key('journey_go'),
+    findsOneWidget,
+    reason: 'the way is picked already: Go is ready, no map to choose on',
+  );
 
   await tester.tap(_key('journey_go'));
   await tester.pump();
@@ -113,30 +128,41 @@ Future<void> _singleChoice(
 }
 
 Future<void> _chartBanners(
-    WidgetTester tester, ProviderContainer container) async {
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
   // White Wells' scene with three ways (all at the Wells).
   await _arrive(tester, container, '1150_vica');
   expect(_key('journey_city_chart'), findsOneWidget);
   var chart = tester.widget<CityChartView>(find.byType(CityChartView));
-  expect(chart.banners.length + chart.numbers.length,
-      _visibleChoices(container, '1150_vica'),
-      reason: 'each of its choices has a banner or a pin on the chart');
+  expect(
+    chart.banners.length + chart.numbers.length,
+    _visibleChoices(container, '1150_vica'),
+    reason: 'each of its choices has a banner or a pin on the chart',
+  );
 
   // The wharf hub: its ways to other districts are on the chart.
   await _arrive(tester, container, '2015');
   chart = tester.widget<CityChartView>(find.byType(CityChartView));
   final node = container.read(storyDataProvider).value!.nodeFor('2015')!;
-  expect(chart.banners.length + chart.numbers.length, greaterThanOrEqualTo(2),
-      reason: 'the hub has ways on its chart');
+  expect(
+    chart.banners.length + chart.numbers.length,
+    greaterThanOrEqualTo(2),
+    reason: 'the hub has ways on its chart',
+  );
   expect(_visibleChoices(container, '2015'), greaterThan(2));
   expect(node.choices.length, greaterThan(2));
 }
 
 Future<void> _walkInView(
-    WidgetTester tester, ProviderContainer container) async {
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .applyChoiceEffects(flagsToAdd: ['casino_tables'], goldIsProfit: false));
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .applyChoiceEffects(flagsToAdd: ['casino_tables'], goldIsProfit: false),
+  );
   // Out the back, into the streets: a spot of the room, then the walk.
   await _arrive(tester, container, '106');
   expect(_key('journey_room'), findsOneWidget);
@@ -146,8 +172,11 @@ Future<void> _walkInView(
   await tester.tap(_key('journey_go'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
-  expect(_key('journey_traveller'), findsOneWidget,
-      reason: 'the party is seen walking to the streets');
+  expect(
+    _key('journey_traveller'),
+    findsOneWidget,
+    reason: 'the party is seen walking to the streets',
+  );
   for (var i = 0; i < 12; i++) {
     await tester.pump(const Duration(milliseconds: 500));
   }
@@ -167,15 +196,19 @@ Future<void> _walkInView(
     await tester.pump(const Duration(seconds: 1));
   }
   expect(_key('journey_city_chart'), findsOneWidget);
-  expect(_key('journey_city_walk_alster_stone_bridge'), findsOneWidget,
-      reason: 'the Stone Bridge, the way the story goes on');
+  expect(
+    _key('journey_city_walk_alster_stone_bridge'),
+    findsOneWidget,
+    reason: 'the Stone Bridge, the way the story goes on',
+  );
 }
 
 void main() {
   // One test, one game: a second test in this file opens the Journey before
   // the towns' data is read and draws the ground, not the room.
-  testWidgets('the Journey keeps its spots, banners and walks (v1.809)',
-      (tester) async {
+  testWidgets('the Journey keeps its spots, banners and walks (v1.809)', (
+    tester,
+  ) async {
     final container = await _open(tester);
     final scenarios = {
       'a room scene with several choices draws each as a spot': _roomSpots,

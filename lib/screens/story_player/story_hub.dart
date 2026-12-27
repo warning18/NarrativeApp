@@ -48,12 +48,15 @@ class _HubSections extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final local =
-        choices.where((c) => isLocalChoice(c, node.id, story)).toList();
-    final onward =
-        choices.where((c) => !isLocalChoice(c, node.id, story)).toList();
-    final doneLocal =
-        done.where((c) => isLocalChoice(c, node.id, story)).toList();
+    final local = choices
+        .where((c) => isLocalChoice(c, node.id, story))
+        .toList();
+    final onward = choices
+        .where((c) => !isLocalChoice(c, node.id, story))
+        .toList();
+    final doneLocal = done
+        .where((c) => isLocalChoice(c, node.id, story))
+        .toList();
     List<StoryChoice> of(_HubCategory? category) =>
         local.where((c) => _hubCategoryFor(c) == category).toList();
     List<StoryChoice> doneOf(Set<_HubCategory?> categories) => doneLocal
@@ -68,18 +71,25 @@ class _HubSections extends ConsumerWidget {
     final settlement = node.settlement;
     // Once the camp stands, it is where the party sleeps: resting in a town
     // means walking back to it.
-    final restsAtCamp = settlement != null &&
+    final restsAtCamp =
+        settlement != null &&
         !settlement.isCamp &&
         session.flags.contains(campFoundedFlag);
-    final travelsFromHere = !isExcursion &&
-        canReturnToCampFrom(node,
-            inExcursion: isExcursion, flags: session.flags);
-    final travelsOn = travelsFromHere &&
+    final travelsFromHere =
+        !isExcursion &&
+        canReturnToCampFrom(
+          node,
+          inExcursion: isExcursion,
+          flags: session.flags,
+        );
+    final travelsOn =
+        travelsFromHere &&
         ref.watch(knownPlacesProvider).any((p) => p.id != node.id);
     final ports = ref.watch(localizedDbProvider(portsSchema)).value;
     final shopsDb = ref.watch(localizedDbProvider(shopsSchema)).value;
     final zones = ref.watch(localizedDbProvider(zonesSchema)).value;
-    final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
+    final enemies =
+        ref.watch(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
     final port = settlement?.portId == null
         ? null
@@ -88,97 +98,104 @@ class _HubSections extends ConsumerWidget {
     final portShops = port == null || shopsDb == null
         ? const <String>[]
         : portShopIds(port)
-            .where((id) =>
-                shopsDb[id] is Map<String, dynamic> &&
-                !storyShopIds.contains(id))
-            .toList();
+              .where(
+                (id) =>
+                    shopsDb[id] is Map<String, dynamic> &&
+                    !storyShopIds.contains(id),
+              )
+              .toList();
     final portZones = port == null || zones == null
         ? const <String>[]
         : portZoneIds(port)
-            .where((id) => zones[id] is Map<String, dynamic>)
-            .toList();
+              .where((id) => zones[id] is Map<String, dynamic>)
+              .toList();
     final expeditionBlocked =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
 
     Widget doneRow(StoryChoice choice) => Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(
-            children: [
-              Icon(Icons.check_circle,
-                  size: IconSize.s16,
-                  color: Theme.of(context).colorScheme.outline),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  choice.textFor(french),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.outline,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                ),
-              ),
-            ],
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        children: [
+          Icon(
+            Icons.check_circle,
+            size: IconSize.s16,
+            color: Theme.of(context).colorScheme.outline,
           ),
-        );
-
-    Widget card(StoryChoice choice) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: _HubChoiceCard(
-            choice: choice,
-            story: story,
-            session: session,
-            currentNodeId: currentNodeId,
-            isExcursion: isExcursion,
-            french: french,
-          ),
-        );
-
-    Widget portShopTile(String shopId) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Card(
-            child: ListTile(
-              leading: ShopPixelIcon(shopId),
-              title: Text((shopsDb![shopId] as Map<String, dynamic>)['shopName']
-                      ?.toString() ??
-                  shopId),
-              subtitle: Text(
-                (shopsDb[shopId] as Map<String, dynamic>)['shopDescription']
-                        ?.toString() ??
-                    '',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => ShopDetailScreen(
-                    shopId: shopId,
-                    shop: shopsDb[shopId] as Map<String, dynamic>,
-                  ),
-                ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              choice.textFor(french),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.outline,
+                decoration: TextDecoration.lineThrough,
               ),
             ),
           ),
-        );
+        ],
+      ),
+    );
+
+    Widget card(StoryChoice choice) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: _HubChoiceCard(
+        choice: choice,
+        story: story,
+        session: session,
+        currentNodeId: currentNodeId,
+        isExcursion: isExcursion,
+        french: french,
+      ),
+    );
+
+    Widget portShopTile(String shopId) => Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        child: ListTile(
+          leading: ShopPixelIcon(shopId),
+          title: Text(
+            (shopsDb![shopId] as Map<String, dynamic>)['shopName']
+                    ?.toString() ??
+                shopId,
+          ),
+          subtitle: Text(
+            (shopsDb[shopId] as Map<String, dynamic>)['shopDescription']
+                    ?.toString() ??
+                '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ShopDetailScreen(
+                shopId: shopId,
+                shop: shopsDb[shopId] as Map<String, dynamic>,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
 
     Widget zoneTile(String zoneId) => ZoneCard(
-          zoneId: zoneId,
-          zone: zones![zoneId] as Map<String, dynamic>,
-          zones: zones,
-          enemies: enemies,
-          enabled: !expeditionBlocked,
-          onBegin: () async {
-            ref.read(expeditionActiveProvider.notifier).state = true;
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ExpeditionScreen(
-                    zoneId: zoneId,
-                    zone: zones[zoneId] as Map<String, dynamic>),
-              ),
-            );
-            ref.read(expeditionActiveProvider.notifier).state = false;
-          },
+      zoneId: zoneId,
+      zone: zones![zoneId] as Map<String, dynamic>,
+      zones: zones,
+      enemies: enemies,
+      enabled: !expeditionBlocked,
+      onBegin: () async {
+        ref.read(expeditionActiveProvider.notifier).state = true;
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ExpeditionScreen(
+              zoneId: zoneId,
+              zone: zones[zoneId] as Map<String, dynamic>,
+            ),
+          ),
         );
+        ref.read(expeditionActiveProvider.notifier).state = false;
+      },
+    );
 
     // The place's activities, a group per kind: each is a tab of its own
     // (see _HubTab), and All lists them one under the other.
@@ -227,20 +244,20 @@ class _HubSections extends ConsumerWidget {
     final storedTab = ref.watch(_hubTabProvider);
     final tab =
         storedTab?.$1 == node.id && groups.any((g) => g.id == storedTab!.$2)
-            ? storedTab!.$2
-            : 'all';
+        ? storedTab!.$2
+        : 'all';
     final tabbed = groups.length > 1;
 
     Widget header(_HubGroup group) => Padding(
-          padding: const EdgeInsets.only(top: 12, bottom: 8),
-          child: Row(
-            children: [
-              Icon(group.icon, size: IconSize.s16),
-              const SizedBox(width: 6),
-              Text(group.title, style: Theme.of(context).textTheme.titleMedium),
-            ],
-          ),
-        );
+      padding: const EdgeInsets.only(top: 12, bottom: 8),
+      child: Row(
+        children: [
+          Icon(group.icon, size: IconSize.s16),
+          const SizedBox(width: 6),
+          Text(group.title, style: Theme.of(context).textTheme.titleMedium),
+        ],
+      ),
+    );
     final services = <Widget>[
       for (final group in groups)
         if (!tabbed || tab == 'all' || tab == group.id) ...[
@@ -253,16 +270,16 @@ class _HubSections extends ConsumerWidget {
     ];
 
     Widget tabChip(String id, String label, int count) => Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: ChoiceChip(
-            key: Key('hub_tab_$id'),
-            label: Text(count > 0 ? '$label $count' : label),
-            selected: tab == id,
-            showCheckmark: false,
-            onSelected: (_) =>
-                ref.read(_hubTabProvider.notifier).state = (node.id, id),
-          ),
-        );
+      padding: const EdgeInsets.only(right: 6),
+      child: ChoiceChip(
+        key: Key('hub_tab_$id'),
+        label: Text(count > 0 ? '$label $count' : label),
+        selected: tab == id,
+        showCheckmark: false,
+        onSelected: (_) =>
+            ref.read(_hubTabProvider.notifier).state = (node.id, id),
+      ),
+    );
 
     final onwardButtons = [
       for (final choice in onward)
@@ -288,8 +305,12 @@ class _HubSections extends ConsumerWidget {
             dense: true,
             visualDensity: VisualDensity.compact,
             leading: const Icon(Icons.logout),
-            title: Text(tr(ref, 'leave_settlement_title')
-                .replaceAll('{place}', settlement.nameFor(french))),
+            title: Text(
+              tr(
+                ref,
+                'leave_settlement_title',
+              ).replaceAll('{place}', settlement.nameFor(french)),
+            ),
             children: onwardButtons,
           ),
         )
@@ -300,8 +321,10 @@ class _HubSections extends ConsumerWidget {
             children: [
               const Icon(Icons.arrow_forward, size: IconSize.s16),
               const SizedBox(width: 6),
-              Text(tr(ref, 'hub_onward_section'),
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                tr(ref, 'hub_onward_section'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
             ],
           ),
         ),
@@ -377,16 +400,22 @@ class _HubSections extends ConsumerWidget {
             ),
           IconButton(
             key: const Key('hub_rest'),
-            tooltip:
-                tr(ref, restsAtCamp ? 'rest_at_camp_button' : 'rest_button'),
+            tooltip: tr(
+              ref,
+              restsAtCamp ? 'rest_at_camp_button' : 'rest_button',
+            ),
             icon: const Icon(Icons.local_fire_department_outlined),
-            onPressed: () => restTheNight(context, ref,
-                message: tr(
-                    ref,
-                    restsAtCamp
-                        ? 'party_rested_at_camp_message'
-                        : 'party_rested_message'),
-                atCamp: restsAtCamp),
+            onPressed: () => restTheNight(
+              context,
+              ref,
+              message: tr(
+                ref,
+                restsAtCamp
+                    ? 'party_rested_at_camp_message'
+                    : 'party_rested_message',
+              ),
+              atCamp: restsAtCamp,
+            ),
           ),
         ],
       ),
@@ -417,7 +446,8 @@ class _HubSections extends ConsumerWidget {
                       OutlinedButton.icon(
                         key: const Key('place_travel_on'),
                         style: OutlinedButton.styleFrom(
-                            visualDensity: VisualDensity.compact),
+                          visualDensity: VisualDensity.compact,
+                        ),
                         onPressed: () => showInkSheet<void>(
                           context: context,
                           builder: (_) => SafeArea(
@@ -426,10 +456,12 @@ class _HubSections extends ConsumerWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(tr(ref, 'travel_on_title'),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleLarge),
+                                  Text(
+                                    tr(ref, 'travel_on_title'),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
+                                  ),
                                   const SizedBox(height: 8),
                                   TravelOnList(fromNodeId: node.id),
                                 ],
@@ -437,8 +469,10 @@ class _HubSections extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        icon: const Icon(Icons.signpost_outlined,
-                            size: IconSize.s16),
+                        icon: const Icon(
+                          Icons.signpost_outlined,
+                          size: IconSize.s16,
+                        ),
                         label: Text(tr(ref, 'travel_on_button')),
                       ),
                   ],
@@ -548,12 +582,16 @@ class _EnterPlaceButton extends ConsumerWidget {
               key: const Key('hub_enter'),
               style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
               onPressed: onEnter,
-              icon: Icon(place.isCamp
-                  ? Icons.local_fire_department_outlined
-                  : Icons.location_city_outlined),
+              icon: Icon(
+                place.isCamp
+                    ? Icons.local_fire_department_outlined
+                    : Icons.location_city_outlined,
+              ),
               label: Text(
-                tr(ref, again ? 'hub_back_button' : 'hub_enter_button')
-                    .replaceAll('{place}', name),
+                tr(
+                  ref,
+                  again ? 'hub_back_button' : 'hub_enter_button',
+                ).replaceAll('{place}', name),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -590,14 +628,17 @@ void _showSettlementArrival(
   final name = settlement.nameFor(french);
   // After the founding, the camp is home: arriving there is coming back,
   // and a town is somewhere away from it.
-  final campFounded =
-      ref.read(playerSessionProvider).flags.contains(campFoundedFlag);
+  final campFounded = ref
+      .read(playerSessionProvider)
+      .flags
+      .contains(campFoundedFlag);
   final bodyKey = campFounded ? 'arrival_town_away_body' : 'arrival_town_body';
   // The first place reached in a chapter also says what the region is going
   // through (see chapter_conditions.dart), once.
   final chapter = ref.read(reachedChapterProvider);
   final condition = ref.read(chapterConditionProvider);
-  final showCondition = condition != null &&
+  final showCondition =
+      condition != null &&
       !ref
           .read(playerSessionProvider)
           .flags
@@ -625,9 +666,13 @@ void _showSettlementArrival(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (portText.isNotEmpty) ...[
-              Text(portText,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+              Text(
+                portText,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  height: 1.4,
+                ),
+              ),
               const SizedBox(height: 12),
             ],
             Text(
@@ -639,37 +684,55 @@ void _showSettlementArrival(
               Row(
                 key: const ValueKey('arrival_condition'),
                 children: [
-                  Icon(Icons.flag_outlined,
-                      size: IconSize.s16, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.flag_outlined,
+                    size: IconSize.s16,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr(ref, 'condition_line')
-                          .replaceAll('{name}', condition.nameFor(french)),
+                      tr(
+                        ref,
+                        'condition_line',
+                      ).replaceAll('{name}', condition.nameFor(french)),
                       style: theme.textTheme.titleSmall,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              Text(condition.arrivalFor(french),
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(fontStyle: FontStyle.italic, height: 1.4)),
+              Text(
+                condition.arrivalFor(french),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  height: 1.4,
+                ),
+              ),
               const SizedBox(height: 8),
-              Text(condition.effectFor(french),
-                  style: theme.textTheme.bodyMedium),
+              Text(
+                condition.effectFor(french),
+                style: theme.textTheme.bodyMedium,
+              ),
               const SizedBox(height: 4),
-              Text(tr(ref, 'condition_where'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(
+                tr(ref, 'condition_where'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ],
         ),
         actions: [
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(tr(ref,
-                campFounded ? 'arrival_away_button' : 'arrival_town_button')),
+            child: Text(
+              tr(
+                ref,
+                campFounded ? 'arrival_away_button' : 'arrival_town_button',
+              ),
+            ),
           ),
         ],
       );
@@ -700,15 +763,25 @@ class _HubChoiceCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mainQuestShut = _mainQuestShut(ref, choice, isExcursion);
-    final locked = mainQuestShut ||
-        _isChoiceLocked(choice, story, session, isExcursion,
-            world: ref.watch(coastGateWorldProvider),
-            shutWays: ref.watch(lockedStoryWaysProvider));
+    final locked =
+        mainQuestShut ||
+        _isChoiceLocked(
+          choice,
+          story,
+          session,
+          isExcursion,
+          world: ref.watch(coastGateWorldProvider),
+          shutWays: ref.watch(lockedStoryWaysProvider),
+        );
     final lockedLabel = locked
-        ? storyChoiceLockedText(ref, choice, session,
+        ? storyChoiceLockedText(
+            ref,
+            choice,
+            session,
             isExcursion: isExcursion,
             french: french,
-            mainQuestShut: mainQuestShut)
+            mainQuestShut: mainQuestShut,
+          )
         : null;
     final label = (lockedLabel?.isNotEmpty ?? false)
         ? lockedLabel!
@@ -723,12 +796,14 @@ class _HubChoiceCard extends ConsumerWidget {
     final roster = isExcursion
         ? null
         : _fightRosterFor(
-            choice, ref.watch(localizedDbProvider(enemiesSchema)).value);
+            choice,
+            ref.watch(localizedDbProvider(enemiesSchema)).value,
+          );
     final subtitle = choice.hasAbilityCheck
         ? '${tr(ref, '${choice.checkAbility}_label')} DC ${choice.checkDC ?? 10}'
         : roster == null
-            ? null
-            : tr(ref, 'choice_fight_roster').replaceAll('{roster}', roster);
+        ? null
+        : tr(ref, 'choice_fight_roster').replaceAll('{roster}', roster);
     final hint = isExcursion ? '' : choicePoliticsHint(ref, choice);
 
     return Card(
@@ -749,15 +824,15 @@ class _HubChoiceCard extends ConsumerWidget {
         onTap: locked
             ? null
             : () => _selectChoice(
-                  context: context,
-                  ref: ref,
-                  choice: choice,
-                  story: story,
-                  session: session,
-                  currentNodeId: currentNodeId,
-                  isExcursion: isExcursion,
-                  french: french,
-                ),
+                context: context,
+                ref: ref,
+                choice: choice,
+                story: story,
+                session: session,
+                currentNodeId: currentNodeId,
+                isExcursion: isExcursion,
+                french: french,
+              ),
       ),
     );
   }
@@ -817,14 +892,17 @@ class _DetourContextCard extends ConsumerWidget {
                     Text(
                       note!,
                       style: theme.textTheme.bodySmall?.copyWith(
-                          color: onColor, fontStyle: FontStyle.italic),
+                        color: onColor,
+                        fontStyle: FontStyle.italic,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 4),
                   Text(
                     tr(ref, 'detour_resumes'),
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: onColor.withValues(alpha: 0.8)),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: onColor.withValues(alpha: 0.8),
+                    ),
                   ),
                 ],
               ),

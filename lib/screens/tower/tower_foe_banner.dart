@@ -172,54 +172,65 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(towerBonfireNext(ref, names),
-              key: const Key('tower_foe_banner_name'),
-              style: theme.textTheme.labelMedium?.copyWith(color: inkPaper)),
+          Text(
+            towerBonfireNext(ref, names),
+            key: const Key('tower_foe_banner_name'),
+            style: theme.textTheme.labelMedium?.copyWith(color: inkPaper),
+          ),
           if (_info && widget.readable)
             for (final (i, f) in foes.indexed) ...[
               const SizedBox(height: 3),
               Text(
-                  [
-                    if (foes.length > 1) f.name,
-                    if (f.words.isNotEmpty) f.words,
-                    if (f.windUp != null) f.windUp!,
-                  ].join(' · '),
-                  // One key each (a pack's lines).
-                  key: Key(i == 0
-                      ? 'tower_foe_banner_info'
-                      : 'tower_foe_banner_info_$i'),
-                  style: theme.textTheme.bodySmall?.copyWith(color: inkPaper)),
+                [
+                  if (foes.length > 1) f.name,
+                  if (f.words.isNotEmpty) f.words,
+                  if (f.windUp != null) f.windUp!,
+                ].join(' · '),
+                // One key each (a pack's lines).
+                key: Key(
+                  i == 0 ? 'tower_foe_banner_info' : 'tower_foe_banner_info_$i',
+                ),
+                style: theme.textTheme.bodySmall?.copyWith(color: inkPaper),
+              ),
             ]
           else
-            Text(tr(ref, 'tower_banner_unread'),
-                key: const Key('tower_foe_banner_unread'),
-                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+            Text(
+              tr(ref, 'tower_banner_unread'),
+              key: const Key('tower_foe_banner_unread'),
+              style: theme.textTheme.bodySmall?.copyWith(color: inkSand),
+            ),
           if (widget.traits.isNotEmpty) ...[
             const SizedBox(height: 3),
-            Text(widget.traits,
-                key: const Key('tower_foe_banner_traits'),
-                style: theme.textTheme.bodySmall?.copyWith(color: inkSand)),
+            Text(
+              widget.traits,
+              key: const Key('tower_foe_banner_traits'),
+              style: theme.textTheme.bodySmall?.copyWith(color: inkSand),
+            ),
           ],
           if (widget.afterDetail case final d? when !widget.climb) ...[
             const SizedBox(height: 3),
-            Text(d,
-                key: const Key('tower_foe_banner_after_detail'),
-                style: theme.textTheme.bodySmall?.copyWith(color: inkGold)),
+            Text(
+              d,
+              key: const Key('tower_foe_banner_after_detail'),
+              style: theme.textTheme.bodySmall?.copyWith(color: inkGold),
+            ),
           ],
         ],
       ),
     );
     // A tap anywhere off the banner puts its plate away.
     return TapRegion(
-        onTapOutside: (_) {
-          if (_selected) {
-            setState(() {
-              _selected = false;
-              _info = false;
-            });
-          }
-        },
-        child: Stack(clipBehavior: Clip.none, children: [
+      onTapOutside: (_) {
+        if (_selected) {
+          setState(() {
+            _selected = false;
+            _info = false;
+          });
+        }
+      },
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
           GestureDetector(
             key: const Key('tower_foe_banner'),
             behavior: HitTestBehavior.opaque,
@@ -232,76 +243,101 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             child: SizedBox(
               width: towerFoeBannerWidth,
               height: towerFoeBannerHeight,
-              child: Stack(children: [
-                // Art's cloth, swaying in the draught by the fire.
-                Positioned.fill(
+              child: Stack(
+                children: [
+                  // Art's cloth, swaying in the draught by the fire.
+                  Positioned.fill(
                     // The swaying cloth on its own layer.
                     child: RepaintBoundary(
-                        child: _BannerCloth(
-                            family: towerFoeBannerFamily(foes.first.id)))),
-                // The shadow of the coming foe on the plain middle of the cloth.
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: _flag(foes.first.id) ? 18 : 40,
-                  child: Padding(
-                    padding:
-                        EdgeInsets.only(left: _flag(foes.first.id) ? 20 : 0),
-                    child: Column(children: [
-                      SizedBox(
-                        width: 34,
-                        height: 34,
-                        child: ColorFiltered(
-                          // Black on the cloth; the void's own is black too, so its
-                          // shadow is a pale grey that shows on it.
-                          colorFilter: ColorFilter.mode(
-                              towerFoeBannerFamily(foes.first.id) == 'void'
-                                  ? const Color(0xFF8A8FA0)
-                                  : inkBlack,
-                              BlendMode.srcATop),
-                          child: Image.asset(
-                              'assets/icons/enemies/${foes.first.id}.png',
-                              fit: BoxFit.contain,
-                              filterQuality: FilterQuality.none,
-                              errorBuilder: (_, __, ___) => const Center(
-                                  child: Text('?',
-                                      style: TextStyle(
-                                          color: inkBlack, fontSize: 22)))),
-                        ),
-                      ),
-                      if (foes.length > 1)
-                        Text('×${foes.length}',
-                            key: const Key('tower_foe_banner_count'),
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: inkPaper)),
-                    ]),
-                  ),
-                ),
-                if (widget.marks.isNotEmpty)
-                  Positioned(
-                    left: _flag(foes.first.id) ? 20 : 0,
-                    right: 0,
-                    bottom: 8,
-                    child: Center(
-                      child: Container(
-                        key: const Key('tower_foe_banner_marks'),
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                            color: inkBlack.withValues(alpha: 0.6),
-                            borderRadius: BorderRadius.circular(3)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          for (final m in widget.marks)
-                            Semantics(
-                                label: m.label,
-                                child: Icon(m.icon,
-                                    key: Key('tower_banner_mark_${m.id}'),
-                                    size: IconSize.s16,
-                                    color: inkGold)),
-                        ]),
+                      child: _BannerCloth(
+                        family: towerFoeBannerFamily(foes.first.id),
                       ),
                     ),
                   ),
-              ]),
+                  // The shadow of the coming foe on the plain middle of the cloth.
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: _flag(foes.first.id) ? 18 : 40,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: _flag(foes.first.id) ? 20 : 0,
+                      ),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: ColorFiltered(
+                              // Black on the cloth; the void's own is black too, so its
+                              // shadow is a pale grey that shows on it.
+                              colorFilter: ColorFilter.mode(
+                                towerFoeBannerFamily(foes.first.id) == 'void'
+                                    ? const Color(0xFF8A8FA0)
+                                    : inkBlack,
+                                BlendMode.srcATop,
+                              ),
+                              child: Image.asset(
+                                'assets/icons/enemies/${foes.first.id}.png',
+                                fit: BoxFit.contain,
+                                filterQuality: FilterQuality.none,
+                                errorBuilder: (_, __, ___) => const Center(
+                                  child: Text(
+                                    '?',
+                                    style: TextStyle(
+                                      color: inkBlack,
+                                      fontSize: 22,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          if (foes.length > 1)
+                            Text(
+                              '×${foes.length}',
+                              key: const Key('tower_foe_banner_count'),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: inkPaper,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (widget.marks.isNotEmpty)
+                    Positioned(
+                      left: _flag(foes.first.id) ? 20 : 0,
+                      right: 0,
+                      bottom: 8,
+                      child: Center(
+                        child: Container(
+                          key: const Key('tower_foe_banner_marks'),
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: inkBlack.withValues(alpha: 0.6),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              for (final m in widget.marks)
+                                Semantics(
+                                  label: m.label,
+                                  child: Icon(
+                                    m.icon,
+                                    key: Key('tower_banner_mark_${m.id}'),
+                                    size: IconSize.s16,
+                                    color: inkGold,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           // What the banner does and whom it leads to, small, just above
@@ -312,12 +348,14 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
             Positioned(
               // Centred over the banner, shifted left to keep 10 dp from the
               // screen's edge.
-              left: (towerFoeBannerWidth - _captionWidth) / 2 +
+              left:
+                  (towerFoeBannerWidth - _captionWidth) / 2 +
                   math.min(
-                      0.0,
-                      widget.edgeRoom -
-                          10 -
-                          (_captionWidth - towerFoeBannerWidth) / 2),
+                    0.0,
+                    widget.edgeRoom -
+                        10 -
+                        (_captionWidth - towerFoeBannerWidth) / 2,
+                  ),
               bottom: towerFoeBannerHeight + 4,
               child: IgnorePointer(
                 // Only what fits between the floor's content and the banner:
@@ -327,32 +365,35 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                   valueListenable: towerContentFoot,
                   builder: (context, foot, _) {
                     final wordStyle = theme.textTheme.labelMedium?.copyWith(
-                        color: inkPaper,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.6,
-                        shadows: _halo);
+                      color: inkPaper,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.6,
+                      shadows: _halo,
+                    );
                     final namesStyle = theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 11,
-                        height: 1.2,
-                        color: inkPaper,
-                        shadows: _halo);
+                      fontSize: 11,
+                      height: 1.2,
+                      color: inkPaper,
+                      shadows: _halo,
+                    );
                     final word = tr(
-                        ref,
-                        widget.climb
-                            ? 'tower_banner_climb'
-                            : 'tower_banner_fight');
-                    final room =
-                        widget.roomFree ? double.infinity : _roomAbove(foot);
+                      ref,
+                      widget.climb
+                          ? 'tower_banner_climb'
+                          : 'tower_banner_fight',
+                    );
+                    final room = widget.roomFree
+                        ? double.infinity
+                        : _roomAbove(foot);
                     final dir = Directionality.of(context);
                     final scale = MediaQuery.textScalerOf(context);
                     double tall(String text, TextStyle? style, int lines) =>
                         (TextPainter(
-                                text: TextSpan(text: text, style: style),
-                                textDirection: dir,
-                                textScaler: scale,
-                                maxLines: lines)
-                              ..layout(maxWidth: _captionWidth))
-                            .height;
+                          text: TextSpan(text: text, style: style),
+                          textDirection: dir,
+                          textScaler: scale,
+                          maxLines: lines,
+                        )..layout(maxWidth: _captionWidth)).height;
                     final wordH = tall(word, wordStyle, 1);
                     final namesH = tall(names.join(', '), namesStyle, 2);
                     final showWord = room >= wordH;
@@ -361,48 +402,68 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
                     return SizedBox(
                       width: _captionWidth,
                       child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(word,
-                                key: const Key('tower_foe_banner_word'),
-                                style: wordStyle),
-                            if (widget.after case final a? when !widget.climb)
-                              Padding(
-                                key: const Key('tower_foe_banner_after'),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 2),
-                                child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.casino_outlined,
-                                          size: IconSize.s16, color: inkGold),
-                                      const SizedBox(width: 3),
-                                      Text(a,
-                                          maxLines: 1,
-                                          softWrap: false,
-                                          style: wordStyle?.copyWith(
-                                              color: inkGold, fontSize: 12)),
-                                    ]),
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            word,
+                            key: const Key('tower_foe_banner_word'),
+                            style: wordStyle,
+                          ),
+                          if (widget.after case final a? when !widget.climb)
+                            Padding(
+                              key: const Key('tower_foe_banner_after'),
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.casino_outlined,
+                                    size: IconSize.s16,
+                                    color: inkGold,
+                                  ),
+                                  const SizedBox(width: 3),
+                                  Text(
+                                    a,
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    style: wordStyle?.copyWith(
+                                      color: inkGold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            if (widget.elite && !widget.climb)
-                              Text(tr(ref, 'tower_floor_elite'),
-                                  key: const Key('tower_foe_banner_elite'),
-                                  style: wordStyle?.copyWith(
-                                      color: inkGold, fontSize: 11)),
-                            if (widget.guardian && !widget.climb)
-                              Text(tr(ref, 'tower_banner_guardian'),
-                                  key: const Key('tower_foe_banner_guardian'),
-                                  style: wordStyle?.copyWith(
-                                      color: inkGold, fontSize: 11)),
-                            if (showNames)
-                              Text(names.join(', '),
-                                  key: const Key('tower_foe_banner_names'),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: namesStyle),
-                          ]),
+                            ),
+                          if (widget.elite && !widget.climb)
+                            Text(
+                              tr(ref, 'tower_floor_elite'),
+                              key: const Key('tower_foe_banner_elite'),
+                              style: wordStyle?.copyWith(
+                                color: inkGold,
+                                fontSize: 11,
+                              ),
+                            ),
+                          if (widget.guardian && !widget.climb)
+                            Text(
+                              tr(ref, 'tower_banner_guardian'),
+                              key: const Key('tower_foe_banner_guardian'),
+                              style: wordStyle?.copyWith(
+                                color: inkGold,
+                                fontSize: 11,
+                              ),
+                            ),
+                          if (showNames)
+                            Text(
+                              names.join(', '),
+                              key: const Key('tower_foe_banner_names'),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: namesStyle,
+                            ),
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -413,9 +474,14 @@ class _TowerFoeBannerState extends ConsumerState<TowerFoeBanner> {
               right: 0,
               bottom: towerFoeBannerHeight + 6,
               child: GestureDetector(
-                  behavior: HitTestBehavior.opaque, onTap: _tap, child: plate),
+                behavior: HitTestBehavior.opaque,
+                onTap: _tap,
+                child: plate,
+              ),
             ),
-        ]));
+        ],
+      ),
+    );
   }
 }
 
@@ -451,8 +517,10 @@ class _BannerClothState extends State<_BannerCloth>
     with SingleTickerProviderStateMixin {
   static const int _frames = 9;
   static const Duration _loop = Duration(milliseconds: 130 * 16);
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: _loop);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: _loop,
+  );
 
   @override
   void didChangeDependencies() {
@@ -480,22 +548,23 @@ class _BannerClothState extends State<_BannerCloth>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) => ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topLeft,
-            minWidth: 0,
-            maxWidth: 64 * _bannerK * _frames,
-            child: Transform.translate(
-              offset: Offset(-64 * _bannerK * _frame, 0),
-              child: Image.asset(
-                  'assets/visuals/tower_banners/banner_${widget.family}.png',
-                  height: 96 * _bannerK,
-                  fit: BoxFit.fitHeight,
-                  filterQuality: FilterQuality.none,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-            ),
+    animation: _c,
+    builder: (context, _) => ClipRect(
+      child: OverflowBox(
+        alignment: Alignment.topLeft,
+        minWidth: 0,
+        maxWidth: 64 * _bannerK * _frames,
+        child: Transform.translate(
+          offset: Offset(-64 * _bannerK * _frame, 0),
+          child: Image.asset(
+            'assets/visuals/tower_banners/banner_${widget.family}.png',
+            height: 96 * _bannerK,
+            fit: BoxFit.fitHeight,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }

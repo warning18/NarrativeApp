@@ -18,16 +18,18 @@ void main() {
       .cast<Map<String, dynamic>>();
   const baseDamage = 3;
 
-  FaceSkillChoice choose(int face, String skill,
-          {Map<String, String> assignments = const {}}) =>
-      faceSkillChoice(
-        faces: faces,
-        assignments: assignments,
-        faceIndex: face,
-        candidateId: skill,
-        skills: skills,
-        baseDamage: baseDamage,
-      );
+  FaceSkillChoice choose(
+    int face,
+    String skill, {
+    Map<String, String> assignments = const {},
+  }) => faceSkillChoice(
+    faces: faces,
+    assignments: assignments,
+    faceIndex: face,
+    candidateId: skill,
+    skills: skills,
+    baseDamage: baseDamage,
+  );
 
   test('the numbers are the fight\'s own: a Slash, a Heavy Blow', () {
     final slash = faceOutputWith(faces, 0, null, skills, baseDamage: 3);
@@ -63,16 +65,23 @@ void main() {
     expect(first.allowed, isTrue);
     expect(first.maxFaces, 1);
     expect(first.usedFaces, 0);
-    final second =
-        choose(1, 'warrior_whirlwind', assignments: {'0': 'warrior_whirlwind'});
+    final second = choose(
+      1,
+      'warrior_whirlwind',
+      assignments: {'0': 'warrior_whirlwind'},
+    );
     expect(second.allowed, isFalse);
     expect(second.block, FaceChoiceBlock.rarityLimit);
     expect(second.full, isTrue);
     // Moved, not doubled: the face it is on can take it again.
     expect(
-        choose(0, 'warrior_whirlwind', assignments: {'0': 'warrior_whirlwind'})
-            .block,
-        FaceChoiceBlock.alreadyThere);
+      choose(
+        0,
+        'warrior_whirlwind',
+        assignments: {'0': 'warrior_whirlwind'},
+      ).block,
+      FaceChoiceBlock.alreadyThere,
+    );
   });
 
   test('a fixed face takes nothing, and says so', () {

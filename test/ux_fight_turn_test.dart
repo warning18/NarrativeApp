@@ -45,22 +45,32 @@ void main() {
   });
 
   test('a foe takes about 1.95 s', () {
-    expect(foeActGlowMs + foeActBlowMs + foeActPauseMs, 1950,
-        reason: 'lit .35, flight .30, number .45, bar .40, beat .45');
+    expect(
+      foeActGlowMs + foeActBlowMs + foeActPauseMs,
+      1950,
+      reason: 'lit .35, flight .30, number .45, bar .40, beat .45',
+    );
     expect(foeActBlowMs, foeFlightMs + foeNumberMs + foeBarMs);
     expect(foeThrowBannerMs + foeThrowTumbleMs + foeThrowReadMs, 1950);
     // Your own action alone: glow .30, flight .35, number .45, bar .40, beat
     // .40.
     expect(playerActMs, 1900);
-    expect(playerActGlowMs + playerFlightMs + playerNumberMs, 1100,
-        reason: 'the bar moves 1.1 s after the action starts');
+    expect(
+      playerActGlowMs + playerFlightMs + playerNumberMs,
+      1100,
+      reason: 'the bar moves 1.1 s after the action starts',
+    );
     expect(foeBeatTime(1950, speed: DiceSpeed.normal).inMilliseconds, 1950);
     // The Dice speed divides it.
     expect(foeBeatTime(1950, speed: DiceSpeed.quad).inMilliseconds, 487);
   });
 
-  Future<void> openFight(WidgetTester tester, TowerRun run,
-      {bool tapEnter = true, bool tapLate = false}) async {
+  Future<void> openFight(
+    WidgetTester tester,
+    TowerRun run, {
+    bool tapEnter = true,
+    bool tapLate = false,
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -71,16 +81,21 @@ void main() {
     usePhone(tester, const Size(412, 860));
     // The fight's dice and dodges seeded: the foe's blow lands the same way
     // each run.
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(10);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
     await settle(6);
     Future<void> tapKey(String k, {bool light = false}) async {
       final f = find.byKey(Key(k));
@@ -108,7 +123,8 @@ void main() {
           find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
       for (var i = 0; i < 100 && !begun(); i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await tester.pump(const Duration(milliseconds: 20));
       }
     }
@@ -120,11 +136,12 @@ void main() {
     for (var seed = 5; seed < 200; seed++) {
       // Rules 21: the early floors a forced ambush (none from rules 22).
       final run = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 21,
-          data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 21,
+        data: data,
+      );
       if (towerFloorOf(run, data).ambush) return run;
     }
     throw StateError('no ambush floor');
@@ -132,19 +149,20 @@ void main() {
 
   /// The health numbers on the bars ("12 / 14"), as a set.
   Set<String> barTexts() => {
-        for (final e in find
-            .byWidgetPredicate((w) =>
-                w is Text && RegExp(r'^\d+ / \d+$').hasMatch(w.data ?? ''))
+    for (final e
+        in find
+            .byWidgetPredicate(
+              (w) => w is Text && RegExp(r'^\d+ / \d+$').hasMatch(w.data ?? ''),
+            )
             .evaluate())
-          (e.widget as Text).data!,
-      };
+      (e.widget as Text).data!,
+  };
 
   // The foes' dice thrown across the board and the drawn figures: today's
   // page only (the Tower's own has neither, UX-2, 24 December 2026).
   group('today\'s page', () {
     pinTodaysFightPage();
-    testWidgets(
-        'an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
+    testWidgets('an ambush opens with the foes\' throw; the foe acts about 1.5 s, and '
         'its number pops before the bar moves', (tester) async {
       // Enter battle is tapped as the first frame of the fight opens: the ambush's
       // throw is watched from there.
@@ -153,11 +171,14 @@ void main() {
       var tray = false, banner = false;
       for (var i = 0; i < 300 && !tray; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await tester.pump(const Duration(milliseconds: 50));
         tray = find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty;
-        banner |=
-            find.byKey(const Key('foe_turn_banner')).evaluate().isNotEmpty;
+        banner |= find
+            .byKey(const Key('foe_turn_banner'))
+            .evaluate()
+            .isNotEmpty;
       }
       expect(tray, isTrue, reason: 'the throw plays in an ambush too');
       expect(banner, isTrue);
@@ -169,7 +190,9 @@ void main() {
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 50));
         final dice = find.descendant(
-            of: find.byType(FoeDieThrow), matching: find.byType(FoeDieGlyph));
+          of: find.byType(FoeDieThrow),
+          matching: find.byType(FoeDieGlyph),
+        );
         if (dice.evaluate().isEmpty) continue;
         final r = tester.getRect(dice.first);
         firstSeen ??= r;
@@ -177,17 +200,27 @@ void main() {
       }
       expect(firstSeen, isNotNull);
       expect(lastSeen, isNotNull);
-      expect(firstSeen!.center, isNot(lastSeen!.center),
-          reason: 'the die travelled across the board');
-      expect(throwBox.inflate(2).contains(lastSeen.center), isTrue,
-          reason: 'and landed inside it');
+      expect(
+        firstSeen!.center,
+        isNot(lastSeen!.center),
+        reason: 'the die travelled across the board',
+      );
+      expect(
+        throwBox.inflate(2).contains(lastSeen.center),
+        isTrue,
+        reason: 'and landed inside it',
+      );
       // The throw (banner, tumble, read: about 1.95 s), then the foe acts: its
       // ring is lit 0.35 s before the blow, the number pops at the figure and
       // only then (about 0.75 s on) the bar moves.
       bool ringed() => find
-          .byWidgetPredicate((w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'foe_die_acting_',
+                ),
+          )
           .evaluate()
           .isNotEmpty;
       var guard = 0;
@@ -205,33 +238,45 @@ void main() {
         }
         if (!ringed()) ringGone = sinceRing;
       }
-      expect(barMoved, greaterThanOrEqualTo(900),
-          reason: 'the bar moves after the number, not with the blow');
+      expect(
+        barMoved,
+        greaterThanOrEqualTo(900),
+        reason: 'the bar moves after the number, not with the blow',
+      );
       expect(barMoved, lessThanOrEqualTo(1400));
-      expect(ringGone, inInclusiveRange(1350, 1700),
-          reason:
-              'lit 0.35 s, then the blow 1.15 s: about 1.5 s for the last foe');
+      expect(
+        ringGone,
+        inInclusiveRange(1350, 1700),
+        reason:
+            'lit 0.35 s, then the blow 1.15 s: about 1.5 s for the last foe',
+      );
       expect(find.byType(FightScreen), findsOneWidget);
       // Leave no timer pending.
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('the effects have the figures to land on (the Tower panels)',
-        (tester) async {
+    testWidgets('the effects have the figures to land on (the Tower panels)', (
+      tester,
+    ) async {
       await openFight(tester, ambushRun());
       for (var i = 0; i < 300; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await tester.pump(const Duration(milliseconds: 50));
         if (find.byType(FightFigures).evaluate().length >= 2) break;
       }
-      final figures =
-          tester.widgetList<FightFigures>(find.byType(FightFigures)).toList();
+      final figures = tester
+          .widgetList<FightFigures>(find.byType(FightFigures))
+          .toList();
       expect(figures, isNotEmpty);
       for (final f in figures) {
         for (final k in [...?f.allyKeys, ...?f.foeKeys]) {
-          expect(k.currentContext, isNotNull,
-              reason: 'a figure the effects can find');
+          expect(
+            k.currentContext,
+            isNotNull,
+            reason: 'a figure the effects can find',
+          );
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -239,71 +284,87 @@ void main() {
   });
 
   testWidgets(
-      'no roll until the foes\' turn is over: an ambush ignores the Roll '
-      'button from the throw to the last bar', (tester) async {
-    await openFight(tester, ambushRun());
-    FoesFight page() => FoesFight(tester);
-    bool tray() =>
-        find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
-        find.byKey(const Key('simple_foe_turn')).evaluate().isNotEmpty;
-    bool ring() => find
-        .byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('foe_die_acting_'))
-        .evaluate()
-        .isNotEmpty;
-    // The ambush (the throw, then each foe's blow) and the round after it
-    // (its own throw): no hand starts while the foes' banner or a lit chip
-    // is up.
-    var sawThrow = false, checked = 0;
-    for (var i = 0; i < 500; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-      final busy = tray() || ring();
-      if (tray()) sawThrow = true;
-      if (!busy || page().rollButton.evaluate().isEmpty) continue;
-      checked++;
-      expect(FoesFight.enabled(page().rollButton), isFalse,
-          reason: 'the Roll button is off while the foes throw and strike');
-    }
-    expect(sawThrow, isTrue);
-    expect(checked, greaterThan(5));
-    // The turn over, the hand is the player's again.
-    for (var i = 0; i < 100; i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    await tester.pumpWidget(const SizedBox());
-  });
+    'no roll until the foes\' turn is over: an ambush ignores the Roll '
+    'button from the throw to the last bar',
+    (tester) async {
+      await openFight(tester, ambushRun());
+      FoesFight page() => FoesFight(tester);
+      bool tray() =>
+          find.byKey(const Key('foe_dice_tray')).evaluate().isNotEmpty ||
+          find.byKey(const Key('simple_foe_turn')).evaluate().isNotEmpty;
+      bool ring() => find
+          .byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'foe_die_acting_',
+                ),
+          )
+          .evaluate()
+          .isNotEmpty;
+      // The ambush (the throw, then each foe's blow) and the round after it
+      // (its own throw): no hand starts while the foes' banner or a lit chip
+      // is up.
+      var sawThrow = false, checked = 0;
+      for (var i = 0; i < 500; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        final busy = tray() || ring();
+        if (tray()) sawThrow = true;
+        if (!busy || page().rollButton.evaluate().isEmpty) continue;
+        checked++;
+        expect(
+          FoesFight.enabled(page().rollButton),
+          isFalse,
+          reason: 'the Roll button is off while the foes throw and strike',
+        );
+      }
+      expect(sawThrow, isTrue);
+      expect(checked, greaterThan(5));
+      // The turn over, the hand is the player's again.
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
-      'once the first roll is on its way the Roll button stays off until '
-      'Reroll and Confirm appear (the landing beat spends no reroll)',
-      (tester) async {
-    await openFight(tester, ambushRun());
-    FoesFight page() => FoesFight(tester);
-    bool confirm() => FightPageDriver.of(tester).canConfirm;
-    var started = false;
-    for (var i = 0; i < 700 && !confirm(); i++) {
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
-      final enabled = FoesFight.enabled(page().rollButton);
-      if (enabled) {
-        // The hand is tapped as soon as it can be, as an impatient player
-        // would; nothing may be enabled again before Confirm shows.
-        expect(started, isFalse,
-            reason: 'Roll is enabled again in the landing beat');
-        await tester.tap(page().rollButton, warnIfMissed: false);
-        started = true;
+    'once the first roll is on its way the Roll button stays off until '
+    'Reroll and Confirm appear (the landing beat spends no reroll)',
+    (tester) async {
+      await openFight(tester, ambushRun());
+      FoesFight page() => FoesFight(tester);
+      bool confirm() => FightPageDriver.of(tester).canConfirm;
+      var started = false;
+      for (var i = 0; i < 700 && !confirm(); i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        final enabled = FoesFight.enabled(page().rollButton);
+        if (enabled) {
+          // The hand is tapped as soon as it can be, as an impatient player
+          // would; nothing may be enabled again before Confirm shows.
+          expect(
+            started,
+            isFalse,
+            reason: 'Roll is enabled again in the landing beat',
+          );
+          await tester.tap(page().rollButton, warnIfMissed: false);
+          started = true;
+        }
+        await tester.pump(const Duration(milliseconds: 50));
       }
-      await tester.pump(const Duration(milliseconds: 50));
-    }
-    expect(started, isTrue);
-    expect(confirm(), isTrue, reason: 'the first roll landed');
-    // Three rolls a round: after the first, two rerolls are left.
-    expect(FightPageDriver.of(tester).said(), contains('Reroll (2)'));
-    await tester.pumpWidget(const SizedBox());
-  });
+      expect(started, isTrue);
+      expect(confirm(), isTrue, reason: 'the first roll landed');
+      // Three rolls a round: after the first, two rerolls are left.
+      expect(FightPageDriver.of(tester).said(), contains('Reroll (2)'));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

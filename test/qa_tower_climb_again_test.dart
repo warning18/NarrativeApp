@@ -49,66 +49,94 @@ void main() {
       ('the same hero', ['tower_end_again_same']),
       ('another hero', _otherHero),
     ]) {
-      testWidgets('$name, $way: ${taps.length} tap(s) to the next first floor',
-          (tester) async {
-        mockTts();
-        final progress = const TowerProgress()
-            .copyWith(marks: 1, bestFloor: 2, runs: 1, wins: 1, heatWon: 1);
-        SharedPreferences.setMockInitialValues({
-          'app_language': 'en',
-          'tutorial_enabled': false,
-          towerMarksPrefsKey: jsonEncode(progress.toJson()),
-        });
-        usePhone(tester, const Size(412, 860));
-        final data = towerDataFromAssets();
-        final start = towerStart(
-                seed: 3, raceId: 'orc', professionId: 'rogue', data: data)
-            .copyWith(floor: 2, status: TowerStatus.dead);
-        final run = TowerRun.fromJson({...start.toJson(), 'heat': 2});
-        await tester.pumpWidget(ProviderScope(
-            child: MaterialApp(
+      testWidgets(
+        '$name, $way: ${taps.length} tap(s) to the next first floor',
+        (tester) async {
+          mockTts();
+          final progress = const TowerProgress().copyWith(
+            marks: 1,
+            bestFloor: 2,
+            runs: 1,
+            wins: 1,
+            heatWon: 1,
+          );
+          SharedPreferences.setMockInitialValues({
+            'app_language': 'en',
+            'tutorial_enabled': false,
+            towerMarksPrefsKey: jsonEncode(progress.toJson()),
+          });
+          usePhone(tester, const Size(412, 860));
+          final data = towerDataFromAssets();
+          final start = towerStart(
+            seed: 3,
+            raceId: 'orc',
+            professionId: 'rogue',
+            data: data,
+          ).copyWith(floor: 2, status: TowerStatus.dead);
+          final run = TowerRun.fromJson({...start.toJson(), 'heat': 2});
+          await tester.pumpWidget(
+            ProviderScope(
+              child: MaterialApp(
                 home: TowerEndScreen(
-                    run: run, progress: progress, fightLeft: fightLeft))));
-        Future<void> settle() async {
-          for (var i = 0; i < 20; i++) {
-            await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 30)));
-            await tester.pump(const Duration(milliseconds: 100));
+                  run: run,
+                  progress: progress,
+                  fightLeft: fightLeft,
+                ),
+              ),
+            ),
+          );
+          Future<void> settle() async {
+            for (var i = 0; i < 20; i++) {
+              await tester.runAsync(
+                () => Future<void>.delayed(const Duration(milliseconds: 30)),
+              );
+              await tester.pump(const Duration(milliseconds: 100));
+            }
           }
-        }
 
-        await settle();
-        final same = taps.length == 1;
-        var n = 0;
-        for (var key in taps) {
-          // The other hero's picks are the human warrior; the same hero's run
-          // is the orc rogue of the ended one.
-          final f = find.byKey(Key(key));
-          expect(f, findsOneWidget,
-              reason: 'tap ${n + 1}: no "$key" on the screen (the path '
-                  'changed: update this test and its header)');
-          await tester.ensureVisible(f);
-          await tester.tap(f, warnIfMissed: false);
-          n++;
           await settle();
-        }
-        expect(find.byKey(const Key('tower_end_floor')), findsNothing);
-        final prefs = await SharedPreferences.getInstance();
-        for (var i = 0;
+          final same = taps.length == 1;
+          var n = 0;
+          for (var key in taps) {
+            // The other hero's picks are the human warrior; the same hero's run
+            // is the orc rogue of the ended one.
+            final f = find.byKey(Key(key));
+            expect(
+              f,
+              findsOneWidget,
+              reason:
+                  'tap ${n + 1}: no "$key" on the screen (the path '
+                  'changed: update this test and its header)',
+            );
+            await tester.ensureVisible(f);
+            await tester.tap(f, warnIfMissed: false);
+            n++;
+            await settle();
+          }
+          expect(find.byKey(const Key('tower_end_floor')), findsNothing);
+          final prefs = await SharedPreferences.getInstance();
+          for (
+            var i = 0;
             i < 40 && prefs.getString(towerRunPrefsKey) == null;
-            i++) {
-          await settle();
-        }
-        final saved = jsonDecode(prefs.getString(towerRunPrefsKey)!)
-            as Map<String, dynamic>;
-        expect(saved['floor'], 1,
-            reason: 'the last tap starts the next climb on its first floor');
-        expect(saved['race'], same ? 'orc' : 'human');
-        expect(saved['profession'], same ? 'rogue' : 'warrior');
-        // The Heat: the ended climb's for the same hero; the door's pick (the
-        // highest open, 2 after a win at 1) for another.
-        expect(saved['heat'], 2);
-      });
+            i++
+          ) {
+            await settle();
+          }
+          final saved = jsonDecode(
+            prefs.getString(towerRunPrefsKey)!,
+          ) as Map<String, dynamic>;
+          expect(
+            saved['floor'],
+            1,
+            reason: 'the last tap starts the next climb on its first floor',
+          );
+          expect(saved['race'], same ? 'orc' : 'human');
+          expect(saved['profession'], same ? 'rogue' : 'warrior');
+          // The Heat: the ended climb's for the same hero; the door's pick (the
+          // highest open, 2 after a win at 1) for another.
+          expect(saved['heat'], 2);
+        },
+      );
     }
   }
 }

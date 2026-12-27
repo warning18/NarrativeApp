@@ -37,17 +37,25 @@ void main() {
   /// A new descent of [seed] standing on [node].
   TowerRun on(int seed, DescentNode node) {
     final start = descentStart(
-        seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final map = descentMapOfRun(start);
     final path = [node.id];
     var up = node;
     while (up.depth > 1) {
-      up = map.nodes.values
-          .firstWhere((p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+      up = map.nodes.values.firstWhere(
+        (p) => p.depth == up.depth - 1 && p.next.contains(up.id),
+      );
       path.insert(0, up.id);
     }
     return start.copyWith(
-        floor: node.depth, path: path, status: TowerStatus.climbing);
+      floor: node.depth,
+      path: path,
+      status: TowerStatus.climbing,
+    );
   }
 
   Iterable<(int, DescentNode)> early(DescentNodeKind kind) sync* {
@@ -84,24 +92,28 @@ void main() {
       final at = on(seed, node);
       final event = descentStopOf(at)?.event;
       if (event != DescentEvent.camp && event != DescentEvent.pool) continue;
-      final run =
-          descentChooseStop(at, data, event == DescentEvent.camp ? 0 : 1);
+      final run = descentChooseStop(
+        at,
+        data,
+        event == DescentEvent.camp ? 0 : 1,
+      );
       expect(descentStoreWaiting(run), isTrue);
       expect(run.floor, 3);
       expect(
-          towerLandingStepOf(run, data),
-          event == DescentEvent.camp
-              ? TowerLandingStep.store
-              : TowerLandingStep.event,
-          reason: '$seed ${node.id}');
+        towerLandingStepOf(run, data),
+        event == DescentEvent.camp
+            ? TowerLandingStep.store
+            : TowerLandingStep.event,
+        reason: '$seed ${node.id}',
+      );
       seen.add(event!);
     }
     expect(seen, hasLength(2));
   });
 
   testWidgets('the page at depth 3 shows no ambush tag', (tester) async {
-    final (seed, node) =
-        early(DescentNodeKind.fight).firstWhere((e) => e.$2.depth == 3);
+    final (seed, node) = early(DescentNodeKind.fight)
+        .firstWhere((e) => e.$2.depth == 3);
     final run = on(seed, node);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -112,7 +124,8 @@ void main() {
     });
     usePhone(tester, const Size(384, 832));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
     expect(find.byKey(const Key('tower_fight')), findsOneWidget);
     expect(find.text(trFor(AppLanguage.en, 'tower_ambush_tag')), findsNothing);

@@ -28,16 +28,18 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('the Tower fight, dice thrown', skip: shots == null,
-      (tester) async {
+  testWidgets('the Tower fight, dice thrown', skip: shots == null, (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     final dir = Directory('$shots/tower')..createSync(recursive: true);
     mockTts();
     final run = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: towerDataFromAssets());
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: towerDataFromAssets(),
+    );
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
@@ -45,7 +47,11 @@ void main() {
     final key = GlobalKey();
     usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(
-        RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+      RepaintBoundary(
+        key: key,
+        child: const ProviderScope(child: MyApp()),
+      ),
+    );
 
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
@@ -102,13 +108,16 @@ void main() {
         .writeAsStringSync(times.map((t) => t.toStringAsFixed(1)).join(' '));
     times.sort();
     File('${dir.path}/frame_ms.txt').writeAsStringSync(
-        'median ${times[times.length ~/ 2].toStringAsFixed(2)} ms, '
-        'p95 ${times[(times.length * 0.95).floor()].toStringAsFixed(2)} ms, '
-        'max ${times.last.toStringAsFixed(2)} ms over ${times.length} frames '
-        '(build+layout+paint of the whole screen, no raster, this machine)\n');
-    final dice = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+      'median ${times[times.length ~/ 2].toStringAsFixed(2)} ms, '
+      'p95 ${times[(times.length * 0.95).floor()].toStringAsFixed(2)} ms, '
+      'max ${times.last.toStringAsFixed(2)} ms over ${times.length} frames '
+      '(build+layout+paint of the whole screen, no raster, this machine)\n',
+    );
+    final dice = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+    );
     File('${dir.path}/dice_count.txt')
         .writeAsStringSync('${dice.evaluate().length}\n');
   });

@@ -18,32 +18,41 @@ void main() {
   Finder key(String k) => find.byKey(Key(k));
 
   testWidgets('calm only, on screen only, Got it reads it', (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {'tower_discovery_v1': '{"unlocked":[]}'});
+    SharedPreferences.setMockInitialValues({
+      'tower_discovery_v1': '{"unlocked":[]}',
+    });
     usePhone(tester, const Size(412, 892));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     final calm = ValueNotifier(false);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: ValueListenableBuilder<bool>(
-            valueListenable: calm,
-            builder: (_, c, __) => Stack(children: [
-              const Positioned(
-                  top: 300,
-                  left: 20,
-                  child: TowerVicaTarget(
-                      id: 'kept', child: SizedBox(width: 200, height: 48))),
-              TowerVicaDock(calm: c),
-            ]),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<bool>(
+              valueListenable: calm,
+              builder: (_, c, __) => Stack(
+                children: [
+                  const Positioned(
+                    top: 300,
+                    left: 20,
+                    child: TowerVicaTarget(
+                      id: 'kept',
+                      child: SizedBox(width: 200, height: 48),
+                    ),
+                  ),
+                  TowerVicaDock(calm: c),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ));
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    );
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pump();
     final d = container.read(towerDiscoveryProvider.notifier);
     // The odds' pips are not on this screen: their line waits.

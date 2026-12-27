@@ -23,7 +23,7 @@ void main() {
     const names = [
       (
         'Cassian Oriel, Regent of the Lantern',
-        'Cassian Oriel, Régent de la Lanterne'
+        'Cassian Oriel, Régent de la Lanterne',
       ),
       ('High Lantern-Bearer Orsolya Keld', 'Haute Porte-Lanterne Orsolya Keld'),
       ('Harbour Rat', 'Rat du port'),
@@ -36,49 +36,60 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       Widget block(String n, int i) => SizedBox(
-          width: slot,
-          height: 86,
-          child: FightBlock(
-            name: n,
-            plateColor: enemyGroups['dominion']!.color,
-            group: enemyGroups['dominion'],
-            rank: i == 0 ? FightRank.boss : FightRank.normal,
-            marks: [
-              FightMark(
-                  icon: elementIcon('Light'),
-                  text: '×3',
-                  weak: true,
-                  lit: i == 1),
-              FightMark(icon: elementIcon('Fire'), text: '×3', weak: true),
-              if (i != 2)
-                FightMark(icon: elementIcon('Ice'), text: '×½', weak: false),
-            ],
-            head: const SizedBox(),
-            bar: const SizedBox(height: 10),
-          ));
-      await tester.pumpWidget(RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme:
-              buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.light)),
-          home: Scaffold(
-            body: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(children: [
-                for (var fr = 0; fr < 2; fr++)
-                  for (var i = 0; i < names.length; i++)
-                    Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Align(
+        width: slot,
+        height: 86,
+        child: FightBlock(
+          name: n,
+          plateColor: enemyGroups['dominion']!.color,
+          group: enemyGroups['dominion'],
+          rank: i == 0 ? FightRank.boss : FightRank.normal,
+          marks: [
+            FightMark(
+              icon: elementIcon('Light'),
+              text: '×3',
+              weak: true,
+              lit: i == 1,
+            ),
+            FightMark(icon: elementIcon('Fire'), text: '×3', weak: true),
+            if (i != 2)
+              FightMark(icon: elementIcon('Ice'), text: '×½', weak: false),
+          ],
+          head: const SizedBox(),
+          bar: const SizedBox(height: 10),
+        ),
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAppTheme(
+              AppPalette.stitchedInk.schemeFor(Brightness.light),
+            ),
+            home: Scaffold(
+              body: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    for (var fr = 0; fr < 2; fr++)
+                      for (var i = 0; i < names.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: Align(
                             alignment: Alignment.centerLeft,
-                            child:
-                                block(fr == 0 ? names[i].$1 : names[i].$2, i))),
-              ]),
+                            child: block(
+                              fr == 0 ? names[i].$1 : names[i].$2,
+                              i,
+                            ),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       await tester.runAsync(() async {

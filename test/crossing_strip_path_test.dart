@@ -28,16 +28,22 @@ Map<String, dynamic> _table(String name) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
   final strips = RegionStrips.build(
-      geo: geo, chart: chartOf(MapShape.story), story: story);
+    geo: geo,
+    chart: chartOf(MapShape.story),
+    story: story,
+  );
   final routes = {
     for (final e in _table('land_routes').entries)
       e.key: LandRoute.fromJson(e.key, e.value as Map),
@@ -57,7 +63,7 @@ void main() {
         final path = stripPathOf(strips, geo, r);
         return [
           for (var d = 0; d < r.days; d++)
-            sceneWindowAt(pathXAt(path, (d + 0.5) / r.days)!)
+            sceneWindowAt(pathXAt(path, (d + 0.5) / r.days)!),
         ];
       }
 
@@ -79,47 +85,53 @@ void main() {
     expect(long, ['lantern_cliffs']);
   });
 
-  testWidgets('a crossing along a seam is painted by the camera',
-      (tester) async {
+  testWidgets('a crossing along a seam is painted by the camera', (
+    tester,
+  ) async {
     final camera = WorldCamera(strips.zones);
     final route = routes['camp_to_quarter']!;
     final path = stripPathOf(strips, geo, route);
     // The road runs over the border of the cliffs and the ruins.
     expect(camera.seamAt(path[1]) ?? camera.seamAt(path[2]), isNotNull);
     await tester.binding.setSurfaceSize(const Size(400, 800));
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: LandCrossingScreen(
-          route: route,
-          events: const {},
-          stripPath: path,
-          camera: camera,
-          random: Random(7),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: LandCrossingScreen(
+            route: route,
+            events: const {},
+            stripPath: path,
+            camera: camera,
+            random: Random(7),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('crossing_scene')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the camera travels to the next day instead of cutting',
-      (tester) async {
+  testWidgets('the camera travels to the next day instead of cutting', (
+    tester,
+  ) async {
     final camera = WorldCamera(strips.zones);
     final route = routes['camp_to_quarter']!;
     final path = stripPathOf(strips, geo, route);
     await tester.binding.setSurfaceSize(const Size(400, 800));
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: LandCrossingScreen(
-          route: route,
-          events: const {},
-          stripPath: path,
-          camera: camera,
-          random: Random(7),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: LandCrossingScreen(
+            route: route,
+            events: const {},
+            stripPath: path,
+            camera: camera,
+            random: Random(7),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     final state = tester.state(find.byType(LandCrossingScreen)) as dynamic;
     // Parked on day 1: nothing travelling.

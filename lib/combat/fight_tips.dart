@@ -32,12 +32,11 @@ List<String> fightTipIdsFor({
   required FightGoalKind goal,
   String? doctrineFactionId,
   BattlefieldCondition? condition,
-}) =>
-    [
-      if (_fightGoalTipId(goal) case final id?) id,
-      if (doctrineFactionId != null) _fightDoctrineTipId(doctrineFactionId),
-      if (condition != null) _fightSituationTipId(condition),
-    ];
+}) => [
+  if (_fightGoalTipId(goal) case final id?) id,
+  if (doctrineFactionId != null) _fightDoctrineTipId(doctrineFactionId),
+  if (condition != null) _fightSituationTipId(condition),
+];
 
 /// The tips of [shown] the player has not had yet ([seen]), in [shown]'s
 /// order; none when tutorials are off ([enabled] false).
@@ -57,12 +56,12 @@ List<String> dueFightTips({
 /// Every fight tip the game can show: one per goal but the slaughter, per
 /// doctrine and per situation.
 List<String> get allFightTipIds => [
-      for (final kind in FightGoalKind.values)
-        if (_fightGoalTipId(kind) case final id?) id,
-      for (final factionId in doctrines.keys) _fightDoctrineTipId(factionId),
-      for (final condition in BattlefieldCondition.values)
-        _fightSituationTipId(condition),
-    ];
+  for (final kind in FightGoalKind.values)
+    if (_fightGoalTipId(kind) case final id?) id,
+  for (final factionId in doctrines.keys) _fightDoctrineTipId(factionId),
+  for (final condition in BattlefieldCondition.values)
+    _fightSituationTipId(condition),
+];
 
 /// The l10n key of the name of what tip [id] explains: the goal's, the
 /// doctrine's or the situation's own label ("Hold the line", "The Short

@@ -26,22 +26,27 @@ void main() {
   setUp(() => towerDoorsOverride = true);
   tearDown(() => towerDoorsOverride = null);
 
-  testWidgets('the Trial door shows its fail and the setbacks left',
-      (tester) async {
+  testWidgets('the Trial door shows its fail and the setbacks left', (
+    tester,
+  ) async {
     final seed = [
       for (var s = 1; s < 400; s++)
         if (towerDoorDrawOf(s, 0).contains('test')) s,
     ].first;
     final start = towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 12,
-        data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 12,
+      data: data,
+    );
     final run = towerDealDoors(
-        start.copyWith(floor: 4, doors: [], status: TowerStatus.climbing));
-    final test =
-        towerDoorViewOf(run, data)!.doors.firstWhere((d) => d.id == 'test');
+      start.copyWith(floor: 4, doors: [], status: TowerStatus.climbing),
+    );
+    final test = towerDoorViewOf(
+      run,
+      data,
+    )!.doors.firstWhere((d) => d.id == 'test');
     expect(test.fallTo, inInclusiveRange(1, 4));
     expect(test.setbacksLeft, greaterThan(0));
     await tester.runAsync(loadAppFonts);
@@ -52,11 +57,17 @@ void main() {
     });
     usePhone(tester, const Size(360, 860));
     final key = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 25, realMs: 20);
     expect(find.byKey(const Key('tower_door_fail_test')), findsOneWidget);
     expect(find.byKey(const Key('tower_door_setback_test')), findsOneWidget);

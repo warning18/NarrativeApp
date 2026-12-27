@@ -24,52 +24,72 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
-    (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map);
+  (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
+          as Map<String, dynamic>)[id]
+      as Map,
+);
 
 void main() {
   setUp(rootBundle.clear);
 
   Future<void> openFight(
-      WidgetTester tester, AppLanguage lang, Map<String, dynamic> foe) async {
+    WidgetTester tester,
+    AppLanguage lang,
+    Map<String, dynamic> foe,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-        })));
+      () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+            }),
+          ),
+    );
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<bool>(
+        .push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                  enemyId: 'harbor_rat',
-                  enemy: {...foe, 'skillMoves': const <dynamic>[]},
-                  modifiers: const EncounterModifiers(
-                      forcedCondition: BattlefieldCondition.highGround,
-                      forcedGoal: FightGoal.slay,
-                      forcedAffixes: [EnemyAffix.packLeader]),
-                )));
+              enemyId: 'harbor_rat',
+              enemy: {...foe, 'skillMoves': const <dynamic>[]},
+              modifiers: const EncounterModifiers(
+                forcedCondition: BattlefieldCondition.highGround,
+                forcedGoal: FightGoal.slay,
+                forcedAffixes: [EnemyAffix.packLeader],
+              ),
+            ),
+          ),
+        );
     await settleApp(tester);
     // The foe's card stands first, the first time this foe is met.
-    final enter =
-        find.text(lang == AppLanguage.fr ? 'Entrer au combat' : 'Enter Battle');
+    final enter = find.text(
+      lang == AppLanguage.fr ? 'Entrer au combat' : 'Enter Battle',
+    );
     if (enter.evaluate().isNotEmpty) {
       await tester.ensureVisible(enter);
       await tester.pump();
@@ -79,14 +99,15 @@ void main() {
   }
 
   testWidgets(
-      'a group of no clan: its emblem names it in French and in English',
-      (tester) async {
-    final foe = {..._enemy('harbor_rat'), 'group': 'hollow_court'};
-    await openFight(tester, AppLanguage.fr, foe);
-    expect(find.byTooltip('La Cour Creuse'), findsOneWidget);
-    expect(find.byTooltip('The Hollow Court'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+    'a group of no clan: its emblem names it in French and in English',
+    (tester) async {
+      final foe = {..._enemy('harbor_rat'), 'group': 'hollow_court'};
+      await openFight(tester, AppLanguage.fr, foe);
+      expect(find.byTooltip('La Cour Creuse'), findsOneWidget);
+      expect(find.byTooltip('The Hollow Court'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('the same group in English', (tester) async {
     final foe = {..._enemy('harbor_rat'), 'group': 'hollow_court'};
@@ -94,8 +115,9 @@ void main() {
     expect(find.byTooltip('The Hollow Court'), findsOneWidget);
   });
 
-  testWidgets('a clan group: its emblem names the clan in French',
-      (tester) async {
+  testWidgets('a clan group: its emblem names the clan in French', (
+    tester,
+  ) async {
     final foe = {..._enemy('harbor_rat'), 'faction': 'dominion'}
       ..remove('group');
     await openFight(tester, AppLanguage.fr, foe);

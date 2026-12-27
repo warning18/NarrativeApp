@@ -33,13 +33,13 @@ enum ProfessionCore { none, fury, watchfire, ashWell, flurry, trail }
 
 /// The core of profession [professionId] (professions.json's ids).
 ProfessionCore coreOfProfession(String? professionId) => switch (professionId) {
-      'warrior' => ProfessionCore.fury,
-      'cleric' => ProfessionCore.watchfire,
-      'mage' => ProfessionCore.ashWell,
-      'rogue' => ProfessionCore.flurry,
-      'ranger' => ProfessionCore.trail,
-      _ => ProfessionCore.none,
-    };
+  'warrior' => ProfessionCore.fury,
+  'cleric' => ProfessionCore.watchfire,
+  'mage' => ProfessionCore.ashWell,
+  'rogue' => ProfessionCore.flurry,
+  'ranger' => ProfessionCore.trail,
+  _ => ProfessionCore.none,
+};
 
 // --- Fury ------------------------------------------------------------------
 

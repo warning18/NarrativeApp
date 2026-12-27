@@ -8,11 +8,16 @@ import 'support/todays_fight_page.dart';
 
 void main() {
   pinTodaysFightPage();
-  testWidgets('cleric Fire bar is on the bottom bar at 412 wide',
-      (tester) async {
+  testWidgets('cleric Fire bar is on the bottom bar at 412 wide', (
+    tester,
+  ) async {
     kindlerCoreOverride = true;
     addTearDown(() => kindlerCoreOverride = null);
-    await checkCoreBar(tester,
-        professionId: 'cleric', barKey: 'fire_bar', width: 412);
+    await checkCoreBar(
+      tester,
+      professionId: 'cleric',
+      barKey: 'fire_bar',
+      width: 412,
+    );
   });
 }

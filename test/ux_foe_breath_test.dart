@@ -23,37 +23,41 @@ Future<ui.Image> _picture() {
   return rec.endRecording().toImage(8, 16);
 }
 
-Widget _host(ui.Image image, int phase,
-        {bool reduce = false, List<Override> overrides = const []}) =>
-    ProviderScope(
-      key: UniqueKey(),
-      overrides: overrides,
-      child: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: RepaintBoundary(
-            key: const Key('foe'),
-            child: SizedBox(
-              width: 16,
-              height: 32,
-              child: FoeBreath(
-                image: image,
-                phase: phase,
-                src: const Rect.fromLTWH(0, 0, 8, 16),
-                dst: (s) => Offset.zero & s,
-              ),
-            ),
+Widget _host(
+  ui.Image image,
+  int phase, {
+  bool reduce = false,
+  List<Override> overrides = const [],
+}) => ProviderScope(
+  key: UniqueKey(),
+  overrides: overrides,
+  child: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduce),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: RepaintBoundary(
+        key: const Key('foe'),
+        child: SizedBox(
+          width: 16,
+          height: 32,
+          child: FoeBreath(
+            image: image,
+            phase: phase,
+            src: const Rect.fromLTWH(0, 0, 8, 16),
+            dst: (s) => Offset.zero & s,
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Future<List<int>> _pixels(WidgetTester t) async {
   late List<int> out;
   await t.runAsync(() async {
-    final b =
-        t.renderObject<RenderRepaintBoundary>(find.byKey(const Key('foe')));
+    final b = t.renderObject<RenderRepaintBoundary>(
+      find.byKey(const Key('foe')),
+    );
     final image = await b.toImage();
     out = (await image.toByteData())!.buffer.asUint8List().toList();
   });
@@ -105,8 +109,9 @@ void main() {
     expect(await _pixels(t), isNot(first));
   });
 
-  testWidgets('Reduce Motion, the setting off and the switch keep it still',
-      (t) async {
+  testWidgets('Reduce Motion, the setting off and the switch keep it still', (
+    t,
+  ) async {
     late ui.Image image;
     await t.runAsync(() async => image = await _picture());
     for (final (reduce, setting, switchOn) in [
@@ -115,10 +120,18 @@ void main() {
       (false, true, false),
     ]) {
       heroAnimOn = switchOn;
-      await t.pumpWidget(_host(image, 0, reduce: reduce, overrides: [
-        heroIdleAnimProvider.overrideWith(
-            (ref) => PersistedFlagNotifier('x', defaultValue: setting))
-      ]));
+      await t.pumpWidget(
+        _host(
+          image,
+          0,
+          reduce: reduce,
+          overrides: [
+            heroIdleAnimProvider.overrideWith(
+              (ref) => PersistedFlagNotifier('x', defaultValue: setting),
+            ),
+          ],
+        ),
+      );
       await t.runAsync(() => Future.delayed(const Duration(milliseconds: 50)));
       await t.pump(const Duration(milliseconds: 10));
       final a = await _pixels(t);

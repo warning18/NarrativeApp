@@ -18,6 +18,7 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/aftermath_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'journey_stay_flow_test.dart' show takeCard;
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -25,14 +26,17 @@ import 'support/mocks.dart';
 void main() {
   test('only a step that stayed in the place says what was taken', () {
     const choice = StoryChoice(text: 'Buy a quiet route', nextId: 'x');
-    TakenStep? after(ChoiceFlow flow,
-            {bool excursion = false, bool changed = true}) =>
-        takenStepAfter(
-            choice: choice,
-            flow: flow,
-            inExcursion: excursion,
-            sceneChanged: changed,
-            placeId: 'saltmouth_wharf');
+    TakenStep? after(
+      ChoiceFlow flow, {
+      bool excursion = false,
+      bool changed = true,
+    }) => takenStepAfter(
+      choice: choice,
+      flow: flow,
+      inExcursion: excursion,
+      sceneChanged: changed,
+      placeId: 'saltmouth_wharf',
+    );
     expect(after(const FlowStay())?.placeId, 'saltmouth_wharf');
     expect(after(const FlowStay())?.choice, same(choice));
     // A way to another stop, a carried trip and a hub's return: nothing.
@@ -46,20 +50,24 @@ void main() {
     // The step that opens the making of the character (a new game's first
     // page) is no step taken inside a place.
     expect(
-        takenStepAfter(
-            choice: const StoryChoice(
-                text: 'Choose who you are\u2026',
-                nextId: 'x',
-                opensCharacterCreation: true),
-            flow: const FlowStay(),
-            inExcursion: false,
-            sceneChanged: true,
-            placeId: 'alster_lower_town'),
-        isNull);
+      takenStepAfter(
+        choice: const StoryChoice(
+          text: 'Choose who you are\u2026',
+          nextId: 'x',
+          opensCharacterCreation: true,
+        ),
+        flow: const FlowStay(),
+        inExcursion: false,
+        sceneChanged: true,
+        placeId: 'alster_lower_town',
+      ),
+      isNull,
+    );
   });
 
-  testWidgets('a same-place card says what was taken and that nothing moved',
-      (tester) async {
+  testWidgets('a same-place card says what was taken and that nothing moved', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 740));
@@ -67,17 +75,28 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior', 'gold': 400})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 400,
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     await tester.tap(find.text('Journey'));
     await settleApp(tester);
@@ -120,8 +139,10 @@ void main() {
     expect(tester.widget<Text>(still).data, startsWith('Still at '));
     // The stage and the cards have finished their fade.
     final cards = find.byKey(const ValueKey('journey_choice_cards'));
-    final fade =
-        find.ancestor(of: cards, matching: find.byType(FadeTransition));
+    final fade = find.ancestor(
+      of: cards,
+      matching: find.byType(FadeTransition),
+    );
     for (final f in fade.evaluate()) {
       expect((f.widget as FadeTransition).opacity.value, 1.0);
     }
@@ -133,9 +154,11 @@ void main() {
     expect(tester.widget<Text>(taken).data, startsWith('› Ask what the Crows'));
 
     // French, on the narrowest phone: the line reads "Toujours ici : <place>".
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await settleApp(tester);
     expect(tester.widget<Text>(still).data, startsWith('Toujours ici\u00a0: '));
     expect(tester.takeException(), isNull);

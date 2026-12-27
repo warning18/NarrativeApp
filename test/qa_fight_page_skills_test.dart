@@ -37,8 +37,12 @@ List<_Case> _cases() {
   var n = 0;
   // QA_SKILLS_FOES=3 sets every case against three foes.
   final foes = int.tryParse(_env['QA_SKILLS_FOES'] ?? '');
-  void add(String kind, String id, String calling) => out
-      .add((kind: kind, id: id, calling: calling, foes: foes ?? 1 + n++ % 3));
+  void add(String kind, String id, String calling) => out.add((
+    kind: kind,
+    id: id,
+    calling: calling,
+    foes: foes ?? 1 + n++ % 3,
+  ));
   gameData('skills').forEach((id, v) {
     final skill = v as Map<String, dynamic>;
     final calling = skill['restrictedProfessionID'] as String? ?? '';
@@ -48,12 +52,15 @@ List<_Case> _cases() {
     }
     add('skill', id, _callings.contains(calling) ? calling : _callings[n % 5]);
   });
-  gameData('spells').forEach((id, v) =>
-      add('spell', id, (v as Map<String, dynamic>)['professionID'] as String));
+  gameData('spells').forEach(
+    (id, v) =>
+        add('spell', id, (v as Map<String, dynamic>)['professionID'] as String),
+  );
   final moves = <String>{
     for (final e in gameData('enemies').values)
-      for (final m in (e as Map<String, dynamic>)['skillMoves'] as List? ??
-          const <dynamic>[])
+      for (final m
+          in (e as Map<String, dynamic>)['skillMoves'] as List? ??
+              const <dynamic>[])
         (m as Map<String, dynamic>)['skillID'] as String,
   };
   for (final id in moves) {
@@ -67,7 +74,9 @@ Rect? _rect(Finder f) {
   final box = f.evaluate().first.renderObject;
   if (box is! RenderBox || !box.attached || !box.hasSize) return null;
   return MatrixUtils.transformRect(
-      box.getTransformTo(null), Offset.zero & box.size);
+    box.getTransformTo(null),
+    Offset.zero & box.size,
+  );
 }
 
 void main() {
@@ -86,42 +95,50 @@ void main() {
     final onError = FlutterError.onError;
     final giant = _env['QA_SKILLS_GIANT'] == '1';
     final [part, parts] = [
-      for (final p in (_env['QA_SKILLS_PART'] ?? '1/1').split('/')) int.parse(p)
+      for (final p in (_env['QA_SKILLS_PART'] ?? '1/1').split('/'))
+        int.parse(p),
     ];
     final log = File('$folder/log-$part.txt')..writeAsStringSync('');
     var on = '';
     FlutterError.onError = (d) => log.writeAsStringSync(
-        '$on: ERROR ${d.exceptionAsString().split('\n').first}\n',
-        mode: FileMode.append);
+      '$on: ERROR ${d.exceptionAsString().split('\n').first}\n',
+      mode: FileMode.append,
+    );
     for (final (i, c) in _cases().indexed) {
       if (i % parts != part - 1) continue;
       on = '${c.kind} ${c.id}';
       if (!RegExp(_env['QA_SKILLS_ONLY'] ?? '').hasMatch(on)) continue;
       final foes = giant ? 1 : c.foes;
-      final still = Still('${c.kind}-${c.id}', (_) async {},
-          calling: c.calling,
-          floor: giant ? 20 : 3,
-          faces: [if (c.kind == 'skill') skillFace(c.id) else attack()],
-          foes: giant
-              ? [
-                  (
+      final still = Still(
+        '${c.kind}-${c.id}',
+        (_) async {},
+        calling: c.calling,
+        floor: giant ? 20 : 3,
+        faces: [if (c.kind == 'skill') skillFace(c.id) else attack()],
+        foes: giant
+            ? [
+                (
+                  'claimant_morrow',
+                  foe(
                     'claimant_morrow',
-                    foe('claimant_morrow',
-                        health: 300, move: c.kind == 'foe' ? c.id : null)
-                  )
-                ]
-              : [
-                  for (final id in _foes.take(foes))
-                    (
-                      id,
-                      foe(id, health: 300, move: c.kind == 'foe' ? c.id : null)
-                    ),
-                ],
-          session: {
-            'maxHealth': 300,
-            'currentHealth': 200,
-            if (c.kind == 'spell') 'knownSpellIds': [c.id],
-          });
+                    health: 300,
+                    move: c.kind == 'foe' ? c.id : null,
+                  ),
+                ),
+              ]
+            : [
+                for (final id in _foes.take(foes))
+                  (
+                    id,
+                    foe(id, health: 300, move: c.kind == 'foe' ? c.id : null),
+                  ),
+              ],
+        session: {
+          'maxHealth': 300,
+          'currentHealth': 200,
+          if (c.kind == 'spell') 'knownSpellIds': [c.id],
+        },
+      );
       final s = await openStill(tester, still, AppLanguage.en, folder);
       final wrong = <String>{};
       final shown = <String>{};
@@ -129,8 +146,9 @@ void main() {
       // Every effect that plays, and where.
       void look() {
         final layer = find.descendant(
-            of: find.byType(CombatVfxLayer),
-            matching: find.byType(CustomPaint));
+          of: find.byType(CombatVfxLayer),
+          matching: find.byType(CustomPaint),
+        );
         for (final e in layer.evaluate()) {
           final painter = (e.widget as CustomPaint).painter;
           if (painter == null) continue;
@@ -138,8 +156,10 @@ void main() {
             final burst = b as VfxBurst;
             if (burst.startAt == null || !seen.add(burst)) continue;
             final at = globalRectOf(burst.target) ?? burst.targetFallback;
-            shown.add('${burst.painted == null ? burst.style.name : 'painted'}'
-                '${burst.text == null ? '' : ' "${burst.text}"'}');
+            shown.add(
+              '${burst.painted == null ? burst.style.name : 'painted'}'
+              '${burst.text == null ? '' : ' "${burst.text}"'}',
+            );
             if (at == null) {
               wrong.add('${burst.style.name} has no place');
               continue;
@@ -180,12 +200,18 @@ void main() {
         await s.page.press(s.page.live(keyed((k) => k == 'spells_button')));
         await s.tick(10);
         if (_rect(keyed((k) => k == 'spells_panel')) case final list?) {
-          if (!const Rect.fromLTWH(0, 0, 360, 800)
-                  .inflate(1)
-                  .contains(list.topLeft) ||
-              !const Rect.fromLTWH(0, 0, 360, 800)
-                  .inflate(1)
-                  .contains(list.bottomRight)) {
+          if (!const Rect.fromLTWH(
+                0,
+                0,
+                360,
+                800,
+              ).inflate(1).contains(list.topLeft) ||
+              !const Rect.fromLTWH(
+                0,
+                0,
+                360,
+                800,
+              ).inflate(1).contains(list.bottomRight)) {
             wrong.add('the spell list opens off the screen: $list');
           }
         } else {
@@ -195,7 +221,9 @@ void main() {
         await s.page.press(keyed((k) => k == 'spell_row_${c.id}'));
         await s.tick(10);
         final rows = find.descendant(
-            of: find.byType(BottomSheet), matching: find.byType(ListTile));
+          of: find.byType(BottomSheet),
+          matching: find.byType(ListTile),
+        );
         if (rows.evaluate().isNotEmpty) {
           await tester.tap(rows.last, warnIfMissed: false);
         }
@@ -207,11 +235,11 @@ void main() {
         await s.confirm();
         if (c.kind == 'foe') {
           await s.until(
-              () => keyed((k) =>
-                      k.startsWith('foe_die_acting_') || k == 'foe_turn_skip')
-                  .evaluate()
-                  .isNotEmpty,
-              200);
+            () => keyed(
+              (k) => k.startsWith('foe_die_acting_') || k == 'foe_turn_skip',
+            ).evaluate().isNotEmpty,
+            200,
+          );
           await frames([8, 16, 26, 40]);
         } else {
           await frames([8, 16, 26, 40]);
@@ -222,11 +250,12 @@ void main() {
           '${h.target.isFoe ? 'foe ${h.target.index}' : 'hero'} -${h.amount}',
       ];
       log.writeAsStringSync(
-          '$on (${c.calling}, $foes foe${foes > 1 ? 's' : ''}): '
-          'hits $hits; shown $shown'
-          '${shown.isEmpty ? '; NOTHING SHOWN' : ''}'
-          '${wrong.isEmpty ? '' : '; WRONG $wrong'}\n',
-          mode: FileMode.append);
+        '$on (${c.calling}, $foes foe${foes > 1 ? 's' : ''}): '
+        'hits $hits; shown $shown'
+        '${shown.isEmpty ? '; NOTHING SHOWN' : ''}'
+        '${wrong.isEmpty ? '' : '; WRONG $wrong'}\n',
+        mode: FileMode.append,
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     }

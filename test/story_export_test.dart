@@ -8,13 +8,15 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/utils/story_export.dart';
 
 void main() {
-  final raw =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final entry in raw.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   });
 
   test('the light export lists every node in chapter order', () {
@@ -38,8 +40,9 @@ void main() {
   });
 
   test('the light export reads in French when asked', () {
-    final export = jsonDecode(storyLightExport(story, french: true))
-        as Map<String, dynamic>;
+    final export = jsonDecode(
+      storyLightExport(story, french: true),
+    ) as Map<String, dynamic>;
     final hovel = (export['nodes'] as List)
         .cast<Map<String, dynamic>>()
         .firstWhere((n) => n['id'] == '400');

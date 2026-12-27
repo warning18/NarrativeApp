@@ -26,13 +26,18 @@ void main() {
     // the run's visited set still holds 1150_vica and 1200.
     final path = walkedScenes(const ['0', '100', '891'], '960_lift');
     expect(path, isNot(contains('1200')));
-    expect(storyRecruitsDue(companions, visited: path, recruited: const []),
-        isEmpty);
     expect(
-        storyRecruitsDue(companions,
-            visited: walkedScenes(const ['1140'], '1150_vica'),
-            recruited: const []),
-        ['vica']);
+      storyRecruitsDue(companions, visited: path, recruited: const []),
+      isEmpty,
+    );
+    expect(
+      storyRecruitsDue(
+        companions,
+        visited: walkedScenes(const ['1140'], '1150_vica'),
+        recruited: const [],
+      ),
+      ['vica'],
+    );
   });
 
   test('R6: the rat matriarch, a chapter 1 fight, is a chapter 1 foe', () {
@@ -54,36 +59,58 @@ void main() {
         final node = StoryNode.fromJson(id, raw[id] as Map<String, dynamic>);
         expect(node.choices, hasLength(1), reason: id);
         expect(node.choices.single.shortfallWounds, isTrue, reason: id);
-        expect(node.choices.single.pays, isFalse,
-            reason: '$id is the only way on: it never shuts');
+        expect(
+          node.choices.single.pays,
+          isFalse,
+          reason: '$id is the only way on: it never shuts',
+        );
         expect(node.choices.single.goldMod, lessThan(0), reason: id);
       }
     });
 
-    test(
-        'the session pays what the purse holds and bleeds the rest, never '
+    test('the session pays what the purse holds and bleeds the rest, never '
         'the last point', () async {
       SharedPreferences.setMockInitialValues({});
       final n = PlayerSessionNotifier();
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await n.loadSession(PlayerSession.fromJson(
-          {'gold': 10, 'maxHealth': 30, 'currentHealth': 30}));
+      await n.loadSession(
+        PlayerSession.fromJson({
+          'gold': 10,
+          'maxHealth': 30,
+          'currentHealth': 30,
+        }),
+      );
       await n.applyChoiceEffects(goldMod: -40, shortfallWounds: true);
       expect(n.state.gold, 0);
       expect(n.state.currentHealth, 1, reason: "30 missing on 30 health");
-      await n.loadSession(PlayerSession.fromJson(
-          {'gold': 30, 'maxHealth': 30, 'currentHealth': 30}));
+      await n.loadSession(
+        PlayerSession.fromJson({
+          'gold': 30,
+          'maxHealth': 30,
+          'currentHealth': 30,
+        }),
+      );
       await n.applyChoiceEffects(goldMod: -25, shortfallWounds: true);
       expect(n.state.gold, 5);
       expect(n.state.currentHealth, 30);
-      await n.loadSession(PlayerSession.fromJson(
-          {'gold': 20, 'maxHealth': 30, 'currentHealth': 30}));
+      await n.loadSession(
+        PlayerSession.fromJson({
+          'gold': 20,
+          'maxHealth': 30,
+          'currentHealth': 30,
+        }),
+      );
       await n.applyChoiceEffects(goldMod: -25, shortfallWounds: true);
       expect(n.state.gold, 0);
       expect(n.state.currentHealth, 25);
       // Without the flag a short purse just empties (the old soft price).
-      await n.loadSession(PlayerSession.fromJson(
-          {'gold': 20, 'maxHealth': 30, 'currentHealth': 30}));
+      await n.loadSession(
+        PlayerSession.fromJson({
+          'gold': 20,
+          'maxHealth': 30,
+          'currentHealth': 30,
+        }),
+      );
       await n.applyChoiceEffects(goldMod: -25);
       expect(n.state.currentHealth, 30);
     });

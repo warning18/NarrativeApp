@@ -51,7 +51,8 @@ List<(Offset, Offset)> reliefContour({
   for (var r = 0; r < rows - 1; r++) {
     for (var c = 0; c < columns - 1; c++) {
       // Corners: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left.
-      final index = (h[r][c] > level ? 8 : 0) |
+      final index =
+          (h[r][c] > level ? 8 : 0) |
           (h[r][c + 1] > level ? 4 : 0) |
           (h[r + 1][c + 1] > level ? 2 : 0) |
           (h[r + 1][c] > level ? 1 : 0);

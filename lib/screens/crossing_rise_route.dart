@@ -31,29 +31,28 @@ const Duration crossingRiseDuration = Duration(milliseconds: 420);
 /// With reduced motion it is there at once.
 class CrossingRiseRoute<T> extends PageRouteBuilder<T> {
   CrossingRiseRoute({required WidgetBuilder builder, bool still = false})
-      : super(
-          transitionDuration: still ? Duration.zero : crossingRiseDuration,
-          reverseTransitionDuration:
-              still ? Duration.zero : crossingRiseDuration,
-          pageBuilder: (context, _, __) => builder(context),
-          transitionsBuilder: (context, animation, _, child) {
-            // The outer Align loosens the page's tight size, so the inner one
-            // can be as tall as the part uncovered.
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ClipRect(
-                child: AnimatedBuilder(
-                  animation: animation,
+    : super(
+        transitionDuration: still ? Duration.zero : crossingRiseDuration,
+        reverseTransitionDuration: still ? Duration.zero : crossingRiseDuration,
+        pageBuilder: (context, _, __) => builder(context),
+        transitionsBuilder: (context, animation, _, child) {
+          // The outer Align loosens the page's tight size, so the inner one
+          // can be as tall as the part uncovered.
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ClipRect(
+              child: AnimatedBuilder(
+                animation: animation,
+                child: child,
+                builder: (context, child) => Align(
+                  key: const ValueKey('crossing_rise'),
+                  alignment: Alignment.topCenter,
+                  heightFactor: Curves.easeInOut.transform(animation.value),
                   child: child,
-                  builder: (context, child) => Align(
-                    key: const ValueKey('crossing_rise'),
-                    alignment: Alignment.topCenter,
-                    heightFactor: Curves.easeInOut.transform(animation.value),
-                    child: child,
-                  ),
                 ),
               ),
-            );
-          },
-        );
+            ),
+          );
+        },
+      );
 }

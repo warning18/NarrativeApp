@@ -38,7 +38,11 @@ void main() {
       mockTts();
       final data = towerDataFromAssets();
       var run = towerStart(
-          seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       if (scene == 'stall') {
         // Landed on floor 11 with the store of floor 10 open.
         run = run.copyWith(floor: 11, store: 10, events: towerPeacefulEvents);
@@ -49,8 +53,12 @@ void main() {
       });
       final key = GlobalKey();
       usePhone(tester, const Size(360, 740));
-      await tester.pumpWidget(RepaintBoundary(
-          key: key, child: const ProviderScope(child: MyApp())));
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: const ProviderScope(child: MyApp()),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
 
@@ -63,10 +71,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
       await settle(4);
       await tapKey('menu_tower');
       if (scene != 'start') await tapKey('tower_continue');

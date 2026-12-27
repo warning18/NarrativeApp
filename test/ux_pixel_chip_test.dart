@@ -21,24 +21,28 @@ void main() {
 
   test('a very short box does not break the path', () {
     for (final h in [1.0, 4.0, 12.0]) {
-      final path =
-          const PixelChipBorder().getOuterPath(Rect.fromLTWH(0, 0, 40, h));
+      final path = const PixelChipBorder().getOuterPath(
+        Rect.fromLTWH(0, 0, 40, h),
+      );
       expect(path.getBounds().height, lessThanOrEqualTo(h + 0.001));
     }
   });
 
   testWidgets('a chip wearing it paints with its border', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Chip(
-            label: Text('Gear 2'),
-            shape:
-                PixelChipBorder(side: BorderSide(color: Colors.red, width: 2)),
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: Chip(
+              label: Text('Gear 2'),
+              shape: PixelChipBorder(
+                side: BorderSide(color: Colors.red, width: 2),
+              ),
+            ),
           ),
         ),
       ),
-    ));
+    );
     expect(tester.takeException(), isNull);
     expect(find.text('Gear 2'), findsOneWidget);
   });

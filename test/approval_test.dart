@@ -17,7 +17,7 @@ import 'player_session_provider_test.dart' show baseSession;
 Map<String, dynamic> _companions() {
   for (final path in [
     'assets/gamedata/companions.json',
-    '../assets/gamedata/companions.json'
+    '../assets/gamedata/companions.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -36,9 +36,10 @@ Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
 }
 
 AllyState _ally(String id, {int approval = startingApproval}) => AllyState(
-    companionId: id,
-    currentHealth: AllyState.fullHealthSentinel,
-    approval: approval);
+  companionId: id,
+  currentHealth: AllyState.fullHealthSentinel,
+  approval: approval,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -63,8 +64,11 @@ void main() {
       expect(approvalDeltaFor(maren, alignmentMod: -5), -6);
       expect(approvalDeltaFor(malrik, goldMod: 40), 3);
       expect(approvalDeltaFor(malrik, alignmentMod: 2, goldMod: 40), 1);
-      expect(approvalDeltaFor(malrik, goldMod: -20), 0,
-          reason: 'spending is not profit');
+      expect(
+        approvalDeltaFor(malrik, goldMod: -20),
+        0,
+        reason: 'spending is not profit',
+      );
       expect(approvalDeltaFor(null, alignmentMod: 5, explicit: -4), -4);
     });
 
@@ -89,16 +93,17 @@ void main() {
 
   group('the party reacts', () {
     test('only the party sees it, and each by their own values', () async {
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('maren'),
-        _ally('malrik'),
-        _ally('kelda'),
-      ], activeAllyIds: const [
-        'maren',
-        'malrik'
-      ]));
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('maren'), _ally('malrik'), _ally('kelda')],
+          activeAllyIds: const ['maren', 'malrik'],
+        ),
+      );
       final reactions = await notifier.applyChoiceEffects(
-          alignmentMod: -2, goldMod: 30, companions: companions);
+        alignmentMod: -2,
+        goldMod: 30,
+        companions: companions,
+      );
       final byId = {for (final r in reactions) r.companionId: r};
       expect(byId.keys, unorderedEquals(['maren', 'malrik']));
       // Maren: cruelty -3; profit doesn't move her (v1.166).
@@ -106,66 +111,92 @@ void main() {
       // Malrik: cruelty +2, profit +3.
       expect(byId['malrik']!.delta, 5);
       final allies = {
-        for (final a in notifier.state.recruitedAllies) a.companionId: a
+        for (final a in notifier.state.recruitedAllies) a.companionId: a,
       };
       expect(allies['maren']!.approval, startingApproval - 3);
-      expect(allies['kelda']!.approval, startingApproval,
-          reason: 'benched: not there to see it');
+      expect(
+        allies['kelda']!.approval,
+        startingApproval,
+        reason: 'benched: not there to see it',
+      );
     });
 
     test('loot on the road is not greed', () async {
-      final notifier = await _notifierWith(baseSession(
+      final notifier = await _notifierWith(
+        baseSession(
           recruitedAllies: [_ally('maren'), _ally('malrik')],
-          activeAllyIds: const ['maren', 'malrik']));
+          activeAllyIds: const ['maren', 'malrik'],
+        ),
+      );
       final reactions = await notifier.applyChoiceEffects(
-          goldMod: 60, companions: companions, goldIsProfit: false);
+        goldMod: 60,
+        companions: companions,
+        goldIsProfit: false,
+      );
       expect(reactions, isEmpty);
-      expect(notifier.state.gold, greaterThanOrEqualTo(60),
-          reason: 'the gold itself is still taken');
+      expect(
+        notifier.state.gold,
+        greaterThanOrEqualTo(60),
+        reason: 'the gold itself is still taken',
+      );
     });
 
     test('a choice with no deed in it moves nobody', () async {
-      final notifier = await _notifierWith(baseSession(
-          recruitedAllies: [_ally('maren')], activeAllyIds: const ['maren']));
-      final reactions = await notifier
-          .applyChoiceEffects(flagsToAdd: const ['x'], companions: companions);
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('maren')],
+          activeAllyIds: const ['maren'],
+        ),
+      );
+      final reactions = await notifier.applyChoiceEffects(
+        flagsToAdd: const ['x'],
+        companions: companions,
+      );
       expect(reactions, isEmpty);
     });
 
     test('pushed too far, a companion walks out for good', () async {
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('tobin', approval: -8),
-        _ally('grosh'),
-      ], activeAllyIds: const [
-        'tobin',
-        'grosh'
-      ]));
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('tobin', approval: -8), _ally('grosh')],
+          activeAllyIds: const ['tobin', 'grosh'],
+        ),
+      );
       final reactions = await notifier.applyChoiceEffects(
-          alignmentMod: -5, companions: companions);
+        alignmentMod: -5,
+        companions: companions,
+      );
       final tobin = reactions.singleWhere((r) => r.companionId == 'tobin');
       expect(tobin.leaves, isTrue);
       final state = notifier.state;
       expect(state.recruitedAllies.map((a) => a.companionId), ['grosh']);
       expect(state.activeAllyIds, ['grosh']);
       expect(state.departedAllyIds, ['tobin']);
-      expect(state.lostAllyIds, isEmpty,
-          reason: 'the story\'s {lost} lines are for companions it took');
+      expect(
+        state.lostAllyIds,
+        isEmpty,
+        reason: 'the story\'s {lost} lines are for companions it took',
+      );
       expect(tobin.replacedBy, isNull, reason: 'nobody on the bench');
     });
 
     test('the seat left empty goes to the bench, the warmest first', () async {
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('tobin', approval: -8),
-        _ally('grosh'),
-        _ally('sable', approval: 1),
-        _ally('maren', approval: 6),
-        _ally('liora', approval: 6),
-      ], activeAllyIds: const [
-        'tobin',
-        'grosh'
-      ]));
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [
+            _ally('tobin', approval: -8),
+            _ally('grosh'),
+            _ally('sable', approval: 1),
+            _ally('maren', approval: 6),
+            _ally('liora', approval: 6),
+          ],
+          activeAllyIds: const ['tobin', 'grosh'],
+        ),
+      );
       final reactions = await notifier.applyChoiceEffects(
-          alignmentMod: -5, companions: companions);
+        alignmentMod: -5,
+        companions: companions,
+      );
       final tobin = reactions.singleWhere((r) => r.companionId == 'tobin');
       // Maren and Liora tie; Maren was recruited first.
       expect(tobin.replacedBy, 'maren');
@@ -176,17 +207,18 @@ void main() {
       // "Give it one of the crew" (7002_price): `*` is Maren, the only one
       // in the party. Her own reaction would have made her walk out and
       // left `*` to take whoever stepped into her seat.
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('maren', approval: -5),
-        _ally('grosh'),
-      ], activeAllyIds: const [
-        'maren'
-      ]));
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('maren', approval: -5), _ally('grosh')],
+          activeAllyIds: const ['maren'],
+        ),
+      );
       final reactions = await notifier.applyChoiceEffects(
-          loseAllyId: '*',
-          alignmentMod: -2,
-          approvalMods: const {'*': -4},
-          companions: companions);
+        loseAllyId: '*',
+        alignmentMod: -2,
+        approvalMods: const {'*': -4},
+        companions: companions,
+      );
       expect(reactions.where((r) => r.companionId == 'maren'), isEmpty);
       final state = notifier.state;
       expect(state.lostAllyIds, ['maren']);
@@ -194,45 +226,53 @@ void main() {
       expect(state.activeAllyIds, ['grosh'], reason: 'Grosh takes the seat');
     });
 
-    test('a companion the story takes leaves their seat to the bench',
-        () async {
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('tobin'),
-        _ally('grosh'),
-        _ally('maren'),
-      ], activeAllyIds: const [
-        'tobin',
-        'grosh'
-      ]));
-      expect(notifier.loseAlly('tobin', companions: companions), 'maren');
-      expect(notifier.state.activeAllyIds, ['grosh', 'maren']);
-      expect(notifier.state.lostAllyIds, ['tobin']);
-    });
+    test(
+      'a companion the story takes leaves their seat to the bench',
+      () async {
+        final notifier = await _notifierWith(
+          baseSession(
+            recruitedAllies: [_ally('tobin'), _ally('grosh'), _ally('maren')],
+            activeAllyIds: const ['tobin', 'grosh'],
+          ),
+        );
+        expect(notifier.loseAlly('tobin', companions: companions), 'maren');
+        expect(notifier.state.activeAllyIds, ['grosh', 'maren']);
+        expect(notifier.state.lostAllyIds, ['tobin']);
+      },
+    );
 
     test('without the companions table, nobody is seated blind', () async {
-      final notifier = await _notifierWith(baseSession(recruitedAllies: [
-        _ally('tobin'),
-        _ally('kelda'),
-      ], activeAllyIds: const [
-        'tobin'
-      ]));
-      expect(notifier.loseAlly('tobin'), isNull,
-          reason: 'Kelda\'s house gate can\'t be read');
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('tobin'), _ally('kelda')],
+          activeAllyIds: const ['tobin'],
+        ),
+      );
+      expect(
+        notifier.loseAlly('tobin'),
+        isNull,
+        reason: 'Kelda\'s house gate can\'t be read',
+      );
       expect(notifier.state.activeAllyIds, isEmpty);
     });
 
     test('a companion whose house isn\'t built can\'t step in', () async {
       Future<ApprovalChange> walkOut(List<String> built) async {
         final notifier = await _notifierWith(
-            baseSession(builtHouseIds: built, recruitedAllies: [
-          _ally('tobin', approval: -8),
-          _ally('kelda', approval: 15),
-          _ally('grosh'),
-        ], activeAllyIds: const [
-          'tobin'
-        ]));
+          baseSession(
+            builtHouseIds: built,
+            recruitedAllies: [
+              _ally('tobin', approval: -8),
+              _ally('kelda', approval: 15),
+              _ally('grosh'),
+            ],
+            activeAllyIds: const ['tobin'],
+          ),
+        );
         final reactions = await notifier.applyChoiceEffects(
-            alignmentMod: -5, companions: companions);
+          alignmentMod: -5,
+          companions: companions,
+        );
         return reactions.singleWhere((r) => r.companionId == 'tobin');
       }
 
@@ -241,10 +281,16 @@ void main() {
     });
 
     test('a quest outcome can name its own reactions', () async {
-      final notifier = await _notifierWith(baseSession(
-          recruitedAllies: [_ally('sable')], activeAllyIds: const ['sable']));
+      final notifier = await _notifierWith(
+        baseSession(
+          recruitedAllies: [_ally('sable')],
+          activeAllyIds: const ['sable'],
+        ),
+      );
       final reactions = await notifier.reactToDeed(
-          companions: companions, approvalMods: const {'sable': 3});
+        companions: companions,
+        approvalMods: const {'sable': 3},
+      );
       expect(reactions.single.delta, 3);
     });
 
@@ -254,10 +300,11 @@ void main() {
           ApprovalChange(companionId: 'maren', before: 10, after: 13),
           ApprovalChange(companionId: 'grosh', before: -3, after: -6),
           ApprovalChange(
-              companionId: 'malrik',
-              before: -10,
-              after: -14,
-              replacedBy: 'kelda'),
+            companionId: 'malrik',
+            before: -10,
+            after: -14,
+            replacedBy: 'kelda',
+          ),
         ],
         companions,
         (key) => key,
@@ -266,29 +313,32 @@ void main() {
       expect(lines, contains('approval_devoted_notice'));
       expect(lines, contains('approval_wary_notice'));
       expect(lines, contains('approval_leaves_notice'));
-      expect(lines.last, 'approval_replaced_notice',
-          reason: 'who took the seat comes right after');
+      expect(
+        lines.last,
+        'approval_replaced_notice',
+        reason: 'who took the seat comes right after',
+      );
       // Their own words are said in speech bubbles, not in the notice.
       expect(lines.join(), isNot(contains('“')));
     });
 
     test('what they say when their trust turns goes in speech bubbles', () {
-      final words = approvalReactionWords(
-        const [
-          ApprovalChange(companionId: 'maren', before: 10, after: 13),
-          ApprovalChange(companionId: 'kelda', before: 0, after: 2),
-          ApprovalChange(companionId: 'grosh', before: -3, after: -6),
-          ApprovalChange(
-              companionId: 'malrik',
-              before: -10,
-              after: -14,
-              replacedBy: 'kelda'),
-        ],
-        companions,
-      );
+      final words = approvalReactionWords(const [
+        ApprovalChange(companionId: 'maren', before: 10, after: 13),
+        ApprovalChange(companionId: 'kelda', before: 0, after: 2),
+        ApprovalChange(companionId: 'grosh', before: -3, after: -6),
+        ApprovalChange(
+          companionId: 'malrik',
+          before: -10,
+          after: -14,
+          replacedBy: 'kelda',
+        ),
+      ], companions);
       expect(
-          [for (final w in words) w.companionId], ['maren', 'grosh', 'malrik'],
-          reason: 'Kelda was moved, but her trust did not turn');
+        [for (final w in words) w.companionId],
+        ['maren', 'grosh', 'malrik'],
+        reason: 'Kelda was moved, but her trust did not turn',
+      );
       expect(words[0].line, contains('I stopped counting my penance'));
       expect(words[1].line, contains('I don’t work for promises'));
       expect(words[2].line, contains('Nothing profitable, either'));
@@ -299,10 +349,11 @@ void main() {
       final lines = approvalReactionLines(
         const [
           ApprovalChange(
-              companionId: 'malrik',
-              before: -10,
-              after: -14,
-              replacedBy: 'kelda'),
+            companionId: 'malrik',
+            before: -10,
+            after: -14,
+            replacedBy: 'kelda',
+          ),
         ],
         companions,
         (key) => key == 'approval_replaced_notice'
@@ -315,10 +366,13 @@ void main() {
 
   group('a drink at the camp', () {
     test('costs gold, warms them up, once a chapter', () async {
-      final notifier = await _notifierWith(baseSession(
+      final notifier = await _notifierWith(
+        baseSession(
           gold: 500,
           recruitedAllies: [_ally('kelda')],
-          activeAllyIds: const ['kelda']));
+          activeAllyIds: const ['kelda'],
+        ),
+      );
       expect(await notifier.shareDrink('kelda', chapter: 3), isTrue);
       expect(notifier.state.gold, 500 - giftCostFor(3));
       final kelda = notifier.state.recruitedAllies.single;
@@ -329,10 +383,13 @@ void main() {
     });
 
     test('not without the gold', () async {
-      final notifier = await _notifierWith(baseSession(
+      final notifier = await _notifierWith(
+        baseSession(
           gold: 10,
           recruitedAllies: [_ally('kelda')],
-          activeAllyIds: const ['kelda']));
+          activeAllyIds: const ['kelda'],
+        ),
+      );
       expect(await notifier.shareDrink('kelda', chapter: 3), isFalse);
       expect(notifier.state.gold, 10);
     });
@@ -372,10 +429,16 @@ void main() {
         expect(w!.abs(), lessThanOrEqualTo(3), reason: '${entry.key}.$field');
       }
       for (final field in ['devotedLine', 'warnLine', 'leaveLine']) {
-        expect(c[field]?.toString() ?? '', isNotEmpty,
-            reason: '${entry.key}.$field');
-        expect(c['${field}Fr']?.toString() ?? '', isNotEmpty,
-            reason: '${entry.key}.${field}Fr');
+        expect(
+          c[field]?.toString() ?? '',
+          isNotEmpty,
+          reason: '${entry.key}.$field',
+        );
+        expect(
+          c['${field}Fr']?.toString() ?? '',
+          isNotEmpty,
+          reason: '${entry.key}.${field}Fr',
+        );
       }
     }
   });

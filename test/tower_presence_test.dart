@@ -19,19 +19,14 @@ void main() {
   final data = towerDataFromAssets();
   tearDown(() => towerPresenceOverride = false);
 
-  test(
-      'Charisma to Presence: the score itself (the small scale), never '
+  test('Charisma to Presence: the score itself (the small scale), never '
       'under 0', () {
-    expect([
-      for (final c in [-2, 0, 1, 3, 4, 7]) presenceOf(c)
-    ], [
-      0,
-      0,
-      1,
-      3,
-      4,
-      7
-    ]);
+    expect(
+      [
+        for (final c in [-2, 0, 1, 3, 4, 7]) presenceOf(c),
+      ],
+      [0, 0, 1, 3, 4, 7],
+    );
   });
 
   test('the waver line: 25%, 3 points a point, at most 40%', () {
@@ -50,30 +45,46 @@ void main() {
   test('off when pinned; saved with the climb when on', () {
     expect(towerPresenceLive, isTrue);
     final off = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(off.presence, isFalse);
     expect(off.toJson().containsKey('presence'), isFalse);
     towerPresenceOverride = true;
     final on = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(on.presence, isTrue);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
+    );
     expect(back.presence, isTrue);
     expect(back.copyWith(floor: 7).presence, isTrue);
   });
 
   test('an ordinary floor only; none when the climb plays without it', () {
     final run = towerStart(
-            seed: 3, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(presence: true);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(presence: true);
     final hero = towerHeroOf(run, data)..charisma = 3;
     expect(towerPresenceFor(run, hero, TowerFloorKind.fight), 3);
     expect(towerPresenceFor(run, hero, TowerFloorKind.warden), 0);
     expect(towerPresenceFor(run, hero, TowerFloorKind.boss), 0);
     expect(
-        towerPresenceFor(
-            run.copyWith(presence: false), hero, TowerFloorKind.fight),
-        0);
+      towerPresenceFor(
+        run.copyWith(presence: false),
+        hero,
+        TowerFloorKind.fight,
+      ),
+      0,
+    );
   });
 }

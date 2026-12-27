@@ -25,12 +25,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun climb(int rules) => towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: rules,
-          data: data)
-      .copyWith(floor: 6, health: 9);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    data: data,
+  ).copyWith(floor: 6, health: 9);
 
   setUp(() => towerRetireOldRulesOn = true);
   tearDown(() => towerRetireOldRulesOn = false);
@@ -70,7 +70,8 @@ void main() {
       expect(left.marksEarned, table.marksEarned);
       // Saved and read back the same; a run left mid-floor saves nothing.
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(left.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(left.toJson())) as Map<String, dynamic>,
+      );
       expect(back.leftAtTable, isTrue);
       expect(back.floorsCleared, 6);
       final climbing = towerAbandon(climb(rules));
@@ -79,15 +80,17 @@ void main() {
       expect(climbing.toJson().containsKey('leftAtTable'), isFalse);
     }
     // Retired on load at a table: the same.
-    final retired =
-        towerRetireOldRules(climb(1).copyWith(status: TowerStatus.choosing))!;
+    final retired = towerRetireOldRules(
+      climb(1).copyWith(status: TowerStatus.choosing),
+    )!;
     expect(retired.floorsCleared, 6);
   });
 
   test('it loads as ended, its marks and mastery banked', () async {
     final old = climb(1);
-    SharedPreferences.setMockInitialValues(
-        {towerRunPrefsKey: jsonEncode(old.toJson())});
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(old.toJson()),
+    });
     final controller = await opened();
     final state = controller.state.value!;
     expect(state.run, isNull);
@@ -95,16 +98,19 @@ void main() {
     expect(state.leftMidway, isFalse);
     final retired = towerAbandon(old);
     expect(state.fightLeft!.toJson(), retired.toJson());
-    expect(state.progress.toJson(),
-        const TowerProgress().afterRun(retired).toJson());
+    expect(
+      state.progress.toJson(),
+      const TowerProgress().afterRun(retired).toJson(),
+    );
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(towerRunPrefsKey), isNull);
     controller.dispose();
 
     // A climb on today's rules loads as it was.
     final live = climb(towerRulesLive);
-    SharedPreferences.setMockInitialValues(
-        {towerRunPrefsKey: jsonEncode(live.toJson())});
+    SharedPreferences.setMockInitialValues({
+      towerRunPrefsKey: jsonEncode(live.toJson()),
+    });
     final plain = await opened();
     expect(plain.state.value!.run!.toJson(), live.toJson());
     expect(plain.state.value!.oldRules, isFalse);
@@ -123,22 +129,30 @@ void main() {
       final container = ProviderContainer();
       addTearDown(container.dispose);
       await container.read(appLanguageProvider.notifier).setLanguage(lang);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(key: UniqueKey(), home: const TowerStartScreen()),
-      ));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(key: UniqueKey(), home: const TowerStartScreen()),
+        ),
+      );
       for (var i = 0; i < 30; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(tester.takeException(), isNull, reason: lang.name);
       expect(find.byType(TowerEndScreen), findsOneWidget, reason: lang.name);
-      expect(find.text(trFor(lang, 'tower_old_climb_ended')), findsOneWidget,
-          reason: lang.name);
+      expect(
+        find.text(trFor(lang, 'tower_old_climb_ended')),
+        findsOneWidget,
+        reason: lang.name,
+      );
       expect(find.byKey(const Key('tower_end_old_rules')), findsOneWidget);
       expect(
-          trFor(lang, 'tower_old_climb_ended'), isNot('tower_old_climb_ended'));
+        trFor(lang, 'tower_old_climb_ended'),
+        isNot('tower_old_climb_ended'),
+      );
       expect(find.text(trFor(lang, 'tower_fight_left')), findsNothing);
     }
   });

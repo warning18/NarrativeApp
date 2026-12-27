@@ -81,26 +81,31 @@ class TowerPacket extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final height = towerPacketHeightFor(pouch, width);
-    Widget image(String state) => Image.asset(_asset(pouch, state),
-        width: width,
-        fit: BoxFit.fitWidth,
-        alignment: Alignment.bottomCenter,
-        filterQuality: FilterQuality.none,
-        gaplessPlayback: true,
-        errorBuilder: (_, __, ___) => SizedBox(width: width, height: height));
+    Widget image(String state) => Image.asset(
+      _asset(pouch, state),
+      width: width,
+      fit: BoxFit.fitWidth,
+      alignment: Alignment.bottomCenter,
+      filterQuality: FilterQuality.none,
+      gaplessPlayback: true,
+      errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
+    );
     final Widget shown;
     if (open < 0.18) {
       // A small tremble before the seal gives.
       final shake = open <= 0 ? 0.0 : math.sin(open * 90) * 1.5;
-      shown =
-          Transform.translate(offset: Offset(shake, 0), child: image('closed'));
+      shown = Transform.translate(
+        offset: Offset(shake, 0),
+        child: image('closed'),
+      );
     } else if (open < 0.4) {
       shown = image('cracked');
     } else {
       // The open packet revealed from the foot up: the flap, then the cards
       // rising out of it.
-      final rise =
-          Curves.easeOutCubic.transform(((open - 0.4) / 0.6).clamp(0.0, 1.0));
+      final rise = Curves.easeOutCubic.transform(
+        ((open - 0.4) / 0.6).clamp(0.0, 1.0),
+      );
       // The packet sinks as it grows, so its top stays where it was and
       // the flap never covers the tabs above the hand.
       // The open picture's height over the closed one's (Art: 146 / 88, a

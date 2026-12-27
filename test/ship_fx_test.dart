@@ -12,6 +12,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/ship_fx.dart';
+
 import 'support/pump.dart';
 
 Widget _panel({required bool still, required void Function(bool) done}) {
@@ -24,11 +25,12 @@ Widget _panel({required bool still, required void Function(bool) done}) {
     },
     weapons: const [
       ShipWeapon(
-          id: 'ballista',
-          name: 'Ballista',
-          nameFr: 'Baliste',
-          damage: 40,
-          chargeTurns: 1),
+        id: 'ballista',
+        name: 'Ballista',
+        nameFr: 'Baliste',
+        damage: 40,
+        chargeTurns: 1,
+      ),
     ],
   );
   final enemy = buildEnemyShip(const {
@@ -76,8 +78,11 @@ Widget _panel({required bool still, required void Function(bool) done}) {
 
 /// Fires the ballista (armed at the start of each turn) at the enemy's hold, round after round, until the
 /// battle ends; returns how long the result took after the last shot.
-Future<Duration> _fightToTheEnd(WidgetTester tester, bool Function() over,
-    {required Duration step}) async {
+Future<Duration> _fightToTheEnd(
+  WidgetTester tester,
+  bool Function() over, {
+  required Duration step,
+}) async {
   for (var round = 0; round < 12; round++) {
     await tester.tap(find.byKey(const Key('ship_room_enemy_hold')));
     var waited = Duration.zero;
@@ -101,34 +106,44 @@ void main() {
     usePhone(tester, const Size(420, 2000));
   }
 
-  testWidgets('shots fly both ways and the loser sinks before the result',
-      (tester) async {
+  testWidgets('shots fly both ways and the loser sinks before the result', (
+    tester,
+  ) async {
     await tall(tester);
     bool? won;
     await tester.pumpWidget(_panel(still: false, done: (w) => won = w));
     await tester.pump();
     expect(find.byType(ShipFxLayer), findsOneWidget);
 
-    final waited = await _fightToTheEnd(tester, () => won != null,
-        step: const Duration(milliseconds: 100));
+    final waited = await _fightToTheEnd(
+      tester,
+      () => won != null,
+      step: const Duration(milliseconds: 100),
+    );
     expect(won, isTrue);
     // The shot's flight, then the enemy going down.
     expect(waited, greaterThanOrEqualTo(const Duration(milliseconds: 1400)));
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('with reduced motion, nothing is drawn and nothing waits',
-      (tester) async {
+  testWidgets('with reduced motion, nothing is drawn and nothing waits', (
+    tester,
+  ) async {
     await tall(tester);
     bool? won;
     await tester.pumpWidget(_panel(still: true, done: (w) => won = w));
     await tester.pump();
     final layer = find.descendant(
-        of: find.byType(ShipFxLayer), matching: find.byType(CustomPaint));
+      of: find.byType(ShipFxLayer),
+      matching: find.byType(CustomPaint),
+    );
     expect(layer, findsNothing);
 
-    final waited = await _fightToTheEnd(tester, () => won != null,
-        step: const Duration(milliseconds: 100));
+    final waited = await _fightToTheEnd(
+      tester,
+      () => won != null,
+      step: const Duration(milliseconds: 100),
+    );
     expect(won, isTrue);
     expect(waited, lessThan(const Duration(milliseconds: 400)));
   });

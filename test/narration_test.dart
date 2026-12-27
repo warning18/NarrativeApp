@@ -51,15 +51,20 @@ void main() {
     });
 
     test('round-trips through JSON and stays out of it when empty', () {
-      const choice =
-          StoryChoice(text: 'Later', nextId: '1', showIfFlags: ['a']);
+      const choice = StoryChoice(
+        text: 'Later',
+        nextId: '1',
+        showIfFlags: ['a'],
+      );
       final restored = StoryChoice.fromJson(choice.toJson());
       expect(restored.showIfFlags, ['a']);
       expect(
-          const StoryChoice(text: 'Go', nextId: '1')
-              .toJson()
-              .containsKey('showIfFlags'),
-          isFalse);
+        const StoryChoice(
+          text: 'Go',
+          nextId: '1',
+        ).toJson().containsKey('showIfFlags'),
+        isFalse,
+      );
     });
   });
 
@@ -94,41 +99,61 @@ void main() {
     test('callbacks show for held flags, in authored order, unless vetoed', () {
       expect(node.flagCallbacks, hasLength(2));
       expect(node.callbacksFor(const [], false), isEmpty);
-      expect(node.callbacksFor(const ['took', 'saved'], false),
-          ['You saved it.', 'You took it.']);
+      expect(node.callbacksFor(const ['took', 'saved'], false), [
+        'You saved it.',
+        'You took it.',
+      ]);
       expect(node.callbacksFor(const ['saved'], true), ['Vous l\'avez sauvé.']);
       expect(node.callbacksFor(const ['took', 'returned'], false), isEmpty);
-      expect(node.callbacksFor(const ['took'], true), ['You took it.'],
-          reason: 'no French falls back to English');
+      expect(node.callbacksFor(const ['took'], true), [
+        'You took it.',
+      ], reason: 'no French falls back to English');
     });
 
     test('persona lines come race first, then profession', () {
       expect(
-          node.personaLinesFor(
-              raceId: 'orc', professionId: 'mage', french: false),
-          ['An orc.', 'A {profession}.']);
+        node.personaLinesFor(
+          raceId: 'orc',
+          professionId: 'mage',
+          french: false,
+        ),
+        ['An orc.', 'A {profession}.'],
+      );
       expect(
-          node.personaLinesFor(
-              raceId: 'orc', professionId: 'mage', french: true),
-          ['Un orc.', 'A {profession}.']);
+        node.personaLinesFor(raceId: 'orc', professionId: 'mage', french: true),
+        ['Un orc.', 'A {profession}.'],
+      );
       expect(
-          node.personaLinesFor(
-              raceId: 'elf', professionId: 'rogue', french: false),
-          isEmpty);
+        node.personaLinesFor(
+          raceId: 'elf',
+          professionId: 'rogue',
+          french: false,
+        ),
+        isEmpty,
+      );
       expect(node.personaVariants.containsKey('race:bad'), isFalse);
     });
 
     test('hub progress picks the highest threshold reached', () {
-      expect(node.hubProgress!.lines.map((l) => l.after), [2, 4],
-          reason: 'sorted ascending');
+      expect(node.hubProgress!.lines.map((l) => l.after), [
+        2,
+        4,
+      ], reason: 'sorted ascending');
       expect(node.hubProgressLineFor(const ['hub_x_a'], false), isNull);
-      expect(node.hubProgressLineFor(const ['hub_x_a', 'hub_x_b'], false),
-          'Some changed.');
       expect(
-          node.hubProgressLineFor(
-              const ['hub_x_a', 'hub_x_b', 'hub_x_c', 'hub_x_d', 'other'],
-              true),
-          'Beaucoup a changé.');
+        node.hubProgressLineFor(const ['hub_x_a', 'hub_x_b'], false),
+        'Some changed.',
+      );
+      expect(
+        node.hubProgressLineFor(const [
+          'hub_x_a',
+          'hub_x_b',
+          'hub_x_c',
+          'hub_x_d',
+          'other',
+        ], true),
+        'Beaucoup a changé.',
+      );
     });
 
     test('round-trips through toJson', () {
@@ -138,8 +163,10 @@ void main() {
       expect(restored.personaVariants.keys, ['race:orc', 'profession:mage']);
       expect(restored.hubProgress!.prefix, 'hub_x_');
       expect(restored.hubProgress!.lines.length, 2);
-      final plain =
-          StoryNode.fromJson('p', {'description': 'x', 'choices': []});
+      final plain = StoryNode.fromJson('p', {
+        'description': 'x',
+        'choices': [],
+      });
       expect(plain.toJson().containsKey('flag_callbacks'), isFalse);
       expect(plain.toJson().containsKey('persona_variants'), isFalse);
       expect(plain.toJson().containsKey('hub_progress'), isFalse);
@@ -150,45 +177,67 @@ void main() {
     test('fills name, race, profession and companion in both languages', () {
       const text = '{name}, a {race} {profession}, walked with {companion}.';
       expect(
-          personalizeNarration(text,
-              name: 'Ash',
-              raceId: 'elf',
-              professionId: 'ranger',
-              companionName: 'Kelda',
-              french: false),
-          'Ash, a elf ranger, walked with Kelda.');
+        personalizeNarration(
+          text,
+          name: 'Ash',
+          raceId: 'elf',
+          professionId: 'ranger',
+          companionName: 'Kelda',
+          french: false,
+        ),
+        'Ash, a elf ranger, walked with Kelda.',
+      );
       expect(
-          personalizeNarration(text,
-              name: 'Ash',
-              raceId: 'dwarf',
-              professionId: 'cleric',
-              companionName: 'Kelda',
-              french: true),
-          'Ash, a nain clerc, walked with Kelda.');
+        personalizeNarration(
+          text,
+          name: 'Ash',
+          raceId: 'dwarf',
+          professionId: 'cleric',
+          companionName: 'Kelda',
+          french: true,
+        ),
+        'Ash, a nain clerc, walked with Kelda.',
+      );
     });
 
     test('falls back for an unnamed character and an empty party', () {
       expect(
-          personalizeNarration('{name} and {companion}',
-              name: '  ',
-              raceId: 'human',
-              professionId: 'warrior',
-              french: false),
-          'stranger and no one');
+        personalizeNarration(
+          '{name} and {companion}',
+          name: '  ',
+          raceId: 'human',
+          professionId: 'warrior',
+          french: false,
+        ),
+        'stranger and no one',
+      );
       expect(
-          personalizeNarration('{name}',
-              name: '', raceId: '', professionId: '', french: true),
-          "l'étranger");
+        personalizeNarration(
+          '{name}',
+          name: '',
+          raceId: '',
+          professionId: '',
+          french: true,
+        ),
+        "l'étranger",
+      );
     });
 
     test('text without tokens is returned as is', () {
       const text = 'No tokens here.';
       expect(
-          identical(
-              personalizeNarration(text,
-                  name: 'x', raceId: 'x', professionId: 'x', french: false),
-              text),
-          isTrue);
+        identical(
+          personalizeNarration(
+            text,
+            name: 'x',
+            raceId: 'x',
+            professionId: 'x',
+            french: false,
+          ),
+          text,
+        ),
+        isTrue,
+      );
     });
 
     test('speaker labels: none for the Narrator, translated for the cast', () {
@@ -205,31 +254,52 @@ void main() {
   group('companion acknowledgments', () {
     test('nothing for a character walking alone', () {
       expect(
-          allyAcknowledgmentFor('2015', activeAllyIds: const [], french: false),
-          isNull);
+        allyAcknowledgmentFor('2015', activeAllyIds: const [], french: false),
+        isNull,
+      );
       expect(
-          withAllyAcknowledgment('2015', 'x',
-              activeAllyIds: const [], french: false),
-          'x');
+        withAllyAcknowledgment(
+          '2015',
+          'x',
+          activeAllyIds: const [],
+          french: false,
+        ),
+        'x',
+      );
     });
 
     test('a companion with their own line speaks, else the party default', () {
-      final kelda = allyAcknowledgmentFor('2015',
-          activeAllyIds: const ['kelda'], french: false)!;
+      final kelda = allyAcknowledgmentFor(
+        '2015',
+        activeAllyIds: const ['kelda'],
+        french: false,
+      )!;
       expect(kelda, contains('Kelda'));
-      final grosh = allyAcknowledgmentFor('2015',
-          activeAllyIds: const ['grosh'], french: false)!;
+      final grosh = allyAcknowledgmentFor(
+        '2015',
+        activeAllyIds: const ['grosh'],
+        french: false,
+      )!;
       expect(grosh, isNot(contains('Grosh')));
       expect(grosh, isNot(kelda));
       // The only active ally with a voice speaks.
       expect(
-          allyAcknowledgmentFor('2015',
-              activeAllyIds: const ['grosh', 'sable'], french: false),
-          contains('Sable'));
+        allyAcknowledgmentFor(
+          '2015',
+          activeAllyIds: const ['grosh', 'sable'],
+          french: false,
+        ),
+        contains('Sable'),
+      );
       expect(
-          withAllyAcknowledgment('2015', 'Body.',
-              activeAllyIds: const ['kelda'], french: true),
-          startsWith('Body. Kelda'));
+        withAllyAcknowledgment(
+          '2015',
+          'Body.',
+          activeAllyIds: const ['kelda'],
+          french: true,
+        ),
+        startsWith('Body. Kelda'),
+      );
     });
 
     test('the voiced companions take turns from scene to scene', () {
@@ -241,42 +311,64 @@ void main() {
         'vess',
         'grosh',
         'tobin',
-        'malrik'
+        'malrik',
       ];
       final firstSpeaks = <String>[];
       final speakers = <String>{};
       for (final nodeId in acknowledgedNodeIds) {
-        final line =
-            allyAcknowledgmentFor(nodeId, activeAllyIds: party, french: false);
+        final line = allyAcknowledgmentFor(
+          nodeId,
+          activeAllyIds: party,
+          french: false,
+        );
         final voiced = [
           for (final id in party)
-            if (allyAcknowledgmentFor(nodeId,
-                    activeAllyIds: [id], french: false) !=
-                allyAcknowledgmentFor(nodeId,
-                    activeAllyIds: const ['nobody'], french: false))
+            if (allyAcknowledgmentFor(
+                  nodeId,
+                  activeAllyIds: [id],
+                  french: false,
+                ) !=
+                allyAcknowledgmentFor(
+                  nodeId,
+                  activeAllyIds: const ['nobody'],
+                  french: false,
+                ))
               id,
         ];
         if (voiced.length < 2) continue;
-        final speaker = voiced.firstWhere((id) =>
-            allyAcknowledgmentFor(nodeId, activeAllyIds: [id], french: false) ==
-            line);
+        final speaker = voiced.firstWhere(
+          (id) =>
+              allyAcknowledgmentFor(
+                nodeId,
+                activeAllyIds: [id],
+                french: false,
+              ) ==
+              line,
+        );
         speakers.add(speaker);
         if (speaker == voiced.first) firstSpeaks.add(nodeId);
         // The same companion in French, and every time.
-        final fr =
-            allyAcknowledgmentFor(nodeId, activeAllyIds: party, french: true);
+        final fr = allyAcknowledgmentFor(
+          nodeId,
+          activeAllyIds: party,
+          french: true,
+        );
         expect(
-            fr,
-            allyAcknowledgmentFor(nodeId,
-                activeAllyIds: [speaker], french: true),
-            reason: nodeId);
+          fr,
+          allyAcknowledgmentFor(nodeId, activeAllyIds: [speaker], french: true),
+          reason: nodeId,
+        );
         expect(
-            allyAcknowledgmentFor(nodeId, activeAllyIds: party, french: false),
-            line);
+          allyAcknowledgmentFor(nodeId, activeAllyIds: party, french: false),
+          line,
+        );
       }
       expect(speakers.length, greaterThanOrEqualTo(5));
-      expect(firstSpeaks.length, lessThan(acknowledgedNodeIds.length ~/ 2),
-          reason: 'the first voiced companion no longer speaks everywhere');
+      expect(
+        firstSpeaks.length,
+        lessThan(acknowledgedNodeIds.length ~/ 2),
+        reason: 'the first voiced companion no longer speaks everywhere',
+      );
     });
 
     test('every acknowledged node has matching English and French voices', () {
@@ -293,16 +385,28 @@ void main() {
       expect(acknowledgedNodeIds.length, greaterThanOrEqualTo(16));
       for (final nodeId in acknowledgedNodeIds) {
         for (final ally in companions) {
-          final en = allyAcknowledgmentFor(nodeId,
-              activeAllyIds: [ally], french: false);
-          final fr = allyAcknowledgmentFor(nodeId,
-              activeAllyIds: [ally], french: true);
+          final en = allyAcknowledgmentFor(
+            nodeId,
+            activeAllyIds: [ally],
+            french: false,
+          );
+          final fr = allyAcknowledgmentFor(
+            nodeId,
+            activeAllyIds: [ally],
+            french: true,
+          );
           expect(en, isNotNull, reason: '$nodeId has no English default');
           expect(fr, isNotNull, reason: '$nodeId has no French default');
-          expect(en!.startsWith(' '), isTrue,
-              reason: '$nodeId/$ally: appended lines start with a space');
-          expect(fr!.startsWith(' '), isTrue,
-              reason: '$nodeId/$ally: appended lines start with a space');
+          expect(
+            en!.startsWith(' '),
+            isTrue,
+            reason: '$nodeId/$ally: appended lines start with a space',
+          );
+          expect(
+            fr!.startsWith(' '),
+            isTrue,
+            reason: '$nodeId/$ally: appended lines start with a space',
+          );
         }
       }
     });
@@ -321,16 +425,35 @@ void main() {
       String line(FightOutcome o, {bool french = false}) =>
           aftermathLineFor(o, french: french, seed: 0);
       final lost = line(const FightOutcome(won: false, enemyNames: names));
-      final boss = line(const FightOutcome(
-          won: true, enemyNames: names, isBoss: true, phasesCrossed: 2));
-      final elite =
-          line(const FightOutcome(won: true, enemyNames: names, isElite: true));
-      final hunt =
-          line(const FightOutcome(won: true, enemyNames: names, isHunt: true));
-      final ally = line(const FightOutcome(
-          won: true, enemyNames: names, knockedOutAllyName: 'Kelda'));
-      final flawless = line(const FightOutcome(
-          won: true, enemyNames: names, flawless: true, rounds: 2));
+      final boss = line(
+        const FightOutcome(
+          won: true,
+          enemyNames: names,
+          isBoss: true,
+          phasesCrossed: 2,
+        ),
+      );
+      final elite = line(
+        const FightOutcome(won: true, enemyNames: names, isElite: true),
+      );
+      final hunt = line(
+        const FightOutcome(won: true, enemyNames: names, isHunt: true),
+      );
+      final ally = line(
+        const FightOutcome(
+          won: true,
+          enemyNames: names,
+          knockedOutAllyName: 'Kelda',
+        ),
+      );
+      final flawless = line(
+        const FightOutcome(
+          won: true,
+          enemyNames: names,
+          flawless: true,
+          rounds: 2,
+        ),
+      );
       final plain = line(const FightOutcome(won: true, enemyNames: names));
       final all = {lost, boss, elite, hunt, ally, flawless, plain};
       expect(all, hasLength(7), reason: 'seven distinct pools');
@@ -340,34 +463,48 @@ void main() {
       expect(ally, contains('Kelda'));
       expect(ally, isNot(contains('{ally}')));
       expect(
-          line(const FightOutcome(won: true, enemyNames: names), french: true),
-          isNot(plain));
+        line(const FightOutcome(won: true, enemyNames: names), french: true),
+        isNot(plain),
+      );
     });
 
     test('a long flawless fight reads as a plain win', () {
       final long = aftermathLineFor(
-          const FightOutcome(
-              won: true, enemyNames: names, flawless: true, rounds: 9),
-          french: false,
-          seed: 0);
+        const FightOutcome(
+          won: true,
+          enemyNames: names,
+          flawless: true,
+          rounds: 9,
+        ),
+        french: false,
+        seed: 0,
+      );
       final plain = aftermathLineFor(
-          const FightOutcome(won: true, enemyNames: names),
-          french: false,
-          seed: 0);
+        const FightOutcome(won: true, enemyNames: names),
+        french: false,
+        seed: 0,
+      );
       expect(long, plain);
     });
 
     test('the seed varies the line and an empty name has a fallback', () {
       final lines = {
         for (var seed = 0; seed < 8; seed++)
-          aftermathLineFor(const FightOutcome(won: true, enemyNames: names),
-              french: false, seed: seed),
+          aftermathLineFor(
+            const FightOutcome(won: true, enemyNames: names),
+            french: false,
+            seed: seed,
+          ),
       };
       expect(lines.length, greaterThan(1));
       expect(
-          deathNarrationFor('', french: false, seed: 1), contains('the enemy'));
-      expect(deathNarrationFor('Void Archon', french: true, seed: 2),
-          contains('Void Archon'));
+        deathNarrationFor('', french: false, seed: 1),
+        contains('the enemy'),
+      );
+      expect(
+        deathNarrationFor('Void Archon', french: true, seed: 2),
+        contains('Void Archon'),
+      );
     });
   });
 
@@ -385,12 +522,21 @@ void main() {
         };
         for (final entry in pairs.entries) {
           final (en, fr) = entry.value;
-          expect(en.length, greaterThanOrEqualTo(12),
-              reason: '${theme.name}.${entry.key}');
-          expect(fr.length, en.length,
-              reason: '${theme.name}.${entry.key} FR parity');
-          expect(en.toSet().length, en.length,
-              reason: '${theme.name}.${entry.key} has a duplicate');
+          expect(
+            en.length,
+            greaterThanOrEqualTo(12),
+            reason: '${theme.name}.${entry.key}',
+          );
+          expect(
+            fr.length,
+            en.length,
+            reason: '${theme.name}.${entry.key} FR parity',
+          );
+          expect(
+            en.toSet().length,
+            en.length,
+            reason: '${theme.name}.${entry.key} has a duplicate',
+          );
         }
       }
     });
@@ -420,8 +566,9 @@ void main() {
       for (final id in companions.keys) ...[allyFlag(id), devotedFlag(id)],
       // Kept by the engine (district_influence.dart, wave 18): the clan that
       // holds each district, and the districts that changed hands.
-      for (final district
-          in _loadJson('assets/gamedata/geography.json').keys) ...[
+      for (final district in _loadJson(
+        'assets/gamedata/geography.json',
+      ).keys) ...[
         districtFlippedFlag(district),
         for (final clan in factions.keys) heldFlag(district, clan),
       ],
@@ -443,15 +590,18 @@ void main() {
               .map((f) => f.toString()),
       for (final node in dag.values)
         for (final choice in (node as Map)['choices'] as List)
-          ...((choice as Map)['flagsToAdd'] as List? ?? const [])
-              .map((f) => f.toString()),
+          ...((choice as Map)['flagsToAdd'] as List? ?? const []).map(
+            (f) => f.toString(),
+          ),
       // Set by a story choice's politics: an intrigue's stage n sets
       // `intrigue_<id>_stage_<n>` (politics_events.dart), which the intrigue
       // hints call back on (P1c).
       for (final node in dag.values)
         for (final choice in (node as Map)['choices'] as List)
-          if (((choice as Map)['politics'] as Map?)?['intrigue']
-              case {'id': final Object id, 'stage': final num stage})
+          if (((choice as Map)['politics'] as Map?)?['intrigue'] case {
+            'id': final Object id,
+            'stage': final num stage,
+          })
             intrigueStageFlag(id.toString(), stage.toInt()),
       for (final zone in zones.values)
         if ((zone as Map)['rewardFlag'] != null) zone['rewardFlag'].toString(),
@@ -484,8 +634,10 @@ void main() {
     };
     final nodes = {
       for (final entry in dag.entries)
-        entry.key:
-            StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+        entry.key: StoryNode.fromJson(
+          entry.key,
+          entry.value as Map<String, dynamic>,
+        ),
     };
 
     test('every callback and show-if flag is one the game can set', () {
@@ -494,16 +646,25 @@ void main() {
       for (final node in nodes.values) {
         for (final callback in node.flagCallbacks) {
           callbacks++;
-          expect(settable, contains(callback.flag),
-              reason: '${node.id} calls back on ${callback.flag}');
-          expect(callback.line.fr, isNotEmpty,
-              reason: '${node.id}/${callback.flag} has no French');
+          expect(
+            settable,
+            contains(callback.flag),
+            reason: '${node.id} calls back on ${callback.flag}',
+          );
+          expect(
+            callback.line.fr,
+            isNotEmpty,
+            reason: '${node.id}/${callback.flag} has no French',
+          );
         }
         for (final choice in node.choices) {
           for (final flag in choice.showIfFlags) {
             showIfs++;
-            expect(settable, contains(flag),
-                reason: '${node.id} waits on $flag');
+            expect(
+              settable,
+              contains(flag),
+              reason: '${node.id} waits on $flag',
+            );
           }
         }
       }
@@ -518,8 +679,11 @@ void main() {
         if (progress == null) continue;
         hubs++;
         final setHere = settable.where((f) => f.startsWith(progress.prefix));
-        expect(setHere.length, greaterThanOrEqualTo(progress.lines.last.after),
-            reason: '${node.id}: ${progress.prefix} has too few activities');
+        expect(
+          setHere.length,
+          greaterThanOrEqualTo(progress.lines.last.after),
+          reason: '${node.id}: ${progress.prefix} has too few activities',
+        );
         for (final line in progress.lines) {
           expect(line.line.fr, isNotEmpty);
         }
@@ -538,10 +702,16 @@ void main() {
           final parts = entry.key.split(':');
           expect(parts, hasLength(2), reason: '${node.id}: ${entry.key}');
           final table = parts[0] == 'race' ? races : professions;
-          expect(table.keys, contains(parts[1]),
-              reason: '${node.id}: ${entry.key}');
-          expect(entry.value.fr, isNotEmpty,
-              reason: '${node.id}: ${entry.key} has no French');
+          expect(
+            table.keys,
+            contains(parts[1]),
+            reason: '${node.id}: ${entry.key}',
+          );
+          expect(
+            entry.value.fr,
+            isNotEmpty,
+            reason: '${node.id}: ${entry.key} has no French',
+          );
         }
       }
       expect(variants, greaterThanOrEqualTo(20));
@@ -559,9 +729,11 @@ void main() {
         expect(fr, en, reason: '${node.id} tokens differ between languages');
         if (en.isNotEmpty) tokenNodes++;
         for (final variant in node.personaVariants.values) {
-          expect(tokens.allMatches(variant.fr ?? '').map((m) => m[0]).toSet(),
-              tokens.allMatches(variant.en).map((m) => m[0]).toSet(),
-              reason: '${node.id} persona tokens differ');
+          expect(
+            tokens.allMatches(variant.fr ?? '').map((m) => m[0]).toSet(),
+            tokens.allMatches(variant.en).map((m) => m[0]).toSet(),
+            reason: '${node.id} persona tokens differ',
+          );
         }
       }
       expect(tokenNodes, greaterThanOrEqualTo(3));
@@ -580,8 +752,11 @@ void main() {
             }
           }
         }
-        expect(texts.length, greaterThanOrEqualTo(6),
-            reason: 'hub $hub: $count returns share ${texts.length} texts');
+        expect(
+          texts.length,
+          greaterThanOrEqualTo(6),
+          reason: 'hub $hub: $count returns share ${texts.length} texts',
+        );
       }
     });
 
@@ -596,13 +771,18 @@ void main() {
         for (final beat in beats) {
           expect(beat.hideIfFlags, isNotEmpty, reason: beat.text);
           final target = nodes[beat.nextId]!;
-          expect(target.choices.every((c) => c.nextId == hub), isTrue,
-              reason: '${target.id} should return to $hub');
           expect(
-              target.choices
-                  .any((c) => c.flagsToAdd.contains(beat.hideIfFlags.first)),
-              isTrue,
-              reason: '${target.id} must set ${beat.hideIfFlags.first}');
+            target.choices.every((c) => c.nextId == hub),
+            isTrue,
+            reason: '${target.id} should return to $hub',
+          );
+          expect(
+            target.choices.any(
+              (c) => c.flagsToAdd.contains(beat.hideIfFlags.first),
+            ),
+            isTrue,
+            reason: '${target.id} must set ${beat.hideIfFlags.first}',
+          );
         }
       }
     });
@@ -618,22 +798,27 @@ void main() {
         expect(choice.launchZoneId, 'z_beyond_the_tear');
         expect(choice.nextId, '7003');
       }
-      expect(confront.choices.map((c) => c.alignmentMod).toSet(),
-          containsAll([2, 0, -2]));
+      expect(
+        confront.choices.map((c) => c.alignmentMod).toSet(),
+        containsAll([2, 0, -2]),
+      );
       // The crossing sets out from the muster (v1.196): the Host is led to
       // the Hollow Shore, beats the Tear-Herald, and clears the way.
-      final sail = nodes['7800']!.choices.firstWhere((c) => c.nextId == '7810',
-          orElse: () => fail('the muster no longer leads to the battle'));
+      final sail = nodes['7800']!.choices.firstWhere(
+        (c) => c.nextId == '7810',
+        orElse: () => fail('the muster no longer leads to the battle'),
+      );
       for (final choice in nodes['7810']!.choices) {
         expect(choice.nextId, '7002_approach', reason: choice.text);
         expect(choice.hostFight, isTrue, reason: choice.text);
         expect(choice.allTriggerEnemyIds.first, 'tear_herald');
       }
       expect(
-          nodes['7002_approach']!
-              .choices
-              .where((c) => c.nextId == '7002_confront'),
-          isNotEmpty);
+        nodes['7002_approach']!.choices.where(
+          (c) => c.nextId == '7002_confront',
+        ),
+        isNotEmpty,
+      );
       expect(sail.launchesZone, isFalse);
       expect(sail.travelPlaceId, '7002');
       expect(sail.mainQuest, isTrue);
@@ -656,8 +841,10 @@ void main() {
         count++;
         expect(fr, isNotEmpty, reason: '${entry.key} midpoint has no French');
         expect(
-            (zone['expeditionCount'] as num).toInt(), greaterThanOrEqualTo(3),
-            reason: '${entry.key}: a midpoint needs three events');
+          (zone['expeditionCount'] as num).toInt(),
+          greaterThanOrEqualTo(3),
+          reason: '${entry.key}: a midpoint needs three events',
+        );
       }
       expect(count, greaterThanOrEqualTo(4));
     });

@@ -25,8 +25,11 @@ void main() {
       .firstWhere((e) => e['enemyName'] == name);
 
   test('the White Soldier: 2 Brace, 2 Windup, 6 strikes on a d10', () {
-    final faces = enemyDieFacesOf(enemyNamed('White Soldier'), skills,
-        healthPercent: 100);
+    final faces = enemyDieFacesOf(
+      enemyNamed('White Soldier'),
+      skills,
+      healthPercent: 100,
+    );
     expect(faces, hasLength(10));
     final kinds = <MoveCategory, int>{};
     for (final f in faces) {
@@ -51,11 +54,12 @@ void main() {
         final seen = <String, int>{};
         for (var i = 0; i < rolls; i++) {
           final move = resolveEnemyMove(
-              enemy: enemy,
-              skills: skills,
-              enemyCurrentHealth: health.round(),
-              enemyMaxHealth: 100,
-              random: random);
+            enemy: enemy,
+            skills: skills,
+            enemyCurrentHealth: health.round(),
+            enemyMaxHealth: 100,
+            random: random,
+          );
           // A skill missing from the table falls to the plain attack.
           final id = skills.containsKey(move.skillId) ? move.skillId : '';
           seen[id] = (seen[id] ?? 0) + 1;
@@ -63,27 +67,37 @@ void main() {
         for (final id in {...odds.keys, ...seen.keys}) {
           final want = skills.containsKey(id) || id.isEmpty
               ? (odds[id] ?? 0) +
-                  (id.isEmpty
-                      ? [
-                          for (final e in odds.entries)
-                            if (e.key.isNotEmpty && !skills.containsKey(e.key))
-                              e.value
-                        ].fold<double>(0, (a, b) => a + b)
-                      : 0)
+                    (id.isEmpty
+                        ? [
+                            for (final e in odds.entries)
+                              if (e.key.isNotEmpty &&
+                                  !skills.containsKey(e.key))
+                                e.value,
+                          ].fold<double>(0, (a, b) => a + b)
+                        : 0)
               : 0.0;
-          expect((seen[id] ?? 0) / rolls, closeTo(want, 0.04),
-              reason: '${enemy['enemyName']} $id at $health%');
+          expect(
+            (seen[id] ?? 0) / rolls,
+            closeTo(want, 0.04),
+            reason: '${enemy['enemyName']} $id at $health%',
+          );
         }
         // The die holds every move and stays close to the odds.
         final faces = enemyDieFacesOf(enemy, skills, healthPercent: health);
-        expect(faces.length, isIn([10, 20, odds.length]),
-            reason: '${enemy['enemyName']}');
+        expect(
+          faces.length,
+          isIn([10, 20, odds.length]),
+          reason: '${enemy['enemyName']}',
+        );
         for (final e in odds.entries) {
           final n = faces.where((f) => f.skillId == e.key).length;
           expect(n, greaterThan(0), reason: '${enemy['enemyName']} ${e.key}');
           if (faces.length == 10) {
-            expect(n / 10, closeTo(e.value, foeDieTolerance + 1e-9),
-                reason: '${enemy['enemyName']} ${e.key}');
+            expect(
+              n / 10,
+              closeTo(e.value, foeDieTolerance + 1e-9),
+              reason: '${enemy['enemyName']} ${e.key}',
+            );
           }
         }
         checked++;
@@ -93,8 +107,11 @@ void main() {
   });
 
   test('the die lands on the move rolled, the same face each time', () {
-    final faces = enemyDieFacesOf(enemyNamed('White Soldier'), skills,
-        healthPercent: 100);
+    final faces = enemyDieFacesOf(
+      enemyNamed('White Soldier'),
+      skills,
+      healthPercent: 100,
+    );
     for (final id in faces.map((f) => f.skillId).toSet()) {
       final at = foeDieLandedFaceOf(faces, id, 42)!;
       expect(faces[at].skillId, id);
@@ -104,18 +121,22 @@ void main() {
   });
 
   group('what a die shows follows the read', () {
-    final faces = enemyDieFacesOf(enemyNamed('White Soldier'), skills,
-        healthPercent: 100);
+    final faces = enemyDieFacesOf(
+      enemyNamed('White Soldier'),
+      skills,
+      healthPercent: 100,
+    );
     final at = foeDieLandedFaceOf(faces, '', 3)!;
     FoeDieView view(TelegraphTier tier, {bool live = false}) => foeDieViewOf(
-        enemyKey: 'e0',
-        enemyId: 'white_soldier',
-        tier: tier,
-        faces: faces,
-        landed: at,
-        targetId: 'hero',
-        live: live,
-        next: faces.first);
+      enemyKey: 'e0',
+      enemyId: 'white_soldier',
+      tier: tier,
+      faces: faces,
+      landed: at,
+      targetId: 'hero',
+      live: live,
+      next: faces.first,
+    );
 
     test('none: nothing at all', () {
       final v = view(TelegraphTier.none);
@@ -139,9 +160,11 @@ void main() {
       expect(v.landedFace, at);
       expect(v.faces.every((f) => f.category != null), isTrue);
       expect(
-          v.faces.every((f) =>
-              f.skillId == null && f.damage == null && f.element == null),
-          isTrue);
+        v.faces.every(
+          (f) => f.skillId == null && f.damage == null && f.element == null,
+        ),
+        isTrue,
+      );
       expect(v.next!.category, faces.first.category);
       expect(v.next!.damage, isNull);
     });
@@ -176,7 +199,11 @@ void main() {
     var warned = 0;
     for (var seed = 1; seed <= 6; seed++) {
       final run = towerStart(
-          seed: seed, raceId: 'elf', professionId: 'rogue', data: data);
+        seed: seed,
+        raceId: 'elf',
+        professionId: 'rogue',
+        data: data,
+      );
       for (var floor = 1; floor <= towerTop; floor++) {
         final at = run.copyWith(floor: floor);
         final floorOf = towerFloorOf(at, data);
@@ -184,10 +211,16 @@ void main() {
         expect(windUps, hasLength(floorOf.enemyIds.length));
         for (var i = 0; i < windUps.length; i++) {
           final raw = enemies[floorOf.enemyIds[i]] as Map<String, dynamic>;
-          final hasWindUp = enemyDieFacesOf(raw, skills, healthPercent: 100)
-              .any((f) => f.category == MoveCategory.charge);
-          expect(windUps[i] != null, hasWindUp,
-              reason: 'seed $seed floor $floor ${floorOf.enemyIds[i]}');
+          final hasWindUp = enemyDieFacesOf(
+            raw,
+            skills,
+            healthPercent: 100,
+          ).any((f) => f.category == MoveCategory.charge);
+          expect(
+            windUps[i] != null,
+            hasWindUp,
+            reason: 'seed $seed floor $floor ${floorOf.enemyIds[i]}',
+          );
           if (windUps[i] case final blow?) {
             expect(blow, greaterThan(0));
             warned++;

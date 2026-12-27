@@ -6,6 +6,7 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/climate.dart' show WeatherKind;
@@ -19,21 +20,28 @@ void main() {
   const size = Size(412, 860);
 
   Widget scoped(WeatherKind k, Widget child) => WeatherScope(
-      id: 'guard${k.name}',
-      kind: k,
-      fall: 0.7,
-      child: Stack(children: [child]));
+    id: 'guard${k.name}',
+    kind: k,
+    fall: 0.7,
+    child: Stack(children: [child]),
+  );
 
   testWidgets('every layer of a floor shares one frame ticker', (t) async {
     expect(InkWeatherClock.frameTimers, 0);
-    await t.pumpWidget(MaterialApp(
+    await t.pumpWidget(
+      MaterialApp(
         home: scoped(
-            WeatherKind.rain,
-            const Stack(children: [
+          WeatherKind.rain,
+          const Stack(
+            children: [
               InkDriftLayer(kind: WeatherKind.rain),
               InkEmberLayer(count: 12),
               InkSeasonLayer(season: TowerSeason.winter),
-            ]))));
+            ],
+          ),
+        ),
+      ),
+    );
     await t.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('tower_drift_rain')), findsOneWidget);
     expect(find.byKey(const Key('tower_embers')), findsOneWidget);
@@ -41,31 +49,40 @@ void main() {
     expect(InkWeatherClock.frameTimers, 1);
     // The layers go: the ticker stops.
     await t.pumpWidget(
-        MaterialApp(home: scoped(WeatherKind.rain, const SizedBox())));
+      MaterialApp(home: scoped(WeatherKind.rain, const SizedBox())),
+    );
     expect(InkWeatherClock.frameTimers, 0);
     await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('a screen with no moving layer runs no frame ticker', (t) async {
     await t.pumpWidget(
-        MaterialApp(home: scoped(WeatherKind.clear, const SizedBox.expand())));
+      MaterialApp(home: scoped(WeatherKind.clear, const SizedBox.expand())),
+    );
     await t.pump(const Duration(milliseconds: 100));
     expect(InkWeatherClock.frameTimers, 0);
     await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('on a snow floor the layers use the snow clock', (t) async {
-    await t.pumpWidget(MaterialApp(
-        home: scoped(WeatherKind.snow, const InkEmberLayer(count: 6))));
+    await t.pumpWidget(
+      MaterialApp(
+        home: scoped(WeatherKind.snow, const InkEmberLayer(count: 6)),
+      ),
+    );
     await t.pump(const Duration(milliseconds: 100));
     expect(InkWeatherClock.frameTimers, 0);
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a slow layer moves thirty times a second on a 60 Hz clock',
-      (t) async {
-    await t.pumpWidget(MaterialApp(
-        home: scoped(WeatherKind.clear, const InkEmberLayer(count: 6))));
+  testWidgets('a slow layer moves thirty times a second on a 60 Hz clock', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: scoped(WeatherKind.clear, const InkEmberLayer(count: 6)),
+      ),
+    );
     var paints = 0;
     // Count how often the layer's time moves.
     final state = t.state<State>(find.byType(InkEmberLayer));
@@ -79,25 +96,36 @@ void main() {
   });
 
   testWidgets('reduce motion holds no clock', (t) async {
-    await t.pumpWidget(MediaQuery(
+    await t.pumpWidget(
+      MediaQuery(
         data: const MediaQueryData(disableAnimations: true),
         child: MaterialApp(
-            home: scoped(WeatherKind.rain,
-                const InkDriftLayer(kind: WeatherKind.rain)))));
+          home: scoped(
+            WeatherKind.rain,
+            const InkDriftLayer(kind: WeatherKind.rain),
+          ),
+        ),
+      ),
+    );
     await t.pump(const Duration(milliseconds: 100));
     expect(InkWeatherClock.frameTimers, 0);
     await t.pumpWidget(const SizedBox());
   });
 
-  Future<double> cost(WidgetTester t, Widget w, Finder paintFinder,
-      {bool assets = false}) async {
+  Future<double> cost(
+    WidgetTester t,
+    Widget w,
+    Finder paintFinder, {
+    bool assets = false,
+  }) async {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = size;
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: Scaffold(body: w)));
     if (assets) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 400)));
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
     }
     await t.pump(const Duration(milliseconds: 100));
     final painter = t.widget<CustomPaint>(paintFinder.first).painter!;
@@ -124,44 +152,57 @@ void main() {
     final rows = <String, double>{};
     final field = SnowField(fall: 1, reduceMotion: false, start: 10);
     rows['snow flakes (140, the whole screen)'] = await cost(
-        t,
-        SnowFlakesLayer(field: field),
-        find.descendant(
-            of: find.byType(SnowFlakesLayer),
-            matching: find.byType(CustomPaint)));
+      t,
+      SnowFlakesLayer(field: field),
+      find.descendant(
+        of: find.byType(SnowFlakesLayer),
+        matching: find.byType(CustomPaint),
+      ),
+    );
     rows['rain drizzle'] = await cost(
-        t,
-        const InkDriftLayer(kind: WeatherKind.rain),
-        find.byKey(const Key('tower_drift_rain')));
+      t,
+      const InkDriftLayer(kind: WeatherKind.rain),
+      find.byKey(const Key('tower_drift_rain')),
+    );
     rows['ash flakes'] = await cost(
-        t,
-        const InkDriftLayer(kind: WeatherKind.ash),
-        find.byKey(const Key('tower_drift_ash')));
+      t,
+      const InkDriftLayer(kind: WeatherKind.ash),
+      find.byKey(const Key('tower_drift_ash')),
+    );
     rows['dust motes'] = await cost(
-        t,
-        const InkDriftLayer(kind: WeatherKind.dust),
-        find.byKey(const Key('tower_drift_dust')));
-    rows['storm'] = await cost(t, const InkStormLayer(startAt: 12),
-        find.byKey(const Key('tower_storm')));
+      t,
+      const InkDriftLayer(kind: WeatherKind.dust),
+      find.byKey(const Key('tower_drift_dust')),
+    );
+    rows['storm'] = await cost(
+      t,
+      const InkStormLayer(startAt: 12),
+      find.byKey(const Key('tower_storm')),
+    );
     rows['embers x26'] = await cost(
-        t,
-        const InkEmberLayer(count: 26, startAt: 3),
-        find.byKey(const Key('tower_embers')));
+      t,
+      const InkEmberLayer(count: 26, startAt: 3),
+      find.byKey(const Key('tower_embers')),
+    );
     rows['season autumn'] = await cost(
-        t,
-        const InkSeasonLayer(season: TowerSeason.autumn, startAt: 5),
-        find.byKey(const Key('tower_season_autumn')),
-        assets: true);
+      t,
+      const InkSeasonLayer(season: TowerSeason.autumn, startAt: 5),
+      find.byKey(const Key('tower_season_autumn')),
+      assets: true,
+    );
     rows['season summer'] = await cost(
-        t,
-        const InkSeasonLayer(season: TowerSeason.summer, startAt: 5),
-        find.byKey(const Key('tower_season_summer')),
-        assets: true);
+      t,
+      const InkSeasonLayer(season: TowerSeason.summer, startAt: 5),
+      find.byKey(const Key('tower_season_summer')),
+      assets: true,
+    );
     rows['season winter'] = await cost(
-        t,
-        const InkSeasonLayer(season: TowerSeason.winter, startAt: 5),
-        find.byKey(const Key('tower_season_winter')));
+      t,
+      const InkSeasonLayer(season: TowerSeason.winter, startAt: 5),
+      find.byKey(const Key('tower_season_winter')),
+    );
     rows.forEach(
-        (k, v) => print('COST ${k.padRight(40)} ${v.toStringAsFixed(1)} us'));
+      (k, v) => print('COST ${k.padRight(40)} ${v.toStringAsFixed(1)} us'),
+    );
   });
 }

@@ -33,18 +33,24 @@ void main() {
     towerPouchTearOn = false;
   });
 
-  testWidgets('a tap while a packet opens skips straight to its cards',
-      (tester) async {
+  testWidgets('a tap while a packet opens skips straight to its cards', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
       'tower_run_v1': jsonEncode(run.toJson()),
@@ -56,18 +62,25 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     await settle();
-    expect(find.byKey(const Key('tower_pouch_skip')), findsNothing,
-        reason: 'no skip layer before a packet is taken');
+    expect(
+      find.byKey(const Key('tower_pouch_skip')),
+      findsNothing,
+      reason: 'no skip layer before a packet is taken',
+    );
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
@@ -76,8 +89,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_pouch_skip')));
     // The opening is cut: a few frames, and the offer's cards are up.
     await settle(6);
-    expect(find.byKey(const Key('tower_pouch_step')), findsNothing,
-        reason: 'the skip jumped to the hand-off');
+    expect(
+      find.byKey(const Key('tower_pouch_step')),
+      findsNothing,
+      reason: 'the skip jumped to the hand-off',
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

@@ -11,26 +11,31 @@ import 'support/old_pace.dart';
 
 void main() {
   useOldPace();
-  Widget stage(EffectWordsController c, GlobalKey figure,
-          {bool still = false}) =>
-      MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: still),
-          child: Stack(children: [
-            Positioned(
-              left: 150,
-              top: 300,
-              child: FigureAnchorMark(
-                figure: figure,
-                ally: false,
-                child: const SizedBox(width: 48, height: 48),
-              ),
+  Widget stage(
+    EffectWordsController c,
+    GlobalKey figure, {
+    bool still = false,
+  }) => MaterialApp(
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: still),
+      child: Stack(
+        children: [
+          Positioned(
+            left: 150,
+            top: 300,
+            child: FigureAnchorMark(
+              figure: figure,
+              ally: false,
+              child: const SizedBox(width: 48, height: 48),
             ),
-            Positioned.fill(
-                child: EffectWordLayer(controller: c, reducedMotion: still)),
-          ]),
-        ),
-      );
+          ),
+          Positioned.fill(
+            child: EffectWordLayer(controller: c, reducedMotion: still),
+          ),
+        ],
+      ),
+    ),
+  );
 
   testWidgets('a word shows on the figure, then is gone', (tester) async {
     usePhone(tester, const Size(412, 860));
@@ -48,8 +53,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'one strict line: a word starts after the one before it ends,'
+  testWidgets('one strict line: a word starts after the one before it ends,'
       ' even on another fighter', (tester) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
@@ -69,8 +73,9 @@ void main() {
     expect(c.active, 0);
   });
 
-  testWidgets('reduce motion: a still word, gone 600 ms after it starts',
-      (tester) async {
+  testWidgets('reduce motion: a still word, gone 600 ms after it starts', (
+    tester,
+  ) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
     final figure = GlobalKey();
@@ -83,8 +88,9 @@ void main() {
     expect(c.active, 0);
   });
 
-  testWidgets('a word waits while the fight\'s numbers play, then follows',
-      (tester) async {
+  testWidgets('a word waits while the fight\'s numbers play, then follows', (
+    tester,
+  ) async {
     usePhone(tester, const Size(412, 860));
     final c = EffectWordsController();
     var numbersPlaying = true;
@@ -121,13 +127,19 @@ void main() {
   test('every kind draws its own word, once (cached)', () {
     for (final k in EffectWordKind.values) {
       final a = effectWordArt('Word!', k);
-      expect(identical(a, effectWordArt('Word!', k)), isTrue,
-          reason: '${k.name} is cached');
+      expect(
+        identical(a, effectWordArt('Word!', k)),
+        isTrue,
+        reason: '${k.name} is cached',
+      );
       expect(a.textWidth, greaterThan(100), reason: k.name);
     }
     expect(
-        identical(effectWordArt('Word!', EffectWordKind.frozen),
-            effectWordArt('Word!', EffectWordKind.shocked)),
-        isFalse);
+      identical(
+        effectWordArt('Word!', EffectWordKind.frozen),
+        effectWordArt('Word!', EffectWordKind.shocked),
+      ),
+      isFalse,
+    );
   });
 }

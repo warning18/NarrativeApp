@@ -34,30 +34,36 @@ void main() {
     expect(crossingLayers('desert', 0.4).length, code.length);
   });
 
-  test('the four files are there, the far layer ends where the sand begins',
-      () {
-    final sizes = {
-      'sky': (160, 52),
-      'far': (208, 24),
-      'mid': (192, 20),
-      'near': (260, 24),
-    };
-    expect(DesertPictures.far.top + sizes['far']!.$2, DesertPictures.sandRow);
-    for (final e in sizes.entries) {
-      expect(File('assets/visuals/crossing/desert/${e.key}.png').existsSync(),
+  test(
+    'the four files are there, the far layer ends where the sand begins',
+    () {
+      final sizes = {
+        'sky': (160, 52),
+        'far': (208, 24),
+        'mid': (192, 20),
+        'near': (260, 24),
+      };
+      expect(DesertPictures.far.top + sizes['far']!.$2, DesertPictures.sandRow);
+      for (final e in sizes.entries) {
+        expect(
+          File('assets/visuals/crossing/desert/${e.key}.png').existsSync(),
           isTrue,
-          reason: e.key);
-    }
-  });
+          reason: e.key,
+        );
+      }
+    },
+  );
 
-  test('until the pictures are in the code kit paints, then the pictures',
-      () async {
-    expect(DesertPictures.loaded, isFalse);
-    paintAll(desertLayers(progress: 0.5, painted: true), 0);
-    await DesertPictures.preload();
-    expect(DesertPictures.loaded, isTrue);
-    for (final scroll in [0.0, 37.0, 1234.5, 99999.0]) {
-      paintAll(desertLayers(progress: 0.5, painted: true), scroll);
-    }
-  });
+  test(
+    'until the pictures are in the code kit paints, then the pictures',
+    () async {
+      expect(DesertPictures.loaded, isFalse);
+      paintAll(desertLayers(progress: 0.5, painted: true), 0);
+      await DesertPictures.preload();
+      expect(DesertPictures.loaded, isTrue);
+      for (final scroll in [0.0, 37.0, 1234.5, 99999.0]) {
+        paintAll(desertLayers(progress: 0.5, painted: true), scroll);
+      }
+    },
+  );
 }

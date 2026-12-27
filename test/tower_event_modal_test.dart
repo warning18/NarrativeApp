@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -49,13 +50,13 @@ void main() {
 
   TowerRun at(int seed, int floor, int rules) {
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: towerEventsLive,
-            rules: rules,
-            data: data)
-        .copyWith(floor: floor);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: towerEventsLive,
+      rules: rules,
+      data: data,
+    ).copyWith(floor: floor);
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }
 
@@ -80,9 +81,11 @@ void main() {
   /// none refused), until the run moves on or a check waits.
   TowerRun winAndPick(TowerRun run, int? index) {
     var next = towerAfterFight(run, data, won: true, healthLeft: run.health);
-    for (var i = 0;
-        i < 12 && next.status == TowerStatus.choosing && !next.checkPending;
-        i++) {
+    for (
+      var i = 0;
+      i < 12 && next.status == TowerStatus.choosing && !next.checkPending;
+      i++
+    ) {
       next = towerPick(next, data, next.offer.isEmpty ? null : index);
     }
     return next;
@@ -101,18 +104,28 @@ void main() {
       ]) {
         expect(towerEventForcedOf(kind), isFalse, reason: '$kind');
       }
-      expect(
-          towerEventOptionsOf(TowerEventKind.test), [TowerEventOption.check]);
-      expect(
-          towerEventOptionsOf(TowerEventKind.rival), [TowerEventOption.fight]);
-      expect(towerEventOptionsOf(TowerEventKind.shortcut),
-          [TowerEventOption.takeShortcut, TowerEventOption.standardClimb]);
-      expect(towerEventOptionsOf(TowerEventKind.parley),
-          [TowerEventOption.talk, TowerEventOption.fight]);
-      expect(towerEventOptionsOf(TowerEventKind.bargain),
-          [TowerEventOption.accept, TowerEventOption.refuse]);
-      expect(towerEventOptionsOf(TowerEventKind.merchant),
-          [TowerEventOption.shop, TowerEventOption.leave]);
+      expect(towerEventOptionsOf(TowerEventKind.test), [
+        TowerEventOption.check,
+      ]);
+      expect(towerEventOptionsOf(TowerEventKind.rival), [
+        TowerEventOption.fight,
+      ]);
+      expect(towerEventOptionsOf(TowerEventKind.shortcut), [
+        TowerEventOption.takeShortcut,
+        TowerEventOption.standardClimb,
+      ]);
+      expect(towerEventOptionsOf(TowerEventKind.parley), [
+        TowerEventOption.talk,
+        TowerEventOption.fight,
+      ]);
+      expect(towerEventOptionsOf(TowerEventKind.bargain), [
+        TowerEventOption.accept,
+        TowerEventOption.refuse,
+      ]);
+      expect(towerEventOptionsOf(TowerEventKind.merchant), [
+        TowerEventOption.shop,
+        TowerEventOption.leave,
+      ]);
       expect(towerEventOptionsOf(null), isEmpty);
     });
 
@@ -128,28 +141,34 @@ void main() {
           expect(view.options, towerEventOptionsOf(kind));
           final all = towerChoiceOutcomesOf(view);
           final split = [
-            for (final o in view.options) ...towerOptionOutcomesOf(view, o)
+            for (final o in view.options) ...towerOptionOutcomesOf(view, o),
           ];
           expect(split.toSet(), all.toSet(), reason: '$kind');
           expect(split.length, all.length, reason: '$kind');
           for (final o in view.options) {
             if (o != TowerEventOption.leave) {
-              expect(towerOptionOutcomesOf(view, o), isNotEmpty,
-                  reason: '$kind $o');
+              expect(
+                towerOptionOutcomesOf(view, o),
+                isNotEmpty,
+                reason: '$kind $o',
+              );
             }
           }
-          expect(towerOptionOutcomesOf(view, TowerEventOption.accept),
-              kind == TowerEventKind.bargain ? isNotEmpty : isEmpty);
+          expect(
+            towerOptionOutcomesOf(view, TowerEventOption.accept),
+            kind == TowerEventKind.bargain ? isNotEmpty : isEmpty,
+          );
         }
       }
       expect(
-          seen,
-          containsAll([
-            TowerEventKind.test,
-            TowerEventKind.rival,
-            TowerEventKind.shortcut,
-            TowerEventKind.parley,
-          ]));
+        seen,
+        containsAll([
+          TowerEventKind.test,
+          TowerEventKind.rival,
+          TowerEventKind.shortcut,
+          TowerEventKind.parley,
+        ]),
+      );
     });
 
     test('a store\'s view: a choice, its buttons', () {
@@ -169,9 +188,9 @@ void main() {
           expect(view.options, towerEventOptionsOf(view.kind));
           expect(towerOptionOutcomesOf(view, TowerEventOption.leave), isEmpty);
           final all = towerChoiceOutcomesOf(view);
-          expect(
-              [for (final o in view.options) ...towerOptionOutcomesOf(view, o)],
-              all);
+          expect([
+            for (final o in view.options) ...towerOptionOutcomesOf(view, o),
+          ], all);
         }
       }
       expect(kinds, {TowerEventKind.merchant, TowerEventKind.bargain});
@@ -181,8 +200,7 @@ void main() {
   group('the switch on', () {
     for (final rules in [1, 2, 3, 4]) {
       for (final index in [null, 0]) {
-        test(
-            'rules $rules, cards ${index ?? 'refused'}: pending, then the '
+        test('rules $rules, cards ${index ?? 'refused'}: pending, then the '
             'same result as the switch off', () {
           final runs = setbacks(rules);
           expect(runs, isNotEmpty);
@@ -213,7 +231,8 @@ void main() {
             final json = pending.toJson();
             expect(json['checkPending'], isTrue);
             final loaded = TowerRun.fromJson(
-                jsonDecode(jsonEncode(json)) as Map<String, dynamic>);
+              jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
+            );
             expect(js(loaded), js(pending));
             expect(loaded.checkPending, isTrue);
             // Resolved (before or after the reload, with the switch on or
@@ -231,7 +250,9 @@ void main() {
             expect(resolved.toJson().containsKey('checkPending'), isFalse);
             // Nothing waits any more: a second resolve does nothing.
             expect(
-                identical(towerResolveCheck(resolved, data), resolved), isTrue);
+              identical(towerResolveCheck(resolved, data), resolved),
+              isTrue,
+            );
           }
         });
       }
@@ -241,8 +262,10 @@ void main() {
       final results = [
         for (final rules in [1, 2, 3, 4])
           for (final run in setbacks(rules, count: 10))
-            withModal(true,
-                () => towerResolveCheck(winAndPick(run, null), data).lastEvent!)
+            withModal(
+              true,
+              () => towerResolveCheck(winAndPick(run, null), data).lastEvent!,
+            ),
       ];
       expect(results.where((r) => r.passed), isNotEmpty);
       expect(results.where((r) => !r.passed), isNotEmpty);
@@ -266,43 +289,45 @@ void main() {
       return controller;
     }
 
-    test('a pending check reloads pending; resolved, it is new, once',
-        () async {
-      for (final rules in [1, 4]) {
-        final run = setbacks(rules).first;
-        final off = withModal(false, () => winAndPick(run, null));
-        final pending = withModal(true, () => winAndPick(run, null));
-        SharedPreferences.setMockInitialValues({});
-        final prefs = await SharedPreferences.getInstance();
-        await TowerSave(prefs).saveRun(pending);
-        final saved = prefs.getString(towerRunPrefsKey);
-        // Menu, Continue climb, three times over: pending, unrolled, the
-        // save untouched; each resolve the same (no re-roll).
-        for (var resume = 0; resume < 3; resume++) {
-          final loaded = (await opened()).state.value!.run!;
-          expect(loaded.checkPending, isTrue);
-          expect(loaded.lastEvent, isNull);
-          expect(js(loaded), js(pending));
-          expect(js(towerResolveCheck(loaded, data)), js(off));
-          expect(prefs.getString(towerRunPrefsKey), saved);
+    test(
+      'a pending check reloads pending; resolved, it is new, once',
+      () async {
+        for (final rules in [1, 4]) {
+          final run = setbacks(rules).first;
+          final off = withModal(false, () => winAndPick(run, null));
+          final pending = withModal(true, () => winAndPick(run, null));
+          SharedPreferences.setMockInitialValues({});
+          final prefs = await SharedPreferences.getInstance();
+          await TowerSave(prefs).saveRun(pending);
+          final saved = prefs.getString(towerRunPrefsKey);
+          // Menu, Continue climb, three times over: pending, unrolled, the
+          // save untouched; each resolve the same (no re-roll).
+          for (var resume = 0; resume < 3; resume++) {
+            final loaded = (await opened()).state.value!.run!;
+            expect(loaded.checkPending, isTrue);
+            expect(loaded.lastEvent, isNull);
+            expect(js(loaded), js(pending));
+            expect(js(towerResolveCheck(loaded, data)), js(off));
+            expect(prefs.getString(towerRunPrefsKey), saved);
+          }
+          final controller = await opened();
+          await controller.resolveCheck(data: data);
+          final now = controller.state.value!.run!;
+          expect(js(now), js(off));
+          expect(controller.eventIsNew(now.lastEvent!), isTrue);
+          controller.markEventShown();
+          expect(controller.eventIsNew(now.lastEvent!), isFalse);
+          // Saved: read back, not pending, not new, not rolled again.
+          final back = await opened();
+          final reread = back.state.value!.run!;
+          expect(reread.checkPending, isFalse);
+          expect(js(reread), js(off));
+          expect(back.eventIsNew(reread.lastEvent!), isFalse);
+          await back.resolveCheck(data: data);
+          expect(js(back.state.value!.run!), js(off));
         }
-        final controller = await opened();
-        await controller.resolveCheck(data: data);
-        final now = controller.state.value!.run!;
-        expect(js(now), js(off));
-        expect(controller.eventIsNew(now.lastEvent!), isTrue);
-        controller.markEventShown();
-        expect(controller.eventIsNew(now.lastEvent!), isFalse);
-        // Saved: read back, not pending, not new, not rolled again.
-        final back = await opened();
-        final reread = back.state.value!.run!;
-        expect(reread.checkPending, isFalse);
-        expect(js(reread), js(off));
-        expect(back.eventIsNew(reread.lastEvent!), isFalse);
-        await back.resolveCheck(data: data);
-        expect(js(back.state.value!.run!), js(off));
-      }
-    });
+      },
+    );
 
     test('a save from before (no key) is not pending', () {
       final run = setbacks(1).first;
@@ -335,11 +360,12 @@ void main() {
     for (final rules in [1, 2, 3, 4]) {
       for (var seed = 1; seed <= 12; seed++) {
         TowerRun play() => playTowerRun(
-            seed: seed,
-            data: data,
-            progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
-            events: towerEventsLive,
-            rules: rules);
+          seed: seed,
+          data: data,
+          progress: seed.isEven ? towerAllUnlocked : const TowerProgress(),
+          events: towerEventsLive,
+          rules: rules,
+        );
         final off = withModal(false, play);
         final on = withModal(true, play);
         expect(js(on), js(off), reason: 'rules $rules seed $seed');

@@ -22,19 +22,22 @@ import 'support/tower_screens_152.dart';
 void main() {
   setUp(() => towerDiscoveryOn = false);
   TowerRun replace() {
-    final r = climb152(1).copyWith(floor: 4, taken: {
-      1: const TowerReward(TowerRewardKind.gear, id: 'bloodthorn_blade'),
-    }, gearKept: {
-      1: true
-    });
+    final r = climb152(1).copyWith(
+      floor: 4,
+      taken: {
+        1: const TowerReward(TowerRewardKind.gear, id: 'bloodthorn_blade'),
+      },
+      gearKept: {1: true},
+    );
     return r.copyWith(
-        health: towerHeroOf(r, data152).maxHealth - 5,
-        status: TowerStatus.choosing,
-        table: TowerTableKind.loot,
-        offer: const [
-          TowerReward(TowerRewardKind.gear, id: 'siphon_wand'),
-          TowerReward(TowerRewardKind.purse, amount: 2),
-        ]);
+      health: towerHeroOf(r, data152).maxHealth - 5,
+      status: TowerStatus.choosing,
+      table: TowerTableKind.loot,
+      offer: const [
+        TowerReward(TowerRewardKind.gear, id: 'siphon_wand'),
+        TowerReward(TowerRewardKind.purse, amount: 2),
+      ],
+    );
   }
 
   testWidgets('the gear swap step stands over the tags, whole', (tester) async {
@@ -50,15 +53,24 @@ void main() {
     usePhone(tester, const Size(360, 640));
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: c, child: const MaterialApp(home: TowerFloorScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
-    await tester.tap(find.byKey(const Key('tower_card_0')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const Key('tower_card_0')),
+      warnIfMissed: false,
+    );
     await settleRounds(tester, rounds: 10, realMs: 30);
     await tester.fling(
-        find.byKey(const Key('tower_card_0')), const Offset(0, -260), 1500,
-        warnIfMissed: false);
+      find.byKey(const Key('tower_card_0')),
+      const Offset(0, -260),
+      1500,
+      warnIfMissed: false,
+    );
     await settleRounds(tester, rounds: 16, realMs: 30);
     // The swap question, a step of its own (tower_gear_pick_<floor>), on the
     // page; the tags stay behind it.

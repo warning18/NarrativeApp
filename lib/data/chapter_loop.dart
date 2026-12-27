@@ -76,7 +76,8 @@ class ChapterLoop {
       campNodeId: camp,
       activityGoal: max(0, (raw['activityGoal'] as num?)?.toInt() ?? 0),
       questGoal: max(0, (raw['questGoal'] as num?)?.toInt() ?? 0),
-      mainQuestNeedsPlaceIds: (raw['mainQuestNeedsPlaceIds'] as List?)
+      mainQuestNeedsPlaceIds:
+          (raw['mainQuestNeedsPlaceIds'] as List?)
               ?.map((e) => e.toString())
               .where((e) => e.isNotEmpty)
               .toList() ??
@@ -178,11 +179,14 @@ ChapterLoop? currentLoop({
   required String currentNodeId,
   required List<String> history,
   required List<ChapterLoop> loops,
-}) =>
-    _loopForCamp(
-        currentCampNodeId(
-            currentNodeId: currentNodeId, history: history, loops: loops),
-        loops);
+}) => _loopForCamp(
+  currentCampNodeId(
+    currentNodeId: currentNodeId,
+    history: history,
+    loops: loops,
+  ),
+  loops,
+);
 
 /// The chapter a scene belongs to for its fights, its detours and the
 /// chart: a place's own chapter, else its spine chapter, else (v1.196)
@@ -217,8 +221,9 @@ Map<String, int> _computeSpineLed(StoryData story) {
   }
 
   final led = <String, int>{};
-  for (final spine in [...chapterSpines]
-    ..sort((a, b) => a.chapter.compareTo(b.chapter))) {
+  for (final spine in [
+    ...chapterSpines,
+  ]..sort((a, b) => a.chapter.compareTo(b.chapter))) {
     for (final beat in spine.beats) {
       for (final start in beat) {
         final stack = [...next(start)];
@@ -247,8 +252,11 @@ int reachedChapter({
   required List<ChapterLoop> loops,
   StoryData? story,
 }) {
-  final loop =
-      currentLoop(currentNodeId: currentNodeId, history: history, loops: loops);
+  final loop = currentLoop(
+    currentNodeId: currentNodeId,
+    history: history,
+    loops: loops,
+  );
   return max(loop?.chapter ?? 0, storyChapterOf(currentNodeId, story));
 }
 
@@ -265,17 +273,19 @@ bool _placeKnown(StoryNode place, int chapter, Iterable<String> flags) {
 /// Every place (not a camp) of the open chapters, whether known or not,
 /// latest chapter first, then by id.
 List<StoryNode> loopPlaces(StoryData story) {
-  final places = [
-    for (final node in story.nodes.values)
-      if (node.settlement != null &&
-          !node.settlement!.isCamp &&
-          node.settlement!.chapter != null)
-        node,
-  ]..sort((a, b) {
-      final byChapter =
-          b.settlement!.chapter!.compareTo(a.settlement!.chapter!);
-      return byChapter != 0 ? byChapter : a.id.compareTo(b.id);
-    });
+  final places =
+      [
+        for (final node in story.nodes.values)
+          if (node.settlement != null &&
+              !node.settlement!.isCamp &&
+              node.settlement!.chapter != null)
+            node,
+      ]..sort((a, b) {
+        final byChapter = b.settlement!.chapter!.compareTo(
+          a.settlement!.chapter!,
+        );
+        return byChapter != 0 ? byChapter : a.id.compareTo(b.id);
+      });
   return places;
 }
 
@@ -295,19 +305,16 @@ List<StoryNode> knownPlaces(
 /// The markers of [place]'s own activities: the `hub_<id>_…` flags its
 /// choices retire themselves with (see StoryChoice.hideIfFlags).
 Set<String> placeActivityMarkers(StoryNode place) => {
-      for (final choice in place.choices)
-        for (final flag in choice.hideIfFlags)
-          if (flag.startsWith('hub_${place.id}_')) flag,
-    };
+  for (final choice in place.choices)
+    for (final flag in choice.hideIfFlags)
+      if (flag.startsWith('hub_${place.id}_')) flag,
+};
 
 /// How many of [place]'s activities are done, of how many.
 ({int done, int total}) placeProgress(StoryNode place, Iterable<String> flags) {
   final markers = placeActivityMarkers(place);
   final held = flags.toSet();
-  return (
-    done: markers.where(held.contains).length,
-    total: markers.length,
-  );
+  return (done: markers.where(held.contains).length, total: markers.length);
 }
 
 /// How much of [chapter] is done: its expeditions cleared (not its main
@@ -381,8 +388,12 @@ bool mainQuestOpen({
 }) =>
     activityCount >= loop.activityGoal &&
     questCount >= loop.questGoal &&
-    missingMainQuestPlaces(loop, story, flags, visitedNodeIds: visitedNodeIds)
-        .isEmpty;
+    missingMainQuestPlaces(
+      loop,
+      story,
+      flags,
+      visitedNodeIds: visitedNodeIds,
+    ).isEmpty;
 
 /// The companions [place] can still bring into the party: an activity not
 /// done yet that starts a companion's quest (quests.json `rewardAllyId`),
@@ -453,8 +464,10 @@ List<String> zoneDiscoveries(Map<String, dynamic> zone) =>
 /// What [zone] reveals at its midpoint ([atEnd] false) or on being cleared
 /// ([atEnd] true): the first place at the midpoint, every place at the end
 /// (so a party that never saw the midpoint still finds them all).
-List<String> zoneDiscoveriesAt(Map<String, dynamic> zone,
-    {required bool atEnd}) {
+List<String> zoneDiscoveriesAt(
+  Map<String, dynamic> zone, {
+  required bool atEnd,
+}) {
   final all = zoneDiscoveries(zone);
   if (atEnd || all.isEmpty) return all;
   return [all.first];

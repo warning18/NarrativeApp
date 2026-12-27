@@ -3,6 +3,7 @@
 // sheet, and Edit Mode's Throne tab (the claim, the steps, a pledge, the
 // muster), in English and in French.
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,13 +27,21 @@ import 'support/pump.dart';
 /// A climb under way: the Quarrymen and the Stitchers friends, the
 /// Compact's quest at its second step, the Vigil Trusted.
 PlayerSession _session(ClanData data) {
-  var politics =
-      setStandingValue(PoliticsState.empty, 'vigil', 30, 'edit', data: data)
-          .state;
+  var politics = setStandingValue(
+    PoliticsState.empty,
+    'vigil',
+    30,
+    'edit',
+    data: data,
+  ).state;
   for (final house in ['quarrymen', 'stitchers']) {
-    politics =
-        setSubclanMark(politics, house, SubclanMark.friend, 'edit', data: data)
-            .state;
+    politics = setSubclanMark(
+      politics,
+      house,
+      SubclanMark.friend,
+      'edit',
+      data: data,
+    ).state;
   }
   return baseSession().copyWith(
     politics: politics,
@@ -40,16 +49,21 @@ PlayerSession _session(ClanData data) {
   );
 }
 
-Future<ProviderContainer> _container(WidgetTester tester,
-    {required String language}) async {
-  SharedPreferences.setMockInitialValues(
-      {'app_language': language, 'tutorial_enabled': false});
+Future<ProviderContainer> _container(
+  WidgetTester tester, {
+  required String language,
+}) async {
+  SharedPreferences.setMockInitialValues({
+    'app_language': language,
+    'tutorial_enabled': false,
+  });
   final container = ProviderContainer();
   addTearDown(container.dispose);
   container.read(appLanguageProvider);
   final notifier = container.read(playerSessionProvider.notifier);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   await tester.runAsync(() async {
     for (final schema in [
       factionsSchema,
@@ -96,23 +110,24 @@ class _ClimbAndLost extends ConsumerWidget {
 }
 
 void main() {
-  testWidgets('the Character tab\'s climb and the Host, in English',
-      (tester) async {
+  testWidgets('the Character tab\'s climb and the Host, in English', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 2000));
     final container = await _container(tester, language: 'en');
     final data = container.read(clanDataProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     Widget section() => UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(
-            home: Scaffold(
-              body: SingleChildScrollView(
-                padding: EdgeInsets.all(16),
-                child: Card(child: _ClimbAndLost()),
-              ),
-            ),
+      container: container,
+      child: const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Card(child: _ClimbAndLost()),
           ),
-        );
+        ),
+      ),
+    );
     await tester.pumpWidget(section());
     await tester.pumpAndSettle();
 
@@ -123,32 +138,43 @@ void main() {
     expect(find.text('House · The Quarrymen'), findsOneWidget);
     expect(find.text('Clan 2/3'), findsOneWidget);
     Finder throneRung(IconData icon) => find.descendant(
-        of: find.byKey(const Key('climb_rung_throne_compact')),
-        matching: find.byIcon(icon));
+      of: find.byKey(const Key('climb_rung_throne_compact')),
+      matching: find.byIcon(icon),
+    );
     expect(throneRung(Icons.circle_outlined), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
 
     // The claim, then the Throne and the muster.
-    await tester.runAsync(() => notifier.applyThroneEdit(
+    await tester.runAsync(
+      () => notifier.applyThroneEdit(
         const StoryPolitics(claim: 'compact'),
         data: data,
-        chapter: 6));
+        chapter: 6,
+      ),
+    );
     await _settle(tester);
     expect(find.text('Your claim: The Cinder Compact'), findsOneWidget);
     expect(find.text('Clan'), findsOneWidget);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('climb_rung_clan_compact')),
-            matching: find.byIcon(Icons.check_circle)),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('climb_rung_clan_compact')),
+        matching: find.byIcon(Icons.check_circle),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('climb_open_host')), findsNothing);
-    await tester.runAsync(() => notifier.applyThroneEdit(
+    await tester.runAsync(
+      () => notifier.applyThroneEdit(
         const StoryPolitics(throneWinner: 'compact', muster: true),
         data: data,
-        chapter: 8));
+        chapter: 8,
+      ),
+    );
     await _settle(tester);
-    expect(find.text('On the Lantern Throne for The Cinder Compact'),
-        findsOneWidget);
+    expect(
+      find.text('On the Lantern Throne for The Cinder Compact'),
+      findsOneWidget,
+    );
     expect(throneRung(Icons.check_circle), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
 
@@ -169,29 +195,44 @@ void main() {
     await tester.pumpAndSettle();
 
     // The Open Hand's House, the Fishbasket Line, on its card.
-    await tester.runAsync(() => container
-            .read(gameDbProvider(subclansSchema).notifier)
-            .upsertRecord('fishbasket_line', {
-          'id': 'fishbasket_line',
-          'clan': 'open_hand',
-          'name': 'The Fishbasket Line',
-          'name_fr': 'La Lignée des Paniers',
-        }));
+    await tester.runAsync(
+      () => container
+          .read(gameDbProvider(subclansSchema).notifier)
+          .upsertRecord('fishbasket_line', {
+            'id': 'fishbasket_line',
+            'clan': 'open_hand',
+            'name': 'The Fishbasket Line',
+            'name_fr': 'La Lignée des Paniers',
+          }),
+    );
     // The session moves at once; its save follows in the test's own time.
     unawaited(
-        notifier.setOpenHandStage(2, data: container.read(clanDataProvider)));
-    unawaited(notifier.setSubclanMark('fishbasket_line', SubclanMark.friend,
-        data: container.read(clanDataProvider), cause: 'edit'));
+      notifier.setOpenHandStage(2, data: container.read(clanDataProvider)),
+    );
+    unawaited(
+      notifier.setSubclanMark(
+        'fishbasket_line',
+        SubclanMark.friend,
+        data: container.read(clanDataProvider),
+        cause: 'edit',
+      ),
+    );
     await _settle(tester);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('lost_clan_card_open_hand')),
-            matching: find.byKey(const Key('subclan_square_fishbasket_line'))),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('lost_clan_card_open_hand')),
+        matching: find.byKey(const Key('subclan_square_fishbasket_line')),
+      ),
+      findsOneWidget,
+    );
     expect(
-        rungFor('open_hand', container.read(playerSessionProvider).politics,
-            container.read(clanDataProvider)),
-        rungHouse);
+      rungFor(
+        'open_hand',
+        container.read(playerSessionProvider).politics,
+        container.read(clanDataProvider),
+      ),
+      rungHouse,
+    );
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
   });
 
@@ -200,10 +241,12 @@ void main() {
     final container = await _container(tester, language: 'fr');
     PoliticsState politics() => container.read(playerSessionProvider).politics;
     List<String> flags() => container.read(playerSessionProvider).flags;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: ClansPoliticsScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: ClansPoliticsScreen()),
+      ),
+    );
     // The Throne room (the first tab) never settles: step, then open the
     // Reputation tab.
     await tester.pump(const Duration(milliseconds: 300));
@@ -266,22 +309,26 @@ void main() {
     expect(flags(), contains('clan_vigil_step_1'), reason: 'steps stay');
 
     // The Character tab's climb, in French: the Compact is furthest up.
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
-            child: Card(child: _ClimbAndLost()),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: EdgeInsets.all(16),
+              child: Card(child: _ClimbAndLost()),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('L’Ascension'), findsOneWidget);
     expect(find.text('Aucune prétention pour l’instant'), findsOneWidget);
-    expect(find.text('Ascension la plus avancée : Le Pacte des Cendres'),
-        findsOneWidget);
+    expect(
+      find.text('Ascension la plus avancée : Le Pacte des Cendres'),
+      findsOneWidget,
+    );
     expect(find.text('Clan 2/3'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
   });

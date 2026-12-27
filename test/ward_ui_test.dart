@@ -38,13 +38,22 @@ void main() {
   );
   // The Compact is the nemesis: it hunts sworn or not.
   final hunted = updateNemesis(
-      setStandingValue(PoliticsState.empty, 'compact', -40, 'edit', data: data)
-          .state,
-      data,
-      chapter: 3);
+    setStandingValue(
+      PoliticsState.empty,
+      'compact',
+      -40,
+      'edit',
+      data: data,
+    ).state,
+    data,
+    chapter: 3,
+  );
 
-  Future<ProviderContainer> open(WidgetTester tester,
-      {PoliticsState? politics, int charges = 3}) async {
+  Future<ProviderContainer> open(
+    WidgetTester tester, {
+    PoliticsState? politics,
+    int charges = 3,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 700));
     final container = ProviderContainer();
@@ -60,67 +69,78 @@ void main() {
       ]) {
         await container.read(gameDbProvider(schema).notifier).whenLoaded();
       }
-      await notifier.loadSession(PlayerSession.fromJson({
-        ...baseSession(builtHouseIds: const ['warding_cairn']).toJson(),
-        'banishCharges': charges,
-      }).copyWith(politics: politics ?? hunted));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          ...baseSession(builtHouseIds: const ['warding_cairn']).toJson(),
+          'banishCharges': charges,
+        }).copyWith(politics: politics ?? hunted),
+      );
     });
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => Column(children: [
-              RollPowerRow(
-                keyPrefix: 't',
-                rolls: ref.watch(campRollsProvider),
-                onReroll: () async {},
-                onBanish: (_) async {},
-                onRaise: () async {},
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => Column(
+                children: [
+                  RollPowerRow(
+                    keyPrefix: 't',
+                    rolls: ref.watch(campRollsProvider),
+                    onReroll: () async {},
+                    onBanish: (_) async {},
+                    onRaise: () async {},
+                  ),
+                  WardMark(palette: ChartPalette.of(MapLook.night)),
+                ],
               ),
-              WardMark(palette: ChartPalette.of(MapLook.night)),
-            ]),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     return container;
   }
 
   testWidgets(
-      'with a hunter, Banish wards the road with no card picked; the charges '
-      'pay and the mark reads', (tester) async {
-    final container = await open(tester);
-    await tester.tap(find.byKey(const Key('t_roll_banish')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('ward_sheet_title')), findsOneWidget);
-    // Three charges: all three lengths can be paid.
-    for (final roads in [3, 6, 9]) {
-      expect(find.byKey(Key('ward_option_$roads')), findsOneWidget);
-    }
-    await tester.tap(find.byKey(const Key('ward_option_6')));
-    // The save is written in real time; then the sheet closes and the toast
-    // shows, before its few seconds are over.
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    final s = container.read(playerSessionProvider);
-    expect(s.banishCharges, 1);
-    expect(roadWardsOfSession(container), [('compact', 6)]);
-    expect(find.byKey(const Key('ward_set_toast')), findsOneWidget);
-    expect(find.byKey(const ValueKey('journey_ward_mark')), findsOneWidget);
-    expect(
+    'with a hunter, Banish wards the road with no card picked; the charges '
+    'pay and the mark reads',
+    (tester) async {
+      final container = await open(tester);
+      await tester.tap(find.byKey(const Key('t_roll_banish')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('ward_sheet_title')), findsOneWidget);
+      // Three charges: all three lengths can be paid.
+      for (final roads in [3, 6, 9]) {
+        expect(find.byKey(Key('ward_option_$roads')), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const Key('ward_option_6')));
+      // The save is written in real time; then the sheet closes and the toast
+      // shows, before its few seconds are over.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      final s = container.read(playerSessionProvider);
+      expect(s.banishCharges, 1);
+      expect(roadWardsOfSession(container), [('compact', 6)]);
+      expect(find.byKey(const Key('ward_set_toast')), findsOneWidget);
+      expect(find.byKey(const ValueKey('journey_ward_mark')), findsOneWidget);
+      expect(
         tester
             .widget<Text>(find.byKey(const ValueKey('journey_ward_mark')))
             .data,
-        contains('6'));
-  });
+        contains('6'),
+      );
+    },
+  );
 
-  testWidgets('what the charges cannot pay stands dim; no hunter, no ward',
-      (tester) async {
+  testWidgets('what the charges cannot pay stands dim; no hunter, no ward', (
+    tester,
+  ) async {
     final container = await open(tester, charges: 1);
     await tester.tap(find.byKey(const Key('t_roll_banish')));
     await tester.pumpAndSettle();
@@ -134,15 +154,18 @@ void main() {
 
   testWidgets('nobody hunting: Banish needs a card, as before', (tester) async {
     await open(tester, politics: PoliticsState.empty);
-    final button = tester.widget<InkWell>(find
-        .descendant(
+    final button = tester.widget<InkWell>(
+      find
+          .descendant(
             of: find.byKey(const Key('t_roll_banish')),
-            matching: find.byType(InkWell))
-        .first);
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
     expect(button.onTap, isNull);
   });
 }
 
 List<(String, int)> roadWardsOfSession(ProviderContainer c) => [
-      for (final w in c.read(roadWardsProvider)) (w.clanId, w.roadsLeft),
-    ];
+  for (final w in c.read(roadWardsProvider)) (w.clanId, w.roadsLeft),
+];

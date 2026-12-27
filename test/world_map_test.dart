@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/map_look_provider.dart';
 import 'package:narrative_data_app/screens/story_graph_screen.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/screens/world_map_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -29,36 +30,45 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 150));
   }
 }
 
 /// Opens the author's world chart over whatever is showing.
 Future<void> openOldMap(WidgetTester tester) async {
-  tester.state<NavigatorState>(find.byType(Navigator).first).push(
-        MaterialPageRoute<void>(builder: (_) => const WorldMapPage()),
-      );
+  tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .push(MaterialPageRoute<void>(builder: (_) => const WorldMapPage()));
   await _settle(tester);
 }
 
 void main() {
-  final story =
-      json.decode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
-  final enemies =
-      json.decode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final story = json.decode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final enemies = json.decode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
 
   group('map data', () {
-    test('every scene of the story is at a place on the map, and only those',
-        () {
-      final onMap = {for (final l in worldMapLandmarks) ...l.scenes};
-      expect(onMap.difference(story.keys.toSet()), isEmpty,
-          reason: 'scenes on the map that the story no longer has');
-      expect(story.keys.toSet().difference(onMap), isEmpty,
-          reason: 'scenes of the story missing from the map');
-    });
+    test(
+      'every scene of the story is at a place on the map, and only those',
+      () {
+        final onMap = {for (final l in worldMapLandmarks) ...l.scenes};
+        expect(
+          onMap.difference(story.keys.toSet()),
+          isEmpty,
+          reason: 'scenes on the map that the story no longer has',
+        );
+        expect(
+          story.keys.toSet().difference(onMap),
+          isEmpty,
+          reason: 'scenes of the story missing from the map',
+        );
+      },
+    );
 
     test('every foe on the map is an enemy of the game', () {
       for (final l in worldMapLandmarks) {
@@ -81,8 +91,8 @@ void main() {
       for (final node in story.values) {
         for (final field in ['description', 'description_fr']) {
           final text = (node as Map<String, dynamic>)[field]?.toString() ?? '';
-          final match =
-              RegExp(r'^\[(CHAP(?:TER|ITRE)[^\]]*)\]').firstMatch(text);
+          final match = RegExp(r'^\[(CHAP(?:TER|ITRE)[^\]]*)\]')
+              .firstMatch(text);
           if (match != null) headings.add(match.group(1)!);
         }
       }
@@ -106,8 +116,9 @@ void main() {
       expect(discoveredLandmarkIds({'1130', '1200'}), {'sleeper', 'wells'});
       expect(discoveredLandmarkIds({'2900'}), {'saltmouth'});
       // So is Saltmouth (v1.536).
-      expect(discoveredLandmarkIds({'2001', '2015_ternrow', '2900'}),
-          {'saltmouth'});
+      expect(discoveredLandmarkIds({'2001', '2015_ternrow', '2900'}), {
+        'saltmouth',
+      });
     });
 
     test('each scene stands at its own place', () {
@@ -118,28 +129,35 @@ void main() {
       expect(landmarkOfScene('2015_kelda')!.id, 'saltmouth');
     });
 
-    test('every scene of every landmark resolves to it (v1.209: one lookup)',
-        () {
-      // A scene two landmarks share belongs to the later one on the road:
-      // the last landmark listing it, as the scan it replaces found.
-      final expected = <String, Landmark>{};
-      for (final landmark in worldMapLandmarks) {
-        for (final scene in landmark.scenes) {
-          expected[scene] = landmark;
+    test(
+      'every scene of every landmark resolves to it (v1.209: one lookup)',
+      () {
+        // A scene two landmarks share belongs to the later one on the road:
+        // the last landmark listing it, as the scan it replaces found.
+        final expected = <String, Landmark>{};
+        for (final landmark in worldMapLandmarks) {
+          for (final scene in landmark.scenes) {
+            expected[scene] = landmark;
+          }
         }
-      }
-      expect(expected, isNotEmpty);
-      for (final entry in expected.entries) {
-        expect(landmarkOfScene(entry.key), same(entry.value),
-            reason: 'scene ${entry.key}');
-      }
-      expect(landmarkOfScene('no_such_scene'), isNull);
-      expect(landmarkOfScene(''), isNull);
-    });
+        expect(expected, isNotEmpty);
+        for (final entry in expected.entries) {
+          expect(
+            landmarkOfScene(entry.key),
+            same(entry.value),
+            reason: 'scene ${entry.key}',
+          );
+        }
+        expect(landmarkOfScene('no_such_scene'), isNull);
+        expect(landmarkOfScene(''), isNull);
+      },
+    );
 
     test('off the map (an excursion step), the last place on it counts', () {
-      expect(currentLandmark('sub_3005_2', ['2999', '3001', '3005'])!.id,
-          'quarter');
+      expect(
+        currentLandmark('sub_3005_2', ['2999', '3001', '3005'])!.id,
+        'quarter',
+      );
       expect(currentLandmark('7005_dawn', const [])!.id, 'shore');
       expect(currentLandmark('nowhere', const []), isNull);
     });
@@ -154,8 +172,10 @@ void main() {
         '800', '816', '820', '840', '850', '855', '470', '891', '960',
         '965', '1100', '1120', '1125',
       ], '1200');
-      expect([for (final l in journey) l.id],
-          ['alster', 'crash', 'sleeper', 'wells']);
+      expect(
+        [for (final l in journey) l.id],
+        ['alster', 'crash', 'sleeper', 'wells'],
+      );
       expect(journeyOf(const [], 'nowhere'), isEmpty);
     });
 
@@ -165,8 +185,10 @@ void main() {
       expect(legs.length, 1);
       // With no journey, the reached places in story order.
       final road = roadLegs(const [], {'alster', 'crash', 'sleeper'});
-      expect([for (final (a, b) in road) '${a.id}-${b.id}'],
-          ['alster-crash', 'crash-sleeper']);
+      expect(
+        [for (final (a, b) in road) '${a.id}-${b.id}'],
+        ['alster-crash', 'crash-sleeper'],
+      );
     });
 
     test('the walk starts where the map last left off', () {
@@ -184,8 +206,10 @@ void main() {
       expect(journeyWalkStart(journey, seenSteps: 3, seenLast: 'wells'), 3);
       // Never more than the last few legs.
       final long = [for (var i = 0; i < 20; i++) journey[i % 5]];
-      expect(journeyWalkStart(long, seenSteps: 1, seenLast: 'alster'),
-          19 - maxWalkLegs);
+      expect(
+        journeyWalkStart(long, seenSteps: 1, seenLast: 'alster'),
+        19 - maxWalkLegs,
+      );
       expect(journeyWalkStart([journey.first]), 0);
     });
 
@@ -230,7 +254,9 @@ void main() {
     await tester.tap(find.byKey(const Key('menu_continue')));
     await _settle(tester);
     final dialog = find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+      of: find.byType(AlertDialog),
+      matching: find.byType(FilledButton),
+    );
     if (dialog.evaluate().isNotEmpty) {
       await tester.tap(dialog.first, warnIfMissed: false);
       await _settle(tester);
@@ -250,8 +276,10 @@ void main() {
 
     // The story stands at the wharf, in Saltmouth; its panel says so.
     final panel = find.byKey(const Key('world_map_panel'));
-    expect(find.descendant(of: panel, matching: find.text('Saltmouth')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('Saltmouth')),
+      findsOneWidget,
+    );
     expect(find.text('You are here'), findsOneWidget);
     // 42 with the old sign-painter who names the Open Hand (v1.195); 46
     // with the three Houses' favours and the door that was turned, less the
@@ -280,8 +308,10 @@ void main() {
     // Back along the road to the White Wells, then a tap on Alster itself.
     await tester.tap(find.byKey(const Key('world_map_back')));
     await tester.pump();
-    expect(find.descendant(of: panel, matching: find.text('The White Wells')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('The White Wells')),
+      findsOneWidget,
+    );
     final canvas = find.byKey(const Key('world_map_canvas'));
     final box = tester.getRect(canvas);
     final scale = box.width / worldMapWidth;
@@ -289,28 +319,39 @@ void main() {
     final alster = chartOf(MapShape.archipelago).places['alster']!;
     await tester.tapAt(box.topLeft + alster * scale);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.descendant(of: panel, matching: find.text('Alster')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('Alster')),
+      findsOneWidget,
+    );
     // An unreached place can't be picked.
     final reliquary = chartOf(MapShape.archipelago).places['reliquary']!;
     await tester.tapAt(box.topLeft + reliquary * scale);
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.descendant(of: panel, matching: find.text('Alster')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('Alster')),
+      findsOneWidget,
+    );
 
     // In French.
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await tester.pump();
-    expect(find.descendant(of: panel, matching: find.text('Alster')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: panel, matching: find.text('Alster')),
+      findsOneWidget,
+    );
     expect(find.text('Chapitre 1\u00a0: La Ville en flammes'), findsOneWidget);
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
 
     // Edit Mode keeps the story graph.
     await tester.pageBack();
@@ -326,8 +367,9 @@ void main() {
     expect(find.byType(WorldMapPage), findsNothing);
   });
 
-  testWidgets('the map zooms, changes look, and remembers what it showed',
-      (tester) async {
+  testWidgets('the map zooms, changes look, and remembers what it showed', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'player_session': json.encode({
@@ -351,8 +393,9 @@ void main() {
     await _settle(tester);
     // A "Previously…" recap opens over a loaded story, once a launch.
     final dialog = find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: find.byType(Dialog),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     for (var i = 0; i < 4; i++) {
       await _settle(tester);
       if (dialog.evaluate().isNotEmpty) {
@@ -365,8 +408,10 @@ void main() {
     // Opening the map records how far the journey had gone.
     await _settle(tester);
     final prefs = await tester.runAsync(SharedPreferences.getInstance);
-    expect(json.decode(prefs!.getString(worldMapSeenPrefsKey)!),
-        {'steps': 1, 'last': 'alster'});
+    expect(json.decode(prefs!.getString(worldMapSeenPrefsKey)!), {
+      'steps': 1,
+      'last': 'alster',
+    });
 
     double scale() => tester
         .widget<InteractiveViewer>(find.byType(InteractiveViewer))
@@ -396,11 +441,13 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await tester.tap(find.byKey(const Key('world_map_look_parchment')));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     expect(container.read(mapLookProvider), MapLook.parchment);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     expect(prefs.getString(mapLookPrefsKey), 'parchment');
 
     // The journey can be walked again.

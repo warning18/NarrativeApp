@@ -14,16 +14,21 @@ import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/offers_provider.dart';
 
 void main() {
-  testWidgets('the same tables give the same parse; an edit a fresh one',
-      (tester) async {
+  testWidgets('the same tables give the same parse; an edit a fresh one', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     late WidgetRef ref;
-    await tester.pumpWidget(ProviderScope(
-      child: Consumer(builder: (context, r, _) {
-        ref = r;
-        return const SizedBox.shrink();
-      }),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Consumer(
+          builder: (context, r, _) {
+            ref = r;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
     await tester.runAsync(() async {
       // dice.json is read as it stands (not waited for): let it load first.
       await ref.read(gameDbProvider(diceSchema).notifier).whenLoaded();

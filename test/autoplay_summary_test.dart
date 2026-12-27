@@ -30,8 +30,9 @@ void main() {
 
   test('the summary reads the session and the log', () {
     final base = PlayerSession.fromJson(const {});
-    final before =
-        base.copyWith(inventoryItemIds: const ['potion', 'potion', 'rope']);
+    final before = base.copyWith(
+      inventoryItemIds: const ['potion', 'potion', 'rope'],
+    );
     final after = base.copyWith(
       level: 4,
       gold: 120,
@@ -47,12 +48,13 @@ void main() {
       ])
       ..banners.add((chapter: 2, factionId: 'vigil', gift: 'shield_bash'));
     final s = autoplaySummaryOf(
-        before: before,
-        after: after,
-        log: log,
-        data: data,
-        chapter: 3,
-        nodeId: '3001');
+      before: before,
+      after: after,
+      log: log,
+      data: data,
+      chapter: 3,
+      nodeId: '3001',
+    );
     expect((s.level, s.gold, s.chapter, s.nodeId), (4, 120, 3, '3001'));
     expect(s.gained, ['sword']);
     expect(s.lost, ['potion', 'rope']);

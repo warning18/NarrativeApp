@@ -18,17 +18,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// Folders the gated tests import but whose files cannot change a rate: text,
 /// colours, icons and painters. A change there is still compiled and read by
 /// every other test.
-const _presentation = [
-  'lib/l10n/',
-  'lib/theme/',
-  'lib/utils/',
-  'lib/widgets/',
-];
+const _presentation = ['lib/l10n/', 'lib/theme/', 'lib/utils/', 'lib/widgets/'];
 
 typedef _Group = ({
   List<String> gated,
   List<String> triggers,
-  List<String> ignores
+  List<String> ignores,
 });
 
 /// tool/sim_gate.txt, by group.
@@ -60,8 +55,10 @@ Map<String, _Group> _groups() {
 Set<String> _closure(Iterable<String> start) {
   final seen = <String>{};
   final stack = [...start];
-  final pattern = RegExp(r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
-      multiLine: true);
+  final pattern = RegExp(
+    r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
+    multiLine: true,
+  );
   while (stack.isNotEmpty) {
     final path = stack.removeLast();
     if (!seen.add(path)) continue;
@@ -72,7 +69,8 @@ Set<String> _closure(Iterable<String> start) {
       if (target.startsWith('dart:')) continue;
       if (target.startsWith('package:narrative_data_app/')) {
         stack.add(
-            'lib/${target.substring('package:narrative_data_app/'.length)}');
+          'lib/${target.substring('package:narrative_data_app/'.length)}',
+        );
       } else if (!target.startsWith('package:')) {
         final dir = path.substring(0, path.lastIndexOf('/'));
         stack.add(Uri.parse('$dir/$target').normalizePath().path);
@@ -85,8 +83,10 @@ Set<String> _closure(Iterable<String> start) {
 /// The local files the Dart files [start] import themselves.
 Set<String> _direct(Iterable<String> start) {
   final seen = <String>{};
-  final pattern = RegExp(r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
-      multiLine: true);
+  final pattern = RegExp(
+    r'''^\s*(?:import|export|part)\s+['"]([^'"]+)['"]''',
+    multiLine: true,
+  );
   for (final path in start) {
     final file = File(path);
     if (!file.existsSync()) continue;
@@ -94,7 +94,8 @@ Set<String> _direct(Iterable<String> start) {
       final target = m.group(1)!;
       if (target.startsWith('package:narrative_data_app/')) {
         seen.add(
-            'lib/${target.substring('package:narrative_data_app/'.length)}');
+          'lib/${target.substring('package:narrative_data_app/'.length)}',
+        );
       }
     }
   }
@@ -117,13 +118,16 @@ void main() {
 
   test('the gated tests exist and have a shard weight', () {
     expect(gated, isNotEmpty);
-    final weights =
-        jsonDecode(File('test/shard_weights.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final weights = jsonDecode(
+      File('test/shard_weights.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     for (final name in gated) {
       expect(File('test/$name').existsSync(), isTrue, reason: 'test/$name');
-      expect(weights.containsKey(name), isTrue,
-          reason: '$name needs a weight in test/shard_weights.json');
+      expect(
+        weights.containsKey(name),
+        isTrue,
+        reason: '$name needs a weight in test/shard_weights.json',
+      );
     }
   });
 
@@ -138,13 +142,15 @@ void main() {
       final parentDir = Directory(parent.isEmpty ? '.' : parent);
       final siblings = parentDir.existsSync()
           ? parentDir
-              .listSync()
-              .map((e) => e.path.replaceFirst('./', ''))
-              .where((p) => p.startsWith(prefix))
+                .listSync()
+                .map((e) => e.path.replaceFirst('./', ''))
+                .where((p) => p.startsWith(prefix))
           : const <String>[];
       expect(
-          inFolder || File(prefix).existsSync() || siblings.isNotEmpty, isTrue,
-          reason: '"$prefix" matches nothing, so it can never fire');
+        inFolder || File(prefix).existsSync() || siblings.isNotEmpty,
+        isTrue,
+        reason: '"$prefix" matches nothing, so it can never fire',
+      );
     }
   });
 
@@ -153,17 +159,24 @@ void main() {
     final reached = _closure(group.gated.map((n) => 'test/$n'))
         .where((p) => p.startsWith('lib/'));
     expect(reached, isNotEmpty);
-    final uncovered = reached
-        .where((p) =>
-            !group.triggers.any(p.startsWith) &&
-            !_presentation.any(p.startsWith))
-        .toList()
-      ..sort();
-    expect(uncovered, isEmpty,
-        reason: 'The gated tests import these files, but no trigger in '
-            'tool/sim_gate.txt covers them: a change there would skip the '
-            'tests on a pull request. Add a trigger (or, for presentation '
-            'only, a folder to _presentation here):\n${uncovered.join('\n')}');
+    final uncovered =
+        reached
+            .where(
+              (p) =>
+                  !group.triggers.any(p.startsWith) &&
+                  !_presentation.any(p.startsWith),
+            )
+            .toList()
+          ..sort();
+    expect(
+      uncovered,
+      isEmpty,
+      reason:
+          'The gated tests import these files, but no trigger in '
+          'tool/sim_gate.txt covers them: a change there would skip the '
+          'tests on a pull request. Add a trigger (or, for presentation '
+          'only, a folder to _presentation here):\n${uncovered.join('\n')}',
+    );
   });
 
   test('the screens group ignores only folders its tests never import', () {
@@ -179,16 +192,22 @@ void main() {
     expect(reached, isNotEmpty);
     // Each ignored folder lies inside a trigger (else it would be pointless).
     for (final prefix in group.ignores) {
-      expect(group.triggers.any(prefix.startsWith), isTrue,
-          reason: 'ignore $prefix is not inside any trigger');
+      expect(
+        group.triggers.any(prefix.startsWith),
+        isTrue,
+        reason: 'ignore $prefix is not inside any trigger',
+      );
     }
     final read = reached.where((p) => group.ignores.any(p.startsWith)).toList()
       ..sort();
-    expect(read, isEmpty,
-        reason:
-            'The screen smoke tests now import these files themselves, which '
-            'tool/sim_gate.txt ignores: a change there would skip them on a '
-            'pull request. Remove the ignore:\n${read.join('\n')}');
+    expect(
+      read,
+      isEmpty,
+      reason:
+          'The screen smoke tests now import these files themselves, which '
+          'tool/sim_gate.txt ignores: a change there would skip them on a '
+          'pull request. Remove the ignore:\n${read.join('\n')}',
+    );
     // Whatever draws a screen is a trigger: the folders of the screens, the
     // widgets, the text, the fonts and the data.
     for (final path in [
@@ -199,10 +218,11 @@ void main() {
       'pubspec.yaml',
     ]) {
       expect(
-          group.triggers.any(path.startsWith) &&
-              !group.ignores.any(path.startsWith),
-          isTrue,
-          reason: '$path must run the screen smoke tests');
+        group.triggers.any(path.startsWith) &&
+            !group.ignores.any(path.startsWith),
+        isTrue,
+        reason: '$path must run the screen smoke tests',
+      );
     }
   });
 
@@ -210,7 +230,9 @@ void main() {
     final yml = File('.github/workflows/build_apk.yml').readAsStringSync();
     expect(yml, contains('--changed'));
     expect(
-        yml, contains(r'if [ "${{ github.event_name }}" = "pull_request" ]'));
+      yml,
+      contains(r'if [ "${{ github.event_name }}" = "pull_request" ]'),
+    );
     expect(yml, contains('fetch-depth: 2'));
     // The default is to run everything: the flag is set only on a pull
     // request, from the paths git lists as changed.

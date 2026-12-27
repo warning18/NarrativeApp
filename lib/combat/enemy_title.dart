@@ -15,8 +15,8 @@ bool enemyFeminineFr(Map<String, dynamic> raw) => raw['gender_fr'] == 'f';
 /// (the same words in English); [affixLabelKey] for a masculine one.
 String affixLabelKeyFor(EnemyAffix affix, {bool feminine = false}) =>
     feminine && affix != EnemyAffix.packLeader
-        ? '${affixLabelKey(affix)}_f'
-        : affixLabelKey(affix);
+    ? '${affixLabelKey(affix)}_f'
+    : affixLabelKey(affix);
 
 /// [baseName] titled with [affixes] and, when [elite], the Elite word, in
 /// [lang]: before the name in English, after it in French (the adjectives

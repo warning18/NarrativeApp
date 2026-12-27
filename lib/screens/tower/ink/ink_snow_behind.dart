@@ -16,9 +16,14 @@ class InkSnowBehind extends StatelessWidget {
   Widget build(BuildContext context) {
     final snow = inkSnowFieldOf(context);
     return SnowFlakesHandOff(
-        child: Stack(fit: StackFit.passthrough, children: [
-      if (snow != null) Positioned.fill(child: SnowFlakesLayer(field: snow)),
-      child,
-    ]));
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          if (snow != null)
+            Positioned.fill(child: SnowFlakesLayer(field: snow)),
+          child,
+        ],
+      ),
+    );
   }
 }

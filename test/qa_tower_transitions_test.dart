@@ -18,9 +18,10 @@ void main() {
     test('the Tower transitions run only with QA_TRANS', () {});
     return;
   }
-  final callings = (Platform.environment['QA_TRANS_CALLINGS'] ??
-          'warrior,mage,rogue,cleric,ranger')
-      .split(',');
+  final callings =
+      (Platform.environment['QA_TRANS_CALLINGS'] ??
+              'warrior,mage,rogue,cleric,ranger')
+          .split(',');
   final seed = int.parse(Platform.environment['QA_TRANS_SEED'] ?? '7');
   final floors = int.parse(Platform.environment['QA_TRANS_FLOORS'] ?? '30');
   final auto = Platform.environment['QA_TRANS_AUTOROLL'] == '1';
@@ -30,8 +31,13 @@ void main() {
   final fightOnly = Platform.environment['QA_TRANS_FIGHT'] == '1';
   if (fightOnly) {
     testWidgets('a fight left and resumed (seed $seed)', (tester) async {
-      final log = await playTransitions(tester,
-          calling: 'warrior', seed: seed, maxFloors: 1, resumeFight: true);
+      final log = await playTransitions(
+        tester,
+        calling: 'warrior',
+        seed: seed,
+        maxFloors: 1,
+        resumeFight: true,
+      );
       log.write('$out/fight-resume.jsonl');
     }, timeout: const Timeout(Duration(minutes: 10)));
     return;
@@ -40,12 +46,14 @@ void main() {
   // Tower's tables still loading ("Still gathering the pages").
   for (final calling in callings) {
     testWidgets('a $calling climbs the Tower (seed $seed)', (tester) async {
-      final log = await playTransitions(tester,
-          calling: calling,
-          seed: seed,
-          maxFloors: floors,
-          startFloor: start,
-          autoRoll: auto);
+      final log = await playTransitions(
+        tester,
+        calling: calling,
+        seed: seed,
+        maxFloors: floors,
+        startFloor: start,
+        autoRoll: auto,
+      );
       log.write('$out/$calling-from$start.jsonl');
       File('$out/$calling-from$start.txt')
           .writeAsStringSync('${log.notes.join('\n')}\n${log.ended}\n');

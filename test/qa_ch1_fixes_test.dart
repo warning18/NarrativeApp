@@ -23,30 +23,36 @@ void main() {
     await loadSmokeFonts();
   });
 
-  test('#583: a price after a failed check is a forced price, wounds and all',
-      () {
-    final graph =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
-    final unmarked = <String>[];
-    var seen = 0;
-    for (final entry in graph.entries) {
-      if (!entry.key.endsWith('_failed')) continue;
-      for (final c in (entry.value as Map)['choices'] as List) {
-        final cost = ((c as Map)['goldMod'] as num?) ?? 0;
-        if (cost >= 0) continue;
-        seen++;
-        if (c['shortfallWounds'] != true && c['pays'] != true) {
-          unmarked.add('${entry.key} "${c['text']}"');
+  test(
+    '#583: a price after a failed check is a forced price, wounds and all',
+    () {
+      final graph = jsonDecode(
+        File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final unmarked = <String>[];
+      var seen = 0;
+      for (final entry in graph.entries) {
+        if (!entry.key.endsWith('_failed')) continue;
+        for (final c in (entry.value as Map)['choices'] as List) {
+          final cost = ((c as Map)['goldMod'] as num?) ?? 0;
+          if (cost >= 0) continue;
+          seen++;
+          if (c['shortfallWounds'] != true && c['pays'] != true) {
+            unmarked.add('${entry.key} "${c['text']}"');
+          }
         }
       }
-    }
-    expect(seen, greaterThanOrEqualTo(2), reason: '896_failed, 897_failed');
-    expect(unmarked, isEmpty,
-        reason: 'a price on the way on after a failed check takes what the '
+      expect(seen, greaterThanOrEqualTo(2), reason: '896_failed, 897_failed');
+      expect(
+        unmarked,
+        isEmpty,
+        reason:
+            'a price on the way on after a failed check takes what the '
             'purse holds (`shortfallWounds`), or is a `pays` choice shut to a '
-            'short purse:\n${unmarked.join('\n')}');
-  });
+            'short purse:\n${unmarked.join('\n')}',
+      );
+    },
+  );
 
   test('#583: the wound is the gold missing, never more', () {
     expect(shortfallWound(gold: 10, goldMod: -40), -30);
@@ -56,51 +62,56 @@ void main() {
     expect(shortfallWound(gold: 5, goldMod: 12), 0);
   });
 
-  testWidgets('#582: the race screen names the starting skills in French',
-      (tester) async {
-    final skills =
-        jsonDecode(File('assets/gamedata/skills.json').readAsStringSync())
-            as Map<String, dynamic>;
+  testWidgets('#582: the race screen names the starting skills in French', (
+    tester,
+  ) async {
+    final skills = jsonDecode(
+      File('assets/gamedata/skills.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final french = <String>[];
     for (final id in const ['human_resolve', 'warrior_shield_bash']) {
       french.add(skills[id]['name_fr'] as String);
     }
-    await runSmoke(
-      tester,
-      [
-        SmokeCase(
-          'race_skill_names',
-          const RaceProfessionScreen(),
-          bare: true,
-          prepare: (container) async {
-            await container
-                .read(gameDbProvider(skillsSchema).notifier)
-                .whenLoaded();
-            await container
-                .read(gameDbProvider(racesSchema).notifier)
-                .whenLoaded();
-            await container
-                .read(gameDbProvider(professionsSchema).notifier)
-                .whenLoaded();
-          },
-          act: (tester) async {
-            final container = ProviderScope.containerOf(
-                tester.element(find.byType(RaceProfessionScreen)));
-            final isFrench =
-                container.read(appLanguageProvider) == AppLanguage.fr;
-            if (isFrench) {
-              for (final name in french) {
-                expect(find.text(name), findsWidgets,
-                    reason: 'French shows "$name"');
-              }
-              for (final id in const ['Resolve', 'Shield Bash']) {
-                expect(find.text(id), findsNothing,
-                    reason: 'the id-built English name "$id" is gone');
-              }
+    await runSmoke(tester, [
+      SmokeCase(
+        'race_skill_names',
+        const RaceProfessionScreen(),
+        bare: true,
+        prepare: (container) async {
+          await container
+              .read(gameDbProvider(skillsSchema).notifier)
+              .whenLoaded();
+          await container
+              .read(gameDbProvider(racesSchema).notifier)
+              .whenLoaded();
+          await container
+              .read(gameDbProvider(professionsSchema).notifier)
+              .whenLoaded();
+        },
+        act: (tester) async {
+          final container = ProviderScope.containerOf(
+            tester.element(find.byType(RaceProfessionScreen)),
+          );
+          final isFrench =
+              container.read(appLanguageProvider) == AppLanguage.fr;
+          if (isFrench) {
+            for (final name in french) {
+              expect(
+                find.text(name),
+                findsWidgets,
+                reason: 'French shows "$name"',
+              );
             }
-          },
-        ),
-      ],
-    );
+            for (final id in const ['Resolve', 'Shield Bash']) {
+              expect(
+                find.text(id),
+                findsNothing,
+                reason: 'the id-built English name "$id" is gone',
+              );
+            }
+          }
+        },
+      ),
+    ]);
   }, timeout: const Timeout(Duration(minutes: 2)));
 }

@@ -33,47 +33,59 @@ void main() {
   TowerRun purseRun() {
     for (final id in data.dice.keys) {
       final r = towerStart(
-              seed: 3,
-              raceId: 'human',
-              professionId: 'warrior',
-              events: towerEventsLive,
-              rules: 4,
-              perks: [towerPerkPurse],
-              startUnlocks: [id],
-              unlocksOwned: 1,
-              data: data)
-          .copyWith(floor: 3, coins: 9);
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        rules: 4,
+        perks: [towerPerkPurse],
+        startUnlocks: [id],
+        unlocksOwned: 1,
+        data: data,
+      ).copyWith(floor: 3, coins: 9);
       if (towerDiceOf(r, data).length >= 2) return r;
     }
     throw StateError('no two-dice start');
   }
 
-  Future<ProviderContainer> open(WidgetTester t, TowerRun run,
-      {TowerFightLauncher? fight}) async {
+  Future<ProviderContainer> open(
+    WidgetTester t,
+    TowerRun run, {
+    TowerFightLauncher? fight,
+  }) async {
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
     usePhone(t, const Size(360, 900));
     await t.pumpWidget(const SizedBox());
-    final container = ProviderContainer(overrides: [
-      if (fight != null) towerFightLauncherProvider.overrideWithValue(fight),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        if (fight != null) towerFightLauncherProvider.overrideWithValue(fight),
+      ],
+    );
     addTearDown(container.dispose);
-    await t.pumpWidget(UncontrolledProviderScope(
+    await t.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: TowerFloorScreen())));
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(t, rounds: 30, realMs: 20);
     return container;
   }
 
-  testWidgets('the pedlar first, then one tap fights with a die',
-      (tester) async {
+  testWidgets('the pedlar first, then one tap fights with a die', (
+    tester,
+  ) async {
     final run = purseRun();
     final dice = towerDiceOf(run, data);
     String? fought;
     Future<TowerFightResult?> launcher(
-        BuildContext context, TowerRun r, TowerData d) async {
+      BuildContext context,
+      TowerRun r,
+      TowerData d,
+    ) async {
       fought = r.dieChoice ?? towerHeroOf(r, d).diceId;
       return null;
     }

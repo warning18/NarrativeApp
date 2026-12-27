@@ -58,46 +58,51 @@ void main() {
     int layers = 1,
     Map<ShipRoom, RoomState>? rooms,
     List<ShipWeapon> weapons = const [],
-  }) =>
-      ShipState(
-        hull: hull,
-        maxHull: 60,
-        layers: layers,
-        rooms: rooms ??
-            {
-              for (final room in ShipRoom.values)
-                room: const RoomState(level: 1)
-            },
-        weapons: weapons,
-      );
+  }) => ShipState(
+    hull: hull,
+    maxHull: 60,
+    layers: layers,
+    rooms:
+        rooms ??
+        {for (final room in ShipRoom.values) room: const RoomState(level: 1)},
+    weapons: weapons,
+  );
 
   const ballista = ShipWeapon(
-      id: 'b', name: 'Ballista', nameFr: '', damage: 12, chargeTurns: 1);
+    id: 'b',
+    name: 'Ballista',
+    nameFr: '',
+    damage: 12,
+    chargeTurns: 1,
+  );
   const harpoon = ShipWeapon(
-      id: 'h',
-      name: 'Harpoon',
-      nameFr: '',
-      damage: 22,
-      chargeTurns: 2,
-      piercing: true,
-      roomDamage: 2);
+    id: 'h',
+    name: 'Harpoon',
+    nameFr: '',
+    damage: 22,
+    chargeTurns: 2,
+    piercing: true,
+    roomDamage: 2,
+  );
   const firePots = ShipWeapon(
-      id: 'f',
-      name: 'Fire Pots',
-      nameFr: '',
-      damage: 36,
-      chargeTurns: 3,
-      incendiary: true);
+    id: 'f',
+    name: 'Fire Pots',
+    nameFr: '',
+    damage: 36,
+    chargeTurns: 3,
+    incendiary: true,
+  );
   const helmsman = ShipCrew(
-      id: 'p',
-      name: 'Pip',
-      strength: 4,
-      dexterity: 8,
-      constitution: 4,
-      wisdom: 6,
-      health: 30,
-      maxHealth: 30,
-      isPlayer: true);
+    id: 'p',
+    name: 'Pip',
+    strength: 4,
+    dexterity: 8,
+    constitution: 4,
+    wisdom: 6,
+    health: 30,
+    maxHealth: 30,
+    isPlayer: true,
+  );
 
   group('rooms and weapons', () {
     test('a room works for its undamaged pips and is down at zero', () {
@@ -109,8 +114,10 @@ void main() {
     });
 
     test('a weapon reads its part, an old cooldown becoming charge turns', () {
-      final harpoons =
-          ShipWeapon.fromPart('harpoon_rack', parts['harpoon_rack']!);
+      final harpoons = ShipWeapon.fromPart(
+        'harpoon_rack',
+        parts['harpoon_rack']!,
+      );
       expect(harpoons.chargeTurns, 2);
       expect(harpoons.piercing, isTrue);
       expect(harpoons.roomDamage, 2);
@@ -124,31 +131,38 @@ void main() {
   });
 
   group('evasion', () {
-    test('comes from the helm and its helmsman, none from a helm knocked out',
-        () {
-      final ship = makeShip(rooms: {
-        for (final room in ShipRoom.values)
-          room: RoomState(level: room == ShipRoom.helm ? 3 : 1),
-      });
-      expect(evasionFor(ship), 24);
-      expect(evasionFor(ship, helmsman: helmsman), 24 + 9);
-      final blind =
-          ship.withRoom(ShipRoom.helm, const RoomState(level: 3, damage: 3));
-      expect(evasionFor(blind, helmsman: helmsman), 0);
-      final fast = ship.withRoom(ShipRoom.helm, const RoomState(level: 6));
-      expect(evasionFor(fast, helmsman: helmsman), maxEvasionPercent);
-    });
+    test(
+      'comes from the helm and its helmsman, none from a helm knocked out',
+      () {
+        final ship = makeShip(
+          rooms: {
+            for (final room in ShipRoom.values)
+              room: RoomState(level: room == ShipRoom.helm ? 3 : 1),
+          },
+        );
+        expect(evasionFor(ship), 24);
+        expect(evasionFor(ship, helmsman: helmsman), 24 + 9);
+        final blind = ship.withRoom(
+          ShipRoom.helm,
+          const RoomState(level: 3, damage: 3),
+        );
+        expect(evasionFor(blind, helmsman: helmsman), 0);
+        final fast = ship.withRoom(ShipRoom.helm, const RoomState(level: 6));
+        expect(evasionFor(fast, helmsman: helmsman), maxEvasionPercent);
+      },
+    );
   });
 
   group('resolveShot', () {
     test('a dodged shot changes nothing', () {
       final ship = makeShip();
       final shot = resolveShot(
-          target: ship,
-          weapon: ballista,
-          room: ShipRoom.guns,
-          evasionPercent: 30,
-          roll: 0.1);
+        target: ship,
+        weapon: ballista,
+        room: ShipRoom.guns,
+        evasionPercent: 30,
+        roll: 0.1,
+      );
       expect(shot.dodged, isTrue);
       expect(shot.target.hull, 60);
       expect(shot.target.layers, 1);
@@ -157,11 +171,12 @@ void main() {
     test('a shield layer stops the shot but the bulwark cracks behind it', () {
       final ship = makeShip(layers: 1);
       final shot = resolveShot(
-          target: ship,
-          weapon: ballista,
-          room: ShipRoom.guns,
-          evasionPercent: 0,
-          roll: 0.5);
+        target: ship,
+        weapon: ballista,
+        room: ShipRoom.guns,
+        evasionPercent: 0,
+        roll: 0.5,
+      );
       expect(shot.absorbed, isTrue);
       expect(shot.target.hull, 60);
       expect(shot.target.layers, 0);
@@ -173,29 +188,37 @@ void main() {
     test('a piercing shot ignores the layers', () {
       final ship = makeShip(layers: 1);
       final shot = resolveShot(
-          target: ship,
-          weapon: harpoon,
-          room: ShipRoom.guns,
-          evasionPercent: 0,
-          roll: 0.5);
+        target: ship,
+        weapon: harpoon,
+        room: ShipRoom.guns,
+        evasionPercent: 0,
+        roll: 0.5,
+      );
       expect(shot.landed, isTrue);
       expect(shot.target.layers, 1);
       expect(shot.hullDamage, 22);
-      expect(shot.target.room(ShipRoom.guns).damage, 1,
-          reason: '2 room damage clamped to the 1-pip room');
+      expect(
+        shot.target.room(ShipRoom.guns).damage,
+        1,
+        reason: '2 room damage clamped to the 1-pip room',
+      );
       expect(shot.roomKnockedOut, isTrue);
     });
 
     test('a landed shot costs hull, knocks pips off the room, and burns', () {
-      final ship = makeShip(layers: 0, rooms: {
-        for (final room in ShipRoom.values) room: const RoomState(level: 2),
-      });
+      final ship = makeShip(
+        layers: 0,
+        rooms: {
+          for (final room in ShipRoom.values) room: const RoomState(level: 2),
+        },
+      );
       final shot = resolveShot(
-          target: ship,
-          weapon: firePots,
-          room: ShipRoom.hold,
-          evasionPercent: 0,
-          roll: 0.9);
+        target: ship,
+        weapon: firePots,
+        room: ShipRoom.hold,
+        evasionPercent: 0,
+        roll: 0.9,
+      );
       expect(shot.landed, isTrue);
       expect(shot.target.hull, 24);
       expect(shot.target.room(ShipRoom.hold).damage, 1);
@@ -204,26 +227,31 @@ void main() {
       expect(shot.roomKnockedOut, isFalse);
       // hull never goes below zero
       final sunk = resolveShot(
-          target: shot.target.copyWith(hull: 10),
-          weapon: firePots,
-          room: ShipRoom.hold,
-          evasionPercent: 0,
-          roll: 0.9);
+        target: shot.target.copyWith(hull: 10),
+        weapon: firePots,
+        room: ShipRoom.hold,
+        evasionPercent: 0,
+        roll: 0.9,
+      );
       expect(sunk.target.hull, 0);
       expect(sunk.target.isAfloat, isFalse);
       expect(sunk.fireStarted, isFalse, reason: 'already burning');
     });
 
     test('layers never exceed what a damaged bulwark can hold', () {
-      final ship = makeShip(layers: 2, rooms: {
-        for (final room in ShipRoom.values) room: const RoomState(level: 2),
-      });
+      final ship = makeShip(
+        layers: 2,
+        rooms: {
+          for (final room in ShipRoom.values) room: const RoomState(level: 2),
+        },
+      );
       final shot = resolveShot(
-          target: ship,
-          weapon: harpoon,
-          room: ShipRoom.bulwark,
-          evasionPercent: 0,
-          roll: 0.5);
+        target: ship,
+        weapon: harpoon,
+        room: ShipRoom.bulwark,
+        evasionPercent: 0,
+        roll: 0.5,
+      );
       expect(shot.target.room(ShipRoom.bulwark).working, 0);
       expect(shot.target.layers, 0);
     });
@@ -236,16 +264,21 @@ void main() {
     };
     ShotOutcome shoot(ShipState t, ShipWeapon w, ShipRoom r, ShotMods m) =>
         resolveShot(
-            target: t,
-            weapon: w,
-            room: r,
-            evasionPercent: 0,
-            roll: 0.5,
-            mods: m);
+          target: t,
+          weapon: w,
+          room: r,
+          evasionPercent: 0,
+          roll: 0.5,
+          mods: m,
+        );
 
     test('a stopped shot chips the hull for about a third of its damage', () {
       final shot = shoot(
-          makeShip(layers: 2, rooms: deep), ballista, ShipRoom.guns, rules);
+        makeShip(layers: 2, rooms: deep),
+        ballista,
+        ShipRoom.guns,
+        rules,
+      );
       expect(shot.absorbed, isTrue);
       expect(shot.landed, isFalse);
       expect(shot.hullDamage, 4);
@@ -255,37 +288,61 @@ void main() {
     });
 
     test('the classic rules chip nothing', () {
-      final shot = shoot(makeShip(layers: 2, rooms: deep), ballista,
-          ShipRoom.guns, const ShotMods());
+      final shot = shoot(
+        makeShip(layers: 2, rooms: deep),
+        ballista,
+        ShipRoom.guns,
+        const ShotMods(),
+      );
       expect(shot.hullDamage, 0);
       expect(shot.target.hull, 60);
     });
 
     test('a shot at the bulwark strips an extra layer', () {
       final shot = shoot(
-          makeShip(layers: 3, rooms: deep), ballista, ShipRoom.bulwark, rules);
+        makeShip(layers: 3, rooms: deep),
+        ballista,
+        ShipRoom.bulwark,
+        rules,
+      );
       expect(shot.target.layers, 1);
       expect(shot.layersLost, 2);
-      final plain = shoot(makeShip(layers: 3, rooms: deep), ballista,
-          ShipRoom.bulwark, const ShotMods());
+      final plain = shoot(
+        makeShip(layers: 3, rooms: deep),
+        ballista,
+        ShipRoom.bulwark,
+        const ShotMods(),
+      );
       expect(plain.layersLost, 1);
     });
 
     test('a heavy weapon strips two layers, and never more than stand', () {
       final heavy = shoot(
-          makeShip(layers: 3, rooms: deep), firePots, ShipRoom.guns, rules);
+        makeShip(layers: 3, rooms: deep),
+        firePots,
+        ShipRoom.guns,
+        rules,
+      );
       expect(heavy.layersLost, 2);
       expect(heavy.hullDamage, 11);
       final last = shoot(
-          makeShip(layers: 1, rooms: deep), firePots, ShipRoom.bulwark, rules);
+        makeShip(layers: 1, rooms: deep),
+        firePots,
+        ShipRoom.bulwark,
+        rules,
+      );
       expect(last.target.layers, 0);
       expect(last.layersLost, 1);
       expect(layersStripped(firePots, ShipRoom.bulwark, rules), 3);
     });
 
     test('a perfect aim slips through the gap and leaves the layers', () {
-      final shot = shoot(makeShip(layers: 2, rooms: deep), ballista,
-          ShipRoom.guns, rules.merge(const ShotMods(slips: true)));
+      final shot = shoot(
+        makeShip(layers: 2, rooms: deep),
+        ballista,
+        ShipRoom.guns,
+        rules.merge(const ShotMods(slips: true)),
+      );
       expect(shot.absorbed, isFalse);
       expect(shot.landed, isTrue);
       expect(shot.target.layers, 2);
@@ -293,15 +350,23 @@ void main() {
     });
 
     test('a chip can sink a ship at the last hull points', () {
-      final shot = shoot(makeShip(hull: 3, layers: 1, rooms: deep), ballista,
-          ShipRoom.guns, rules);
+      final shot = shoot(
+        makeShip(hull: 3, layers: 1, rooms: deep),
+        ballista,
+        ShipRoom.guns,
+        rules,
+      );
       expect(shot.target.hull, 0);
       expect(shot.target.isAfloat, isFalse);
     });
 
     test('a piercing shot still ignores the layers', () {
       final shot = shoot(
-          makeShip(layers: 2, rooms: deep), harpoon, ShipRoom.guns, rules);
+        makeShip(layers: 2, rooms: deep),
+        harpoon,
+        ShipRoom.guns,
+        rules,
+      );
       expect(shot.landed, isTrue);
       expect(shot.target.layers, 2);
     });
@@ -347,41 +412,48 @@ void main() {
   });
 
   group('crewTurn', () {
-    test(
-        'a hand puts out the fire first, else repairs, and a hold hand '
+    test('a hand puts out the fire first, else repairs, and a hold hand '
         'patches the hull', () {
-      final ship = makeShip(hull: 40, rooms: {
-        ShipRoom.helm: const RoomState(level: 1, damage: 1, onFire: true),
-        ShipRoom.guns: const RoomState(level: 2, damage: 1),
-        ShipRoom.bulwark: const RoomState(level: 1),
-        ShipRoom.hold: const RoomState(level: 2),
-      });
+      final ship = makeShip(
+        hull: 40,
+        rooms: {
+          ShipRoom.helm: const RoomState(level: 1, damage: 1, onFire: true),
+          ShipRoom.guns: const RoomState(level: 2, damage: 1),
+          ShipRoom.bulwark: const RoomState(level: 1),
+          ShipRoom.hold: const RoomState(level: 2),
+        },
+      );
       const gunner = ShipCrew(
-          id: 'g',
-          name: 'Gus',
-          strength: 8,
-          dexterity: 2,
-          constitution: 5,
-          wisdom: 2,
-          health: 20,
-          maxHealth: 20);
+        id: 'g',
+        name: 'Gus',
+        strength: 8,
+        dexterity: 2,
+        constitution: 5,
+        wisdom: 2,
+        health: 20,
+        maxHealth: 20,
+      );
       const carpenter = ShipCrew(
-          id: 'c',
-          name: 'Cal',
-          strength: 2,
-          dexterity: 2,
-          constitution: 5,
-          wisdom: 10,
-          health: 20,
-          maxHealth: 20);
+        id: 'c',
+        name: 'Cal',
+        strength: 2,
+        dexterity: 2,
+        constitution: 5,
+        wisdom: 10,
+        health: 20,
+        maxHealth: 20,
+      );
       final result = crewTurn(ship, {
         ShipRoom.helm: helmsman,
         ShipRoom.guns: gunner,
         ShipRoom.hold: carpenter,
       });
       expect(result.ship.room(ShipRoom.helm).onFire, isFalse);
-      expect(result.ship.room(ShipRoom.helm).damage, 1,
-          reason: 'fighting the fire took the turn');
+      expect(
+        result.ship.room(ShipRoom.helm).damage,
+        1,
+        reason: 'fighting the fire took the turn',
+      );
       expect(result.ship.room(ShipRoom.guns).damage, 0);
       expect(result.ship.hull, 40 + crewHullRepair(carpenter, 2));
       expect(crewHullRepair(carpenter, 2), 7);
@@ -405,9 +477,17 @@ void main() {
     test('injuries floor at one health', () {
       expect(crewInjuryFor(ballista), 6);
       expect(
-          crewInjuryFor(const ShipWeapon(
-              id: 'x', name: 'x', nameFr: '', damage: 2, chargeTurns: 1)),
-          3);
+        crewInjuryFor(
+          const ShipWeapon(
+            id: 'x',
+            name: 'x',
+            nameFr: '',
+            damage: 2,
+            chargeTurns: 1,
+          ),
+        ),
+        3,
+      );
       expect(helmsman.withHealth(-4).health, 1);
       expect(helmsman.withHealth(99).health, 30);
     });
@@ -415,12 +495,14 @@ void main() {
 
   group('the enemy', () {
     test('fights a fire before repairing, and repairs its guns first', () {
-      final burning = makeShip(rooms: {
-        ShipRoom.helm: const RoomState(level: 1, damage: 1),
-        ShipRoom.guns: const RoomState(level: 1, damage: 1, onFire: true),
-        ShipRoom.bulwark: const RoomState(level: 1, damage: 1),
-        ShipRoom.hold: const RoomState(level: 1),
-      });
+      final burning = makeShip(
+        rooms: {
+          ShipRoom.helm: const RoomState(level: 1, damage: 1),
+          ShipRoom.guns: const RoomState(level: 1, damage: 1, onFire: true),
+          ShipRoom.bulwark: const RoomState(level: 1, damage: 1),
+          ShipRoom.hold: const RoomState(level: 1),
+        },
+      );
       final fought = enemyMaintenance(burning);
       expect(fought.firesOut, [ShipRoom.guns]);
       expect(fought.repaired, isEmpty);
@@ -431,19 +513,22 @@ void main() {
     });
 
     test('a bigger crew makes more repairs a round', () {
-      final battered = makeShip(rooms: {
-        ShipRoom.helm: const RoomState(level: 1, damage: 1),
-        ShipRoom.guns: const RoomState(level: 2, damage: 2, onFire: true),
-        ShipRoom.bulwark: const RoomState(level: 1, damage: 1),
-        ShipRoom.hold: const RoomState(level: 1),
-      }).copyWith();
+      final battered = makeShip(
+        rooms: {
+          ShipRoom.helm: const RoomState(level: 1, damage: 1),
+          ShipRoom.guns: const RoomState(level: 2, damage: 2, onFire: true),
+          ShipRoom.bulwark: const RoomState(level: 1, damage: 1),
+          ShipRoom.hold: const RoomState(level: 1),
+        },
+      ).copyWith();
       final crewed = ShipState(
-          hull: battered.hull,
-          maxHull: battered.maxHull,
-          layers: 0,
-          rooms: battered.rooms,
-          weapons: const [],
-          repairsPerRound: 3);
+        hull: battered.hull,
+        maxHull: battered.maxHull,
+        layers: 0,
+        rooms: battered.rooms,
+        weapons: const [],
+        repairsPerRound: 3,
+      );
       final result = enemyMaintenance(crewed);
       expect(result.firesOut, [ShipRoom.guns]);
       expect(result.repaired, [ShipRoom.guns, ShipRoom.guns]);
@@ -451,18 +536,21 @@ void main() {
       expect(result.ship.room(ShipRoom.bulwark).damage, 1);
     });
 
-    test(
-        'aims fire at the hold, otherwise the bulwark or guns, then down '
+    test('aims fire at the hold, otherwise the bulwark or guns, then down '
         'the list', () {
       final whole = makeShip();
       expect(enemyTargetFor(whole, firePots, 0.9), ShipRoom.hold);
       expect(enemyTargetFor(whole, ballista, 0.1), ShipRoom.bulwark);
       expect(enemyTargetFor(whole, ballista, 0.9), ShipRoom.guns);
       final noBulwark = whole.withRoom(
-          ShipRoom.bulwark, const RoomState(level: 1, damage: 1));
+        ShipRoom.bulwark,
+        const RoomState(level: 1, damage: 1),
+      );
       expect(enemyTargetFor(noBulwark, ballista, 0.1), ShipRoom.guns);
       final noGuns = noBulwark.withRoom(
-          ShipRoom.guns, const RoomState(level: 1, damage: 1));
+        ShipRoom.guns,
+        const RoomState(level: 1, damage: 1),
+      );
       expect(enemyTargetFor(noGuns, ballista, 0.1), ShipRoom.helm);
       final hulk = noGuns
           .withRoom(ShipRoom.helm, const RoomState(level: 1, damage: 1))
@@ -474,12 +562,16 @@ void main() {
 
   group('endRound', () {
     test('fires burn a pip and hull, and a working bulwark comes back', () {
-      final ship = makeShip(hull: 20, layers: 0, rooms: {
-        ShipRoom.helm: const RoomState(level: 2, onFire: true),
-        ShipRoom.guns: const RoomState(level: 1),
-        ShipRoom.bulwark: const RoomState(level: 2),
-        ShipRoom.hold: const RoomState(level: 1),
-      });
+      final ship = makeShip(
+        hull: 20,
+        layers: 0,
+        rooms: {
+          ShipRoom.helm: const RoomState(level: 2, onFire: true),
+          ShipRoom.guns: const RoomState(level: 1),
+          ShipRoom.bulwark: const RoomState(level: 2),
+          ShipRoom.hold: const RoomState(level: 1),
+        },
+      );
       final result = endRound(ship);
       expect(result.burned, [ShipRoom.helm]);
       expect(result.ship.room(ShipRoom.helm).damage, 1);
@@ -487,8 +579,11 @@ void main() {
       expect(result.ship.layers, 1);
       final crewed = endRound(ship, bulwarkCrewed: true);
       expect(crewed.ship.layers, 2);
-      expect(endRound(crewed.ship, bulwarkCrewed: true).ship.layers, 2,
-          reason: 'capped at the bulwark\'s pips');
+      expect(
+        endRound(crewed.ship, bulwarkCrewed: true).ship.layers,
+        2,
+        reason: 'capped at the bulwark\'s pips',
+      );
     });
 
     test('a knocked-out bulwark holds no layers', () {
@@ -501,30 +596,42 @@ void main() {
   group('boarding', () {
     test('the rail is open only with no layer and the bulwark down', () {
       expect(bulwarkOpen(makeShip(layers: 1)), isFalse);
-      expect(bulwarkOpen(makeShip(layers: 0)), isFalse,
-          reason: 'the bulwark still works: a layer is coming back');
+      expect(
+        bulwarkOpen(makeShip(layers: 0)),
+        isFalse,
+        reason: 'the bulwark still works: a layer is coming back',
+      );
       final open = makeShip(layers: 0)
           .withRoom(ShipRoom.bulwark, const RoomState(level: 1, damage: 1));
       expect(bulwarkOpen(open), isTrue);
     });
 
-    test('boarders who win the deck wreck the hold and a fifth of the hull',
-        () {
-      final ship =
-          makeShip(hull: 50).withRoom(ShipRoom.hold, const RoomState(level: 2));
-      final wrecked = boardersWreck(ship);
-      expect(wrecked.hull, 38);
-      expect(wrecked.room(ShipRoom.hold).isDown, isTrue);
-      expect(boardersWreck(makeShip(hull: 5)).hull, 1,
-          reason: 'never sunk by boarders');
-    });
+    test(
+      'boarders who win the deck wreck the hold and a fifth of the hull',
+      () {
+        final ship = makeShip(hull: 50)
+            .withRoom(ShipRoom.hold, const RoomState(level: 2));
+        final wrecked = boardersWreck(ship);
+        expect(wrecked.hull, 38);
+        expect(wrecked.room(ShipRoom.hold).isDown, isTrue);
+        expect(
+          boardersWreck(makeShip(hull: 5)).hull,
+          1,
+          reason: 'never sunk by boarders',
+        );
+      },
+    );
 
     test('grapples hold against a slow ship and slip a nimble one', () {
-      final slow = makeShip()
-          .withRoom(ShipRoom.helm, const RoomState(level: 1, damage: 1));
+      final slow = makeShip().withRoom(
+        ShipRoom.helm,
+        const RoomState(level: 1, damage: 1),
+      );
       expect(grapplesHold(slow, 0.0), isTrue);
-      final nimble =
-          makeShip().withRoom(ShipRoom.helm, const RoomState(level: 3));
+      final nimble = makeShip().withRoom(
+        ShipRoom.helm,
+        const RoomState(level: 3),
+      );
       expect(evasionFor(nimble), 24);
       expect(grapplesHold(nimble, 0.1), isFalse);
       expect(grapplesHold(nimble, 0.3), isTrue);
@@ -537,67 +644,83 @@ void main() {
 
     test('previewShot never dodges and otherwise matches resolveShot', () {
       final ship = makeShip(layers: 0);
-      final preview =
-          previewShot(target: ship, weapon: harpoon, room: ShipRoom.guns);
+      final preview = previewShot(
+        target: ship,
+        weapon: harpoon,
+        room: ShipRoom.guns,
+      );
       expect(preview.dodged, isFalse);
       expect(preview.hullDamage, 22);
       expect(preview.roomKnockedOut, isTrue);
       final shielded = previewShot(
-          target: makeShip(layers: 1), weapon: ballista, room: ShipRoom.guns);
+        target: makeShip(layers: 1),
+        weapon: ballista,
+        room: ShipRoom.guns,
+      );
       expect(shielded.absorbed, isTrue);
     });
   });
 
   group('autoStations', () {
     const nimble = ShipCrew(
-        id: 'n',
-        name: 'Nim',
-        strength: 2,
-        dexterity: 9,
-        constitution: 3,
-        wisdom: 3,
-        health: 20,
-        maxHealth: 20);
+      id: 'n',
+      name: 'Nim',
+      strength: 2,
+      dexterity: 9,
+      constitution: 3,
+      wisdom: 3,
+      health: 20,
+      maxHealth: 20,
+    );
     const strong = ShipCrew(
-        id: 's',
-        name: 'Sto',
-        strength: 9,
-        dexterity: 2,
-        constitution: 3,
-        wisdom: 3,
-        health: 20,
-        maxHealth: 20);
+      id: 's',
+      name: 'Sto',
+      strength: 9,
+      dexterity: 2,
+      constitution: 3,
+      wisdom: 3,
+      health: 20,
+      maxHealth: 20,
+    );
     const third = ShipCrew(
-        id: 't',
-        name: 'Thi',
-        strength: 3,
-        dexterity: 3,
-        constitution: 3,
-        wisdom: 3,
-        health: 20,
-        maxHealth: 20);
+      id: 't',
+      name: 'Thi',
+      strength: 3,
+      dexterity: 3,
+      constitution: 3,
+      wisdom: 3,
+      health: 20,
+      maxHealth: 20,
+    );
     const fourth = ShipCrew(
-        id: 'f',
-        name: 'Fou',
-        strength: 1,
-        dexterity: 1,
-        constitution: 1,
-        wisdom: 9,
-        health: 20,
-        maxHealth: 20);
+      id: 'f',
+      name: 'Fou',
+      strength: 1,
+      dexterity: 1,
+      constitution: 1,
+      wisdom: 9,
+      health: 20,
+      maxHealth: 20,
+    );
 
-    test('nimblest at the helm, strongest at the guns, then bulwark, then hold',
-        () {
-      final stations =
-          autoStations(makeShip(), [third, strong, nimble, fourth]);
-      expect(stations[ShipRoom.helm]!.id, 'n');
-      expect(stations[ShipRoom.guns]!.id, 's');
-      expect(stations[ShipRoom.bulwark]!.id, 't');
-      expect(stations[ShipRoom.hold]!.id, 'f');
-      final two = autoStations(makeShip(), [third, strong]);
-      expect(two.keys, containsAll([ShipRoom.helm, ShipRoom.guns]));
-      expect(two.containsKey(ShipRoom.hold), isFalse);
-    });
+    test(
+      'nimblest at the helm, strongest at the guns, then bulwark, then hold',
+      () {
+        final stations = autoStations(makeShip(), [
+          third,
+          strong,
+          nimble,
+          fourth,
+        ]);
+        expect(stations[ShipRoom.helm]!.id, 'n');
+        expect(stations[ShipRoom.guns]!.id, 's');
+        expect(stations[ShipRoom.bulwark]!.id, 't');
+        expect(stations[ShipRoom.hold]!.id, 'f');
+        final two = autoStations(makeShip(), [third, strong]);
+        expect(two.keys, containsAll([ShipRoom.helm, ShipRoom.guns]));
+        expect(two.containsKey(ShipRoom.hold), isFalse);
+      },
+    );
 
     test('under half hull a hand goes to the hold, and a lone hand too', () {
       final low = makeShip(hull: 20);
@@ -610,8 +733,10 @@ void main() {
     });
 
     test('an unmanned fire pulls the hold hand', () {
-      final burning = makeShip()
-          .withRoom(ShipRoom.bulwark, const RoomState(level: 1, onFire: true));
+      final burning = makeShip().withRoom(
+        ShipRoom.bulwark,
+        const RoomState(level: 1, onFire: true),
+      );
       final two = autoStations(burning, [nimble, strong]);
       // Nobody in the hold or the bulwark; the guns hand goes to the fire.
       expect(two[ShipRoom.bulwark]!.id, 's');
@@ -622,42 +747,53 @@ void main() {
   group('fitting', () {
     test('a ship carries no more parts than her slots hold', () {
       // Two gun slots: the third weapon stays in the hold.
-      final kept =
-          partsWithinSlots(ship: ship, parts: parts, installedPartIds: const [
+      final kept = partsWithinSlots(
+        ship: ship,
+        parts: parts,
+        installedPartIds: const [
+          'ballista',
+          'harpoon_rack',
+          'fire_pots',
+          'iron_plating',
+          'spare_canvas',
+        ],
+      );
+      expect(kept, [
         'ballista',
         'harpoon_rack',
-        'fire_pots',
         'iron_plating',
         'spare_canvas',
       ]);
-      expect(
-          kept, ['ballista', 'harpoon_rack', 'iron_plating', 'spare_canvas']);
       final eel = buildPlayerShip(
-          ship: ship,
-          parts: parts,
-          installedPartIds: const ['ballista', 'harpoon_rack', 'fire_pots'],
-          currentHull: -1);
+        ship: ship,
+        parts: parts,
+        installedPartIds: const ['ballista', 'harpoon_rack', 'fire_pots'],
+        currentHull: -1,
+      );
       expect(eel.weapons.map((w) => w.id), ['ballista', 'harpoon_rack']);
       // A slot type the ship gives no count for is not limited.
       expect(
-          partsWithinSlots(
-              ship: const {'weaponSlots': 1},
-              parts: parts,
-              installedPartIds: const ['ballista', 'iron_plating']),
-          ['ballista', 'iron_plating']);
+        partsWithinSlots(
+          ship: const {'weaponSlots': 1},
+          parts: parts,
+          installedPartIds: const ['ballista', 'iron_plating'],
+        ),
+        ['ballista', 'iron_plating'],
+      );
     });
 
     test('buildPlayerShip: -1 hull means full, parts add pips and weapons', () {
       final fresh = buildPlayerShip(
-          ship: ship,
-          parts: parts,
-          installedPartIds: const [
-            'ballista',
-            'harpoon_rack',
-            'iron_plating',
-            'spare_canvas'
-          ],
-          currentHull: -1);
+        ship: ship,
+        parts: parts,
+        installedPartIds: const [
+          'ballista',
+          'harpoon_rack',
+          'iron_plating',
+          'spare_canvas',
+        ],
+        currentHull: -1,
+      );
       expect(fresh.hull, 100);
       expect(fresh.room(ShipRoom.bulwark).level, 2);
       expect(fresh.room(ShipRoom.helm).level, 2);
@@ -666,20 +802,22 @@ void main() {
       expect(fresh.weapons.map((w) => w.id), ['ballista', 'harpoon_rack']);
       expect(fresh.weapons.every((w) => w.charge == 0), isTrue);
       final worn = buildPlayerShip(
-          ship: ship,
-          parts: parts,
-          installedPartIds: const ['ballista'],
-          currentHull: 37);
+        ship: ship,
+        parts: parts,
+        installedPartIds: const ['ballista'],
+        currentHull: 37,
+      );
       expect(worn.hull, 37);
       expect(worn.layers, 1);
       expect(
-          buildPlayerShip(
-                  ship: ship,
-                  parts: parts,
-                  installedPartIds: const [],
-                  currentHull: 500)
-              .hull,
-          100);
+        buildPlayerShip(
+          ship: ship,
+          parts: parts,
+          installedPartIds: const [],
+          currentHull: 500,
+        ).hull,
+        100,
+      );
     });
 
     test('the void volley carries the sail\'s bonus, only on its own part', () {
@@ -695,77 +833,92 @@ void main() {
         },
       };
       final eel = buildPlayerShip(
-          ship: ship,
-          parts: withSail,
-          installedPartIds: const ['ballista', 'sail_void_mark'],
-          currentHull: -1,
-          voidVolleyPartId: 'sail_void_mark',
-          voidVolleyBonus: 10);
+        ship: ship,
+        parts: withSail,
+        installedPartIds: const ['ballista', 'sail_void_mark'],
+        currentHull: -1,
+        voidVolleyPartId: 'sail_void_mark',
+        voidVolleyBonus: 10,
+      );
       expect(
-          eel.weapons.firstWhere((w) => w.id == 'sail_void_mark').damage, 40);
+        eel.weapons.firstWhere((w) => w.id == 'sail_void_mark').damage,
+        40,
+      );
       expect(eel.weapons.firstWhere((w) => w.id == 'ballista').damage, 12);
     });
 
-    test('buildEnemyShip reads rooms and weapons, with a plain gun fallback',
-        () {
-      final barge = buildEnemyShip(const {
-        'maxHull': 140,
-        'rooms': {'helm': 1, 'guns': 3, 'bulwark': 2, 'hold': 2},
-        'weapons': [
-          {
-            'weaponName': 'Void lance',
-            'damage': 14,
-            'chargeTurns': 2,
-            'piercesShield': true,
-          },
-          {'weaponName': 'Bow chaser', 'damage': 8, 'chargeTurns': 1},
-        ],
-      });
-      expect(barge.hull, 140);
-      expect(barge.layers, 2);
-      expect(barge.room(ShipRoom.guns).level, 3);
-      expect(barge.weapons.length, 2);
-      expect(barge.weapons.first.piercing, isTrue);
-      expect(barge.repairsPerRound, 1);
-      expect(
-          buildEnemyShip(const {'maxHull': 30, 'crew': 2}).repairsPerRound, 2);
-      final old = buildEnemyShip(const {'maxHull': 30, 'weaponDamage': 9});
-      expect(old.weapons.single.damage, 9);
-      expect(old.weapons.single.chargeTurns, 1);
-      expect(old.layers, 1, reason: 'rooms default to one pip each');
-    });
+    test(
+      'buildEnemyShip reads rooms and weapons, with a plain gun fallback',
+      () {
+        final barge = buildEnemyShip(const {
+          'maxHull': 140,
+          'rooms': {'helm': 1, 'guns': 3, 'bulwark': 2, 'hold': 2},
+          'weapons': [
+            {
+              'weaponName': 'Void lance',
+              'damage': 14,
+              'chargeTurns': 2,
+              'piercesShield': true,
+            },
+            {'weaponName': 'Bow chaser', 'damage': 8, 'chargeTurns': 1},
+          ],
+        });
+        expect(barge.hull, 140);
+        expect(barge.layers, 2);
+        expect(barge.room(ShipRoom.guns).level, 3);
+        expect(barge.weapons.length, 2);
+        expect(barge.weapons.first.piercing, isTrue);
+        expect(barge.repairsPerRound, 1);
+        expect(
+          buildEnemyShip(const {'maxHull': 30, 'crew': 2}).repairsPerRound,
+          2,
+        );
+        final old = buildEnemyShip(const {'maxHull': 30, 'weaponDamage': 9});
+        expect(old.weapons.single.damage, 9);
+        expect(old.weapons.single.chargeTurns, 1);
+        expect(old.layers, 1, reason: 'rooms default to one pip each');
+      },
+    );
 
     test('canInstallPart respects slot counts and duplicates', () {
       expect(
-          canInstallPart(
-              ship: ship,
-              parts: parts,
-              installedPartIds: const ['ballista'],
-              partId: 'harpoon_rack'),
-          isTrue);
+        canInstallPart(
+          ship: ship,
+          parts: parts,
+          installedPartIds: const ['ballista'],
+          partId: 'harpoon_rack',
+        ),
+        isTrue,
+      );
       expect(
-          canInstallPart(
-              ship: ship,
-              parts: parts,
-              installedPartIds: const ['ballista', 'harpoon_rack'],
-              partId: 'fire_pots'),
-          isFalse,
-          reason: 'both weapon slots taken');
+        canInstallPart(
+          ship: ship,
+          parts: parts,
+          installedPartIds: const ['ballista', 'harpoon_rack'],
+          partId: 'fire_pots',
+        ),
+        isFalse,
+        reason: 'both weapon slots taken',
+      );
       expect(
-          canInstallPart(
-              ship: ship,
-              parts: parts,
-              installedPartIds: const ['ballista'],
-              partId: 'ballista'),
-          isFalse,
-          reason: 'already aboard');
+        canInstallPart(
+          ship: ship,
+          parts: parts,
+          installedPartIds: const ['ballista'],
+          partId: 'ballista',
+        ),
+        isFalse,
+        reason: 'already aboard',
+      );
       expect(
-          canInstallPart(
-              ship: ship,
-              parts: parts,
-              installedPartIds: const [],
-              partId: 'nonexistent'),
-          isFalse);
+        canInstallPart(
+          ship: ship,
+          parts: parts,
+          installedPartIds: const [],
+          partId: 'nonexistent',
+        ),
+        isFalse,
+      );
       expect(slotsUsed(parts, const ['ballista', 'iron_plating'], 'Weapon'), 1);
       expect(slotCapacity(ship, 'Utility'), 1);
       expect(slotCapacity(ship, 'Sails'), 0);
@@ -780,27 +933,28 @@ void main() {
       expect(boardingChapterFor(6, const {}), 2);
     });
 
-    test('boardingProfileFor reads the crew, odds and prize, with defaults',
-        () {
-      final profile = boardingProfileFor(const {
-        'boardingCrew': ['street_bandit', '', 'harbor_rat'],
-        'boardingChance': 1.4,
-        'prizePartId': 'spare_canvas',
-        'prizeGold': 40,
-      });
-      expect(profile.crew, ['street_bandit', 'harbor_rat']);
-      expect(profile.chance, 1.0, reason: 'clamped');
-      expect(profile.prizePartId, 'spare_canvas');
-      expect(profile.prizeGold, 40);
-      expect(profile.canBoard, isTrue);
-      final none = boardingProfileFor(const {'maxHull': 10});
-      expect(none.canBoard, isFalse);
-      expect(none.prizePartId, isNull);
-      expect(none.chance, 0);
-    });
-
     test(
-        'repair cost is one gold per missing hull point; limping home '
+      'boardingProfileFor reads the crew, odds and prize, with defaults',
+      () {
+        final profile = boardingProfileFor(const {
+          'boardingCrew': ['street_bandit', '', 'harbor_rat'],
+          'boardingChance': 1.4,
+          'prizePartId': 'spare_canvas',
+          'prizeGold': 40,
+        });
+        expect(profile.crew, ['street_bandit', 'harbor_rat']);
+        expect(profile.chance, 1.0, reason: 'clamped');
+        expect(profile.prizePartId, 'spare_canvas');
+        expect(profile.prizeGold, 40);
+        expect(profile.canBoard, isTrue);
+        final none = boardingProfileFor(const {'maxHull': 10});
+        expect(none.canBoard, isFalse);
+        expect(none.prizePartId, isNull);
+        expect(none.chance, 0);
+      },
+    );
+
+    test('repair cost is one gold per missing hull point; limping home '
         'leaves a quarter', () {
       expect(repairCostFor(hull: 63, maxHull: 100), 37);
       expect(repairCostFor(hull: 100, maxHull: 100), 0);

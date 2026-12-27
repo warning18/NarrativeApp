@@ -46,11 +46,10 @@ List<String> lockedDistrictsOf(
   String cityId,
   Iterable<String> flags,
   Iterable<String> completedQuestIds,
-) =>
-    [
-      for (final d in districtsOfCity(geo, cityId))
-        if (districtLocked(geo, d.id, flags, completedQuestIds)) d.id,
-    ];
+) => [
+  for (final d in districtsOfCity(geo, cityId))
+    if (districtLocked(geo, d.id, flags, completedQuestIds)) d.id,
+];
 
 /// The ways of [node] that lead into a locked district other than the one
 /// [node] stands in (see [wayDistricts], [districtLocked]), as indices
@@ -83,8 +82,10 @@ Map<int, GeoPlace> lockedWayDistricts(
       if (value != null &&
           value != own &&
           districtLocked(geo, value, flags, completedQuestIds) &&
-          !offersQuest(story.nodeFor(node.choices[key].nextId),
-              geo.place(value)!.lockQuest))
+          !offersQuest(
+            story.nodeFor(node.choices[key].nextId),
+            geo.place(value)!.lockQuest,
+          ))
         key: geo.place(value)!,
   };
 }
@@ -137,7 +138,10 @@ class SceneDoorstep {
 /// tagged building comes back with its plan id, district, kind and name.
 /// Null for a scene played anywhere else.
 GeoPlace? sceneStreetOf(
-    Geography geo, CityPlanRecord? record, StoryNode? node) {
+  Geography geo,
+  CityPlanRecord? record,
+  StoryNode? node,
+) {
   if (node == null) return null;
   final tagged = node.sceneInStreet ? node.sceneBuilding : null;
   final building = tagged == null ? null : record?.building(tagged);
@@ -210,9 +214,9 @@ JourneyTownView? townMoveView(Geography geo, String? fromId, String? toId) {
 
 /// [cityId]'s districts, in geography.json's order.
 List<GeoPlace> districtsOfCity(Geography geo, String cityId) => [
-      for (final child in geo.childrenOf(cityId))
-        if (child.level == GeoLevel.district) child,
-    ];
+  for (final child in geo.childrenOf(cityId))
+    if (child.level == GeoLevel.district) child,
+];
 
 /// The district each of [node]'s ways leads into, by the way's index in
 /// [StoryNode.choices]: the district of the scene it leads to when that
@@ -235,12 +239,14 @@ Map<int, String?> wayDistricts(Geography geo, StoryData story, StoryNode node) {
 /// The ways of [node] that lead into [districtId] (see [wayDistricts]),
 /// as indices into [StoryNode.choices], in order.
 List<int> waysInDistrict(
-        Geography geo, StoryData story, StoryNode node, String districtId) =>
-    [
-      for (final MapEntry(:key, :value)
-          in wayDistricts(geo, story, node).entries)
-        if (value == districtId) key,
-    ]..sort();
+  Geography geo,
+  StoryData story,
+  StoryNode node,
+  String districtId,
+) => [
+  for (final MapEntry(:key, :value) in wayDistricts(geo, story, node).entries)
+    if (value == districtId) key,
+]..sort();
 
 /// The districts of [cityId] the party has found: one a scene it played
 /// stands in ([visitedNodeIds]), one it walked into ([flags], see

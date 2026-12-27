@@ -24,22 +24,25 @@ void main() {
   ];
 
   for (final (id, beast) in enemies) {
-    testWidgets('the Eel and $id face each other at every range',
-        (tester) async {
+    testWidgets('the Eel and $id face each other at every range', (
+      tester,
+    ) async {
       for (final range in [0.0, 0.5, 1.0]) {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: SeaDuelScene(
-              waters: SeaWaters.open,
-              weather: range == 1.0 ? SeaWeather.squall : SeaWeather.calm,
-              enemyId: id,
-              enemyIsBeast: beast,
-              enemyCondition: range == 0.5 ? 0.25 : 1.0,
-              condition: range == 0.0 ? 0.4 : 1.0,
-              range: range,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SeaDuelScene(
+                waters: SeaWaters.open,
+                weather: range == 1.0 ? SeaWeather.squall : SeaWeather.calm,
+                enemyId: id,
+                enemyIsBeast: beast,
+                enemyCondition: range == 0.5 ? 0.25 : 1.0,
+                condition: range == 0.0 ? 0.4 : 1.0,
+                range: range,
+              ),
             ),
           ),
-        ));
+        );
         for (var i = 0; i < 3; i++) {
           await tester.pump(const Duration(milliseconds: 300));
         }
@@ -51,11 +54,13 @@ void main() {
 
   testWidgets('every waters paints the strip', (tester) async {
     for (final waters in SeaWaters.values) {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SeaDuelScene(waters: waters, enemyId: 'corsair_brig'),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SeaDuelScene(waters: waters, enemyId: 'corsair_brig'),
+          ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull, reason: waters.name);
     }

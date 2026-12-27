@@ -19,9 +19,12 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_peaceful_cards.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'dart:convert';
+
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -29,23 +32,28 @@ Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/root/fl/sdk/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/root/fl/sdk/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -60,19 +68,21 @@ void main() {
       int.tryParse(Platform.environment['UX_NPC_SCALE'] ?? '') ?? towerNpcScale;
   towerParleyFoeSize =
       double.tryParse(Platform.environment['UX_NPC_FOE'] ?? '') ??
-          towerParleyFoeSize;
+      towerParleyFoeSize;
   final data = towerDataFromAssets();
-  TowerRun base(int seed, int floor,
-          {Map<int, TowerReward> taken = const {}}) =>
-      TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: towerPeacefulEvents,
-        taken: taken,
-      );
+  TowerRun base(
+    int seed,
+    int floor, {
+    Map<int, TowerReward> taken = const {},
+  }) => TowerRun(
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: towerPeacefulEvents,
+    taken: taken,
+  );
   TowerRun settled(TowerRun r) {
     for (var g = 0; g < 64 && towerPendingPicks(r) > 0; g++) {
       final t = towerTakeStatPick(r, data, 0);
@@ -106,8 +116,7 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);
@@ -126,23 +135,28 @@ void main() {
           'tower_run_v1': jsonEncode(settled(run).toJson()),
         });
         usePhone(tester, Size(width, 1500));
-        final container = ProviderContainer(overrides: [
-          towerDataProvider.overrideWith((ref) async => data),
-        ]);
+        final container = ProviderContainer(
+          overrides: [towerDataProvider.overrideWith((ref) async => data)],
+        );
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         await settle();
         return container;
       }
@@ -155,13 +169,19 @@ void main() {
       final (os, of) = parleyFloor(clans: {'dominion', 'vigil'});
       await open(base(os, of));
       await shot('parley-officer-$tag');
-      final (ns, nf) =
-          parleyFloor(clans: {'mire', 'crows', 'compact', 'penitents'});
+      final (ns, nf) = parleyFloor(
+        clans: {'mire', 'crows', 'compact', 'penitents'},
+      );
       await open(base(ns, nf));
       await shot('parley-foe-$tag');
       final clan = towerParleyClanOf(settled(base(seed, floor)))!;
-      await open(base(seed, floor,
-          taken: {0: TowerReward(TowerRewardKind.clanOath, id: clan)}));
+      await open(
+        base(
+          seed,
+          floor,
+          taken: {0: TowerReward(TowerRewardKind.clanOath, id: clan)},
+        ),
+      );
       await shot('parley-sworn-$tag');
       final (fs, ff) = parleyFloor(failing: true);
       final container = await open(base(fs, ff));

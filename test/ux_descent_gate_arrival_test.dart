@@ -15,7 +15,11 @@ void main() {
 
   TowerRun at(int depth) {
     final run = descentStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final map = descentMapOfRun(run);
     final path = [map.entry.id];
     while (path.length < depth) {
@@ -31,8 +35,11 @@ void main() {
       expect(gate.nameKey, startsWith('descent_floor_'), reason: '$depth');
       expect(gate.lineKey, startsWith('descent_'), reason: '$depth');
       for (final lang in AppLanguage.values) {
-        expect(trFor(lang, gate.lineKey), isNot(gate.lineKey),
-            reason: '$depth ${lang.name}: a line, not its key');
+        expect(
+          trFor(lang, gate.lineKey),
+          isNot(gate.lineKey),
+          reason: '$depth ${lang.name}: a line, not its key',
+        );
       }
     }
   });

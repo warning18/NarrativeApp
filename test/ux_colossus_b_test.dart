@@ -26,20 +26,21 @@ import 'support/tower_data.dart';
 void main() {
   pinTodaysFightPage();
   for (final h in [800.0, 640.0]) {
-    testWidgets('floor 15 at 360x$h: the words, the buttons, the throw',
-        (tester) async {
+    testWidgets('floor 15 at 360x$h: the words, the buttons, the throw', (
+      tester,
+    ) async {
       rootBundle.clear();
       InkSprites.reset();
       await tester.runAsync(loadAppFonts);
       mockTts();
       final data = towerDataFromAssets();
       final run = towerStart(
-              seed: 5,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data,
-              rules: 26)
-          .copyWith(floor: 15, events: 0, crest: 0);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        rules: 26,
+      ).copyWith(floor: 15, events: 0, crest: 0);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
         'tutorial_enabled': false,
@@ -58,10 +59,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
@@ -87,18 +90,26 @@ void main() {
       for (final k in ['colossus_reroll', 'colossus_keep']) {
         expect(key(k), findsOneWidget, reason: k);
         // The ordinary page's own boxes: a 48 dp button each.
-        expect(tester.getSize(key(k)).height, greaterThanOrEqualTo(44),
-            reason: '$k at $h');
+        expect(
+          tester.getSize(key(k)).height,
+          greaterThanOrEqualTo(44),
+          reason: '$k at $h',
+        );
       }
       expect(
-          find.descendant(
-              of: key('colossus_keep'), matching: find.text('Confirm')),
-          findsOneWidget);
+        find.descendant(
+          of: key('colossus_keep'),
+          matching: find.text('Confirm'),
+        ),
+        findsOneWidget,
+      );
       expect(
-          find.descendant(
-              of: key('colossus_reroll'),
-              matching: find.textContaining('Reroll')),
-          findsOneWidget);
+        find.descendant(
+          of: key('colossus_reroll'),
+          matching: find.textContaining('Reroll'),
+        ),
+        findsOneWidget,
+      );
       expect(key('simple_strike_word'), findsOneWidget);
       // The giant's line shows the blow aimed at it ("60 → 55"); the page
       // does not say "Your turn" (the foes' turn is the one it names).
@@ -110,8 +121,11 @@ void main() {
       // The tick throws at once: the die leaves the table.
       await tester.tap(key('colossus_keep'));
       await wait(30);
-      expect(key('colossus_keep'), findsNothing,
-          reason: 'the tick threw the die');
+      expect(
+        key('colossus_keep'),
+        findsNothing,
+        reason: 'the tick threw the die',
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     });

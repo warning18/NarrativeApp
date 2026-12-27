@@ -12,25 +12,31 @@ final RegExp _nbsp = RegExp('[^ ][:;!?»]|«[^ ]');
 
 /// Tutoiement, with accent-aware boundaries.
 final RegExp _tu = RegExp(
-    r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
-    caseSensitive: false,
-    unicode: true);
+  r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// « ton » the noun and « s'est tu » the participle address nobody.
 final List<RegExp> _notAnAddress = [
   RegExp(
-      r"(?<!\p{L})(?:un|le|du|ce|au|son|même|quel|bon|mauvais|sur un) ton(?!\p{L})",
-      caseSensitive: false,
-      unicode: true),
-  RegExp(r"(?<!\p{L})s['’](?:est|était|étaient|étant|être) tue?s?(?!\p{L})",
-      caseSensitive: false, unicode: true),
+    r"(?<!\p{L})(?:un|le|du|ce|au|son|même|quel|bon|mauvais|sur un) ton(?!\p{L})",
+    caseSensitive: false,
+    unicode: true,
+  ),
+  RegExp(
+    r"(?<!\p{L})s['’](?:est|était|étaient|étant|être) tue?s?(?!\p{L})",
+    caseSensitive: false,
+    unicode: true,
+  ),
 ];
 
 /// A past participle agreed with the player: « vous êtes arrivé(e) ».
 final RegExp _gendered = RegExp(
-    r"(?<!\p{L})vous (?:êtes|avez été|voilà|voici) \p{L}+ée?s?(?!\p{L})",
-    caseSensitive: false,
-    unicode: true);
+  r"(?<!\p{L})vous (?:êtes|avez été|voilà|voici) \p{L}+ée?s?(?!\p{L})",
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// Straight apostrophe between letters: the story uses ’ throughout.
 final RegExp _straight = RegExp(r"\p{L}'\p{L}", unicode: true);
@@ -53,9 +59,9 @@ Iterable<({String path, String text})> _bareFr(Object? v, String path) sync* {
 }
 
 void main() {
-  final story =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final story = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final strings = _bareFr(story, '').toList();
 
   test('the story has bare "fr" strings to check', () {

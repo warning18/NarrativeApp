@@ -70,9 +70,10 @@ void main() {
       var affixed = 0;
       for (var seed = 0; seed < 1000; seed++) {
         if (rollEncounterAffixes(
-                enemyIds: ['harbor_rat'], isElite: false, random: Random(seed))
-            .single
-            .isNotEmpty) {
+          enemyIds: ['harbor_rat'],
+          isElite: false,
+          random: Random(seed),
+        ).single.isNotEmpty) {
           affixed++;
         }
       }
@@ -80,16 +81,18 @@ void main() {
     });
   });
 
-  test('a named variant gets two distinct affixes, never Skittish or Leader',
-      () {
-    for (var seed = 0; seed < 100; seed++) {
-      final affixes = rollNamedVariantAffixes(Random(seed));
-      expect(affixes.length, 2);
-      expect(affixes.toSet().length, 2);
-      expect(affixes, isNot(contains(EnemyAffix.skittish)));
-      expect(affixes, isNot(contains(EnemyAffix.packLeader)));
-    }
-  });
+  test(
+    'a named variant gets two distinct affixes, never Skittish or Leader',
+    () {
+      for (var seed = 0; seed < 100; seed++) {
+        final affixes = rollNamedVariantAffixes(Random(seed));
+        expect(affixes.length, 2);
+        expect(affixes.toSet().length, 2);
+        expect(affixes, isNot(contains(EnemyAffix.skittish)));
+        expect(affixes, isNot(contains(EnemyAffix.packLeader)));
+      }
+    },
+  );
 
   test('affixFromName round-trips every affix', () {
     for (final affix in EnemyAffix.values) {
@@ -99,16 +102,24 @@ void main() {
   });
 
   group('strikeDamageAfterAffixes', () {
-    test('an Armored enemy shrugs off the flat reduction from an Attack face',
-        () {
-      expect(strikeDamageAfterAffixes(12, 'Attack', armored: true),
-          12 - armoredFlatReduction);
-      expect(
-          strikeDamageAfterAffixes(armoredFlatReduction, 'Attack',
-              armored: true),
-          1);
-      expect(strikeDamageAfterAffixes(2, 'Attack', armored: true), 1);
-    });
+    test(
+      'an Armored enemy shrugs off the flat reduction from an Attack face',
+      () {
+        expect(
+          strikeDamageAfterAffixes(12, 'Attack', armored: true),
+          12 - armoredFlatReduction,
+        );
+        expect(
+          strikeDamageAfterAffixes(
+            armoredFlatReduction,
+            'Attack',
+            armored: true,
+          ),
+          1,
+        );
+        expect(strikeDamageAfterAffixes(2, 'Attack', armored: true), 1);
+      },
+    );
 
     test('a Skill face goes through Armored whole', () {
       expect(strikeDamageAfterAffixes(12, 'Skill', armored: true), 12);
@@ -129,13 +140,19 @@ void main() {
     test('Cramped only rolls against three or more enemies', () {
       for (var seed = 0; seed < 300; seed++) {
         final solo = rollBattlefieldCondition(
-            enemyCount: 1, random: Random(seed), chance: 1.0);
+          enemyCount: 1,
+          random: Random(seed),
+          chance: 1.0,
+        );
         expect(solo, isNot(BattlefieldCondition.cramped));
       }
       var sawCramped = false;
       for (var seed = 0; seed < 300; seed++) {
         if (rollBattlefieldCondition(
-                enemyCount: 3, random: Random(seed), chance: 1.0) ==
+              enemyCount: 3,
+              random: Random(seed),
+              chance: 1.0,
+            ) ==
             BattlefieldCondition.cramped) {
           sawCramped = true;
         }

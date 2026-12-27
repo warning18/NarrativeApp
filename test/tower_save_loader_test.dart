@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
@@ -99,25 +100,34 @@ void main() {
       expect(run.startGear, isNull);
     });
 
-    test('an event result of an unknown kind, or without its floors, is none',
-        () {
-      expect(
+    test(
+      'an event result of an unknown kind, or without its floors, is none',
+      () {
+        expect(
           TowerRun.fromJson({
             ...saveOf(sample),
             'last': {'kind': 'earthquake', 'passed': true, 'from': 3, 'to': 4},
           }).lastEvent,
-          isNull);
-      expect(
+          isNull,
+        );
+        expect(
           TowerRun.fromJson({
             ...saveOf(sample),
             'last': {'kind': 'test', 'passed': true},
           }).lastEvent,
-          isNull);
-      expect(
-          TowerEventResult.tryFromJson(
-              {'kind': 'test', 'passed': true, 'from': 3, 'to': 3})?.kind,
-          TowerEventKind.test);
-    });
+          isNull,
+        );
+        expect(
+          TowerEventResult.tryFromJson({
+            'kind': 'test',
+            'passed': true,
+            'from': 3,
+            'to': 3,
+          })?.kind,
+          TowerEventKind.test,
+        );
+      },
+    );
 
     test('a floor key that is not a number is skipped', () {
       final run = TowerRun.fromJson({
@@ -149,10 +159,14 @@ void main() {
     });
 
     test('the enum helpers', () {
-      expect(towerEnumOr(TowerStatus.values, 'won', TowerStatus.dead),
-          TowerStatus.won);
-      expect(towerEnumOr(TowerStatus.values, null, TowerStatus.dead),
-          TowerStatus.dead);
+      expect(
+        towerEnumOr(TowerStatus.values, 'won', TowerStatus.dead),
+        TowerStatus.won,
+      );
+      expect(
+        towerEnumOr(TowerStatus.values, null, TowerStatus.dead),
+        TowerStatus.dead,
+      );
       expect(towerEnumOrNull(TowerTableKind.values, 7), isNull);
     });
   });
@@ -177,37 +191,44 @@ void main() {
       return TowerSave.open();
     }
 
-    test('wrong types: kept aside, its marks banked, the run cleared',
-        () async {
-      const progress = TowerProgress(marks: 7, runs: 2, bestFloor: 4);
-      final json = {
-        ...saveOf(sample),
-        'floor': 9,
-        'crest': 0,
-        'status': 'climbing',
-        'spent': 1,
-        'xp': 'not a map',
-      };
-      final raw = jsonEncode(json);
-      final save = await saveWith(raw, progress: progress);
-      expect(save.loadRun(), isNull);
-      expect(reported, hasLength(1));
-      expect(save.prefs.getString(towerRunUnreadablePrefsKey), raw);
-      expect(save.prefs.getString(towerRunPrefsKey), isNull);
-      final marks = towerMarksOf(8, sample.refused.length,
-              heat: sample.heat, rules: sample.rules) -
-          1;
-      final after = save.loadProgress();
-      expect(after.marks, progress.marks + marks);
-      expect(after.runs, 3);
-      expect(after.bestFloor, 9);
-      expect(after.wins, 0);
-      // Read again, a fresh session finds no run and the same record.
-      final again = TowerSave(save.prefs);
-      expect(again.loadRun(), isNull);
-      expect(again.loadProgress().toJson(), after.toJson());
-      expect(reported, hasLength(1));
-    });
+    test(
+      'wrong types: kept aside, its marks banked, the run cleared',
+      () async {
+        const progress = TowerProgress(marks: 7, runs: 2, bestFloor: 4);
+        final json = {
+          ...saveOf(sample),
+          'floor': 9,
+          'crest': 0,
+          'status': 'climbing',
+          'spent': 1,
+          'xp': 'not a map',
+        };
+        final raw = jsonEncode(json);
+        final save = await saveWith(raw, progress: progress);
+        expect(save.loadRun(), isNull);
+        expect(reported, hasLength(1));
+        expect(save.prefs.getString(towerRunUnreadablePrefsKey), raw);
+        expect(save.prefs.getString(towerRunPrefsKey), isNull);
+        final marks =
+            towerMarksOf(
+              8,
+              sample.refused.length,
+              heat: sample.heat,
+              rules: sample.rules,
+            ) -
+            1;
+        final after = save.loadProgress();
+        expect(after.marks, progress.marks + marks);
+        expect(after.runs, 3);
+        expect(after.bestFloor, 9);
+        expect(after.wins, 0);
+        // Read again, a fresh session finds no run and the same record.
+        final again = TowerSave(save.prefs);
+        expect(again.loadRun(), isNull);
+        expect(again.loadProgress().toJson(), after.toJson());
+        expect(reported, hasLength(1));
+      },
+    );
 
     test('no seed: unreadable, its marks still banked', () async {
       final json = saveOf(sample)..remove('seed');
@@ -262,8 +283,11 @@ void main() {
         for (final run in climbOf(rules, seed, heat: rules >= 6 ? 3 : 0)) {
           final raw = jsonEncode(run.toJson());
           final back = TowerRun.fromJson(jsonDecode(raw));
-          expect(jsonEncode(back.toJson()), raw,
-              reason: 'rules $rules, seed $seed, floor ${run.floor}');
+          expect(
+            jsonEncode(back.toJson()),
+            raw,
+            reason: 'rules $rules, seed $seed, floor ${run.floor}',
+          );
           checked++;
         }
       }

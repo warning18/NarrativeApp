@@ -11,11 +11,10 @@ Future<T?> showInkSheet<T>({
   required WidgetBuilder builder,
   bool scrollControlled = true,
   double? maxWidth,
-}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: scrollControlled,
-      constraints: maxWidth == null ? null : BoxConstraints(maxWidth: maxWidth),
-      builder: builder,
-    );
+}) => showModalBottomSheet<T>(
+  context: context,
+  showDragHandle: true,
+  isScrollControlled: scrollControlled,
+  constraints: maxWidth == null ? null : BoxConstraints(maxWidth: maxWidth),
+  builder: builder,
+);

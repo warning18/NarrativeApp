@@ -29,11 +29,15 @@ Widget _app(WeatherKind kind, GlobalKey key, {bool backdrop = false}) =>
                 ? TowerBackdrop(
                     floor: 3,
                     child: Center(
-                        child: InkButton(label: 'Take', onPressed: () {})))
+                      child: InkButton(label: 'Take', onPressed: () {}),
+                    ),
+                  )
                 : ColoredBox(
                     color: const Color(0xFF0B0D14),
                     child: Center(
-                        child: InkButton(label: 'Take', onPressed: () {}))),
+                      child: InkButton(label: 'Take', onPressed: () {}),
+                    ),
+                  ),
           ),
         ),
       ),
@@ -51,7 +55,8 @@ Future<List<int>> _pixels(WidgetTester tester, GlobalKey key, Finder of) async {
     out = [];
     for (var y = rect.top.floor(); y < rect.bottom.ceil(); y++) {
       for (var x = rect.left.floor(); x < rect.right.ceil(); x++) {
-        final i = (((y - origin.dy.round()) * image.width) +
+        final i =
+            (((y - origin.dy.round()) * image.width) +
                 (x - origin.dx.round())) *
             4;
         out.addAll(bytes.sublist(i, i + 4));
@@ -62,8 +67,9 @@ Future<List<int>> _pixels(WidgetTester tester, GlobalKey key, Finder of) async {
 }
 
 void main() {
-  testWidgets('a button in fog is the same pixels as in clear weather',
-      (tester) async {
+  testWidgets('a button in fog is the same pixels as in clear weather', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 600));
     final key = GlobalKey();
     await tester.pumpWidget(_app(WeatherKind.clear, key));
@@ -76,57 +82,79 @@ void main() {
     expect(fog, clear);
     // No veil painter is in the tree.
     expect(
-        find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is InkSkyPainter),
-        findsNothing);
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is InkSkyPainter,
+      ),
+      findsNothing,
+    );
   });
 
-  testWidgets('the fog is a mist in the backdrop, never over the controls',
-      (tester) async {
+  testWidgets('the fog is a mist in the backdrop, never over the controls', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 600));
     final key = GlobalKey();
     await tester.pumpWidget(_app(WeatherKind.fog, key, backdrop: true));
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(InkMist), findsOneWidget);
     // The mist sits before the content in the backdrop's stack.
-    final stack = tester.widget<Stack>(find
-        .descendant(
-            of: find.byType(TowerBackdrop), matching: find.byType(Stack))
-        .first);
+    final stack = tester.widget<Stack>(
+      find
+          .descendant(
+            of: find.byType(TowerBackdrop),
+            matching: find.byType(Stack),
+          )
+          .first,
+    );
     final mist = stack.children.indexWhere((w) => w is InkMist);
     final content = stack.children.indexWhere((w) => w is Center);
     expect(mist, greaterThanOrEqualTo(0));
     expect(mist, lessThan(content));
     // It takes no tap.
     expect(
-        find.descendant(
-            of: find.byType(InkMist), matching: find.byType(IgnorePointer)),
-        findsWidgets);
+      find.descendant(
+        of: find.byType(InkMist),
+        matching: find.byType(IgnorePointer),
+      ),
+      findsWidgets,
+    );
     // Clear weather has no mist.
     await tester.pumpWidget(_app(WeatherKind.clear, key, backdrop: true));
     await tester.pump(const Duration(seconds: 1));
     expect(
-        find.descendant(
-            of: find.byType(InkMist), matching: find.byType(CustomPaint)),
-        findsNothing);
+      find.descendant(
+        of: find.byType(InkMist),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNothing,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('the wisp covers the whole screen and takes no tap',
-      (tester) async {
+  testWidgets('the wisp covers the whole screen and takes no tap', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 600));
     var taps = 0;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Scaffold(
-            body: WeatherScope(
-                id: 'wisp_test',
-                kind: WeatherKind.fog,
-                fall: 1,
-                child: Stack(children: [
-                  Center(
-                      child: InkButton(label: 'Take', onPressed: () => taps++)),
-                  const Positioned.fill(child: InkMist(wisp: true)),
-                ])))));
+          body: WeatherScope(
+            id: 'wisp_test',
+            kind: WeatherKind.fog,
+            fall: 1,
+            child: Stack(
+              children: [
+                Center(
+                  child: InkButton(label: 'Take', onPressed: () => taps++),
+                ),
+                const Positioned.fill(child: InkMist(wisp: true)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
     // Edge to edge: the layer is the screen's size.
     expect(tester.getSize(find.byType(InkMist)), const Size(360, 600));

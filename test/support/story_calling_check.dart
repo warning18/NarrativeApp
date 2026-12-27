@@ -20,8 +20,9 @@ import '../skill_fight_harness.dart'
     show pumpUntil, settle, shows, tapWhenEnabled;
 
 const _story = EncounterModifiers(
-    forcedCondition: BattlefieldCondition.highGround,
-    forcedGoal: FightGoal.slay);
+  forcedCondition: BattlefieldCondition.highGround,
+  forcedGoal: FightGoal.slay,
+);
 
 /// No reworked calling's state is built for a story fight, and no core bar
 /// shows, through a roll and a confirm.
@@ -32,8 +33,11 @@ Future<void> storyFightUnchanged(WidgetTester tester, String calling) async {
     expect(inkerEdgeApi, isNull, reason: '$calling, $when: no Edge');
     expect(kindlerFireApi, isNull, reason: '$calling, $when: no fire');
     expect(trackerAimApi, isNull, reason: '$calling, $when: no Aim');
-    expect(find.byKey(const Key('core_bar_meter')), findsNothing,
-        reason: '$calling, $when: no core bar');
+    expect(
+      find.byKey(const Key('core_bar_meter')),
+      findsNothing,
+      reason: '$calling, $when: no core bar',
+    );
   }
 
   none('before the roll');

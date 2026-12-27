@@ -8,21 +8,24 @@ import 'package:narrative_data_app/screens/tower/tower_ladder.dart';
 
 void main() {
   Widget app(int floor, int best) => MaterialApp(
-        home: Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: SizedBox(
-                height: 600, child: TowerLadder(floor: floor, best: best)),
-          ),
+    home: Scaffold(
+      body: Padding(
+        padding: const EdgeInsets.only(left: 12),
+        child: SizedBox(
+          height: 600,
+          child: TowerLadder(floor: floor, best: best),
         ),
-      );
+      ),
+    ),
+  );
 
   double opacity(WidgetTester t) => t
       .widget<AnimatedOpacity>(find.byKey(const Key('tower_ladder_best')))
       .opacity;
 
-  testWidgets('shown ahead of and on the best floor, gone above it',
-      (tester) async {
+  testWidgets('shown ahead of and on the best floor, gone above it', (
+    tester,
+  ) async {
     await tester.pumpWidget(app(7, 14));
     expect(opacity(tester), 1);
     await tester.pumpWidget(app(14, 14));

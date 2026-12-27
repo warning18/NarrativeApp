@@ -70,8 +70,15 @@ import 'support/tower_worn.dart';
 /// One case: a climb of [seed] on the live rules and events, standing on
 /// [floor], which opens pouch [pouch] of its loot.
 class _Case {
-  const _Case(this.name, this.seed, this.floor, this.pouch,
-      {this.door = false, this.fight = false, required this.event});
+  const _Case(
+    this.name,
+    this.seed,
+    this.floor,
+    this.pouch, {
+    this.door = false,
+    this.fight = false,
+    required this.event,
+  });
 
   final String name;
   final int seed;
@@ -142,8 +149,8 @@ void main() {
   /// the card it takes off [run]'s table (-1: none it can).
   int pouchOf(TowerRun run, TowerPouchKind kind) =>
       run.table == TowerTableKind.loot
-          ? towerPouchesOf(run, data).indexWhere((p) => p.kind == kind)
-          : -1;
+      ? towerPouchesOf(run, data).indexWhere((p) => p.kind == kind)
+      : -1;
   int cardOf(TowerRun run) => run.table == TowerTableKind.loot
       ? run.offer.indexWhere((c) => _plain.contains(c.kind))
       : -1;
@@ -196,23 +203,43 @@ void main() {
 
   /// The first seed whose climb plays [floor] as wanted.
   _Case seedFor(
-      String name, int floor, TowerPouchKind pouch, TowerEventKind event,
-      {bool door = false, bool fight = false, int from = 1}) {
+    String name,
+    int floor,
+    TowerPouchKind pouch,
+    TowerEventKind event, {
+    bool door = false,
+    bool fight = false,
+    int from = 1,
+  }) {
     for (var seed = from; seed < from + 400; seed++) {
-      final c = _Case(name, seed, floor, pouch,
-          door: door, fight: fight, event: event);
+      final c = _Case(
+        name,
+        seed,
+        floor,
+        pouch,
+        door: door,
+        fight: fight,
+        event: event,
+      );
       if (dueOf(c) == event) return c;
     }
-    throw StateError('no seed in $from..${from + 399} plays "$name": floor '
-        '$floor, the ${pouch.name} pouch, then the ${event.name} event');
+    throw StateError(
+      'no seed in $from..${from + 399} plays "$name": floor '
+      '$floor, the ${pouch.name} pouch, then the ${event.name} event',
+    );
   }
 
   final cases = [
     // The screenshot: floor 4 behind the Test door, a test of strength, the
     // Gear pouch, after a fight won on the real screens.
     seedFor(
-        'floor 4 by the Test door, a real fight', 4, TowerPouchKind.gear, test_,
-        door: true, fight: true),
+      'floor 4 by the Test door, a real fight',
+      4,
+      TowerPouchKind.gear,
+      test_,
+      door: true,
+      fight: true,
+    ),
     // The seed's own setbacks, resumed on the pouches: dexterity (floor 2),
     // wisdom (floors 6 and 9), one loot pouch kind each. (Floor 1 held the
     // Gear pouch's case until v2.10.201: the climb's first fight is a calm
@@ -224,10 +251,18 @@ void main() {
     // From floor 5: floors 2 and 3 are ambushes taken straight into their
     // fight, which hold no shortcut and no parley (tower_calm_first.dart),
     // and floor 4 is a fork's landing.
-    seedFor('a shortcut on the next floor', 5, TowerPouchKind.gear,
-        TowerEventKind.shortcut),
-    seedFor('a parley on the next floor', 5, TowerPouchKind.supplies,
-        TowerEventKind.parley),
+    seedFor(
+      'a shortcut on the next floor',
+      5,
+      TowerPouchKind.gear,
+      TowerEventKind.shortcut,
+    ),
+    seedFor(
+      'a parley on the next floor',
+      5,
+      TowerPouchKind.supplies,
+      TowerEventKind.parley,
+    ),
   ];
 
   test('the engine deals the cases: an event due right after a pouch', () {
@@ -237,12 +272,13 @@ void main() {
     expect({for (final c in cases) c.event}.length, greaterThanOrEqualTo(3));
     expect({for (final c in cases) c.pouch}.length, 3);
     expect(
-        {
-          for (final c in cases)
-            if (c.event == test_) towerSetbackAbilityOf(c.floor)
-        }.length,
-        greaterThanOrEqualTo(2),
-        reason: 'the setbacks check more than one ability');
+      {
+        for (final c in cases)
+          if (c.event == test_) towerSetbackAbilityOf(c.floor),
+      }.length,
+      greaterThanOrEqualTo(2),
+      reason: 'the setbacks check more than one ability',
+    );
     // The rules of v2.10.201 as the game plays them (tower_calm_first.dart):
     // the first floor holds no setback, and no climb is offered a shortcut
     // or a parley on arriving at floors 2 and 3, whatever the pouch.
@@ -255,10 +291,16 @@ void main() {
         for (var floor = 1; floor <= 2; floor++) {
           final due = dueOf(_Case('calm', seed, floor, pouch, event: test_));
           expect(
-              due,
-              isNot(anyOf(TowerEventKind.shortcut, TowerEventKind.parley,
-                  floor == 1 ? test_ : TowerEventKind.shortcut)),
-              reason: 'seed $seed, floor $floor, the ${pouch.name} pouch');
+            due,
+            isNot(
+              anyOf(
+                TowerEventKind.shortcut,
+                TowerEventKind.parley,
+                floor == 1 ? test_ : TowerEventKind.shortcut,
+              ),
+            ),
+            reason: 'seed $seed, floor $floor, the ${pouch.name} pouch',
+          );
         }
       }
     }
@@ -268,9 +310,9 @@ void main() {
     testWidgets('no floor event over the pouch\'s cards: $c', (tester) async {
       mockTts();
       final start = before(c);
-      final foes =
-          jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-              as Map<String, dynamic>;
+      final foes = jsonDecode(
+        File('assets/gamedata/enemies.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode((c.fight ? start : won(start)).toJson()),
         'tutorial_enabled': false,
@@ -282,30 +324,33 @@ void main() {
         }),
       });
       usePhone(tester, const Size(412, 860));
-      await tester.pumpWidget(ProviderScope(overrides: [
-        fightRandomProvider.overrideWithValue(() => Random(7)),
-      ], child: const MyApp()));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+          child: const MyApp(),
+        ),
+      );
       late final SharedPreferences prefs;
-      await tester
-          .runAsync(() async => prefs = await SharedPreferences.getInstance());
+      await tester.runAsync(
+        () async => prefs = await SharedPreferences.getInstance(),
+      );
 
       Future<void> settle([int n = 6]) =>
           settleRounds(tester, rounds: n, realMs: 40);
       Finder byKey(String key) => find.byKey(Key(key));
       bool has(String key) => byKey(key).evaluate().isNotEmpty;
       List<String> keys() => [
-            for (final e
-                in find.byWidgetPredicate((w) => w.key != null).evaluate())
-              if (e.widget.key case ValueKey<String>(:final value)
-                  when value.startsWith('tower_') &&
-                      !value.startsWith('tower_ladder'))
-                value
-          ];
+        for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
+          if (e.widget.key case ValueKey<String>(:final value)
+              when value.startsWith('tower_') &&
+                  !value.startsWith('tower_ladder'))
+            value,
+      ];
 
       /// The climb as it is saved now.
-      TowerRun saved() =>
-          TowerRun.fromJson(jsonDecode(prefs.getString(towerRunPrefsKey)!)
-              as Map<String, dynamic>);
+      TowerRun saved() => TowerRun.fromJson(
+        jsonDecode(prefs.getString(towerRunPrefsKey)!) as Map<String, dynamic>,
+      );
 
       /// The floor's choices are not over: a table, its pouches or the gear
       /// question still waits on the player.
@@ -316,19 +361,19 @@ void main() {
 
       /// The event cards on screen, by widget and by key.
       List<String> events() => [
-            for (final e in find.byType(TowerEventCard).evaluate())
-              'TowerEventCard(${(e.widget as TowerEventCard).view.kind?.name})',
-            for (final k in const [
-              'tower_event_modal',
-              'tower_event_test',
-              'tower_event_face',
-              // The pop-ins of v2.10.230: the sudden-event card and the
-              // ambush banner wait for the final choice too.
-              'tower_event_intro',
-              'tower_ambush_banner',
-            ])
-              if (has(k)) k,
-          ];
+        for (final e in find.byType(TowerEventCard).evaluate())
+          'TowerEventCard(${(e.widget as TowerEventCard).view.kind?.name})',
+        for (final k in const [
+          'tower_event_modal',
+          'tower_event_test',
+          'tower_event_face',
+          // The pop-ins of v2.10.230: the sudden-event card and the
+          // ambush banner wait for the final choice too.
+          'tower_event_intro',
+          'tower_ambush_banner',
+        ])
+          if (has(k)) k,
+      ];
 
       var steps = 0;
       var cardsSeen = false;
@@ -337,7 +382,8 @@ void main() {
       /// may be on screen.
       Future<void> step(String doing) async {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 4)));
+          () => Future<void>.delayed(const Duration(milliseconds: 4)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
         final run = saved();
         if (!choosing(run)) return;
@@ -348,13 +394,15 @@ void main() {
         final what = run.atPouchStep
             ? 'the pouches of floor ${run.floor}'
             : run.pendingGear != null
-                ? 'the gear question of floor ${run.floor}'
-                : 'the ${run.pouch} pouch\'s cards of floor ${run.floor} '
-                    '(${run.offer.length} on the table, '
-                    '${run.loot[run.floor] == null ? 'none picked' : 'one picked'})';
-        fail('$c: a floor event is on screen over $what while $doing, '
-            'before the floor\'s final choice: ${up.join(', ')}. '
-            'On screen: ${keys().join(' ')}');
+            ? 'the gear question of floor ${run.floor}'
+            : 'the ${run.pouch} pouch\'s cards of floor ${run.floor} '
+                  '(${run.offer.length} on the table, '
+                  '${run.loot[run.floor] == null ? 'none picked' : 'one picked'})';
+        fail(
+          '$c: a floor event is on screen over $what while $doing, '
+          'before the floor\'s final choice: ${up.join(', ')}. '
+          'On screen: ${keys().join(' ')}',
+        );
       }
 
       Future<void> wait(int n, String doing) async {
@@ -372,7 +420,8 @@ void main() {
         for (var fx = .04; fx < 1; fx += .046) {
           for (var fy = .06; fy < 1; fy += .11) {
             final at = box.localToGlobal(
-                Offset(box.size.width * fx, box.size.height * fy));
+              Offset(box.size.width * fx, box.size.height * fy),
+            );
             if (!window.contains(at)) continue;
             for (final entry in tester.hitTestOnBinding(at).path) {
               Object? node = entry.target;
@@ -390,15 +439,22 @@ void main() {
         final n = saved().offer.length;
         expect(n, greaterThan(0), reason: '$c: no card on the table $doing');
         for (var i = 0; i < n; i++) {
-          expect(has('tower_card_$i') && reached('tower_card_$i'), isTrue,
-              reason: '$c: no touch reaches card $i of the pouch $doing. '
-                  'On screen: ${keys().join(' ')}');
+          expect(
+            has('tower_card_$i') && reached('tower_card_$i'),
+            isTrue,
+            reason:
+                '$c: no touch reaches card $i of the pouch $doing. '
+                'On screen: ${keys().join(' ')}',
+          );
         }
       }
 
       Future<void> tapKey(String key, String doing) async {
-        expect(byKey(key), findsWidgets,
-            reason: '$c: no "$key" $doing. On screen: ${keys().join(' ')}');
+        expect(
+          byKey(key),
+          findsWidgets,
+          reason: '$c: no "$key" $doing. On screen: ${keys().join(' ')}',
+        );
         await tester.ensureVisible(byKey(key).first);
         await step(doing);
         await tester.tap(byKey(key).first);
@@ -423,14 +479,20 @@ void main() {
           await tester.tap(byKey('tower_arrival'));
           await settle();
         }
-        final fight = find.byWidgetPredicate((w) => switch (w.key) {
-              ValueKey<String>(:final value) => value == 'tower_fight' ||
+        final fight = find.byWidgetPredicate(
+          (w) => switch (w.key) {
+            ValueKey<String>(:final value) =>
+              value == 'tower_fight' ||
                   (value.startsWith('tower_fight_') &&
                       !value.startsWith('tower_fight_faces_')),
-              _ => false,
-            });
-        expect(fight, findsWidgets,
-            reason: '$c: no Fight button. On screen: ${keys().join(' ')}');
+            _ => false,
+          },
+        );
+        expect(
+          fight,
+          findsWidgets,
+          reason: '$c: no Fight button. On screen: ${keys().join(' ')}',
+        );
         await tester.ensureVisible(fight.first);
         await tester.pump();
         await tester.tap(fight.first);
@@ -440,17 +502,21 @@ void main() {
           await FightPageDriver.of(tester).playOn();
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
         }
         expect(end.won, isTrue, reason: '$c: the fight was not won');
         expect(
-            await end.leave(meanwhile: () async {
+          await end.leave(
+            meanwhile: () async {
               if (!has('mercy_finish')) return;
               await tester.tap(byKey('mercy_finish'));
               await settle(8);
-            }),
-            isTrue,
-            reason: '$c: the won fight cannot be left');
+            },
+          ),
+          isTrue,
+          reason: '$c: the won fight cannot be left',
+        );
         // Back from the fight: every step is watched from here on.
         for (var i = 0; i < 80 && !has('tower_pouch_step'); i++) {
           await step('coming back from the fight');
@@ -458,11 +524,17 @@ void main() {
       }
 
       // The pouch step of the floor's loot.
-      expect(has('tower_pouch_step'), isTrue,
-          reason: '$c: no pouches on screen. On screen: ${keys().join(' ')}');
+      expect(
+        has('tower_pouch_step'),
+        isTrue,
+        reason: '$c: no pouches on screen. On screen: ${keys().join(' ')}',
+      );
       var run = saved();
-      expect(run.atPouchStep && run.floor == c.floor, isTrue,
-          reason: '$c: the save is not on the pouches of floor ${c.floor}');
+      expect(
+        run.atPouchStep && run.floor == c.floor,
+        isTrue,
+        reason: '$c: the save is not on the pouches of floor ${c.floor}',
+      );
       await wait(10, 'waiting on the pouches');
       final pouch = pouchOf(run, c.pouch);
       await tapKey('tower_pouch_$pouch', 'opening the ${c.pouch.name} pouch');
@@ -471,9 +543,13 @@ void main() {
       for (var i = 0; i < 40 && !has('tower_card_0'); i++) {
         await step('the ${c.pouch.name} pouch opening');
       }
-      expect(has('tower_card_0') && has('tower_pouch_opened'), isTrue,
-          reason: '$c: the pouch\'s cards never came. '
-              'On screen: ${keys().join(' ')}');
+      expect(
+        has('tower_card_0') && has('tower_pouch_opened'),
+        isTrue,
+        reason:
+            '$c: the pouch\'s cards never came. '
+            'On screen: ${keys().join(' ')}',
+      );
       await wait(40, 'waiting on the cards, none touched');
       expectCardsReached('after four seconds on them');
       run = saved();
@@ -485,28 +561,42 @@ void main() {
       await tapKey('tower_card_$at', 'holding card $at');
       await wait(15, 'holding card $at, not taken');
       expectCardsReached('with card $at in hand');
-      expect(saved().loot[c.floor], isNull,
-          reason: '$c: the card is taken before Take');
+      expect(
+        saved().loot[c.floor],
+        isNull,
+        reason: '$c: the card is taken before Take',
+      );
 
       // Take, then its last question: the gear's, or Confirm.
       await tapKey('tower_take', 'taking card $at');
-      for (var i = 0;
-          i < 30 && !has('tower_gear_replace_yes') && !has('tower_confirm');
-          i++) {
+      for (
+        var i = 0;
+        i < 30 && !has('tower_gear_replace_yes') && !has('tower_confirm');
+        i++
+      ) {
         await step('taking card $at');
       }
       final gear = card.kind == TowerRewardKind.gear;
-      expect(has(gear ? 'tower_gear_replace_yes' : 'tower_confirm'), isTrue,
-          reason: '$c: no ${gear ? 'gear question' : 'Confirm'} after Take. '
-              'On screen: ${keys().join(' ')}');
+      expect(
+        has(gear ? 'tower_gear_replace_yes' : 'tower_confirm'),
+        isTrue,
+        reason:
+            '$c: no ${gear ? 'gear question' : 'Confirm'} after Take. '
+            'On screen: ${keys().join(' ')}',
+      );
       await wait(20, 'waiting on ${gear ? 'the gear question' : 'Confirm'}');
-      expect(choosing(saved()), isTrue,
-          reason: '$c: the floor moved on before the final choice');
+      expect(
+        choosing(saved()),
+        isTrue,
+        reason: '$c: the floor moved on before the final choice',
+      );
       await tester.ensureVisible(
-          byKey(gear ? 'tower_gear_replace_yes' : 'tower_confirm'));
+        byKey(gear ? 'tower_gear_replace_yes' : 'tower_confirm'),
+      );
       await step('answering the last question');
-      await tester
-          .tap(byKey(gear ? 'tower_gear_replace_yes' : 'tower_confirm'));
+      await tester.tap(
+        byKey(gear ? 'tower_gear_replace_yes' : 'tower_confirm'),
+      );
 
       // The final choice is made: now the event must show.
       String? shown;
@@ -521,8 +611,11 @@ void main() {
         if (has('tower_event_intro')) {
           // The sudden-event card comes first (v2.10.230), alone: the
           // event's own card waits behind it until the tap.
-          expect(find.byType(TowerEventCard), findsNothing,
-              reason: '$c: the event shows under its pop-in card');
+          expect(
+            find.byType(TowerEventCard),
+            findsNothing,
+            reason: '$c: the event shows under its pop-in card',
+          );
           intro = true;
           await tester.tap(byKey('tower_event_intro'));
           continue;
@@ -532,21 +625,35 @@ void main() {
           if (view.kind == c.event) shown = view.kind!.name;
         }
       }
-      expect(cardsSeen && steps >= 80, isTrue,
-          reason: '$c: the cards were watched for $steps steps only');
+      expect(
+        cardsSeen && steps >= 80,
+        isTrue,
+        reason: '$c: the cards were watched for $steps steps only',
+      );
       run = saved();
-      expect(choosing(run), isFalse,
-          reason: '$c: the floor\'s choices are still open. '
-              'On screen: ${keys().join(' ')}');
-      expect(shown, c.event.name,
-          reason: '$c: the ${c.event.name} event never showed after the '
-              'final choice. On screen: ${keys().join(' ')}');
+      expect(
+        choosing(run),
+        isFalse,
+        reason:
+            '$c: the floor\'s choices are still open. '
+            'On screen: ${keys().join(' ')}',
+      );
+      expect(
+        shown,
+        c.event.name,
+        reason:
+            '$c: the ${c.event.name} event never showed after the '
+            'final choice. On screen: ${keys().join(' ')}',
+      );
       // Every sudden event flips its pop-in card in first: a shortcut, a
       // parley (v2.10.230) and a setback too (v2.10.232, the user's « Revers »
       // card); the one behind a door the player chose is no surprise and opens
       // at once.
-      expect(intro, !c.door,
-          reason: '$c: the ${c.event.name} event and its pop-in card');
+      expect(
+        intro,
+        !c.door,
+        reason: '$c: the ${c.event.name} event and its pop-in card',
+      );
 
       // The pick was applied, and the climb stands where the engine says.
       final end = played(won(start), c.pouch)!;

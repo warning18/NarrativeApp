@@ -9,34 +9,41 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/loot_box.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/widgets/spoils_chest_dialog.dart';
+
 import 'support/pump.dart';
 
 LootBoxResult _result(ChestTier tier) => LootBoxResult(
-      tier: tier,
-      roll: 17,
-      modifiers: const [FortuneModifier('fortune_luck', 3)],
-      gold: 12,
-      itemIds: const [],
-      extraSlot: false,
-      floorApplied: ChestTier.silver,
-    );
+  tier: tier,
+  roll: 17,
+  modifiers: const [FortuneModifier('fortune_luck', 3)],
+  gold: 12,
+  itemIds: const [],
+  extraSlot: false,
+  floorApplied: ChestTier.silver,
+);
 
-Future<void> _open(WidgetTester tester, ChestTier tier,
-    {bool autoOpen = false, bool reduced = false}) async {
+Future<void> _open(
+  WidgetTester tester,
+  ChestTier tier, {
+  bool autoOpen = false,
+  bool reduced = false,
+}) async {
   usePhone(tester, const Size(360, 740));
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: reduced);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-  await tester.pumpWidget(MaterialApp(
-    home: Scaffold(
-      body: SpoilsChestDialog(
-        result: _result(tier),
-        items: const {},
-        autoOpen: autoOpen,
-        language: AppLanguage.en,
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: SpoilsChestDialog(
+          result: _result(tier),
+          items: const {},
+          autoOpen: autoOpen,
+          language: AppLanguage.en,
+        ),
       ),
     ),
-  ));
+  );
   await tester.pump();
 }
 
@@ -46,16 +53,20 @@ const _tiers = ['Wooden', 'Iron', 'Silver', 'Gold', 'Void'];
 
 void main() {
   for (final tier in ChestTier.values) {
-    testWidgets('a ${tier.name} chest shows no rarity until it is tapped',
-        (tester) async {
+    testWidgets('a ${tier.name} chest shows no rarity until it is tapped', (
+      tester,
+    ) async {
       await _open(tester, tier);
       expect(_chip, findsNothing);
       expect(_hidden, findsOneWidget, reason: 'one neutral chest for all');
       for (final name in _tiers) {
         expect(find.text('$name Chest'), findsNothing);
       }
-      expect(find.textContaining('Fortune'), findsNothing,
-          reason: 'the fortune roll would tell it');
+      expect(
+        find.textContaining('Fortune'),
+        findsNothing,
+        reason: 'the fortune roll would tell it',
+      );
       expect(find.text('Tap the chest to open it.'), findsOneWidget);
 
       // Turning: still nothing told, and a hint says it can be skipped.
@@ -75,8 +86,9 @@ void main() {
     });
   }
 
-  testWidgets('a second tap skips the colours onto the real rarity',
-      (tester) async {
+  testWidgets('a second tap skips the colours onto the real rarity', (
+    tester,
+  ) async {
     await _open(tester, ChestTier.gold);
     await tester.tap(find.byKey(const Key('chest_art_hidden')));
     await tester.pump(const Duration(milliseconds: 400));
@@ -97,8 +109,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a chest already open (auto-open) tells its rarity',
-      (tester) async {
+  testWidgets('a chest already open (auto-open) tells its rarity', (
+    tester,
+  ) async {
     await _open(tester, ChestTier.iron, autoOpen: true);
     expect(find.text('Iron Chest'), findsOneWidget);
     expect(_hidden, findsNothing);
@@ -110,12 +123,22 @@ void main() {
     // With a perk and a sign adding 3, two drinks heal 22: nothing is left
     // to mend, so a third potion is not offered.
     expect(
-        healthStillMissing(
-            maxHealth: 30, currentHealth: 10, drinks: 2, potionBonus: 3),
-        lessThanOrEqualTo(0));
+      healthStillMissing(
+        maxHealth: 30,
+        currentHealth: 10,
+        drinks: 2,
+        potionBonus: 3,
+      ),
+      lessThanOrEqualTo(0),
+    );
     expect(
-        healthStillMissing(
-            maxHealth: 30, currentHealth: 10, drinks: 1, potionBonus: 3),
-        9);
+      healthStillMissing(
+        maxHealth: 30,
+        currentHealth: 10,
+        drinks: 1,
+        potionBonus: 3,
+      ),
+      9,
+    );
   });
 }

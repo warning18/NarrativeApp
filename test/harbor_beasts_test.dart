@@ -10,20 +10,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/harbor_screen.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 void main() {
-  testWidgets('a harpoon swapped in, and a beast ready to hunt',
-      (tester) async {
+  testWidgets('a harpoon swapped in, and a beast ready to hunt', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 4000));
@@ -32,8 +35,11 @@ void main() {
     addTearDown(container.dispose);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 500,
@@ -43,18 +49,23 @@ void main() {
             'brinejaw': {'seen': true, 'clues': 3, 'encounters': 1},
             'pale_leviathan': {'seen': true, 'clues': 1, 'wounds': 40},
           },
-        })));
+        }),
+      ),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: HarborScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: HarborScreen()),
+      ),
+    );
     final swap = find.byKey(const Key('swap_hunters_harpoon'));
     final card = find.byKey(const Key('beast_card_brinejaw'));
     await _pumpUntil(tester, () => swap.evaluate().isNotEmpty);
     // The beasts are listed below the shipwright's parts.
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.scrollUntilVisible(card, 600);
 
     // The beasts the crew has seen, and which one can be hunted.
@@ -64,7 +75,9 @@ void main() {
         tester.widget<ElevatedButton>(find.byKey(Key('beast_hunt_$id')));
     expect(hunt('brinejaw').onPressed, isNotNull);
     await tester.scrollUntilVisible(
-        find.byKey(const Key('beast_hunt_pale_leviathan')), 200);
+      find.byKey(const Key('beast_hunt_pale_leviathan')),
+      200,
+    );
     expect(hunt('pale_leviathan').onPressed, isNull, reason: 'one sign of 3');
     expect(find.textContaining('40'), findsWidgets, reason: 'its wounds');
     // No trophy on offer before a beast is slain.
@@ -77,11 +90,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('swap_out_harpoon_rack')));
     await _pumpUntil(
-        tester,
-        () => container
-            .read(playerSessionProvider)
-            .shipPartIds
-            .contains('hunters_harpoon'));
+      tester,
+      () => container
+          .read(playerSessionProvider)
+          .shipPartIds
+          .contains('hunters_harpoon'),
+    );
     final session = container.read(playerSessionProvider);
     expect(session.shipPartIds, ['ballista', 'hunters_harpoon']);
     expect(session.storedShipPartIds, ['harpoon_rack']);
@@ -94,15 +108,21 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-        find.byKey(const Key('beast_hunt_brinejaw')), 600);
+      find.byKey(const Key('beast_hunt_brinejaw')),
+      600,
+    );
     await tester.ensureVisible(find.byKey(const Key('beast_hunt_brinejaw')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('beast_hunt_brinejaw')));
     await _pumpUntil(
-        tester, () => find.byType(VoyageScreen).evaluate().isNotEmpty);
+      tester,
+      () => find.byType(VoyageScreen).evaluate().isNotEmpty,
+    );
     expect(find.byType(VoyageScreen), findsOneWidget);
     expect(
-        container.read(playerSessionProvider).seaBeasts['brinejaw']!.clues, 3);
+      container.read(playerSessionProvider).seaBeasts['brinejaw']!.clues,
+      3,
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   });

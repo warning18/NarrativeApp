@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/settings_fold.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/foe_die.dart';
@@ -37,12 +39,17 @@ void main() {
 
   test('the switch is saved with the climb; off by default', () async {
     final run = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(run.autoFirstRoll, isFalse);
     expect(run.toJson().containsKey('autoRoll'), isFalse);
     final on = run.copyWith(autoFirstRoll: true);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
+    );
     expect(back.autoFirstRoll, isTrue);
   });
 
@@ -67,14 +74,20 @@ void main() {
     usePhone(tester, const Size(412, 860));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: SettingsScreen())));
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
     await tester.pump();
     final row = find.byKey(const Key('tower_auto_roll_setting'));
     await openSettingsFoldFor(tester, row);
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(container.read(towerAutoFirstRollProvider), isFalse);
     await tester.tap(find.descendant(of: row, matching: find.byType(Switch)));
     await tester.pump();
@@ -89,12 +102,14 @@ void main() {
     for (var i = 0; i < 80 && f.evaluate().isEmpty; i++) {
       if (find.textContaining('Still gathering').evaluate().isEmpty) break;
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
       await tester.pump(const Duration(milliseconds: 250));
     }
     for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
       final lists = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if (lists.evaluate().isEmpty) break;
       await tester.drag(lists.first, const Offset(0, -200));
       await tester.pump(const Duration(milliseconds: 100));
@@ -108,8 +123,11 @@ void main() {
 
   /// The app opened on a saved climb ([auto]: its switch) and its floor's
   /// fight entered, past the pre-battle card.
-  Future<void> enterFight(WidgetTester tester,
-      {required bool auto, String diceSpeed = 'quad'}) async {
+  Future<void> enterFight(
+    WidgetTester tester, {
+    required bool auto,
+    String diceSpeed = 'quad',
+  }) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     final initial = <String, Object>{
@@ -136,10 +154,13 @@ void main() {
       }
     });
     usePhone(tester, const Size(412, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         key: UniqueKey(),
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settle(tester, 10);
     await tester.ensureVisible(find.byKey(const Key('menu_tower')));
     await tapKey(tester, 'menu_tower');
@@ -147,8 +168,9 @@ void main() {
     await tapKey(tester, 'tower_fight');
   }
 
-  testWidgets('on: the round opens rolled, Confirm first, the stamp up',
-      (tester) async {
+  testWidgets('on: the round opens rolled, Confirm first, the stamp up', (
+    tester,
+  ) async {
     await enterFight(tester, auto: true);
     bool confirm() => FightPageDriver.of(tester).canConfirm;
     for (var i = 0; i < 40 && !confirm(); i++) {
@@ -161,15 +183,19 @@ void main() {
     // 2026): today's says it, and the stamp goes by itself.
     final stamped = FightPageDriver.of(tester) is! SceneFightPage;
     expect(
-        find.text('ROUND 1 · ROLLED'), stamped ? findsOneWidget : findsNothing);
+      find.text('ROUND 1 · ROLLED'),
+      stamped ? findsOneWidget : findsNothing,
+    );
     await settle(tester, 12);
     if (stamped) {
       expect(
-          tester
-              .widget<AnimatedOpacity>(
-                  find.byKey(const Key('fight_auto_roll_stamp')))
-              .opacity,
-          0);
+        tester
+            .widget<AnimatedOpacity>(
+              find.byKey(const Key('fight_auto_roll_stamp')),
+            )
+            .opacity,
+        0,
+      );
     }
     // Confirmed: the enemies answer, and round 2 opens rolled too.
     expect(await FightPageDriver.of(tester).confirm(), isTrue);
@@ -178,9 +204,9 @@ void main() {
     bool second() => stamped
         ? stamp2.evaluate().isNotEmpty
         : ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-                .read(fightSnapshotProvider)
-                .read()?['round'] ==
-            '2';
+                  .read(fightSnapshotProvider)
+                  .read()?['round'] ==
+              '2';
     for (var i = 0; i < 60 && !second(); i++) {
       await settle(tester, 1);
     }
@@ -206,10 +232,11 @@ void main() {
     }
     expect(confirm(), isTrue);
     expect(
-        find.text('ROUND 1 · ROLLED'),
-        FightPageDriver.of(tester) is SceneFightPage
-            ? findsNothing
-            : findsOneWidget);
+      find.text('ROUND 1 · ROLLED'),
+      FightPageDriver.of(tester) is SceneFightPage
+          ? findsNothing
+          : findsOneWidget,
+    );
     await settle(tester, 12);
   });
 
@@ -225,14 +252,16 @@ void main() {
   // next keep-or-reroll, a round rolled for the player is never slower than
   // one rolled by hand by a player who taps Roll the moment it takes a tap
   // (dice at their normal speed: 2.64 s both).
-  testWidgets('a round rolled for you is never slower than by hand',
-      (tester) async {
+  testWidgets('a round rolled for you is never slower than by hand', (
+    tester,
+  ) async {
     FightPageDriver page() => FightPageDriver.of(tester);
     Future<int> until(bool Function() done) async {
       var ms = 0;
       for (var i = 0; i < 400 && !done(); i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 4)));
+          () => Future<void>.delayed(const Duration(milliseconds: 4)),
+        );
         await tester.pump(const Duration(milliseconds: 20));
         ms += 20;
       }
@@ -262,7 +291,10 @@ void main() {
     final hand = await roundTime(auto: false);
     final auto = await roundTime(auto: true);
     expect(hand, greaterThan(1000));
-    expect(auto, lessThanOrEqualTo(hand),
-        reason: 'auto $auto ms, hand $hand ms');
+    expect(
+      auto,
+      lessThanOrEqualTo(hand),
+      reason: 'auto $auto ms, hand $hand ms',
+    );
   });
 }

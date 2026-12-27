@@ -22,10 +22,10 @@ bool storyTextShownAtOnce(BuildContext context) =>
 
 /// The colour of a name of [kind], readable on the page of either theme.
 Color storyNameColor(StoryNameKind kind, InkColors ink) => switch (kind) {
-      StoryNameKind.person => ink.ember,
-      StoryNameKind.place => ink.tide,
-      StoryNameKind.clan => ink.voidColor,
-    };
+  StoryNameKind.person => ink.ember,
+  StoryNameKind.place => ink.tide,
+  StoryNameKind.clan => ink.voidColor,
+};
 
 /// How long a text of [length] characters takes to write itself out: about
 /// 175 characters a second (a third slower than the first 260), never under
@@ -129,8 +129,11 @@ class _StoryTextState extends ConsumerState<StoryText>
   Widget build(BuildContext context) {
     final french = ref.watch(appLanguageProvider) == AppLanguage.fr;
     final names = ref.watch(storyNameMatcherProvider(french));
-    final paragraphs = parseStoryText(widget.text,
-        names: names, firstSentenceBold: widget.firstSentenceBold);
+    final paragraphs = parseStoryText(
+      widget.text,
+      names: names,
+      firstSentenceBold: widget.firstSentenceBold,
+    );
     final total = storyTextLength(paragraphs);
     _start(total);
     ref.listen<int>(storyTextSkipProvider, (_, __) => _skip());
@@ -154,9 +157,12 @@ class _StoryTextState extends ConsumerState<StoryText>
           if (visible > 0) {
             out.add(TextSpan(text: r.text.substring(0, visible), style: style));
           }
-          out.add(TextSpan(
+          out.add(
+            TextSpan(
               text: r.text.substring(visible),
-              style: style.copyWith(color: Colors.transparent)));
+              style: style.copyWith(color: Colors.transparent),
+            ),
+          );
         }
         at += r.text.length;
       }
@@ -169,8 +175,9 @@ class _StoryTextState extends ConsumerState<StoryText>
       child: AnimatedBuilder(
         animation: _anim,
         builder: (context, _) {
-          final shown =
-              _anim.value >= 1 ? total : (total * _anim.value).floor();
+          final shown = _anim.value >= 1
+              ? total
+              : (total * _anim.value).floor();
           var offset = 0;
           return Column(
             key: const Key('story_text'),

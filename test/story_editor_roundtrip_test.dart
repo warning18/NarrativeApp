@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_node_editor_screen.dart';
+
 import 'support/pump.dart';
 
 /// The story as the app reads it, and what a save writes.
@@ -36,17 +37,22 @@ class _CapturingRepository extends StoryRepository {
 
 void main() {
   test('every choice in the story survives the editor untouched', () {
-    final dag =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final dag = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     var checked = 0;
     for (final entry in dag.entries) {
-      final node =
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>);
+      final node = StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      );
       for (final choice in node.choices) {
         final saved = debugEditorRoundTrip(choice);
-        expect(saved.toJson(), choice.toJson(),
-            reason: '${entry.key}: "${choice.text}"');
+        expect(
+          saved.toJson(),
+          choice.toJson(),
+          reason: '${entry.key}: "${choice.text}"',
+        );
         checked++;
       }
     }
@@ -73,41 +79,48 @@ void main() {
     expect(debugEditorRoundTrip(choice).toJson(), choice.toJson());
   });
 
-  test('a choice\'s politics and a scene\'s on entry come back as they were',
-      () {
-    const politics = {
-      'standing': {'vigil': 5, 'dominion': -5},
-      'marks': {'inquisition': 'foe'},
-      'relations': [
-        {'a': 'mire', 'b': 'penitents', 'steps': 1},
-      ],
-      'offerFrom': 'penitents',
-      'intrigue': {'id': 'hooded_lantern', 'outcome': 1},
-      'remembrance': 3,
-      'event': 'lantern_bearer_dies',
-      'hidden': true,
-      'aLaterKey': [1, 2],
-    };
-    final choice = StoryChoice.fromJson(
-        const {'text': 'Raise it', 'next_id': 'x', 'politics': politics});
-    final saved = debugEditorRoundTrip(choice);
-    expect(saved.toJson(), choice.toJson());
-    expect(saved.toJson()['politics'], politics);
+  test(
+    'a choice\'s politics and a scene\'s on entry come back as they were',
+    () {
+      const politics = {
+        'standing': {'vigil': 5, 'dominion': -5},
+        'marks': {'inquisition': 'foe'},
+        'relations': [
+          {'a': 'mire', 'b': 'penitents', 'steps': 1},
+        ],
+        'offerFrom': 'penitents',
+        'intrigue': {'id': 'hooded_lantern', 'outcome': 1},
+        'remembrance': 3,
+        'event': 'lantern_bearer_dies',
+        'hidden': true,
+        'aLaterKey': [1, 2],
+      };
+      final choice = StoryChoice.fromJson(const {
+        'text': 'Raise it',
+        'next_id': 'x',
+        'politics': politics,
+      });
+      final saved = debugEditorRoundTrip(choice);
+      expect(saved.toJson(), choice.toJson());
+      expect(saved.toJson()['politics'], politics);
 
-    final node = StoryNode.fromJson('n', const {
-      'description': 'd',
-      'noDetour': true,
-      'politicsOnEnter': {'remembrance': 2},
-      'choices': [],
-    });
-    final text = politicsEditorText(node.politicsOnEnter);
-    expect(politicsFromEditorText(text, null)!.toJson(), {'remembrance': 2});
-    // Not JSON: kept as it was; emptied: none.
-    expect(politicsFromEditorText('{oops', node.politicsOnEnter),
-        same(node.politicsOnEnter));
-    expect(politicsFromEditorText('  ', node.politicsOnEnter), isNull);
-    expect(politicsEditorText(null), isEmpty);
-  });
+      final node = StoryNode.fromJson('n', const {
+        'description': 'd',
+        'noDetour': true,
+        'politicsOnEnter': {'remembrance': 2},
+        'choices': [],
+      });
+      final text = politicsEditorText(node.politicsOnEnter);
+      expect(politicsFromEditorText(text, null)!.toJson(), {'remembrance': 2});
+      // Not JSON: kept as it was; emptied: none.
+      expect(
+        politicsFromEditorText('{oops', node.politicsOnEnter),
+        same(node.politicsOnEnter),
+      );
+      expect(politicsFromEditorText('  ', node.politicsOnEnter), isNull);
+      expect(politicsEditorText(null), isEmpty);
+    },
+  );
 
   test('a choice\'s politics gate and last-battle mark come back (v1.196)', () {
     const gate = {
@@ -129,16 +142,19 @@ void main() {
     // The gate's JSON field: kept when it is no object, none when empty.
     final text = politicsIfEditorText(choice.politicsIf);
     expect(politicsIfFromEditorText(text, const {}), gate);
-    expect(politicsIfFromEditorText('{oops', choice.politicsIf),
-        same(choice.politicsIf));
+    expect(
+      politicsIfFromEditorText('{oops', choice.politicsIf),
+      same(choice.politicsIf),
+    );
     expect(politicsIfFromEditorText(' ', choice.politicsIf), isEmpty);
     expect(politicsIfEditorText(const {}), isEmpty);
   });
 
   // --- Scenes (v1.820) ---
 
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -147,20 +163,21 @@ void main() {
   // Scenes that together hold every field the file uses: the first with the
   // most fields not yet held, until none is left (19 of 479 today).
   Set<String> fieldsOf(Map<String, dynamic> n) => {
-        ...n.keys,
-        for (final c in (n['choices'] as List?) ?? const [])
-          if (c is Map) ...c.keys.map((k) => 'choice:$k'),
-      };
+    ...n.keys,
+    for (final c in (n['choices'] as List?) ?? const [])
+      if (c is Map) ...c.keys.map((k) => 'choice:$k'),
+  };
   final cover = <String>[];
   final left = {
-    for (final n in raw.values) ...fieldsOf(n as Map<String, dynamic>)
+    for (final n in raw.values) ...fieldsOf(n as Map<String, dynamic>),
   };
   while (left.isNotEmpty) {
     String? best;
     var gain = 0;
     for (final e in raw.entries) {
-      final g =
-          fieldsOf(e.value as Map<String, dynamic>).intersection(left).length;
+      final g = fieldsOf(e.value as Map<String, dynamic>)
+          .intersection(left)
+          .length;
       if (g > gain) (best, gain) = (e.key, g);
     }
     cover.add(best!);
@@ -188,14 +205,17 @@ void main() {
             key,
       ];
       expect(lost, isEmpty, reason: e.key);
-      expect(jsonEncode(StoryNode.fromJson(e.key, written).toJson()),
-          jsonEncode(written),
-          reason: e.key);
+      expect(
+        jsonEncode(StoryNode.fromJson(e.key, written).toJson()),
+        jsonEncode(written),
+        reason: e.key,
+      );
     }
   });
 
-  testWidgets('a scene saved unedited in the editor is kept as it was',
-      (tester) async {
+  testWidgets('a scene saved unedited in the editor is kept as it was', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(800, 1600));
     final repo = _CapturingRepository(story);
@@ -203,23 +223,27 @@ void main() {
     expect(cover, contains('loyal_kelda'));
     for (final node in [for (final id in cover) story.nodeFor(id)!]) {
       repo.saved = null;
-      await tester.pumpWidget(ProviderScope(
-        overrides: [storyRepositoryProvider.overrideWithValue(repo)],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).push(
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [storyRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => Scaffold(
+                body: Center(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                          builder: (_) => StoryNodeEditorScreen(node: node))),
-                  child: const Text('open'),
+                        builder: (_) => StoryNodeEditorScreen(node: node),
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await tester.tap(find.text('open'));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.check));
@@ -230,8 +254,11 @@ void main() {
         changed.add(node.id);
       }
     }
-    expect(changed, isEmpty,
-        reason: 'scenes the editor changes when saved as they open');
+    expect(
+      changed,
+      isEmpty,
+      reason: 'scenes the editor changes when saved as they open',
+    );
   });
 
   test('the six fields the editor used to drop are on the loyalty errands', () {

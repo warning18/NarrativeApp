@@ -15,8 +15,10 @@ void main() {
 
   test('the line is short', () {
     for (final lang in [AppLanguage.en, AppLanguage.fr]) {
-      expect(trFor(lang, 'tower_market_greet_floor9').length,
-          lessThanOrEqualTo(90));
+      expect(
+        trFor(lang, 'tower_market_greet_floor9').length,
+        lessThanOrEqualTo(90),
+      );
     }
   });
 
@@ -33,8 +35,9 @@ void main() {
     expect(find.byKey(const Key('tower_market')), findsOneWidget);
     await tester.tap(find.byKey(const Key('tower_stall_0')));
     await rig.settle(30);
-    final line =
-        tester.widget<Text>(find.byKey(const Key('tower_market_greeting')));
+    final line = tester.widget<Text>(
+      find.byKey(const Key('tower_market_greeting')),
+    );
     expect(line.data, trFor(AppLanguage.fr, 'tower_market_greet_floor9'));
     expect(find.byKey(const Key('tower_good_salve')), findsOneWidget);
     expect(rig.errors, isEmpty);

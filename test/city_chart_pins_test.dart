@@ -17,16 +17,20 @@ import 'package:narrative_data_app/providers/city_provider.dart'
     show cityPlansAssetPath;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('each pin of a crowded district takes its own tap',
-      (tester) async {
+  testWidgets('each pin of a crowded district takes its own tap', (
+    tester,
+  ) async {
     final record = cityPlanRecordsFrom(
-        jsonDecode(File(cityPlansAssetPath).readAsStringSync())
-            as Map<String, dynamic>)['saltmouth']!;
-    final district =
-        record.districts.keys.firstWhere((d) => d.contains('wharf'));
+      jsonDecode(File(cityPlansAssetPath).readAsStringSync())
+          as Map<String, dynamic>,
+    )['saltmouth']!;
+    final district = record.districts.keys.firstWhere(
+      (d) => d.contains('wharf'),
+    );
     final box = record.districts[district]!;
     expect(box, isNotNull);
     // Pins 14 plan units apart on a grid: about 14 px at the district's zoom,
@@ -43,22 +47,29 @@ void main() {
           at: centre + Offset((i % 4) * 14.0, (i ~/ 4) * 14.0),
         ),
     ];
-    final chart = CityChart.fromRecord(record,
-        districtNames: {district: 'Wharf'}, ways: inputs);
+    final chart = CityChart.fromRecord(
+      record,
+      districtNames: {district: 'Wharf'},
+      ways: inputs,
+    );
     final picked = <String>[];
     usePhone(tester, const Size(390, 760));
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Scaffold(
-            body: CityChartView(
-      key: const ValueKey('chart'),
-      chart: chart,
-      look: MapLook.night,
-      animate: false,
-      focus: district,
-      cards: false,
-      controls: false,
-      onPick: (w) => picked.add(w.id),
-    ))));
+          body: CityChartView(
+            key: const ValueKey('chart'),
+            chart: chart,
+            look: MapLook.night,
+            animate: false,
+            focus: district,
+            cards: false,
+            controls: false,
+            onPick: (w) => picked.add(w.id),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
     final view = find.byType(CityChartView);
     Offset? pin(String id) =>
@@ -73,7 +84,8 @@ void main() {
       picked.clear();
       // The chart tells a double tap by the wall clock: wait it out for real.
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 350)));
+        () => Future<void>.delayed(const Duration(milliseconds: 350)),
+      );
       await tester.tapAt(top + pin(id)!);
       await tester.pump(const Duration(seconds: 1));
       expect(picked, [id], reason: 'the pin of way $id');

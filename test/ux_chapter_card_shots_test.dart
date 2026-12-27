@@ -35,25 +35,36 @@ void main() {
       usePhone(tester, const Size(360, 780));
       final boundary = GlobalKey();
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(ProviderScope(
-          child: RepaintBoundary(key: boundary, child: const MyApp())));
+      await tester.pumpWidget(
+        ProviderScope(
+          child: RepaintBoundary(key: boundary, child: const MyApp()),
+        ),
+      );
       await settleApp(tester);
       await tester.tap(find.byKey(const Key('menu_edit_mode')));
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(AppLanguage.en));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson(const {
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'level': 8,
-          })));
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.en),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson(const {
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'level': 8,
+              }),
+            ),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settleApp(tester);
       container.read(storyPlayProvider.notifier).jumpTo('7003');
       await settleApp(tester);
@@ -63,8 +74,9 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage(pixelRatio: 1.5);
         return image.toByteData(format: ui.ImageByteFormat.png);
       });

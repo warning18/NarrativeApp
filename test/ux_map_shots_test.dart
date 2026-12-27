@@ -32,23 +32,28 @@ Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/tmp/flutter/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/tmp/flutter/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -88,38 +93,53 @@ void main() {
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
     usePhone(tester, const Size(824, 1780), pixelRatio: 2);
     final key = GlobalKey();
-    final container = ProviderContainer(overrides: [
-      travelHistoryProvider.overrideWithValue(travels),
-      storyDataProvider.overrideWith((ref) async => const StoryData({})),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        travelHistoryProvider.overrideWithValue(travels),
+        storyDataProvider.overrideWith((ref) async => const StoryData({})),
+      ],
+    );
     addTearDown(container.dispose);
     // Some clans hold some places, so the Clans layer has something to say.
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          ...baseSession().toJson(),
-          'raceId': 'human',
-          'professionId': 'warrior',
-        }).copyWith(
-            politics: const PoliticsState(control: {
-          'saltmouth': 'crows',
-          'alster': 'dominion',
-          'drowned_cloister': 'mire',
-          'white_anchorage': 'vigil',
-          'black_reliquary': 'penitents',
-        }))));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: buildAppTheme(ColorScheme.fromSeed(
-              seedColor: Colors.amber, brightness: Brightness.dark)),
-          home: const FullMapScreen(),
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              ...baseSession().toJson(),
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }).copyWith(
+              politics: const PoliticsState(
+                control: {
+                  'saltmouth': 'crows',
+                  'alster': 'dominion',
+                  'drowned_cloister': 'mire',
+                  'white_anchorage': 'vigil',
+                  'black_reliquary': 'penitents',
+                },
+              ),
+            ),
+          ),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildAppTheme(
+              ColorScheme.fromSeed(
+                seedColor: Colors.amber,
+                brightness: Brightness.dark,
+              ),
+            ),
+            home: const FullMapScreen(),
+          ),
         ),
       ),
-    ));
+    );
 
     Future<void> settle() =>
         settleRounds(tester, rounds: 6, realMs: 120, frameMs: 150);
@@ -154,10 +174,13 @@ void main() {
       final todayH = tester.getSize(mapBox).height;
       final mapRect = tester.getRect(mapBox);
       File('$shots/map-rect.txt').writeAsStringSync(
-          '${mapRect.left} ${mapRect.top} ${mapRect.width} ${mapRect.height}');
+        '${mapRect.left} ${mapRect.top} ${mapRect.width} ${mapRect.height}',
+      );
       for (final f in [0.8, 0.5]) {
-        tester.view.physicalSize =
-            Size(824, 1780 - (1 - f) * todayH * 2); // logical x 2
+        tester.view.physicalSize = Size(
+          824,
+          1780 - (1 - f) * todayH * 2,
+        ); // logical x 2
         await shoot('M2A-${(f * 100).round()}');
       }
       tester.view.physicalSize = const Size(824, 1780);
@@ -169,8 +192,9 @@ void main() {
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 2 * f);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$shots/map-$tag-${early ? 'early' : 'mid'}-M2B-${(f * 100).round()}.png')
-              .writeAsBytesSync(bytes!.buffer.asUint8List());
+          File(
+            '$shots/map-$tag-${early ? 'early' : 'mid'}-M2B-${(f * 100).round()}.png',
+          ).writeAsBytesSync(bytes!.buffer.asUint8List());
         });
       }
     }

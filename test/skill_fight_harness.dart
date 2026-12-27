@@ -17,6 +17,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/fight_page_driver.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -30,15 +31,17 @@ Future<void> settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 Future<void> pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 40)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -50,14 +53,17 @@ bool shows(String text) =>
     find.textContaining(text, findRichText: true).evaluate().isNotEmpty;
 
 Finder inLog(String text) => find.descendant(
-    of: find.byType(BottomSheet), matching: find.textContaining(text));
+  of: find.byType(BottomSheet),
+  matching: find.textContaining(text),
+);
 
 Future<void> tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
     if (fightPageOffers(label) case final offered?) return offered;
     final button = find.ancestor(
-        of: find.text(label),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: find.text(label),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     return button.evaluate().isNotEmpty &&
         (button.evaluate().first.widget as ButtonStyleButton).enabled;
   }
@@ -78,8 +84,11 @@ Map<String, dynamic> gamedata(String name) =>
 /// Plays one round of a fight where the player's only face is [skillId], then
 /// opens the log. [enemies] thugs stand against the party; the first is the
 /// one a strike is aimed at.
-Future<void> playSkillRound(WidgetTester tester, String skillId,
-    {int enemies = 1}) async {
+Future<void> playSkillRound(
+  WidgetTester tester,
+  String skillId, {
+  int enemies = 1,
+}) async {
   mockTts();
   final dice = gamedata('dice.json');
   SharedPreferences.setMockInitialValues({
@@ -105,22 +114,30 @@ Future<void> playSkillRound(WidgetTester tester, String skillId,
   });
   usePhone(tester, const Size(600, 1600));
 
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'mage',
-        'ownedDiceIds': ['skill_test_die'],
-        'equippedDiceId': 'skill_test_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'mage',
+            'ownedDiceIds': ['skill_test_die'],
+            'equippedDiceId': 'skill_test_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   // Thugs too sturdy to fall this round.
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
@@ -129,16 +146,20 @@ Future<void> playSkillRound(WidgetTester tester, String skillId,
     'skillMoves': <dynamic>[],
   };
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
+  navigator.push(
+    MaterialPageRoute<bool>(
       builder: (_) => FightScreen(
-            enemyId: 'slum_thug',
-            enemy: thug,
-            additionalEnemyIds: [for (var i = 1; i < enemies; i++) 'slum_thug'],
-            additionalEnemies: {'slum_thug': thug},
-            modifiers: const EncounterModifiers(
-                forcedCondition: BattlefieldCondition.highGround,
-                forcedGoal: FightGoal.slay),
-          )));
+        enemyId: 'slum_thug',
+        enemy: thug,
+        additionalEnemyIds: [for (var i = 1; i < enemies; i++) 'slum_thug'],
+        additionalEnemies: {'slum_thug': thug},
+        modifiers: const EncounterModifiers(
+          forcedCondition: BattlefieldCondition.highGround,
+          forcedGoal: FightGoal.slay,
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);

@@ -14,12 +14,14 @@ import 'support/tower_screens_152.dart';
 void main() {
   testWidgets('the small (i) of a die card opens its faces', (tester) async {
     await tester.runAsync(loadAppFonts);
-    final run =
-        climb152(5).copyWith(status: TowerStatus.choosing, offer: const [
-      TowerReward(TowerRewardKind.die, id: 'flame_die'),
-      TowerReward(TowerRewardKind.die, id: 'void_die'),
-      TowerReward(TowerRewardKind.die, id: 'iron_die'),
-    ]);
+    final run = climb152(5).copyWith(
+      status: TowerStatus.choosing,
+      offer: const [
+        TowerReward(TowerRewardKind.die, id: 'flame_die'),
+        TowerReward(TowerRewardKind.die, id: 'void_die'),
+        TowerReward(TowerRewardKind.die, id: 'iron_die'),
+      ],
+    );
     final rig = Rig152(tester, '/tmp/ux_die_info', AppLanguage.en);
     rig.listen();
     await rig.boot(runPrefs152(run), size: const Size(384, 832), fightSeed: 7);

@@ -15,13 +15,15 @@ import 'package:narrative_data_app/data/sea_events.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -39,8 +41,9 @@ const _quiet = SeaEvent(
 );
 
 void main() {
-  testWidgets('a beast outrun is a sign of it, read on a small phone',
-      (tester) async {
+  testWidgets('a beast outrun is a sign of it, read on a small phone', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     await tester.runAsync(loadAppFonts);
@@ -56,36 +59,47 @@ void main() {
     addTearDown(container.dispose);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     // Hands quick enough that the run can't fail.
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 100,
           'dexterity': 40,
-        })));
+        }),
+      ),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        builder: (context, child) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: child ?? const SizedBox.shrink(),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          builder: (context, child) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            debugEvents: withBeastDay(
+              const [_quiet, _quiet],
+              1,
+              'brinejaw',
+              brinejaw,
+            ),
+            // A seeded roll: the outrun's check can roll a natural 1.
+            debugRandom: Random(1),
           ),
         ),
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_smugglers_wharf',
-          toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-          debugEvents:
-              withBeastDay(const [_quiet, _quiet], 1, 'brinejaw', brinejaw),
-          // A seeded roll: the outrun's check can roll a natural 1.
-          debugRandom: Random(1),
-        ),
       ),
-    ));
+    );
     final sailOn = find.byKey(const Key('sea_choice_sailOn'));
     await _pumpUntil(tester, () => sailOn.evaluate().isNotEmpty);
     await tester.tap(sailOn);
@@ -96,14 +110,17 @@ void main() {
     // A short screen: no picture, and the beast's words have the room.
     expect(find.byKey(const Key('ship_at_sea')), findsNothing);
     final words = find.ancestor(
-        of: find.byKey(const Key('sea_event_kind')),
-        matching: find.byType(SingleChildScrollView));
+      of: find.byKey(const Key('sea_event_kind')),
+      matching: find.byType(SingleChildScrollView),
+    );
     expect(tester.getSize(words).height, greaterThan(100));
     expect(find.text('The Brinejaw'), findsOneWidget);
 
     await tester.tap(run);
-    await _pumpUntil(tester,
-        () => container.read(playerSessionProvider).currentPortId.isNotEmpty);
+    await _pumpUntil(
+      tester,
+      () => container.read(playerSessionProvider).currentPortId.isNotEmpty,
+    );
     final beast = container.read(playerSessionProvider).seaBeasts['brinejaw']!;
     expect(beast.seen, isTrue);
     expect(beast.clues, 1, reason: 'outrun, it leaves a sign');

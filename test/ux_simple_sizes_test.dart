@@ -29,8 +29,10 @@ void main() {
     expect(simpleDieZoneOf(640) - base, closeTo(14.0 * simpleStripShare, .01));
     simpleSceneStep = 2;
     expect(simpleDieZoneOf(640) - base, closeTo(26.0 * simpleStripShare, .01));
-    expect(simpleDieZoneOf(832) - 228.0 * simpleStripShare,
-        closeTo(26.0 * simpleStripShare, .01));
+    expect(
+      simpleDieZoneOf(832) - 228.0 * simpleStripShare,
+      closeTo(26.0 * simpleStripShare, .01),
+    );
   });
 
   test('screens under 700 dp: the hero at 0.83, the die smaller', () {
@@ -46,8 +48,11 @@ void main() {
     for (final h in [700.0, 800.0, 860.0, 932.0]) {
       expect(simpleHeroPxOf(h), 2.4, reason: '$h');
       expect(simpleDieSizeOf(h), 96.0, reason: '$h');
-      expect(simpleDieZoneOf(h), greaterThanOrEqualTo(228.0 * simpleStripShare),
-          reason: '$h');
+      expect(
+        simpleDieZoneOf(h),
+        greaterThanOrEqualTo(228.0 * simpleStripShare),
+        reason: '$h',
+      );
     }
   });
 

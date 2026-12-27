@@ -23,39 +23,57 @@ void main() {
       for (var round = 1; round < 5; round++) {
         expect(placeRuleStatus(rule, round), isNull, reason: '$stem $round');
       }
-      expect(placeRuleStatus(rule, 5),
-          PlaceRuleStatus(stem, level: 0, omen: true));
-      expect(placeRuleStatus(rule, 6),
-          PlaceRuleStatus(stem, level: 1, omen: false));
-      expect(placeRuleStatus(rule, 9),
-          PlaceRuleStatus(stem, level: 4, omen: false),
-          reason: 'one more level each round');
+      expect(
+        placeRuleStatus(rule, 5),
+        PlaceRuleStatus(stem, level: 0, omen: true),
+      );
+      expect(
+        placeRuleStatus(rule, 6),
+        PlaceRuleStatus(stem, level: 1, omen: false),
+      );
+      expect(
+        placeRuleStatus(rule, 9),
+        PlaceRuleStatus(stem, level: 4, omen: false),
+        reason: 'one more level each round',
+      );
     }
   });
 
-  test('rising water: omen the round before the Tide, three levels at most',
-      () {
-    const rule = ContextRule.risingWater;
-    expect(placeRuleStatus(rule, waterStartRound - 2), isNull);
-    expect(placeRuleStatus(rule, waterStartRound - 1),
-        const PlaceRuleStatus('water', level: 0, omen: true));
-    expect(placeRuleStatus(rule, waterStartRound)!.level, 1);
-    expect(placeRuleStatus(rule, waterStartRound + 1)!.level, 2);
-    final top = placeRuleStatus(rule, waterStartRound + 2)!;
-    expect(top.level, waterMaxLevel);
-    expect(top.maxed, isTrue);
-    expect(placeRuleStatus(rule, waterStartRound + 9)!.level, waterMaxLevel,
-        reason: 'it stays at the top');
-    expect(placeRuleStatus(rule, waterStartRound + 1)!.maxed, isFalse);
-  });
+  test(
+    'rising water: omen the round before the Tide, three levels at most',
+    () {
+      const rule = ContextRule.risingWater;
+      expect(placeRuleStatus(rule, waterStartRound - 2), isNull);
+      expect(
+        placeRuleStatus(rule, waterStartRound - 1),
+        const PlaceRuleStatus('water', level: 0, omen: true),
+      );
+      expect(placeRuleStatus(rule, waterStartRound)!.level, 1);
+      expect(placeRuleStatus(rule, waterStartRound + 1)!.level, 2);
+      final top = placeRuleStatus(rule, waterStartRound + 2)!;
+      expect(top.level, waterMaxLevel);
+      expect(top.maxed, isTrue);
+      expect(
+        placeRuleStatus(rule, waterStartRound + 9)!.level,
+        waterMaxLevel,
+        reason: 'it stays at the top',
+      );
+      expect(placeRuleStatus(rule, waterStartRound + 1)!.maxed, isFalse);
+    },
+  );
 
   test('the watch: its whistle the round before, then the fight is over', () {
     const rule = ContextRule.townGuards;
     expect(placeRuleStatus(rule, 4), isNull);
-    expect(placeRuleStatus(rule, risingStartRound - 1),
-        const PlaceRuleStatus('guards', level: 0, omen: true));
-    expect(placeRuleStatus(rule, risingStartRound), isNull,
-        reason: 'the watch has come; the log tells it');
+    expect(
+      placeRuleStatus(rule, risingStartRound - 1),
+      const PlaceRuleStatus('guards', level: 0, omen: true),
+    );
+    expect(
+      placeRuleStatus(rule, risingStartRound),
+      isNull,
+      reason: 'the watch has come; the log tells it',
+    );
   });
 
   test('every rule’s mark and tip are written in both languages', () {

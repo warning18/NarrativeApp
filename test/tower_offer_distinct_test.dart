@@ -21,6 +21,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
@@ -63,13 +64,14 @@ void main() {
   TowerRun startOf(int seed, {Iterable<String> perks = const []}) {
     final (race, profession) = heroes[seed % heroes.length];
     return towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: profession,
-        perks: perks,
-        data: data,
-        events: 0,
-        rules: 1);
+      seed: seed,
+      raceId: race,
+      professionId: profession,
+      perks: perks,
+      data: data,
+      events: 0,
+      rules: 1,
+    );
   }
 
   test('the heroes of the test exist', () {
@@ -113,16 +115,21 @@ void main() {
       final bad = <String>[];
       final floors = towerBoonFloors.toList()..sort();
       for (var seed = 1; seed <= _seeds; seed++) {
-        final run = startOf(seed,
-            perks: seed.isEven ? const [towerPerkFourthCard] : const []);
+        final run = startOf(
+          seed,
+          perks: seed.isEven ? const [towerPerkFourthCard] : const [],
+        );
         final hero = towerHeroOf(run, data);
         final floor = floors[seed % floors.length];
         final table = towerRunOfferFor(run, data, floor, hero);
         if (_duplicates(table).isNotEmpty) bad.add('seed $seed: $table');
         // Always three; Fourth card's extra skill on top, when one is left.
         if (seed.isEven) {
-          expect(_gifts(table), inInclusiveRange(3, 4),
-              reason: 'seed $seed: $table');
+          expect(
+            _gifts(table),
+            inInclusiveRange(3, 4),
+            reason: 'seed $seed: $table',
+          );
         } else {
           expect(_gifts(table), 3, reason: 'seed $seed: $table');
         }
@@ -148,17 +155,20 @@ void main() {
         final run = startOf(seed);
         final hero = towerHeroOf(run, data);
         var choosing = run.copyWith(
-            status: TowerStatus.choosing,
-            coins: 999,
-            offer:
-                towerRunOfferFor(run, data, run.floor, hero, clansDue: true));
+          status: TowerStatus.choosing,
+          coins: 999,
+          offer: towerRunOfferFor(run, data, run.floor, hero, clansDue: true),
+        );
         for (var i = 0; i < 3 && towerCanReroll(choosing); i++) {
           choosing = towerReroll(choosing, data, hero: hero);
           if (_duplicates(choosing.offer).isNotEmpty) {
             bad.add('seed $seed reroll $i: ${choosing.offer}');
           }
-          expect(_gifts(choosing.offer), 3,
-              reason: 'seed $seed reroll $i: ${choosing.offer}');
+          expect(
+            _gifts(choosing.offer),
+            3,
+            reason: 'seed $seed reroll $i: ${choosing.offer}',
+          );
         }
       }
       expect(bad, isEmpty, reason: bad.take(5).join('\n'));
@@ -170,8 +180,13 @@ void main() {
         final run = startOf(seed);
         final hero = towerHeroOf(run, data);
         final floor = 2 + seed % 28;
-        final table =
-            towerRunOfferFor(run, data, floor, hero, clansDue: seed.isOdd);
+        final table = towerRunOfferFor(
+          run,
+          data,
+          floor,
+          hero,
+          clansDue: seed.isOdd,
+        );
         if (_duplicates(table).isNotEmpty) bad.add('seed $seed: $table');
         // A boon floor's or a clans' table: three (an oath alone, or no
         // clans' offer by chance, is not one).

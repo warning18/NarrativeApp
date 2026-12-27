@@ -41,14 +41,19 @@ void main() {
 
   /// Frame by frame from the first one [cover] is up until the fight page is:
   /// every frame holds a cover or the fight. Returns the log.
-  Future<String> watch(WidgetTester tester, Rig152 rig, List<String> cover,
-      {int frames = 160}) async {
+  Future<String> watch(
+    WidgetTester tester,
+    Rig152 rig,
+    List<String> cover, {
+    int frames = 160,
+  }) async {
     final log = <String>[];
     var covered = false, fought = false;
     for (var i = 0; i < frames && !fought; i++) {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
       // A failed check's alert waits for a tap (it does not close by itself).
       if (rig.has('tower_check_tap') && !fought) {
         await tester.tap(find.byKey(const Key('tower_check_roll')));
@@ -60,8 +65,10 @@ void main() {
         log.add('${up ? 'C' : '.'}${fight ? 'F' : '.'}');
         fought = fight;
         if (!up && !fight) {
-          fail('a frame of the old screen between the pop-in and the fight: '
-              '${log.join(' ')}');
+          fail(
+            'a frame of the old screen between the pop-in and the fight: '
+            '${log.join(' ')}',
+          );
         }
       }
     }
@@ -71,15 +78,18 @@ void main() {
   }
 
   for (final floor in [2, 3]) {
-    testWidgets('ambush floor $floor: the banner stays up until the fight',
-        (tester) async {
+    testWidgets('ambush floor $floor: the banner stays up until the fight', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       // Rules 21: floors 2 and 3 a forced ambush (none from rules 22).
       final run = climb152(21, events: 0, rules: 21).copyWith(floor: floor);
       expect(towerAmbushFloor(run), isTrue);
       final rig = Rig152(tester, '/tmp/qa_old_frame', AppLanguage.en);
-      await rig.boot(runPrefs152(run, arrival: true),
-          size: const Size(384, 832));
+      await rig.boot(
+        runPrefs152(run, arrival: true),
+        size: const Size(384, 832),
+      );
       await rig.openTower();
       await watch(tester, rig, ['tower_ambush_banner']);
     });
@@ -92,8 +102,12 @@ void main() {
       for (final floor in [4, 5, 6, 7, 8, 9]) {
         final at = climb152(seed).copyWith(floor: floor);
         final hp = at.copyWith(health: towerHeroOf(at, data152).maxHealth);
-        var next =
-            towerAfterFight(hp, data152, won: true, healthLeft: hp.health);
+        var next = towerAfterFight(
+          hp,
+          data152,
+          won: true,
+          healthLeft: hp.health,
+        );
         for (var i = 0; i < 8 && next.status == TowerStatus.choosing; i++) {
           if (next.checkPending) break;
           next = next.pendingGear != null
@@ -109,8 +123,9 @@ void main() {
     return null;
   }
 
-  testWidgets('a skill check that ends in the fight: no old screen between',
-      (tester) async {
+  testWidgets('a skill check that ends in the fight: no old screen between', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     towerPouchOverride = false;
     final run = findCheck();
@@ -122,7 +137,9 @@ void main() {
     await dismissPopins(tester);
     expect(rig.has('tower_event_face'), isTrue, reason: 'no Face it button');
     expect(await rig.tapKey('tower_event_face'), isTrue);
-    await watch(tester, rig, ['tower_check_roll', 'tower_ambush_banner'],
-        frames: 240);
+    await watch(tester, rig, [
+      'tower_check_roll',
+      'tower_ambush_banner',
+    ], frames: 240);
   });
 }

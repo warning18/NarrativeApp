@@ -79,8 +79,8 @@ int? _shown(WidgetTester tester, String slot) {
     if (texts.evaluate().isEmpty) continue;
     for (final e in texts.evaluate()) {
       final said = (e.widget as Text).data ?? '';
-      final m =
-          RegExp(from == own ? r'^(\d+)' : r'^(\d+) ?/ ?\d+$').firstMatch(said);
+      final m = RegExp(from == own ? r'^(\d+)' : r'^(\d+) ?/ ?\d+$')
+          .firstMatch(said);
       if (m != null) return int.parse(m[1]!);
     }
   }
@@ -101,8 +101,7 @@ void main() {
 
   for (final MapEntry(key: name, value: scene) in scenes.entries) {
     for (final (page, fast) in [(false, false), (true, false), (true, true)]) {
-      testWidgets(
-          '$name, ${page ? 'the new page' : 'today\'s page'}'
+      testWidgets('$name, ${page ? 'the new page' : 'today\'s page'}'
           '${fast ? ', fast taps' : ''}: the health shown is the real one', (
         tester,
       ) async {
@@ -176,12 +175,13 @@ void main() {
               final key = (e.widget.key! as ValueKey<String>).value;
               if (!told.add(key)) continue;
               final words = [
-                for (final t in find
-                    .descendant(
-                      of: find.byWidget(e.widget),
-                      matching: find.byType(Text),
-                    )
-                    .evaluate())
+                for (final t
+                    in find
+                        .descendant(
+                          of: find.byWidget(e.widget),
+                          matching: find.byType(Text),
+                        )
+                        .evaluate())
                   (t.widget as Text).data ??
                       (t.widget as Text).textSpan?.toPlainText() ??
                       '',
@@ -226,7 +226,8 @@ void main() {
                     slot: slot,
                     up: up,
                     frame: frame,
-                    said: 'round ${now()['round']}: $slot goes from $last up '
+                    said:
+                        'round ${now()['round']}: $slot goes from $last up '
                         'to $shown, really $health',
                   ));
                 }

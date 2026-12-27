@@ -26,72 +26,79 @@ void main() {
     }
   });
 
-  test('a Carver climb is never dealt a spell and knows none; a Drawer does',
-      () {
-    var mageSpells = 0, carverClimbs = 0;
-    for (final (calling, descent) in [
-      ('warrior', false),
-      ('warrior', true),
-      ('mage', false),
-    ]) {
-      for (var seed = 1; seed <= 25; seed++) {
-        // A Descent climb runs on rules before the Carver's: its warrior
-        // keeps the mana row and its spells (EncounterModifiers.towerCarver).
-        void check(TowerRun run) {
-          if (towerCastsSpells(run.professionId, run.rules)) return;
-          expect(
-              run.offer.where((c) => c.kind == TowerRewardKind.spell), isEmpty,
-              reason: 'seed $seed floor ${run.floor}');
-        }
+  test(
+    'a Carver climb is never dealt a spell and knows none; a Drawer does',
+    () {
+      var mageSpells = 0, carverClimbs = 0;
+      for (final (calling, descent) in [
+        ('warrior', false),
+        ('warrior', true),
+        ('mage', false),
+      ]) {
+        for (var seed = 1; seed <= 25; seed++) {
+          // A Descent climb runs on rules before the Carver's: its warrior
+          // keeps the mana row and its spells (EncounterModifiers.towerCarver).
+          void check(TowerRun run) {
+            if (towerCastsSpells(run.professionId, run.rules)) return;
+            expect(
+              run.offer.where((c) => c.kind == TowerRewardKind.spell),
+              isEmpty,
+              reason: 'seed $seed floor ${run.floor}',
+            );
+          }
 
-        final run = playTowerRun(
+          final run = playTowerRun(
             seed: seed,
             data: data,
             professionId: calling,
             progress: towerAllUnlocked,
             descent: descent,
-            onTable: (r, _) => check(r));
-        final hero = towerHeroOf(run, data);
-        if (!towerCastsSpells(run.professionId, run.rules)) {
-          carverClimbs++;
-          expect(hero.knownSpells, isEmpty, reason: 'seed $seed');
-          expect(
+            onTable: (r, _) => check(r),
+          );
+          final hero = towerHeroOf(run, data);
+          if (!towerCastsSpells(run.professionId, run.rules)) {
+            carverClimbs++;
+            expect(hero.knownSpells, isEmpty, reason: 'seed $seed');
+            expect(
               [
                 ...run.taken.values,
                 for (final cards in run.levelUps.values) ...cards.nonNulls,
               ].where((c) => c.kind == TowerRewardKind.spell),
               isEmpty,
-              reason: 'seed $seed');
-        } else if (calling == 'mage') {
-          mageSpells += hero.knownSpells.length;
+              reason: 'seed $seed',
+            );
+          } else if (calling == 'mage') {
+            mageSpells += hero.knownSpells.length;
+          }
         }
       }
-    }
-    expect(carverClimbs, 25, reason: 'the Tower Carver climbs');
-    expect(mageSpells, greaterThan(0));
-  });
-  test(
-      'a new climb is on rules 27 or later; a climb on 26 keeps its Carver\'s spells',
-      () {
+      expect(carverClimbs, 25, reason: 'the Tower Carver climbs');
+      expect(mageSpells, greaterThan(0));
+    },
+  );
+  test('a new climb is on rules 27 or later; a climb on 26 keeps its Carver\'s spells', () {
     expect(
-        playTowerRun(
-                seed: 1,
-                data: data,
-                professionId: 'warrior',
-                progress: towerAllUnlocked)
-            .rules,
-        greaterThanOrEqualTo(towerCarverNoSpellsRules));
+      playTowerRun(
+        seed: 1,
+        data: data,
+        professionId: 'warrior',
+        progress: towerAllUnlocked,
+      ).rules,
+      greaterThanOrEqualTo(towerCarverNoSpellsRules),
+    );
     // On rules 26 the Carver is still dealt spells and learns some.
     var dealt = 0;
     for (var seed = 1; seed <= 25; seed++) {
       final run = playTowerRun(
-          seed: seed,
-          data: data,
-          professionId: 'warrior',
-          progress: towerAllUnlocked,
-          rules: towerCarverNoSpellsRules - 1,
-          onTable: (r, _) => dealt +=
-              r.offer.where((c) => c.kind == TowerRewardKind.spell).length);
+        seed: seed,
+        data: data,
+        professionId: 'warrior',
+        progress: towerAllUnlocked,
+        rules: towerCarverNoSpellsRules - 1,
+        onTable: (r, _) => dealt += r.offer
+            .where((c) => c.kind == TowerRewardKind.spell)
+            .length,
+      );
       expect(run.rules, towerCarverNoSpellsRules - 1);
     }
     expect(dealt, greaterThan(0), reason: 'rules 26 deals the Carver spells');

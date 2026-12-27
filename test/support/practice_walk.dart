@@ -24,9 +24,9 @@ String? _stepOnScreen() {
     final key = w.key;
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
-    return (e.widget.key! as ValueKey<String>)
-        .value
-        .substring('practice_step_'.length);
+    return (e.widget.key! as ValueKey<String>).value.substring(
+      'practice_step_'.length,
+    );
   }
   return null;
 }
@@ -76,18 +76,26 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
   await tester.pumpWidget(const ProviderScope(child: MyApp()));
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-  nav.push(MaterialPageRoute<void>(
+  nav.push(
+    MaterialPageRoute<void>(
       builder: (_) => Scaffold(
-            body: Consumer(
-                builder: (context, ref, _) => Center(
-                      child: TextButton(
-                        key: const Key('host'),
-                        onPressed: () => offerTowerPractice(context, ref,
-                            raceId: 'human', calling: calling),
-                        child: const Text('host'),
-                      ),
-                    )),
-          )));
+        body: Consumer(
+          builder: (context, ref, _) => Center(
+            child: TextButton(
+              key: const Key('host'),
+              onPressed: () => offerTowerPractice(
+                context,
+                ref,
+                raceId: 'human',
+                calling: calling,
+              ),
+              child: const Text('host'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.byKey(const Key('host')));
   await settle(tester);
@@ -122,9 +130,13 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       // A repeat is only accepted when Roll is really the only button.
       if (again) {
         expect(
-            find.text(trFor(AppLanguage.en, 'roll_dice_button')), findsWidgets);
-        expect(find.text(trFor(AppLanguage.en, 'confirm_roll_button')),
-            findsNothing);
+          find.text(trFor(AppLanguage.en, 'roll_dice_button')),
+          findsWidgets,
+        );
+        expect(
+          find.text(trFor(AppLanguage.en, 'confirm_roll_button')),
+          findsNothing,
+        );
       }
       await practiceShot?.call(tester, key);
     }
@@ -133,10 +145,16 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
     // A step that asks for a gesture shows no Next: the gesture moves the
     // lesson on (#1747, 2.10.445); Skip stays.
     if (step.until != null) {
-      expect(find.byKey(const Key('practice_next')), findsNothing,
-          reason: '$calling: "$key" asks for a gesture, so no Next');
-      expect(find.byKey(const Key('practice_end')), findsWidgets,
-          reason: '$calling: "$key" can still be skipped');
+      expect(
+        find.byKey(const Key('practice_next')),
+        findsNothing,
+        reason: '$calling: "$key" asks for a gesture, so no Next',
+      );
+      expect(
+        find.byKey(const Key('practice_end')),
+        findsWidgets,
+        reason: '$calling: "$key" can still be skipped',
+      );
     }
     switch (step.until) {
       case null:
@@ -148,7 +166,8 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       case PracticeUntil.spellCast:
         await _tap(tester, find.byKey(const Key('spells_button')));
         final row = find.byWidgetPredicate(
-            (w) => w.key is Key && '${w.key}'.contains('spell_row_'));
+          (w) => w.key is Key && '${w.key}'.contains('spell_row_'),
+        );
         expect(row, findsWidgets, reason: 'the mage knows a spell');
         await _tap(tester, row.first);
         await tester.pump(const Duration(seconds: 1));
@@ -157,17 +176,19 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
         await _act(tester, confirm: true);
       case PracticeUntil.held:
         // Hold the die: its sheet opens, then is closed.
-        final die = find.byWidgetPredicate((w) =>
-            w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+        final die = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+        );
         expect(die, findsWidgets, reason: '$calling: a die to hold');
         await tester.longPress(die.first);
         await settle(tester);
         await tester.binding.handlePopRoute();
         await settle(tester);
       case PracticeUntil.rolled ||
-            PracticeUntil.rerolled ||
-            PracticeUntil.meterFull:
+          PracticeUntil.rerolled ||
+          PracticeUntil.meterFull:
         await _act(tester);
     }
     if (step.until != null) {
@@ -176,18 +197,26 @@ Future<void> walkPractice(WidgetTester tester, String calling) async {
       while (_stepOnScreen() == before && tries++ < 3) {
         await _act(tester);
       }
-      expect(_stepOnScreen(), isNot(before),
-          reason: '$calling: "$before" waited for ${step.until} in vain');
+      expect(
+        _stepOnScreen(),
+        isNot(before),
+        reason: '$calling: "$before" waited for ${step.until} in vain',
+      );
     }
   }
-  expect(seen, [for (final s in steps) s.textKey],
-      reason: '$calling: every bubble, in order');
+  expect(seen, [
+    for (final s in steps) s.textKey,
+  ], reason: '$calling: every bubble, in order');
   // End practice: back where it was opened, no climb begun or saved.
   await pumpUntil(tester, () => shows('host'));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  expect(container.read(towerProvider).value?.run, isNull,
-      reason: 'the practice saves no climb');
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  expect(
+    container.read(towerProvider).value?.run,
+    isNull,
+    reason: 'the practice saves no climb',
+  );
   expect(practiceSignals, isNull);
   // The next climb asks "again?".
   expect(await practiceOfferedCallings(), contains(calling));

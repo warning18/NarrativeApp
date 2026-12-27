@@ -40,28 +40,36 @@ Future<void> _enter(WidgetTester tester, {bool vica = false}) async {
     }),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['heal_die'],
-        'equippedDiceId': 'heal_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        if (vica) ...{
-          'recruitedAllies': [
-            {'companionId': 'vica', 'currentHealth': 24}
-          ],
-          'activeAllyIds': ['vica'],
-        },
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['heal_die'],
+            'equippedDiceId': 'heal_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            if (vica) ...{
+              'recruitedAllies': [
+                {'companionId': 'vica', 'currentHealth': 24},
+              ],
+              'activeAllyIds': ['vica'],
+            },
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -69,14 +77,18 @@ Future<void> _enter(WidgetTester tester, {bool vica = false}) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -84,8 +96,9 @@ Future<void> _enter(WidgetTester tester, {bool vica = false}) async {
 }
 
 void main() {
-  testWidgets('a heal die aims at the ally a tap on their slot picks',
-      (tester) async {
+  testWidgets('a heal die aims at the ally a tap on their slot picks', (
+    tester,
+  ) async {
     await _enter(tester, vica: true);
     await tapWhenEnabled(tester, 'Roll Dice (2×)');
     await pumpUntil(tester, () => shows('Confirm'));

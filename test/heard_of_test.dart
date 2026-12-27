@@ -33,23 +33,22 @@ void main() {
     int chapter = 3,
     List<String> flags = const [campFoundedFlag],
     bool harbour = false,
-  }) =>
-      heardOfPlacesOf(
-        history: TravelHistory(
-          stops: const [],
-          legs: const [],
-          visited: visited,
-          heardOf: {id},
-          currentId: null,
-          travelTargets: const {},
-        ),
-        story: story,
-        chapter: chapter,
-        flags: flags,
-        harbourBuilt: harbour,
-        zones: zones,
-        ports: ports,
-      )[id]!;
+  }) => heardOfPlacesOf(
+    history: TravelHistory(
+      stops: const [],
+      legs: const [],
+      visited: visited,
+      heardOf: {id},
+      currentId: null,
+      travelTargets: const {},
+    ),
+    story: story,
+    chapter: chapter,
+    flags: flags,
+    harbourBuilt: harbour,
+    zones: zones,
+    ports: ports,
+  )[id]!;
 
   test('a landmark with no place scene is the story\'s to reach', () {
     final sleeper = heard('sleeper', visited: {'crash'}, chapter: 1);
@@ -63,15 +62,17 @@ void main() {
     expect(quarter.reason, HeardOfReason.noCamp);
   });
 
-  test('a village not found is set out for by the expedition that finds it',
-      () {
-    final quarter = heard('quarter', visited: {'camp'});
-    expect(quarter.setsOut, isTrue);
-    expect(quarter.byExpedition, isTrue);
-    expect(quarter.expeditionId, 'z_cinder_row');
-    expect(quarter.expeditionPortId, 'port_ashen_landing');
-    expect(quarter.placeNodeId, '3005');
-  });
+  test(
+    'a village not found is set out for by the expedition that finds it',
+    () {
+      final quarter = heard('quarter', visited: {'camp'});
+      expect(quarter.setsOut, isTrue);
+      expect(quarter.byExpedition, isTrue);
+      expect(quarter.expeditionId, 'z_cinder_row');
+      expect(quarter.expeditionPortId, 'port_ashen_landing');
+      expect(quarter.placeNodeId, '3005');
+    },
+  );
 
   test('an expedition still shut makes it a goal, saying what it waits on', () {
     final emberwick = heard('emberwick', visited: {'quarter'});
@@ -81,8 +82,11 @@ void main() {
   });
 
   test('once found, Set out travels straight there', () {
-    final emberwick = heard('emberwick',
-        visited: {'quarter'}, flags: [campFoundedFlag, placeFoundFlag('3100')]);
+    final emberwick = heard(
+      'emberwick',
+      visited: {'quarter'},
+      flags: [campFoundedFlag, placeFoundFlag('3100')],
+    );
     expect(emberwick.setsOut, isTrue);
     expect(emberwick.byExpedition, isFalse);
     expect(emberwick.placeNodeId, '3100');
@@ -95,17 +99,21 @@ void main() {
   });
 
   test('an expedition from another port waits on the harbour', () {
-    final waiting = heard('kindly',
-        visited: {'camp'},
-        chapter: 4,
-        flags: [campFoundedFlag, 'ossuary_galleries_cleared']);
+    final waiting = heard(
+      'kindly',
+      visited: {'camp'},
+      chapter: 4,
+      flags: [campFoundedFlag, 'ossuary_galleries_cleared'],
+    );
     expect(waiting.reason, HeardOfReason.needsHarbour);
     expect(waiting.expeditionPortId, 'port_drowned_stair');
-    final sailing = heard('kindly',
-        visited: {'camp'},
-        chapter: 4,
-        harbour: true,
-        flags: [campFoundedFlag, 'ossuary_galleries_cleared']);
+    final sailing = heard(
+      'kindly',
+      visited: {'camp'},
+      chapter: 4,
+      harbour: true,
+      flags: [campFoundedFlag, 'ossuary_galleries_cleared'],
+    );
     expect(sailing.byExpedition, isTrue);
     expect(sailing.expeditionId, 'z_changeling_fen');
   });

@@ -36,14 +36,16 @@ void main() {
   tearDown(() => towerDoorsOverride = null);
 
   Future<void> scenario(
-      WidgetTester tester,
-      String tag,
-      TowerRun run,
-      Future<void> Function(
-              Future<void> Function(String, Finder) move,
-              Future<void> Function(String) grab,
-              Future<void> Function([int]) settle)
-          go) async {
+    WidgetTester tester,
+    String tag,
+    TowerRun run,
+    Future<void> Function(
+      Future<void> Function(String, Finder) move,
+      Future<void> Function(String) grab,
+      Future<void> Function([int]) settle,
+    )
+    go,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -53,11 +55,15 @@ void main() {
     });
     final key = GlobalKey();
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
         child: ProviderScope(
-            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
-            child: const MyApp())));
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+          child: const MyApp(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     Future<void> grab(String name) async {
@@ -88,12 +94,18 @@ void main() {
     }
 
     await settle(12);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => c
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.values
-            .byName(const String.fromEnvironment('LANG', defaultValue: 'en'))));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => c
+          .read(appLanguageProvider.notifier)
+          .setLanguage(
+            AppLanguage.values.byName(
+              const String.fromEnvironment('LANG', defaultValue: 'en'),
+            ),
+          ),
+    );
     await settle(4);
     await tester.tap(find.byKey(const Key('menu_tower')));
     await settle(10);
@@ -105,38 +117,55 @@ void main() {
   }
 
   testWidgets(
-      'the door taken leads, the others fade, the step arrives under it',
-      (tester) async {
-    towerDoorsOverride = true;
-    final data = towerDataFromAssets();
-    final start = towerStart(
+    'the door taken leads, the others fade, the step arrives under it',
+    (tester) async {
+      towerDoorsOverride = true;
+      final data = towerDataFromAssets();
+      final start = towerStart(
         seed: 5,
         raceId: 'human',
         professionId: 'warrior',
         rules: 12,
-        data: data);
-    final run = towerDealDoors(start.copyWith(
-        floor: 4, doors: const [], health: 15, status: TowerStatus.climbing));
-    await scenario(tester, 'g-doors', run, (move, grab, settle) async {
-      // F2: a Rest door says where it brings the health; the band shows it.
-      expect(find.byKey(const Key('tower_door_fills_rest')), findsOneWidget);
-      expect(find.textContaining('15 /'), findsWidgets);
-      await tester.tap(find.byKey(const Key('tower_door_1')));
-      await settle(6);
-      // The strips make the cards taller: bring the button into view.
-      await tester.ensureVisible(find.byKey(const Key('tower_door_take')));
-      await tester.tap(find.byKey(const Key('tower_door_take')));
-      await tester.pump(); // the first frame of the move
-      await tester.pump(const Duration(milliseconds: 100));
-      // The door taken is still on screen and the step is already there.
-      expect(find.byKey(const Key('tower_door_1')), findsOneWidget,
-          reason: 'the door taken leads');
-      expect(find.byKey(const Key('tower_fight')), findsOneWidget,
-          reason: 'the step is there under it: no empty frame');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const Key('tower_door_1')), findsNothing,
-          reason: 'gone within the 400 ms budget');
-      expect(find.byKey(const Key('tower_fight')), findsOneWidget);
-    });
-  });
+        data: data,
+      );
+      final run = towerDealDoors(
+        start.copyWith(
+          floor: 4,
+          doors: const [],
+          health: 15,
+          status: TowerStatus.climbing,
+        ),
+      );
+      await scenario(tester, 'g-doors', run, (move, grab, settle) async {
+        // F2: a Rest door says where it brings the health; the band shows it.
+        expect(find.byKey(const Key('tower_door_fills_rest')), findsOneWidget);
+        expect(find.textContaining('15 /'), findsWidgets);
+        await tester.tap(find.byKey(const Key('tower_door_1')));
+        await settle(6);
+        // The strips make the cards taller: bring the button into view.
+        await tester.ensureVisible(find.byKey(const Key('tower_door_take')));
+        await tester.tap(find.byKey(const Key('tower_door_take')));
+        await tester.pump(); // the first frame of the move
+        await tester.pump(const Duration(milliseconds: 100));
+        // The door taken is still on screen and the step is already there.
+        expect(
+          find.byKey(const Key('tower_door_1')),
+          findsOneWidget,
+          reason: 'the door taken leads',
+        );
+        expect(
+          find.byKey(const Key('tower_fight')),
+          findsOneWidget,
+          reason: 'the step is there under it: no empty frame',
+        );
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.byKey(const Key('tower_door_1')),
+          findsNothing,
+          reason: 'gone within the 400 ms budget',
+        );
+        expect(find.byKey(const Key('tower_fight')), findsOneWidget);
+      });
+    },
+  );
 }

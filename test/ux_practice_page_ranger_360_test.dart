@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/practice_page_walk.dart';
 
 void main() {
-  testWidgets('practice page, ranger 360x640: nothing covered',
-      (tester) => walkPracticePage(tester, 'ranger', const Size(360, 640)),
-      timeout: const Timeout(Duration(minutes: 4)));
+  testWidgets(
+    'practice page, ranger 360x640: nothing covered',
+    (tester) => walkPracticePage(tester, 'ranger', const Size(360, 640)),
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
 }

@@ -15,23 +15,27 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
+
 import 'support/pump.dart';
 
 void main() {
   // The paths from the file: the asset bundle's cached load does not come
   // back in a second test's clock.
   final paths = trainingPathsFrom(
-      jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
-          as Map<String, dynamic>);
+    jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
   final overrides = [trainingPathsProvider.overrideWith((ref) async => paths)];
 
   /// Lets the paths load and the offer be drawn (both async).
   Future<void> settle(WidgetTester tester) async {
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     for (var i = 0; i < 40; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
       final session = container.read(playerSessionProvider);
       if (container.read(trainingPathsProvider).hasValue &&
@@ -44,24 +48,35 @@ void main() {
     }
   }
 
-  testWidgets('a level\'s points are picks: one offer picked, then taken',
-      (tester) async {
+  testWidgets('a level\'s points are picks: one offer picked, then taken', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: overrides,
-      child: const MaterialApp(home: LevelUpScreen()),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(LevelUpScreen)));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: const MaterialApp(home: LevelUpScreen()),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LevelUpScreen)),
+    );
     container.read(playerSessionProvider);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'statPoints': 5, 'professionId': 'warrior'})));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'statPoints': 5,
+              'professionId': 'warrior',
+            }),
+          ),
+    );
     await settle(tester);
 
     // The guide's ⓘ is in the header (v1.278 help pattern).
@@ -82,10 +97,11 @@ void main() {
     // Nothing is picked: a hint, and Take is shut.
     expect(find.byKey(const Key('stat_pick_hint')), findsOneWidget);
     expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('stat_pick_take')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<FilledButton>(find.byKey(const Key('stat_pick_take')))
+          .onPressed,
+      isNull,
+    );
 
     final offer = container.read(playerSessionProvider).statPickOffer.first;
     // An offer is picked first: it shows on the radar, and nothing is spent
@@ -109,23 +125,34 @@ void main() {
     expect(find.byKey(const Key('level_up_done')), findsNothing);
   });
 
-  testWidgets('with no pick waiting the plain radar is the only one',
-      (tester) async {
+  testWidgets('with no pick waiting the plain radar is the only one', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
-    await tester.pumpWidget(ProviderScope(
-      overrides: overrides,
-      child: const MaterialApp(home: LevelUpScreen()),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(LevelUpScreen)));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: const MaterialApp(home: LevelUpScreen()),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LevelUpScreen)),
+    );
     container.read(playerSessionProvider);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'statPoints': 0, 'professionId': 'warrior'})));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'statPoints': 0,
+              'professionId': 'warrior',
+            }),
+          ),
+    );
     await settle(tester);
     expect(find.byKey(const Key('level_up_radar')), findsOneWidget);
     expect(find.byKey(const Key('stat_pick_radar')), findsNothing);
@@ -135,38 +162,45 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
   });
 
-  testWidgets('the level-up pop-up shows the points and the grouped stats',
-      (tester) async {
+  testWidgets('the level-up pop-up shows the points and the grouped stats', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: overrides,
-      child: MaterialApp(
-        home: Consumer(
-          builder: (context, ref, _) => Scaffold(
-            body: Center(
-              child: ElevatedButton(
-                key: const Key('open'),
-                onPressed: () => showLevelUpDialog(context, ref, newLevel: 4),
-                child: const Text('Open'),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  key: const Key('open'),
+                  onPressed: () => showLevelUpDialog(context, ref, newLevel: 4),
+                  child: const Text('Open'),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ));
+    );
     final container = ProviderScope.containerOf(
-        tester.element(find.byKey(const Key('open'))));
+      tester.element(find.byKey(const Key('open'))),
+    );
     // The session's own first load (from the saved prefs) starts when it is
     // first read, and must finish before the fixture is loaded, or it lands
     // after it and resets the points.
     container.read(playerSessionProvider);
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({'statPoints': 2})));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(PlayerSession.fromJson({'statPoints': 2})),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const Key('open')));
     // The medal's rays turn for ever: step by hand rather than settle.
@@ -201,8 +235,11 @@ void main() {
     expect(find.text('Each level also gives +4 max health.'), findsNothing);
     expect(find.byKey(const Key('level_up_offer_note')), findsNothing);
     expect(find.text('Hold a stat to see what it does'), findsNothing);
-    expect(find.text('2 picks'), findsOneWidget,
-        reason: 'two picks wait: a quiet count');
+    expect(
+      find.text('2 picks'),
+      findsOneWidget,
+      reason: 'two picks wait: a quiet count',
+    );
     expect(find.text('Decide later'), findsNothing);
     await tester.tap(find.byKey(const Key('level_up_close')));
     await tester.pump(const Duration(milliseconds: 100));

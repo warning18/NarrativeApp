@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 import 'package:narrative_data_app/screens/tower/tower_rank_die.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/tower_screens_152.dart';
@@ -33,17 +34,23 @@ void main() {
     ('mage', 'mage_arcane_missile'),
     ('warrior', 'warrior_whirlwind'),
   ]) {
-    testWidgets('$id: the card says the damage the hero will deal',
-        (tester) async {
+    testWidgets('$id: the card says the damage the hero will deal', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       const size = Size(384, 832);
-      final run = towerStart(
-              seed: 1, raceId: 'human', professionId: calling, data: data152)
-          .copyWith(
-              floor: 4,
-              status: TowerStatus.choosing,
-              table: TowerTableKind.levelUp,
-              offer: [TowerReward(TowerRewardKind.skill, id: id)]);
+      final run =
+          towerStart(
+            seed: 1,
+            raceId: 'human',
+            professionId: calling,
+            data: data152,
+          ).copyWith(
+            floor: 4,
+            status: TowerStatus.choosing,
+            table: TowerTableKind.levelUp,
+            offer: [TowerReward(TowerRewardKind.skill, id: id)],
+          );
       final rig = Rig152(tester, '/tmp/nudge_$calling', AppLanguage.en);
       await rig.boot(runPrefs152(run), size: size);
       usePhone(tester, size, bars: (24, 48));
@@ -52,26 +59,32 @@ void main() {
       await rig.settle(16);
       String textOf(Finder f) => tester.widget<Text>(f.first).data ?? '';
 
-      await tester.tap(find.byKey(const Key('tower_card_0')),
-          warnIfMissed: false);
+      await tester.tap(
+        find.byKey(const Key('tower_card_0')),
+        warnIfMissed: false,
+      );
       await rig.settle(10);
       final card = find.descendant(
-          of: find.byKey(const Key('tower_card_0')),
-          matching: find.byKey(const Key('tower_card_power')));
+        of: find.byKey(const Key('tower_card_0')),
+        matching: find.byKey(const Key('tower_card_power')),
+      );
       final onCard = damageOf(textOf(card));
       // The card's stat chip: the skill raises a stat as it is taken ("+1
       // INT" at rest, "INT 6→7" in hand, 2.10.520).
       expect(
-          find.byWidgetPredicate((w) =>
+        find.byWidgetPredicate(
+          (w) =>
               w is Text &&
-              RegExp(r'\+1 [A-Z]|[A-Z]{3} \d+\u2192\d+')
-                  .hasMatch(w.data ?? '')),
-          findsWidgets);
+              RegExp(r'\+1 [A-Z]|[A-Z]{3} \d+\u2192\d+').hasMatch(w.data ?? ''),
+        ),
+        findsWidgets,
+      );
 
       await tester.tap(find.byKey(const Key('tower_take')));
       await rig.settle(14);
-      final placed =
-          damageOf(textOf(find.byKey(const Key('tower_place_power'))));
+      final placed = damageOf(
+        textOf(find.byKey(const Key('tower_place_power'))),
+      );
       expect(onCard, placed);
       expect(tester.takeException(), isNull);
     });
@@ -80,8 +93,12 @@ void main() {
   test('a rank-up\'s step counts the card\'s +1 on its far side', () {
     const skill = {'damageMod': 2, 'damageMultiplier': 1.0};
     final plain = towerRankDieNumbers(skill, 0, baseDamage: 7).single;
-    final nudged =
-        towerRankDieNumbers(skill, 0, baseDamage: 7, nextBaseDamage: 8).single;
+    final nudged = towerRankDieNumbers(
+      skill,
+      0,
+      baseDamage: 7,
+      nextBaseDamage: 8,
+    ).single;
     expect(nudged.from, plain.from);
     expect(int.parse(nudged.to), int.parse(plain.to) + 1);
   });

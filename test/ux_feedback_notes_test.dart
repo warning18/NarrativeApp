@@ -55,24 +55,28 @@ void main() {
   });
 
   // One test for every widget case (a second one in a file leaks state).
-  testWidgets('the button, the sheet, copy, clear and the switch',
-      (tester) async {
+  testWidgets('the button, the sheet, copy, clear and the switch', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     String? copied;
-    tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        copied = (call.arguments as Map)['text'] as String?;
-      }
-      return null;
-    });
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
     final run = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 11,
-        data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 11,
+      data: data,
+    );
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
       towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -80,20 +84,24 @@ void main() {
     usePhone(tester, const Size(412, 860));
     final key = GlobalKey();
     await tester.pumpWidget(
-        RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+      RepaintBoundary(
+        key: key,
+        child: const ProviderScope(child: MyApp()),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
 
     // The button is on the first screen, no count yet.
     expect(find.byKey(const Key('feedback_button')), findsOneWidget);
     expect(find.byKey(const Key('feedback_count')), findsNothing);
 
     // On a Tower floor.
-    final nav =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-            .read(feedbackNavigatorKeyProvider)
-            .currentState!;
+    final nav = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(feedbackNavigatorKeyProvider).currentState!;
     nav.push(MaterialPageRoute<void>(builder: (_) => const TowerFloorScreen()));
     await settleApp(tester);
     Future<void> shot(String name) async {
@@ -111,41 +119,48 @@ void main() {
 
     await shot('floor');
     // A fight is open under the screen: its snapshot joins the notes.
-    final hub =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-            .read(fightSnapshotProvider);
+    final hub = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(fightSnapshotProvider);
     final owner = Object();
     hub.attach(
-        owner,
-        () => {
-              'round': '2',
-              'foes': 'brine_jack 84/89',
-              'hero': '29/29',
-              'mana': '6/6',
-              'dice': 'hero 1',
-              'anomaly': 'none',
-              'weather': 'rain',
-              'ground': 'none',
-              'modifiers': 'tower',
-            });
+      owner,
+      () => {
+        'round': '2',
+        'foes': 'brine_jack 84/89',
+        'hero': '29/29',
+        'mana': '6/6',
+        'dice': 'hero 1',
+        'anomaly': 'none',
+        'weather': 'rain',
+        'ground': 'none',
+        'modifiers': 'tower',
+      },
+    );
     await tester.tap(find.byKey(const Key('feedback_button')));
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_sheet')), findsOneWidget);
     expect(find.text('Screen: Tower floor screen'), findsOneWidget);
     // The button again closes the sheet (it is a toggle, not a second sheet).
-    await tester.tap(find.byKey(const Key('feedback_button')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const Key('feedback_button')),
+      warnIfMissed: false,
+    );
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_sheet')), findsNothing);
     await tester.tap(find.byKey(const Key('feedback_button')));
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_sheet')), findsOneWidget);
     await tester.enterText(
-        find.byKey(const Key('feedback_text')), 'The title is cut at 360.');
+      find.byKey(const Key('feedback_text')),
+      'The title is cut at 360.',
+    );
     await tester.tap(find.byKey(const Key('feedback_add')));
     await settleApp(tester);
-    await tester.enterText(find.byKey(const Key('feedback_text')),
-        'The rail needs a number.\nSecond line.');
+    await tester.enterText(
+      find.byKey(const Key('feedback_text')),
+      'The rail needs a number.\nSecond line.',
+    );
     await tester.tap(find.byKey(const Key('feedback_add')));
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_note_1')), findsOneWidget);
@@ -164,8 +179,11 @@ void main() {
     expect(copied, contains('- switches: '));
     expect(copied, contains('- sky: '));
     expect(copied, contains('- step: '));
-    expect('Fight:'.allMatches(copied!).length, 2,
-        reason: 'each note taken in a fight has the block');
+    expect(
+      'Fight:'.allMatches(copied!).length,
+      2,
+      reason: 'each note taken in a fight has the block',
+    );
     expect(copied, contains('Fight:\n- round: 2\n- foes: brine_jack 84/89'));
     expect(copied, contains('- weather: rain'));
     hub.detach(owner);
@@ -178,7 +196,9 @@ void main() {
     await settleApp(tester);
     expect(find.byKey(const Key('feedback_count')), findsOneWidget);
     expect(
-        tester.widget<Text>(find.byKey(const Key('feedback_count'))).data, '2');
+      tester.widget<Text>(find.byKey(const Key('feedback_count'))).data,
+      '2',
+    );
     final prefs = await tester.runAsync(SharedPreferences.getInstance);
     expect(prefs!.getString('feedback_notes_v1'), contains('title is cut'));
 

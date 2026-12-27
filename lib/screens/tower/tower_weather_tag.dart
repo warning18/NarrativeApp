@@ -54,9 +54,13 @@ class TowerWeatherTags extends ConsumerWidget {
               child: _Tapped(
                 key: const Key('tower_weather_tag'),
                 message: weather.effects.fill(tr(ref, effectKey)),
-                child: towerTagBehind(InkTag(towerShows(ref, 'weather')
-                    ? towerWeatherLine(ref, weather)
-                    : tr(ref, 'weather_${weather.sky.kind.name}'))),
+                child: towerTagBehind(
+                  InkTag(
+                    towerShows(ref, 'weather')
+                        ? towerWeatherLine(ref, weather)
+                        : tr(ref, 'weather_${weather.sky.kind.name}'),
+                  ),
+                ),
               ),
             ),
           if (name != null)
@@ -84,13 +88,13 @@ class _Tapped extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        container: true,
-        label: message,
-        child: Tooltip(
-          message: message,
-          triggerMode: TooltipTriggerMode.tap,
-          showDuration: const Duration(seconds: 6),
-          child: child,
-        ),
-      );
+    container: true,
+    label: message,
+    child: Tooltip(
+      message: message,
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 6),
+      child: child,
+    ),
+  );
 }

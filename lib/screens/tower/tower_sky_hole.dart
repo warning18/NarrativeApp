@@ -58,17 +58,17 @@ class TowerSkyBehindPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Rect?>(
-        valueListenable: towerSkyHole,
-        builder: (context, hole, child) {
-          if (hole == null) return child!;
-          final box = context.findRenderObject() as RenderBox?;
-          final origin = box != null && box.hasSize
-              ? box.localToGlobal(Offset.zero)
-              : Offset.zero;
-          return ClipPath(clipper: _Hole(hole.shift(-origin)), child: child);
-        },
-        child: child,
-      );
+    valueListenable: towerSkyHole,
+    builder: (context, hole, child) {
+      if (hole == null) return child!;
+      final box = context.findRenderObject() as RenderBox?;
+      final origin = box != null && box.hasSize
+          ? box.localToGlobal(Offset.zero)
+          : Offset.zero;
+      return ClipPath(clipper: _Hole(hole.shift(-origin)), child: child);
+    },
+    child: child,
+  );
 }
 
 class _Hole extends CustomClipper<Path> {
@@ -77,8 +77,11 @@ class _Hole extends CustomClipper<Path> {
   final Rect hole;
 
   @override
-  Path getClip(Size size) => Path.combine(PathOperation.difference,
-      Path()..addRect(Offset.zero & size), Path()..addRect(hole));
+  Path getClip(Size size) => Path.combine(
+    PathOperation.difference,
+    Path()..addRect(Offset.zero & size),
+    Path()..addRect(hole),
+  );
 
   @override
   bool shouldReclip(_Hole old) => old.hole != hole;

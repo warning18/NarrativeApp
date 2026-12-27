@@ -37,8 +37,10 @@ const _seeds = 600;
 /// The ladder as measured by [seeds] seeds (x [callings] when given: every
 /// calling on the same seeds), the bot's own run, every unlock: per Heat the
 /// climbs won and the floors reached summed.
-({List<int> won, List<int> floors, int climbs}) _ladder(int seeds,
-    {List<String?> callings = const [null]}) {
+({List<int> won, List<int> floors, int climbs}) _ladder(
+  int seeds, {
+  List<String?> callings = const [null],
+}) {
   final data = towerDataFromAssets();
   final won = <int>[], floors = <int>[];
   for (var heat = 0; heat <= 5; heat++) {
@@ -46,13 +48,14 @@ const _seeds = 600;
     for (final calling in callings) {
       for (var seed = 1; seed <= seeds; seed++) {
         final run = playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            professionId: calling,
-            events: towerEventsLive,
-            rules: towerRulesLive,
-            heat: heat);
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          professionId: calling,
+          events: towerEventsLive,
+          rules: towerRulesLive,
+          heat: heat,
+        );
         if (run.status == TowerStatus.won) w++;
         f += run.floorReached;
       }
@@ -81,21 +84,36 @@ void main() {
     final mean = [for (final f in l.floors) f / l.climbs];
     final steps = [for (var h = 1; h <= 5; h++) mean[h - 1] - mean[h]];
     final tops = [for (final w in l.won) 100.0 * w / l.climbs];
-    final report = 'won ${l.won}, mean floor '
+    final report =
+        'won ${l.won}, mean floor '
         '${[for (final m in mean) m.toStringAsFixed(2)]}, steps '
         '${[for (final s in steps) s.toStringAsFixed(2)]}';
     for (var h = 1; h <= 5; h++) {
-      expect(steps[h - 1], greaterThanOrEqualTo(minFloorStep),
-          reason: 'the step to Heat $h takes only '
-              '${steps[h - 1].toStringAsFixed(2)} floors: $report');
-      expect(tops[h], lessThanOrEqualTo(tops[h - 1] + 2.0),
-          reason: 'the top at Heat $h is higher than at Heat ${h - 1}: '
-              '$report');
+      expect(
+        steps[h - 1],
+        greaterThanOrEqualTo(minFloorStep),
+        reason:
+            'the step to Heat $h takes only '
+            '${steps[h - 1].toStringAsFixed(2)} floors: $report',
+      );
+      expect(
+        tops[h],
+        lessThanOrEqualTo(tops[h - 1] + 2.0),
+        reason:
+            'the top at Heat $h is higher than at Heat ${h - 1}: '
+            '$report',
+      );
     }
-    expect(l.won.sublist(0, 5).every((w) => w > 0), isTrue,
-        reason: 'a Heat below Ash cannot be won: $report');
-    expect(tops.first - tops.last, greaterThan(8),
-        reason: 'Heat 5 is not much harder than Heat 0: $report');
+    expect(
+      l.won.sublist(0, 5).every((w) => w > 0),
+      isTrue,
+      reason: 'a Heat below Ash cannot be won: $report',
+    );
+    expect(
+      tops.first - tops.last,
+      greaterThan(8),
+      reason: 'Heat 5 is not much harder than Heat 0: $report',
+    );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   // The "every step costs the top at least 2 points" pin, measured with power:
@@ -104,18 +122,27 @@ void main() {
   // it after a Heat retune: `QA_LADDER_FULL=1 flutter test
   // test/qa_tower_heat_ladder_test.dart`. Inert in CI.
   final full = Platform.environment['QA_LADDER_FULL'] == '1';
-  test('the full ladder: every step costs the top 2 points (QA_LADDER_FULL=1)',
-      skip: full ? false : 'QA_LADDER_FULL=1 runs it (about 6 minutes)', () {
-    final callings = towerAllUnlocked.professions.toList()..sort();
-    final l = _ladder(2000, callings: callings);
-    final tops = [for (final w in l.won) 100.0 * w / l.climbs];
-    final steps = [for (var h = 1; h <= 5; h++) tops[h - 1] - tops[h]];
-    final report = 'top ${[for (final t in tops) t.toStringAsFixed(2)]}, '
-        'steps ${[for (final s in steps) s.toStringAsFixed(2)]}';
-    for (var h = 1; h <= 5; h++) {
-      expect(steps[h - 1], greaterThanOrEqualTo(2.0),
-          reason: 'the step to Heat $h costs only '
-              '${steps[h - 1].toStringAsFixed(2)} points: $report');
-    }
-  }, timeout: const Timeout(Duration(minutes: 30)));
+  test(
+    'the full ladder: every step costs the top 2 points (QA_LADDER_FULL=1)',
+    skip: full ? false : 'QA_LADDER_FULL=1 runs it (about 6 minutes)',
+    () {
+      final callings = towerAllUnlocked.professions.toList()..sort();
+      final l = _ladder(2000, callings: callings);
+      final tops = [for (final w in l.won) 100.0 * w / l.climbs];
+      final steps = [for (var h = 1; h <= 5; h++) tops[h - 1] - tops[h]];
+      final report =
+          'top ${[for (final t in tops) t.toStringAsFixed(2)]}, '
+          'steps ${[for (final s in steps) s.toStringAsFixed(2)]}';
+      for (var h = 1; h <= 5; h++) {
+        expect(
+          steps[h - 1],
+          greaterThanOrEqualTo(2.0),
+          reason:
+              'the step to Heat $h costs only '
+              '${steps[h - 1].toStringAsFixed(2)} points: $report',
+        );
+      }
+    },
+    timeout: const Timeout(Duration(minutes: 30)),
+  );
 }

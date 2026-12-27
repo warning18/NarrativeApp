@@ -49,155 +49,202 @@ void main() {
 
   TowerRun landing(int floor, {List<String> doors = const [], int? withSeed}) {
     final start = towerStart(
-        seed: withSeed ?? seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 12,
-        data: data);
+      seed: withSeed ?? seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 12,
+      data: data,
+    );
     expect(start.doorsOn, isTrue);
     // Hurt, so a Rest door has something to heal.
-    return towerDealDoors(start.copyWith(
-        floor: floor, doors: doors, health: 15, status: TowerStatus.climbing));
+    return towerDealDoors(
+      start.copyWith(
+        floor: floor,
+        doors: doors,
+        health: 15,
+        status: TowerStatus.climbing,
+      ),
+    );
   }
 
   // One test for every case (a second one in a file leaks the first's state).
-  testWidgets('the door step comes before the fight, the rail marks the forks',
-      (tester) async {
-    await tester.runAsync(loadAppFonts);
-    mockTts();
-    for (final (lang, width) in <(AppLanguage, double)>[
-      (AppLanguage.en, 412),
-      (AppLanguage.fr, 360),
-    ]) {
-      // Fork 0's landing (floor 4): the doors are up.
-      final run = landing(4);
-      expect(towerDoorPending(run), isTrue);
-      final view = towerDoorViewOf(run, data)!;
-      expect(view.doors, hasLength(3));
-      SharedPreferences.setMockInitialValues({
-        'app_language': lang.name,
-        'tower_run_v1': jsonEncode(run.toJson()),
-        'tutorial_enabled': false,
-      });
-      usePhone(tester, Size(width, 860));
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-      await container.read(appLanguageProvider.notifier).setLanguage(lang);
-      final key = GlobalKey();
-      Future<void> open() async {
-        await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
-          ),
-        ));
-        await settleRounds(tester, rounds: 25, realMs: 20);
-      }
-
-      Future<void> shot(String name) async {
-        if (shots == null) return;
-        Directory(shots).createSync(recursive: true);
-        await tester.runAsync(() async {
-          final b =
-              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-          final image = await b.toImage(pixelRatio: 2);
-          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$shots/door-$name-${lang.name}-${width.toInt()}.png')
-              .writeAsBytesSync(bytes!.buffer.asUint8List());
+  testWidgets(
+    'the door step comes before the fight, the rail marks the forks',
+    (tester) async {
+      await tester.runAsync(loadAppFonts);
+      mockTts();
+      for (final (lang, width) in <(AppLanguage, double)>[
+        (AppLanguage.en, 412),
+        (AppLanguage.fr, 360),
+      ]) {
+        // Fork 0's landing (floor 4): the doors are up.
+        final run = landing(4);
+        expect(towerDoorPending(run), isTrue);
+        final view = towerDoorViewOf(run, data)!;
+        expect(view.doors, hasLength(3));
+        SharedPreferences.setMockInitialValues({
+          'app_language': lang.name,
+          'tower_run_v1': jsonEncode(run.toJson()),
+          'tutorial_enabled': false,
         });
-      }
+        usePhone(tester, Size(width, 860));
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        await container.read(appLanguageProvider.notifier).setLanguage(lang);
+        final key = GlobalKey();
+        Future<void> open() async {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: RepaintBoundary(
+                key: key,
+                child: MaterialApp(
+                  theme: buildAppTheme(
+                    container
+                        .read(appPaletteProvider)
+                        .schemeFor(Brightness.light),
+                  ),
+                  home: const TowerFloorScreen(),
+                ),
+              ),
+            ),
+          );
+          await settleRounds(tester, rounds: 25, realMs: 20);
+        }
 
-      await open();
-      final why = lang.name;
-      expect(find.byKey(const Key('tower_door_step')), findsOneWidget,
-          reason: why);
-      expect(find.byKey(const Key('tower_fight')), findsNothing,
-          reason: '$why: the doors come before the fight');
-      for (final i in [0, 1, 2]) {
-        expect(find.byKey(Key('tower_door_$i')), findsOneWidget, reason: why);
-      }
-      expect(view.doors.map((d) => d.id), contains('rest'));
-      // The figures under a door's line: the heal of the Rest door.
-      expect(
-          find.byWidgetPredicate(
-              (w) => '${w.key}'.contains('tower_door_figures_rest')),
-          findsOneWidget,
-          reason: '$why: the Rest door says what it heals');
-      // A door that is a roll shows the stat it is made with.
-      for (final d in view.doors) {
+        Future<void> shot(String name) async {
+          if (shots == null) return;
+          Directory(shots).createSync(recursive: true);
+          await tester.runAsync(() async {
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
+            final image = await b.toImage(pixelRatio: 2);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            File('$shots/door-$name-${lang.name}-${width.toInt()}.png')
+                .writeAsBytesSync(bytes!.buffer.asUint8List());
+          });
+        }
+
+        await open();
+        final why = lang.name;
         expect(
+          find.byKey(const Key('tower_door_step')),
+          findsOneWidget,
+          reason: why,
+        );
+        expect(
+          find.byKey(const Key('tower_fight')),
+          findsNothing,
+          reason: '$why: the doors come before the fight',
+        );
+        for (final i in [0, 1, 2]) {
+          expect(find.byKey(Key('tower_door_$i')), findsOneWidget, reason: why);
+        }
+        expect(view.doors.map((d) => d.id), contains('rest'));
+        // The figures under a door's line: the heal of the Rest door.
+        expect(
+          find.byWidgetPredicate(
+            (w) => '${w.key}'.contains('tower_door_figures_rest'),
+          ),
+          findsOneWidget,
+          reason: '$why: the Rest door says what it heals',
+        );
+        // A door that is a roll shows the stat it is made with.
+        for (final d in view.doors) {
+          expect(
             find.byKey(Key('tower_door_ability_${d.id}')),
             d.ability != null && d.chance != null
                 ? findsOneWidget
                 : findsNothing,
-            reason: '$why: the ${d.id} door\'s stat mark');
-      }
-      expect(find.byKey(const Key('tower_door_floor')), findsOneWidget);
-      // The card tables and the stall's boons wait behind the doors.
-      expect(find.byKey(const Key('tower_stall_boon_table')), findsNothing);
-      expect(find.byWidgetPredicate((w) => '${w.key}'.contains('tower_table_')),
+            reason: '$why: the ${d.id} door\'s stat mark',
+          );
+        }
+        expect(find.byKey(const Key('tower_door_floor')), findsOneWidget);
+        // The card tables and the stall's boons wait behind the doors.
+        expect(find.byKey(const Key('tower_stall_boon_table')), findsNothing);
+        expect(
+          find.byWidgetPredicate((w) => '${w.key}'.contains('tower_table_')),
           findsNothing,
-          reason: 'tower_table_: no card table under the door step');
-      expect(find.byKey(const Key('tower_ladder_forks')), findsOneWidget);
-      expect(
+          reason: 'tower_table_: no card table under the door step',
+        );
+        expect(find.byKey(const Key('tower_ladder_forks')), findsOneWidget);
+        expect(
           tester
               .widget<FilledButton>(find.byKey(const Key('tower_door_take')))
               .onPressed,
           isNull,
-          reason: '$why: nothing taken before a door is chosen');
-      expect(tester.takeException(), isNull, reason: why);
-      await tester.tap(find.byKey(const Key('tower_door_1')));
-      await tester.pump();
-      await shot('step');
-      await tester.tap(find.byKey(const Key('tower_door_take')));
-      await settleRounds(tester, rounds: 25, realMs: 20);
-      final after = container.read(towerProvider).value?.run;
-      expect(after, isNotNull);
-      expect(after!.doors, [view.doors[1].id], reason: why);
-      expect(find.byKey(const Key('tower_door_step')), findsNothing,
-          reason: '$why: the door is taken, the floor follows');
-      await shot('taken');
-      // Later on: two doors taken (a market, a rest), the third fork's doors
-      // up on floor 13, the three still to come as flat marks.
-      await container
-          .read(towerProvider.notifier)
-          .setRun(landing(13, doors: ['merchant', 'rest']));
-      await open();
-      expect(find.byKey(const Key('tower_door_step')), findsOneWidget,
-          reason: '$why: the third fork');
-      await shot('late');
-      // A shortcut door taken at floor 13 and won: the floors it skipped
-      // carry a slash, the arrow runs from the door to where it landed.
-      final fork =
-          landing(13, doors: ['merchant', 'rest'], withSeed: shortSeed);
-      final index = towerDoorViewOf(fork, data)!
-          .doors
-          .indexWhere((d) => d.id == 'shortcut');
-      expect(index, greaterThanOrEqualTo(0));
-      // What Core's landing leaves (_land): floor 13 fought through the
-      // shortcut door and won, the climb on floor 15, floor 14 jumped over.
-      final took = towerTakeDoor(fork, data, index);
-      final run2 = took.copyWith(
+          reason: '$why: nothing taken before a door is chosen',
+        );
+        expect(tester.takeException(), isNull, reason: why);
+        await tester.tap(find.byKey(const Key('tower_door_1')));
+        await tester.pump();
+        await shot('step');
+        await tester.tap(find.byKey(const Key('tower_door_take')));
+        await settleRounds(tester, rounds: 25, realMs: 20);
+        final after = container.read(towerProvider).value?.run;
+        expect(after, isNotNull);
+        expect(after!.doors, [view.doors[1].id], reason: why);
+        expect(
+          find.byKey(const Key('tower_door_step')),
+          findsNothing,
+          reason: '$why: the door is taken, the floor follows',
+        );
+        await shot('taken');
+        // Later on: two doors taken (a market, a rest), the third fork's doors
+        // up on floor 13, the three still to come as flat marks.
+        await container
+            .read(towerProvider.notifier)
+            .setRun(landing(13, doors: ['merchant', 'rest']));
+        await open();
+        expect(
+          find.byKey(const Key('tower_door_step')),
+          findsOneWidget,
+          reason: '$why: the third fork',
+        );
+        await shot('late');
+        // A shortcut door taken at floor 13 and won: the floors it skipped
+        // carry a slash, the arrow runs from the door to where it landed.
+        final fork = landing(
+          13,
+          doors: ['merchant', 'rest'],
+          withSeed: shortSeed,
+        );
+        final index = towerDoorViewOf(
+          fork,
+          data,
+        )!.doors.indexWhere((d) => d.id == 'shortcut');
+        expect(index, greaterThanOrEqualTo(0));
+        // What Core's landing leaves (_land): floor 13 fought through the
+        // shortcut door and won, the climb on floor 15, floor 14 jumped over.
+        final took = towerTakeDoor(fork, data, index);
+        final run2 = took.copyWith(
           floor: 15,
           crest: 14,
           skippedFloors: const [14],
           status: TowerStatus.climbing,
           lastEvent: const TowerEventResult(
-              kind: TowerEventKind.shortcut, passed: true, from: 13, to: 15));
-      await container.read(towerProvider.notifier).setRun(run2);
-      await open();
-      for (final n in run2.skippedFloors) {
-        expect(find.byKey(Key('tower_ladder_skipped_$n')), findsOneWidget,
-            reason: '$why: floor $n carries the slash');
+            kind: TowerEventKind.shortcut,
+            passed: true,
+            from: 13,
+            to: 15,
+          ),
+        );
+        await container.read(towerProvider.notifier).setRun(run2);
+        await open();
+        for (final n in run2.skippedFloors) {
+          expect(
+            find.byKey(Key('tower_ladder_skipped_$n')),
+            findsOneWidget,
+            reason: '$why: floor $n carries the slash',
+          );
+        }
+        await shot('skipped');
       }
-      await shot('skipped');
-    }
-    expect(tester.takeException(), isNull);
-  });
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

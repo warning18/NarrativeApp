@@ -29,23 +29,29 @@ void main() {
     ('a heal', const {'faceName': 'Heal', 'type': 'Heal', 'value': 4}),
     ('a guard', const {'faceName': 'Guard', 'type': 'Defend', 'value': 1}),
   ]) {
-    testWidgets('$name: the hero ends the round with the health foretold',
-        (tester) async {
+    testWidgets('$name: the hero ends the round with the health foretold', (
+      tester,
+    ) async {
       final scene = await openStill(
-          tester,
-          Still('forecast', (_) async {},
-              faces: [face],
-              foes: [('white_soldier', foe('white_soldier', health: 200))],
-              session: const {'maxHealth': 60, 'currentHealth': 30}),
-          AppLanguage.en,
-          '');
+        tester,
+        Still(
+          'forecast',
+          (_) async {},
+          faces: [face],
+          foes: [('white_soldier', foe('white_soldier', health: 200))],
+          session: const {'maxHealth': 60, 'currentHealth': 30},
+        ),
+        AppLanguage.en,
+        '',
+      );
       await scene.roll();
       // "30", an arrow and "27"; or "30/60" when nothing is to change.
       final plate = keyed((k) => k.startsWith('party_slot_'));
       final numbers = [
-        for (final e in find
-            .descendant(of: plate, matching: find.byType(Text))
-            .evaluate())
+        for (final e
+            in find
+                .descendant(of: plate, matching: find.byType(Text))
+                .evaluate())
           if (RegExp(r'^\d+(/\d+)?$').firstMatch((e.widget as Text).data ?? '')
               case final m?)
             int.parse(m[0]!.split('/').first),
@@ -56,8 +62,10 @@ void main() {
       await scene.confirm();
       await scene.until(() => scene.page.canRoll);
       // ignore: avoid_print
-      print('$name: $before, foretold $said ($numbers), left ${health()}, '
-          'hits ${[for (final h in scene.hits) '${h.target} ${h.amount}']}');
+      print(
+        '$name: $before, foretold $said ($numbers), left ${health()}, '
+        'hits ${[for (final h in scene.hits) '${h.target} ${h.amount}']}',
+      );
       expect(said, health(), reason: 'the plate foretold $said from $before');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

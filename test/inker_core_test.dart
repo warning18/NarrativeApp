@@ -41,8 +41,9 @@ void main() {
     });
   });
 
-  testWidgets('on, a Slash carves Edge as it lands and on every reroll',
-      (tester) async {
+  testWidgets('on, a Slash carves Edge as it lands and on every reroll', (
+    tester,
+  ) async {
     inkerCoreOverride = true;
     addTearDown(() => inkerCoreOverride = null);
     await enterCarverFight(tester, professionId: 'rogue');

@@ -43,6 +43,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rare_cards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 /// What the design asks of a naive bot (tower-mechanics.md §11): the median
@@ -246,8 +247,9 @@ final _perks = towerWornPerks([
   for (final p in (Platform.environment['TOWER_PERKS'] ?? '').split(','))
     if (p.trim().isNotEmpty) p.trim(),
 ]);
-final _coins = TowerBotCoins.values
-    .byName(Platform.environment['TOWER_BOT_COINS'] ?? TowerBotCoins.full.name);
+final _coins = TowerBotCoins.values.byName(
+  Platform.environment['TOWER_BOT_COINS'] ?? TowerBotCoins.full.name,
+);
 
 /// The rules the batch and the guards play (TOWER_RULES).
 final _rules =
@@ -256,34 +258,38 @@ final _rules =
 /// A pouch switch forced by [name] (1 on, 0 off), or null (unset: as the
 /// app).
 bool? _pouchSwitch(String name) => switch (Platform.environment[name]) {
-      '1' => true,
-      '0' => false,
-      _ => null,
-    };
+  '1' => true,
+  '0' => false,
+  _ => null,
+};
 
 /// The first seeds of the in-suite batch (the full batch is TOWER_SEEDS).
 const _guardSeeds = 500;
 
 final _data = towerDataFromAssets();
 
-List<TowerRun> _play(int first, int count, TowerProgress progress,
-        {int? events,
-        int? rules,
-        int heat = 0,
-        List<String> perks = const [],
-        TowerBotCoins coins = TowerBotCoins.full}) =>
-    [
-      for (var seed = first; seed < first + count; seed++)
-        playTowerRun(
-            seed: seed,
-            data: _data,
-            progress: progress,
-            events: events ?? _events,
-            heat: heat,
-            perks: perks,
-            coins: coins,
-            rules: rules ?? _rules),
-    ];
+List<TowerRun> _play(
+  int first,
+  int count,
+  TowerProgress progress, {
+  int? events,
+  int? rules,
+  int heat = 0,
+  List<String> perks = const [],
+  TowerBotCoins coins = TowerBotCoins.full,
+}) => [
+  for (var seed = first; seed < first + count; seed++)
+    playTowerRun(
+      seed: seed,
+      data: _data,
+      progress: progress,
+      events: events ?? _events,
+      heat: heat,
+      perks: perks,
+      coins: coins,
+      rules: rules ?? _rules,
+    ),
+];
 
 int _median(List<int> values) {
   final sorted = [...values]..sort();
@@ -294,36 +300,33 @@ double _share(List<TowerRun> runs, bool Function(TowerRun) test) =>
     runs.where(test).length / runs.length;
 
 Map<String, dynamic> _json(TowerRun run) => {
-      'seed': run.seed,
-      'race': run.raceId,
-      'profession': run.professionId,
-      'clan': run.mainClanId,
-      'clans': run.clanIds,
-      'status': run.status.name,
-      'floorReached': run.floorReached,
-      'floorsCleared': run.floorsCleared,
-      'marks': run.marks,
-      'crest': run.crest,
-      'setbacks': run.setbacks,
-      'refused': run.refused.length,
-      'spoils': run.spoils.values.fold<int>(0, (n, items) => n + items.length),
-      'taken': {
-        for (final e in run.taken.entries) '${e.key}': e.value.kind.name,
-      },
-      'coinsEarned': run.coinsEarned,
-      'coinsLeft': run.coins,
-      'rerolls': run.rerolls.values.fold<int>(0, (n, r) => n + r),
-      'stallBoons': run.stallBoons.length,
-      'bought': [for (final ids in run.bought.values) ...ids],
-      'perks': run.perks,
-      'rules': run.rules,
-      'levelUps':
-          run.rules >= 2 ? towerLevelUpsTaken(run) : run.statPicks.length,
-      'loot': {
-        for (final kind in {for (final c in run.loot.values) c.kind.name})
-          kind: run.loot.values.where((c) => c.kind.name == kind).length,
-      },
-    };
+  'seed': run.seed,
+  'race': run.raceId,
+  'profession': run.professionId,
+  'clan': run.mainClanId,
+  'clans': run.clanIds,
+  'status': run.status.name,
+  'floorReached': run.floorReached,
+  'floorsCleared': run.floorsCleared,
+  'marks': run.marks,
+  'crest': run.crest,
+  'setbacks': run.setbacks,
+  'refused': run.refused.length,
+  'spoils': run.spoils.values.fold<int>(0, (n, items) => n + items.length),
+  'taken': {for (final e in run.taken.entries) '${e.key}': e.value.kind.name},
+  'coinsEarned': run.coinsEarned,
+  'coinsLeft': run.coins,
+  'rerolls': run.rerolls.values.fold<int>(0, (n, r) => n + r),
+  'stallBoons': run.stallBoons.length,
+  'bought': [for (final ids in run.bought.values) ...ids],
+  'perks': run.perks,
+  'rules': run.rules,
+  'levelUps': run.rules >= 2 ? towerLevelUpsTaken(run) : run.statPicks.length,
+  'loot': {
+    for (final kind in {for (final c in run.loot.values) c.kind.name})
+      kind: run.loot.values.where((c) => c.kind.name == kind).length,
+  },
+};
 
 void main() {
   towerPouchOverride = _pouchSwitch('TOWER_POUCH');
@@ -332,45 +335,65 @@ void main() {
   final none = _play(1, _guardSeeds, const TowerProgress());
   final all = _play(1, _guardSeeds, towerAllUnlocked);
 
-  test('batch: the bot over TOWER_SEEDS seeds, with and without the unlocks',
-      () {
-    final out = Platform.environment['TOWER_OUT'];
-    // Without TOWER_OUT this is not the report batch: nothing to do.
-    if (out == null) return;
-    final count =
-        int.tryParse(Platform.environment['TOWER_SEEDS'] ?? '') ?? 500;
-    final first = int.tryParse(Platform.environment['TOWER_FIRST'] ?? '') ?? 1;
-    final cases = {
-      'none': _play(first, count, const TowerProgress(),
-          heat: _heat, perks: _perks, coins: _coins),
-      'all': _play(first, count, towerAllUnlocked,
-          heat: _heat, perks: _perks, coins: _coins),
-    };
-    File(out)
-      ..createSync(recursive: true)
-      ..writeAsStringSync(jsonEncode({
-        'first': first,
-        'count': count,
-        'top': towerTop,
-        'events': _events,
-        'heat': _heat,
-        'perks': _perks,
-        'coins': _coins.name,
-        'rules': _rules,
-        'cases': {
-          for (final e in cases.entries)
-            e.key: [for (final r in e.value) _json(r)],
-        },
-      }));
-  });
+  test(
+    'batch: the bot over TOWER_SEEDS seeds, with and without the unlocks',
+    () {
+      final out = Platform.environment['TOWER_OUT'];
+      // Without TOWER_OUT this is not the report batch: nothing to do.
+      if (out == null) return;
+      final count =
+          int.tryParse(Platform.environment['TOWER_SEEDS'] ?? '') ?? 500;
+      final first =
+          int.tryParse(Platform.environment['TOWER_FIRST'] ?? '') ?? 1;
+      final cases = {
+        'none': _play(
+          first,
+          count,
+          const TowerProgress(),
+          heat: _heat,
+          perks: _perks,
+          coins: _coins,
+        ),
+        'all': _play(
+          first,
+          count,
+          towerAllUnlocked,
+          heat: _heat,
+          perks: _perks,
+          coins: _coins,
+        ),
+      };
+      File(out)
+        ..createSync(recursive: true)
+        ..writeAsStringSync(
+          jsonEncode({
+            'first': first,
+            'count': count,
+            'top': towerTop,
+            'events': _events,
+            'heat': _heat,
+            'perks': _perks,
+            'coins': _coins.name,
+            'rules': _rules,
+            'cases': {
+              for (final e in cases.entries)
+                e.key: [for (final r in e.value) _json(r)],
+            },
+          }),
+        );
+    },
+  );
 
   // (That a run ends won or dead, that a seed gives the same tower and run,
   // and that every floor's foes are in their pool are held by Core's
   // test/tower_engine_test.dart: not repeated here.)
   test('a batch ends on the tower: floors 1 to $towerTop, no card left', () {
     for (final run in [...none, ...all]) {
-      expect(run.floorReached, inInclusiveRange(1, towerTop),
-          reason: 'seed ${run.seed}');
+      expect(
+        run.floorReached,
+        inInclusiveRange(1, towerTop),
+        reason: 'seed ${run.seed}',
+      );
       expect(run.offer, isEmpty, reason: 'seed ${run.seed}: a card is left');
       if (run.status == TowerStatus.won) {
         expect(run.floorsCleared, towerTop, reason: 'seed ${run.seed}');
@@ -382,71 +405,102 @@ void main() {
   // in 2,000 seeds, none in the 500 guard seeds), so the top is read with
   // every unlock, and a climb with none must still reach floor 20 (it was
   // "the top is reachable with no unlock" on rules 1 and 2).
-  test(
-      'the top is reachable with every unlock; with none, floor 20 is '
+  test('the top is reachable with every unlock; with none, floor 20 is '
       'reached', () {
-    expect(all.where((r) => r.status == TowerStatus.won), isNotEmpty,
-        reason: 'no run of $_guardSeeds seeds, with every unlock, wins the '
-            'top');
-    expect(none.where((r) => r.floorReached >= 20), isNotEmpty,
-        reason: 'no run of $_guardSeeds seeds, with no unlocks, reaches '
-            'floor 20');
+    expect(
+      all.where((r) => r.status == TowerStatus.won),
+      isNotEmpty,
+      reason:
+          'no run of $_guardSeeds seeds, with every unlock, wins the '
+          'top',
+    );
+    expect(
+      none.where((r) => r.floorReached >= 20),
+      isNotEmpty,
+      reason:
+          'no run of $_guardSeeds seeds, with no unlocks, reaches '
+          'floor 20',
+    );
     // Every floor is fought by someone with every unlock: the climb has no
     // wall.
     final reached = {for (final r in all) r.floorReached};
     for (var floor = 1; floor <= towerTop; floor++) {
-      expect(reached.any((f) => f >= floor), isTrue,
-          reason: 'floor $floor is never reached');
+      expect(
+        reached.any((f) => f >= floor),
+        isTrue,
+        reason: 'floor $floor is never reached',
+      );
     }
   });
 
   /// [none] and [all] played with the pouches as [towerPouchOn] says now.
-  void balance(List<TowerRun> none, List<TowerRun> all,
-      {List<TowerRun>? noneTop,
-      List<TowerRun>? allTop,
-      bool topNoneHere = true}) {
+  void balance(
+    List<TowerRun> none,
+    List<TowerRun> all, {
+    List<TowerRun>? noneTop,
+    List<TowerRun>? allTop,
+    bool topNoneHere = true,
+  }) {
     final floor20 = towerPouchOn ? _floor20Pouches : _floor20;
     final topAll = towerPouchOn ? _topAllPouches : _topAll;
     final topNone = towerPouchOn ? _topNonePouches : _topNone;
-    String line(String name, List<TowerRun> runs) => '$name: median floor '
+    String line(String name, List<TowerRun> runs) =>
+        '$name: median floor '
         '${_median([for (final r in runs) r.floorReached])}, floor 20 '
         '${(100 * _share(runs, (r) => r.floorReached >= 20)).toStringAsFixed(1)}'
         '%, top '
         '${(100 * _share(runs, (r) => r.status == TowerStatus.won)).toStringAsFixed(1)}%';
     final reason = '${line('none', none)}; ${line('all', all)}';
     final median = _median([for (final r in none) r.floorReached]);
-    expect(median, inInclusiveRange(_medianFloor.min, _medianFloor.max),
-        reason: reason);
-    expect(_share(none, (r) => r.floorReached >= 20),
-        inInclusiveRange(floor20.min, floor20.max),
-        reason: reason);
+    expect(
+      median,
+      inInclusiveRange(_medianFloor.min, _medianFloor.max),
+      reason: reason,
+    );
+    expect(
+      _share(none, (r) => r.floorReached >= 20),
+      inInclusiveRange(floor20.min, floor20.max),
+      reason: reason,
+    );
     final top = noneTop ?? none;
     if (topNoneHere) {
-      expect(_share(top, (r) => r.status == TowerStatus.won),
-          inInclusiveRange(topNone.min, topNone.max),
-          reason: '$reason; the top with none on ${top.length} seeds '
-              '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%');
+      expect(
+        _share(top, (r) => r.status == TowerStatus.won),
+        inInclusiveRange(topNone.min, topNone.max),
+        reason:
+            '$reason; the top with none on ${top.length} seeds '
+            '${(100 * _share(top, (r) => r.status == TowerStatus.won)).toStringAsFixed(2)}%',
+      );
     }
     final won = _share(allTop ?? all, (r) => r.status == TowerStatus.won);
-    expect(won, inInclusiveRange(topAll.min, topAll.max),
-        reason: '$reason; the top with all on ${(allTop ?? all).length} seeds '
-            '${(100 * won).toStringAsFixed(2)}%');
+    expect(
+      won,
+      inInclusiveRange(topAll.min, topAll.max),
+      reason:
+          '$reason; the top with all on ${(allTop ?? all).length} seeds '
+          '${(100 * won).toStringAsFixed(2)}%',
+    );
     // The unlocks help, they do not rule: all of them never lowers the top.
-    expect(_share(all, (r) => r.status == TowerStatus.won),
-        greaterThanOrEqualTo(_share(none, (r) => r.status == TowerStatus.won)),
-        reason: reason);
+    expect(
+      _share(all, (r) => r.status == TowerStatus.won),
+      greaterThanOrEqualTo(_share(none, (r) => r.status == TowerStatus.won)),
+      reason: reason,
+    );
   }
 
   // The top with none (the new-player cap, 4%) is read on 8,000 seeds in
   // its own file, qa_tower_new_player_cap_test.dart (the user's decision of
   // 24 December 2026: on 2,000 seeds, about 3.7% against 4% flickered).
   test('the balance holds what the design asks (tower-mechanics.md §11)', () {
-    balance(none, all,
-        allTop: [
-          ...all,
-          ..._play(_guardSeeds + 1, _topSeeds - _guardSeeds, towerAllUnlocked),
-        ],
-        topNoneHere: false);
+    balance(
+      none,
+      all,
+      allTop: [
+        ...all,
+        ..._play(_guardSeeds + 1, _topSeeds - _guardSeeds, towerAllUnlocked),
+      ],
+      topNoneHere: false,
+    );
   });
 
   // Today's climb, the floor events off (towerEventsLive 0, floor events
@@ -469,8 +523,9 @@ void main() {
       // its retune (tuned with the events) never meet it.
       const rules = towerLootEveryRules - 1;
       balance(
-          _play(1, _guardSeeds, const TowerProgress(), events: 0, rules: rules),
-          _play(1, _guardSeeds, towerAllUnlocked, events: 0, rules: rules));
+        _play(1, _guardSeeds, const TowerProgress(), events: 0, rules: rules),
+        _play(1, _guardSeeds, towerAllUnlocked, events: 0, rules: rules),
+      );
     } finally {
       towerPouchOverride = pouch;
       towerRareCardsOverride = null;

@@ -71,7 +71,11 @@ void main() {
     final chain = placeChainOf(geo, 'saltmouth_card_row');
     final biome = placeBiomeOf(geo, 'saltmouth_card_row');
     final flavor = pools.flavorAt(
-        chain: chain, biomeId: biome, theme: MapTheme.saltRoads, chapter: 2);
+      chain: chain,
+      biomeId: biome,
+      theme: MapTheme.saltRoads,
+      chapter: 2,
+    );
     // The district's own stall, not the town's.
     expect(flavor.shop, ['Card-row stall.']);
     expect(flavor.shopFr, ['Étal des cartes.']);
@@ -90,8 +94,12 @@ void main() {
     final chain = placeChainOf(geo, 'saltmouth');
     final calm2 = pools.linesFor('enemy', chain: chain, chapter: 2);
     expect(calm2, isEmpty, reason: 'tense only, and frost from chapter 5');
-    final tense2 =
-        pools.linesFor('enemy', chain: chain, chapter: 2, mood: 'action');
+    final tense2 = pools.linesFor(
+      'enemy',
+      chain: chain,
+      chapter: 2,
+      mood: 'action',
+    );
     expect(tense2.map((l) => l.en), ['A tense knife.']);
     final calm5 = pools.linesFor('enemy', chain: chain, chapter: 5);
     expect(calm5.map((l) => l.en), ['Frost knife.']);
@@ -100,8 +108,9 @@ void main() {
   test('an empty file is exactly the theme', () {
     for (final theme in MapTheme.values) {
       expect(
-          identical(PlacePools.empty.flavorAt(theme: theme), flavorFor(theme)),
-          isTrue);
+        identical(PlacePools.empty.flavorAt(theme: theme), flavorFor(theme)),
+        isTrue,
+      );
     }
   });
 
@@ -119,8 +128,11 @@ void main() {
       expect(geo.biomes.containsKey(key), isTrue, reason: 'biome $key');
     }
     for (final key in themes.keys) {
-      expect(MapTheme.values.map((t) => t.name), contains(key),
-          reason: 'theme $key');
+      expect(
+        MapTheme.values.map((t) => t.name),
+        contains(key),
+        reason: 'theme $key',
+      );
     }
     for (final (scope, group) in [
       ('places', places),
@@ -133,12 +145,21 @@ void main() {
           expect(placeLineKinds, contains(kind), reason: '$scope.$key.$kind');
           for (final line in lines as List) {
             final m = line as Map;
-            expect(m['en']?.toString() ?? '', isNotEmpty,
-                reason: '$scope.$key.$kind');
-            expect(m['fr']?.toString() ?? '', isNotEmpty,
-                reason: '$scope.$key.$kind: ${m['en']}');
-            expect([null, 'calm', 'tense'], contains(m['mood']),
-                reason: '$scope.$key.$kind: ${m['en']}');
+            expect(
+              m['en']?.toString() ?? '',
+              isNotEmpty,
+              reason: '$scope.$key.$kind',
+            );
+            expect(
+              m['fr']?.toString() ?? '',
+              isNotEmpty,
+              reason: '$scope.$key.$kind: ${m['en']}',
+            );
+            expect(
+              [null, 'calm', 'tense'],
+              contains(m['mood']),
+              reason: '$scope.$key.$kind: ${m['en']}',
+            );
           }
         }
       }

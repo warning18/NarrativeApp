@@ -14,11 +14,12 @@ import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_solids.dart';
 
 List<DieCubeFace> _faces(int n) => [
-      for (var i = 0; i < n; i++)
-        DieCubeFace(
-            glyph: Text('f$i', key: ValueKey('glyph_$i')),
-            color: FaceKind.values[i % FaceKind.values.length].color)
-    ];
+  for (var i = 0; i < n; i++)
+    DieCubeFace(
+      glyph: Text('f$i', key: ValueKey('glyph_$i')),
+      color: FaceKind.values[i % FaceKind.values.length].color,
+    ),
+];
 
 Widget _die(DieShape shape, int n, {double size = 60, bool dim = false}) =>
     Directionality(
@@ -37,43 +38,54 @@ Widget _die(DieShape shape, int n, {double size = 60, bool dim = false}) =>
     );
 
 void main() {
-  test('each solid has its corners and as many facets as the die has faces',
-      () {
-    const counts = {
-      DieShape.d4: (4, 4),
-      DieShape.d8: (6, 8),
-      DieShape.d10: (12, 10),
-      DieShape.d12: (20, 12),
-      DieShape.d20: (12, 20),
-    };
-    counts.forEach((shape, c) {
-      final s = dieSolidOf(shape)!;
-      expect((s.verts.length, s.faces.length), c, reason: '$shape');
-      // Every facet is flat and its normal points out of the solid.
-      for (var i = 0; i < s.faces.length; i++) {
-        final f = s.faces[i];
-        final c0 = s.centre(i);
-        final n = vnorm(vcross(vsub(s.verts[f[1]], s.verts[f[0]]),
-            vsub(s.verts[f[2]], s.verts[f[0]])));
-        for (final v in f) {
-          expect(vdot(vsub(s.verts[v], c0), n).abs(), lessThan(1e-6),
-              reason: '$shape facet $i is flat');
+  test(
+    'each solid has its corners and as many facets as the die has faces',
+    () {
+      const counts = {
+        DieShape.d4: (4, 4),
+        DieShape.d8: (6, 8),
+        DieShape.d10: (12, 10),
+        DieShape.d12: (20, 12),
+        DieShape.d20: (12, 20),
+      };
+      counts.forEach((shape, c) {
+        final s = dieSolidOf(shape)!;
+        expect((s.verts.length, s.faces.length), c, reason: '$shape');
+        // Every facet is flat and its normal points out of the solid.
+        for (var i = 0; i < s.faces.length; i++) {
+          final f = s.faces[i];
+          final c0 = s.centre(i);
+          final n = vnorm(
+            vcross(
+              vsub(s.verts[f[1]], s.verts[f[0]]),
+              vsub(s.verts[f[2]], s.verts[f[0]]),
+            ),
+          );
+          for (final v in f) {
+            expect(
+              vdot(vsub(s.verts[v], c0), n).abs(),
+              lessThan(1e-6),
+              reason: '$shape facet $i is flat',
+            );
+          }
+          expect(vdot(n, c0).abs(), greaterThan(0.1), reason: '$shape $i');
         }
-        expect(vdot(n, c0).abs(), greaterThan(0.1), reason: '$shape $i');
-      }
-    });
-    expect(dieSolidOf(DieShape.d6), isNull);
-    expect(dieSolidOf(DieShape.coin), isNull);
-  });
+      });
+      expect(dieSolidOf(DieShape.d6), isNull);
+      expect(dieSolidOf(DieShape.coin), isNull);
+    },
+  );
 
-  testWidgets('a d20 at rest is a solid: about half its facets show',
-      (tester) async {
+  testWidgets('a d20 at rest is a solid: about half its facets show', (
+    tester,
+  ) async {
     await tester.pumpWidget(_die(DieShape.d20, 20));
     expect(find.byType(PolyDie3D), findsOneWidget);
     // The landed facet (face 0) is square to the viewer and carries its glyph.
     expect(find.byKey(const ValueKey('glyph_0')), findsOneWidget);
     final glyphs = find.byWidgetPredicate(
-        (w) => w.key is ValueKey && '${w.key}'.contains('glyph_'));
+      (w) => w.key is ValueKey && '${w.key}'.contains('glyph_'),
+    );
     expect(glyphs, findsAtLeast(1));
     // Never a glyph on a facet more than 65 degrees off, so at most the
     // front half of the die.
@@ -86,8 +98,9 @@ void main() {
     expect(find.byKey(const ValueKey('glyph_0')), findsOneWidget);
   });
 
-  testWidgets('every die is a solid at every size, the d6 the cube',
-      (tester) async {
+  testWidgets('every die is a solid at every size, the d6 the cube', (
+    tester,
+  ) async {
     for (final (shape, n) in [
       (DieShape.d4, 4),
       (DieShape.d8, 8),
@@ -97,8 +110,11 @@ void main() {
     ]) {
       for (final size in [26.0, 48.0, 60.0]) {
         await tester.pumpWidget(_die(shape, n, size: size));
-        expect(find.byType(PolyDie3D), findsOneWidget,
-            reason: '$shape at $size');
+        expect(
+          find.byType(PolyDie3D),
+          findsOneWidget,
+          reason: '$shape at $size',
+        );
       }
     }
     // Under 40 px a facet has no room for its glyph: a plain solid.
@@ -158,20 +174,27 @@ void main() {
     }
   });
 
-  testWidgets('a die not rolled yet shows a ? and no face; a rolled one none',
-      (tester) async {
+  testWidgets('a die not rolled yet shows a ? and no face; a rolled one none', (
+    tester,
+  ) async {
     for (final (shape, n) in [
       (DieShape.d20, 20),
       (DieShape.d8, 8),
-      (DieShape.d6, 6)
+      (DieShape.d6, 6),
     ]) {
       await tester.pumpWidget(_die(shape, n, dim: true));
-      expect(find.byKey(const ValueKey('die_unrolled_mark')), findsOneWidget,
-          reason: '$shape');
+      expect(
+        find.byKey(const ValueKey('die_unrolled_mark')),
+        findsOneWidget,
+        reason: '$shape',
+      );
       expect(find.byKey(const ValueKey('glyph_0')), findsNothing);
       await tester.pumpWidget(_die(shape, n));
-      expect(find.byKey(const ValueKey('die_unrolled_mark')), findsNothing,
-          reason: '$shape');
+      expect(
+        find.byKey(const ValueKey('die_unrolled_mark')),
+        findsNothing,
+        reason: '$shape',
+      );
     }
   });
 
@@ -183,15 +206,20 @@ void main() {
         (DieShape.d12, 12),
         (DieShape.d20, 20),
       ]) {
-        await tester.pumpWidget(Directionality(
+        await tester.pumpWidget(
+          Directionality(
             textDirection: TextDirection.ltr,
             child: Center(
-                child: PolyDie3D(
-                    shape: shape,
-                    faces: _faces(n),
-                    skin: dieSkinOf('flame_die'),
-                    size: 60,
-                    t: t))));
+              child: PolyDie3D(
+                shape: shape,
+                faces: _faces(n),
+                skin: dieSkinOf('flame_die'),
+                size: 60,
+                t: t,
+              ),
+            ),
+          ),
+        );
         expect(tester.takeException(), isNull, reason: '$shape t=$t');
       }
     }

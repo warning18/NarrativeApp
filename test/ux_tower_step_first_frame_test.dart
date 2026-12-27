@@ -36,14 +36,16 @@ void main() {
   });
 
   Future<void> scenario(
-      WidgetTester tester,
-      String tag,
-      TowerRun run,
-      Future<void> Function(
-              Future<void> Function(String, Finder) move,
-              Future<void> Function(String) grab,
-              Future<void> Function([int]) settle)
-          go) async {
+    WidgetTester tester,
+    String tag,
+    TowerRun run,
+    Future<void> Function(
+      Future<void> Function(String, Finder) move,
+      Future<void> Function(String) grab,
+      Future<void> Function([int]) settle,
+    )
+    go,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -53,11 +55,15 @@ void main() {
     });
     final key = GlobalKey();
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
         child: ProviderScope(
-            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
-            child: const MyApp())));
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+          child: const MyApp(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
@@ -89,10 +95,12 @@ void main() {
     }
 
     await settle(12);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
     await settle(4);
     await tester.tap(find.byKey(const Key('menu_tower')));
     await settle(10);
@@ -106,20 +114,25 @@ void main() {
   testWidgets('climb', (tester) async {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 13,
-        data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 13,
+      data: data,
+    );
     final hero = towerHeroOf(start, data);
     // Every slot worn: only then does a piece taken ask (#1944).
     final run = towerAllWorn(
-        towerAfterFight(start.copyWith(floor: 10), data,
-            won: true,
-            healthLeft: hero.maxHealth,
-            potionsLeft: start.potions,
-            maxHealthBefore: hero.maxHealth),
-        data);
+      towerAfterFight(
+        start.copyWith(floor: 10),
+        data,
+        won: true,
+        healthLeft: hero.maxHealth,
+        potionsLeft: start.potions,
+        maxHealthBefore: hero.maxHealth,
+      ),
+      data,
+    );
     await scenario(tester, 'm-climb', run, (move, grab, settle) async {
       await tester.tap(find.byKey(const Key('tower_pouch_0')).first);
       await settle(12);
@@ -127,8 +140,11 @@ void main() {
       await settle(8);
       await tester.tap(find.byKey(const Key('tower_take')).first);
       await tester.pump(); // the first frame of the new step
-      expect(find.byKey(const Key('tower_gear_replace')), findsOneWidget,
-          reason: 'the gear question is on the first frame');
+      expect(
+        find.byKey(const Key('tower_gear_replace')),
+        findsOneWidget,
+        reason: 'the gear question is on the first frame',
+      );
       expect(find.byKey(const Key('tower_gear_replace_yes')), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));

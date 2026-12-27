@@ -36,8 +36,12 @@ class FightHeroHit {
   /// A status tick (poison, burn), not a blow.
   bool get isStatus => foe < 0 && (skill == 'poison' || skill == 'burn');
 
-  Map<String, dynamic> toJson() =>
-      {'foe': foe, 'skill': skill, 'damage': damage, 'round': round};
+  Map<String, dynamic> toJson() => {
+    'foe': foe,
+    'skill': skill,
+    'damage': damage,
+    'round': round,
+  };
 
   static FightHeroHit? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -173,24 +177,25 @@ class FightRecapRecorder {
     }
     _roundDamage += damage;
     final h = FightHeroHit(
-        foe: foe,
-        skill: skill.isEmpty ? fightRecapPlainHit : skill,
-        damage: damage,
-        round: round);
+      foe: foe,
+      skill: skill.isEmpty ? fightRecapPlainHit : skill,
+      damage: damage,
+      round: round,
+    );
     if (h.isStatus) _statusDamage += damage;
     _hits.add(h);
     if (_hits.length > kept) _hits.removeAt(0);
   }
 
   FightRecap build() => FightRecap(
-        lastHits: List.unmodifiable(_hits),
-        rounds: _rounds,
-        lastRoundDamage: _roundDamage,
-        statusDamage: _statusDamage,
-        elite: _elite,
-        affixes: List.unmodifiable(_affixes),
-        foeHealthLeft: _foeHealth,
-        foeMaxHealth: _foeMax,
-        biggestBlow: _biggestBlow,
-      );
+    lastHits: List.unmodifiable(_hits),
+    rounds: _rounds,
+    lastRoundDamage: _roundDamage,
+    statusDamage: _statusDamage,
+    elite: _elite,
+    affixes: List.unmodifiable(_affixes),
+    foeHealthLeft: _foeHealth,
+    foeMaxHealth: _foeMax,
+    biggestBlow: _biggestBlow,
+  );
 }

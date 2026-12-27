@@ -43,16 +43,19 @@ void main() {
     TowerRun? other;
     for (var seed = 1; seed <= 40 && (rival == null || other == null); seed++) {
       final start = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: towerEventsLive,
-          data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        data: data,
+      );
       for (var floor = 1; floor <= 12; floor++) {
         // A seasoned record (rules 22: a rival needs a reason,
         // tower_grudges.dart): a foe slain often enough.
         final run = start.copyWith(
-            floor: floor, pastKills: const {'veteran': towerHunterKills});
+          floor: floor,
+          pastKills: const {'veteran': towerHunterKills},
+        );
         final kind = towerEventKindOf(run);
         if (kind == TowerEventKind.rival) rival ??= run;
         if (kind == null) other ??= run;
@@ -76,8 +79,9 @@ void main() {
     expect(screenOf(other).rival, isFalse);
   });
 
-  testWidgets('a strike, a foe move and the poison ticks are published',
-      (tester) async {
+  testWidgets('a strike, a foe move and the poison ticks are published', (
+    tester,
+  ) async {
     mockTts();
     // The hero's one face: the rogue's Poison Blade (an Earth skill that
     // poisons); the thug's one move: a plague bite (it poisons too).
@@ -101,22 +105,30 @@ void main() {
       }),
     });
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await loadApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['hooks_die'],
-          'equippedDiceId': 'hooks_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['hooks_die'],
+              'equippedDiceId': 'hooks_die',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final hits = <FightHitEvent>[];
     final ticks = <FightStatusTickEvent>[];
     final events = container.read(fightEventsProvider);
@@ -145,24 +157,30 @@ void main() {
     };
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<bool>(
+        .push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                  enemyId: 'slum_thug',
-                  enemy: thug,
-                  modifiers: const EncounterModifiers(
-                      forcedCondition: BattlefieldCondition.highGround,
-                      forcedGoal: FightGoal.slay),
-                )));
+              enemyId: 'slum_thug',
+              enemy: thug,
+              modifiers: const EncounterModifiers(
+                forcedCondition: BattlefieldCondition.highGround,
+                forcedGoal: FightGoal.slay,
+              ),
+            ),
+          ),
+        );
     await loadApp(tester);
     await tester.tap(find.text('Enter Battle'));
     await settle(tester);
     await pumpUntil(tester, () => shows('Roll Dice'));
 
-    for (var round = 0;
-        round < 4 &&
-            !(ticks.any((t) => t.target.isFoe) &&
-                ticks.any((t) => t.target.isPlayer));
-        round++) {
+    for (
+      var round = 0;
+      round < 4 &&
+          !(ticks.any((t) => t.target.isFoe) &&
+              ticks.any((t) => t.target.isPlayer));
+      round++
+    ) {
       await tapWhenEnabled(tester, 'Roll Dice');
       await pumpUntil(tester, () => shows('Confirm'));
       await tapWhenEnabled(tester, 'Confirm');
@@ -206,10 +224,14 @@ void main() {
 
     // The ticks are the two skills' poison magnitudes (skills.json).
     final skills = gamedata('skills.json');
-    expect(foeTick.amount,
-        (skills['rogue_poison_blade'] as Map)['statusMagnitude'] as int);
-    expect(heroTick.amount,
-        (skills['plague_bite'] as Map)['statusMagnitude'] as int);
+    expect(
+      foeTick.amount,
+      (skills['rogue_poison_blade'] as Map)['statusMagnitude'] as int,
+    );
+    expect(
+      heroTick.amount,
+      (skills['plague_bite'] as Map)['statusMagnitude'] as int,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -217,25 +239,31 @@ void main() {
     final events = FightEvents();
     expect(events.hasHitListener, isFalse);
     // Nobody listens: dropped, no error.
-    events.hit(const FightHitEvent(
+    events.hit(
+      const FightHitEvent(
         kind: FightHitKind.strike,
         target: FightTarget(FightSide.foe, 0, 'enemy_0'),
         amount: 3,
         power: 1.5,
         crit: true,
         element: 'Fire',
-        round: 1));
+        round: 1,
+      ),
+    );
     final got = <FightHitEvent>[];
     final sub = events.hits.listen(got.add);
     expect(events.hasHitListener, isTrue);
-    events.hit(const FightHitEvent(
+    events.hit(
+      const FightHitEvent(
         kind: FightHitKind.strike,
         target: FightTarget(FightSide.foe, 0, 'enemy_0'),
         amount: 3,
         power: 1.5,
         crit: true,
         element: 'Fire',
-        round: 1));
+        round: 1,
+      ),
+    );
     // Synchronous: there at once.
     expect(got.single.tier, VfxTier.mighty);
     sub.cancel();

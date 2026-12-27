@@ -43,15 +43,13 @@ void main() {
         if (towerLightsGuardian(f, descent: false)) f,
     ];
     expect(after, [5, 10, 15, 20, 25, 30]);
-    expect([
-      for (var d = 1; d <= descentDepths; d++)
-        if (towerLightsGuardian(d, descent: true)) d,
-    ], [
-      6,
-      12,
-      18,
-      24
-    ]);
+    expect(
+      [
+        for (var d = 1; d <= descentDepths; d++)
+          if (towerLightsGuardian(d, descent: true)) d,
+      ],
+      [6, 12, 18, 24],
+    );
   });
 
   test('the new light flares and is gone when the second ends', () {
@@ -61,37 +59,52 @@ void main() {
     expect(towerLightsGlowAt(1), 0);
   });
 
-  Future<void> open(WidgetTester tester, Size size,
-      {bool reduce = false, bool descent = false}) async {
+  Future<void> open(
+    WidgetTester tester,
+    Size size, {
+    bool reduce = false,
+    bool descent = false,
+  }) async {
     usePhone(tester, size);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
-            child: child!),
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
+          child: child!,
+        ),
         home: Builder(
-            builder: (context) => Scaffold(
-                body: Center(
-                    child: TextButton(
-                        onPressed: () => showTowerLightsMoment(context,
-                            won: descent ? 6 : 5,
-                            best: 12,
-                            descent: descent,
-                            label: 'Floor 5 of 30'),
-                        child: const Text('win')))))));
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showTowerLightsMoment(
+                  context,
+                  won: descent ? 6 : 5,
+                  best: 12,
+                  descent: descent,
+                  label: 'Floor 5 of 30',
+                ),
+                child: const Text('win'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.text('win'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
   }
 
   for (final size in const [Size(384, 832), Size(360, 640)]) {
-    testWidgets(
-        'the second after a guardian at ${size.width.toInt()}: shown, '
+    testWidgets('the second after a guardian at ${size.width.toInt()}: shown, '
         'labelled, gone by itself', (tester) async {
       await open(tester, size);
       expect(find.byKey(const Key('tower_lights_moment')), findsOneWidget);
       expect(find.byKey(const Key('tower_lights_glow')), findsOneWidget);
-      expect(tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
-          'Floor 5 of 30');
+      expect(
+        tester.getSemantics(find.byKey(const Key('tower_lights'))).label,
+        'Floor 5 of 30',
+      );
       expect(tester.takeException(), isNull);
       await tester.pump(towerLightsMoment);
       await tester.pump(const Duration(milliseconds: 300));

@@ -18,19 +18,36 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun climb({int rules = towerRulesLive}) => towerStart(
-      seed: 1, raceId: 'human', professionId: 'mage', data: data, rules: rules);
+    seed: 1,
+    raceId: 'human',
+    professionId: 'mage',
+    data: data,
+    rules: rules,
+  );
 
   TowerRun descent({int rules = towerRulesLive}) => descentStart(
-      seed: 1, raceId: 'human', professionId: 'mage', data: data, rules: rules);
+    seed: 1,
+    raceId: 'human',
+    professionId: 'mage',
+    data: data,
+    rules: rules,
+  );
 
   /// (anomalies on ordinary floors, storms) over [seeds] climbs of [rules].
-  (int, int) count(int seeds,
-      {int rules = towerRulesLive, bool foretold = false}) {
+  (int, int) count(
+    int seeds, {
+    int rules = towerRulesLive,
+    bool foretold = false,
+  }) {
     var plain = 0, storms = 0;
     for (var seed = 1; seed <= seeds; seed++) {
       for (var floor = 1; floor <= towerTop; floor++) {
-        final w =
-            towerFightWeatherFor(seed, floor, rules: rules, foretold: foretold);
+        final w = towerFightWeatherFor(
+          seed,
+          floor,
+          rules: rules,
+          foretold: foretold,
+        );
         if (w.anomaly == null) continue;
         if (w.stormCertain) {
           storms++;
@@ -94,8 +111,11 @@ void main() {
     final now = descent();
     expect(now.isDescent, isTrue);
     expect(now.descentForetold, isTrue);
-    expect(now.rules, lessThan(towerForetoldSkyRules),
-        reason: 'the Descent keeps its own rules; the flag says it');
+    expect(
+      now.rules,
+      lessThan(towerForetoldSkyRules),
+      reason: 'the Descent keeps its own rules; the flag says it',
+    );
     expect(count(400, rules: now.rules, foretold: true).$1, 0);
     final before = descent(rules: 30);
     expect(before.descentForetold, isFalse);
@@ -108,7 +128,8 @@ void main() {
   test('the flag round-trips and a Tower climb never carries it', () {
     final d = descent();
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(d.toJson())) as Map<String, dynamic>,
+    );
     expect(again.descentForetold, isTrue);
     expect(climb().descentForetold, isFalse);
   });

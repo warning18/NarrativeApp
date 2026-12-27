@@ -24,18 +24,24 @@ import 'support/fonts.dart';
 /// and, past an arrow, beside it.
 List<int> _numbers(WidgetTester tester, String slot, String key) {
   final text = find.descendant(
-      of: keyed((k) => k.startsWith(slot)), matching: keyed((k) => k == key));
+    of: keyed((k) => k.startsWith(slot)),
+    matching: keyed((k) => k == key),
+  );
   if (text.evaluate().isEmpty) return const [];
   final rows = find.ancestor(
-      of: text.first,
-      matching: find.descendant(
-          of: keyed((k) => k.startsWith(slot)), matching: find.byType(Row)));
+    of: text.first,
+    matching: find.descendant(
+      of: keyed((k) => k.startsWith(slot)),
+      matching: find.byType(Row),
+    ),
+  );
   // At rest the health is one text with no row of its own.
   final row = rows.evaluate().isEmpty ? text.first : rows.first;
   return [
-    for (final e in find
-        .descendant(of: row, matching: find.byType(Text), matchRoot: true)
-        .evaluate())
+    for (final e
+        in find
+            .descendant(of: row, matching: find.byType(Text), matchRoot: true)
+            .evaluate())
       if (!((e.widget as Text).data ?? '').startsWith('\u2212') &&
           !((e.widget as Text).data ?? '').startsWith('+'))
         for (final m in RegExp(r'\d+').allMatches((e.widget as Text).data!))
@@ -63,21 +69,25 @@ void main() {
   ]) {
     testWidgets('$page: $art does what it says', (tester) async {
       final scene = await openStill(
-          tester,
-          Still('ram', (_) async {},
-              faces: [attack()],
-              armourMeter: true,
-              floor: floor,
-              foes: [
-                (id, foe(id, health: 400, also: const {'damage': 15}))
-              ],
-              session: const {
-                'maxHealth': 200,
-                'currentHealth': 200,
-                'equippedItemIds': ['shield_t10', 'shield_t8', 'shield_t9'],
-              }),
-          AppLanguage.en,
-          '');
+        tester,
+        Still(
+          'ram',
+          (_) async {},
+          faces: [attack()],
+          armourMeter: true,
+          floor: floor,
+          foes: [
+            (id, foe(id, health: 400, also: const {'damage': 15})),
+          ],
+          session: const {
+            'maxHealth': 200,
+            'currentHealth': 200,
+            'equippedItemIds': ['shield_t10', 'shield_t8', 'shield_t9'],
+          },
+        ),
+        AppLanguage.en,
+        '',
+      );
       final chip = keyed((k) => k == 'fury_chip_$art');
       bool ready() =>
           chip.evaluate().isNotEmpty &&
@@ -106,20 +116,27 @@ void main() {
             .where((h) => h.target.isFoe)
             .fold(0, (a, h) => a + h.amount);
         final left = int.parse(scene.now['hero']!.split('/').first);
-        final armourLeft =
-            _numbers(tester, 'party_slot_', 'fight_plate_armour').first;
+        final armourLeft = _numbers(
+          tester,
+          'party_slot_',
+          'fight_plate_armour',
+        ).first;
         // ignore: avoid_print
         print(
-            '$page, $art: armour $armour then $armourLeft, health $health then '
-            '$left, foe $foe, landed $landed');
+          '$page, $art: armour $armour then $armourLeft, health $health then '
+          '$left, foe $foe, landed $landed',
+        );
         final said = {
           'the strike': foe[0] - foe[1],
           'the health left': health[1],
           'the armour left': armourSaid ?? armour.first,
         };
         if (art == 'ram') {
-          expect(armourLeft, lessThanOrEqualTo(armour.first ~/ 2),
-              reason: 'the meter halves');
+          expect(
+            armourLeft,
+            lessThanOrEqualTo(armour.first ~/ 2),
+            reason: 'the meter halves',
+          );
         }
         expect(said, {
           'the strike': landed,
@@ -134,24 +151,29 @@ void main() {
   }
 
   for (final (page, floor, id) in pages) {
-    testWidgets('$page: with no armour left Ram says why and costs nothing',
-        (tester) async {
+    testWidgets('$page: with no armour left Ram says why and costs nothing', (
+      tester,
+    ) async {
       final scene = await openStill(
-          tester,
-          Still('no-ram', (_) async {},
-              faces: [attack()],
-              armourMeter: true,
-              floor: floor,
-              foes: [
-                (id, foe(id, health: 400, also: const {'damage': 24}))
-              ],
-              session: const {
-                'maxHealth': 400,
-                'currentHealth': 400,
-                'equippedItemIds': ['shield_t8'],
-              }),
-          AppLanguage.en,
-          '');
+        tester,
+        Still(
+          'no-ram',
+          (_) async {},
+          faces: [attack()],
+          armourMeter: true,
+          floor: floor,
+          foes: [
+            (id, foe(id, health: 400, also: const {'damage': 24})),
+          ],
+          session: const {
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'equippedItemIds': ['shield_t8'],
+          },
+        ),
+        AppLanguage.en,
+        '',
+      );
       final chip = keyed((k) => k == 'fury_chip_ram');
       int fury() => carverFuryApi!.fury();
       for (var round = 0; round < 8; round++) {
@@ -160,17 +182,25 @@ void main() {
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);
       }
-      expect(_numbers(tester, 'party_slot_', 'fight_plate_armour').first, 0,
-          reason: 'the blows emptied the meter');
+      expect(
+        _numbers(tester, 'party_slot_', 'fight_plate_armour').first,
+        0,
+        reason: 'the blows emptied the meter',
+      );
       final before = fury();
       expect(before, greaterThanOrEqualTo(4));
-      expect((chip.evaluate().first.widget as FuryChip).enabled, isFalse,
-          reason: 'Ram is dimmed');
+      expect(
+        (chip.evaluate().first.widget as FuryChip).enabled,
+        isFalse,
+        reason: 'Ram is dimmed',
+      );
       await scene.page.press(chip);
       await scene.tick(8);
       expect(
-          find.text(trFor(AppLanguage.en, 'bastion_dud_ram')), findsOneWidget,
-          reason: 'a tap says why');
+        find.text(trFor(AppLanguage.en, 'bastion_dud_ram')),
+        findsOneWidget,
+        reason: 'a tap says why',
+      );
       expect(fury(), before, reason: 'no Fury is spent');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

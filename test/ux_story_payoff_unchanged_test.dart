@@ -13,18 +13,22 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('a story fight spends the bar with no flare and no word',
-      (tester) async {
+  testWidgets('a story fight spends the bar with no flare and no word', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     carverStoryOverride = true;
     addTearDown(() {
       carverCoreOverride = null;
       carverStoryOverride = null;
     });
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay));
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+      ),
+    );
     var heavy = false;
     for (var i = 0; i < 12 && !heavy; i++) {
       await tapWhenEnabled(tester, 'Roll Dice');

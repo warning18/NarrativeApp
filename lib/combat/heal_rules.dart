@@ -53,5 +53,4 @@ bool healFeedsFire({
   required HealSource source,
   required bool watchfire,
   bool brimmingDraught = false,
-}) =>
-    source == HealSource.potion ? brimmingDraught : watchfire;
+}) => source == HealSource.potion ? brimmingDraught : watchfire;

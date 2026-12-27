@@ -24,6 +24,7 @@ import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -31,20 +32,25 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final saved =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: 6);
+  final saved = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  ).copyWith(floor: 6);
 
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 20; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
-  testWidgets('Climb with a climb saved asks first: no keeps it, yes ends it',
-      (tester) async {
+  testWidgets('Climb with a climb saved asks first: no keeps it, yes ends it', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final shots = Platform.environment['UX_SHOTS'];
@@ -59,29 +65,37 @@ void main() {
       addTearDown(container.dispose);
       await container.read(appLanguageProvider.notifier).setLanguage(lang);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
               key: UniqueKey(),
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerStartScreen()),
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerStartScreen(),
+            ),
+          ),
         ),
-      ));
+      );
       await settle(tester);
       expect(container.read(towerProvider).value!.run!.floor, 6);
 
       // Climb: the question, the floor named.
       await tester.tap(find.byKey(const Key('tower_climb')));
       await settle(tester);
-      final body =
-          trFor(lang, 'tower_climb_over_confirm').replaceAll('{n}', '6');
+      final body = trFor(
+        lang,
+        'tower_climb_over_confirm',
+      ).replaceAll('{n}', '6');
       expect(find.text(body), findsOneWidget, reason: lang.name);
-      expect(find.text(trFor(lang, 'tower_climb_over_title')), findsOneWidget,
-          reason: lang.name);
+      expect(
+        find.text(trFor(lang, 'tower_climb_over_title')),
+        findsOneWidget,
+        reason: lang.name,
+      );
       expect(find.byKey(const Key('tower_climb_over_yes')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: lang.name);
       if (shots != null) {
@@ -101,7 +115,9 @@ void main() {
       await settle(tester);
       expect(find.byType(RaceProfessionScreen), findsNothing);
       expect(
-          container.read(towerProvider).value!.run!.toJson(), saved.toJson());
+        container.read(towerProvider).value!.run!.toJson(),
+        saved.toJson(),
+      );
 
       // Yes: the climb ends (abandoned, banked), then the new one is chosen.
       await tester.tap(find.byKey(const Key('tower_climb')));
@@ -110,18 +126,24 @@ void main() {
       await settle(tester);
       final state = container.read(towerProvider).value!;
       expect(state.run, isNull);
-      expect(state.progress.toJson(),
-          const TowerProgress().afterRun(towerAbandon(saved)).toJson());
+      expect(
+        state.progress.toJson(),
+        const TowerProgress().afterRun(towerAbandon(saved)).toJson(),
+      );
       expect(find.byType(RaceProfessionScreen), findsOneWidget);
     }
   });
 
-  testWidgets('a descent saved: the question says its depth, not a floor',
-      (tester) async {
+  testWidgets('a descent saved: the question says its depth, not a floor', (
+    tester,
+  ) async {
     mockTts();
     final down = descentStart(
-            seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(floor: 6);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(floor: 6);
     expect(down.isDescent, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -130,14 +152,18 @@ void main() {
     });
     usePhone(tester, const Size(320, 640));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerStartScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerStartScreen())),
+    );
     await settle(tester);
     await tester.tap(find.byKey(const Key('tower_climb')));
     await settle(tester);
     expect(
-        find.text('A descent is under way at depth 6. Leave it and start a '
-            'new one? It ends and earns its marks.'),
-        findsOneWidget);
+      find.text(
+        'A descent is under way at depth 6. Leave it and start a '
+        'new one? It ends and earns its marks.',
+      ),
+      findsOneWidget,
+    );
     // A Tower's climb is what is begun here.
     expect(find.text('A new climb?'), findsOneWidget);
     expect(find.textContaining('on floor'), findsNothing);
@@ -149,7 +175,8 @@ void main() {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 780));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerStartScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerStartScreen())),
+    );
     await settle(tester);
     await tester.tap(find.byKey(const Key('tower_climb')));
     await settle(tester);

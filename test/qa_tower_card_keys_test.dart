@@ -15,29 +15,35 @@ Map<String, dynamic> _data(String name) =>
         as Map<String, dynamic>;
 
 Iterable<Map<String, dynamic>> _records(String name) => [
-      for (final v in _data(name).values)
-        if (v is Map<String, dynamic>) v
-    ];
+  for (final v in _data(name).values)
+    if (v is Map<String, dynamic>) v,
+];
 
 void main() {
   test('every skill element has Art\'s vignette', () {
     final elements = {for (final s in _records('skills')) '${s['element']}'};
     expect(elements, isNotEmpty);
     for (final e in elements) {
-      expect(towerCardArt.containsKey('skill:$e'), isTrue,
-          reason: 'a skill of element $e has no vignette in towerCardArt');
+      expect(
+        towerCardArt.containsKey('skill:$e'),
+        isTrue,
+        reason: 'a skill of element $e has no vignette in towerCardArt',
+      );
       expect(File(towerCardArt['skill:$e']!).existsSync(), isTrue, reason: e);
     }
   });
 
   test('every spell effect maps to one of Art\'s four families', () {
     final families = {
-      for (final s in _records('spells')) towerSpellFamily('${s['effect']}')
+      for (final s in _records('spells')) towerSpellFamily('${s['effect']}'),
     };
     expect(families, isNotEmpty);
     for (final f in families) {
-      expect(towerCardArt.containsKey('spell:$f'), isTrue,
-          reason: 'family $f has no vignette in towerCardArt');
+      expect(
+        towerCardArt.containsKey('spell:$f'),
+        isTrue,
+        reason: 'family $f has no vignette in towerCardArt',
+      );
     }
   });
 
@@ -52,7 +58,7 @@ void main() {
 
   test('every die size has the bone icon the card shows', () {
     final sizes = {
-      for (final d in _records('dice')) (d['faces'] as List).length
+      for (final d in _records('dice')) (d['faces'] as List).length,
     };
     final missing = <int>{};
     for (final n in sizes) {
@@ -74,8 +80,11 @@ void main() {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     expect(pubspec, contains('$towerCardsDir/'));
     for (final path in towerCardStandIn.values) {
-      expect(pubspec, contains(path.substring(0, path.lastIndexOf('/') + 1)),
-          reason: '$path is not in a declared asset folder');
+      expect(
+        pubspec,
+        contains(path.substring(0, path.lastIndexOf('/') + 1)),
+        reason: '$path is not in a declared asset folder',
+      );
     }
   });
 }

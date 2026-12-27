@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_gear_replace.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
@@ -37,11 +38,16 @@ void main() {
   TowerRun gearTable() {
     for (var seed = 1; seed < 400; seed++) {
       final won = towerAfterFight(
-          towerStart(
-              seed: seed, raceId: 'human', professionId: 'warrior', data: data),
-          data,
-          won: true,
-          healthLeft: 30);
+        towerStart(
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        ),
+        data,
+        won: true,
+        healthLeft: 30,
+      );
       if (!won.atPouchStep) continue;
       final pouches = towerPouchesOf(won, data);
       final g = pouches.indexWhere((p) => p.kind == TowerPouchKind.gear);
@@ -57,14 +63,19 @@ void main() {
     final card = table.offer.firstWhere((c) => c.kind == TowerRewardKind.gear);
     final held = table.copyWith(held: card);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(held.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(held.toJson())) as Map<String, dynamic>,
+    );
     expect(back.held, card);
     expect(table.toJson().containsKey('held'), isFalse);
     expect(TowerRun.fromJson(table.toJson()).held, isNull);
     expect(held.copyWith(clearHeld: true).held, isNull);
 
     final climbing = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final open = climbing.copyWith(fightOpen: true);
     expect(open.toJson()['fightOpen'], isTrue);
     expect(TowerRun.fromJson(open.toJson()).fightOpen, isTrue);
@@ -73,27 +84,37 @@ void main() {
     expect(towerBeginFight(open).fightOpen, isFalse);
   });
 
-  Future<ProviderContainer> open(WidgetTester t, TowerRun run,
-      {TowerFightLauncher? launcher}) async {
+  Future<ProviderContainer> open(
+    WidgetTester t,
+    TowerRun run, {
+    TowerFightLauncher? launcher,
+  }) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
-      'tutorial_enabled': false
+      'tutorial_enabled': false,
     });
     usePhone(t, const Size(400, 1600));
-    final c = ProviderContainer(overrides: [
-      if (launcher != null)
-        towerFightLauncherProvider.overrideWithValue(launcher),
-    ]);
+    final c = ProviderContainer(
+      overrides: [
+        if (launcher != null)
+          towerFightLauncherProvider.overrideWithValue(launcher),
+      ],
+    );
     addTearDown(c.dispose);
-    await t.pumpWidget(UncontrolledProviderScope(
-        container: c, child: const MaterialApp(home: TowerFloorScreen())));
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(t, rounds: 12, realMs: 30);
     return c;
   }
 
-  testWidgets('a gear card held when left: Continue shows its question',
-      (t) async {
+  testWidgets('a gear card held when left: Continue shows its question', (
+    t,
+  ) async {
     final table = gearTable();
     final card = table.offer.firstWhere((c) => c.kind == TowerRewardKind.gear);
     // Not held: the table.
@@ -107,19 +128,29 @@ void main() {
     // A table changed since (the card is no longer on it): nothing held.
     await t.pumpWidget(const SizedBox());
     await open(
-        t,
-        table.copyWith(
-            held: const TowerReward(TowerRewardKind.gear, id: 'no_such_item')));
+      t,
+      table.copyWith(
+        held: const TowerReward(TowerRewardKind.gear, id: 'no_such_item'),
+      ),
+    );
     expect(find.byType(TowerGearReplace), findsNothing);
   });
 
-  testWidgets('left on the pre-battle screen: Continue opens the fight again',
-      (t) async {
+  testWidgets('left on the pre-battle screen: Continue opens the fight again', (
+    t,
+  ) async {
     final climbing = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final seen = <TowerRun>[];
     Future<TowerFightResult?> launcher(
-        BuildContext context, TowerRun run, TowerData data) async {
+      BuildContext context,
+      TowerRun run,
+      TowerData data,
+    ) async {
       seen.add(run);
       return null; // Back before the first roll.
     }

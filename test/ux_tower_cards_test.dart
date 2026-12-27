@@ -48,20 +48,19 @@ void main() {
     (const Size(320, 640), AppLanguage.fr, 1.3, false, false),
   ]) {
     final name = '${cfg.$1.width.toInt()}-${cfg.$2.name}-x${cfg.$3}';
-    testWidgets(
-        'the Tower cards $name: ${cfg.$4 ? 'tarot' : 'rows'}, then '
+    testWidgets('the Tower cards $name: ${cfg.$4 ? 'tarot' : 'rows'}, then '
         '${cfg.$5 ? 'tarot' : 'rows'}', (tester) async {
       await tester.runAsync(loadAppFonts);
       mockTts();
       final data = towerDataFromAssets();
       final at = towerStart(
-              seed: 5,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data,
-              events: 0,
-              rules: 2)
-          .copyWith(floor: 5);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 2,
+      ).copyWith(floor: 5);
       final offer = towerOfferFor(
         seed: at.seed,
         floor: 5,
@@ -73,12 +72,16 @@ void main() {
         spells: data.spells,
       );
       var run = at.copyWith(
-          status: TowerStatus.choosing,
-          table: TowerTableKind.loot,
-          offer: offer);
+        status: TowerStatus.choosing,
+        table: TowerTableKind.loot,
+        offer: offer,
+      );
       while (towerPendingPicks(run) > 0) {
-        final picks =
-            towerStatPickOffer(run, data, hero: towerHeroOf(run, data));
+        final picks = towerStatPickOffer(
+          run,
+          data,
+          hero: towerHeroOf(run, data),
+        );
         if (picks.isEmpty) break;
         run = towerTakeStatPick(run, data, 0, offer: picks);
       }
@@ -92,8 +95,12 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(RepaintBoundary(
-          key: key, child: const ProviderScope(child: MyApp())));
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: const ProviderScope(child: MyApp()),
+        ),
+      );
 
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
@@ -120,10 +127,12 @@ void main() {
       }
 
       await settle(10);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2));
+        () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2),
+      );
       await settle(6);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
@@ -135,13 +144,22 @@ void main() {
       // Rules 2's table is the styled one (TowerStyledCard): no tarot/rows
       // choice any more (that layout was the plain table of rules 1).
       void kinds(bool tarot, String when) {
-        expect(find.byType(TowerStyledCard), findsNWidgets(offer.length),
-            reason: '$name $when: the styled cards');
-        expect(find.byType(TowerTarotCard), findsNothing,
-            reason: '$name $when');
+        expect(
+          find.byType(TowerStyledCard),
+          findsNWidgets(offer.length),
+          reason: '$name $when: the styled cards',
+        );
+        expect(
+          find.byType(TowerTarotCard),
+          findsNothing,
+          reason: '$name $when',
+        );
         expect(find.byType(TowerRowCard), findsNothing, reason: '$name $when');
-        expect(tester.takeException(), isNull,
-            reason: 'no overflow: $name $when');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'no overflow: $name $when',
+        );
       }
 
       kinds(cfg.$4, 'as the cards open');

@@ -19,8 +19,13 @@ import 'tower_styled_card.dart';
 /// a ring pulses where they meet, and the new skill's card stands under a
 /// FUSION ribbon. A tap closes it, and it closes by itself after a breath.
 /// With reduced motion only the last still frame shows.
-Future<void> towerShowFuseMoment(BuildContext context, WidgetRef ref,
-    TowerRun run, TowerData data, String recipeId) {
+Future<void> towerShowFuseMoment(
+  BuildContext context,
+  WidgetRef ref,
+  TowerRun run,
+  TowerData data,
+  String recipeId,
+) {
   final recipe = towerFuseRecipeOf(recipeId, data);
   if (recipe == null) return Future.value();
   final reduced = MediaQuery.of(context).disableAnimations;
@@ -32,8 +37,13 @@ Future<void> towerShowFuseMoment(BuildContext context, WidgetRef ref,
       reduced: reduced,
       first: towerStyledCardFor(ref, run, data, skill(recipe.inputs[0])),
       second: towerStyledCardFor(ref, run, data, skill(recipe.inputs[1])),
-      result: towerStyledCardFor(ref, run, data, skill(recipe.result),
-          key: const Key('tower_fuse_result')),
+      result: towerStyledCardFor(
+        ref,
+        run,
+        data,
+        skill(recipe.result),
+        key: const Key('tower_fuse_result'),
+      ),
       word: tr(ref, 'tower_fuse_done'),
     ),
   );
@@ -63,7 +73,10 @@ class _FuseMomentState extends State<_FuseMoment>
   // Together (0 to .4), the ring (.3 to .7), the new card (.55 to 1), then
   // a breath held before it closes.
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: Motion.slow * 4, value: widget.reduced ? 1 : 0);
+    vsync: this,
+    duration: Motion.slow * 4,
+    value: widget.reduced ? 1 : 0,
+  );
 
   @override
   void initState() {
@@ -93,9 +106,10 @@ class _FuseMomentState extends State<_FuseMoment>
   }
 
   Widget _sized(Widget card, double width) => SizedBox(
-      width: width,
-      height: width * towerStyledCardHeight / towerStyledCardWidth,
-      child: FittedBox(child: card));
+    width: width,
+    height: width * towerStyledCardHeight / towerStyledCardWidth,
+    child: FittedBox(child: card),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -112,8 +126,9 @@ class _FuseMomentState extends State<_FuseMoment>
               final t = _c.value;
               final together = Curves.easeInOut.transform((t / .4).clamp(0, 1));
               final ring = ((t - .3) / .4).clamp(0.0, 1.0);
-              final born = Curves.easeOutBack
-                  .transform(((t - .55) / .45).clamp(0.0, 1.0));
+              final born = Curves.easeOutBack.transform(
+                ((t - .55) / .45).clamp(0.0, 1.0),
+              );
               final apart = (1 - together) * 150;
               return SizedBox(
                 width: 320,
@@ -123,41 +138,54 @@ class _FuseMomentState extends State<_FuseMoment>
                   children: [
                     if (born < 1) ...[
                       Transform.translate(
-                          offset: Offset(-apart, 0),
-                          child: Opacity(
-                              opacity: (1 - born).clamp(0.0, 1.0),
-                              child: _sized(widget.first, small))),
+                        offset: Offset(-apart, 0),
+                        child: Opacity(
+                          opacity: (1 - born).clamp(0.0, 1.0),
+                          child: _sized(widget.first, small),
+                        ),
+                      ),
                       Transform.translate(
-                          offset: Offset(apart, 0),
-                          child: Opacity(
-                              opacity: (1 - born).clamp(0.0, 1.0),
-                              child: _sized(widget.second, small))),
+                        offset: Offset(apart, 0),
+                        child: Opacity(
+                          opacity: (1 - born).clamp(0.0, 1.0),
+                          child: _sized(widget.second, small),
+                        ),
+                      ),
                     ],
                     if (ring > 0 && ring < 1)
                       CustomPaint(
-                          size: const Size(320, 320),
-                          painter: _RingPainter(ring)),
+                        size: const Size(320, 320),
+                        painter: _RingPainter(ring),
+                      ),
                     if (born > 0)
                       Transform.scale(
-                          scale: .8 + .2 * born,
-                          child: Opacity(
-                              opacity: born.clamp(0.0, 1.0),
-                              child: _sized(widget.result, big))),
+                        scale: .8 + .2 * born,
+                        child: Opacity(
+                          opacity: born.clamp(0.0, 1.0),
+                          child: _sized(widget.result, big),
+                        ),
+                      ),
                     if (born > .6)
                       Positioned(
                         bottom: 0,
                         child: Container(
                           key: const Key('tower_fuse_ribbon'),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 4),
+                            horizontal: 14,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: inkPaper,
                             border: Border.all(color: inkBlack, width: 2),
                           ),
-                          child: Text(widget.word,
-                              maxLines: 1,
-                              style: inkDisplay(15, inkBlack)
-                                  .copyWith(letterSpacing: 2)),
+                          child: Text(
+                            widget.word,
+                            maxLines: 1,
+                            style: inkDisplay(
+                              15,
+                              inkBlack,
+                            ).copyWith(letterSpacing: 2),
+                          ),
                         ),
                       ),
                   ],
@@ -181,19 +209,21 @@ class _RingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = 30 + 110 * Curves.easeOut.transform(t);
     canvas.drawCircle(
-        size.center(Offset.zero),
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4 * (1 - t) + 1
-          ..color = inkGold.withValues(alpha: 1 - t));
+      size.center(Offset.zero),
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4 * (1 - t) + 1
+        ..color = inkGold.withValues(alpha: 1 - t),
+    );
     canvas.drawCircle(
-        size.center(Offset.zero),
-        r * .7 + math.sin(t * math.pi) * 6,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = inkGold.withValues(alpha: .6 * (1 - t)));
+      size.center(Offset.zero),
+      r * .7 + math.sin(t * math.pi) * 6,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = inkGold.withValues(alpha: .6 * (1 - t)),
+    );
   }
 
   @override

@@ -42,7 +42,9 @@ void main() {
 
     test('the world gives its places a stage: halls inside, land outside', () {
       final world = Geography.parse(
-          geography: _asset('geography.json'), biomes: _asset('biomes.json'));
+        geography: _asset('geography.json'),
+        biomes: _asset('biomes.json'),
+      );
       // The prison, the sewers and the cathedral are halls...
       for (final id in [
         'alster_black_hold',
@@ -58,8 +60,11 @@ void main() {
       for (final place in world.places.values) {
         if (!place.isSpot) continue;
         final name = world.stageNameOf(place.id);
-        expect(name.isEmpty || fightStageFromName(name) != null, isTrue,
-            reason: '${place.id}: $name');
+        expect(
+          name.isEmpty || fightStageFromName(name) != null,
+          isTrue,
+          reason: '${place.id}: $name',
+        );
       }
       expect(world.stageNameOf('white_wells'), 'dunes');
       expect(world.stageNameOf('akagiri'), 'terraces');
@@ -76,8 +81,11 @@ void main() {
         expect(anomaly.stages, isNotEmpty, reason: anomaly.id);
         for (final lang in AppLanguage.values) {
           final name = trFor(lang, 'anomaly_${anomaly.id}');
-          expect(name, isNot('anomaly_${anomaly.id}'),
-              reason: '${anomaly.id} in ${lang.name}');
+          expect(
+            name,
+            isNot('anomaly_${anomaly.id}'),
+            reason: '${anomaly.id} in ${lang.name}',
+          );
         }
       }
       expect(fieldAnomalyById('sandstorm'), isNotNull);
@@ -92,28 +100,38 @@ void main() {
               .fold<double>(0, (a, b) => a + b);
           expect(total, greaterThan(0), reason: '${stage.name} under $sky');
         }
-        expect(trFor(AppLanguage.en, 'stage_${stage.name}'),
-            isNot('stage_${stage.name}'));
-        expect(trFor(AppLanguage.fr, 'stage_${stage.name}'),
-            isNot('stage_${stage.name}'));
+        expect(
+          trFor(AppLanguage.en, 'stage_${stage.name}'),
+          isNot('stage_${stage.name}'),
+        );
+        expect(
+          trFor(AppLanguage.fr, 'stage_${stage.name}'),
+          isNot('stage_${stage.name}'),
+        );
       }
     });
 
-    test('the sky decides: a thunderstorm needs rain, a sandstorm likes dust',
-        () {
-      final thunder = _anomaly('thunderstorm');
-      expect(thunder.weightUnder(FightStage.fields, WeatherKind.rain),
-          greaterThan(0));
-      expect(thunder.weightUnder(FightStage.fields, WeatherKind.clear), 0);
-      expect(thunder.weightUnder(FightStage.fields, null), 0);
-      // Not on a stage it does not belong to, whatever the sky.
-      expect(thunder.weightUnder(FightStage.dunes, WeatherKind.rain), 0);
+    test(
+      'the sky decides: a thunderstorm needs rain, a sandstorm likes dust',
+      () {
+        final thunder = _anomaly('thunderstorm');
+        expect(
+          thunder.weightUnder(FightStage.fields, WeatherKind.rain),
+          greaterThan(0),
+        );
+        expect(thunder.weightUnder(FightStage.fields, WeatherKind.clear), 0);
+        expect(thunder.weightUnder(FightStage.fields, null), 0);
+        // Not on a stage it does not belong to, whatever the sky.
+        expect(thunder.weightUnder(FightStage.dunes, WeatherKind.rain), 0);
 
-      final sand = _anomaly('sandstorm');
-      expect(sand.weightUnder(FightStage.dunes, WeatherKind.dust),
-          greaterThan(sand.weightUnder(FightStage.dunes, null)));
-      expect(sand.weightUnder(FightStage.dunes, null), greaterThan(0));
-    });
+        final sand = _anomaly('sandstorm');
+        expect(
+          sand.weightUnder(FightStage.dunes, WeatherKind.dust),
+          greaterThan(sand.weightUnder(FightStage.dunes, null)),
+        );
+        expect(sand.weightUnder(FightStage.dunes, null), greaterThan(0));
+      },
+    );
 
     test('nothing under a roof comes of the sky', () {
       for (final anomaly in fieldAnomalies) {
@@ -143,13 +161,14 @@ void main() {
         expect(anomaly.perception, inInclusiveRange(0, 5), reason: anomaly.id);
         // Something has to happen.
         expect(
-            tick != null ||
-                anomaly.elements.isNotEmpty ||
-                anomaly.sideElements.isNotEmpty ||
-                anomaly.sideDamage != 1 ||
-                anomaly.perception > 0,
-            isTrue,
-            reason: anomaly.id);
+          tick != null ||
+              anomaly.elements.isNotEmpty ||
+              anomaly.sideElements.isNotEmpty ||
+              anomaly.sideDamage != 1 ||
+              anomaly.perception > 0,
+          isTrue,
+          reason: anomaly.id,
+        );
       }
     });
 
@@ -157,20 +176,28 @@ void main() {
       for (final anomaly in fieldAnomalies) {
         if (anomaly.shared) continue;
         expect(
-            anomaly.tick != null ||
-                anomaly.sideElements.isNotEmpty ||
-                anomaly.sideDamage != 1,
-            isTrue,
-            reason: '${anomaly.id} picks a side but nothing falls on it');
+          anomaly.tick != null ||
+              anomaly.sideElements.isNotEmpty ||
+              anomaly.sideDamage != 1,
+          isTrue,
+          reason: '${anomaly.id} picks a side but nothing falls on it',
+        );
       }
     });
   });
 
   group('a plan', () {
-    FieldAnomalyPlan plan(String id, AnomalySide side,
-            {int onset = 3, int rounds = 2}) =>
-        FieldAnomalyPlan(
-            anomaly: _anomaly(id), side: side, onset: onset, rounds: rounds);
+    FieldAnomalyPlan plan(
+      String id,
+      AnomalySide side, {
+      int onset = 3,
+      int rounds = 2,
+    }) => FieldAnomalyPlan(
+      anomaly: _anomaly(id),
+      side: side,
+      onset: onset,
+      rounds: rounds,
+    );
 
     test('is announced a round ahead, lasts its rounds, then is over', () {
       final p = plan('sandstorm', AnomalySide.both);
@@ -206,18 +233,20 @@ void main() {
       expect(p.helpsParty, isNull);
     });
 
-    test('a hurtful anomaly slows the side it falls on, and only that side',
-        () {
-      final onEnemies = plan('flash_flood', AnomalySide.enemies);
-      // Water 1.3 for everyone; the enemies deal 0.85 of it besides.
-      expect(onEnemies.damage(20, 'Water', byParty: true, round: 3), 26);
-      expect(onEnemies.damage(20, 'Water', byParty: false, round: 3), 22);
-      expect(onEnemies.helpsParty, isTrue);
-      final onParty = plan('flash_flood', AnomalySide.party);
-      expect(onParty.damage(20, 'Water', byParty: true, round: 3), 22);
-      expect(onParty.damage(20, 'Water', byParty: false, round: 3), 26);
-      expect(onParty.helpsParty, isFalse);
-    });
+    test(
+      'a hurtful anomaly slows the side it falls on, and only that side',
+      () {
+        final onEnemies = plan('flash_flood', AnomalySide.enemies);
+        // Water 1.3 for everyone; the enemies deal 0.85 of it besides.
+        expect(onEnemies.damage(20, 'Water', byParty: true, round: 3), 26);
+        expect(onEnemies.damage(20, 'Water', byParty: false, round: 3), 22);
+        expect(onEnemies.helpsParty, isTrue);
+        final onParty = plan('flash_flood', AnomalySide.party);
+        expect(onParty.damage(20, 'Water', byParty: true, round: 3), 22);
+        expect(onParty.damage(20, 'Water', byParty: false, round: 3), 26);
+        expect(onParty.helpsParty, isFalse);
+      },
+    );
 
     test('a boon spurs the side it falls on, and only that side', () {
       final wind = plan('tailwind', AnomalySide.party);
@@ -267,9 +296,10 @@ void main() {
       var met = 0;
       for (var i = 0; i < 2000; i++) {
         if (rollFieldAnomaly(
-                stage: FightStage.dunes,
-                sky: WeatherKind.dust,
-                random: random) !=
+              stage: FightStage.dunes,
+              sky: WeatherKind.dust,
+              random: random,
+            ) !=
             null) {
           met++;
         }
@@ -281,37 +311,51 @@ void main() {
       final random = Random(1);
       for (var i = 0; i < 100; i++) {
         expect(
-            rollFieldAnomaly(
-                stage: FightStage.fields, sky: null, random: random, chance: 0),
-            isNull);
+          rollFieldAnomaly(
+            stage: FightStage.fields,
+            sky: null,
+            random: random,
+            chance: 0,
+          ),
+          isNull,
+        );
         expect(
-            rollFieldAnomaly(
-                stage: FightStage.fields, sky: null, random: random, chance: 1),
-            isNotNull);
+          rollFieldAnomaly(
+            stage: FightStage.fields,
+            sky: null,
+            random: random,
+            chance: 1,
+          ),
+          isNotNull,
+        );
       }
     });
 
-    test('a rolled anomaly fits its stage and breaks after the first round',
-        () {
-      final random = Random(7);
-      for (final stage in FightStage.values) {
-        for (var i = 0; i < 200; i++) {
-          final p = pickFieldAnomaly(
+    test(
+      'a rolled anomaly fits its stage and breaks after the first round',
+      () {
+        final random = Random(7);
+        for (final stage in FightStage.values) {
+          for (var i = 0; i < 200; i++) {
+            final p = pickFieldAnomaly(
               stage: stage,
               sky: WeatherKind.values[i % WeatherKind.values.length],
-              random: random)!;
-          // Its own, or the older stage's it is kin to (v1.688).
-          expect(
+              random: random,
+            )!;
+            // Its own, or the older stage's it is kin to (v1.688).
+            expect(
               p.anomaly.stages.contains(stage) ||
                   p.anomaly.stages.contains(stage.kin),
               isTrue,
-              reason: '${stage.name}: ${p.anomaly.id}');
-          expect(p.onset, inInclusiveRange(2, 4));
-          expect(p.rounds, inInclusiveRange(2, 3));
-          expect(p.side == AnomalySide.both, p.anomaly.shared);
+              reason: '${stage.name}: ${p.anomaly.id}',
+            );
+            expect(p.onset, inInclusiveRange(2, 4));
+            expect(p.rounds, inInclusiveRange(2, 3));
+            expect(p.side == AnomalySide.both, p.anomaly.shared);
+          }
         }
-      }
-    });
+      },
+    );
 
     test('a side-picking anomaly falls on either side across fights', () {
       final random = Random(3);
@@ -352,8 +396,11 @@ void main() {
     });
 
     test('a choice that names nothing leaves the ground to the place', () {
-      final choice = StoryChoice.fromJson(
-          {'text': 'Fight on', 'next_id': '100', 'triggerEnemyId': 'x'});
+      final choice = StoryChoice.fromJson({
+        'text': 'Fight on',
+        'next_id': '100',
+        'triggerEnemyId': 'x',
+      });
       final modifiers = EncounterModifiers.fromChoice(choice);
       expect(modifiers.forcedAnomaly, isNull);
       expect(modifiers.forcedStage, isNull);
@@ -371,10 +418,11 @@ void main() {
 
     test('every story choice that names a ground names a real one', () {
       final story = jsonDecode(
-              File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+        File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       for (final raw in story.values) {
-        final choices = ((raw as Map<String, dynamic>)['choices'] as List?)
+        final choices =
+            ((raw as Map<String, dynamic>)['choices'] as List?)
                 ?.cast<Map<String, dynamic>>() ??
             const [];
         for (final choice in choices) {
@@ -397,8 +445,10 @@ void main() {
     expect(fightStageOf(null, ship: true, indoors: true), FightStage.shipDeck);
     expect(fightStageOf(BiomePattern.dunes, town: true), FightStage.cityRoad);
     // Indoors in a town is a hall.
-    expect(fightStageOf(BiomePattern.dunes, town: true, indoors: true),
-        FightStage.hall);
+    expect(
+      fightStageOf(BiomePattern.dunes, town: true, indoors: true),
+      FightStage.hall,
+    );
     expect(fightStageOf(BiomePattern.dunes), FightStage.dunes);
     expect(fightStageFromName('cityRoad'), FightStage.cityRoad);
     expect(fightStageFromName('shipDeck'), FightStage.shipDeck);
@@ -424,34 +474,41 @@ void main() {
         // Only there: not on the older stage it is kin to.
         expect(own.weightUnder(stage.kin, null), 0, reason: id);
         // The kin's anomalies come too.
-        final kinOnes = fieldAnomalies.where((a) =>
-            a.stages.contains(stage.kin) && a.weightUnder(stage, null) > 0);
+        final kinOnes = fieldAnomalies.where(
+          (a) => a.stages.contains(stage.kin) && a.weightUnder(stage, null) > 0,
+        );
         expect(kinOnes, isNotEmpty, reason: stage.name);
       }
     });
 
     test("a land crossing's fight: its road's terrain, else its biome", () {
-      expect(landRouteStage(terrain: 'desert', biome: 'desert'),
-          FightStage.caravanRoad);
+      expect(
+        landRouteStage(terrain: 'desert', biome: 'desert'),
+        FightStage.caravanRoad,
+      );
       expect(landRouteStage(terrain: 'mountain'), FightStage.pass);
       expect(landRouteStage(terrain: 'forest'), FightStage.woods);
       expect(landRouteStage(terrain: 'fen'), FightStage.reeds);
-      expect(landRouteStage(terrain: 'ruins', biome: 'ashlands'),
-          FightStage.ruins);
+      expect(
+        landRouteStage(terrain: 'ruins', biome: 'ashlands'),
+        FightStage.ruins,
+      );
       expect(landRouteStage(biome: 'tear'), FightStage.glass);
       expect(landRouteStage(), isNull);
       // Every route on file has its stage.
       final routes = jsonDecode(
-              File('assets/gamedata/land_routes.json').readAsStringSync())
-          as Map<String, dynamic>;
+        File('assets/gamedata/land_routes.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       for (final MapEntry(:key, :value) in routes.entries) {
         final r = value as Map<String, dynamic>;
         expect(
-            landRouteStage(
-                terrain: r['terrain']?.toString() ?? '',
-                biome: r['biome']?.toString() ?? ''),
-            isNotNull,
-            reason: key);
+          landRouteStage(
+            terrain: r['terrain']?.toString() ?? '',
+            biome: r['biome']?.toString() ?? '',
+          ),
+          isNotNull,
+          reason: key,
+        );
       }
     });
   });

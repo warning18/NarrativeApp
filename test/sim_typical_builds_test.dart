@@ -9,8 +9,9 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 
 void main() {
   test('every typical build loads as a PlayerSession, faces by die', () {
-    final builds = jsonDecode(File('docs/simulation/typical-player-builds.json')
-        .readAsStringSync()) as Map<String, dynamic>;
+    final builds = jsonDecode(
+      File('docs/simulation/typical-player-builds.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     var count = 0;
     for (final MapEntry(key: fight, value: entry) in builds.entries) {
       final byProfession = (entry as Map)['byProfession'] as Map;

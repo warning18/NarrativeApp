@@ -12,8 +12,12 @@ import 'ink_palette.dart';
 /// A shield icon and a number. [after], when it differs from [value], is
 /// what the number will be once the blows read this round have landed.
 class InkArmourChip extends StatelessWidget {
-  const InkArmourChip(
-      {super.key, required this.value, this.after, this.tip = ''});
+  const InkArmourChip({
+    super.key,
+    required this.value,
+    this.after,
+    this.tip = '',
+  });
 
   final int value;
   final int? after;
@@ -27,18 +31,29 @@ class InkArmourChip extends StatelessWidget {
     final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       decoration: BoxDecoration(
-          color: inkBlack, border: Border.all(color: inkPaper, width: 1.5)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.shield_outlined,
-            size: IconSize.inline, color: inkGuardLight),
-        const SizedBox(width: 4),
-        Text(drain ? '$value » $after' : '$value',
+        color: inkBlack,
+        border: Border.all(color: inkPaper, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.shield_outlined,
+            size: IconSize.inline,
+            color: inkGuardLight,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            drain ? '$value » $after' : '$value',
             style: const TextStyle(
-                fontFamily: InkFonts.display,
-                fontSize: 12,
-                height: 1,
-                color: inkPaper)),
-      ]),
+              fontFamily: InkFonts.display,
+              fontSize: 12,
+              height: 1,
+              color: inkPaper,
+            ),
+          ),
+        ],
+      ),
     );
     return tip.isEmpty ? chip : Tooltip(message: tip, child: chip);
   }

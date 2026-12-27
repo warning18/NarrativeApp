@@ -32,6 +32,7 @@ void main() {
 
 Future<ui.Image> tester(List<int> bytes) async {
   final codec = await ui.instantiateImageCodec(
-      bytes is Uint8List ? bytes : Uint8List.fromList(bytes));
+    bytes is Uint8List ? bytes : Uint8List.fromList(bytes),
+  );
   return (await codec.getNextFrame()).image;
 }

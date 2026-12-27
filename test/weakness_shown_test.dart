@@ -19,38 +19,52 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) => Map<String, dynamic>.from(
-    (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map);
+  (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
+          as Map<String, dynamic>)[id]
+      as Map,
+);
 
 void main() {
-  testWidgets('a foe never met shows its weaknesses from the start',
-      (tester) async {
+  testWidgets('a foe never met shows its weaknesses from the start', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     // No kill of its kind, and the starting Perception: before v1.994 the
     // weakness stayed hidden until a hit found it.
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die', 'flame_die'],
-          'equippedDiceId': 'starter_die',
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die', 'flame_die'],
+              'equippedDiceId': 'starter_die',
+            }),
+          ),
+    );
     final rat = {
       ..._enemy('harbor_rat'),
       'weakTo': ['Fire'],
@@ -58,15 +72,19 @@ void main() {
     };
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<bool>(
+        .push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                  enemyId: 'harbor_rat',
-                  enemy: rat,
-                  modifiers: const EncounterModifiers(
-                      forcedCondition: BattlefieldCondition.highGround,
-                      forcedGoal: FightGoal.slay,
-                      forcedAffixes: [EnemyAffix.packLeader]),
-                )));
+              enemyId: 'harbor_rat',
+              enemy: rat,
+              modifiers: const EncounterModifiers(
+                forcedCondition: BattlefieldCondition.highGround,
+                forcedGoal: FightGoal.slay,
+                forcedAffixes: [EnemyAffix.packLeader],
+              ),
+            ),
+          ),
+        );
     await settleApp(tester);
     expect(find.textContaining('Known weaknesses: Fire'), findsOneWidget);
     expect(tester.takeException(), isNull);

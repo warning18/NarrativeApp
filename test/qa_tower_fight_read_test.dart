@@ -134,9 +134,9 @@ final _figureText = RegExp(r'^[−-](\d+)$');
 final _dieText = RegExp(r'^\D+ [−-](\d+)$');
 
 String? _keyOf(Widget w) => switch (w.key) {
-      ValueKey<String>(:final value) => value,
-      _ => null,
-    };
+  ValueKey<String>(:final value) => value,
+  _ => null,
+};
 
 /// What makes an arrow: the widget, its drawn line, or the threat's key.
 String? _arrowOf(Widget w) {
@@ -179,11 +179,13 @@ class _Bar {
   }
 
   /// The signs as letters: P poison, S stun, W weaken.
-  String get signs => '${poison ? 'P' : ''}${stun ? 'S' : ''}'
+  String get signs =>
+      '${poison ? 'P' : ''}${stun ? 'S' : ''}'
       '${stripes ? 'W' : ''}';
 
   @override
-  String toString() => '$hp${figure == null ? '' : ' −$figure'}'
+  String toString() =>
+      '$hp${figure == null ? '' : ' −$figure'}'
       '${pale ? '~' : ''}${signs.isEmpty ? '' : ' $signs'}'
       '${tick ? '\'' : ''}';
 }
@@ -220,12 +222,7 @@ class _Read {
           '${c.view.stunned ? ' zz' : ''}${c.view.locked ? ' L' : ''}';
     }
 
-    return '$look | ${[
-      for (final e in bars.entries) '${e.key}: ${e.value}'
-    ].join(', ')} | ${[
-      for (final e in chips.entries)
-        '${eyes[e.key]?.name[0] ?? '-'}/${chip(e.value)}'
-    ].join(', ')} | die ${die.join(' ')}${picked ? ' picked' : ''}'
+    return '$look | ${[for (final e in bars.entries) '${e.key}: ${e.value}'].join(', ')} | ${[for (final e in chips.entries) '${eyes[e.key]?.name[0] ?? '-'}/${chip(e.value)}'].join(', ')} | die ${die.join(' ')}${picked ? ' picked' : ''}'
         '${kept ? ' kept' : ''}'
         '${armour == null ? '' : ' | armour ${armour!.value}${armour!.after == null || armour!.after == armour!.value ? '' : ' » ${armour!.after}'}'}'
         '${arrows.isEmpty ? '' : ' ARROWS $arrows'}';
@@ -287,10 +284,11 @@ _Read _read(WidgetTester tester, FoesLook look) {
       out.kept = true;
     } else if (key == 'die_tile_$_hero') {
       out.die = [
-        for (final t in find
-            .descendant(of: find.byWidget(w), matching: find.byType(Text))
-            .evaluate())
-          if ((t.widget as Text).data case final String s when s.isNotEmpty) s
+        for (final t
+            in find
+                .descendant(of: find.byWidget(w), matching: find.byType(Text))
+                .evaluate())
+          if ((t.widget as Text).data case final String s when s.isNotEmpty) s,
       ];
     }
   }
@@ -326,9 +324,11 @@ class _Watch {
     final error = tester.takeException();
     if (error == null) return;
     final at = log.length - 1;
-    fail('$name: the frame after step $at '
-        '(${at < 0 ? 'the first' : _phaseOf(log[at].look)}) raised an error: '
-        '${'$error'.split('\n').take(3).join(' ')}');
+    fail(
+      '$name: the frame after step $at '
+      '(${at < 0 ? 'the first' : _phaseOf(log[at].look)}) raised an error: '
+      '${'$error'.split('\n').take(3).join(' ')}',
+    );
   }
 
   /// The screen now (not a step of the watch).
@@ -340,9 +340,11 @@ class _Watch {
     final at = log.indexWhere((r) => r.arrows.isNotEmpty);
     if (at >= 0) {
       final r = log[at];
-      fail('$name: an arrow is on screen in a Tower fight at step $at '
-          '(${at * 50} ms): ${r.arrows.join(', ')}; the screen then: '
-          '${_phaseOf(r.look)}. ${foesPicture(fight.trace)}');
+      fail(
+        '$name: an arrow is on screen in a Tower fight at step $at '
+        '(${at * 50} ms): ${r.arrows.join(', ')}; the screen then: '
+        '${_phaseOf(r.look)}. ${foesPicture(fight.trace)}',
+      );
     }
   }
 
@@ -375,18 +377,20 @@ class _Watch {
 
   /// A foe's plate, by its bar (the die under it has a tap of its own).
   Finder slot(String foe) => find.descendant(
-      of: find.byKey(Key('enemy_slot_$foe')), matching: find.byType(InkHpBar));
+    of: find.byKey(Key('enemy_slot_$foe')),
+    matching: find.byType(InkHpBar),
+  );
 }
 
 String _phaseOf(FoesLook l) => [
-      if (l.banner) 'the foes\' throw',
-      if (l.acting) 'a foe acting',
-      if (l.between && !l.acting) 'the beat between two foes',
-      if (l.inAir) 'the player\'s dice in the air',
-      if (l.faced && !l.decision) 'the dice just landed',
-      if (l.decision) 'Reroll and Confirm up',
-      if (!l.foesTurn && !l.hand) 'the board waiting',
-    ].join(', ');
+  if (l.banner) 'the foes\' throw',
+  if (l.acting) 'a foe acting',
+  if (l.between && !l.acting) 'the beat between two foes',
+  if (l.inAir) 'the player\'s dice in the air',
+  if (l.faced && !l.decision) 'the dice just landed',
+  if (l.decision) 'Reroll and Confirm up',
+  if (!l.foesTurn && !l.hand) 'the board waiting',
+].join(', ');
 
 Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
@@ -404,75 +408,79 @@ Map<String, Object> _prefs({
   String speed = 'normal',
   int armour = 0,
   bool meter = false,
-}) =>
-    {
-      // The player's "try the armour meter" setting (tower_armour_try.dart).
-      if (meter) 'armour_meter_try': true,
-      'combat_dice_speed': speed,
-      'gamedb_enemies': jsonEncode({
-        for (final e in _table('enemies').entries)
-          e.key: {
-            ...(e.value as Map<String, dynamic>),
-            // No foe falls in the rounds watched.
-            'maxHealth': 400,
-            if (guile != null) 'guile': guile,
-            if (damage != null) 'damage': damage,
-            if (moves != null)
-              'skillMoves': [
-                for (final m in moves)
-                  {
-                    'skillID': m,
-                    'condition': 'Chance',
-                    'requiredElement': 'None',
-                    'chance': 100 ~/ moves.length,
-                    'healthThreshold': 0,
-                    'priority': 1,
-                  },
-              ],
-          },
-      }),
-      if (perception != 0 || armour != 0)
-        'gamedb_races': jsonEncode({
-          for (final e in _table('races').entries)
-            e.key: {
-              ...(e.value as Map<String, dynamic>),
-              'bonusPerception': perception,
-              if (armour != 0) 'bonusBaseArmor': armour,
-            },
-        }),
-      if (technique != null)
-        'gamedb_skills': jsonEncode({
-          for (final e in _table('skills').entries)
-            e.key: {
-              ...(e.value as Map<String, dynamic>),
-              // Every technique but the Shield Bash (its own stun) and the
-              // foes' moves.
-              if (e.key != 'warrior_shield_bash' &&
-                  !const ['heavy_windup', 'brace'].contains(e.key)) ...{
-                'inflictsStatus': technique,
-                'statusDuration': 2,
-                'statusMagnitude': technique == 'Poison' ? 2 : 30,
+}) => {
+  // The player's "try the armour meter" setting (tower_armour_try.dart).
+  if (meter) 'armour_meter_try': true,
+  'combat_dice_speed': speed,
+  'gamedb_enemies': jsonEncode({
+    for (final e in _table('enemies').entries)
+      e.key: {
+        ...(e.value as Map<String, dynamic>),
+        // No foe falls in the rounds watched.
+        'maxHealth': 400,
+        if (guile != null) 'guile': guile,
+        if (damage != null) 'damage': damage,
+        if (moves != null)
+          'skillMoves': [
+            for (final m in moves)
+              {
+                'skillID': m,
+                'condition': 'Chance',
+                'requiredElement': 'None',
+                'chance': 100 ~/ moves.length,
+                'healthThreshold': 0,
+                'priority': 1,
               },
-            },
-        }),
-    };
+          ],
+      },
+  }),
+  if (perception != 0 || armour != 0)
+    'gamedb_races': jsonEncode({
+      for (final e in _table('races').entries)
+        e.key: {
+          ...(e.value as Map<String, dynamic>),
+          'bonusPerception': perception,
+          if (armour != 0) 'bonusBaseArmor': armour,
+        },
+    }),
+  if (technique != null)
+    'gamedb_skills': jsonEncode({
+      for (final e in _table('skills').entries)
+        e.key: {
+          ...(e.value as Map<String, dynamic>),
+          // Every technique but the Shield Bash (its own stun) and the
+          // foes' moves.
+          if (e.key != 'warrior_shield_bash' &&
+              !const ['heavy_windup', 'brace'].contains(e.key)) ...{
+            'inflictsStatus': technique,
+            'statusDuration': 2,
+            'statusMagnitude': technique == 'Poison' ? 2 : 30,
+          },
+        },
+    }),
+};
 
-Future<_Watch> _open(WidgetTester tester, String name,
-    {int floor = foesPlainFloor,
-    bool ambush = false,
-    int rules = 17,
-    String profession = 'warrior',
-    Map<String, Object>? prefs}) async {
+Future<_Watch> _open(
+  WidgetTester tester,
+  String name, {
+  int floor = foesPlainFloor,
+  bool ambush = false,
+  int rules = 17,
+  String profession = 'warrior',
+  Map<String, Object>? prefs,
+}) async {
   addTearDown(() => closeFoesApp(tester));
-  final fight = await openFoesFight(tester,
-      floor: floor,
-      ambush: ambush,
-      professionId: profession,
-      prepare: rules == 17
-          ? null
-          : (run) => TowerRun.fromJson({...run.toJson(), 'rules': rules}),
-      fightSeed: foesRealDice ? _realSeeds[name] ?? foesRealSeed : null,
-      extraPrefs: prefs ?? _prefs());
+  final fight = await openFoesFight(
+    tester,
+    floor: floor,
+    ambush: ambush,
+    professionId: profession,
+    prepare: rules == 17
+        ? null
+        : (run) => TowerRun.fromJson({...run.toJson(), 'rules': rules}),
+    fightSeed: foesRealDice ? _realSeeds[name] ?? foesRealSeed : null,
+    extraPrefs: prefs ?? _prefs(),
+  );
   return _Watch(tester, fight, name);
 }
 
@@ -521,75 +529,110 @@ void runCases({required bool real}) {
 
   group('1. no arrow in a Tower fight', () {
     testWidgets(
-        'a plain floor of two foes, two rounds: the throw, the roll, a die '
-        'picked and aimed at the other foe, Confirm, the foes one by one',
-        (tester) async {
-      const name = 'Plain floor';
-      // Perception 2 over the foes' guile: who is struck is read and no
-      // more, the read the dashed arrow was drawn at.
-      final w = await _open(tester, name, prefs: _prefs(perception: 2));
-      var pickedSteps = 0, aimedSteps = 0;
-      for (var round = 0; round < 2; round++) {
-        await w.roll();
-        // The die picked (its gold frame), then aimed at the other foe (a
-        // tap on its plate), a few steps each: where the aim line was drawn.
-        await w.tap(w.dieTile);
-        for (var i = 0; i < 6; i++) {
-          if (w.now.picked) pickedSteps++;
-          await w.fight.step();
-        }
-        final before = w.now;
-        await w.tap(w.slot(_foeB));
-        for (var i = 0; i < 6; i++) {
-          final r = w.now;
-          if (r.bars[_foeB]?.figure != null &&
-              before.bars[_foeB]?.figure == null) {
-            aimedSteps++;
+      'a plain floor of two foes, two rounds: the throw, the roll, a die '
+      'picked and aimed at the other foe, Confirm, the foes one by one',
+      (tester) async {
+        const name = 'Plain floor';
+        // Perception 2 over the foes' guile: who is struck is read and no
+        // more, the read the dashed arrow was drawn at.
+        final w = await _open(tester, name, prefs: _prefs(perception: 2));
+        var pickedSteps = 0, aimedSteps = 0;
+        for (var round = 0; round < 2; round++) {
+          await w.roll();
+          // The die picked (its gold frame), then aimed at the other foe (a
+          // tap on its plate), a few steps each: where the aim line was drawn.
+          await w.tap(w.dieTile);
+          for (var i = 0; i < 6; i++) {
+            if (w.now.picked) pickedSteps++;
+            await w.fight.step();
           }
-          await w.fight.step();
+          final before = w.now;
+          await w.tap(w.slot(_foeB));
+          for (var i = 0; i < 6; i++) {
+            final r = w.now;
+            if (r.bars[_foeB]?.figure != null &&
+                before.bars[_foeB]?.figure == null) {
+              aimedSteps++;
+            }
+            await w.fight.step();
+          }
+          await w.confirm();
+          await w.foesTurn();
         }
-        await w.confirm();
-        await w.foesTurn();
-      }
-      final trace = w.fight.trace;
-      final seen = foesPicture(trace);
-      // The phases were really on screen.
-      int count(bool Function(FoesLook) test) => trace.where(test).length;
-      expect(count((l) => l.banner), greaterThanOrEqualTo(60),
-          reason: '$name: three throws of the foes\' dice were not seen '
-              '(the first, and one after each round). $seen');
-      expect(count((l) => l.acting), greaterThanOrEqualTo(40),
-          reason: '$name: the foes were not seen acting. $seen');
-      expect(count((l) => l.between && !l.acting), greaterThan(0),
-          reason: '$name: the beat between two foes was not seen. $seen');
-      expect(count((l) => l.inAir), greaterThan(10),
-          reason: '$name: the player\'s dice were not seen in the air. $seen');
-      expect(count((l) => l.faced && !l.decision && !l.inAir), greaterThan(2),
-          reason: '$name: the landing beat was not seen. $seen');
-      expect(count((l) => l.decision), greaterThan(20),
-          reason: '$name: Reroll and Confirm were not seen. $seen');
-      expect(pickedSteps, greaterThan(6),
-          reason: '$name: the die was never picked');
-      expect(aimedSteps, greaterThan(6),
-          reason: '$name: the die was never aimed at the other foe');
-      expect(w.log.first.eyes.values.toSet(), {TelegraphTier.target},
-          reason: '$name: the party\'s read of the foes');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+        final trace = w.fight.trace;
+        final seen = foesPicture(trace);
+        // The phases were really on screen.
+        int count(bool Function(FoesLook) test) => trace.where(test).length;
+        expect(
+          count((l) => l.banner),
+          greaterThanOrEqualTo(60),
+          reason:
+              '$name: three throws of the foes\' dice were not seen '
+              '(the first, and one after each round). $seen',
+        );
+        expect(
+          count((l) => l.acting),
+          greaterThanOrEqualTo(40),
+          reason: '$name: the foes were not seen acting. $seen',
+        );
+        expect(
+          count((l) => l.between && !l.acting),
+          greaterThan(0),
+          reason: '$name: the beat between two foes was not seen. $seen',
+        );
+        expect(
+          count((l) => l.inAir),
+          greaterThan(10),
+          reason: '$name: the player\'s dice were not seen in the air. $seen',
+        );
+        expect(
+          count((l) => l.faced && !l.decision && !l.inAir),
+          greaterThan(2),
+          reason: '$name: the landing beat was not seen. $seen',
+        );
+        expect(
+          count((l) => l.decision),
+          greaterThan(20),
+          reason: '$name: Reroll and Confirm were not seen. $seen',
+        );
+        expect(
+          pickedSteps,
+          greaterThan(6),
+          reason: '$name: the die was never picked',
+        );
+        expect(
+          aimedSteps,
+          greaterThan(6),
+          reason: '$name: the die was never aimed at the other foe',
+        );
+        expect(w.log.first.eyes.values.toSet(), {
+          TelegraphTier.target,
+        }, reason: '$name: the party\'s read of the foes');
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
-    testWidgets('an ambush floor, two rounds: the foes strike first',
-        (tester) async {
+    testWidgets('an ambush floor, two rounds: the foes strike first', (
+      tester,
+    ) async {
       const name = 'Ambush floor';
       final w = await _open(tester, name, floor: foesAmbushFloor, ambush: true);
       // The foes' first turn, before any hand.
       await w.fight.watchFoesTurn(poking: false);
       final first = w.fight.trace.length;
       expect(
-          w.fight.trace.where((l) => l.acting).length, greaterThanOrEqualTo(20),
-          reason: '$name: the foe was not seen striking first. '
-              '${foesPicture(w.fight.trace)}');
-      expect(w.fight.trace.any((l) => l.hand), isFalse,
-          reason: '$name: a hand began before the foes had struck');
+        w.fight.trace.where((l) => l.acting).length,
+        greaterThanOrEqualTo(20),
+        reason:
+            '$name: the foe was not seen striking first. '
+            '${foesPicture(w.fight.trace)}',
+      );
+      expect(
+        w.fight.trace.any((l) => l.hand),
+        isFalse,
+        reason: '$name: a hand began before the foes had struck',
+      );
       for (var round = 0; round < 2; round++) {
         await w.roll();
         await w.tap(w.dieTile);
@@ -597,58 +640,86 @@ void runCases({required bool real}) {
         await w.foesTurn();
       }
       final after = w.fight.trace.sublist(first);
-      expect(after.where((l) => l.acting).length, greaterThanOrEqualTo(40),
-          reason: '$name: the foe was not seen acting in the two rounds. '
-              '${foesPicture(w.fight.trace)}');
+      expect(
+        after.where((l) => l.acting).length,
+        greaterThanOrEqualTo(40),
+        reason:
+            '$name: the foe was not seen acting in the two rounds. '
+            '${foesPicture(w.fight.trace)}',
+      );
       expect(after.where((l) => l.decision).length, greaterThan(4));
       // The opening round hides the foe's die, the next one tells it, and
       // the hero's bar says a loss only then.
       final tiers = [
         for (final r in w.log)
-          for (final c in r.chips.values) c.view.tier
+          for (final c in r.chips.values) c.view.tier,
       ];
       final told = tiers.indexOf(TelegraphTier.full);
-      expect(tiers.first, TelegraphTier.none,
-          reason: '$name: the ambush\'s opening round tells the foe\'s move');
-      expect(told, greaterThan(first),
-          reason: '$name: the foe\'s move is never told after the opening '
-              'round, or already in it');
-      expect(tiers.sublist(told), isNot(contains(TelegraphTier.none)),
-          reason: '$name: a foe\'s move is hidden again after the opening');
-      expect(w.log.take(told).any((r) => r.hero!.figure != null), isFalse,
-          reason: '$name: the hero\'s bar says a loss the die hides');
+      expect(
+        tiers.first,
+        TelegraphTier.none,
+        reason: '$name: the ambush\'s opening round tells the foe\'s move',
+      );
+      expect(
+        told,
+        greaterThan(first),
+        reason:
+            '$name: the foe\'s move is never told after the opening '
+            'round, or already in it',
+      );
+      expect(
+        tiers.sublist(told),
+        isNot(contains(TelegraphTier.none)),
+        reason: '$name: a foe\'s move is hidden again after the opening',
+      );
+      expect(
+        w.log.take(told).any((r) => r.hero!.figure != null),
+        isFalse,
+        reason: '$name: the hero\'s bar says a loss the die hides',
+      );
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    testWidgets(
-        'the finder is not blind: the story\'s fight draws the picked '
+    testWidgets('the finder is not blind: the story\'s fight draws the picked '
         'die\'s line, and a threat\'s key is seen', (tester) async {
       // A threat line as v2.10.221 built it, alone.
       final a = GlobalKey(), b = GlobalKey(), space = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-          home: Stack(key: space, children: [
-        Positioned(left: 10, top: 10, child: SizedBox(key: a, width: 20)),
-        Positioned(left: 200, top: 300, child: SizedBox(key: b, width: 20)),
-        Positioned.fill(
-            child: FightAimLine(
-                key: const Key('tower_threat_enemy_0'),
-                from: a,
-                to: b,
-                space: space,
-                color: inkRed,
-                threat: true)),
-      ])));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            key: space,
+            children: [
+              Positioned(left: 10, top: 10, child: SizedBox(key: a, width: 20)),
+              Positioned(
+                left: 200,
+                top: 300,
+                child: SizedBox(key: b, width: 20),
+              ),
+              Positioned.fill(
+                child: FightAimLine(
+                  key: const Key('tower_threat_enemy_0'),
+                  from: a,
+                  to: b,
+                  space: space,
+                  color: inkRed,
+                  threat: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 100));
       List<String> arrows() => [
-            for (final e in tester.allElements)
-              if (_arrowOf(e.widget) case final String s) s
-          ];
+        for (final e in tester.allElements)
+          if (_arrowOf(e.widget) case final String s) s,
+      ];
       expect(
-          arrows(),
-          containsAll(
-              ['FightAimLine (tower_threat_enemy_0)', 'fight_aim_line']),
-          reason: 'a threat line alone is not seen by the guard\'s finder');
+        arrows(),
+        containsAll(['FightAimLine (tower_threat_enemy_0)', 'fight_aim_line']),
+        reason: 'a threat line alone is not seen by the guard\'s finder',
+      );
       await tester.pumpWidget(const SizedBox());
 
       // A story fight (no Tower look): a picked die still has its line.
@@ -664,30 +735,38 @@ void runCases({required bool real}) {
                 'faceName': 'Strike',
                 'type': 'Attack',
                 'value': 4,
-                'element': 'None'
+                'element': 'None',
               },
             ],
           },
         }),
       });
       usePhone(tester, const Size(412, 860));
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: UniqueKey(),
           overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp()));
+          child: const MyApp(),
+        ),
+      );
       await story.settle(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': ['read_die'],
-            'equippedDiceId': 'read_die',
-            'maxHealth': 400,
-            'currentHealth': 400,
-          })));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': ['read_die'],
+                'equippedDiceId': 'read_die',
+                'maxHealth': 400,
+                'currentHealth': 400,
+              }),
+            ),
+      );
       final thug = {
         ...(_table('enemies')['slum_thug'] as Map<String, dynamic>),
         'maxHealth': 900,
@@ -695,12 +774,15 @@ void runCases({required bool real}) {
       };
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
-          .push(MaterialPageRoute<bool>(
+          .push(
+            MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
-                    enemyId: 'slum_thug',
-                    enemy: thug,
-                    modifiers: EncounterModifiers.none,
-                  )));
+                enemyId: 'slum_thug',
+                enemy: thug,
+                modifiers: EncounterModifiers.none,
+              ),
+            ),
+          );
       await story.settle(tester);
       final enter = find.text('Enter Battle');
       if (enter.evaluate().isNotEmpty) {
@@ -716,9 +798,13 @@ void runCases({required bool real}) {
       expect(arrows(), isEmpty, reason: 'no die is picked yet');
       await tester.tap(find.byKey(const ValueKey('die_tile_$_hero')));
       await story.settle(tester);
-      expect(arrows(), containsAll(['FightAimLine', 'fight_aim_line']),
-          reason: 'the story\'s fight no longer draws the picked die\'s '
-              'line: the guard\'s finder has nothing to prove it sees');
+      expect(
+        arrows(),
+        containsAll(['FightAimLine', 'fight_aim_line']),
+        reason:
+            'the story\'s fight no longer draws the picked die\'s '
+            'line: the guard\'s finder has nothing to prove it sees',
+      );
       await closeFoesApp(tester);
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
@@ -730,514 +816,713 @@ void runCases({required bool real}) {
     // the sky and the ground are drawn and told: this run's floor 4 is in
     // fog, its floor 14 in the dark). Perception pierces them (the user, 26 December 2026): 5 over
     // the guile through fog, 8 in the dark; one point less reads nothing.
-    const cases = <({
-      String name,
-      int floor,
-      int rules,
-      int bonus,
-      int guile,
-      TelegraphTier? eye,
-      TelegraphTier die
-    })>[
-      (
-        name: 'floor 4, guile far over the eye',
-        floor: foesPlainFloor,
-        rules: 17,
-        bonus: 0,
-        guile: 20,
-        eye: TelegraphTier.none,
-        die: TelegraphTier.full
-      ),
-      (
-        name: 'floor 22, guile far over the eye, no dice read',
-        floor: _lateFloor,
-        rules: 17,
-        bonus: 0,
-        guile: 20,
-        eye: TelegraphTier.none,
-        die: TelegraphTier.full
-      ),
-      (
-        name: 'floor 4 in fog, Perception 5 over the guile',
-        floor: foesPlainFloor,
-        rules: 31,
-        bonus: 6,
-        guile: 3,
-        eye: null,
-        die: TelegraphTier.full
-      ),
-      (
-        name: 'floor 4 in fog, Perception 4 over the guile',
-        floor: foesPlainFloor,
-        rules: 31,
-        bonus: 5,
-        guile: 3,
-        eye: null,
-        die: TelegraphTier.none
-      ),
-      (
-        name: 'floor 14 in the dark, Perception 8 over the guile',
-        floor: _darkFloor,
-        rules: 31,
-        bonus: 9,
-        guile: 3,
-        eye: null,
-        die: TelegraphTier.full
-      ),
-      (
-        name: 'floor 14 in the dark, Perception 7 over the guile',
-        floor: _darkFloor,
-        rules: 31,
-        bonus: 8,
-        guile: 3,
-        eye: null,
-        die: TelegraphTier.none
-      ),
-    ];
+    const cases =
+        <
+          ({
+            String name,
+            int floor,
+            int rules,
+            int bonus,
+            int guile,
+            TelegraphTier? eye,
+            TelegraphTier die,
+          })
+        >[
+          (
+            name: 'floor 4, guile far over the eye',
+            floor: foesPlainFloor,
+            rules: 17,
+            bonus: 0,
+            guile: 20,
+            eye: TelegraphTier.none,
+            die: TelegraphTier.full,
+          ),
+          (
+            name: 'floor 22, guile far over the eye, no dice read',
+            floor: _lateFloor,
+            rules: 17,
+            bonus: 0,
+            guile: 20,
+            eye: TelegraphTier.none,
+            die: TelegraphTier.full,
+          ),
+          (
+            name: 'floor 4 in fog, Perception 5 over the guile',
+            floor: foesPlainFloor,
+            rules: 31,
+            bonus: 6,
+            guile: 3,
+            eye: null,
+            die: TelegraphTier.full,
+          ),
+          (
+            name: 'floor 4 in fog, Perception 4 over the guile',
+            floor: foesPlainFloor,
+            rules: 31,
+            bonus: 5,
+            guile: 3,
+            eye: null,
+            die: TelegraphTier.none,
+          ),
+          (
+            name: 'floor 14 in the dark, Perception 8 over the guile',
+            floor: _darkFloor,
+            rules: 31,
+            bonus: 9,
+            guile: 3,
+            eye: null,
+            die: TelegraphTier.full,
+          ),
+          (
+            name: 'floor 14 in the dark, Perception 7 over the guile',
+            floor: _darkFloor,
+            rules: 31,
+            bonus: 8,
+            guile: 3,
+            eye: null,
+            die: TelegraphTier.none,
+          ),
+        ];
 
     for (final c in cases) {
       final full = c.die == TelegraphTier.full;
       testWidgets(
-          '${c.name}: two foes strike the hero, the bar says '
-          '${full ? '"-N", the dice\'s sum, and N is the health they take' : 'no number'}',
-          (tester) async {
-        final name = c.name;
-        // Plain strikers: no wind-up, no guard (the cases after).
-        final w = await _open(tester, name,
+        '${c.name}: two foes strike the hero, the bar says '
+        '${full ? '"-N", the dice\'s sum, and N is the health they take' : 'no number'}',
+        (tester) async {
+          final name = c.name;
+          // Plain strikers: no wind-up, no guard (the cases after).
+          final w = await _open(
+            tester,
+            name,
             floor: c.floor,
             rules: c.rules,
             profession: 'ranger',
             prefs: _prefs(
-                perception: c.bonus,
-                guile: c.guile,
-                damage: c.floor == _lateFloor ? 1 : null,
-                moves: const ['heavy_attack'],
-                speed: 'quad'));
-        await w.roll();
-        await w.confirm();
-        await w.foesTurn();
-        final round = _Round.first(w);
-        final seen = _story(w, round.from, round.to);
-        expect([
-          towerFoeDiceReadOf(c.floor),
-          w.log.first.eyes,
-          _dieTiers(w)
-        ], [
-          switch (c.floor) { _lateFloor => 0, _darkFloor => 3, _ => 5 },
-          c.eye == null ? w.log.first.eyes : {_foeA: c.eye, _foeB: c.eye},
-          {_foeA: c.die, _foeB: c.die}
-        ],
-            reason: '$name: the floor\'s dice read, the party\'s read of the '
-                'two foes (their eyes) and what their dice show');
-        // The blows are real: each foe takes health from the hero.
-        final a = round.lossWhile(_foeA), b = round.lossWhile(_foeB);
-        expect([a > 0, b > 0], [true, true],
-            reason: '$name: the two foes did not both hurt the hero '
-                '($a and $b): the case would check nothing. $seen');
-        final loss = round.loss;
-        expect(loss, a + b, reason: '$name: the hero lost $loss. $seen');
-        // The bar against the dice, at every step of the round.
-        _judgeBarAgainstDice(w, round);
-        // From the throw until the first foe acts.
-        final before = w.log.sublist(round.from, round.firstActing);
-        expect(before.length, greaterThan(40),
-            reason: '$name: the throw, the roll and the hand were not seen');
-        expect(before.where((r) => r.look.banner).length, greaterThan(5));
-        expect(before.where((r) => r.look.decision).length, greaterThan(0));
-        for (var i = 0; i < before.length; i++) {
-          final hero = before[i].hero!;
-          final at = 'step ${round.from + i} '
-              '(${_phaseOf(before[i].look)})';
-          if (!full) {
-            expect(hero.figures, isEmpty,
-                reason: '$name: the hero\'s bar says "-${hero.figure}" at $at '
+              perception: c.bonus,
+              guile: c.guile,
+              damage: c.floor == _lateFloor ? 1 : null,
+              moves: const ['heavy_attack'],
+              speed: 'quad',
+            ),
+          );
+          await w.roll();
+          await w.confirm();
+          await w.foesTurn();
+          final round = _Round.first(w);
+          final seen = _story(w, round.from, round.to);
+          expect(
+            [towerFoeDiceReadOf(c.floor), w.log.first.eyes, _dieTiers(w)],
+            [
+              switch (c.floor) {
+                _lateFloor => 0,
+                _darkFloor => 3,
+                _ => 5,
+              },
+              c.eye == null ? w.log.first.eyes : {_foeA: c.eye, _foeB: c.eye},
+              {_foeA: c.die, _foeB: c.die},
+            ],
+            reason:
+                '$name: the floor\'s dice read, the party\'s read of the '
+                'two foes (their eyes) and what their dice show',
+          );
+          // The blows are real: each foe takes health from the hero.
+          final a = round.lossWhile(_foeA), b = round.lossWhile(_foeB);
+          expect(
+            [a > 0, b > 0],
+            [true, true],
+            reason:
+                '$name: the two foes did not both hurt the hero '
+                '($a and $b): the case would check nothing. $seen',
+          );
+          final loss = round.loss;
+          expect(loss, a + b, reason: '$name: the hero lost $loss. $seen');
+          // The bar against the dice, at every step of the round.
+          _judgeBarAgainstDice(w, round);
+          // From the throw until the first foe acts.
+          final before = w.log.sublist(round.from, round.firstActing);
+          expect(
+            before.length,
+            greaterThan(40),
+            reason: '$name: the throw, the roll and the hand were not seen',
+          );
+          expect(before.where((r) => r.look.banner).length, greaterThan(5));
+          expect(before.where((r) => r.look.decision).length, greaterThan(0));
+          for (var i = 0; i < before.length; i++) {
+            final hero = before[i].hero!;
+            final at =
+                'step ${round.from + i} '
+                '(${_phaseOf(before[i].look)})';
+            if (!full) {
+              expect(
+                hero.figures,
+                isEmpty,
+                reason:
+                    '$name: the hero\'s bar says "-${hero.figure}" at $at '
                     'though the foes\' dice show no number (they read at '
-                    '${c.die.name}). $seen');
-            expect(hero.pale, isFalse,
-                reason: '$name: the hero\'s bar has a pale end at $at though '
-                    'the foes\' dice show no number. $seen');
-            continue;
-          }
-          expect(hero.figures, [loss],
-              reason: '$name: at $at the hero\'s bar says '
+                    '${c.die.name}). $seen',
+              );
+              expect(
+                hero.pale,
+                isFalse,
+                reason:
+                    '$name: the hero\'s bar has a pale end at $at though '
+                    'the foes\' dice show no number. $seen',
+              );
+              continue;
+            }
+            expect(
+              hero.figures,
+              [loss],
+              reason:
+                  '$name: at $at the hero\'s bar says '
                   '${hero.figures.isEmpty ? 'no loss' : '"-${hero.figures.join(', -')}"'}; '
                   'the two blows the dice show then take $a + $b = $loss. '
-                  '$seen');
-          expect([hero.bar.pending, hero.pale], [loss, true],
-              reason: '$name: at $at the bar\'s pale end is not the $loss '
-                  'written beside it. $seen');
-        }
-        w.judge();
-      }, timeout: const Timeout(Duration(minutes: 3)));
+                  '$seen',
+            );
+            expect(
+              [hero.bar.pending, hero.pale],
+              [loss, true],
+              reason:
+                  '$name: at $at the bar\'s pale end is not the $loss '
+                  'written beside it. $seen',
+            );
+          }
+          w.judge();
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+      );
     }
 
-    testWidgets(
-        'a blow that has landed leaves the bar: after the first foe only '
+    testWidgets('a blow that has landed leaves the bar: after the first foe only '
         'the second\'s is left, after the second none', (tester) async {
       const name = 'Full read, the blows landing';
-      final w = await _open(tester, name,
-          profession: 'ranger',
-          prefs: _prefs(
-              perception: 12, moves: const ['heavy_attack'], speed: 'quad'));
+      final w = await _open(
+        tester,
+        name,
+        profession: 'ranger',
+        prefs: _prefs(
+          perception: 12,
+          moves: const ['heavy_attack'],
+          speed: 'quad',
+        ),
+      );
       await w.roll();
       await w.confirm();
       await w.foesTurn();
       final round = _Round.first(w);
       final seen = _story(w, round.firstActing - 2, round.to);
       final a = round.lossWhile(_foeA), b = round.lossWhile(_foeB);
-      expect([a > 0, b > 0], [true, true],
-          reason: '$name: the two foes did not both hurt the hero. $seen');
+      expect(
+        [a > 0, b > 0],
+        [true, true],
+        reason: '$name: the two foes did not both hurt the hero. $seen',
+      );
       // The first foe done, the second now acting (its blow not yet in).
       final mid = w.log.indexWhere(
-          (r) => r.acting(_foeB) && (r.chips[_foeA]?.done ?? false),
-          round.firstActing);
-      expect(mid, greaterThan(0),
-          reason: '$name: the second foe was not seen acting. $seen');
+        (r) => r.acting(_foeB) && (r.chips[_foeA]?.done ?? false),
+        round.firstActing,
+      );
+      expect(
+        mid,
+        greaterThan(0),
+        reason: '$name: the second foe was not seen acting. $seen',
+      );
       final failures = <String>[];
       if (w.log[mid].hero!.figures.toString() != '[$b]') {
-        failures.add('once the first foe has struck (its blow of $a is in: '
-            'the hero is at ${w.log[mid].hero!.hp}) and the second begins '
-            '(step $mid), the bar says '
-            '${w.log[mid].hero!.figure == null ? 'no loss' : '"−${w.log[mid].hero!.figure}"'}; '
-            'only the second foe\'s $b is still to come');
+        failures.add(
+          'once the first foe has struck (its blow of $a is in: '
+          'the hero is at ${w.log[mid].hero!.hp}) and the second begins '
+          '(step $mid), the bar says '
+          '${w.log[mid].hero!.figure == null ? 'no loss' : '"−${w.log[mid].hero!.figure}"'}; '
+          'only the second foe\'s $b is still to come',
+        );
       }
       final end = w.log[round.to - 1].hero!;
       if (end.figures.isNotEmpty || end.pale) {
-        failures.add('once both foes have struck (step ${round.to - 1}, '
-            'the hero at ${end.hp}), the bar still says "−${end.figure}" '
-            '(${end.texts.where((t) => t.contains('»')).join()}); nothing '
-            'more is to come this round');
+        failures.add(
+          'once both foes have struck (step ${round.to - 1}, '
+          'the hero at ${end.hp}), the bar still says "−${end.figure}" '
+          '(${end.texts.where((t) => t.contains('»')).join()}); nothing '
+          'more is to come this round',
+        );
       }
       w.judge();
       _judgeBarAgainstDice(w, round);
-      expect(failures, isEmpty,
-          reason: '$name: a blow stays on the hero\'s bar after it has '
-              'landed. ${failures.join('; ')}. $seen');
+      expect(
+        failures,
+        isEmpty,
+        reason:
+            '$name: a blow stays on the hero\'s bar after it has '
+            'landed. ${failures.join('; ')}. $seen',
+      );
     }, timeout: const Timeout(Duration(minutes: 3)));
 
     testWidgets(
-        'a wind-up being charged is not this round\'s loss: N is the '
-        'health the round takes', (tester) async {
-      const name = 'Full read, a wind-up';
-      // The floor's own moves: its first foe winds up in round 1.
-      final w = await _open(tester, name,
-          prefs: _prefs(perception: 12, speed: 'quad'));
-      // Three rounds: the wind-up charged, then released; in the third the
-      // hero's Shield Bash stuns a foe whose die shows a blow.
-      for (var i = 0; i < 3; i++) {
-        await w.roll();
-        await w.confirm();
-        await w.foesTurn();
-      }
-      final rounds = _Round.all(w);
-      expect(rounds.length, greaterThanOrEqualTo(3));
-      // All three rounds to their end: a stunned foe's lost turn leaves its
-      // blow off the bar (v2.10.228).
-      _judgeBarAgainstDice(w, rounds[0]);
-      _judgeBarAgainstDice(w, rounds[1]);
-      _judgeBarAgainstDice(w, rounds[2]);
-      bool blowOf(FoeDieChip c) =>
-          c.view.tier == TelegraphTier.full &&
-          (foeLandedFaceOf(c.view)?.damage ?? 0) > 0 &&
-          c.view.targetId == _hero;
-      expect(
-          w.log.any((r) =>
-              r.chips.values.any((c) => blowOf(c) && c.view.locked) &&
-              r.hero!.figure != null),
+      'a wind-up being charged is not this round\'s loss: N is the '
+      'health the round takes',
+      (tester) async {
+        const name = 'Full read, a wind-up';
+        // The floor's own moves: its first foe winds up in round 1.
+        final w = await _open(
+          tester,
+          name,
+          prefs: _prefs(perception: 12, speed: 'quad'),
+        );
+        // Three rounds: the wind-up charged, then released; in the third the
+        // hero's Shield Bash stuns a foe whose die shows a blow.
+        for (var i = 0; i < 3; i++) {
+          await w.roll();
+          await w.confirm();
+          await w.foesTurn();
+        }
+        final rounds = _Round.all(w);
+        expect(rounds.length, greaterThanOrEqualTo(3));
+        // All three rounds to their end: a stunned foe's lost turn leaves its
+        // blow off the bar (v2.10.228).
+        _judgeBarAgainstDice(w, rounds[0]);
+        _judgeBarAgainstDice(w, rounds[1]);
+        _judgeBarAgainstDice(w, rounds[2]);
+        bool blowOf(FoeDieChip c) =>
+            c.view.tier == TelegraphTier.full &&
+            (foeLandedFaceOf(c.view)?.damage ?? 0) > 0 &&
+            c.view.targetId == _hero;
+        expect(
+          w.log.any(
+            (r) =>
+                r.chips.values.any((c) => blowOf(c) && c.view.locked) &&
+                r.hero!.figure != null,
+          ),
           isTrue,
-          reason: '$name: no wind-up was seen released with its blow on the '
-              'hero\'s bar. ${_story(w, 0, w.log.length)}');
-      expect(
-          w.log.any((r) => r.chips.values
-              .any((c) => blowOf(c) && c.view.stunned && !c.done && !c.acting)),
+          reason:
+              '$name: no wind-up was seen released with its blow on the '
+              'hero\'s bar. ${_story(w, 0, w.log.length)}',
+        );
+        expect(
+          w.log.any(
+            (r) => r.chips.values.any(
+              (c) => blowOf(c) && c.view.stunned && !c.done && !c.acting,
+            ),
+          ),
           isTrue,
-          reason: '$name: no foe was seen stunned with a blow on its die '
+          reason:
+              '$name: no foe was seen stunned with a blow on its die '
               '(that blow is not on the hero\'s bar): the case would check '
-              'nothing of it. ${_story(w, 0, w.log.length)}');
-      final round = rounds.first;
-      final seen = _story(w, round.from, round.to);
-      final start = w.log[round.firstActing - 1];
-      final charging = [
-        for (final c in start.chips.values)
-          if (foeLandedFaceOf(c.view)?.category == MoveCategory.charge &&
-              !c.view.locked)
-            c
-      ];
-      expect(charging, hasLength(1),
-          reason: '$name: no foe winds up in round 1: the case would check '
-              'nothing. $seen');
-      final held = foeLandedFaceOf(charging.single.view)!.damage;
-      w.judge();
-      expect(start.hero!.figure, round.loss == 0 ? isNull : round.loss,
-          reason: '$name: as the foes begin (step ${round.firstActing - 1}) '
+              'nothing of it. ${_story(w, 0, w.log.length)}',
+        );
+        final round = rounds.first;
+        final seen = _story(w, round.from, round.to);
+        final start = w.log[round.firstActing - 1];
+        final charging = [
+          for (final c in start.chips.values)
+            if (foeLandedFaceOf(c.view)?.category == MoveCategory.charge &&
+                !c.view.locked)
+              c,
+        ];
+        expect(
+          charging,
+          hasLength(1),
+          reason:
+              '$name: no foe winds up in round 1: the case would check '
+              'nothing. $seen',
+        );
+        final held = foeLandedFaceOf(charging.single.view)!.damage;
+        w.judge();
+        expect(
+          start.hero!.figure,
+          round.loss == 0 ? isNull : round.loss,
+          reason:
+              '$name: as the foes begin (step ${round.firstActing - 1}) '
               'the hero\'s bar says "−${start.hero!.figure}" '
               '(${start.hero!.texts.where((t) => t.contains('»')).join()}) '
               'and the round takes ${round.loss}: '
               '${charging.single.view.enemyKey} only winds up this round '
               '(its die: a wind-up of $held, released next round), and its '
-              '$held is counted as this round\'s loss. $seen');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: real);
+              '$held is counted as this round\'s loss. $seen',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: real,
+    );
 
     testWidgets(
-        'a foe that guards puts no loss on the bar: one guards, one strikes, '
-        'N is the striker\'s blow alone', (tester) async {
-      const name = 'Full read, a guard';
-      // Half the foes' dice are a guard (Brace): in round 1 the first foe
-      // guards and the second strikes.
-      final w = await _open(tester, name,
+      'a foe that guards puts no loss on the bar: one guards, one strikes, '
+      'N is the striker\'s blow alone',
+      (tester) async {
+        const name = 'Full read, a guard';
+        // Half the foes' dice are a guard (Brace): in round 1 the first foe
+        // guards and the second strikes.
+        final w = await _open(
+          tester,
+          name,
           profession: 'ranger',
           prefs: _prefs(
-              perception: 12,
-              moves: const ['brace', 'heavy_attack'],
-              speed: 'quad'));
-      await w.roll();
-      await w.confirm();
-      await w.foesTurn();
-      final round = _Round.first(w);
-      final seen = _story(w, round.from, round.to);
-      MoveCategory? kind(String foe) =>
-          foeLandedFaceOf(w.log.first.chips[foe]!.view)?.category;
-      expect(w.log.first.eyes.values.toSet(), {TelegraphTier.full});
-      expect(
-          {kind(_foeA), kind(_foeB)}, {MoveCategory.guard, MoveCategory.attack},
-          reason: '$name: one foe\'s die a guard, the other\'s a blow. $seen');
-      final guard = kind(_foeA) == MoveCategory.guard ? _foeA : _foeB;
-      final striker = guard == _foeA ? _foeB : _foeA;
-      expect([round.lossWhile(guard), round.lossWhile(striker) > 0], [0, true],
-          reason: '$name: the guarding foe hurt the hero, or the striker did '
-              'not. $seen');
-      for (var i = round.from; i < round.firstActing; i++) {
-        expect(w.log[i].hero!.figures, [round.loss],
-            reason: '$name: at step $i (${_phaseOf(w.log[i].look)}) the '
+            perception: 12,
+            moves: const ['brace', 'heavy_attack'],
+            speed: 'quad',
+          ),
+        );
+        await w.roll();
+        await w.confirm();
+        await w.foesTurn();
+        final round = _Round.first(w);
+        final seen = _story(w, round.from, round.to);
+        MoveCategory? kind(String foe) =>
+            foeLandedFaceOf(w.log.first.chips[foe]!.view)?.category;
+        expect(w.log.first.eyes.values.toSet(), {TelegraphTier.full});
+        expect(
+          {kind(_foeA), kind(_foeB)},
+          {MoveCategory.guard, MoveCategory.attack},
+          reason: '$name: one foe\'s die a guard, the other\'s a blow. $seen',
+        );
+        final guard = kind(_foeA) == MoveCategory.guard ? _foeA : _foeB;
+        final striker = guard == _foeA ? _foeB : _foeA;
+        expect(
+          [round.lossWhile(guard), round.lossWhile(striker) > 0],
+          [0, true],
+          reason:
+              '$name: the guarding foe hurt the hero, or the striker did '
+              'not. $seen',
+        );
+        for (var i = round.from; i < round.firstActing; i++) {
+          expect(
+            w.log[i].hero!.figures,
+            [round.loss],
+            reason:
+                '$name: at step $i (${_phaseOf(w.log[i].look)}) the '
                 'hero\'s bar does not say the striker\'s blow alone '
-                '(${round.loss}); $guard guards. $seen');
-      }
-      _judgeBarAgainstDice(w, round);
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+                '(${round.loss}); $guard guards. $seen',
+          );
+        }
+        _judgeBarAgainstDice(w, round);
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   });
   group('3. the foe\'s bar says the blow of the die aimed at it', () {
     testWidgets(
-        'the figure is what Confirm takes; another target moves it; a kept '
-        'die keeps it', (tester) async {
-      const name = 'The picked die';
-      final w = await _open(tester, name, prefs: _prefs(speed: 'quad'));
-      int? on(_Read r, String foe) => r.bars[foe]!.figure;
-      var strikes = 0, others = 0, reaimed = 0;
-      final faces = <String>[];
-      for (var round = 0; round < 3; round++) {
-        // Until the dice are down no foe's bar says a loss.
-        await w.fight
-            .stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
-        final quiet = w.log.length;
-        await tester.tap(w.fight.rollButton.first);
-        await w.fight.stepUntil((l) => l.faced && !l.inAir, 'the dice down');
-        for (var i = quiet - 10; i < w.log.length; i++) {
-          if (i < 0 || w.log[i].look.faced) continue;
-          for (final foe in [_foeA, _foeB]) {
-            expect(w.log[i].bars[foe]!.figures, isEmpty,
-                reason: '$name, round ${round + 1}: $foe\'s bar says a loss '
+      'the figure is what Confirm takes; another target moves it; a kept '
+      'die keeps it',
+      (tester) async {
+        const name = 'The picked die';
+        final w = await _open(tester, name, prefs: _prefs(speed: 'quad'));
+        int? on(_Read r, String foe) => r.bars[foe]!.figure;
+        var strikes = 0, others = 0, reaimed = 0;
+        final faces = <String>[];
+        for (var round = 0; round < 3; round++) {
+          // Until the dice are down no foe's bar says a loss.
+          await w.fight.stepUntil(
+            (l) => !l.foesTurn && l.rollEnabled,
+            'Roll to tap',
+          );
+          final quiet = w.log.length;
+          await tester.tap(w.fight.rollButton.first);
+          await w.fight.stepUntil((l) => l.faced && !l.inAir, 'the dice down');
+          for (var i = quiet - 10; i < w.log.length; i++) {
+            if (i < 0 || w.log[i].look.faced) continue;
+            for (final foe in [_foeA, _foeB]) {
+              expect(
+                w.log[i].bars[foe]!.figures,
+                isEmpty,
+                reason:
+                    '$name, round ${round + 1}: $foe\'s bar says a loss '
                     'at step $i (${_phaseOf(w.log[i].look)}), before the '
-                    'player\'s dice are down');
-          }
-        }
-        await w.fight.stepUntil((l) => l.decision, 'Reroll and Confirm');
-        var r = w.now;
-        final face = r.die.skip(r.die.indexOf('You') + 1).join(' ');
-        faces.add(face);
-        final where = '$name, round ${round + 1} ("$face")';
-        final aimed = [
-          for (final foe in [_foeA, _foeB])
-            if (on(r, foe) != null) foe
-        ];
-        expect(aimed.length, lessThan(2),
-            reason: '$where: both foes\' bars say a loss for one die');
-        final before = {
-          for (final foe in [_foeA, _foeB]) foe: r.bars[foe]!.hp
-        };
-        if (aimed.isEmpty) {
-          // A face that strikes nobody: no figure, picked or not.
-          await w.tap(w.dieTile);
-          r = w.now;
-          expect([on(r, _foeA), on(r, _foeB)], [null, null],
-              reason: '$where: picked, a foe\'s bar says a loss');
-          await w.confirm();
-          await w.fight.stepUntil((l) => l.foesTurn, 'the foes\' turn');
-          r = w.now;
-          expect({for (final foe in before.keys) foe: r.bars[foe]!.hp}, before,
-              reason: '$where: no foe\'s bar said a loss, and a foe lost '
-                  'health when the hand was played');
-          others++;
-        } else {
-          final first = aimed.single;
-          final other = first == _foeA ? _foeB : _foeA;
-          final n = on(r, first)!;
-          expect([r.bars[first]!.bar.pending, r.bars[first]!.pale], [n, true],
-              reason: '$where: the pale end of $first\'s bar is not the $n '
-                  'written beside it');
-          // Picked: the figure stays where the die is aimed.
-          await w.tap(w.dieTile);
-          r = w.now;
-          expect(r.picked, isTrue, reason: '$where: the die is not picked');
-          expect([on(r, first), on(r, other)], [n, null],
-              reason: '$where: picked, the figure is not on $first alone');
-          // Aimed at the other foe (a tap on its plate): the figure moves
-          // to its bar. A technique that is not re-aimed by a tap opens the
-          // foe's sheet instead: the figure stays.
-          await w.tap(w.slot(other));
-          var target = other;
-          if (find.byType(BottomSheet).evaluate().isNotEmpty) {
-            await tester.tapAt(const Offset(20, 20));
-            for (var i = 0; i < 8; i++) {
-              await w.fight.step();
+                    'player\'s dice are down',
+              );
             }
-            expect(find.byType(BottomSheet), findsNothing);
-            target = first;
-          } else {
-            reaimed++;
           }
-          r = w.now;
-          final moved = on(r, target);
-          final left = target == first ? other : first;
-          expect([moved != null, on(r, left)], [true, null],
-              reason: '$where: aimed at $target, its bar says '
+          await w.fight.stepUntil((l) => l.decision, 'Reroll and Confirm');
+          var r = w.now;
+          final face = r.die.skip(r.die.indexOf('You') + 1).join(' ');
+          faces.add(face);
+          final where = '$name, round ${round + 1} ("$face")';
+          final aimed = [
+            for (final foe in [_foeA, _foeB])
+              if (on(r, foe) != null) foe,
+          ];
+          expect(
+            aimed.length,
+            lessThan(2),
+            reason: '$where: both foes\' bars say a loss for one die',
+          );
+          final before = {
+            for (final foe in [_foeA, _foeB]) foe: r.bars[foe]!.hp,
+          };
+          if (aimed.isEmpty) {
+            // A face that strikes nobody: no figure, picked or not.
+            await w.tap(w.dieTile);
+            r = w.now;
+            expect(
+              [on(r, _foeA), on(r, _foeB)],
+              [null, null],
+              reason: '$where: picked, a foe\'s bar says a loss',
+            );
+            await w.confirm();
+            await w.fight.stepUntil((l) => l.foesTurn, 'the foes\' turn');
+            r = w.now;
+            expect(
+              {for (final foe in before.keys) foe: r.bars[foe]!.hp},
+              before,
+              reason:
+                  '$where: no foe\'s bar said a loss, and a foe lost '
+                  'health when the hand was played',
+            );
+            others++;
+          } else {
+            final first = aimed.single;
+            final other = first == _foeA ? _foeB : _foeA;
+            final n = on(r, first)!;
+            expect(
+              [r.bars[first]!.bar.pending, r.bars[first]!.pale],
+              [n, true],
+              reason:
+                  '$where: the pale end of $first\'s bar is not the $n '
+                  'written beside it',
+            );
+            // Picked: the figure stays where the die is aimed.
+            await w.tap(w.dieTile);
+            r = w.now;
+            expect(r.picked, isTrue, reason: '$where: the die is not picked');
+            expect(
+              [on(r, first), on(r, other)],
+              [n, null],
+              reason: '$where: picked, the figure is not on $first alone',
+            );
+            // Aimed at the other foe (a tap on its plate): the figure moves
+            // to its bar. A technique that is not re-aimed by a tap opens the
+            // foe's sheet instead: the figure stays.
+            await w.tap(w.slot(other));
+            var target = other;
+            if (find.byType(BottomSheet).evaluate().isNotEmpty) {
+              await tester.tapAt(const Offset(20, 20));
+              for (var i = 0; i < 8; i++) {
+                await w.fight.step();
+              }
+              expect(find.byType(BottomSheet), findsNothing);
+              target = first;
+            } else {
+              reaimed++;
+            }
+            r = w.now;
+            final moved = on(r, target);
+            final left = target == first ? other : first;
+            expect(
+              [moved != null, on(r, left)],
+              [true, null],
+              reason:
+                  '$where: aimed at $target, its bar says '
                   '${moved == null ? 'no loss' : '"-$moved"'} and $left\'s '
-                  '${on(r, left) == null ? 'none' : '"-${on(r, left)}"'}');
-          expect(r.bars[target]!.bar.pending, moved);
-          // Kept (a second tap on the die): the figure stays.
-          await w.tap(w.dieTile);
-          r = w.now;
-          // (In the Tower a kept die is on neither the board nor a kept
-          // row: its tile is gone until the hand is played.)
-          expect([r.picked, r.kept || r.die.isEmpty], [false, true],
-              reason: '$where: a second tap did not keep the die');
-          expect([on(r, target), on(r, left)], [moved, null],
-              reason: '$where: once the die is kept, the figure left '
-                  '$target\'s bar');
-          await w.confirm();
-          await w.fight.stepUntil((l) => l.foesTurn, 'the foes\' turn');
-          r = w.now;
-          expect([
-            before[target]! - r.bars[target]!.hp,
-            before[left]! - r.bars[left]!.hp
-          ], [
-            moved,
-            0
-          ],
-              reason: '$where: $target\'s bar said "-$moved" and the hit took '
+                  '${on(r, left) == null ? 'none' : '"-${on(r, left)}"'}',
+            );
+            expect(r.bars[target]!.bar.pending, moved);
+            // Kept (a second tap on the die): the figure stays.
+            await w.tap(w.dieTile);
+            r = w.now;
+            // (In the Tower a kept die is on neither the board nor a kept
+            // row: its tile is gone until the hand is played.)
+            expect(
+              [r.picked, r.kept || r.die.isEmpty],
+              [false, true],
+              reason: '$where: a second tap did not keep the die',
+            );
+            expect(
+              [on(r, target), on(r, left)],
+              [moved, null],
+              reason:
+                  '$where: once the die is kept, the figure left '
+                  '$target\'s bar',
+            );
+            await w.confirm();
+            await w.fight.stepUntil((l) => l.foesTurn, 'the foes\' turn');
+            r = w.now;
+            expect(
+              [
+                before[target]! - r.bars[target]!.hp,
+                before[left]! - r.bars[left]!.hp,
+              ],
+              [moved, 0],
+              reason:
+                  '$where: $target\'s bar said "-$moved" and the hit took '
                   '${before[target]! - r.bars[target]!.hp} '
-                  '(${before[left]! - r.bars[left]!.hp} from $left)');
-          expect([on(r, _foeA), on(r, _foeB)], [null, null],
-              reason: '$where: a foe\'s bar still says a loss once the hand '
-                  'is played');
-          strikes++;
+                  '(${before[left]! - r.bars[left]!.hp} from $left)',
+            );
+            expect(
+              [on(r, _foeA), on(r, _foeB)],
+              [null, null],
+              reason:
+                  '$where: a foe\'s bar still says a loss once the hand '
+                  'is played',
+            );
+            strikes++;
+          }
+          await w.foesTurn();
         }
-        await w.foesTurn();
-      }
-      expect(reaimed, greaterThan(0),
-          reason: '$name: no die was aimed at the other foe ($faces)');
-      expect(strikes, 3,
-          reason: '$name: the three rounds\' dice did not all strike '
-              '($faces): $others struck nobody');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+        expect(
+          reaimed,
+          greaterThan(0),
+          reason: '$name: no die was aimed at the other foe ($faces)',
+        );
+        expect(
+          strikes,
+          3,
+          reason:
+              '$name: the three rounds\' dice did not all strike '
+              '($faces): $others struck nobody',
+        );
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
-    testWidgets('a face that strikes nobody puts no loss on a foe\'s bar',
-        (tester) async {
+    testWidgets('a face that strikes nobody puts no loss on a foe\'s bar', (
+      tester,
+    ) async {
       const name = 'A face that strikes nobody';
       // The cleric's first die of this fight is a Mana face.
-      final w = await _open(tester, name,
-          profession: 'cleric',
-          prefs: _prefs(moves: const ['heavy_attack'], speed: 'quad'));
+      final w = await _open(
+        tester,
+        name,
+        profession: 'cleric',
+        prefs: _prefs(moves: const ['heavy_attack'], speed: 'quad'),
+      );
       await w.roll();
       var r = w.now;
       final face = r.die.skip(r.die.indexOf('You') + 1).join(' ');
       final before = {
-        for (final foe in [_foeA, _foeB]) foe: r.bars[foe]!.hp
+        for (final foe in [_foeA, _foeB]) foe: r.bars[foe]!.hp,
       };
       await w.tap(w.dieTile);
       expect(w.now.picked, isTrue, reason: '$name: the die is not picked');
       await w.confirm();
       await w.fight.stepUntil((l) => l.foesTurn, 'the foes\' turn');
       r = w.now;
-      expect({for (final foe in before.keys) foe: r.bars[foe]!.hp}, before,
-          reason: '$name: the die ("$face") took health from a foe: it is '
-              'not the case meant');
-      final at = w.log.indexWhere((r) => [_foeA, _foeB]
-          .any((foe) => r.bars[foe]!.figures.isNotEmpty || r.bars[foe]!.pale));
-      expect(at, -1,
-          reason: '$name: a foe\'s bar says a loss at step $at for a die '
-              '("$face") that strikes nobody. ${_story(w, 0, w.log.length)}');
-      expect(w.log.where((r) => r.look.decision && r.picked).length,
-          greaterThan(0));
+      expect(
+        {for (final foe in before.keys) foe: r.bars[foe]!.hp},
+        before,
+        reason:
+            '$name: the die ("$face") took health from a foe: it is '
+            'not the case meant',
+      );
+      final at = w.log.indexWhere(
+        (r) => [
+          _foeA,
+          _foeB,
+        ].any((foe) => r.bars[foe]!.figures.isNotEmpty || r.bars[foe]!.pale),
+      );
+      expect(
+        at,
+        -1,
+        reason:
+            '$name: a foe\'s bar says a loss at step $at for a die '
+            '("$face") that strikes nobody. ${_story(w, 0, w.log.length)}',
+      );
+      expect(
+        w.log.where((r) => r.look.decision && r.picked).length,
+        greaterThan(0),
+      );
       w.judge();
     }, timeout: const Timeout(Duration(minutes: 3)));
   });
 
   group('4. poison, stun and weaken show on the bar while they last', () {
     testWidgets(
-        'on the hero: stunned and weakened by the foes, each sign comes with '
-        'the status and goes with it', (tester) async {
-      const name = 'Stun and weaken on the hero';
-      // The foes' dice: a stun, a weakening or a guard; their blow at its
-      // least, for the hero to last the rounds.
-      final w = await _open(tester, name,
+      'on the hero: stunned and weakened by the foes, each sign comes with '
+      'the status and goes with it',
+      (tester) async {
+        const name = 'Stun and weaken on the hero';
+        // The foes' dice: a stun, a weakening or a guard; their blow at its
+        // least, for the hero to last the rounds.
+        final w = await _open(
+          tester,
+          name,
           prefs: _prefs(
-              moves: const ['frigid_grip', 'void_drain', 'brace'],
-              damage: 0,
-              speed: 'quad'));
-      final seen = await _watchStatuses(w, hands: 5);
-      seen.judge(ids: const [_hero], wanted: 'SW');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+            moves: const ['frigid_grip', 'void_drain', 'brace'],
+            damage: 0,
+            speed: 'quad',
+          ),
+        );
+        final seen = await _watchStatuses(w, hands: 5);
+        seen.judge(ids: const [_hero], wanted: 'SW');
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
     testWidgets(
-        'poison: on a foe from the hero\'s technique (it comes and goes), on '
-        'the hero from the Venomous thug', (tester) async {
-      const name = 'Poison';
-      final w = await _open(tester, name,
-          prefs: _prefs(technique: 'Poison', speed: 'quad'));
-      final seen = await _watchStatuses(w, hands: 4);
-      seen.judge(ids: const [_foeA, _foeB], wanted: 'P');
-      // The hero's poison is renewed by every blow of the Venomous thug:
-      // its coming is seen, and the sheet agrees at every read.
-      seen.judge(ids: const [_hero], wanted: 'P', going: false);
-      // The poisoned foe is then stunned by the Shield Bash: both show.
-      expect(seen.foeStunnedPoisoned, greaterThan(0),
-          reason: '$name: no foe was seen stunned while poisoned. '
-              '${_story(w, 0, w.log.length)}');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: real);
+      'poison: on a foe from the hero\'s technique (it comes and goes), on '
+      'the hero from the Venomous thug',
+      (tester) async {
+        const name = 'Poison';
+        final w = await _open(
+          tester,
+          name,
+          prefs: _prefs(technique: 'Poison', speed: 'quad'),
+        );
+        final seen = await _watchStatuses(w, hands: 4);
+        seen.judge(ids: const [_foeA, _foeB], wanted: 'P');
+        // The hero's poison is renewed by every blow of the Venomous thug:
+        // its coming is seen, and the sheet agrees at every read.
+        seen.judge(ids: const [_hero], wanted: 'P', going: false);
+        // The poisoned foe is then stunned by the Shield Bash: both show.
+        expect(
+          seen.foeStunnedPoisoned,
+          greaterThan(0),
+          reason:
+              '$name: no foe was seen stunned while poisoned. '
+              '${_story(w, 0, w.log.length)}',
+        );
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: real,
+    );
 
     testWidgets(
-        'on a foe: weakened by the hero\'s technique and stunned by the '
-        'Shield Bash, each sign comes and goes with its status',
-        (tester) async {
-      const name = 'Weaken and stun on a foe';
-      final w = await _open(tester, name,
-          prefs: _prefs(technique: 'Weaken', speed: 'quad'));
-      final seen = await _watchStatuses(w, hands: 4);
-      seen.judge(ids: const [_foeA, _foeB], wanted: 'WS');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+      'on a foe: weakened by the hero\'s technique and stunned by the '
+      'Shield Bash, each sign comes and goes with its status',
+      (tester) async {
+        const name = 'Weaken and stun on a foe';
+        final w = await _open(
+          tester,
+          name,
+          prefs: _prefs(technique: 'Weaken', speed: 'quad'),
+        );
+        final seen = await _watchStatuses(w, hands: 4);
+        seen.judge(ids: const [_foeA, _foeB], wanted: 'WS');
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
     testWidgets(
-        'a stun shows on a poisoned bar too: the hero, poisoned, loses a '
-        'turn to a stun and the bar says so', (tester) async {
-      const name = 'Poison and stun together';
-      final w = await _open(tester, name,
+      'a stun shows on a poisoned bar too: the hero, poisoned, loses a '
+      'turn to a stun and the bar says so',
+      (tester) async {
+        const name = 'Poison and stun together';
+        final w = await _open(
+          tester,
+          name,
           prefs: _prefs(
-              moves: const ['plague_bite', 'frigid_grip', 'void_drain'],
-              damage: 0,
-              speed: 'quad'));
-      final seen = await _watchStatuses(w, hands: 3);
-      seen.judge(ids: const [_hero], wanted: 'PS', going: false);
-      w.judge();
-      expect(seen.lostPoisoned, greaterThan(0),
-          reason: '$name: the hero never lost a turn to a stun while '
+            moves: const ['plague_bite', 'frigid_grip', 'void_drain'],
+            damage: 0,
+            speed: 'quad',
+          ),
+        );
+        final seen = await _watchStatuses(w, hands: 3);
+        seen.judge(ids: const [_hero], wanted: 'PS', going: false);
+        w.judge();
+        expect(
+          seen.lostPoisoned,
+          greaterThan(0),
+          reason:
+              '$name: the hero never lost a turn to a stun while '
               'poisoned: the case would check nothing. '
-              '${_story(w, 0, w.log.length)}');
-    }, timeout: const Timeout(Duration(minutes: 3)));
+              '${_story(w, 0, w.log.length)}',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   });
 
   group('5. with the armour meter on, the bar says what gets past it', () {
@@ -1251,73 +1536,91 @@ void runCases({required bool real}) {
     tearDown(() => armourMeterOverride = null);
 
     testWidgets(
-        'two blows of 6, each soaked whole: no number on the bar (never '
-        '"-0"), the chip says what the meter will be left with',
-        (tester) async {
-      final m = await _meterRound(tester, 'Meter on, blows of 6', damage: 3);
-      m.judge();
-      expect([m.blows[0].lost, m.blows[1].lost], [0, 0],
-          reason: '${m.name}: a blow got through. ${m.told}');
-      expect(m.blows[1].meterAfter, greaterThan(0));
-    }, timeout: const Timeout(Duration(minutes: 3)));
+      'two blows of 6, each soaked whole: no number on the bar (never '
+      '"-0"), the chip says what the meter will be left with',
+      (tester) async {
+        final m = await _meterRound(tester, 'Meter on, blows of 6', damage: 3);
+        m.judge();
+        expect(
+          [m.blows[0].lost, m.blows[1].lost],
+          [0, 0],
+          reason: '${m.name}: a blow got through. ${m.told}',
+        );
+        expect(m.blows[1].meterAfter, greaterThan(0));
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
     testWidgets(
-        'two blows of 8: the first is soaked whole, the second meets the '
-        'meter the first left and empties it; "-N" is the health that gets '
-        'through', (tester) async {
-      final m = await _meterRound(tester, 'Meter on, blows of 8', damage: 4);
-      m.judge();
-      final first = m.blows[0], second = m.blows[1];
-      expect([
-        first.lost,
-        first.meterAfter > 0,
-        second.meterBefore,
-        second.meterAfter,
-        second.lost > 0,
-        second.lost < second.cut
-      ], [
-        0,
-        true,
-        first.meterAfter,
-        0,
-        true,
-        true
-      ],
-          reason: '${m.name}: the first blow soaked whole, the second '
+      'two blows of 8: the first is soaked whole, the second meets the '
+      'meter the first left and empties it; "-N" is the health that gets '
+      'through',
+      (tester) async {
+        final m = await _meterRound(tester, 'Meter on, blows of 8', damage: 4);
+        m.judge();
+        final first = m.blows[0], second = m.blows[1];
+        expect(
+          [
+            first.lost,
+            first.meterAfter > 0,
+            second.meterBefore,
+            second.meterAfter,
+            second.lost > 0,
+            second.lost < second.cut,
+          ],
+          [0, true, first.meterAfter, 0, true, true],
+          reason:
+              '${m.name}: the first blow soaked whole, the second '
               'emptying the meter the first left (part soaked, the rest '
-              'lost). ${m.told}');
-    }, timeout: const Timeout(Duration(minutes: 3)));
+              'lost). ${m.told}',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
 
     testWidgets(
-        'the dice on the table: a die whose heal fills the meter is in the '
-        'bar\'s number before Confirm, as a Defend die\'s block is',
-        (tester) async {
-      final m = await _meterRound(tester, 'Meter on, the hand', damage: 3);
-      expect(m.meterAsPlayed, greaterThan(m.meterAtDecision),
-          reason: '${m.name}: the hand ("${m.face}") did not raise the '
-              'meter: the case would check nothing. ${m.told}');
-      final w = m.w;
-      // Judged while Reroll and Confirm are up. In the beat before them
-      // (the dice just landed, about 450 ms) the bar still shows the figure
-      // without the hand; reported to Core, not held here.
-      var judged = 0;
-      for (var i = m.diceDown; i < m.confirmed; i++) {
-        final r = w.log[i];
-        if (!r.look.decision) continue;
-        judged++;
-        expect(r.hero!.figure ?? 0, m.round.loss,
-            reason: '${m.name}: at step $i (${_phaseOf(r.look)}), the hero\'s '
+      'the dice on the table: a die whose heal fills the meter is in the '
+      'bar\'s number before Confirm, as a Defend die\'s block is',
+      (tester) async {
+        final m = await _meterRound(tester, 'Meter on, the hand', damage: 3);
+        expect(
+          m.meterAsPlayed,
+          greaterThan(m.meterAtDecision),
+          reason:
+              '${m.name}: the hand ("${m.face}") did not raise the '
+              'meter: the case would check nothing. ${m.told}',
+        );
+        final w = m.w;
+        // Judged while Reroll and Confirm are up. In the beat before them
+        // (the dice just landed, about 450 ms) the bar still shows the figure
+        // without the hand; reported to Core, not held here.
+        var judged = 0;
+        for (var i = m.diceDown; i < m.confirmed; i++) {
+          final r = w.log[i];
+          if (!r.look.decision) continue;
+          judged++;
+          expect(
+            r.hero!.figure ?? 0,
+            m.round.loss,
+            reason:
+                '${m.name}: at step $i (${_phaseOf(r.look)}), the hero\'s '
                 'die "${m.face}" on the table, the bar says '
                 '${r.hero!.figure == null ? 'no loss' : '"-${r.hero!.figure}"'} '
                 'and the chip ${r.armour!.value} » ${r.armour!.after}; '
                 'confirming that hand raises the meter from '
                 '${m.meterAtDecision} to ${m.meterAsPlayed} and the foes\' '
-                'blows then take ${m.round.loss}. ${m.told}');
-      }
-      expect(judged, greaterThanOrEqualTo(3),
-          reason: '${m.name}: the decision was seen for $judged steps only');
-      w.judge();
-    }, timeout: const Timeout(Duration(minutes: 3)));
+                'blows then take ${m.round.loss}. ${m.told}',
+          );
+        }
+        expect(
+          judged,
+          greaterThanOrEqualTo(3),
+          reason: '${m.name}: the decision was seen for $judged steps only',
+        );
+        w.judge();
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+    );
   });
 }
 
@@ -1328,13 +1631,19 @@ typedef _Blow = ({
   int cut,
   int meterBefore,
   int meterAfter,
-  int lost
+  int lost,
 });
 
 /// One round with the armour meter on: two strikers read in full.
 class _MeterRound {
-  _MeterRound(this.w, this.round, this.armour, this.diceDown, this.confirmed,
-      this.face);
+  _MeterRound(
+    this.w,
+    this.round,
+    this.armour,
+    this.diceDown,
+    this.confirmed,
+    this.face,
+  );
   final _Watch w;
   final _Round round;
 
@@ -1359,8 +1668,8 @@ class _MeterRound {
       () {
         final from = w.log.indexWhere((r) => r.acting(foe), round.firstActing);
         var to = from;
-        while (
-            to < round.to && (w.log[to].acting(foe) || !w.log[to].anyActing)) {
+        while (to < round.to &&
+            (w.log[to].acting(foe) || !w.log[to].anyActing)) {
           to++;
         }
         final die = foeLandedFaceOf(w.log[from].chips[foe]!.view)!.damage!;
@@ -1372,18 +1681,16 @@ class _MeterRound {
           meterAfter: w.log[to - 1].armour!.value,
           lost: w.log[from - 1].hero!.hp - w.log[to - 1].hero!.hp,
         );
-      }()
+      }(),
   ];
 
   /// The round in numbers.
-  String get told => 'Armour $armour (flat cut '
+  String get told =>
+      'Armour $armour (flat cut '
       '${armourMeterFlatCut(armour)}), the hero\'s die "$face", the meter '
       '$meterAtDecision at the decision and $meterAsPlayed as the foes '
-      'begin. ${[
-        for (final b in blows)
-          '${b.foe}: die -${b.die}, after the flat cut ${b.cut}, meter '
-              '${b.meterBefore} -> ${b.meterAfter}, health lost ${b.lost}'
-      ].join('; ')}. ${_story(w, round.from, round.to)}';
+      'begin. ${[for (final b in blows) '${b.foe}: die -${b.die}, after the flat cut ${b.cut}, meter '
+            '${b.meterBefore} -> ${b.meterAfter}, health lost ${b.lost}'].join('; ')}. ${_story(w, round.from, round.to)}';
 
   /// What the engine's own rule gives for the foes' dice against a meter of
   /// [meter]: the health lost and the meter left.
@@ -1400,66 +1707,83 @@ class _MeterRound {
   /// The verdict of every case but the dice on the table.
   void judge() {
     final maxHealth = w.log.first.hero!.bar.max;
-    expect(w.log.first.armour, isNotNull,
-        reason: '$name: the hero\'s armour chip is not under the bar');
-    expect([
-      w.log.first.armour!.value,
-      w.log.first.eyes.values.toSet()
-    ], [
-      armourMeterOpening(armour, maxHealth),
-      {TelegraphTier.full}
-    ],
-        reason: '$name: the meter as the fight opens (for $armour armour '
-            'and $maxHealth health) and the party\'s read. $told');
+    expect(
+      w.log.first.armour,
+      isNotNull,
+      reason: '$name: the hero\'s armour chip is not under the bar',
+    );
+    expect(
+      [w.log.first.armour!.value, w.log.first.eyes.values.toSet()],
+      [
+        armourMeterOpening(armour, maxHealth),
+        {TelegraphTier.full},
+      ],
+      reason:
+          '$name: the meter as the fight opens (for $armour armour '
+          'and $maxHealth health) and the party\'s read. $told',
+    );
     // Each blow against the engine's own rule and the screen: the die's
     // number less the flat cut, then the meter's soak.
     var meter = meterAsPlayed;
     for (final b in blows) {
       final soak = armourMeterSoak(b.cut, meter);
-      expect([b.meterBefore, b.meterAfter, b.lost],
-          [meter, soak.meter, soak.damage],
-          reason: '$name: ${b.foe}\'s blow does not follow armourMeterSoak '
-              '(meter $meter -> ${soak.meter}, ${soak.damage} lost). $told');
+      expect(
+        [b.meterBefore, b.meterAfter, b.lost],
+        [meter, soak.meter, soak.damage],
+        reason:
+            '$name: ${b.foe}\'s blow does not follow armourMeterSoak '
+            '(meter $meter -> ${soak.meter}, ${soak.damage} lost). $told',
+      );
       meter = soak.meter;
     }
-    expect(round.loss, blows.fold<int>(0, (sum, b) => sum + b.lost),
-        reason: '$name: $told');
+    expect(
+      round.loss,
+      blows.fold<int>(0, (sum, b) => sum + b.lost),
+      reason: '$name: $told',
+    );
     void says(int i, int lost, int left, String why) {
       final r = w.log[i];
       final hero = r.hero!;
-      expect([
-        hero.figure ?? 0,
-        hero.bar.pending,
-        hero.pale,
-        r.armour!.value,
-        r.armour!.after ?? r.armour!.value
-      ], [
-        lost,
-        lost,
-        lost > 0,
-        r.armour!.value,
-        left
-      ],
-          reason: '$name: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
-              'says ${hero.figure == null ? 'no loss' : '"-${hero.figure}"'} '
-              '(pale end ${hero.bar.pending}) and the chip '
-              '${r.armour!.value} » ${r.armour!.after}; $why: $lost lost, '
-              'the meter left at $left. $told');
-      expect(hero.figures.contains(0), isFalse,
-          reason: '$name: at step $i the bar says "-0"');
+      expect(
+        [
+          hero.figure ?? 0,
+          hero.bar.pending,
+          hero.pale,
+          r.armour!.value,
+          r.armour!.after ?? r.armour!.value,
+        ],
+        [lost, lost, lost > 0, r.armour!.value, left],
+        reason:
+            '$name: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+            'says ${hero.figure == null ? 'no loss' : '"-${hero.figure}"'} '
+            '(pale end ${hero.bar.pending}) and the chip '
+            '${r.armour!.value} » ${r.armour!.after}; $why: $lost lost, '
+            'the meter left at $left. $told',
+      );
+      expect(
+        hero.figures.contains(0),
+        isFalse,
+        reason: '$name: at step $i the bar says "-0"',
+      );
     }
 
     // Until the player's dice are down: the foes' dice against the meter
     // as it stands (the chip), by the engine's rule.
     for (var i = round.from; i < diceDown; i++) {
       final by = rule(w.log[i].armour!.value);
-      says(i, by.lost, by.meter,
-          'the dice against a meter of ${w.log[i].armour!.value}');
+      says(
+        i,
+        by.lost,
+        by.meter,
+        'the dice against a meter of ${w.log[i].armour!.value}',
+      );
     }
     // From the hand played until the first foe acts: what the foes' turn
     // then takes.
     final played = w.log.indexWhere(
-        (r) => r.armour!.value == meterAsPlayed && !r.look.hand, confirmed);
+      (r) => r.armour!.value == meterAsPlayed && !r.look.hand,
+      confirmed,
+    );
     expect(played < round.firstActing, isTrue);
     for (var i = played; i < round.firstActing; i++) {
       says(i, round.loss, blows.last.meterAfter, 'the foes\' turn takes');
@@ -1468,10 +1792,14 @@ class _MeterRound {
     for (var i = round.firstActing; i < round.to; i++) {
       final hero = w.log[i].hero!;
       final left = hero.hp - w.log[round.to - 1].hero!.hp;
-      expect((hero.figure ?? 0) == left || hero.figure == null, isTrue,
-          reason: '$name: at step $i (${_phaseOf(w.log[i].look)}) the hero '
-              'is at ${hero.hp}, $left more is to come this round and the '
-              'bar says "-${hero.figure}". $told');
+      expect(
+        (hero.figure ?? 0) == left || hero.figure == null,
+        isTrue,
+        reason:
+            '$name: at step $i (${_phaseOf(w.log[i].look)}) the hero '
+            'is at ${hero.hp}, $left more is to come this round and the '
+            'bar says "-${hero.figure}". $told',
+      );
     }
     if (_printTrace) debugPrint('$name: $told');
     w.judge();
@@ -1480,17 +1808,24 @@ class _MeterRound {
 
 /// Opens the plain floor with the meter on (a ranger of 3 armour reading
 /// the foes in full, their blow set by [damage]) and plays one round.
-Future<_MeterRound> _meterRound(WidgetTester tester, String name,
-    {required int damage}) async {
-  final w = await _open(tester, name,
-      profession: 'ranger',
-      prefs: _prefs(
-          perception: 12,
-          armour: 3,
-          damage: damage,
-          moves: const ['heavy_attack'],
-          speed: 'quad',
-          meter: true));
+Future<_MeterRound> _meterRound(
+  WidgetTester tester,
+  String name, {
+  required int damage,
+}) async {
+  final w = await _open(
+    tester,
+    name,
+    profession: 'ranger',
+    prefs: _prefs(
+      perception: 12,
+      armour: 3,
+      damage: damage,
+      moves: const ['heavy_attack'],
+      speed: 'quad',
+      meter: true,
+    ),
+  );
   await w.fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
   await tester.tap(w.fight.rollButton.first);
   await w.fight.stepUntil((l) => l.faced && !l.inAir, 'the dice down');
@@ -1504,12 +1839,21 @@ Future<_MeterRound> _meterRound(WidgetTester tester, String name,
   await w.confirm();
   await w.foesTurn();
   final armour = tester
-      .widget<FightBlock>(find.descendant(
+      .widget<FightBlock>(
+        find.descendant(
           of: find.byKey(const Key('party_slot_$_hero')),
-          matching: find.byType(FightBlock)))
+          matching: find.byType(FightBlock),
+        ),
+      )
       .armor!;
-  return _MeterRound(w, _Round.first(w), armour, diceDown, confirmed,
-      die.skip(die.indexOf('You') + 1).join(' '));
+  return _MeterRound(
+    w,
+    _Round.first(w),
+    armour,
+    diceDown,
+    confirmed,
+    die.skip(die.indexOf('You') + 1).join(' '),
+  );
 }
 
 /// What a fight's sheets say of the statuses (the witness), beside what the
@@ -1544,14 +1888,22 @@ class _Statuses {
         final bar = s.bars.bars[e.key]!;
         // A stun never outlives the turn it takes: it is judged below.
         final said = e.value.replaceAll('S', '');
-        expect(bar.signs.replaceAll('S', ''), said,
-            reason: '$name: at step ${s.step} ${e.key}\'s sheet says '
-                '"${e.value}" (P poison, S stun, W weaken) and its bar shows '
-                '"${bar.signs}". $story');
-        expect(bar.tick, bar.poison,
-            reason: '$name: at step ${s.step} ${e.key}\'s bar is '
-                '${bar.poison ? '' : 'not '}green and its next tick is '
-                '${bar.tick ? '' : 'not '}drawn');
+        expect(
+          bar.signs.replaceAll('S', ''),
+          said,
+          reason:
+              '$name: at step ${s.step} ${e.key}\'s sheet says '
+              '"${e.value}" (P poison, S stun, W weaken) and its bar shows '
+              '"${bar.signs}". $story',
+        );
+        expect(
+          bar.tick,
+          bar.poison,
+          reason:
+              '$name: at step ${s.step} ${e.key}\'s bar is '
+              '${bar.poison ? '' : 'not '}green and its next tick is '
+              '${bar.tick ? '' : 'not '}drawn',
+        );
       }
     }
     // A foe's stun: its bar wears the stun's sign (the ice-blue fill or the
@@ -1561,13 +1913,17 @@ class _Statuses {
       for (final c in r.chips.values) {
         final bar = r.bars[c.view.enemyKey]!;
         if (c.view.stunned && bar.poison) foeStunnedPoisoned++;
-        expect(bar.stun, c.view.stunned,
-            reason: '$name: at step $i ${c.view.enemyKey}\'s die '
-                '${c.view.stunned ? 'wears "zz" (stunned)' : 'is not stunned'} '
-                'and its bar ${bar.stun ? 'shows' : 'does not show'} a stun '
-                '(the ice-blue fill or the ice rails, hp_stun)'
-                '${bar.poison ? '; the bar is green with poison' : ''}. '
-                '$story');
+        expect(
+          bar.stun,
+          c.view.stunned,
+          reason:
+              '$name: at step $i ${c.view.enemyKey}\'s die '
+              '${c.view.stunned ? 'wears "zz" (stunned)' : 'is not stunned'} '
+              'and its bar ${bar.stun ? 'shows' : 'does not show'} a stun '
+              '(the ice-blue fill or the ice rails, hp_stun)'
+              '${bar.poison ? '; the bar is green with poison' : ''}. '
+              '$story',
+        );
       }
     }
     // The hero's stun: it comes in the foes' turn and takes the hero's next
@@ -1576,7 +1932,7 @@ class _Statuses {
     // it), poisoned or not.
     final throws = [
       for (var i = 0; i < w.log.length; i++)
-        if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i
+        if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i,
     ];
     for (var k = 1; k + 1 < throws.length; k++) {
       final end = throws[k] - 1;
@@ -1584,46 +1940,68 @@ class _Statuses {
       final rolled = rolls.any((r) => r > throws[k] && r < throws[k + 1]);
       if (!rolled) lost++;
       if (!rolled && hero.poison) lostPoisoned++;
-      expect(hero.stun, !rolled,
-          reason: '$name: the hero '
-              '${rolled ? 'rolled in' : 'lost the turn of'} the round thrown '
-              'at step ${throws[k]} and the hero\'s bar '
-              '${hero.stun ? 'showed' : 'did not show'} a stun (the ice-blue '
-              'fill or the ice rails, hp_stun) at the end of the round '
-              'before (step $end)'
-              '${hero.poison ? '; the bar was green with poison' : ''}. '
-              '$story');
+      expect(
+        hero.stun,
+        !rolled,
+        reason:
+            '$name: the hero '
+            '${rolled ? 'rolled in' : 'lost the turn of'} the round thrown '
+            'at step ${throws[k]} and the hero\'s bar '
+            '${hero.stun ? 'showed' : 'did not show'} a stun (the ice-blue '
+            'fill or the ice rails, hp_stun) at the end of the round '
+            'before (step $end)'
+            '${hero.poison ? '; the bar was green with poison' : ''}. '
+            '$story',
+      );
     }
   }
 
   /// The verdict, and that each status of [wanted] was seen coming (and
   /// [going]) on one of [ids].
-  void judge(
-      {required List<String> ids, required String wanted, bool going = true}) {
+  void judge({
+    required List<String> ids,
+    required String wanted,
+    bool going = true,
+  }) {
     _judgeAll();
     final name = w.name;
     final story = _story(w, 0, w.log.length);
     String signsAt(_Read r, String id) => r.bars[id]!.signs;
     for (final letter in wanted.split('')) {
-      final on = w.log
-          .indexWhere((r) => ids.any((id) => signsAt(r, id).contains(letter)));
-      expect(on, greaterThanOrEqualTo(0),
-          reason: '$name: "$letter" never showed on $ids: the case would '
-              'check nothing of it. $story');
-      final id =
-          ids.firstWhere((id) => signsAt(w.log[on], id).contains(letter));
+      final on = w.log.indexWhere(
+        (r) => ids.any((id) => signsAt(r, id).contains(letter)),
+      );
+      expect(
+        on,
+        greaterThanOrEqualTo(0),
+        reason:
+            '$name: "$letter" never showed on $ids: the case would '
+            'check nothing of it. $story',
+      );
+      final id = ids.firstWhere(
+        (id) => signsAt(w.log[on], id).contains(letter),
+      );
       if (going) {
         expect(
-            w.log.skip(on).any((r) => !signsAt(r, id).contains(letter)), isTrue,
-            reason: '$name: "$letter" never left $id\'s bar in the rounds '
-                'watched: its going is not seen. $story');
+          w.log.skip(on).any((r) => !signsAt(r, id).contains(letter)),
+          isTrue,
+          reason:
+              '$name: "$letter" never left $id\'s bar in the rounds '
+              'watched: its going is not seen. $story',
+        );
       }
       if (letter != 'S') {
-        expect(samples.any((s) => (s.sheet[id] ?? '').contains(letter)), isTrue,
-            reason: '$name: no sheet was read while $id carried "$letter"');
+        expect(
+          samples.any((s) => (s.sheet[id] ?? '').contains(letter)),
+          isTrue,
+          reason: '$name: no sheet was read while $id carried "$letter"',
+        );
       } else if (id == _hero) {
-        expect(lost, greaterThan(0),
-            reason: '$name: the hero never lost a turn to a stun. $story');
+        expect(
+          lost,
+          greaterThan(0),
+          reason: '$name: the hero never lost a turn to a stun. $story',
+        );
       }
     }
   }
@@ -1643,8 +2021,11 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
   Future<void> close() async {
     await tester.tapAt(const Offset(20, 20));
     await steps(8);
-    expect(find.byType(BottomSheet), findsNothing,
-        reason: '${w.name}: the sheet did not close');
+    expect(
+      find.byType(BottomSheet),
+      findsNothing,
+      reason: '${w.name}: the sheet did not close',
+    );
   }
 
   for (var hand = 0; hand < hands; hand++) {
@@ -1653,19 +2034,26 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
     final bars = w.now;
     final sheet = <String, String>{};
     // The hero's sheet: the marks of what acts on them.
-    await tester.tap(find.byKey(const Key('party_slot_$_hero')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const Key('party_slot_$_hero')),
+      warnIfMissed: false,
+    );
     await steps(8);
     final heroSheet = find.byKey(const Key('tower_hero_sheet_$_hero'));
-    expect(heroSheet, findsOneWidget,
-        reason: '${w.name}: the hero\'s sheet did not open');
+    expect(
+      heroSheet,
+      findsOneWidget,
+      reason: '${w.name}: the hero\'s sheet did not open',
+    );
     final marks = {
-      for (final e in find
-          .descendant(of: heroSheet, matching: find.byType(FightEffectChip))
-          .evaluate())
-        (e.widget as FightEffectChip).effect
+      for (final e
+          in find
+              .descendant(of: heroSheet, matching: find.byType(FightEffectChip))
+              .evaluate())
+        (e.widget as FightEffectChip).effect,
     };
-    sheet[_hero] = '${marks.contains(FightEffect.poison) ? 'P' : ''}'
+    sheet[_hero] =
+        '${marks.contains(FightEffect.poison) ? 'P' : ''}'
         '${marks.contains(FightEffect.stun) ? 'S' : ''}'
         '${marks.contains(FightEffect.weaken) ? 'W' : ''}';
     await close();
@@ -1674,13 +2062,17 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
       await tester.tap(w.slot(foe), warnIfMissed: false);
       await steps(8);
       final foeSheet = find.byType(BottomSheet);
-      expect(foeSheet, findsOneWidget,
-          reason: '${w.name}: $foe\'s sheet did not open');
+      expect(
+        foeSheet,
+        findsOneWidget,
+        reason: '${w.name}: $foe\'s sheet did not open',
+      );
       bool has(IconData icon) => find
           .descendant(of: foeSheet, matching: find.byIcon(icon))
           .evaluate()
           .isNotEmpty;
-      sheet[foe] = '${has(Icons.coronavirus) ? 'P' : ''}'
+      sheet[foe] =
+          '${has(Icons.coronavirus) ? 'P' : ''}'
           '${has(Icons.flash_on) ? 'S' : ''}'
           '${has(Icons.trending_down) ? 'W' : ''}';
       await close();
@@ -1699,8 +2091,8 @@ Future<_Statuses> _watchStatuses(_Watch w, {required int hands}) async {
 
 /// What each foe's die shows as the fight begins (FoeDieChip.view.tier).
 Map<String, TelegraphTier> _dieTiers(_Watch w) => {
-      for (final c in w.log.first.chips.values) c.view.enemyKey: c.view.tier,
-    };
+  for (final c in w.log.first.chips.values) c.view.enemyKey: c.view.tier,
+};
 
 /// The hero's bar against the foes' dice at every step of [round]: the bar
 /// says a number exactly when a die shows one for a blow that falls on the
@@ -1726,23 +2118,34 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
       final full = v.tier == TelegraphTier.full;
       // The die's own words and what it holds agree (the number only at a
       // full read).
-      expect(said, full && damage > 0 ? damage : null,
-          reason: '${w.name}: at step $i ${v.enemyKey}\'s die (read at '
-              '${v.tier.name}, a ${face?.category?.name ?? 'hidden'} face of '
-              '$damage) is written '
-              '${said == null ? 'with no number' : '"-$said"'} under its '
-              'bar. ${_story(w, i - 1, i + 1)}');
-      final blow = full &&
+      expect(
+        said,
+        full && damage > 0 ? damage : null,
+        reason:
+            '${w.name}: at step $i ${v.enemyKey}\'s die (read at '
+            '${v.tier.name}, a ${face?.category?.name ?? 'hidden'} face of '
+            '$damage) is written '
+            '${said == null ? 'with no number' : '"-$said"'} under its '
+            'bar. ${_story(w, i - 1, i + 1)}',
+      );
+      final blow =
+          full &&
           damage > 0 &&
           v.targetId == _hero &&
           (face!.intent == EnemyIntent.attack || v.locked) &&
           !v.stunned &&
           !v.broken;
-      dice.add('${v.enemyKey} ${v.tier.name}'
-          '${face?.category == null ? '' : ' ${face!.category!.name}'}'
-          '${full && damage > 0 ? ' -$damage' : ''}'
-          '${c.acting ? ' (acting)' : c.done ? ' (done)' : ''}'
-          '${v.stunned ? ' (stunned)' : ''}');
+      dice.add(
+        '${v.enemyKey} ${v.tier.name}'
+        '${face?.category == null ? '' : ' ${face!.category!.name}'}'
+        '${full && damage > 0 ? ' -$damage' : ''}'
+        '${c.acting
+            ? ' (acting)'
+            : c.done
+            ? ' (done)'
+            : ''}'
+        '${v.stunned ? ' (stunned)' : ''}',
+      );
       if (!blow || c.done) continue;
       if (c.acting) {
         may += damage;
@@ -1753,15 +2156,23 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
     final hero = r.hero!;
     final figure = hero.figure ?? 0;
     if (figure > 0) spoke++;
-    expect(figure == must || figure == must + may, isTrue,
-        reason: '${w.name}: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
-            'says ${hero.figure == null ? 'no loss' : '"-$figure"'} and the '
-            'foes\' dice show ${must == 0 && may == 0 ? 'no blow to come' : 'a blow of $must to come${may > 0 ? ' (and $may landing)' : ''}'} '
-            '($dice): the bar does not follow the dice. '
-            '${_story(w, i - 2, i + 1)}');
-    expect(hero.pale, figure > 0,
-        reason: '${w.name}: at step $i the bar\'s pale end and its number '
-            'disagree');
+    expect(
+      figure == must || figure == must + may,
+      isTrue,
+      reason:
+          '${w.name}: at step $i (${_phaseOf(r.look)}) the hero\'s bar '
+          'says ${hero.figure == null ? 'no loss' : '"-$figure"'} and the '
+          'foes\' dice show ${must == 0 && may == 0 ? 'no blow to come' : 'a blow of $must to come${may > 0 ? ' (and $may landing)' : ''}'} '
+          '($dice): the bar does not follow the dice. '
+          '${_story(w, i - 2, i + 1)}',
+    );
+    expect(
+      hero.pale,
+      figure > 0,
+      reason:
+          '${w.name}: at step $i the bar\'s pale end and its number '
+          'disagree',
+    );
   }
   if (_printTrace) debugPrint('${w.name}: the bar spoke at $spoke steps');
 }
@@ -1769,7 +2180,7 @@ void _judgeBarAgainstDice(_Watch w, _Round round, {int? to}) {
 /// One round of a watch: from the foes' throw to the step before the next.
 class _Round {
   _Round(this.w, this.from, this.to)
-      : firstActing = w.log.indexWhere((r) => r.anyActing, from);
+    : firstActing = w.log.indexWhere((r) => r.anyActing, from);
   final _Watch w;
   final int from, to, firstActing;
 
@@ -1788,11 +2199,11 @@ class _Round {
   static List<_Round> all(_Watch w) {
     final throws = [
       for (var i = 0; i < w.log.length; i++)
-        if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i
+        if (w.log[i].look.banner && (i == 0 || !w.log[i - 1].look.banner)) i,
     ];
     return [
       for (var k = 0; k + 1 < throws.length; k++)
-        _Round(w, throws[k], throws[k + 1])
+        _Round(w, throws[k], throws[k + 1]),
     ];
   }
 

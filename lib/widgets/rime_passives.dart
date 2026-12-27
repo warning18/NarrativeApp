@@ -24,13 +24,13 @@ class RimePassiveIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-        rimePassiveIconOf(skill, size: size),
-        key: Key('rime_passive_icon_${skill.name}_$size'),
-        width: size.toDouble(),
-        height: size.toDouble(),
-        filterQuality: FilterQuality.none,
-        errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
-      );
+    rimePassiveIconOf(skill, size: size),
+    key: Key('rime_passive_icon_${skill.name}_$size'),
+    width: size.toDouble(),
+    height: size.toDouble(),
+    filterQuality: FilterQuality.none,
+    errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
+  );
 }
 
 /// The Drawer's three starters (drawer_core.dart), each once a round.
@@ -56,13 +56,13 @@ class DrawerStarterIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Image.asset(
-        drawerStarterIconOf(starter, size: size),
-        key: Key('drawer_starter_icon_${starter.name}_$size'),
-        width: size.toDouble(),
-        height: size.toDouble(),
-        filterQuality: FilterQuality.none,
-        errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
-      );
+    drawerStarterIconOf(starter, size: size),
+    key: Key('drawer_starter_icon_${starter.name}_$size'),
+    width: size.toDouble(),
+    height: size.toDouble(),
+    filterQuality: FilterQuality.none,
+    errorBuilder: (_, __, ___) => SizedBox(width: size.toDouble()),
+  );
 }
 
 /// The Rime passives a Drawer holds, as small ice chips above the mana row
@@ -100,11 +100,14 @@ class RimePassivesStrip extends StatelessWidget {
       runSpacing: 4,
       children: [
         if (held.isNotEmpty) ...[
-          Text(title,
-              style: TextStyle(
-                  fontSize: 10,
-                  letterSpacing: 0.5,
-                  color: Palette.goldLight.withValues(alpha: 0.9))),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 10,
+              letterSpacing: 0.5,
+              color: Palette.goldLight.withValues(alpha: 0.9),
+            ),
+          ),
           const SizedBox(width: 6),
         ],
         for (final s in held)
@@ -121,15 +124,21 @@ class RimePassivesStrip extends StatelessWidget {
                   border: Border.all(color: ice),
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  RimePassiveIcon(s),
-                  const SizedBox(width: 3),
-                  Text(nameOf(s),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RimePassiveIcon(s),
+                    const SizedBox(width: 3),
+                    Text(
+                      nameOf(s),
                       style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: ice)),
-                ]),
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: ice,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -46,23 +46,38 @@ void main() {
   Future<void> settle(WidgetTester tester, [int n = 14]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
-  Future<void> show(WidgetTester tester, String name, double width, Widget app,
-      {required Map<String, Object> prefs,
-      double height = 900,
-      bool walk = false}) async {
+  Future<void> show(
+    WidgetTester tester,
+    String name,
+    double width,
+    Widget app, {
+    required Map<String, Object> prefs,
+    double height = 900,
+    bool walk = false,
+  }) async {
     SharedPreferences.resetStatic();
-    SharedPreferences.setMockInitialValues(
-        {...prefs, 'tutorial_enabled': false});
+    SharedPreferences.setMockInitialValues({
+      ...prefs,
+      'tutorial_enabled': false,
+    });
     final key = GlobalKey();
     tester.view.physicalSize = Size(width, height);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
-        child: ProviderScope(overrides: [
-          towerDataProvider.overrideWith((ref) async => towerDataFromAssets()),
-        ], child: app)));
+        child: ProviderScope(
+          overrides: [
+            towerDataProvider.overrideWith(
+              (ref) async => towerDataFromAssets(),
+            ),
+          ],
+          child: app,
+        ),
+      ),
+    );
     await settle(tester);
     expect(tester.takeException(), isNull, reason: name);
     await shoot(tester, key, name);
@@ -97,31 +112,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }
 
-  testWidgets('the Tower in ink: the end of a floor', skip: shots == null,
-      (tester) async {
+  testWidgets('the Tower in ink: the end of a floor', skip: shots == null, (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
     mockTts();
     final data = towerDataFromAssets();
     TowerRun won(int floor) {
       final start = towerStart(
-              seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: floor);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(floor: floor);
       final run = start.copyWith(health: towerHeroOf(start, data).maxHealth);
       return towerAfterFight(run, data, won: true, healthLeft: run.health);
     }
 
     for (final width in [360.0, 320.0]) {
       final w = width.toInt();
-      Future<void> floor(String name, TowerRun r) => show(tester, '$name-$w',
-          width, const MaterialApp(home: TowerFloorScreen()),
-          prefs: {towerRunPrefsKey: jsonEncode(r.toJson())},
-          height: 1000,
-          walk: true);
+      Future<void> floor(String name, TowerRun r) => show(
+        tester,
+        '$name-$w',
+        width,
+        const MaterialApp(home: TowerFloorScreen()),
+        prefs: {towerRunPrefsKey: jsonEncode(r.toJson())},
+        height: 1000,
+        walk: true,
+      );
       await floor('levelup', won(3));
-      await show(tester, 'calling-$w', width,
-          const MaterialApp(home: TowerStartScreen()),
-          prefs: const {}, height: 900);
+      await show(
+        tester,
+        'calling-$w',
+        width,
+        const MaterialApp(home: TowerStartScreen()),
+        prefs: const {},
+        height: 900,
+      );
     }
   });
 }

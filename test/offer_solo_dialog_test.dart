@@ -32,14 +32,20 @@ const OfferTicket _level = OfferTicket(source: OfferSource.level);
 const Suitor _spec = Suitor(
   factionId: 'dominion',
   gift: OfferGift(
-      kind: GiftKind.spec, id: 'lantern_vanguard', rarity: SignRarity.epic),
+    kind: GiftKind.spec,
+    id: 'lantern_vanguard',
+    rarity: SignRarity.epic,
+  ),
 );
 
 const Suitor _boon = Suitor(
   factionId: 'dominion',
   greetingIndex: 1,
   gift: OfferGift(
-      kind: GiftKind.sworn, id: 'dominion', rarity: SignRarity.heroic),
+    kind: GiftKind.sworn,
+    id: 'dominion',
+    rarity: SignRarity.heroic,
+  ),
 );
 
 final _shotKey = GlobalKey();
@@ -48,8 +54,9 @@ Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
   Directory(dir).createSync(recursive: true);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -60,16 +67,21 @@ Future<void> _shot(WidgetTester tester, String name) async {
   });
 }
 
-Future<ProviderContainer> _open(WidgetTester tester, Suitor alone,
-    {required bool french, required Size size}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  Suitor alone, {
+  required bool french,
+  required Size size,
+}) async {
   usePhone(tester, size);
   SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
   final container = ProviderContainer();
   addTearDown(container.dispose);
   final notifier = container.read(playerSessionProvider.notifier);
   container.read(appLanguageProvider);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   await tester.runAsync(() async {
     for (final schema in [
       factionsSchema,
@@ -100,37 +112,52 @@ Future<ProviderContainer> _open(WidgetTester tester, Suitor alone,
     subclans: container.read(gameDbProvider(subclansSchema)).value!,
     relations: container.read(gameDbProvider(relationsSchema)).value!,
   );
-  final politics =
-      setStandingValue(base.politics, 'dominion', 70, 'edit', data: data).state;
-  await tester.runAsync(() => notifier.loadSession(base.copyWith(
+  final politics = setStandingValue(
+    base.politics,
+    'dominion',
+    70,
+    'edit',
+    data: data,
+  ).state;
+  await tester.runAsync(
+    () => notifier.loadSession(
+      base.copyWith(
         politics: politics,
         pendingOffers: const [_level],
         clanOffer: ClanOffer(ticket: _level, suitors: [alone], solo: true),
-      )));
+      ),
+    ),
+  );
 
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.light)),
-      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-      home: Scaffold(
-        body: Consumer(
-          builder: (context, ref, _) => Center(
-            child: ElevatedButton(
-              key: const Key('open'),
-              onPressed: () => showOfferIfWaiting(context, ref),
-              child: const Text('Open'),
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(
+          AppPalette.stitchedInk.schemeFor(Brightness.light),
+        ),
+        builder: (context, child) =>
+            RepaintBoundary(key: _shotKey, child: child),
+        home: Scaffold(
+          body: Consumer(
+            builder: (context, ref, _) => Center(
+              child: ElevatedButton(
+                key: const Key('open'),
+                onPressed: () => showOfferIfWaiting(context, ref),
+                child: const Text('Open'),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.byKey(const Key('open')));
   for (var i = 0; i < 3; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pump(const Duration(milliseconds: 200));
   }
   return container;
@@ -147,8 +174,9 @@ void main() {
       for (final (kind, alone) in [('spec', _spec), ('boon', _boon)]) {
         final lang = french ? 'fr' : 'en';
         final w = size.width.toInt();
-        testWidgets('alone: $kind, $lang, $w x ${size.height.toInt()}',
-            (tester) async {
+        testWidgets('alone: $kind, $lang, $w x ${size.height.toInt()}', (
+          tester,
+        ) async {
           await _open(tester, alone, french: french, size: size);
           expect(tester.takeException(), isNull);
           expect(find.byKey(const Key('offer_solo')), findsOneWidget);
@@ -156,10 +184,15 @@ void main() {
           expect(find.text(french ? 'Accepter' : 'Accept'), findsOneWidget);
           expect(find.text(french ? 'Plus tard' : 'Not now'), findsOneWidget);
           expect(
-              find.byKey(Key(size.height < 640
-                  ? 'offer_solo_banner_half'
-                  : 'offer_solo_banner_full')),
-              findsOneWidget);
+            find.byKey(
+              Key(
+                size.height < 640
+                    ? 'offer_solo_banner_half'
+                    : 'offer_solo_banner_full',
+              ),
+            ),
+            findsOneWidget,
+          );
           // Both buttons on screen, not scrolled away.
           for (final key in ['offer_solo_accept', 'offer_solo_decline']) {
             final box = tester.getRect(find.byKey(Key(key)));
@@ -171,14 +204,20 @@ void main() {
     }
   }
 
-  testWidgets('"Not now" brings the usual three cards, without the gift',
-      (tester) async {
-    final container =
-        await _open(tester, _boon, french: false, size: const Size(360, 740));
+  testWidgets('"Not now" brings the usual three cards, without the gift', (
+    tester,
+  ) async {
+    final container = await _open(
+      tester,
+      _boon,
+      french: false,
+      size: const Size(360, 740),
+    );
     await tester.tap(find.byKey(const Key('offer_solo_decline')));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(tester.takeException(), isNull);
@@ -186,22 +225,30 @@ void main() {
     expect(offer.solo, isFalse);
     expect(offer.suitors, hasLength(3));
     expect(
-        offer.suitors.where(
-            (s) => s.gift.kind == GiftKind.sworn && s.gift.id == 'dominion'),
-        isEmpty);
+      offer.suitors.where(
+        (s) => s.gift.kind == GiftKind.sworn && s.gift.id == 'dominion',
+      ),
+      isEmpty,
+    );
     expect(find.byKey(const Key('offer_solo')), findsNothing);
     expect(find.byKey(const Key('offer_take_button')), findsOneWidget);
     expect(container.read(playerSessionProvider).pendingOffers, [_level]);
   });
 
-  testWidgets('"Accept" takes the specialisation; the offer is spent',
-      (tester) async {
-    final container =
-        await _open(tester, _spec, french: false, size: const Size(360, 740));
+  testWidgets('"Accept" takes the specialisation; the offer is spent', (
+    tester,
+  ) async {
+    final container = await _open(
+      tester,
+      _spec,
+      french: false,
+      size: const Size(360, 740),
+    );
     await tester.tap(find.byKey(const Key('offer_solo_accept')));
     for (var i = 0; i < 5; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     final session = container.read(playerSessionProvider);

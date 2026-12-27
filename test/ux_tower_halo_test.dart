@@ -26,16 +26,23 @@ void main() {
     }
   });
 
-  testWidgets('a common card is left as it is; a legendary one breathes',
-      (tester) async {
+  testWidgets('a common card is left as it is; a legendary one breathes', (
+    tester,
+  ) async {
     const child = SizedBox(width: 40, height: 60, key: Key('c'));
-    await tester.pumpWidget(const Directionality(
+    await tester.pumpWidget(
+      const Directionality(
         textDirection: TextDirection.ltr,
-        child: TowerHalo(index: 0, child: child)));
+        child: TowerHalo(index: 0, child: child),
+      ),
+    );
     expect(find.byType(DecoratedBox), findsNothing);
-    await tester.pumpWidget(const Directionality(
+    await tester.pumpWidget(
+      const Directionality(
         textDirection: TextDirection.ltr,
-        child: TowerHalo(index: 4, child: child)));
+        child: TowerHalo(index: 4, child: child),
+      ),
+    );
     BoxDecoration deco() =>
         (tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration)
             as BoxDecoration;

@@ -18,49 +18,63 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/level_signpost.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
 ChapterLevelAdvice _advice({int player = 6, String note = ''}) =>
     ChapterLevelAdvice(
-        chapter: 4, recommendedLevel: 9, playerLevel: player, note: note);
+      chapter: 4,
+      recommendedLevel: 9,
+      playerLevel: player,
+      note: note,
+    );
 
-Future<ProviderContainer> _pump(WidgetTester tester, ChapterLevelAdvice? advice,
-    {Size size = const Size(360, 230), AppLanguage? language}) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester,
+  ChapterLevelAdvice? advice, {
+  Size size = const Size(360, 230),
+  AppLanguage? language,
+}) async {
   SharedPreferences.setMockInitialValues({});
   if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
   usePhone(tester, size);
   final palette = ChartPalette.of(MapLook.parchment);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [nextChapterLevelAdviceProvider.overrideWithValue(advice)],
-    child: MaterialApp(
-      theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: const Key('shot'),
-          child: Container(
-            color: palette.fog,
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const LevelSignpostRow(),
-                const SizedBox(height: 16),
-                LevelSignpostChip(palette: palette),
-                const SizedBox(height: 8),
-                LevelSignpostChip(palette: palette, compact: true),
-              ],
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [nextChapterLevelAdviceProvider.overrideWithValue(advice)],
+      child: MaterialApp(
+        theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: const Key('shot'),
+            child: Container(
+              color: palette.fog,
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const LevelSignpostRow(),
+                  const SizedBox(height: 16),
+                  LevelSignpostChip(palette: palette),
+                  const SizedBox(height: 8),
+                  LevelSignpostChip(palette: palette, compact: true),
+                ],
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(appLanguageProvider.notifier)
-      .setLanguage(language ?? AppLanguage.en));
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(language ?? AppLanguage.en),
+  );
   await tester.pump();
   return container;
 }
@@ -69,8 +83,9 @@ Future<void> _save(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
   await tester.runAsync(() async {
-    final boundary = tester
-        .renderObject<RenderRepaintBoundary>(find.byKey(const Key('shot')));
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(const Key('shot')),
+    );
     final image = await boundary.toImage(pixelRatio: 2);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
@@ -78,8 +93,9 @@ Future<void> _save(WidgetTester tester, String name) async {
 }
 
 void main() {
-  testWidgets('under the level: the card row and the map chip say so',
-      (tester) async {
+  testWidgets('under the level: the card row and the map chip say so', (
+    tester,
+  ) async {
     await _pump(tester, _advice(note: 'The Lantern Hall bites back.'));
     expect(find.byKey(const Key('level_signpost')), findsOneWidget);
     expect(find.text('Chapter 4: level 9 advised (you: 6)'), findsOneWidget);
@@ -92,9 +108,12 @@ void main() {
     await tester.tap(find.text('Chapter 4: level 9 advised (you: 6)'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-        find.textContaining('Chapter 4 asks for level 9. You are level 6. '
-            'The Lantern Hall bites back.'),
-        findsOneWidget);
+      find.textContaining(
+        'Chapter 4 asks for level 9. You are level 6. '
+        'The Lantern Hall bites back.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('at the level, or with no advice: nothing', (tester) async {
@@ -110,10 +129,16 @@ void main() {
   });
 
   testWidgets('French, at 320 px', (tester) async {
-    await _pump(tester, _advice(note: 'La salle des Lanternes mord.'),
-        size: const Size(320, 250), language: AppLanguage.fr);
-    expect(find.text('Chapitre 4\u00a0: niveau 9 conseillé (vous\u00a0: 6)'),
-        findsOneWidget);
+    await _pump(
+      tester,
+      _advice(note: 'La salle des Lanternes mord.'),
+      size: const Size(320, 250),
+      language: AppLanguage.fr,
+    );
+    expect(
+      find.text('Chapitre 4\u00a0: niveau 9 conseillé (vous\u00a0: 6)'),
+      findsOneWidget,
+    );
     expect(find.text('Ch. 4 · niv. 9'), findsOneWidget);
     expect(find.text('Niv. 9'), findsOneWidget);
     await _save(tester, 'signpost-fr-320');

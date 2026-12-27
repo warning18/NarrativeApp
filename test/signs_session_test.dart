@@ -25,15 +25,17 @@ Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
 const Map<String, Patron> _patrons = {
   'red': Patron(id: 'red', name: 'Red', kind: PatronKind.clan),
   choirPatronId: Patron(
-      id: choirPatronId,
-      name: 'Choir',
-      kind: PatronKind.otherworld,
-      minAlignment: 10),
+    id: choirPatronId,
+    name: 'Choir',
+    kind: PatronKind.otherworld,
+    minAlignment: 10,
+  ),
   pitPatronId: Patron(
-      id: pitPatronId,
-      name: 'Pit',
-      kind: PatronKind.otherworld,
-      maxAlignment: -10),
+    id: pitPatronId,
+    name: 'Pit',
+    kind: PatronKind.otherworld,
+    maxAlignment: -10,
+  ),
 };
 
 const _health = SignEffect(kind: SignEffectKind.maxHealth, value: 10);
@@ -54,53 +56,67 @@ final Map<String, SignDef> _signs = {
 };
 
 OfferTables get _tables => OfferTables(
-      data: ClanData(factions: {
-        for (final p in _patrons.values) p.id: Faction(patron: p),
-      }),
-      signs: _signs,
-    );
+  data: ClanData(
+    factions: {for (final p in _patrons.values) p.id: Faction(patron: p)},
+  ),
+  signs: _signs,
+);
 
 /// [session] with [patronId] on the table offering [signId] at [rarity].
 PlayerSession _signOffered(
-        PlayerSession session, String patronId, String signId,
-        [SignRarity rarity = SignRarity.common]) =>
-    session.copyWith(
-      pendingOffers: const [OfferTicket(source: OfferSource.level)],
-      clanOffer: ClanOffer(
-        ticket: const OfferTicket(source: OfferSource.level),
-        suitors: [
-          Suitor(
-              factionId: patronId,
-              gift: OfferGift(kind: GiftKind.sign, id: signId, rarity: rarity)),
-        ],
+  PlayerSession session,
+  String patronId,
+  String signId, [
+  SignRarity rarity = SignRarity.common,
+]) => session.copyWith(
+  pendingOffers: const [OfferTicket(source: OfferSource.level)],
+  clanOffer: ClanOffer(
+    ticket: const OfferTicket(source: OfferSource.level),
+    suitors: [
+      Suitor(
+        factionId: patronId,
+        gift: OfferGift(kind: GiftKind.sign, id: signId, rarity: rarity),
       ),
-    );
+    ],
+  ),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a boss brings an offer, a hunt Titan\'s Blood, a fight runs a pact',
-      () async {
-    final notifier = await _notifierWith(baseSession().copyWith(heldSigns: [
-      const HeldSign(signId: 'pit_strike', pactFightsLeft: 3),
-      const HeldSign(signId: 'red_guard'),
-    ]));
-    await notifier.applyCombatResult(
-        hpAfter: 100, bossOffers: 1, titanBlood: 1, pactFight: true);
-    expect(notifier.state.pendingOffers.single.source, OfferSource.boss);
-    expect(notifier.state.titanBlood, 1);
-    expect(notifier.state.heldSigns.first.pactFightsLeft, 2);
-    // A fight that isn't one (a test fight) leaves the pact as it is.
-    await notifier.applyCombatResult(hpAfter: 100);
-    expect(notifier.state.heldSigns.first.pactFightsLeft, 2);
-    await notifier.grantTitanBlood(1);
-    expect(notifier.state.titanBlood, 2);
-  });
+  test(
+    'a boss brings an offer, a hunt Titan\'s Blood, a fight runs a pact',
+    () async {
+      final notifier = await _notifierWith(
+        baseSession().copyWith(
+          heldSigns: [
+            const HeldSign(signId: 'pit_strike', pactFightsLeft: 3),
+            const HeldSign(signId: 'red_guard'),
+          ],
+        ),
+      );
+      await notifier.applyCombatResult(
+        hpAfter: 100,
+        bossOffers: 1,
+        titanBlood: 1,
+        pactFight: true,
+      );
+      expect(notifier.state.pendingOffers.single.source, OfferSource.boss);
+      expect(notifier.state.titanBlood, 1);
+      expect(notifier.state.heldSigns.first.pactFightsLeft, 2);
+      // A fight that isn't one (a test fight) leaves the pact as it is.
+      await notifier.applyCombatResult(hpAfter: 100);
+      expect(notifier.state.heldSigns.first.pactFightsLeft, 2);
+      await notifier.grantTitanBlood(1);
+      expect(notifier.state.titanBlood, 2);
+    },
+  );
 
   group('a sign taken from an offer', () {
     test('drawn on, with the patron\'s favour and this life', () async {
       final notifier = await _notifierWith(
-          _signOffered(baseSession(), 'red', 'red_strike', SignRarity.epic));
+        _signOffered(baseSession(), 'red', 'red_strike', SignRarity.epic),
+      );
       expect(await notifier.acceptSuitor('red', tables: _tables), isTrue);
       final s = notifier.state;
       expect(s.heldSigns.single.signId, 'red_strike');
@@ -112,56 +128,81 @@ void main() {
       // A sign for a filled slot replaces the one there.
       await notifier.loadSession(_signOffered(s, 'red', 'red_strike'));
       expect(await notifier.acceptSuitor('red', tables: _tables), isTrue);
-      expect(notifier.state.heldSigns.single.rarity, SignRarity.epic,
-          reason: 'the better rarity stays');
+      expect(
+        notifier.state.heldSigns.single.rarity,
+        SignRarity.epic,
+        reason: 'the better rarity stays',
+      );
     });
 
-    test('a vow lifts the alignment, a pact lowers it and starts counting',
-        () async {
-      final notifier = await _notifierWith(_signOffered(
-          baseSession().copyWith(alignmentScore: 12),
-          choirPatronId,
-          'choir_passive',
-          SignRarity.rare));
-      await notifier.acceptSuitor(choirPatronId, tables: _tables);
-      expect(notifier.state.alignmentScore, 12 + otherworldAlignmentShift);
-      expect(notifier.state.signPatronsThisLife, [choirPatronId]);
+    test(
+      'a vow lifts the alignment, a pact lowers it and starts counting',
+      () async {
+        final notifier = await _notifierWith(
+          _signOffered(
+            baseSession().copyWith(alignmentScore: 12),
+            choirPatronId,
+            'choir_passive',
+            SignRarity.rare,
+          ),
+        );
+        await notifier.acceptSuitor(choirPatronId, tables: _tables);
+        expect(notifier.state.alignmentScore, 12 + otherworldAlignmentShift);
+        expect(notifier.state.signPatronsThisLife, [choirPatronId]);
 
-      // Another life, on the other side.
-      await notifier.loadSession(_signOffered(
-          notifier.state
-              .copyWith(alignmentScore: -12, signPatronsThisLife: const []),
-          pitPatronId,
-          'pit_passive'));
-      await notifier.acceptSuitor(pitPatronId, tables: _tables);
-      expect(notifier.state.alignmentScore, -12 - otherworldAlignmentShift);
-      expect(
+        // Another life, on the other side.
+        await notifier.loadSession(
+          _signOffered(
+            notifier.state.copyWith(
+              alignmentScore: -12,
+              signPatronsThisLife: const [],
+            ),
+            pitPatronId,
+            'pit_passive',
+          ),
+        );
+        await notifier.acceptSuitor(pitPatronId, tables: _tables);
+        expect(notifier.state.alignmentScore, -12 - otherworldAlignmentShift);
+        expect(
           notifier.state.heldSigns
               .firstWhere((h) => h.signId == 'pit_passive')
               .pactFightsLeft,
-          defaultPactFights);
-    });
+          defaultPactFights,
+        );
+      },
+    );
   });
 
   test('Titan\'s Blood raises a held sign, and waits for one', () async {
     final notifier = await _notifierWith(baseSession().copyWith(titanBlood: 2));
     expect(await notifier.spendTitanBlood('red_guard'), isFalse);
     expect(notifier.state.titanBlood, 2);
-    await notifier.loadSession(notifier.state.copyWith(heldSigns: const [
-      HeldSign(signId: 'red_guard', level: maxSignLevel - 1),
-    ]));
+    await notifier.loadSession(
+      notifier.state.copyWith(
+        heldSigns: const [
+          HeldSign(signId: 'red_guard', level: maxSignLevel - 1),
+        ],
+      ),
+    );
     expect(await notifier.spendTitanBlood('red_guard'), isTrue);
     expect(notifier.state.heldSigns.single.level, maxSignLevel);
     expect(notifier.state.titanBlood, 1);
-    expect(await notifier.spendTitanBlood('red_guard'), isFalse,
-        reason: 'already at its highest');
+    expect(
+      await notifier.spendTitanBlood('red_guard'),
+      isFalse,
+      reason: 'already at its highest',
+    );
     expect(notifier.state.titanBlood, 1);
   });
 
   group('lives', () {
-    PlayerSession signed() => _signOffered(
-                baseSession(level: 6), 'red', 'red_strike', SignRarity.rare)
-            .copyWith(
+    PlayerSession signed() =>
+        _signOffered(
+          baseSession(level: 6),
+          'red',
+          'red_strike',
+          SignRarity.rare,
+        ).copyWith(
           heldSigns: const [HeldSign(signId: 'red_guard', level: 2)],
           titanBlood: 2,
           patronFavour: const {'red': 4},
@@ -171,8 +212,10 @@ void main() {
 
     test('a permadeath takes the signs; the patrons remember', () async {
       final notifier = await _notifierWith(signed());
-      final result =
-          await notifier.applyPermadeath(race: const {}, profession: const {});
+      final result = await notifier.applyPermadeath(
+        race: const {},
+        profession: const {},
+      );
       expect(result.signsLost, 1);
       final s = notifier.state;
       expect(s.heldSigns, isEmpty);
@@ -219,10 +262,11 @@ void main() {
     final session = baseSession().copyWith(
       heldSigns: const [
         HeldSign(
-            signId: 'pit_strike',
-            rarity: SignRarity.epic,
-            level: 2,
-            pactFightsLeft: 1),
+          signId: 'pit_strike',
+          rarity: SignRarity.epic,
+          level: 2,
+          pactFightsLeft: 1,
+        ),
       ],
       titanBlood: 3,
       patronFavour: const {'red': 5},
@@ -255,16 +299,28 @@ void main() {
   test('the Character tab\'s badge: blood to spend on a sign', () {
     bool waiting(PlayerSession s) => hasSignWaiting(s);
     expect(waiting(baseSession()), isFalse);
-    expect(waiting(baseSession().copyWith(titanBlood: 1)), isFalse,
-        reason: 'no sign to raise');
     expect(
-        waiting(baseSession().copyWith(
-            titanBlood: 1, heldSigns: const [HeldSign(signId: 'red_guard')])),
-        isTrue);
+      waiting(baseSession().copyWith(titanBlood: 1)),
+      isFalse,
+      reason: 'no sign to raise',
+    );
     expect(
-        waiting(baseSession().copyWith(titanBlood: 1, heldSigns: const [
-          HeldSign(signId: 'red_guard', level: maxSignLevel)
-        ])),
-        isFalse);
+      waiting(
+        baseSession().copyWith(
+          titanBlood: 1,
+          heldSigns: const [HeldSign(signId: 'red_guard')],
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      waiting(
+        baseSession().copyWith(
+          titanBlood: 1,
+          heldSigns: const [HeldSign(signId: 'red_guard', level: maxSignLevel)],
+        ),
+      ),
+      isFalse,
+    );
   });
 }

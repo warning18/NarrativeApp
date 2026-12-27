@@ -43,7 +43,9 @@ void main() {
     // Saved only when not 0; read back.
     expect(const FaceUpgrade(hones: 1).toJson().containsKey('shift'), isFalse);
     expect(
-        FaceUpgrade.fromJson(const FaceUpgrade(shift: -1).toJson()).shift, -1);
+      FaceUpgrade.fromJson(const FaceUpgrade(shift: -1).toJson()).shift,
+      -1,
+    );
     expect(FaceUpgrade.fromJson(const {'hones': 2}).shift, 0);
     expect(const FaceUpgrade(shift: 1).isEmpty, isFalse);
   });
@@ -51,9 +53,9 @@ void main() {
   test('a story save with the Hammersmith\'s work re-saves byte for byte', () {
     // The v1.204 fixture with work on two dice, saved by the code before
     // FaceUpgrade.shift (session_v1_204_smithed_saved.json).
-    final json =
-        jsonDecode(File('test/fixtures/session_v1_204.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      File('test/fixtures/session_v1_204.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     json['diceUpgrades'] = {
       'starter_die': {
         '0': {'hones': 2, 'element': 'Fire'},
@@ -65,52 +67,67 @@ void main() {
     };
     final saved = jsonEncode(PlayerSession.fromJson(json).toJson());
     expect(
-        saved,
-        File('test/fixtures/session_v1_204_smithed_saved.json')
-            .readAsStringSync());
+      saved,
+      File('test/fixtures/session_v1_204_smithed_saved.json')
+          .readAsStringSync(),
+    );
     expect(saved, isNot(contains('"shift"')));
     // And once more round.
     final again = jsonEncode(
-        PlayerSession.fromJson(jsonDecode(saved) as Map<String, dynamic>)
-            .toJson());
+      PlayerSession.fromJson(jsonDecode(saved) as Map<String, dynamic>)
+          .toJson(),
+    );
     expect(again, saved);
   });
 
   test('the Deaf Smith\'s deal: the weak face less, the best face more', () {
     const floor = 14;
     final base = run().copyWith(
-        floor: floor + 1,
-        store: floor,
-        freshBargains: true,
-        bargainDeals: {floor: TowerBargainDeal.smith.name});
+      floor: floor + 1,
+      store: floor,
+      freshBargains: true,
+      bargainDeals: {floor: TowerBargainDeal.smith.name},
+    );
     final hero = towerHeroOf(base, data);
     final faces = towerSmithDealFacesOf(hero)!;
     final before = hero.ownedDice[faces.die]!;
     expect(towerDieUpgradesOf(base, data), isEmpty);
-    final took =
-        towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
+    final took = towerTakeFreshBargain(
+      base,
+      data,
+      floor,
+      TowerBargainDeal.smith,
+      true,
+    );
     final ups = towerDieUpgradesOf(took, data)[faces.die]!;
     expect(ups['${faces.weak}']!.shift, -towerSmithDealLoss);
     expect(ups['${faces.best}']!.shift, towerSmithDealGain);
     final after = towerHeroOf(took, data).ownedDice[faces.die]!;
-    expect(after[faces.weak]['value'],
-        (before[faces.weak]['value'] as num) - towerSmithDealLoss);
-    expect(after[faces.best]['value'],
-        (before[faces.best]['value'] as num) + towerSmithDealGain);
+    expect(
+      after[faces.weak]['value'],
+      (before[faces.weak]['value'] as num) - towerSmithDealLoss,
+    );
+    expect(
+      after[faces.best]['value'],
+      (before[faces.best]['value'] as num) + towerSmithDealGain,
+    );
     // The fight's session carries them, and rules 28's Empty Face as a
     // whole-face change (FaceUpgrade.blank).
     final session = towerSessionOf(took, data).upgradesOfDie(faces.die)!;
     expect({
       for (final e in session.entries)
-        if (!e.value.blank) e.key: e.value
+        if (!e.value.blank) e.key: e.value,
     }, ups);
-    expect([
-      for (final e in session.entries)
-        if (e.value.blank) int.parse(e.key)
-    ], [
-      for (var i = 0; i < after.length; i++)
-        if (isTowerEmptyFace(after[i])) i
-    ]);
+    expect(
+      [
+        for (final e in session.entries)
+          if (e.value.blank) int.parse(e.key),
+      ],
+      [
+        for (var i = 0; i < after.length; i++)
+          if (isTowerEmptyFace(after[i])) i,
+      ],
+    );
   });
 
   test('the coin sink\'s hones: a shift on an Attack, Defend or Heal face', () {
@@ -126,10 +143,12 @@ void main() {
       for (var i = 0; i < faces.length; i++)
         if (!towerSmithTypes.contains(faces[i]['type'])) i,
     ];
-    final honed = start.copyWith(smithed: {
-      towerSmithKey(die, basic): 2,
-      for (final i in other) towerSmithKey(die, i): 1,
-    });
+    final honed = start.copyWith(
+      smithed: {
+        towerSmithKey(die, basic): 2,
+        for (final i in other) towerSmithKey(die, i): 1,
+      },
+    );
     final after = towerHeroOf(honed, data).ownedDice[die]!;
     expect(after[basic]['value'], (faces[basic]['value'] as num) + 2);
     for (final i in other) {

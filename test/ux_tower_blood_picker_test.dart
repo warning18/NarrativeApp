@@ -14,38 +14,48 @@ import 'package:narrative_data_app/screens/tower/tower_providers.dart'
 import 'support/tower_data.dart';
 
 void main() {
-  testWidgets('pick a die, a face, then pay; Back pays nothing',
-      (tester) async {
+  testWidgets('pick a die, a face, then pay; Back pays nothing', (
+    tester,
+  ) async {
     ({int die, int face})? picked;
     var asked = 0;
     Future<void> open(BuildContext context) async {
       asked++;
-      picked = await showTowerBloodPicker(context,
-          title: 'The blood price',
-          price: '1 max health',
-          dice: const [
-            (index: 0, name: 'Apprentice Die'),
-            (index: 1, name: 'Flame Die'),
-          ],
-          faces: (die) => [
-                for (var f = 0; f < 4; f++)
-                  (
-                    face: f,
-                    type: f == 2 ? 'Skill' : 'Attack',
-                    value: die + 2,
-                    honesLeft: f == 3 ? 0 : 1
-                  ),
-              ]);
+      picked = await showTowerBloodPicker(
+        context,
+        title: 'The blood price',
+        price: '1 max health',
+        dice: const [
+          (index: 0, name: 'Apprentice Die'),
+          (index: 1, name: 'Flame Die'),
+        ],
+        faces: (die) => [
+          for (var f = 0; f < 4; f++)
+            (
+              face: f,
+              type: f == 2 ? 'Skill' : 'Attack',
+              value: die + 2,
+              honesLeft: f == 3 ? 0 : 1,
+            ),
+        ],
+      );
     }
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: Builder(
-                builder: (context) => Scaffold(
-                    body: TextButton(
-                        key: const Key('open'),
-                        onPressed: () => open(context),
-                        child: const Text('open')))))));
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                key: const Key('open'),
+                onPressed: () => open(context),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tower_blood_picker')), findsOneWidget);
@@ -74,17 +84,27 @@ void main() {
     expect(picked, isNull);
   });
 
-  testWidgets('the map chip shows only while the scrap reaches a floor',
-      (tester) async {
+  testWidgets('the map chip shows only while the scrap reaches a floor', (
+    tester,
+  ) async {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(towerHasMapScrap(start), isFalse);
     expect(towerHasMapScrap(start.copyWith(floor: 3, mapUntil: 7)), isTrue);
     expect(towerHasMapScrap(start.copyWith(floor: 8, mapUntil: 7)), isFalse);
-    Future<void> chip(TowerRun run) => tester.pumpWidget(ProviderScope(
+    Future<void> chip(TowerRun run) => tester.pumpWidget(
+      ProviderScope(
         overrides: [towerDataProvider.overrideWith((ref) => data)],
-        child: MaterialApp(home: Scaffold(body: TowerMapScrapChip(run: run)))));
+        child: MaterialApp(
+          home: Scaffold(body: TowerMapScrapChip(run: run)),
+        ),
+      ),
+    );
     await chip(start);
     await tester.pump();
     expect(find.byKey(const Key('tower_map_chip')), findsNothing);

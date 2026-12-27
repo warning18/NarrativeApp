@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_heat_carte.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -54,8 +55,10 @@ void main() {
       expect(towerHeatHas(heat, level), isFalse);
     }
     // Smoke: the peaks' affixes; Ash: the rival ripple and the rest door.
-    expect(towerHeatAffixesOf(heat, TowerFloorKind.warden, floor: 5),
-        towerHeatAffixesOf(2, TowerFloorKind.warden, floor: 5));
+    expect(
+      towerHeatAffixesOf(heat, TowerFloorKind.warden, floor: 5),
+      towerHeatAffixesOf(2, TowerFloorKind.warden, floor: 5),
+    );
     expect(towerRivalStandingOf(heat), towerRivalStandingOf(5));
     expect(towerDoorRestShareOf(heat), towerDoorRestShareOf(5));
     // No Embers, Flame or Pyre.
@@ -82,31 +85,37 @@ void main() {
   });
 
   TowerRun start({int rules = towerRulesLive}) => towerStart(
-      seed: 7,
-      raceId: 'human',
-      professionId: 'rogue',
-      heat: heat,
-      rules: rules,
-      events: 0,
-      data: data);
+    seed: 7,
+    raceId: 'human',
+    professionId: 'rogue',
+    heat: heat,
+    rules: rules,
+    events: 0,
+    data: data,
+  );
 
-  test('a new climb keeps its picks; one on rules 15 plays the plain climb',
-      () {
-    expect(start().heat, heat);
-    expect(start().carte, isTrue);
-    expect(start(rules: 15).heat, 0);
-    final saved = TowerRun.fromJson(
-        jsonDecode(jsonEncode(start().toJson())) as Map<String, dynamic>);
-    expect(saved.heat, heat);
-  });
+  test(
+    'a new climb keeps its picks; one on rules 15 plays the plain climb',
+    () {
+      expect(start().heat, heat);
+      expect(start().carte, isTrue);
+      expect(start(rules: 15).heat, 0);
+      final saved = TowerRun.fromJson(
+        jsonDecode(jsonEncode(start().toJson())) as Map<String, dynamic>,
+      );
+      expect(saved.heat, heat);
+    },
+  );
 
   test('open after a win at Heat 2 or more, any calling', () {
     expect(towerCarteOpen(const TowerProgress(heatWon: 1)), isFalse);
     expect(towerCarteOpen(const TowerProgress(heatWon: 2)), isTrue);
     expect(const TowerProgress(heatWon: 1).isHeatOpen(heat), isFalse);
     expect(const TowerProgress(heatWon: 2).isHeatOpen(heat), isTrue);
-    expect(const TowerProgress(heatWon: 5).isHeatOpen(towerCarteBase + 1),
-        isFalse);
+    expect(
+      const TowerProgress(heatWon: 5).isHeatOpen(towerCarteBase + 1),
+      isFalse,
+    );
   });
 
   test('the record: best floor and wins per picks, no ladder level', () {
@@ -121,7 +130,8 @@ void main() {
     final dead = start().copyWith(status: TowerStatus.dead, floor: 12);
     expect(after.afterRun(dead).carteBest['smoke+ash'], won.floorReached);
     final read = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+    );
     expect(read.carteWon, after.carteWon);
     expect(read.carteBest, after.carteBest);
   });

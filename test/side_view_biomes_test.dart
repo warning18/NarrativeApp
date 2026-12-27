@@ -19,6 +19,7 @@ import 'package:narrative_data_app/widgets/side_view/cliffs_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/fen_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/frost_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+
 import 'support/pump.dart';
 
 Map<String, dynamic> _json(String path) =>
@@ -33,38 +34,55 @@ void main() {
     'sea_cliffs': (p) => cliffsLayers(progress: p),
   };
 
-  testWidgets('each kit paints at every stage and in every weather',
-      (tester) async {
+  testWidgets('each kit paints at every stage and in every weather', (
+    tester,
+  ) async {
     for (final e in kits.entries) {
       for (final progress in [0.0, 0.5, 1.0]) {
         for (final kind in SideParticles.values) {
-          await tester.pumpWidget(MaterialApp(
-            home: SideViewScene(layers: e.value(progress), particles: kind),
-          ));
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SideViewScene(layers: e.value(progress), particles: kind),
+            ),
+          );
           await tester.pump(const Duration(milliseconds: 400));
-          expect(tester.takeException(), isNull,
-              reason: '${e.key} $progress ${kind.name}');
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '${e.key} $progress ${kind.name}',
+          );
         }
       }
     }
   });
 
-  testWidgets('the crossing picks the kit and the weather by the terrain',
-      (tester) async {
-    expect(crossingSceneTerrains,
-        containsAll(['desert', 'ruins', 'frost', 'fen', 'sea_cliffs']));
+  testWidgets('the crossing picks the kit and the weather by the terrain', (
+    tester,
+  ) async {
     expect(
-        crossingParticles(terrain: 'frost', storm: false), SideParticles.snow);
+      crossingSceneTerrains,
+      containsAll(['desert', 'ruins', 'frost', 'fen', 'sea_cliffs']),
+    );
+    expect(
+      crossingParticles(terrain: 'frost', storm: false),
+      SideParticles.snow,
+    );
     expect(crossingParticles(terrain: 'fen', storm: false), SideParticles.fog);
-    expect(crossingParticles(terrain: 'sea_cliffs', storm: false),
-        SideParticles.fog);
+    expect(
+      crossingParticles(terrain: 'sea_cliffs', storm: false),
+      SideParticles.fog,
+    );
     // The sky's own weather still wins over the terrain's.
-    expect(crossingParticles(terrain: 'fen', storm: false, sky: null),
-        SideParticles.fog);
+    expect(
+      crossingParticles(terrain: 'fen', storm: false, sky: null),
+      SideParticles.fog,
+    );
 
     SharedPreferences.setMockInitialValues({});
     final base = landRouteFor(
-        _json('assets/gamedata/land_routes.json'), 'crash_to_sleeper')!;
+      _json('assets/gamedata/land_routes.json'),
+      'crash_to_sleeper',
+    )!;
     final events = landEventsFrom(_json('assets/gamedata/land_events.json'));
     for (final terrain in kits.keys) {
       final route = LandRoute(
@@ -80,15 +98,23 @@ void main() {
         chapter: base.chapter,
         events: base.events,
       );
-      await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
-          home: LandCrossingScreen(
-              route: route, events: events, random: Random(1)),
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: LandCrossingScreen(
+              route: route,
+              events: events,
+              random: Random(1),
+            ),
+          ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const Key('crossing_scene')), findsOneWidget,
-          reason: terrain);
+      expect(
+        find.byKey(const Key('crossing_scene')),
+        findsOneWidget,
+        reason: terrain,
+      );
       expect(tester.takeException(), isNull, reason: terrain);
     }
   });
@@ -98,22 +124,28 @@ void main() {
     if (dir == null) return;
     usePhone(tester, const Size(720, 1240), pixelRatio: 2);
     final key = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Column(children: [
-            for (final e in kits.entries)
-              SideViewScene(
-                  layers: e.value(0.6),
-                  particles:
-                      e.key == 'frost' ? SideParticles.snow : SideParticles.fog,
-                  intensity: 0.5,
-                  moving: false),
-          ]),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Column(
+              children: [
+                for (final e in kits.entries)
+                  SideViewScene(
+                    layers: e.value(0.6),
+                    particles: e.key == 'frost'
+                        ? SideParticles.snow
+                        : SideParticles.fog,
+                    intensity: 0.5,
+                    moving: false,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() async {
       final boundary =

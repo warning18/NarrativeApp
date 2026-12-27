@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/city_provider.dart'
     show cityPlanRecordsProvider;
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/fonts.dart';
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
@@ -47,37 +48,50 @@ void main() {
       mockTts();
       SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
       usePhone(
-          tester,
-          Size(double.parse(Platform.environment['SHOT_W'] ?? '412'),
-              double.parse(Platform.environment['SHOT_H'] ?? '915')));
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          if (Platform.environment['NO_PLANS'] != null)
-            cityPlanRecordsProvider.overrideWith((ref) async => const {})
-          else
-            storedCityPlans,
-        ],
-        child: RepaintBoundary(key: _shotKey, child: const MyApp()),
-      ));
+        tester,
+        Size(
+          double.parse(Platform.environment['SHOT_W'] ?? '412'),
+          double.parse(Platform.environment['SHOT_H'] ?? '915'),
+        ),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            if (Platform.environment['NO_PLANS'] != null)
+              cityPlanRecordsProvider.overrideWith((ref) async => const {})
+            else
+              storedCityPlans,
+          ],
+          child: RepaintBoundary(key: _shotKey, child: const MyApp()),
+        ),
+      );
       await tester.runAsync(loadAppFonts);
       await settleApp(tester);
       await tester.tap(find.byKey(const Key('menu_edit_mode')));
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(AppLanguage.en));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'gold': 100,
-            'flags': ['journey_first_shown', ...flags],
-          })));
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.en),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'gold': 100,
+                'flags': ['journey_first_shown', ...flags],
+              }),
+            ),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settleApp(tester);
       await tester.tap(find.text('Journey'));
       await settleApp(tester);
@@ -100,8 +114,9 @@ void main() {
         await tester.pump(const Duration(seconds: 2));
       }
       await tester.runAsync(() async {
-        final boundary = _shotKey.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final boundary =
+            _shotKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
         File('$dir/$name-$tag.png')

@@ -9,15 +9,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/theme/icon_sizes.dart';
 import 'package:narrative_data_app/widgets/pixel_glyph.dart';
 
-Widget _app(Widget child) =>
-    MaterialApp(home: Scaffold(body: Center(child: child)));
+Widget _app(Widget child) => MaterialApp(
+  home: Scaffold(body: Center(child: child)),
+);
 
 void main() {
-  testWidgets('the lock is the pixel mask, nearest neighbour, tinted',
-      (tester) async {
+  testWidgets('the lock is the pixel mask, nearest neighbour, tinted', (
+    tester,
+  ) async {
     expect(File(PixelGlyphs.lock.asset).existsSync(), isTrue);
-    await tester.pumpWidget(_app(const PixelGlyph(PixelGlyphs.lock,
-        size: IconSize.s32, color: Colors.red)));
+    await tester.pumpWidget(
+      _app(
+        const PixelGlyph(
+          PixelGlyphs.lock,
+          size: IconSize.s32,
+          color: Colors.red,
+        ),
+      ),
+    );
     await tester.pump();
     final image = tester.widget<Image>(find.byType(Image));
     expect(image.width, IconSize.s32);
@@ -26,21 +35,21 @@ void main() {
     expect(image.colorBlendMode, BlendMode.modulate);
   });
 
-  testWidgets('a glyph without its file shows the Material stand-in',
-      (tester) async {
+  testWidgets('a glyph without its file shows the Material stand-in', (
+    tester,
+  ) async {
     for (final g in PixelGlyphs.values) {
       if (File(g.asset).existsSync()) continue;
       await tester.pumpWidget(
-          _app(PixelGlyph(g, size: IconSize.s16, color: Colors.blue)));
+        _app(PixelGlyph(g, size: IconSize.s16, color: Colors.blue)),
+      );
       await tester.pump();
       await tester.pump();
       expect(find.byIcon(g.fallback), findsOneWidget, reason: g.name);
     }
   });
 
-  test(
-      'every glyph file that exists is a 16x16 (the small lock 8x8, Art\'s Tower glyphs 24 or 32) palette PNG',
-      () {
+  test('every glyph file that exists is a 16x16 (the small lock 8x8, Art\'s Tower glyphs 24 or 32) palette PNG', () {
     for (final g in PixelGlyphs.values) {
       final f = File(g.asset);
       if (!f.existsSync()) continue;
@@ -52,10 +61,10 @@ void main() {
       final side = g == PixelGlyphs.lock8
           ? 8
           : g.file.endsWith('32')
-              ? 32
-              : g.file.endsWith('24')
-                  ? 24
-                  : 16;
+          ? 32
+          : g.file.endsWith('24')
+          ? 24
+          : 16;
       expect([w, h], [side, side], reason: g.file);
       expect(b[25], 3, reason: '${g.file} must be PNG8');
     }

@@ -160,29 +160,29 @@ class _PlaceView {
   /// The same place for a map that draws only the steps [keep] lists (by
   /// their place in the list of steps): the glyphs and districts follow.
   _PlaceView pinned(List<int> keep) => _PlaceView(
-        kind: kind,
-        seed: seed,
-        geography: geography,
-        chartHere: chartHere,
-        marks: marks,
-        biome: biome,
-        glyphs: {
-          for (var j = 0; j < keep.length; j++)
-            if (glyphs[keep[j]] case final glyph?) j: glyph,
-        },
-        water: water,
-        plan: plan,
-        chart: chart,
-        explored: explored,
-        loading: loading,
-        room: room,
-        hereDistrict: hereDistrict,
-        districtOfStep: {
-          for (var j = 0; j < keep.length; j++)
-            if (districtOfStep[keep[j]] case final d?) j: d,
-        },
-        holderColor: holderColor,
-      );
+    kind: kind,
+    seed: seed,
+    geography: geography,
+    chartHere: chartHere,
+    marks: marks,
+    biome: biome,
+    glyphs: {
+      for (var j = 0; j < keep.length; j++)
+        if (glyphs[keep[j]] case final glyph?) j: glyph,
+    },
+    water: water,
+    plan: plan,
+    chart: chart,
+    explored: explored,
+    loading: loading,
+    room: room,
+    hereDistrict: hereDistrict,
+    districtOfStep: {
+      for (var j = 0; j < keep.length; j++)
+        if (districtOfStep[keep[j]] case final d?) j: d,
+    },
+    holderColor: holderColor,
+  );
 }
 
 /// A seed from [text] that is the same on every run.
@@ -218,33 +218,37 @@ IconData _eventIcon(RoadEventKind kind, {BiomeHazard? hazard}) =>
     };
 
 Color _eventColour(RoadEventKind kind, InkColors ink) => switch (kind) {
-      RoadEventKind.champion => ink.blood,
-      RoadEventKind.shrine => ink.heal,
-      RoadEventKind.caravan => ink.gold,
-      RoadEventKind.hazard => ink.ember,
-    };
+  RoadEventKind.champion => ink.blood,
+  RoadEventKind.shrine => ink.heal,
+  RoadEventKind.caravan => ink.gold,
+  RoadEventKind.hazard => ink.ember,
+};
 
 IconData _iconFor(JourneyStepKind kind) => switch (kind) {
-      JourneyStepKind.ending => Icons.auto_stories_outlined,
-      JourneyStepKind.mainQuest => Icons.flag_outlined,
-      JourneyStepKind.expedition => Icons.explore_outlined,
-      JourneyStepKind.fight => Icons.sports_martial_arts,
-      JourneyStepKind.challenge => Icons.casino,
-      JourneyStepKind.check => Icons.casino_outlined,
-      JourneyStepKind.shop => Icons.storefront_outlined,
-      JourneyStepKind.quest => Icons.chat_bubble_outline,
-      JourneyStepKind.travel => Icons.sailing_outlined,
-      JourneyStepKind.rest => Icons.bedtime_outlined,
-      JourneyStepKind.road => Icons.signpost_outlined,
-    };
+  JourneyStepKind.ending => Icons.auto_stories_outlined,
+  JourneyStepKind.mainQuest => Icons.flag_outlined,
+  JourneyStepKind.expedition => Icons.explore_outlined,
+  JourneyStepKind.fight => Icons.sports_martial_arts,
+  JourneyStepKind.challenge => Icons.casino,
+  JourneyStepKind.check => Icons.casino_outlined,
+  JourneyStepKind.shop => Icons.storefront_outlined,
+  JourneyStepKind.quest => Icons.chat_bubble_outline,
+  JourneyStepKind.travel => Icons.sailing_outlined,
+  JourneyStepKind.rest => Icons.bedtime_outlined,
+  JourneyStepKind.road => Icons.signpost_outlined,
+};
 
 String _kindKey(JourneyStepKind kind) => 'journey_kind_${kind.name}';
 
 /// The colour a step of [kind] is drawn in: danger in blood and ember,
 /// rolls and voyages in tide, what a place offers in gold. The Shroud
 /// look keeps colour for the Void alone, and the main quest's mark.
-Color _colorFor(JourneyStepKind kind, InkColors ink, ChartPalette palette,
-    {required bool greyed}) {
+Color _colorFor(
+  JourneyStepKind kind,
+  InkColors ink,
+  ChartPalette palette, {
+  required bool greyed,
+}) {
   if (greyed) {
     return switch (kind) {
       JourneyStepKind.ending => palette.voidColor,
@@ -266,9 +270,9 @@ Color _colorFor(JourneyStepKind kind, InkColors ink, ChartPalette palette,
 }
 
 CityWayKind _cityWayKindOf(JourneyStepKind kind) => switch (kind) {
-      JourneyStepKind.fight => CityWayKind.fight,
-      JourneyStepKind.check || JourneyStepKind.challenge => CityWayKind.check,
-      JourneyStepKind.shop => CityWayKind.shop,
-      JourneyStepKind.quest || JourneyStepKind.mainQuest => CityWayKind.quest,
-      _ => CityWayKind.road,
-    };
+  JourneyStepKind.fight => CityWayKind.fight,
+  JourneyStepKind.check || JourneyStepKind.challenge => CityWayKind.check,
+  JourneyStepKind.shop => CityWayKind.shop,
+  JourneyStepKind.quest || JourneyStepKind.mainQuest => CityWayKind.quest,
+  _ => CityWayKind.road,
+};

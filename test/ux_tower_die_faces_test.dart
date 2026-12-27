@@ -52,11 +52,17 @@ void main() {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(360, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
   }
 
@@ -73,34 +79,44 @@ void main() {
     });
   }
 
-  testWidgets('the die card shows its faces, a star says its skill',
-      (tester) async {
+  testWidgets('the die card shows its faces, a star says its skill', (
+    tester,
+  ) async {
     final start = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     final hero = towerHeroOf(start, data);
-    final cleared = towerAfterFight(start, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    final cleared = towerAfterFight(
+      start,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
     final dieId = data.dice.keys.firstWhere((k) => k != 'starter_die');
-    final run = cleared.copyWith(offer: [
-      TowerReward(TowerRewardKind.die, id: dieId),
-      ...cleared.offer.skip(1),
-    ]);
+    final run = cleared.copyWith(
+      offer: [
+        TowerReward(TowerRewardKind.die, id: dieId),
+        ...cleared.offer.skip(1),
+      ],
+    );
     await boot(tester, run);
     final faces = data.facesOf(dieId);
     final row = find.descendant(
-        of: find.byKey(const Key('tower_card_0')),
-        matching: find.byKey(const Key('tower_card_faces')));
+      of: find.byKey(const Key('tower_card_0')),
+      matching: find.byKey(const Key('tower_card_faces')),
+    );
     expect(row, findsOneWidget);
-    expect(find.descendant(of: row, matching: find.byType(TowerFaceDisc)),
-        findsNWidgets(faces.length));
+    expect(
+      find.descendant(of: row, matching: find.byType(TowerFaceDisc)),
+      findsNWidgets(faces.length),
+    );
     // The card in front, as the player holds it.
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settleRounds(tester, rounds: 12, realMs: 40);
@@ -111,30 +127,33 @@ void main() {
     expect(i, greaterThanOrEqualTo(0));
     final linked = faces[i]['linkedSkillID'] as String?;
     await tester.tap(
-        find.descendant(of: row, matching: find.byKey(Key('tower_face_$i'))));
+      find.descendant(of: row, matching: find.byKey(Key('tower_face_$i'))),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-        find.textContaining(linked != null
-            ? skillDisplayName(linked)
-            : '${faces[i]['faceName']}'),
-        findsWidgets);
+      find.textContaining(
+        linked != null ? skillDisplayName(linked) : '${faces[i]['faceName']}',
+      ),
+      findsWidgets,
+    );
   });
 
-  testWidgets('each Fight-with button has its die faces under it',
-      (tester) async {
+  testWidgets('each Fight-with button has its die faces under it', (
+    tester,
+  ) async {
     TowerRun? run;
     for (final id in data.dice.keys) {
       final r = towerStart(
-              seed: 3,
-              raceId: 'human',
-              professionId: 'warrior',
-              events: towerEventsLive,
-              rules: 4,
-              perks: [towerPerkPurse],
-              startUnlocks: [id],
-              unlocksOwned: 1,
-              data: data)
-          .copyWith(floor: 3, coins: 0, pedlarAsked: {3});
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        rules: 4,
+        perks: [towerPerkPurse],
+        startUnlocks: [id],
+        unlocksOwned: 1,
+        data: data,
+      ).copyWith(floor: 3, coins: 0, pedlarAsked: {3});
       if (towerDiceOf(r, data).length >= 2) {
         run = r;
         break;
@@ -146,8 +165,10 @@ void main() {
       final row = find.byKey(Key('tower_fight_faces_${d.id}'));
       await tester.ensureVisible(row);
       expect(row, findsOneWidget);
-      expect(find.descendant(of: row, matching: find.byType(TowerFaceDisc)),
-          findsNWidgets(d.faces.length));
+      expect(
+        find.descendant(of: row, matching: find.byType(TowerFaceDisc)),
+        findsNWidgets(d.faces.length),
+      );
     }
     await shot(tester, 'fight_with_faces_360');
   });

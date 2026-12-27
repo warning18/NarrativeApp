@@ -23,8 +23,9 @@ void main() {
   Finder key(String k) => find.byKey(Key(k));
 
   // One test for every case (a second one in a file leaks the first's state).
-  testWidgets('one line at a time, the tab stays tappable, reduced motion',
-      (tester) async {
+  testWidgets('one line at a time, the tab stays tappable, reduced motion', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
@@ -32,17 +33,22 @@ void main() {
       ...runPrefs152(climb152(5, events: 0)),
       // The flag's line (floor 1, 2.10.445) already said: this case is the
       // tabs' lines.
-      'tower_discovery_v1': '{"unlocked":["gold","marks","weather","kept",'
+      'tower_discovery_v1':
+          '{"unlocked":["gold","marks","weather","kept",'
           '"fast","odds","flag"]}',
     });
     usePhone(tester, const Size(384, 832));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: const MediaQuery(
-            data: MediaQueryData(size: Size(384, 832), disableAnimations: true),
-            child: MaterialApp(home: TowerFloorScreen()))));
+          data: MediaQueryData(size: Size(384, 832), disableAnimations: true),
+          child: MaterialApp(home: TowerFloorScreen()),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
     final d = container.read(towerDiscoveryProvider.notifier);
     d.reach('stats');

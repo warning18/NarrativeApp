@@ -76,62 +76,81 @@ class _TowerAmbushBannerState extends ConsumerState<TowerAmbushBanner> {
       key: const Key('tower_ambush_banner'),
       behavior: HitTestBehavior.opaque,
       onTap: _close,
-      child: Stack(fit: StackFit.expand, children: [
-        ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
-        Align(
-          alignment: const Alignment(0, -0.5),
-          child: AnimatedSlide(
-            offset: _in || !motion.full ? Offset.zero : const Offset(-1.2, 0),
-            duration: slam,
-            curve: Curves.easeOutBack,
-            child: Container(
-              width: width,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              decoration: const BoxDecoration(
-                color: inkBlack,
-                border: Border.symmetric(
-                    horizontal: BorderSide(color: inkRed, width: 6)),
-              ),
-              child: Row(children: [
-                // The icon on a plate of its own, so Art's thin red blade reads.
-                Container(
-                  width: 56,
-                  height: 56,
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                      color: inkDark, border: Border.all(color: inkIron)),
-                  child: Image.asset(
-                      'assets/visuals/tower_arrival/arrival_ambush.png',
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
+          Align(
+            alignment: const Alignment(0, -0.5),
+            child: AnimatedSlide(
+              offset: _in || !motion.full ? Offset.zero : const Offset(-1.2, 0),
+              duration: slam,
+              curve: Curves.easeOutBack,
+              child: Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 14,
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
+                decoration: const BoxDecoration(
+                  color: inkBlack,
+                  border: Border.symmetric(
+                    horizontal: BorderSide(color: inkRed, width: 6),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    // The icon on a plate of its own, so Art's thin red blade reads.
+                    Container(
+                      width: 56,
+                      height: 56,
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: inkDark,
+                        border: Border.all(color: inkIron),
+                      ),
+                      child: Image.asset(
+                        'assets/visuals/tower_arrival/arrival_ambush.png',
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
                               tr(ref, 'tower_check_ambush').toUpperCase(),
                               maxLines: 1,
                               style: const TextStyle(
-                                  fontFamily: InkFonts.display,
-                                  fontSize: 38,
-                                  color: inkRed)),
-                        ),
-                        Text(tr(ref, 'tower_popin_ambush_line'),
+                                fontFamily: InkFonts.display,
+                                fontSize: 38,
+                                color: inkRed,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            tr(ref, 'tower_popin_ambush_line'),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                                color: inkPaper, fontStyle: FontStyle.italic)),
-                      ]),
+                              color: inkPaper,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ]),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -153,17 +172,19 @@ Widget _eventPicture(TowerEventKind kind) {
   };
   return DecoratedBox(
     decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(_pictureRadius),
-        border: Border.all(color: inkSlate)),
+      borderRadius: BorderRadius.circular(_pictureRadius),
+      border: Border.all(color: inkSlate),
+    ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(_pictureRadius - 1),
-      child: Image.asset('assets/visuals/tower_ink/event_$name.png',
-          width: 192,
-          height: 128,
-          fit: BoxFit.fill,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) =>
-              const SizedBox(width: 192, height: 128)),
+      child: Image.asset(
+        'assets/visuals/tower_ink/event_$name.png',
+        width: 192,
+        height: 128,
+        fit: BoxFit.fill,
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => const SizedBox(width: 192, height: 128),
+      ),
     ),
   );
 }
@@ -171,23 +192,23 @@ Widget _eventPicture(TowerEventKind kind) {
 /// The words of an event's card, by its kind (Narrative's teasers
 /// `tower_popin_tease_<kind>`; the name is the event's own title).
 String towerEventKindWord(TowerEventKind kind) => switch (kind) {
-      TowerEventKind.shortcut => 'shortcut',
-      TowerEventKind.parley => 'parley',
-      TowerEventKind.merchant => 'merchant',
-      TowerEventKind.bargain => 'bargain',
-      TowerEventKind.rival => 'rival',
-      _ => 'test',
-    };
+  TowerEventKind.shortcut => 'shortcut',
+  TowerEventKind.parley => 'parley',
+  TowerEventKind.merchant => 'merchant',
+  TowerEventKind.bargain => 'bargain',
+  TowerEventKind.rival => 'rival',
+  _ => 'test',
+};
 
 /// The key of the event's name on its card.
 String towerEventTitleKey(TowerEventKind kind) => switch (kind) {
-      TowerEventKind.shortcut => 'tower_event_shortcut_title',
-      TowerEventKind.parley => 'tower_parley_title',
-      TowerEventKind.merchant => 'tower_merchant_title',
-      TowerEventKind.bargain => 'tower_door_bargain',
-      TowerEventKind.rival => 'tower_event_rival_title',
-      _ => 'tower_event_trial',
-    };
+  TowerEventKind.shortcut => 'tower_event_shortcut_title',
+  TowerEventKind.parley => 'tower_parley_title',
+  TowerEventKind.merchant => 'tower_merchant_title',
+  TowerEventKind.bargain => 'tower_door_bargain',
+  TowerEventKind.rival => 'tower_event_rival_title',
+  _ => 'tower_event_trial',
+};
 
 /// The sudden event's card (B): flips in the middle, waits for a tap.
 class TowerEventIntro extends ConsumerStatefulWidget {
@@ -205,7 +226,9 @@ class TowerEventIntro extends ConsumerStatefulWidget {
 class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
     with SingleTickerProviderStateMixin {
   late final AnimationController _flip = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 450));
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
   bool _started = false;
 
   @override
@@ -235,55 +258,74 @@ class _TowerEventIntroState extends ConsumerState<TowerEventIntro>
       key: const Key('tower_event_intro'),
       behavior: HitTestBehavior.opaque,
       onTap: widget.onTap,
-      child: Stack(fit: StackFit.expand, children: [
-        ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
-        Center(
-          child: AnimatedBuilder(
-            animation: _flip,
-            builder: (context, child) {
-              final t = Curves.easeOutCubic.transform(_flip.value);
-              return Transform(
-                alignment: Alignment.center,
-                transform: Matrix4.identity()
-                  ..setEntry(3, 2, 0.001)
-                  ..rotateY((1 - t) * math.pi / 2),
-                child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
-              );
-            },
-            child: Container(
-              width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
-              padding: inkPopupInside(context, gap: 4),
-              decoration: inkPopupPanel(context),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text(tr(ref, 'tower_popin_sudden_head').toUpperCase(),
-                    style:
-                        theme.textTheme.labelSmall?.copyWith(color: inkGold)),
-                const SizedBox(height: 10),
-                _eventPicture(widget.kind),
-                const SizedBox(height: 12),
-                Text(tr(ref, towerEventTitleKey(widget.kind)),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: inkBlack.withValues(alpha: 0.55)),
+          Center(
+            child: AnimatedBuilder(
+              animation: _flip,
+              builder: (context, child) {
+                final t = Curves.easeOutCubic.transform(_flip.value);
+                return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()
+                    ..setEntry(3, 2, 0.001)
+                    ..rotateY((1 - t) * math.pi / 2),
+                  child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+                );
+              },
+              child: Container(
+                width: math.min(MediaQuery.sizeOf(context).width * 0.72, 320),
+                padding: inkPopupInside(context, gap: 4),
+                decoration: inkPopupPanel(context),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      tr(ref, 'tower_popin_sudden_head').toUpperCase(),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: inkGold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    _eventPicture(widget.kind),
+                    const SizedBox(height: 12),
+                    Text(
+                      tr(ref, towerEventTitleKey(widget.kind)),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
                         fontFamily: InkFonts.display,
                         fontSize: 24,
-                        color: inkPaper)),
-                const SizedBox(height: 8),
-                Text(tr(ref, 'tower_popin_tease_$word'),
-                    textAlign: TextAlign.center,
-                    style:
-                        theme.textTheme.bodyMedium?.copyWith(color: inkPaper)),
-                // Why the rival came (v2.10.336).
-                if (widget.kind == TowerEventKind.rival)
-                  const TowerRivalWhy(centered: true),
-                const SizedBox(height: 14),
-                Text(tr(ref, 'tower_popin_tap'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                        color: inkGrey, fontStyle: FontStyle.italic)),
-              ]),
+                        color: inkPaper,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      tr(ref, 'tower_popin_tease_$word'),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: inkPaper,
+                      ),
+                    ),
+                    // Why the rival came (v2.10.336).
+                    if (widget.kind == TowerEventKind.rival)
+                      const TowerRivalWhy(centered: true),
+                    const SizedBox(height: 14),
+                    Text(
+                      tr(ref, 'tower_popin_tap'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: inkGrey,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

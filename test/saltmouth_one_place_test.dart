@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -55,8 +56,10 @@ void main() {
   const gone = ['upper', 'tern', 'wharf', 'berths', 'alleys', 'cards'];
 
   test('Saltmouth is one world node, with roads from its edge', () {
-    expect(saltmouthScenes,
-        containsAll(['2005', '2010', '2015_ternrow', '2900', '2015_cards']));
+    expect(
+      saltmouthScenes,
+      containsAll(['2005', '2010', '2015_ternrow', '2900', '2015_cards']),
+    );
     // Every scene in Saltmouth stands on the one landmark.
     final landmarks = {
       for (final id in saltmouthScenes) landmarkOfScene(id)?.id,
@@ -67,17 +70,21 @@ void main() {
     // No other landmark lies in Saltmouth, and the old six are gone.
     for (final landmark in worldMapLandmarks) {
       if (landmark.id == 'saltmouth') continue;
-      expect(geo.locationOf(geo.placeOfLandmark(landmark.id)?.id)?.id,
-          isNot('saltmouth'),
-          reason: landmark.id);
+      expect(
+        geo.locationOf(geo.placeOfLandmark(landmark.id)?.id)?.id,
+        isNot('saltmouth'),
+        reason: landmark.id,
+      );
     }
     for (final id in gone) {
       expect(landmarkById(id), isNull, reason: id);
     }
     // Two roads, both from its edge: in from the White Wells, out to sea
     // from the yard. No road inside it.
-    expect({for (final r in roadsAt('saltmouth')) r.id},
-        {'wells_saltmouth', 'saltmouth_storm'});
+    expect(
+      {for (final r in roadsAt('saltmouth')) r.id},
+      {'wells_saltmouth', 'saltmouth_storm'},
+    );
     for (final road in worldRoads) {
       expect(gone, isNot(contains(road.a)), reason: road.id);
       expect(gone, isNot(contains(road.b)), reason: road.id);
@@ -85,33 +92,49 @@ void main() {
     final route = roadRoute('wells', 'storm')!;
     expect(route.places, ['wells', 'saltmouth', 'storm']);
     // The roads keep their stops.
-    expect([for (final s in roadBetween('wells', 'saltmouth')!.stops) s.id],
-        ['caravan_ford', 'salt_marker']);
-    expect([for (final s in roadBetween('saltmouth', 'storm')!.stops) s.id],
-        ['last_light']);
+    expect(
+      [for (final s in roadBetween('wells', 'saltmouth')!.stops) s.id],
+      ['caravan_ford', 'salt_marker'],
+    );
+    expect(
+      [for (final s in roadBetween('saltmouth', 'storm')!.stops) s.id],
+      ['last_light'],
+    );
     // On every chart, Saltmouth is one spot.
     for (final shape in MapShape.values) {
-      expect(chartOf(shape).places.containsKey('saltmouth'), isTrue,
-          reason: shape.name);
+      expect(
+        chartOf(shape).places.containsKey('saltmouth'),
+        isTrue,
+        reason: shape.name,
+      );
       for (final id in gone) {
-        expect(chartOf(shape).places.containsKey(id), isFalse,
-            reason: '${shape.name}: $id');
+        expect(
+          chartOf(shape).places.containsKey(id),
+          isFalse,
+          reason: '${shape.name}: $id',
+        );
       }
     }
   });
 
   test('its districts are town places', () {
-    expect([for (final d in districtsOfCity(geo, 'saltmouth')) d.id],
-        containsAll(districts));
+    expect([
+      for (final d in districtsOfCity(geo, 'saltmouth')) d.id,
+    ], containsAll(districts));
     for (final child in districtsOfCity(geo, 'saltmouth')) {
       expect(child.landmarks, isEmpty, reason: child.id);
     }
     expect(
-        districtOfPlace(geo, 'saltmouth_tide_cellar')!.id, 'saltmouth_wharf');
+      districtOfPlace(geo, 'saltmouth_tide_cellar')!.id,
+      'saltmouth_wharf',
+    );
     for (final id in saltmouthScenes) {
       final place = geo.placeOfNode(story.nodeFor(id))!;
-      expect(place.level, anyOf(GeoLevel.district, GeoLevel.building),
-          reason: id);
+      expect(
+        place.level,
+        anyOf(GeoLevel.district, GeoLevel.building),
+        reason: id,
+      );
     }
   });
 
@@ -125,15 +148,20 @@ void main() {
       ('2015', '2900'),
     ]) {
       expect(geo.travelsBetween(story, from, to), isFalse, reason: '$from>$to');
-      expect(worldLegPathForScenes(chartOf(MapShape.story), from, to), isNull,
-          reason: '$from>$to');
+      expect(
+        worldLegPathForScenes(chartOf(MapShape.story), from, to),
+        isNull,
+        reason: '$from>$to',
+      );
     }
     for (var i = 0; i < districts.length; i++) {
       for (var j = 0; j < districts.length; j++) {
         if (i == j) continue;
         expect(
-            townMoveView(geo, districts[i], districts[j]), JourneyTownView.town,
-            reason: '${districts[i]}>${districts[j]}');
+          townMoveView(geo, districts[i], districts[j]),
+          JourneyTownView.town,
+          reason: '${districts[i]}>${districts[j]}',
+        );
       }
     }
     // Into and out of Saltmouth is a journey along the world's roads.
@@ -142,18 +170,27 @@ void main() {
   });
 
   test('a move inside one district stays on the district', () {
-    expect(townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tide_cellar'),
-        JourneyTownView.district);
     expect(
-        townMoveView(
-            geo, 'saltmouth_landward_gate', 'saltmouth_landward_warehouse'),
-        JourneyTownView.district);
-    expect(townMoveView(geo, 'saltmouth_yard', 'saltmouth_yard'),
-        JourneyTownView.district);
+      townMoveView(geo, 'saltmouth_wharf', 'saltmouth_tide_cellar'),
+      JourneyTownView.district,
+    );
+    expect(
+      townMoveView(
+        geo,
+        'saltmouth_landward_gate',
+        'saltmouth_landward_warehouse',
+      ),
+      JourneyTownView.district,
+    );
+    expect(
+      townMoveView(geo, 'saltmouth_yard', 'saltmouth_yard'),
+      JourneyTownView.district,
+    );
   });
 
-  testWidgets('the level tabs follow a move in Saltmouth, with no world road',
-      (tester) async {
+  testWidgets('the level tabs follow a move in Saltmouth, with no world road', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -213,7 +250,10 @@ void main() {
     expect(find.byType(JourneyWorldMap), findsNothing);
     expect(find.byKey(const ValueKey('journey_transit')), findsNothing);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

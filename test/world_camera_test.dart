@@ -26,16 +26,22 @@ Map<String, dynamic> _table(String name) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
   final strips = RegionStrips.build(
-      geo: geo, chart: chartOf(MapShape.story), story: story);
+    geo: geo,
+    chart: chartOf(MapShape.story),
+    story: story,
+  );
   final camera = WorldCamera(strips.zones);
   final land = [
     for (final z in strips.zones)
@@ -61,24 +67,26 @@ void main() {
     expect(camera.kitAt(5000), land.last.kit);
   });
 
-  test('a seam stands at each border where the kit changes, and only there',
-      () {
-    var changes = 0;
-    for (var i = 1; i < land.length; i++) {
-      if (land[i - 1].kit != land[i].kit) changes++;
-    }
-    expect(camera.seams, hasLength(changes));
-    for (final s in camera.seams) {
-      expect(s.from, isNot(s.to));
-      expect(s.end - s.start, closeTo(2 * worldSeamHalf, 1e-9));
-      expect(camera.seamAt((s.start + s.end) / 2), isNotNull);
-      expect(camera.seamAt(s.start - 1), isNull);
-      expect(camera.seamAt(s.end + 1), isNull);
-      expect(s.progressAt(s.start), 0);
-      expect(s.progressAt(s.end), 1);
-      expect(s.progressAt((s.start + s.end) / 2), closeTo(0.5, 1e-9));
-    }
-  });
+  test(
+    'a seam stands at each border where the kit changes, and only there',
+    () {
+      var changes = 0;
+      for (var i = 1; i < land.length; i++) {
+        if (land[i - 1].kit != land[i].kit) changes++;
+      }
+      expect(camera.seams, hasLength(changes));
+      for (final s in camera.seams) {
+        expect(s.from, isNot(s.to));
+        expect(s.end - s.start, closeTo(2 * worldSeamHalf, 1e-9));
+        expect(camera.seamAt((s.start + s.end) / 2), isNotNull);
+        expect(camera.seamAt(s.start - 1), isNull);
+        expect(camera.seamAt(s.end + 1), isNull);
+        expect(s.progressAt(s.start), 0);
+        expect(s.progressAt(s.end), 1);
+        expect(s.progressAt((s.start + s.end) / 2), closeTo(0.5, 1e-9));
+      }
+    },
+  );
 
   test('a walk along the whole strip is painted, seam or not', () {
     final end = land.last.end;
@@ -118,22 +126,24 @@ void main() {
         for (final s in camera.seams) ...[
           s.start - 4,
           (s.start + s.end) / 2,
-          s.end + 4
+          s.end + 4,
         ],
       ];
       for (var i = 0; i < xs.length; i++) {
         final layers = camera.layersAt(xs[i])!;
-        await tester.pumpWidget(Directionality(
-          textDirection: TextDirection.ltr,
-          child: RepaintBoundary(
-            key: key,
-            child: SizedBox(
-              width: 360,
-              height: 190,
-              child: CustomPaint(painter: _Layers(layers)),
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: 360,
+                height: 190,
+                child: CustomPaint(painter: _Layers(layers)),
+              ),
             ),
           ),
-        ));
+        );
         await tester.runAsync(() async {
           final boundary =
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

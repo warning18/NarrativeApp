@@ -35,13 +35,18 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     final empty = towerOpenPouch(run, data, 0).copyWith(offer: const []);
     SharedPreferences.setMockInitialValues({
@@ -55,23 +60,29 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     await settle();
     expect(find.text('Choose one reward'), findsNothing);
     expect(find.byKey(const Key('tower_cleared')), findsOneWidget);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('tower_refuse')),
-            matching: find.text('Continue the climb')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('tower_refuse')),
+        matching: find.text('Continue the climb'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(FilledButton), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

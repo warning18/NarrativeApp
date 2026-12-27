@@ -16,8 +16,11 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'dart:convert';
+
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -25,23 +28,28 @@ Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/root/fl/sdk/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/root/fl/sdk/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -53,13 +61,13 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
   TowerRun base(int seed, int floor) => TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: 1,
-      );
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: 1,
+  );
   // The picks a run owes are taken, so no Level Up covers the screen.
   TowerRun settled(TowerRun r) {
     for (var g = 0; g < 64 && towerPendingPicks(r) > 0; g++) {
@@ -90,8 +98,7 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
@@ -109,22 +116,25 @@ void main() {
           'tower_run_v1': jsonEncode(run.toJson()),
         });
         usePhone(tester, Size(width, 700));
-        final container = ProviderContainer(overrides: [
-          towerDataProvider.overrideWith((ref) async => data),
-        ]);
+        final container = ProviderContainer(
+          overrides: [towerDataProvider.overrideWith((ref) async => data)],
+        );
         addTearDown(container.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(home: TowerFloorScreen()),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: const MaterialApp(home: TowerFloorScreen()),
+            ),
           ),
-        ));
+        );
         await settle();
         await shot('$name-${width.round()}-0');
         // The fight is won: the cards open and the head starts to climb.
-        final won =
-            settled(towerAfterFight(run, data, won: true, healthLeft: 30));
+        final won = settled(
+          towerAfterFight(run, data, won: true, healthLeft: 30),
+        );
         await container.read(towerProvider.notifier).setRun(won);
         await tester.pump();
         var n = 1;

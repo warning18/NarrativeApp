@@ -41,40 +41,56 @@ int _lines(WidgetTester tester, String words) {
 }
 
 void main() {
-  testWidgets('320 x 568, French: Roll, Reroll and Confirm are on one line',
-      (tester) async {
+  testWidgets('320 x 568, French: Roll, Reroll and Confirm are on one line', (
+    tester,
+  ) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'combat_dice_speed': 'quad'});
     usePhone(tester, const Size(320, 568));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 4000,
-          'currentHealth': 4000,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 4000,
+              'currentHealth': 4000,
+            }),
+          ),
+    );
     final thug = {
       ...(jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>)['slum_thug'] as Map<String, dynamic>,
+              as Map<String, dynamic>)['slum_thug']
+          as Map<String, dynamic>,
       'maxHealth': 90000,
       'skillMoves': <dynamic>[],
     };
-    tester.state<NavigatorState>(find.byType(Navigator).first).push(
-        MaterialPageRoute<bool>(
-            builder: (_) => FightScreen(enemyId: 'slum_thug', enemy: thug)));
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<bool>(
+            builder: (_) => FightScreen(enemyId: 'slum_thug', enemy: thug),
+          ),
+        );
     await _settle(tester);
     final enter = find.text(trFor(AppLanguage.fr, 'enter_battle_button'));
     await tester.ensureVisible(enter);
@@ -90,7 +106,8 @@ void main() {
     await tester.tap(find.textContaining(roll));
     for (var i = 0; i < 40 && find.text(confirm).evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await _settle(tester);

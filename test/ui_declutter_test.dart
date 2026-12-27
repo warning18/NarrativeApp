@@ -18,26 +18,27 @@ const _zone = {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets(
-      'a zone card keeps its description for a tap or long press, '
+  testWidgets('a zone card keeps its description for a tap or long press, '
       'and can begin from there', (tester) async {
     var begun = 0;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: ZoneCard(
-            zoneId: 'z_tanners_court',
-            zone: _zone,
-            zones: const {'z_tanners_court': _zone},
-            enemies: const {
-              'plague_hound': {'enemyName': 'Plague Hound'},
-            },
-            enabled: true,
-            onBegin: () async => begun++,
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: ZoneCard(
+              zoneId: 'z_tanners_court',
+              zone: _zone,
+              zones: const {'z_tanners_court': _zone},
+              enemies: const {
+                'plague_hound': {'enemyName': 'Plague Hound'},
+              },
+              enabled: true,
+              onBegin: () async => begun++,
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Tanner\'s Court'), findsOneWidget);
@@ -49,23 +50,34 @@ void main() {
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text(_zone['flavorText']! as String), findsOneWidget);
 
-    await tester.tap(find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(begun, 1);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('the gold badge follows the purse', (tester) async {
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: Center(child: GoldBadge()))),
-    ));
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(body: Center(child: GoldBadge())),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(GoldBadge)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({'gold': 345})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(GoldBadge)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(PlayerSession.fromJson({'gold': 345})),
+    );
     await tester.pumpAndSettle();
     expect(find.text('345'), findsOneWidget);
   });

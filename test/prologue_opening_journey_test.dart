@@ -18,7 +18,8 @@ import 'support/mocks.dart';
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -32,15 +33,20 @@ void main() {
     usePhone(tester, const Size(420, 900));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await tester.tap(find.byKey(const Key('menu_new_game')));
     await settleApp(tester);
     final confirm = find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+      of: find.byType(AlertDialog),
+      matching: find.byType(FilledButton),
+    );
     if (confirm.evaluate().isNotEmpty) {
       await tester.tap(confirm);
       await settleApp(tester);
@@ -68,8 +74,12 @@ void main() {
     expect(card, findsOneWidget);
     expect(find.textContaining('Choisissez qui vous êtes'), findsOneWidget);
     // The choice is reachable with one tap: the character's making opens.
-    await tester.tap(find.descendant(
-        of: card, matching: find.textContaining('Choisissez qui vous êtes')));
+    await tester.tap(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('Choisissez qui vous êtes'),
+      ),
+    );
     await _until(tester, find.byType(RaceProfessionScreen));
     expect(find.byType(RaceProfessionScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

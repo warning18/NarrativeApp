@@ -28,12 +28,12 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 SeaEvent _day(SeaEventKind kind) => SeaEvent(
-      kind: kind,
-      description: kind.name,
-      descriptionFr: kind.name,
-      choiceText: '',
-      choiceTextFr: '',
-    );
+  kind: kind,
+  description: kind.name,
+  descriptionFr: kind.name,
+  choiceText: '',
+  choiceTextFr: '',
+);
 
 void main() {
   group('a face, a strike, a spell', () {
@@ -61,10 +61,11 @@ void main() {
     test('the share: the Attack face\'s, low health, the first round', () {
       int percent({bool attack = true, int health = 100, bool first = false}) =>
           signs.strikePercentFor(
-              attackFace: attack,
-              currentHealth: health,
-              maxHealth: 100,
-              firstRound: first);
+            attackFace: attack,
+            currentHealth: health,
+            maxHealth: 100,
+            firstRound: first,
+          );
       expect(percent(), 50);
       expect(percent(attack: false), 0);
       expect(percent(health: 34), 70);
@@ -93,7 +94,10 @@ void main() {
   group('the fight around it', () {
     test('a pact makes the enemies hit harder, and pays less', () {
       const cursed = SignEffects(
-          enemyDamagePercent: 25, goldPercent: 10, goldPercentLoss: 50);
+        enemyDamagePercent: 25,
+        goldPercent: 10,
+        goldPercentLoss: 50,
+      );
       expect(cursed.enemyDamage(10), 13);
       expect(SignEffects.none.enemyDamage(10), 10);
       expect(cursed.scaleGold(100), 60);
@@ -102,20 +106,33 @@ void main() {
       expect(const SignEffects(allyDamagePercent: 6).scaleAllyDamage(50), 53);
     });
 
-    test('max health: full stays full, a wound stays, a curse takes a share',
-        () {
-      const signs = SignEffects(
-          maxHealth: 9, partyMaxHealthPercent: 10, startHealthPercentLoss: 20);
-      expect(signs.maxHealthFor(100), 119);
-      expect(signs.maxHealthFor(100, partyWide: true), 110);
-      expect(SignEffects.healthEntering(current: 100, base: 100, fightMax: 119),
-          119);
-      expect(SignEffects.healthEntering(current: 60, base: 100, fightMax: 119),
-          60);
-      expect(signs.afterStartCurse(119, 119), 95);
-      expect(signs.afterStartCurse(10, 119), 1, reason: 'never the last point');
-      expect(SignEffects.none.afterStartCurse(50, 100), 50);
-    });
+    test(
+      'max health: full stays full, a wound stays, a curse takes a share',
+      () {
+        const signs = SignEffects(
+          maxHealth: 9,
+          partyMaxHealthPercent: 10,
+          startHealthPercentLoss: 20,
+        );
+        expect(signs.maxHealthFor(100), 119);
+        expect(signs.maxHealthFor(100, partyWide: true), 110);
+        expect(
+          SignEffects.healthEntering(current: 100, base: 100, fightMax: 119),
+          119,
+        );
+        expect(
+          SignEffects.healthEntering(current: 60, base: 100, fightMax: 119),
+          60,
+        );
+        expect(signs.afterStartCurse(119, 119), 95);
+        expect(
+          signs.afterStartCurse(10, 119),
+          1,
+          reason: 'never the last point',
+        );
+        expect(SignEffects.none.afterStartCurse(50, 100), 50);
+      },
+    );
 
     test('gear-like signs lay over the gear', () {
       const gear = GearEffects(armor: 2, critChance: 5, thornsPercent: 10);
@@ -140,28 +157,44 @@ void main() {
       expect(over.secondWind, isTrue);
     });
 
-    test('mending: the party\'s share, block from overheal, after the fight',
-        () {
-      const signs = SignEffects(
-          mendPartyPercent: 18, mendShield: 4, afterFightHealPercent: 5);
-      expect(signs.mendShare(20), 4);
-      expect(
+    test(
+      'mending: the party\'s share, block from overheal, after the fight',
+      () {
+        const signs = SignEffects(
+          mendPartyPercent: 18,
+          mendShield: 4,
+          afterFightHealPercent: 5,
+        );
+        expect(signs.mendShare(20), 4);
+        expect(
           signs.shieldFromOverheal(
-              healing: 10, currentHealth: 95, maxHealth: 100),
+            healing: 10,
+            currentHealth: 95,
+            maxHealth: 100,
+          ),
           4,
-          reason: '5 spilled over, up to 4');
-      expect(
+          reason: '5 spilled over, up to 4',
+        );
+        expect(
           signs.shieldFromOverheal(
-              healing: 10, currentHealth: 50, maxHealth: 100),
-          0);
-      expect(signs.afterFightHeal(120), 6);
-      expect(SignEffects.none.afterFightHeal(120), 0);
-    });
+            healing: 10,
+            currentHealth: 50,
+            maxHealth: 100,
+          ),
+          0,
+        );
+        expect(signs.afterFightHeal(120), 6);
+        expect(SignEffects.none.afterFightHeal(120), 0);
+      },
+    );
 
     test('a sign\'s status comes up at its odds', () {
       const chance = SignStatusChance(
         status: StatusEffect(
-            type: StatusEffectType.stun, remainingTurns: 1, magnitude: 0),
+          type: StatusEffectType.stun,
+          remainingTurns: 1,
+          magnitude: 0,
+        ),
         chance: 30,
       );
       final random = Random(5);
@@ -185,14 +218,18 @@ void main() {
       expect(none.events, days);
       expect(none.calmed, 0);
       final all = applyVoyageCalm(days, 100, Random(1));
-      expect(all.events.map((e) => e.kind),
-          [SeaEventKind.calm, SeaEventKind.beast]);
+      expect(all.events.map((e) => e.kind), [
+        SeaEventKind.calm,
+        SeaEventKind.beast,
+      ]);
       expect(all.calmed, 2);
       // A voyage never empties, but a shelter's extra day may pass.
       final storm = [_day(SeaEventKind.storm)];
       expect(applyVoyageCalm(storm, 100, Random(1)).events, storm);
-      expect(applyVoyageCalm(storm, 100, Random(1), keepOne: false).events,
-          isEmpty);
+      expect(
+        applyVoyageCalm(storm, 100, Random(1), keepOne: false).events,
+        isEmpty,
+      );
     });
 
     test('hull and gun signs lift the Eel', () {
@@ -200,24 +237,29 @@ void main() {
       final parts = _gamedata('ship_parts.json');
       final eel = ships['rusty_eel'] as Map<String, dynamic>;
       final gun = parts.entries
-          .firstWhere((e) =>
-              ((e.value as Map<String, dynamic>)['damageAmount'] as num? ?? 0) >
-              0)
+          .firstWhere(
+            (e) =>
+                ((e.value as Map<String, dynamic>)['damageAmount'] as num? ??
+                    0) >
+                0,
+          )
           .key;
       ShipState build({int hull = 0, int guns = 0}) => buildPlayerShip(
-            ship: eel,
-            parts: parts,
-            installedPartIds: [gun],
-            currentHull: -1,
-            hullPercent: hull,
-            gunPercent: guns,
-          );
+        ship: eel,
+        parts: parts,
+        installedPartIds: [gun],
+        currentHull: -1,
+        hullPercent: hull,
+        gunPercent: guns,
+      );
       final plain = build();
       final signed = build(hull: 10, guns: 10);
       expect(signed.maxHull, (plain.maxHull * 1.1).round());
       expect(signed.hull, signed.maxHull);
-      expect(signed.weapons.single.damage,
-          (plain.weapons.single.damage * 1.1).round());
+      expect(
+        signed.weapons.single.damage,
+        (plain.weapons.single.damage * 1.1).round(),
+      );
     });
   });
 
@@ -257,8 +299,9 @@ void main() {
   });
 
   test('the simulator\'s walk clears expeditions, with the offers', () {
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -268,7 +311,8 @@ void main() {
       int signsTaken,
       int offersTaken,
       int skillsLearned,
-    }) walk({required bool signs}) =>
+    })
+    walk({required bool signs}) =>
         // The walk's tables are the point here: signs off means no clan tables.
         // sim-tables-ok: expedition_steps: a minimal world on purpose
         // sim-tables-ok: training_paths: a minimal world on purpose
@@ -309,26 +353,32 @@ void main() {
     for (final chapter in offers.chapters.values) {
       expect(chapter.won, lessThanOrEqualTo(chapter.attempts));
     }
-    expect(offers.offersTaken, greaterThanOrEqualTo(4 * 10),
-        reason: 'levels, bosses and chapters bring offers');
+    expect(
+      offers.offersTaken,
+      greaterThanOrEqualTo(4 * 10),
+      reason: 'levels, bosses and chapters bring offers',
+    );
     expect(offers.signsTaken, greaterThan(0));
   });
 
   group('the clans\' Sworn boons (v1.194)', () {
     test('summed like any sign, counted as written', () {
-      final effects = signEffectsFor(const [], const {},
-          alignment: 0,
-          extra: [
-            for (final kind in [
-              SignEffectKind.writFace,
-              SignEffectKind.intentLookahead,
-              SignEffectKind.compactEdge,
-              SignEffectKind.emberFace,
-              SignEffectKind.poisonExtraTurns,
-            ])
-              SignEffect(kind: kind, value: 1),
-            const SignEffect(kind: SignEffectKind.crowsPrice, value: 3),
-          ]);
+      final effects = signEffectsFor(
+        const [],
+        const {},
+        alignment: 0,
+        extra: [
+          for (final kind in [
+            SignEffectKind.writFace,
+            SignEffectKind.intentLookahead,
+            SignEffectKind.compactEdge,
+            SignEffectKind.emberFace,
+            SignEffectKind.poisonExtraTurns,
+          ])
+            SignEffect(kind: kind, value: 1),
+          const SignEffect(kind: SignEffectKind.crowsPrice, value: 3),
+        ],
+      );
       expect(effects.writFace, 1);
       expect(effects.intentLookahead, 1);
       expect(effects.compactEdge, 1);
@@ -338,10 +388,12 @@ void main() {
       expect(effects.isEmpty, isFalse);
       // A count stays a count at any rarity and level.
       expect(
-          const SignEffect(kind: SignEffectKind.writFace, value: 1)
-              .scaled(SignRarity.heroic, 3)
-              .value,
-          1);
+        const SignEffect(
+          kind: SignEffectKind.writFace,
+          value: 1,
+        ).scaled(SignRarity.heroic, 3).value,
+        1,
+      );
     });
 
     test('the Crow\'s Price stops at ten hits; poisons run longer', () {
@@ -349,26 +401,32 @@ void main() {
       expect(crows.crowsGold(4), 12);
       expect(crows.crowsGold(25), 3 * crowsPriceMaxHits);
       const poison = StatusEffect(
-          type: StatusEffectType.poison, remainingTurns: 2, magnitude: 3);
+        type: StatusEffectType.poison,
+        remainingTurns: 2,
+        magnitude: 3,
+      );
       expect(crows.playerInflicted(poison).remainingTurns, 3);
       expect(crows.playerInflicted(poison).magnitude, 3);
       const stun = StatusEffect(
-          type: StatusEffectType.stun, remainingTurns: 1, magnitude: 0);
+        type: StatusEffectType.stun,
+        remainingTurns: 1,
+        magnitude: 0,
+      );
       expect(crows.playerInflicted(stun).remainingTurns, 1);
       expect(SignEffects.none.playerInflicted(poison).remainingTurns, 2);
     });
 
     test('in the simulator, the Writ spares a blow and the Crows steal', () {
       SimCharacter warrior() => SimCharacter.create(
-            raceId: 'human',
-            race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-            professionId: 'warrior',
-            profession: _gamedata('professions.json')['warrior']
-                as Map<String, dynamic>,
-            gameConfig: _gamedata('game_config.json'),
-            dice: _gamedata('dice.json'),
-            spells: parseSpells(_gamedata('spells.json')),
-          );
+        raceId: 'human',
+        race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+        professionId: 'warrior',
+        profession:
+            _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
+        gameConfig: _gamedata('game_config.json'),
+        dice: _gamedata('dice.json'),
+        spells: parseSpells(_gamedata('spells.json')),
+      );
       final brute =
           _gamedata('enemies.json')['harbor_rat'] as Map<String, dynamic>;
       var spared = 0;
@@ -419,15 +477,15 @@ void main() {
       ),
     );
     SimCharacter warrior() => SimCharacter.create(
-          raceId: 'human',
-          race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-          professionId: 'warrior',
-          profession:
-              _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
-          gameConfig: _gamedata('game_config.json'),
-          dice: _gamedata('dice.json'),
-          spells: parseSpells(_gamedata('spells.json')),
-        );
+      raceId: 'human',
+      race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+      professionId: 'warrior',
+      profession:
+          _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
+      gameConfig: _gamedata('game_config.json'),
+      dice: _gamedata('dice.json'),
+      spells: parseSpells(_gamedata('spells.json')),
+    );
 
     test('the offers: one a level, a boss and a chapter, all taken', () {
       final c = warrior();

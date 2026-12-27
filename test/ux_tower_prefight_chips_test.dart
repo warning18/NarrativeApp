@@ -19,53 +19,69 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight/fight_tips.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Map<String, dynamic> _enemy(String id) {
-  final all =
-      jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final all = jsonDecode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   return {...(all[id] as Map<String, dynamic>), 'enemyId': id};
 }
 
 void main() {
-  testWidgets('the Tower pre-fight: rules as chips, mana note behind an icon',
-      (tester) async {
+  testWidgets('the Tower pre-fight: rules as chips, mana note behind an icon', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 900,
-          'currentHealth': 900,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 900,
+              'currentHealth': 900,
+            }),
+          ),
+    );
     NavigatorState navigator() =>
         tester.state<NavigatorState>(find.byType(Navigator).first);
     Future<void> push(bool tower) async {
-      navigator().push(MaterialPageRoute<bool>(
+      navigator().push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: _enemy('slum_thug'),
-                modifiers: EncounterModifiers(
-                    tower: tower,
-                    forcedGoal: FightGoal.slay,
-                    forcedCondition: BattlefieldCondition.highGround),
-              )));
+            enemyId: 'slum_thug',
+            enemy: _enemy('slum_thug'),
+            modifiers: EncounterModifiers(
+              tower: tower,
+              forcedGoal: FightGoal.slay,
+              forcedCondition: BattlefieldCondition.highGround,
+            ),
+          ),
+        ),
+      );
       await settleApp(tester);
     }
 
@@ -79,13 +95,17 @@ void main() {
     expect(find.textContaining('Each hit they land'), findsNothing);
     await tester.tap(find.byKey(const Key('fight_setup_rule_doctrine')));
     await tester.pump();
-    expect(find.byKey(const Key('fight_setup_rule_text_doctrine')),
-        findsOneWidget);
+    expect(
+      find.byKey(const Key('fight_setup_rule_text_doctrine')),
+      findsOneWidget,
+    );
     expect(find.textContaining('Each hit they land'), findsOneWidget);
     await tester.tap(find.byKey(const Key('fight_setup_rule_doctrine')));
     await tester.pump();
     expect(
-        find.byKey(const Key('fight_setup_rule_text_doctrine')), findsNothing);
+      find.byKey(const Key('fight_setup_rule_text_doctrine')),
+      findsNothing,
+    );
     expect(find.byKey(const Key('fight_setup_mana_note')), findsNothing);
     await tester.tap(find.byKey(const Key('fight_setup_mana_info')));
     await tester.pump();

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 
 /// A Random that plays back the rolls it is given, then 0.5 for ever.
@@ -38,8 +39,9 @@ class _Rolls implements Random {
 }
 
 void main() {
-  testWidgets('the intent shows and hides in fog; a push readies a gun',
-      (tester) async {
+  testWidgets('the intent shows and hides in fog; a push readies a gun', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     await tester.runAsync(loadAppFonts);
     // A 360x640 phone, as the voyage shows a battle.
@@ -51,8 +53,9 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     // The boarding crew's records, for the Board button.
-    await tester.runAsync(() =>
-        container.read(gameDbProvider(enemiesSchema).notifier).whenLoaded());
+    await tester.runAsync(
+      () => container.read(gameDbProvider(enemiesSchema).notifier).whenLoaded(),
+    );
 
     final eel = ShipState(
       hull: 100,
@@ -61,17 +64,19 @@ void main() {
       rooms: {for (final r in ShipRoom.values) r: const RoomState(level: 1)},
       weapons: const [
         ShipWeapon(
-            id: 'ballista',
-            name: 'Ballista',
-            nameFr: 'Baliste',
-            damage: 12,
-            chargeTurns: 1),
+          id: 'ballista',
+          name: 'Ballista',
+          nameFr: 'Baliste',
+          damage: 12,
+          chargeTurns: 1,
+        ),
         ShipWeapon(
-            id: 'carronade',
-            name: 'Carronade',
-            nameFr: 'Caronade',
-            damage: 22,
-            chargeTurns: 2),
+          id: 'carronade',
+          name: 'Carronade',
+          nameFr: 'Caronade',
+          damage: 22,
+          chargeTurns: 2,
+        ),
       ],
     );
     // A rammer with its rail open and a slow gun that never fires.
@@ -82,54 +87,59 @@ void main() {
         {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
       ],
     });
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        builder: (context, child) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: child ?? const SizedBox.shrink(),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          builder: (context, child) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
-        ),
-        home: Scaffold(
-          appBar: AppBar(title: const Text('Voyage')),
-          body: ShipBattlePanel(
-            player: eel,
-            enemy: enemy,
-            shipName: 'The Rusty Eel',
-            enemyName: 'Raider',
-            crew: const [
-              ShipCrew(
-                id: 'player',
-                name: 'Ada',
-                strength: 3,
-                dexterity: 3,
-                constitution: 3,
-                wisdom: 3,
-                health: 50,
-                maxHealth: 50,
-                isPlayer: true,
-              ),
-            ],
-            foresight: false,
-            // Fog now, calm next round; then every roll 0.5.
-            random: _Rolls([0.9, 0.6]),
-            habit: EnemyHabit.ram,
-            boarding: const BoardingProfile(crew: ['harbor_rat']),
-            rules: const ShipBattleRules(seaEvents: false),
-            onFinished: (_) {},
+          home: Scaffold(
+            appBar: AppBar(title: const Text('Voyage')),
+            body: ShipBattlePanel(
+              player: eel,
+              enemy: enemy,
+              shipName: 'The Rusty Eel',
+              enemyName: 'Raider',
+              crew: const [
+                ShipCrew(
+                  id: 'player',
+                  name: 'Ada',
+                  strength: 3,
+                  dexterity: 3,
+                  constitution: 3,
+                  wisdom: 3,
+                  health: 50,
+                  maxHealth: 50,
+                  isPlayer: true,
+                ),
+              ],
+              foresight: false,
+              // Fog now, calm next round; then every roll 0.5.
+              random: _Rolls([0.9, 0.6]),
+              habit: EnemyHabit.ram,
+              boarding: const BoardingProfile(crew: ['harbor_rat']),
+              rules: const ShipBattleRules(seaEvents: false),
+              onFinished: (_) {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     expect(tester.takeException(), isNull);
 
     String intent() => tester
-        .widgetList<Text>(find.descendant(
+        .widgetList<Text>(
+          find.descendant(
             of: find.byKey(const Key('ship_enemy_intent')),
-            matching: find.byType(Text)))
+            matching: find.byType(Text),
+          ),
+        )
         .single
         .data!;
 
@@ -151,11 +161,12 @@ void main() {
     expect(find.byKey(const Key('ship_push_sheet')), findsNothing);
     expect(weapon('carronade').onTap, isNotNull, reason: 'ready to fire');
     expect(
-        tester
-            .widget<IconButton>(find.byKey(const Key('ship_push_button')))
-            .onPressed,
-        isNull,
-        reason: 'once a turn');
+      tester
+          .widget<IconButton>(find.byKey(const Key('ship_push_button')))
+          .onPressed,
+      isNull,
+      reason: 'once a turn',
+    );
 
     // End the turn: it closes in; the fog lifts and its ram shows.
     await tester.tap(find.byKey(const Key('ship_end_turn')));
@@ -173,7 +184,7 @@ void main() {
         'ship_crew_button',
         'ship_push_button',
         'ship_board_button',
-        'ship_end_turn'
+        'ship_end_turn',
       ]) {
         final rect = tester.getRect(find.byKey(Key(key)));
         expect(rect.left, greaterThanOrEqualTo(0), reason: key);
@@ -185,9 +196,9 @@ void main() {
     dockFits();
 
     // And in French.
-    unawaited(container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    unawaited(
+      container.read(appLanguageProvider.notifier).setLanguage(AppLanguage.fr),
+    );
     await tester.pump();
     expect(intent(), 'Vire pour éperonner');
     dockFits();

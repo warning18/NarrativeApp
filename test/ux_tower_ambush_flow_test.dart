@@ -43,8 +43,9 @@ void main() {
     towerAmbushSkipsFire = false;
   });
 
-  testWidgets('an ambush floor: banner, then the fight, no bonfire stop',
-      (tester) async {
+  testWidgets('an ambush floor: banner, then the fight, no bonfire stop', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     TowerRun? run;
     for (var seed = 1; seed < 100 && run == null; seed++) {
@@ -59,22 +60,35 @@ void main() {
     });
     usePhone(tester, const Size(412, 860));
     var fights = 0;
-    await tester.pumpWidget(_host(const TowerFloorScreen(), overrides: [
-      towerFightLauncherProvider.overrideWithValue((context, run, data) async {
-        fights++;
-        return null;
-      }),
-    ]));
+    await tester.pumpWidget(
+      _host(
+        const TowerFloorScreen(),
+        overrides: [
+          towerFightLauncherProvider.overrideWithValue((
+            context,
+            run,
+            data,
+          ) async {
+            fights++;
+            return null;
+          }),
+        ],
+      ),
+    );
     await settleRounds(tester, rounds: 12, realMs: 30);
-    expect(find.byKey(const Key('tower_bonfire')), findsNothing,
-        reason: 'no stop at the fire on an ambush floor');
+    expect(
+      find.byKey(const Key('tower_bonfire')),
+      findsNothing,
+      reason: 'no stop at the fire on an ambush floor',
+    );
     expect(find.byKey(const Key('tower_ambush_banner')), findsOneWidget);
     expect(fights, 0, reason: 'the fight waits for the banner');
     await tester.tap(find.byKey(const Key('tower_ambush_banner')));
     await settleRounds(tester, rounds: 6, realMs: 30);
     expect(fights, 1, reason: 'the banner closes into the fight');
     await tester.pumpWidget(const SizedBox());
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
   });
 }

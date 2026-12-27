@@ -15,9 +15,10 @@ import 'support/pump.dart';
 void main() {
   const bash = StatusEffect(type: StatusEffectType.stun, remainingTurns: 1);
   const shock = StatusEffect(
-      type: StatusEffectType.stun,
-      remainingTurns: 1,
-      source: statusSourceElectricity);
+    type: StatusEffectType.stun,
+    remainingTurns: 1,
+    source: statusSourceElectricity,
+  );
 
   test('a Shock stun picks the electric chip, a bash stun the plain bolt', () {
     expect(stunChipOf(shock), FightEffect.shocked);
@@ -29,25 +30,38 @@ void main() {
   test('the electric stun says the same rule: one turn lost', () {
     for (final lang in AppLanguage.values) {
       expect(fightEffectRule(lang, FightEffect.shocked), isNotEmpty);
-      expect(fightEffectImpact(lang, FightEffect.shocked, turns: 1),
-          fightEffectImpact(lang, FightEffect.stun, turns: 1));
+      expect(
+        fightEffectImpact(lang, FightEffect.shocked, turns: 1),
+        fightEffectImpact(lang, FightEffect.stun, turns: 1),
+      );
     }
   });
 
   for (final inked in [true, false]) {
-    testWidgets('the chips read apart, ${inked ? 'inked' : 'coloured'}',
-        (tester) async {
+    testWidgets('the chips read apart, ${inked ? 'inked' : 'coloured'}', (
+      tester,
+    ) async {
       usePhone(tester, const Size(412, 860));
-      const chips = Row(mainAxisSize: MainAxisSize.min, children: [
-        FightEffectChip(effect: FightEffect.stun, label: 'Stun', badge: '1'),
-        FightEffectChip(
-            effect: FightEffect.shocked, label: 'Shocked', badge: '1'),
-      ]);
-      await tester.pumpWidget(MaterialApp(
+      const chips = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FightEffectChip(effect: FightEffect.stun, label: 'Stun', badge: '1'),
+          FightEffectChip(
+            effect: FightEffect.shocked,
+            label: 'Shocked',
+            badge: '1',
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        MaterialApp(
           home: Material(
-              child: Center(
-                  child:
-                      inked ? const TowerPanelStyle(child: chips) : chips))));
+            child: Center(
+              child: inked ? const TowerPanelStyle(child: chips) : chips,
+            ),
+          ),
+        ),
+      );
       expect(find.byType(FightEffectChip), findsNWidgets(2));
       expect(find.bySemanticsLabel('Stun 1'), findsOneWidget);
       expect(find.bySemanticsLabel('Shocked 1'), findsOneWidget);

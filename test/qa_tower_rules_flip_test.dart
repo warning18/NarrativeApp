@@ -47,18 +47,25 @@ import 'support/tower_sweep.dart';
 
 void main() {
   test(
-      'every ruleset up to the live one has its test, and the live one is known',
-      () {
-    expect(towerRulesLive, inInclusiveRange(1, towerRulesMax));
-    for (var n = 3; n <= towerRulesLive; n++) {
-      expect(File('test/tower_rules${n}_test.dart').existsSync(), isTrue,
-          reason: 'rules $n is live or was and has no test/tower_rules${n}_'
-              'test.dart: the flip to rules $towerRulesLive needs one');
-    }
-    expect(File('test/qa_tower_live_pin_test.dart').readAsStringSync(),
+    'every ruleset up to the live one has its test, and the live one is known',
+    () {
+      expect(towerRulesLive, inInclusiveRange(1, towerRulesMax));
+      for (var n = 3; n <= towerRulesLive; n++) {
+        expect(
+          File('test/tower_rules${n}_test.dart').existsSync(),
+          isTrue,
+          reason:
+              'rules $n is live or was and has no test/tower_rules${n}_'
+              'test.dart: the flip to rules $towerRulesLive needs one',
+        );
+      }
+      expect(
+        File('test/qa_tower_live_pin_test.dart').readAsStringSync(),
         contains('towerRulesLive'),
-        reason: 'the live pin must follow the live rules');
-  });
+        reason: 'the live pin must follow the live rules',
+      );
+    },
+  );
 
   final data = towerDataFromAssets();
 
@@ -71,19 +78,25 @@ void main() {
     for (var rules = first; rules <= towerRulesLive; rules++) {
       for (var seed = 1; seed <= 12; seed++) {
         for (final unlocks in const ['none', 'all']) {
-          final progress =
-              unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+          final progress = unlocks == 'all'
+              ? towerAllUnlocked
+              : const TowerProgress();
           final callings = progress.professions.toList()..sort();
-          final rec = jsonDecode(jsonEncode(sweepClimb(
-              seed,
-              seed % 3 == 0 ? 3 : 0,
-              seed.isEven ? 'greedy' : 'random',
-              unlocks,
-              progress,
-              callings[seed % callings.length],
-              data,
-              true,
-              rules: rules))) as Map<String, dynamic>;
+          final rec = jsonDecode(
+            jsonEncode(
+              sweepClimb(
+                seed,
+                seed % 3 == 0 ? 3 : 0,
+                seed.isEven ? 'greedy' : 'random',
+                unlocks,
+                progress,
+                callings[seed % callings.length],
+                data,
+                true,
+                rules: rules,
+              ),
+            ),
+          ) as Map<String, dynamic>;
           climbs++;
           final id = 'rules $rules seed $seed $unlocks ${rec['calling']}';
           if (rec['error'] != null) problems.add('$id: ${rec['error']}');
@@ -98,59 +111,58 @@ void main() {
 
   /// A climb as the game starts one now, on [rules].
   TowerRun started(int rules) => towerStart(
-      seed: 1,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      rules: rules);
+    seed: 1,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: rules,
+  );
 
-  test(
-      'a climb on every playable rules, the rules of v2.10.200 on, runs to '
+  test('a climb on every playable rules, the rules of v2.10.200 on, runs to '
       'its end and reads back at each choice', () {
     // The switches are the game's: a climb begun now plays the seven rules,
     // on any rules, and its save says so.
     for (var rules = towerRulesPlayable; rules <= towerRulesLive; rules++) {
       final run = started(rules);
-      expect((
-        run.skillFace,
-        run.riskyGamble,
-        run.presence,
-        run.coinSink,
-        run.calmFirst
-      ), (
-        true,
-        true,
-        true,
-        true,
-        true
-      ), reason: 'rules $rules');
+      expect(
+        (
+          run.skillFace,
+          run.riskyGamble,
+          run.presence,
+          run.coinSink,
+          run.calmFirst,
+        ),
+        (true, true, true, true, true),
+        reason: 'rules $rules',
+      );
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
-      expect((
-        back.skillFace,
-        back.riskyGamble,
-        back.presence,
-        back.coinSink,
-        back.calmFirst
-      ), (
-        true,
-        true,
-        true,
-        true,
-        true
-      ), reason: 'rules $rules, read back');
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
+      expect(
+        (
+          back.skillFace,
+          back.riskyGamble,
+          back.presence,
+          back.coinSink,
+          back.calmFirst,
+        ),
+        (true, true, true, true, true),
+        reason: 'rules $rules, read back',
+      );
     }
     expect(towerClansOpenOn && towerClanRankOn, isTrue);
     final played = climbsFrom(towerRulesPlayable);
     expect(played.climbs, (towerRulesLive - towerRulesPlayable + 1) * 24);
-    expect(played.problems, isEmpty,
-        reason: '\n${played.problems.take(12).join('\n')}');
+    expect(
+      played.problems,
+      isEmpty,
+      reason: '\n${played.problems.take(12).join('\n')}',
+    );
   }, timeout: const Timeout(Duration(minutes: 3)));
 
   // NEEDS THE OFF BRANCH (see 3 in the header): the seven switches off for
   // these climbs only, put back whatever happens.
-  test(
-      'an old save, begun before v2.10.200, on every rules from 1 runs to '
+  test('an old save, begun before v2.10.200, on every rules from 1 runs to '
       'its end and reads back at each choice', () {
     towerSkillFaceOverride = false;
     towerRiskyGambleOverride = false;
@@ -169,7 +181,7 @@ void main() {
         'presence',
         'coinSink',
         'calmFirst',
-        'clanRanks'
+        'clanRanks',
       ]) {
         expect(old.containsKey(key), isFalse, reason: 'an old save has $key');
       }
@@ -179,20 +191,19 @@ void main() {
       towerCoinSinkOverride = null;
       towerCalmFirstOverride = null;
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(old)) as Map<String, dynamic>);
-      expect((
-        back.skillFace,
-        back.riskyGamble,
-        back.presence,
-        back.coinSink,
-        back.calmFirst
-      ), (
-        false,
-        false,
-        false,
-        false,
-        false
-      ), reason: 'an old save takes a rule of v2.10.200 as it loads');
+        jsonDecode(jsonEncode(old)) as Map<String, dynamic>,
+      );
+      expect(
+        (
+          back.skillFace,
+          back.riskyGamble,
+          back.presence,
+          back.coinSink,
+          back.calmFirst,
+        ),
+        (false, false, false, false, false),
+        reason: 'an old save takes a rule of v2.10.200 as it loads',
+      );
       expect(back.clanRanks, isEmpty);
       towerSkillFaceOverride = false;
       towerRiskyGambleOverride = false;
@@ -201,8 +212,11 @@ void main() {
       towerCalmFirstOverride = false;
       final played = climbsFrom(1);
       expect(played.climbs, towerRulesLive * 24);
-      expect(played.problems, isEmpty,
-          reason: '\n${played.problems.take(12).join('\n')}');
+      expect(
+        played.problems,
+        isEmpty,
+        reason: '\n${played.problems.take(12).join('\n')}',
+      );
     } finally {
       towerSkillFaceOverride = null;
       towerRiskyGambleOverride = null;

@@ -33,8 +33,9 @@ final _shotKey = GlobalKey();
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -51,19 +52,24 @@ void main() {
     if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
   });
 
-  Future<ProviderContainer> open(WidgetTester tester,
-      {required String factionId,
-      PoliticsState politics = PoliticsState.empty,
-      String language = 'en'}) async {
-    SharedPreferences.setMockInitialValues(
-        {'app_language': language, 'tutorial_enabled': false});
+  Future<ProviderContainer> open(
+    WidgetTester tester, {
+    required String factionId,
+    PoliticsState politics = PoliticsState.empty,
+    String language = 'en',
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'app_language': language,
+      'tutorial_enabled': false,
+    });
     usePhone(tester, const Size(360, 780));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(appLanguageProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() async {
       for (final schema in [
         factionsSchema,
@@ -77,31 +83,40 @@ void main() {
         await container.read(gameDbProvider(schema).notifier).whenLoaded();
       }
     });
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           ...baseSession().toJson(),
           'raceId': 'human',
           'professionId': 'warrior',
-        }).copyWith(politics: politics)));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        builder: (context, child) =>
-            RepaintBoundary(key: _shotKey, child: child),
-        home: Scaffold(
-          body: Center(child: ClanDetailsCard(factionId: factionId)),
+        }).copyWith(politics: politics),
+      ),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          builder: (context, child) =>
+              RepaintBoundary(key: _shotKey, child: child),
+          home: Scaffold(
+            body: Center(child: ClanDetailsCard(factionId: factionId)),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     return container;
   }
 
-  testWidgets('the card names the tier, the value and the places held',
-      (tester) async {
-    final container = await open(tester,
-        factionId: 'crows',
-        politics: const PoliticsState(power: {'crows': 62}));
+  testWidgets('the card names the tier, the value and the places held', (
+    tester,
+  ) async {
+    final container = await open(
+      tester,
+      factionId: 'crows',
+      politics: const PoliticsState(power: {'crows': 62}),
+    );
     final geography = container.read(geographyProvider);
     final politics = container.read(playerSessionProvider).politics;
     final held = placesOf('crows', geography, politics);
@@ -110,15 +125,13 @@ void main() {
     expect(find.byKey(const Key('clan_power_crows')), findsOneWidget);
     expect(find.byKey(const Key('power_bar')), findsOneWidget);
     expect(
-        tester
-            .widget<Text>(find.byKey(const Key('clan_power_tier_crows')))
-            .data,
-        trFor(AppLanguage.en, 'power_tier_dominant'));
+      tester.widget<Text>(find.byKey(const Key('clan_power_tier_crows'))).data,
+      trFor(AppLanguage.en, 'power_tier_dominant'),
+    );
     expect(
-        tester
-            .widget<Text>(find.byKey(const Key('clan_power_value_crows')))
-            .data,
-        '62');
+      tester.widget<Text>(find.byKey(const Key('clan_power_value_crows'))).data,
+      '62',
+    );
     final count = tester
         .widget<Text>(find.byKey(const Key('clan_holds_count_crows')))
         .data!;
@@ -129,19 +142,26 @@ void main() {
   });
 
   testWidgets('the nemesis wears a red ribbon, in French too', (tester) async {
-    await open(tester,
-        factionId: 'dominion',
-        politics:
-            const PoliticsState(nemesis: 'dominion', power: {'dominion': 80}),
-        language: 'fr');
+    await open(
+      tester,
+      factionId: 'dominion',
+      politics: const PoliticsState(
+        nemesis: 'dominion',
+        power: {'dominion': 80},
+      ),
+      language: 'fr',
+    );
     expect(find.byKey(const Key('clan_nemesis_dominion')), findsOneWidget);
     expect(
-        find.text(trFor(AppLanguage.fr, 'clan_nemesis_tag')), findsOneWidget);
+      find.text(trFor(AppLanguage.fr, 'clan_nemesis_tag')),
+      findsOneWidget,
+    );
     expect(
-        tester
-            .widget<Text>(find.byKey(const Key('clan_power_tier_dominion')))
-            .data,
-        trFor(AppLanguage.fr, 'power_tier_ascendant'));
+      tester
+          .widget<Text>(find.byKey(const Key('clan_power_tier_dominion')))
+          .data,
+      trFor(AppLanguage.fr, 'power_tier_ascendant'),
+    );
     await _shot(tester, 'clan-power-nemesis-fr');
   });
 
@@ -151,27 +171,37 @@ void main() {
     final politics = container.read(playerSessionProvider).politics;
     final held = placesOf('dominion', geography, politics);
     final chips = find.descendant(
-        of: find.byKey(const Key('clan_holds_list_dominion')),
-        matching: find.byType(Container));
+      of: find.byKey(const Key('clan_holds_list_dominion')),
+      matching: find.byType(Container),
+    );
     if (held.length > powerBlockMaxPlaces) {
       expect(chips, findsNWidgets(powerBlockMaxPlaces));
       expect(
-          find.text(trFor(AppLanguage.en, 'holds_more')
-              .replaceAll('{n}', '${held.length - powerBlockMaxPlaces}')),
-          findsOneWidget);
+        find.text(
+          trFor(
+            AppLanguage.en,
+            'holds_more',
+          ).replaceAll('{n}', '${held.length - powerBlockMaxPlaces}'),
+        ),
+        findsOneWidget,
+      );
     } else {
       expect(chips, findsNWidgets(held.length));
     }
   });
 
-  testWidgets('a held place is washed in its clan colour, red for the nemesis',
-      (tester) async {
-    final container = await open(tester, factionId: 'crows');
-    final factions = container.read(factionsProvider);
-    expect(holderTint('', factions, null), isNull);
-    expect(holderTint('nobody', factions, null), isNull);
-    expect(holderTint('crows', factions, 'crows'), nemesisRed);
-    expect(holderTint('crows', factions, 'dominion'),
-        Color(factions['crows']!.color | 0xFF000000));
-  });
+  testWidgets(
+    'a held place is washed in its clan colour, red for the nemesis',
+    (tester) async {
+      final container = await open(tester, factionId: 'crows');
+      final factions = container.read(factionsProvider);
+      expect(holderTint('', factions, null), isNull);
+      expect(holderTint('nobody', factions, null), isNull);
+      expect(holderTint('crows', factions, 'crows'), nemesisRed);
+      expect(
+        holderTint('crows', factions, 'dominion'),
+        Color(factions['crows']!.color | 0xFF000000),
+      );
+    },
+  );
 }

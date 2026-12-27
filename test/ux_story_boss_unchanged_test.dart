@@ -21,8 +21,9 @@ import 'skill_fight_harness.dart'
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('a story boss falls as before: no crumble, no ribbon',
-      (tester) async {
+  testWidgets('a story boss falls as before: no crumble, no ribbon', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',
       'gamedb_dice': jsonEncode({
@@ -37,22 +38,30 @@ void main() {
       }),
     });
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['slash_die'],
-          'equippedDiceId': 'slash_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['slash_die'],
+              'equippedDiceId': 'slash_die',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final boss = {
       ...gamedata('enemies.json')['dock_overseer'] as Map<String, dynamic>,
       'maxHealth': 1,
@@ -60,14 +69,18 @@ void main() {
     };
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<bool>(
+        .push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                  enemyId: 'dock_overseer',
-                  enemy: boss,
-                  modifiers: const EncounterModifiers(
-                      forcedCondition: BattlefieldCondition.highGround,
-                      forcedGoal: FightGoal.slay),
-                )));
+              enemyId: 'dock_overseer',
+              enemy: boss,
+              modifiers: const EncounterModifiers(
+                forcedCondition: BattlefieldCondition.highGround,
+                forcedGoal: FightGoal.slay,
+              ),
+            ),
+          ),
+        );
     await settle(tester);
     // A boss opens on its entrance card: a tap turns it away.
     await tester.pump(const Duration(seconds: 3));

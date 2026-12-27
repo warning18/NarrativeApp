@@ -22,9 +22,13 @@ void main() {
       for (final u in towerUnlocks)
         if (!p.unlocked.contains(u.id)) u.id,
     ];
-    expect(p.treeFull, isTrue,
-        reason: 'everything on sale is bought, yet the Perks stay sealed: '
-            'still asked for and not sold: $left');
+    expect(
+      p.treeFull,
+      isTrue,
+      reason:
+          'everything on sale is bought, yet the Perks stay sealed: '
+          'still asked for and not sold: $left',
+    );
     expect(p.canBuyPerk('purse'), isTrue);
   });
 }

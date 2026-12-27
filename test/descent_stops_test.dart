@@ -26,27 +26,32 @@ void main() {
     final path = <String>[node.id];
     var up = node;
     while (up.depth > 1) {
-      up = map.nodes.values
-          .firstWhere((p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+      up = map.nodes.values.firstWhere(
+        (p) => p.depth == up.depth - 1 && p.next.contains(up.id),
+      );
       path.insert(0, up.id);
     }
     final start = descentStart(
-        seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     return start.copyWith(
-        floor: node.depth,
-        path: path,
-        status: TowerStatus.climbing,
-        health: health ?? start.health);
+      floor: node.depth,
+      path: path,
+      status: TowerStatus.climbing,
+      health: health ?? start.health,
+    );
   }
 
   /// Every stop node of the maps of seeds 1 to [seeds], with its seed.
   List<(int, DescentNode)> stops(int seeds, [DescentNodeKind? kind]) => [
-        for (var seed = 1; seed <= seeds; seed++)
-          for (final n in descentMapOf(seed).nodes.values)
-            if (descentStopKindOf(n) != null &&
-                (kind == null || n.kind == kind))
-              (seed, n),
-      ];
+    for (var seed = 1; seed <= seeds; seed++)
+      for (final n in descentMapOf(seed).nodes.values)
+        if (descentStopKindOf(n) != null && (kind == null || n.kind == kind))
+          (seed, n),
+  ];
 
   test('every stop waits for its choice, then plays without a fight', () {
     var played = 0;
@@ -63,19 +68,25 @@ void main() {
         // Moved on, on its table, fighting the node, or on another branch.
         final movedOn = after.floor == run.floor + 1;
         final table = after.status == TowerStatus.choosing;
-        final fights = after.floor == run.floor &&
+        final fights =
+            after.floor == run.floor &&
             after.path.last == node.id &&
             !descentStopPending(after);
         final otherBranch =
             after.floor == run.floor && after.path.last != node.id;
-        expect(movedOn || table || fights || otherBranch, isTrue,
-            reason: '${node.id} $option: ${after.status} ${after.floor}');
+        expect(
+          movedOn || table || fights || otherBranch,
+          isTrue,
+          reason: '${node.id} $option: ${after.status} ${after.floor}',
+        );
         expect(after.health, inInclusiveRange(1, run.health + 999));
         played++;
       }
       // A choice that is not one is refused.
       expect(
-          identical(descentChooseStop(run, data, view.options), run), isTrue);
+        identical(descentChooseStop(run, data, view.options), run),
+        isTrue,
+      );
     }
     expect(played, greaterThan(100));
     expect(seenEvents.length, greaterThanOrEqualTo(8));
@@ -86,8 +97,10 @@ void main() {
       final a = on(seed, node);
       final b = on(seed, node);
       expect(descentStopOf(a)!.event, descentStopOf(b)!.event);
-      expect(descentChooseStop(a, data, 0).descentStops,
-          descentChooseStop(b, data, 0).descentStops);
+      expect(
+        descentChooseStop(a, data, 0).descentStops,
+        descentChooseStop(b, data, 0).descentStops,
+      );
     }
   });
 
@@ -103,8 +116,10 @@ void main() {
     expect(trained.levelUps[rest.depth], isNotEmpty);
     final hero = towerHeroOf(trained, data);
     final before = towerHeroOf(hurt, data);
-    expect(hero.abilityScore(hero.preferredStat),
-        before.abilityScore(before.preferredStat) + 1);
+    expect(
+      hero.abilityScore(hero.preferredStat),
+      before.abilityScore(before.preferredStat) + 1,
+    );
 
     final (s2, treasure) = stops(12, DescentNodeKind.treasure).first;
     final opened = descentChooseStop(on(s2, treasure), data, 0);
@@ -126,7 +141,8 @@ void main() {
     final (seed, node) = stops(3, DescentNodeKind.event).first;
     final played = descentChooseStop(on(seed, node), data, 1);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(played.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(played.toJson())) as Map<String, dynamic>,
+    );
     expect(back.descentStops, played.descentStops);
     expect(on(seed, node).toJson().containsKey('descentStops'), isFalse);
   });
@@ -173,10 +189,10 @@ void main() {
 
   test('a depth switches branch once: no back and forth', () {
     int? switchOf(DescentEvent? e) => switch (e) {
-          DescentEvent.lostPath => 0,
-          DescentEvent.bridge => 1,
-          _ => null,
-        };
+      DescentEvent.lostPath => 0,
+      DescentEvent.bridge => 1,
+      _ => null,
+    };
     var switched = 0, twice = 0;
     for (final (seed, node) in stops(20, DescentNodeKind.event)) {
       // A descent begun before the December fixes: a new one draws no such
@@ -190,8 +206,9 @@ void main() {
       expect(descentSwitchedAt(after, run.floor), isTrue);
       expect(after.path.last, isNot(node.id));
       // A depth that has switched already: the switch moves on instead.
-      final marked =
-          run.copyWith(descentStops: {...run.descentStops, -node.depth: 'x'});
+      final marked = run.copyWith(
+        descentStops: {...run.descentStops, -node.depth: 'x'},
+      );
       final moved = descentChooseStop(marked, data, first);
       expect(moved.floor, run.floor + 1, reason: '$seed ${node.id}');
       twice++;

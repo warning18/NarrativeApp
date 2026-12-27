@@ -56,8 +56,10 @@ Offset towerBannerPos(Size box, int band) {
   final s = w / 360 > h / 640 ? w / 360 : h / 640;
   final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
   final fireX = dx + (ground.dx + 0.13) * 360 * s;
-  return Offset((fireX + 50).clamp(0.0, w - 86),
-      towerStageGroundY(ground, dy, s, h) - 130);
+  return Offset(
+    (fireX + 50).clamp(0.0, w - 86),
+    towerStageGroundY(ground, dy, s, h) - 130,
+  );
 }
 
 /// How long the hero takes to stand and leave when the fight starts, before
@@ -66,11 +68,13 @@ const int towerBonfireLeaveMs = 1100;
 
 /// What is under the health: "Next: Name", or "Next: 3 foes: a, b, c".
 String towerBonfireNext(WidgetRef ref, List<String> foes) => foes.length <= 1
-    ? tr(ref, 'tower_bonfire_next')
-        .replaceAll('{name}', foes.isEmpty ? '?' : foes.first)
+    ? tr(
+        ref,
+        'tower_bonfire_next',
+      ).replaceAll('{name}', foes.isEmpty ? '?' : foes.first)
     : tr(ref, 'tower_bonfire_next_many')
-        .replaceAll('{n}', '${foes.length}')
-        .replaceAll('{names}', foes.join(', '));
+          .replaceAll('{n}', '${foes.length}')
+          .replaceAll('{names}', foes.join(', '));
 
 /// A dark halo behind text that sits straight on the background.
 const List<Shadow> _shade = [
@@ -100,18 +104,29 @@ class TowerBonfireInfo extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       key: const Key('tower_bonfire_info'),
       children: [
-        Row(children: [
-          Text(tr(ref, 'tower_your_health'),
+        Row(
+          children: [
+            Text(
+              tr(ref, 'tower_your_health'),
               style: theme.textTheme.labelSmall?.copyWith(
-                  color: inkPaper, letterSpacing: 1, shadows: _shade)),
-          const SizedBox(width: 8),
-          Expanded(child: InkBar(value: health, height: 6)),
-          const SizedBox(width: 8),
-          Text(healthText,
+                color: inkPaper,
+                letterSpacing: 1,
+                shadows: _shade,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: InkBar(value: health, height: 6)),
+            const SizedBox(width: 8),
+            Text(
+              healthText,
               key: healthKey,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: inkPaper, shadows: _shade)),
-        ]),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: inkPaper,
+                shadows: _shade,
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -186,8 +201,9 @@ Future<_Sheet?> _loadSheet(String asset, int boxFrame, [int cell = _cell]) =>
         final data = await rootBundle.load(asset);
         final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
         final image = (await codec.getNextFrame()).image;
-        final bytes =
-            (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        final bytes = (await image.toByteData(
+          format: ui.ImageByteFormat.rawRgba,
+        ))!;
         var minX = cell, maxX = -1, maxY = -1;
         for (var y = 0; y < image.height; y++) {
           for (var x = 0; x < cell; x++) {
@@ -252,21 +268,22 @@ int towerGuestArrivalMs(Size size) {
 /// glow pool, the contact shadows and the warm wall. It fills the backdrop
 /// (TowerBackdrop.stage) and uses the same cover transform as the plate.
 class TowerBonfireStage extends StatefulWidget {
-  const TowerBonfireStage(
-      {super.key,
-      required this.band,
-      required this.raceId,
-      required this.professionId,
-      this.leaving = false,
-      this.keeperSheet,
-      this.stall = false,
-      this.merchants = const [],
-      this.guest,
-      this.guestWalksIn = false,
-      this.guestWalk,
-      this.guestWalkCell = 48,
-      this.guestStands = false,
-      this.dog = false});
+  const TowerBonfireStage({
+    super.key,
+    required this.band,
+    required this.raceId,
+    required this.professionId,
+    this.leaving = false,
+    this.keeperSheet,
+    this.stall = false,
+    this.merchants = const [],
+    this.guest,
+    this.guestWalksIn = false,
+    this.guestWalk,
+    this.guestWalkCell = 48,
+    this.guestStands = false,
+    this.dog = false,
+  });
 
   final int band;
   final String raceId, professionId;
@@ -314,7 +331,9 @@ class TowerBonfireStage extends StatefulWidget {
 class _TowerBonfireStageState extends State<TowerBonfireStage>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1200));
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
   DateTime _start = DateTime.now();
   _Sheet? _fire, _hero, _walk, _guest, _guestWalk, _dog;
 
@@ -322,11 +341,11 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// guest, dog).
   @visibleForTesting
   Set<String> get drawn => {
-        if (_fire != null) 'fire',
-        if (_hero != null) 'hero',
-        if (_guest != null) 'guest',
-        if (_dog != null) 'dog',
-      };
+    if (_fire != null) 'fire',
+    if (_hero != null) 'hero',
+    if (_guest != null) 'guest',
+    if (_dog != null) 'dog',
+  };
   ui.Image? _stall;
   final List<_Sheet?> _merchants = [];
 
@@ -347,8 +366,8 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   /// When the merchant walking in is seated (ms from [_start]), or 0.
   double _guestDoneMs(double walkMs) =>
       widget.guest == null || !widget.guestWalksIn || walkMs == double.infinity
-          ? 0
-          : _guestAtMs(walkMs) + _guestWalkMs + _sitFrames * 110;
+      ? 0
+      : _guestAtMs(walkMs) + _guestWalkMs + _sitFrames * 110;
 
   /// When the merchant starts walking in: the hero seated, a breath after.
   double _guestAtMs(double walkMs) => walkMs + 150 + _sitFrames * 110 + 500;
@@ -369,8 +388,8 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
             !seated
                 ? ms ~/ 110
                 : widget.guestStands
-                    ? ms ~/ 166
-                    : -1
+                ? ms ~/ 166
+                : -1,
           );
     if (key == _shown) return;
     _shown = key;
@@ -395,17 +414,20 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   void initState() {
     super.initState();
     _c.addListener(_onTick);
-    _loadSheet('assets/visuals/tower_bonfire/bonfire_loop.png', 0)
-        .then((s) => mounted ? setState(() => _fire = s) : null);
     _loadSheet(
-            widget.keeperSheet ??
-                'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
-            _sitFrames - 1)
-        .then((s) async {
+      'assets/visuals/tower_bonfire/bonfire_loop.png',
+      0,
+    ).then((s) => mounted ? setState(() => _fire = s) : null);
+    _loadSheet(
+      widget.keeperSheet ??
+          'assets/visuals/tower_bonfire/${widget.raceId}_${widget.professionId}_sit_east.png',
+      _sitFrames - 1,
+    ).then((s) async {
       if (s == null && widget.keeperSheet != null) {
         s = await _loadSheet(
-            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
-            _sitFrames - 1);
+          'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+          _sitFrames - 1,
+        );
       }
       if (mounted) setState(() => _hero = s);
     });
@@ -414,8 +436,10 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
           .load('assets/visuals/tower_bonfire/merchant_stall.png')
           .then((d) => ui.instantiateImageCodec(d.buffer.asUint8List()))
           .then((c) => c.getNextFrame())
-          .then((f) => mounted ? setState(() => _stall = f.image) : null,
-              onError: (_) {});
+          .then(
+            (f) => mounted ? setState(() => _stall = f.image) : null,
+            onError: (_) {},
+          );
     }
     for (final (i, path) in widget.merchants.indexed) {
       _merchants.add(null);
@@ -427,32 +451,37 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
     }
     if (widget.dog) {
       _loadSheet(
-              'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
-              0)
-          .then((sh) => mounted ? setState(() => _dog = sh) : null);
+        'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
+        0,
+      ).then((sh) => mounted ? setState(() => _dog = sh) : null);
     }
     final guest = widget.guest;
     if (guest != null) {
-      _loadSheet(guest, widget.guestStands ? 0 : _sitFrames - 1)
-          .then((s) async {
+      _loadSheet(guest, widget.guestStands ? 0 : _sitFrames - 1).then((
+        s,
+      ) async {
         s ??= await _loadSheet(
-            'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
-            _sitFrames - 1);
+          'assets/visuals/tower_bonfire/merchant_bearded_sit_east.png',
+          _sitFrames - 1,
+        );
         if (mounted) setState(() => _guest = s);
       });
       // His walk in (Art's 6 frames), when he walks.
       final walk = widget.guestWalk;
       if (widget.guestWalksIn && walk != null) {
-        _loadSheet(walk, 0, widget.guestWalkCell)
-            .then((s) => mounted ? setState(() => _guestWalk = s) : null);
+        _loadSheet(
+          walk,
+          0,
+          widget.guestWalkCell,
+        ).then((s) => mounted ? setState(() => _guestWalk = s) : null);
       }
     }
     if (widget.keeperSheet == null) {
       _loadSheet(
-              'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
-              0,
-              48)
-          .then((s) => mounted ? setState(() => _walk = s) : null);
+        'assets/visuals/heroes/anim/${widget.raceId}_${widget.professionId}_walk_east.png',
+        0,
+        48,
+      ).then((s) => mounted ? setState(() => _walk = s) : null);
     }
   }
 
@@ -489,145 +518,165 @@ class _TowerBonfireStageState extends State<TowerBonfireStage>
   Widget build(BuildContext context) {
     final still = MediaQuery.of(context).disableAnimations;
     final ground = towerBandGround[widget.band] ?? towerBandGround[1]!;
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth, h = box.maxHeight;
-      // The plate's cover transform (360 x 640, centred).
-      final s = w / 360 > h / 640 ? w / 360 : h / 640;
-      final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
-      final gy = towerStageGroundY(ground, dy, s, h);
-      return Stack(children: [
-        Positioned.fill(
-            child: IgnorePointer(
-          child: AnimatedBuilder(
-            animation: _tick,
-            builder: (context, _) {
-              final ms =
-                  still ? 0 : DateTime.now().difference(_start).inMilliseconds;
-              final fireFrame = still ? 0 : (ms ~/ 150) % _fireFrames;
-              // The hero: walking in from the left, sitting down, then standing
-              // and walking off to the right when the fight starts. Reduce
-              // Motion: seated at once, and he does not leave.
-              final fireAt = widget.centred
-                  ? w / 2
-                  : dx + (ground.dx + _fireRight) * 360 * s;
-              final heroHome = widget.centred
-                  ? fireAt - 88
-                  : dx + (ground.dx - 0.17) * 360 * s;
-              const startX = -36.0;
-              final walkMs = widget.keeperSheet != null
-                  ? 0.0
-                  : (heroHome - startX) / _walkSpeed * 1000;
-              _walkMs = walkMs;
-              var heroX = heroHome;
-              var sheet = _hero;
-              var frame = _sitFrames - 1;
-              var bob = 0.0;
-              var walking = false;
-              final leaveMs = _leaveAt == null || still
-                  ? -1
-                  : DateTime.now().difference(_leaveAt!).inMilliseconds;
-              if (still) {
-                frame = _sitFrames - 1;
-              } else if (leaveMs >= 0) {
-                const standing = _standMs * _sitFrames;
-                if (leaveMs < standing) {
-                  frame = (_sitFrames - 1 - leaveMs ~/ _standMs)
-                      .clamp(0, _sitFrames - 1);
-                } else {
-                  walking = true;
-                  heroX = heroHome + (leaveMs - standing) / 1000 * _exitSpeed;
-                  frame = ((leaveMs - standing) ~/ 130) % 6;
-                }
-              } else if (ms < walkMs) {
-                walking = true;
-                heroX = startX + ms / 1000 * _walkSpeed;
-                frame = (ms ~/ 130) % 6;
-              } else {
-                frame = ((ms - walkMs - 150) ~/ 110).clamp(0, _sitFrames - 1);
-                if (frame == _sitFrames - 1) {
-                  bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
-                }
-              }
-              // No walk sheet for this hero (the humans have none), or not decoded
-              // yet: he is not left out, his standing frame (the sit sheet's
-              // first) slides in his place, so the floor never shows his
-              // shadow alone.
-              var heroK = _k;
-              if (walking) {
-                if (_walk != null) {
-                  sheet = _walk;
-                  heroK = _walkK;
-                } else {
-                  frame = 0;
-                }
-              }
-              // The merchant across the fire: seated from the start, or
-              // walking in from the right once the hero sits (Art's walk,
-              // about 8 frames a second; his standing frame slides while it
-              // loads), then sitting down.
-              final guestHome = fireAt + _guestRight;
-              var guestX = guestHome;
-              var guestFrame = _sitFrames - 1;
-              var guestSheet = _guest;
-              if (widget.guest != null && widget.guestWalksIn && !still) {
-                final at = _guestAtMs(walkMs);
-                if (ms < at) {
-                  guestFrame = -1;
-                } else if (ms < at + _guestWalkMs) {
-                  final t = (ms - at) / _guestWalkMs;
-                  guestX = w + 40 + (guestHome - w - 40) * t;
-                  guestFrame = 0;
-                  if (_guestWalk != null) {
-                    guestSheet = _guestWalk;
-                    guestFrame = ((ms - at) ~/ 125) % 6;
-                  }
-                } else if (widget.guestStands) {
-                  guestFrame = ((ms - at - _guestWalkMs) ~/ 166) % 6;
-                } else {
-                  guestFrame = ((ms - at - _guestWalkMs) ~/ 110)
-                      .clamp(0, _sitFrames - 1);
-                }
-              } else if (widget.guestStands) {
-                // Standing by the fire, breathing (still: his first frame).
-                guestFrame = still ? 0 : (ms ~/ 166) % 6;
-              }
-              return CustomPaint(
-                key: const Key('tower_bonfire'),
-                size: Size(w, h),
-                painter: _StagePainter(
-                  fire: _fire,
-                  hero: sheet,
-                  dog: widget.dog &&
-                          (still || ms >= walkMs + 150 + _sitFrames * 110)
-                      ? _dog
-                      : null,
-                  stall: _stall,
-                  merchants: _merchants,
-                  guest: guestSheet,
-                  guestX: guestX,
-                  guestFrame: guestFrame,
-                  merchantSpots: widget.merchants.isEmpty
-                      ? const []
-                      : towerMerchantSpots(
-                          Size(w, h), widget.band, widget.merchants.length),
-                  stallRight:
-                      math.min(w - 2, dx + (ground.dx + 0.13) * 360 * s + 150),
-                  heroScale: heroK,
-                  fireX: fireAt,
-                  heroX: heroX,
-                  groundY: gy,
-                  plateBottom: dy + 640 * s,
-                  fireFrame: fireFrame,
-                  heroFrame: frame,
-                  bob: bob,
-                  flicker: still ? 1.0 : _flicker[fireFrame],
+    return LayoutBuilder(
+      builder: (context, box) {
+        final w = box.maxWidth, h = box.maxHeight;
+        // The plate's cover transform (360 x 640, centred).
+        final s = w / 360 > h / 640 ? w / 360 : h / 640;
+        final dx = (w - 360 * s) / 2, dy = (h - 640 * s) / 2;
+        final gy = towerStageGroundY(ground, dy, s, h);
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _tick,
+                  builder: (context, _) {
+                    final ms = still
+                        ? 0
+                        : DateTime.now().difference(_start).inMilliseconds;
+                    final fireFrame = still ? 0 : (ms ~/ 150) % _fireFrames;
+                    // The hero: walking in from the left, sitting down, then standing
+                    // and walking off to the right when the fight starts. Reduce
+                    // Motion: seated at once, and he does not leave.
+                    final fireAt = widget.centred
+                        ? w / 2
+                        : dx + (ground.dx + _fireRight) * 360 * s;
+                    final heroHome = widget.centred
+                        ? fireAt - 88
+                        : dx + (ground.dx - 0.17) * 360 * s;
+                    const startX = -36.0;
+                    final walkMs = widget.keeperSheet != null
+                        ? 0.0
+                        : (heroHome - startX) / _walkSpeed * 1000;
+                    _walkMs = walkMs;
+                    var heroX = heroHome;
+                    var sheet = _hero;
+                    var frame = _sitFrames - 1;
+                    var bob = 0.0;
+                    var walking = false;
+                    final leaveMs = _leaveAt == null || still
+                        ? -1
+                        : DateTime.now().difference(_leaveAt!).inMilliseconds;
+                    if (still) {
+                      frame = _sitFrames - 1;
+                    } else if (leaveMs >= 0) {
+                      const standing = _standMs * _sitFrames;
+                      if (leaveMs < standing) {
+                        frame = (_sitFrames - 1 - leaveMs ~/ _standMs).clamp(
+                          0,
+                          _sitFrames - 1,
+                        );
+                      } else {
+                        walking = true;
+                        heroX =
+                            heroHome + (leaveMs - standing) / 1000 * _exitSpeed;
+                        frame = ((leaveMs - standing) ~/ 130) % 6;
+                      }
+                    } else if (ms < walkMs) {
+                      walking = true;
+                      heroX = startX + ms / 1000 * _walkSpeed;
+                      frame = (ms ~/ 130) % 6;
+                    } else {
+                      frame = ((ms - walkMs - 150) ~/ 110).clamp(
+                        0,
+                        _sitFrames - 1,
+                      );
+                      if (frame == _sitFrames - 1) {
+                        bob = [0.0, 0.0, -1.0, -1.0][((ms ~/ 500) % 4)];
+                      }
+                    }
+                    // No walk sheet for this hero (the humans have none), or not decoded
+                    // yet: he is not left out, his standing frame (the sit sheet's
+                    // first) slides in his place, so the floor never shows his
+                    // shadow alone.
+                    var heroK = _k;
+                    if (walking) {
+                      if (_walk != null) {
+                        sheet = _walk;
+                        heroK = _walkK;
+                      } else {
+                        frame = 0;
+                      }
+                    }
+                    // The merchant across the fire: seated from the start, or
+                    // walking in from the right once the hero sits (Art's walk,
+                    // about 8 frames a second; his standing frame slides while it
+                    // loads), then sitting down.
+                    final guestHome = fireAt + _guestRight;
+                    var guestX = guestHome;
+                    var guestFrame = _sitFrames - 1;
+                    var guestSheet = _guest;
+                    if (widget.guest != null && widget.guestWalksIn && !still) {
+                      final at = _guestAtMs(walkMs);
+                      if (ms < at) {
+                        guestFrame = -1;
+                      } else if (ms < at + _guestWalkMs) {
+                        final t = (ms - at) / _guestWalkMs;
+                        guestX = w + 40 + (guestHome - w - 40) * t;
+                        guestFrame = 0;
+                        if (_guestWalk != null) {
+                          guestSheet = _guestWalk;
+                          guestFrame = ((ms - at) ~/ 125) % 6;
+                        }
+                      } else if (widget.guestStands) {
+                        guestFrame = ((ms - at - _guestWalkMs) ~/ 166) % 6;
+                      } else {
+                        guestFrame = ((ms - at - _guestWalkMs) ~/ 110).clamp(
+                          0,
+                          _sitFrames - 1,
+                        );
+                      }
+                    } else if (widget.guestStands) {
+                      // Standing by the fire, breathing (still: his first frame).
+                      guestFrame = still ? 0 : (ms ~/ 166) % 6;
+                    }
+                    return CustomPaint(
+                      key: const Key('tower_bonfire'),
+                      size: Size(w, h),
+                      painter: _StagePainter(
+                        fire: _fire,
+                        hero: sheet,
+                        dog:
+                            widget.dog &&
+                                (still || ms >= walkMs + 150 + _sitFrames * 110)
+                            ? _dog
+                            : null,
+                        stall: _stall,
+                        merchants: _merchants,
+                        guest: guestSheet,
+                        guestX: guestX,
+                        guestFrame: guestFrame,
+                        merchantSpots: widget.merchants.isEmpty
+                            ? const []
+                            : towerMerchantSpots(
+                                Size(w, h),
+                                widget.band,
+                                widget.merchants.length,
+                              ),
+                        stallRight: math.min(
+                          w - 2,
+                          dx + (ground.dx + 0.13) * 360 * s + 150,
+                        ),
+                        heroScale: heroK,
+                        fireX: fireAt,
+                        heroX: heroX,
+                        groundY: gy,
+                        plateBottom: dy + 640 * s,
+                        fireFrame: fireFrame,
+                        heroFrame: frame,
+                        bob: bob,
+                        flicker: still ? 1.0 : _flicker[fireFrame],
+                      ),
+                    );
+                  },
                 ),
-              );
-            },
-          ),
-        )),
-      ]);
-    });
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -688,65 +737,89 @@ class _StagePainter extends CustomPainter {
     canvas.save();
     // Inside the plate and inside its own box: never on the phone's bar.
     canvas.clipRect(
-        Rect.fromLTRB(0, 0, size.width, math.min(plateBottom, size.height)));
+      Rect.fromLTRB(0, 0, size.width, math.min(plateBottom, size.height)),
+    );
     final fireY = groundY + _fireDrop;
     // A soft warm blob: [color] at the centre, nothing at its rim; added to
     // what is under it ([add]) so it lights it rather than paints over it.
-    void blob(Offset c, double rx, double ry, Color color,
-        {bool add = false, double mid = 0.5}) {
+    void blob(
+      Offset c,
+      double rx,
+      double ry,
+      Color color, {
+      bool add = false,
+      double mid = 0.5,
+    }) {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.scale(rx, ry);
       canvas.drawCircle(
-          Offset.zero,
-          1,
-          Paint()
-            ..blendMode = add ? BlendMode.plus : BlendMode.srcOver
-            ..shader = RadialGradient(colors: [
+        Offset.zero,
+        1,
+        Paint()
+          ..blendMode = add ? BlendMode.plus : BlendMode.srcOver
+          ..shader = RadialGradient(
+            colors: [
               color,
               color.withValues(alpha: color.a * mid),
               color.withValues(alpha: 0),
-            ], stops: const [
-              0,
-              0.35,
-              1
-            ]).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)));
+            ],
+            stops: const [0, 0.35, 1],
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: 1)),
+      );
       canvas.restore();
     }
 
     // The fire's light (v2.10.391): a warm tint on the wall above it, and the
     // lit ellipse of the tiles round its foot, which reaches the hero.
-    blob(Offset(fireX, fireY - 150), 110, 100,
-        const Color(0xFFFF9A32).withValues(alpha: 0.16 * flicker),
-        add: true);
-    blob(Offset(fireX - 10, fireY - 2), 175, 34,
-        const Color(0xFFFF8C28).withValues(alpha: 0.75 * flicker),
-        add: true);
+    blob(
+      Offset(fireX, fireY - 150),
+      110,
+      100,
+      const Color(0xFFFF9A32).withValues(alpha: 0.16 * flicker),
+      add: true,
+    );
+    blob(
+      Offset(fireX - 10, fireY - 2),
+      175,
+      34,
+      const Color(0xFFFF8C28).withValues(alpha: 0.75 * flicker),
+      add: true,
+    );
     // Contact shadows under the fire and the hero.
     final shade = _contactShade;
     canvas.drawOval(
-        Rect.fromCenter(
-            center: Offset(fireX, fireY), width: 118 * _fireK / _k, height: 11),
-        shade);
+      Rect.fromCenter(
+        center: Offset(fireX, fireY),
+        width: 118 * _fireK / _k,
+        height: 11,
+      ),
+      shade,
+    );
     // No shadow without a hero to cast it (never his shadow alone).
     if (hero != null) {
       canvas.drawOval(
-          Rect.fromCenter(
-              center: Offset(heroX, groundY), width: 78, height: 11),
-          shade);
+        Rect.fromCenter(center: Offset(heroX, groundY), width: 78, height: 11),
+        shade,
+      );
     }
     void draw(_Sheet sheet, int frame, double cx, double dy, double k) {
       final c = sheet.cell.toDouble(), r = sheet.rows.toDouble();
       final src = Rect.fromLTWH(frame * c, 0, c, r);
-      final dst = Rect.fromLTWH(cx - sheet.midCol * k,
-          groundY - sheet.baseRow * k + dy, c * k, r * k);
+      final dst = Rect.fromLTWH(
+        cx - sheet.midCol * k,
+        groundY - sheet.baseRow * k + dy,
+        c * k,
+        r * k,
+      );
       canvas.drawImageRect(
-          sheet.image,
-          src,
-          dst,
-          Paint()
-            ..filterQuality = FilterQuality.none
-            ..isAntiAlias = false);
+        sheet.image,
+        src,
+        dst,
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false,
+      );
     }
 
     final st = stall;
@@ -754,18 +827,21 @@ class _StagePainter extends CustomPainter {
       const k = 1.15;
       final w = st.width * k, h = st.height * k;
       canvas.drawOval(
-          Rect.fromCenter(
-              center: Offset(stallRight - w / 2, groundY),
-              width: w * 0.9,
-              height: 12),
-          shade);
+        Rect.fromCenter(
+          center: Offset(stallRight - w / 2, groundY),
+          width: w * 0.9,
+          height: 12,
+        ),
+        shade,
+      );
       canvas.drawImageRect(
-          st,
-          Rect.fromLTWH(0, 0, st.width.toDouble(), st.height.toDouble()),
-          Rect.fromLTWH(stallRight - w, groundY - h + 3, w, h),
-          Paint()
-            ..filterQuality = FilterQuality.none
-            ..isAntiAlias = false);
+        st,
+        Rect.fromLTWH(0, 0, st.width.toDouble(), st.height.toDouble()),
+        Rect.fromLTWH(stallRight - w, groundY - h + 3, w, h),
+        Paint()
+          ..filterQuality = FilterQuality.none
+          ..isAntiAlias = false,
+      );
     }
     final f = fire, hr = hero;
     if (f != null) draw(f, fireFrame, fireX, _fireDrop, _fireK);
@@ -774,18 +850,22 @@ class _StagePainter extends CustomPainter {
     final dg = dog;
     if (dg != null) {
       canvas.drawOval(
-          Rect.fromCenter(
-              center: Offset(heroX - 50, groundY), width: 28, height: 6),
-          shade);
+        Rect.fromCenter(
+          center: Offset(heroX - 50, groundY),
+          width: 28,
+          height: 6,
+        ),
+        shade,
+      );
       draw(dg, 0, heroX - 50, 0, _k * 0.5);
     }
     // The merchant of a merchant's landing, across the fire, facing it.
     final g = guest;
     if (g != null && guestFrame >= 0) {
       canvas.drawOval(
-          Rect.fromCenter(
-              center: Offset(guestX, groundY), width: 74, height: 11),
-          shade);
+        Rect.fromCenter(center: Offset(guestX, groundY), width: 74, height: 11),
+        shade,
+      );
       canvas.save();
       canvas.translate(guestX, 0);
       canvas.scale(-1, 1);
@@ -799,8 +879,9 @@ class _StagePainter extends CustomPainter {
       if (m == null) continue;
       final at = merchantSpots[i];
       canvas.drawOval(
-          Rect.fromCenter(center: Offset(at.dx, at.dy), width: 70, height: 11),
-          shade);
+        Rect.fromCenter(center: Offset(at.dx, at.dy), width: 70, height: 11),
+        shade,
+      );
       // Facing the fire (the sheets face east; they sit to its right).
       canvas.save();
       canvas.translate(at.dx, 0);
@@ -813,9 +894,14 @@ class _StagePainter extends CustomPainter {
     // added warm round that falls off with distance and breathes with the
     // flame (still under Reduce Motion: flicker 1).
     final reach = math.min(size.width * 0.62, 260.0);
-    blob(Offset(fireX, fireY - 34), reach, reach * 0.9,
-        const Color(0xFFFF9430).withValues(alpha: 0.50 * flicker),
-        add: true, mid: 0.35);
+    blob(
+      Offset(fireX, fireY - 34),
+      reach,
+      reach * 0.9,
+      const Color(0xFFFF9430).withValues(alpha: 0.50 * flicker),
+      add: true,
+      mid: 0.35,
+    );
     canvas.restore();
   }
 

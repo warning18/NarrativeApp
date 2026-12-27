@@ -47,10 +47,14 @@ void main() {
       }
     }
     expect(seen, greaterThan(10), reason: 'the scan found the simulator tests');
-    expect(problems, isEmpty,
-        reason: 'Use simTables() from test/support/sim_world.dart, or add the '
-            'table to the file\'s list, or mark it `// sim-tables-ok: '
-            '<table>: why`:\n${problems.join('\n')}');
+    expect(
+      problems,
+      isEmpty,
+      reason:
+          'Use simTables() from test/support/sim_world.dart, or add the '
+          'table to the file\'s list, or mark it `// sim-tables-ok: '
+          '<table>: why`:\n${problems.join('\n')}',
+    );
   });
 
   test('the shared list holds every table the simulator reads', () {
@@ -68,10 +72,16 @@ void main() {
         m.group(1)!,
     };
     expect(read, isNotEmpty);
-    expect(simTableNames.toSet(), containsAll(read),
-        reason: 'the simulator reads a table sim_world.dart does not load');
-    expect(simTableNames.toSet().difference(read), isEmpty,
-        reason: 'sim_world.dart loads a table the simulator does not read');
+    expect(
+      simTableNames.toSet(),
+      containsAll(read),
+      reason: 'the simulator reads a table sim_world.dart does not load',
+    );
+    expect(
+      simTableNames.toSet().difference(read),
+      isEmpty,
+      reason: 'sim_world.dart loads a table the simulator does not read',
+    );
     expect(simTableNames, containsAll(_required));
   });
 }

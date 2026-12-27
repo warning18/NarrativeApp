@@ -11,8 +11,9 @@ import 'package:narrative_data_app/data/training.dart';
 
 void main() {
   final paths = trainingPathsFrom(
-      jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
-          as Map<String, dynamic>);
+    jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
 
   test('ten paths, each worth five points, named in both languages', () {
     expect(paths, hasLength(10));

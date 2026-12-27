@@ -25,8 +25,10 @@ void main() {
     expect(now / before, closeTo(1.11 / 1.10, 1e-9));
     // Every other calling is unchanged.
     for (final calling in ['mage', 'warrior', 'rogue', 'ranger']) {
-      expect(towerRulesScaleOf(24, calling, floor: 12),
-          towerRulesScaleOf(23, calling, floor: 12));
+      expect(
+        towerRulesScaleOf(24, calling, floor: 12),
+        towerRulesScaleOf(23, calling, floor: 12),
+      );
     }
   });
 
@@ -39,7 +41,8 @@ void main() {
   test('a fight is told whether the spells kindle (a rules-23 climb: no)', () {
     expect(EncounterModifiers.none.towerKindlerSpells, isTrue);
     expect(
-        const EncounterModifiers(towerKindlerSpells: false).towerKindlerSpells,
-        isFalse);
+      const EncounterModifiers(towerKindlerSpells: false).towerKindlerSpells,
+      isFalse,
+    );
   });
 }

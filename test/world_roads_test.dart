@@ -16,8 +16,11 @@ void main() {
   test('roads and stops have unique ids and join real landmarks', () {
     expect({for (final r in worldRoads) r.id}.length, worldRoads.length);
     final stops = [for (final r in worldRoads) ...r.stops];
-    expect({for (final s in stops) s.id}.length, stops.length,
-        reason: 'a stop belongs to one road only');
+    expect(
+      {for (final s in stops) s.id}.length,
+      stops.length,
+      reason: 'a stop belongs to one road only',
+    );
     for (final road in worldRoads) {
       expect(ids, contains(road.a), reason: road.id);
       expect(ids, contains(road.b), reason: road.id);
@@ -35,8 +38,11 @@ void main() {
     for (final stop in [for (final r in worldRoads) ...r.stops]) {
       expect(stop.nameEn.trim(), isNotEmpty, reason: stop.id);
       expect(stop.nameFr.trim(), isNotEmpty, reason: stop.id);
-      expect(RegExp('[^ ][;:!?]').hasMatch(stop.nameFr), isFalse,
-          reason: '${stop.id}: a non-breaking space before ; : ! ?');
+      expect(
+        RegExp('[^ ][;:!?]').hasMatch(stop.nameFr),
+        isFalse,
+        reason: '${stop.id}: a non-breaking space before ; : ! ?',
+      );
     }
   });
 
@@ -69,21 +75,27 @@ void main() {
     expect(route.stops.last.id, 'dry_wadi');
     // The way back meets the same stops the other way round.
     final back = roadRoute('wells', 'alster')!;
-    expect([for (final s in back.stops) s.id],
-        [for (final s in route.stops.reversed) s.id]);
+    expect(
+      [for (final s in back.stops) s.id],
+      [for (final s in route.stops.reversed) s.id],
+    );
     expect(roadRoute('camp', 'camp')!.isEmpty, isTrue);
     // The longer road with two stops is read from either end.
     final up = roadBetween('alster', 'crash')!;
-    expect([for (final s in up.stopsFrom('alster')) s.id],
-        ['harbour_chain', 'painted_sails']);
-    expect([for (final s in up.stopsFrom('crash')) s.id],
-        ['painted_sails', 'harbour_chain']);
+    expect(
+      [for (final s in up.stopsFrom('alster')) s.id],
+      ['harbour_chain', 'painted_sails'],
+    );
+    expect(
+      [for (final s in up.stopsFrom('crash')) s.id],
+      ['painted_sails', 'harbour_chain'],
+    );
   });
 
   test('every branch of the story between two landmarks follows a road', () {
-    final raw =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final nodes = {
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),

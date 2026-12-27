@@ -34,25 +34,34 @@ void main() {
   setUp(() => towerPouchOverride = false);
   tearDown(() => towerPouchOverride = null);
 
-  testWidgets('a Tower warden won lets the hero out of the fight',
-      (tester) async {
+  testWidgets('a Tower warden won lets the hero out of the fight', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await loadApp(tester);
 
     // Climbed to the first warden's floor.
     final data = towerDataFromAssets();
     var run = towerStart(
-        seed: 4, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 4,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     while (towerFloorOf(run, data).kind != TowerFloorKind.warden) {
       run = towerPick(
-          towerAfterFight(run, data, won: true, healthLeft: run.health),
-          data,
-          null);
+        towerAfterFight(run, data, won: true, healthLeft: run.health),
+        data,
+        null,
+      );
     }
     final floor = towerFloorOf(run, data);
     final fight = TowerFightSession(run, data);
@@ -64,14 +73,20 @@ void main() {
       'phases': <dynamic>[],
       'hunterClan': 'crows',
     };
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
-        builder: (_) => fight.wrap(FightScreen(
-              enemyId: floor.enemyIds.first,
-              enemy: warden,
-              modifiers: floor.modifiersFor(run.professionId),
-            ))));
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
+        builder: (_) => fight.wrap(
+          FightScreen(
+            enemyId: floor.enemyIds.first,
+            enemy: warden,
+            modifiers: floor.modifiersFor(run.professionId),
+          ),
+        ),
+      ),
+    );
     await loadApp(tester);
     final end = FightEnd(tester);
     // The page before the fight, while there is one (2.10.522 opens the
@@ -91,8 +106,9 @@ void main() {
     }
     expect(end.won, isTrue);
     // No story offer queued on the Tower's hero.
-    final inner =
-        ProviderScope.containerOf(tester.element(find.byType(FightScreen)));
+    final inner = ProviderScope.containerOf(
+      tester.element(find.byType(FightScreen)),
+    );
     await settle(tester);
     expect(find.byKey(const Key('mercy_dialog')), findsNothing);
     expect(inner.read(playerSessionProvider).pendingOffers, isEmpty);

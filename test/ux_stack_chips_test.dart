@@ -11,21 +11,44 @@ import 'support/pump.dart';
 
 void main() {
   Widget row({required bool inked}) {
-    const chips = Row(mainAxisSize: MainAxisSize.min, children: [
-      FightEffectChip(effect: FightEffect.chill, label: 'Chill', badge: '1/3'),
-      FightEffectChip(effect: FightEffect.chill, label: 'Chill', badge: '2/2'),
-      FightEffectChip(effect: FightEffect.shock, label: 'Charge', badge: '2/3'),
-      FightEffectChip(effect: FightEffect.frozen, label: 'Frozen', badge: '1'),
-    ]);
+    const chips = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FightEffectChip(
+          effect: FightEffect.chill,
+          label: 'Chill',
+          badge: '1/3',
+        ),
+        FightEffectChip(
+          effect: FightEffect.chill,
+          label: 'Chill',
+          badge: '2/2',
+        ),
+        FightEffectChip(
+          effect: FightEffect.shock,
+          label: 'Charge',
+          badge: '2/3',
+        ),
+        FightEffectChip(
+          effect: FightEffect.frozen,
+          label: 'Frozen',
+          badge: '1',
+        ),
+      ],
+    );
     return MaterialApp(
-        home: Material(
-            child: Center(
-                child: inked ? const TowerPanelStyle(child: chips) : chips)));
+      home: Material(
+        child: Center(
+          child: inked ? const TowerPanelStyle(child: chips) : chips,
+        ),
+      ),
+    );
   }
 
   for (final inked in [true, false]) {
-    testWidgets('the stacks read n/max, ${inked ? 'inked' : 'coloured'}',
-        (tester) async {
+    testWidgets('the stacks read n/max, ${inked ? 'inked' : 'coloured'}', (
+      tester,
+    ) async {
       usePhone(tester, const Size(412, 860));
       await tester.pumpWidget(row(inked: inked));
       expect(find.text('1/3'), findsOneWidget);

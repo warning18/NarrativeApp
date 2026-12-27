@@ -13,37 +13,39 @@ import 'package:narrative_data_app/widgets/fight_sprites.dart';
 import 'package:narrative_data_app/widgets/hero_anim.dart';
 import 'package:narrative_data_app/widgets/level_up_art.dart';
 
-Widget _host(
-        {bool walkIn = true,
-        bool fast = false,
-        bool reduce = false,
-        String race = 'dwarf',
-        List<Override> overrides = const []}) =>
-    ProviderScope(
-      overrides: overrides,
-      child: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: HeroAnim(
-            raceId: race,
-            professionId: 'cleric',
-            walkIn: walkIn,
-            fast: fast,
-            delayMs: 100,
-            still: const SizedBox(key: Key('still'), width: 84, height: 84),
-          ),
-        ),
+Widget _host({
+  bool walkIn = true,
+  bool fast = false,
+  bool reduce = false,
+  String race = 'dwarf',
+  List<Override> overrides = const [],
+}) => ProviderScope(
+  overrides: overrides,
+  child: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduce),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: HeroAnim(
+        raceId: race,
+        professionId: 'cleric',
+        walkIn: walkIn,
+        fast: fast,
+        delayMs: 100,
+        still: const SizedBox(key: Key('still'), width: 84, height: 84),
       ),
-    );
+    ),
+  ),
+);
 
 /// The strips load from the bundle: real I/O, outside the fake clock.
 Future<void> _loaded(WidgetTester t) async {
   await t.runAsync(() async {
     for (final what in ['idle', 'walk']) {
-      await HeroAnimImages.of(heroAnimAsset('dwarf', 'cleric', what),
-          what == 'idle' ? heroIdleFrames : heroWalkFrames,
-          ink: false);
+      await HeroAnimImages.of(
+        heroAnimAsset('dwarf', 'cleric', what),
+        what == 'idle' ? heroIdleFrames : heroWalkFrames,
+        ink: false,
+      );
     }
   });
   await t.pump();
@@ -57,8 +59,11 @@ void main() {
     for (final people in ['human', 'elf', 'dwarf', 'orc', 'voidkin']) {
       for (final call in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
         for (final what in ['idle', 'walk']) {
-          expect(File(heroAnimAsset(people, call, what)).existsSync(), isTrue,
-              reason: '$people $call $what');
+          expect(
+            File(heroAnimAsset(people, call, what)).existsSync(),
+            isTrue,
+            reason: '$people $call $what',
+          );
         }
       }
     }
@@ -103,10 +108,15 @@ void main() {
 
   testWidgets('the setting off keeps the still', (t) async {
     await _loaded(t);
-    await t.pumpWidget(_host(overrides: [
-      heroIdleAnimProvider.overrideWith(
-          (ref) => PersistedFlagNotifier('x', defaultValue: false)),
-    ]));
+    await t.pumpWidget(
+      _host(
+        overrides: [
+          heroIdleAnimProvider.overrideWith(
+            (ref) => PersistedFlagNotifier('x', defaultValue: false),
+          ),
+        ],
+      ),
+    );
     await _loaded(t);
     await t.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('still')), findsOneWidget);
@@ -121,49 +131,52 @@ void main() {
     expect(find.byKey(const Key('still')), findsOneWidget);
   });
 
-  testWidgets('the level-up hero breathes, and keeps its still without people',
-      (t) async {
-    Widget stage(String race) => ProviderScope(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: MediaQuery(
-              data: const MediaQueryData(),
-              child: SizedBox(
-                width: 360,
-                child: LevelUpStage(
-                    level: 3,
-                    heroName: 'cleric',
-                    levelLabel: 'Level',
-                    raceId: race,
-                    professionId: 'cleric'),
+  testWidgets(
+    'the level-up hero breathes, and keeps its still without people',
+    (t) async {
+      Widget stage(String race) => ProviderScope(
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(),
+            child: SizedBox(
+              width: 360,
+              child: LevelUpStage(
+                level: 3,
+                heroName: 'cleric',
+                levelLabel: 'Level',
+                raceId: race,
+                professionId: 'cleric',
               ),
             ),
           ),
-        );
-    await t.pumpWidget(stage('dwarf'));
-    expect(find.byKey(const Key('level_up_hero_anim')), findsOneWidget);
-    await t.pumpWidget(stage(''));
-    expect(find.byKey(const Key('level_up_hero_anim')), findsNothing);
-    expect(find.byKey(const Key('level_up_hero')), findsOneWidget);
-  });
+        ),
+      );
+      await t.pumpWidget(stage('dwarf'));
+      expect(find.byKey(const Key('level_up_hero_anim')), findsOneWidget);
+      await t.pumpWidget(stage(''));
+      expect(find.byKey(const Key('level_up_hero_anim')), findsNothing);
+      expect(find.byKey(const Key('level_up_hero')), findsOneWidget);
+    },
+  );
 
   testWidgets('the Tower floor band wears the hero animation', (t) async {
     Widget band(String race) => ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: InkHeroBand(
-                plate: 'assets/visuals/fight_plates/missing.png',
-                sprite: heroSpriteFor(race, 'cleric'),
-                raceId: race,
-                professionId: 'cleric',
-                health: 1,
-                healthText: '1 / 1',
-                healthKey: const Key('hp'),
-                title: 'You',
-              ),
-            ),
+      child: MaterialApp(
+        home: Scaffold(
+          body: InkHeroBand(
+            plate: 'assets/visuals/fight_plates/missing.png',
+            sprite: heroSpriteFor(race, 'cleric'),
+            raceId: race,
+            professionId: 'cleric',
+            health: 1,
+            healthText: '1 / 1',
+            healthKey: const Key('hp'),
+            title: 'You',
           ),
-        );
+        ),
+      ),
+    );
     await t.pumpWidget(band('dwarf'));
     expect(find.byKey(const Key('tower_hero_anim')), findsOneWidget);
     await t.pumpWidget(band(''));

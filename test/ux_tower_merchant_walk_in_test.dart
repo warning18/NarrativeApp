@@ -31,14 +31,16 @@ void main() {
   TowerRun merchant() {
     for (var seed = 1; seed < 80; seed++) {
       final fork = towerDealDoors(
-          guardClimb(seed).copyWith(
-              floor: towerForkFloors[2] + 1,
-              crest: towerForkFloors[2],
-              doors: const ['rest', 'parley'],
-              doorOffer: const ['merchant', 'cache', 'shrine'],
-              health: 15,
-              coins: 60),
-          data: guardData);
+        guardClimb(seed).copyWith(
+          floor: towerForkFloors[2] + 1,
+          crest: towerForkFloors[2],
+          doors: const ['rest', 'parley'],
+          doorOffer: const ['merchant', 'cache', 'shrine'],
+          health: 15,
+          coins: 60,
+        ),
+        data: guardData,
+      );
       final run = towerTakeDoor(fork, guardData, 0);
       final event = towerEventOf(run, guardData);
       if (event?.kind == TowerEventKind.merchant &&
@@ -49,8 +51,9 @@ void main() {
     throw StateError('no merchant landing');
   }
 
-  testWidgets('a keeper who walks in gets his plate only once he is there',
-      (tester) async {
+  testWidgets('a keeper who walks in gets his plate only once he is there', (
+    tester,
+  ) async {
     mockTts();
     towerKeeperWalksInOverride = true;
     final run = merchant();
@@ -62,13 +65,19 @@ void main() {
     usePhone(tester, const Size(412, 892));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: TowerFloorScreen())));
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
     expect(find.byKey(const Key('tower_merchant_figure')), findsOneWidget);
-    expect(find.byKey(const Key('tower_merchant_hint')), findsNothing,
-        reason: 'he is still on his way');
+    expect(
+      find.byKey(const Key('tower_merchant_hint')),
+      findsNothing,
+      reason: 'he is still on his way',
+    );
     expect(towerGuestArrivalMs(const Size(412, 892)), greaterThan(3000));
     await tester.pumpWidget(const SizedBox());
   });

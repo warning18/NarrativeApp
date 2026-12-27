@@ -11,61 +11,56 @@ enum RadarAxis { might, guard, mending, arcana, fortune }
 
 /// The axis [kind] counts on.
 RadarAxis _radarAxisOf(SignEffectKind kind) => switch (kind) {
-      SignEffectKind.strikeDamagePercent ||
-      SignEffectKind.strikeFlat ||
-      SignEffectKind.strikeElement ||
-      SignEffectKind.strikeStatus ||
-      SignEffectKind.strikeKeyword ||
-      SignEffectKind.critChance ||
-      SignEffectKind.lowHealthDamagePercent ||
-      SignEffectKind.firstRoundDamagePercent ||
-      SignEffectKind.startMomentum ||
-      SignEffectKind.allyDamagePercent ||
-      SignEffectKind.compactEdge ||
-      SignEffectKind.poisonExtraTurns ||
-      SignEffectKind.stat =>
-        RadarAxis.might,
-      SignEffectKind.guardBlockPercent ||
-      SignEffectKind.guardFlat ||
-      SignEffectKind.guardRetaliate ||
-      SignEffectKind.guardStatus ||
-      SignEffectKind.armor ||
-      SignEffectKind.maxHealth ||
-      SignEffectKind.dodgeChance ||
-      SignEffectKind.thornsPercent ||
-      SignEffectKind.blockChance ||
-      SignEffectKind.partyStartBlock ||
-      SignEffectKind.partyMaxHealthPercent ||
-      SignEffectKind.writFace ||
-      SignEffectKind.intentLookahead ||
-      SignEffectKind.shipHullPercent =>
-        RadarAxis.guard,
-      SignEffectKind.guardHeal ||
-      SignEffectKind.mendPercent ||
-      SignEffectKind.mendParty ||
-      SignEffectKind.mendShield ||
-      SignEffectKind.mendCleanse ||
-      SignEffectKind.lifestealPercent ||
-      SignEffectKind.secondWind ||
-      SignEffectKind.potionBonus ||
-      SignEffectKind.killHeal ||
-      SignEffectKind.afterFightHealPercent ||
-      SignEffectKind.emberFace =>
-        RadarAxis.mending,
-      SignEffectKind.manaFlat ||
-      SignEffectKind.spellDamagePercent ||
-      SignEffectKind.spellCostLess ||
-      SignEffectKind.spellStatus ||
-      SignEffectKind.manaOnHit ||
-      SignEffectKind.maxMana =>
-        RadarAxis.arcana,
-      SignEffectKind.goldPercent ||
-      SignEffectKind.xpPercent ||
-      SignEffectKind.crowsPrice ||
-      SignEffectKind.shipGunPercent ||
-      SignEffectKind.voyageCalm =>
-        RadarAxis.fortune,
-    };
+  SignEffectKind.strikeDamagePercent ||
+  SignEffectKind.strikeFlat ||
+  SignEffectKind.strikeElement ||
+  SignEffectKind.strikeStatus ||
+  SignEffectKind.strikeKeyword ||
+  SignEffectKind.critChance ||
+  SignEffectKind.lowHealthDamagePercent ||
+  SignEffectKind.firstRoundDamagePercent ||
+  SignEffectKind.startMomentum ||
+  SignEffectKind.allyDamagePercent ||
+  SignEffectKind.compactEdge ||
+  SignEffectKind.poisonExtraTurns ||
+  SignEffectKind.stat => RadarAxis.might,
+  SignEffectKind.guardBlockPercent ||
+  SignEffectKind.guardFlat ||
+  SignEffectKind.guardRetaliate ||
+  SignEffectKind.guardStatus ||
+  SignEffectKind.armor ||
+  SignEffectKind.maxHealth ||
+  SignEffectKind.dodgeChance ||
+  SignEffectKind.thornsPercent ||
+  SignEffectKind.blockChance ||
+  SignEffectKind.partyStartBlock ||
+  SignEffectKind.partyMaxHealthPercent ||
+  SignEffectKind.writFace ||
+  SignEffectKind.intentLookahead ||
+  SignEffectKind.shipHullPercent => RadarAxis.guard,
+  SignEffectKind.guardHeal ||
+  SignEffectKind.mendPercent ||
+  SignEffectKind.mendParty ||
+  SignEffectKind.mendShield ||
+  SignEffectKind.mendCleanse ||
+  SignEffectKind.lifestealPercent ||
+  SignEffectKind.secondWind ||
+  SignEffectKind.potionBonus ||
+  SignEffectKind.killHeal ||
+  SignEffectKind.afterFightHealPercent ||
+  SignEffectKind.emberFace => RadarAxis.mending,
+  SignEffectKind.manaFlat ||
+  SignEffectKind.spellDamagePercent ||
+  SignEffectKind.spellCostLess ||
+  SignEffectKind.spellStatus ||
+  SignEffectKind.manaOnHit ||
+  SignEffectKind.maxMana => RadarAxis.arcana,
+  SignEffectKind.goldPercent ||
+  SignEffectKind.xpPercent ||
+  SignEffectKind.crowsPrice ||
+  SignEffectKind.shipGunPercent ||
+  SignEffectKind.voyageCalm => RadarAxis.fortune,
+};
 
 /// A clan's radar.
 class ClanRadar {

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_session.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
 
@@ -25,13 +26,14 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
   TowerRun start(int seed, {List<String>? pool}) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      clanPool: pool ?? towerStartClanPool,
-      data: data,
-      events: 0,
-      rules: 1);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    clanPool: pool ?? towerStartClanPool,
+    data: data,
+    events: 0,
+    rules: 1,
+  );
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
   int oathIn(TowerRun run) =>
@@ -39,13 +41,13 @@ void main() {
   // [run] on floor [floor] with [clan]'s gifts taken below it up to the
   // oath's step (three gifts of +2).
   TowerRun due(TowerRun run, String clan, {int floor = 4}) => run.copyWith(
-        floor: floor,
-        taken: {
-          ...run.taken,
-          for (var f = floor - 3; f < floor; f++)
-            f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
-        },
-      );
+    floor: floor,
+    taken: {
+      ...run.taken,
+      for (var f = floor - 3; f < floor; f++)
+        f: TowerReward(TowerRewardKind.skill, id: 'gift$f', clan: clan),
+    },
+  );
 
   test('a new run is sworn to none; the first floor won deals the clans', () {
     for (var seed = 1; seed <= 20; seed++) {
@@ -85,12 +87,16 @@ void main() {
   });
 
   test('an older save sworn to several keeps them, the first main', () {
-    final run = start(5).copyWith(floor: 6, taken: {
-      1: const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
-      4: const TowerReward(TowerRewardKind.clanOath, id: 'dominion'),
-    });
+    final run = start(5).copyWith(
+      floor: 6,
+      taken: {
+        1: const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
+        4: const TowerReward(TowerRewardKind.clanOath, id: 'dominion'),
+      },
+    );
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(again.clanIds, ['mire', 'dominion']);
     final politics = towerSessionOf(again, data).politics;
     expect(mainClanOf(politics), 'mire');
@@ -115,7 +121,8 @@ void main() {
     run = towerPick(run, data, oathIn(run));
     expect(run.clanIds, ['crows']);
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(again.clanPool, ['mire', 'crows']);
     expect(again.clanIds, run.clanIds);
     // A save from before v1.855: its clan sworn from the start.
@@ -136,11 +143,12 @@ void main() {
       expect(towerStartClanPool, containsAll(run.clanIds));
       if (run.clanIds.isNotEmpty) sworn++;
       final all = playTowerRun(
-          seed: seed,
-          data: data,
-          progress: towerAllUnlocked,
-          events: 0,
-          rules: 1);
+        seed: seed,
+        data: data,
+        progress: towerAllUnlocked,
+        events: 0,
+        rules: 1,
+      );
       expect(all.clanIds.length, lessThanOrEqualTo(1));
       expect(towerClans, containsAll(all.clanIds));
       if (all.clanIds.isNotEmpty) swornAll++;

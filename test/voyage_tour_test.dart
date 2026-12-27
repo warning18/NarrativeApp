@@ -15,13 +15,15 @@ import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
 import 'package:narrative_data_app/tutorial/tutorial_topics.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -35,52 +37,61 @@ Future<void> _wait(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the tour plays on the first day and points at the choices',
-      (tester) async {
+  testWidgets('the tour plays on the first day and points at the choices', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'app_mode': 'inGame'});
     usePhone(tester, const Size(420, 1200));
 
-    final ports =
-        jsonDecode(File('assets/gamedata/ports.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final ports = jsonDecode(
+      File('assets/gamedata/ports.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final container = ProviderContainer(
-        overrides: [tutorialAutoShowProvider.overrideWithValue(true)]);
+      overrides: [tutorialAutoShowProvider.overrideWithValue(true)],
+    );
     addTearDown(container.dispose);
     container.read(playerSessionProvider.notifier);
     container.read(tutorialProvider);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'gold': 200,
-        })));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 200,
+            }),
+          ),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_smugglers_wharf',
-          toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-          // A natural 1 or 20 settles a check: seeded, so no run differs.
-          debugRandom: Random(1),
-          debugEvents: const [
-            SeaEvent(
-              kind: SeaEventKind.calm,
-              description: 'A calm.',
-              descriptionFr: 'Un calme.',
-              choiceText: 'Make repairs',
-              choiceTextFr: 'Faire des réparations',
-              hullDelta: 5,
-            ),
-          ],
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            // A natural 1 or 20 settles a check: seeded, so no run differs.
+            debugRandom: Random(1),
+            debugEvents: const [
+              SeaEvent(
+                kind: SeaEventKind.calm,
+                description: 'A calm.',
+                descriptionFr: 'Un calme.',
+                choiceText: 'Make repairs',
+                choiceTextFr: 'Faire des réparations',
+                hullDelta: 5,
+              ),
+            ],
+          ),
         ),
       ),
-    ));
+    );
     final dog = find.byKey(const Key('guide_dog'));
     await _pumpUntil(tester, () => dog.evaluate().isNotEmpty);
     expect(find.byKey(const Key('sea_choice_repair')), findsOneWidget);
@@ -89,7 +100,9 @@ void main() {
     final steps = TutorialTopic.voyage.steps.length;
     expect(find.text('1 / $steps'), findsOneWidget);
     expect(
-        container.read(tutorialProvider).hasSeen(TutorialTopic.voyage), isTrue);
+      container.read(tutorialProvider).hasSeen(TutorialTopic.voyage),
+      isTrue,
+    );
 
     // On to the choices.
     await tester.tap(find.byKey(const Key('tutorial_next')));

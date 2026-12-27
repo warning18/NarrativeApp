@@ -5,10 +5,13 @@
 // words and callbacks, and know nothing of the fight; the page (UX-2's
 // fight_simple.dart) feeds them. Looks only.
 import '../../widgets/fight_block.dart' show FightMark;
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import '../../theme/icon_sizes.dart';
+
 import 'package:flutter/rendering.dart';
 
 import '../../theme/palette.dart' show Palette;
@@ -26,12 +29,13 @@ typedef FightNextBlow = ({IconData icon, String? text, bool windUp});
 /// A status on a plate: its icon, how many (stacks or turns), its colour, what
 /// a long press says.
 class FightPlateStatus {
-  const FightPlateStatus(
-      {required this.icon,
-      required this.count,
-      required this.color,
-      required this.tip,
-      this.body = ''});
+  const FightPlateStatus({
+    required this.icon,
+    required this.count,
+    required this.color,
+    required this.tip,
+    this.body = '',
+  });
 
   final IconData icon;
   final int count;
@@ -49,10 +53,14 @@ class FightPlateStatus {
 const Color fightPlateBacking = Color(0xE5101014);
 
 /// The plates' words: never under 11 dp (the page's [fightText]).
-TextStyle fightPlateText(double size,
-        {Color color = fxPaper, FontWeight weight = FontWeight.w600}) =>
-    fightText(math.max(11, size), color)
-        .copyWith(height: 1.1, fontWeight: weight);
+TextStyle fightPlateText(
+  double size, {
+  Color color = fxPaper,
+  FontWeight weight = FontWeight.w600,
+}) => fightText(
+  math.max(11, size),
+  color,
+).copyWith(height: 1.1, fontWeight: weight);
 
 // --- The cut ----------------------------------------------------------------
 
@@ -66,19 +74,23 @@ class FightSlantCut extends StatelessWidget {
   final double slantDeg;
 
   /// The cut's height at the left and right edges of a [width] wide page.
-  static (double, double) edgesOf(double midY, double width,
-      {double slantDeg = 6}) {
+  static (double, double) edgesOf(
+    double midY,
+    double width, {
+    double slantDeg = 6,
+  }) {
     final d = width / 2 * math.tan(slantDeg * math.pi / 180);
     return (midY + d, midY - d);
   }
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: CustomPaint(
-            key: const Key('fight_cut'),
-            size: Size.infinite,
-            painter: _CutPainter(midY, slantDeg)),
-      );
+    child: CustomPaint(
+      key: const Key('fight_cut'),
+      size: Size.infinite,
+      painter: _CutPainter(midY, slantDeg),
+    ),
+  );
 }
 
 class _CutPainter extends CustomPainter {
@@ -89,11 +101,12 @@ class _CutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final (l, r) = FightSlantCut.edgesOf(midY, size.width, slantDeg: slant);
     canvas.drawLine(
-        Offset(0, l),
-        Offset(size.width, r),
-        Paint()
-          ..color = fxPaper.withValues(alpha: 0.6)
-          ..strokeWidth = 1.25);
+      Offset(0, l),
+      Offset(size.width, r),
+      Paint()
+        ..color = fxPaper.withValues(alpha: 0.6)
+        ..strokeWidth = 1.25,
+    );
   }
 
   @override
@@ -104,11 +117,12 @@ class _CutPainter extends CustomPainter {
 
 /// The thin health bar: red on dark blood, the blow on its way pale.
 class _Bar extends StatelessWidget {
-  const _Bar(
-      {required this.hp,
-      required this.maxHp,
-      this.preview = 0,
-      this.previewMax = 0});
+  const _Bar({
+    required this.hp,
+    required this.maxHp,
+    this.preview = 0,
+    this.previewMax = 0,
+  });
   final int hp, maxHp, preview;
 
   /// The most the blow can take when a resistance is not known yet: the part
@@ -126,32 +140,39 @@ class _Bar extends StatelessWidget {
       height: 6,
       child: DecoratedBox(
         decoration: BoxDecoration(
-            color: fxBlood, border: Border.all(color: fxOutline, width: 1)),
+          color: fxBlood,
+          border: Border.all(color: fxOutline, width: 1),
+        ),
         child: LayoutBuilder(
-          builder: (context, box) => Stack(children: [
-            Positioned(
+          builder: (context, box) => Stack(
+            children: [
+              Positioned(
                 left: 0,
                 top: 0,
                 bottom: 0,
                 width: box.maxWidth * frac,
-                child: const ColoredBox(color: fxRed)),
-            if (previewMax > preview && after > least)
-              Positioned(
+                child: const ColoredBox(color: fxRed),
+              ),
+              if (previewMax > preview && after > least)
+                Positioned(
                   key: const Key('fight_plate_preview_possible'),
                   left: box.maxWidth * least,
                   width: box.maxWidth * (after - least),
                   top: 0,
                   bottom: 0,
-                  child: ColoredBox(color: fxRedPale.withValues(alpha: .42))),
-            if (preview > 0 && frac > after)
-              Positioned(
+                  child: ColoredBox(color: fxRedPale.withValues(alpha: .42)),
+                ),
+              if (preview > 0 && frac > after)
+                Positioned(
                   key: const Key('fight_plate_preview'),
                   left: box.maxWidth * after,
                   width: box.maxWidth * (frac - after),
                   top: 0,
                   bottom: 0,
-                  child: const ColoredBox(color: fxRedPale)),
-          ]),
+                  child: const ColoredBox(color: fxRedPale),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -160,15 +181,16 @@ class _Bar extends StatelessWidget {
 
 /// The exact number: the health after the blow on its way, when one is.
 class _HpNumber extends StatelessWidget {
-  const _HpNumber(
-      {required this.hp,
-      required this.maxHp,
-      this.preview = 0,
-      this.showLoss = false,
-      this.ko = false,
-      this.unsure = false,
-      this.previewMax = 0,
-      this.gain = 0});
+  const _HpNumber({
+    required this.hp,
+    required this.maxHp,
+    this.preview = 0,
+    this.showLoss = false,
+    this.ko = false,
+    this.unsure = false,
+    this.previewMax = 0,
+    this.gain = 0,
+  });
   final int hp, maxHp, preview, gain;
 
   /// The most the blow can take (a resistance not met yet): the health after
@@ -190,72 +212,102 @@ class _HpNumber extends StatelessWidget {
     final after = (hp - preview + gain).clamp(0, maxHp);
     // While a blow is aimed: "23 → 18" (the health now, then after); at
     // rest the plain "23/23".
-    final style = fightPlateText(11,
-        weight: preview > 0 ? FontWeight.w800 : FontWeight.w700);
+    final style = fightPlateText(
+      11,
+      weight: preview > 0 ? FontWeight.w800 : FontWeight.w700,
+    );
     Widget plus() => Padding(
-        padding: const EdgeInsets.only(left: 4),
-        child: Text('+$gain',
-            key: const Key('fight_plate_gain'),
-            maxLines: 1,
-            softWrap: false,
-            style: fightPlateText(11,
-                color: const Color(0xFF8FD694), weight: FontWeight.w800)));
+      padding: const EdgeInsets.only(left: 4),
+      child: Text(
+        '+$gain',
+        key: const Key('fight_plate_gain'),
+        maxLines: 1,
+        softWrap: false,
+        style: fightPlateText(
+          11,
+          color: const Color(0xFF8FD694),
+          weight: FontWeight.w800,
+        ),
+      ),
+    );
     if (preview <= 0 && gain <= 0) {
-      return Text('$hp/$maxHp',
-          key: const Key('fight_plate_hp'),
-          maxLines: 1,
-          softWrap: false,
-          style: style);
+      return Text(
+        '$hp/$maxHp',
+        key: const Key('fight_plate_hp'),
+        maxLines: 1,
+        softWrap: false,
+        style: style,
+      );
     }
     // The pixel font has no arrow: an icon between the two numbers.
-    final row = Row(mainAxisSize: MainAxisSize.min, children: [
-      Text('$hp',
+    final row = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '$hp',
           key: const Key('fight_plate_hp'),
           maxLines: 1,
           softWrap: false,
-          style: style),
-      Icon(Icons.arrow_forward, size: 12, color: style.color),
-      Text(
+          style: style,
+        ),
+        Icon(Icons.arrow_forward, size: 12, color: style.color),
+        Text(
           ko
               ? 'KO'
               : (previewMax > preview && unsure)
-                  ? '${(hp - previewMax + gain).clamp(0, maxHp)}\u2013$after'
-                  : '$after',
+              ? '${(hp - previewMax + gain).clamp(0, maxHp)}\u2013$after'
+              : '$after',
           // The range stands where the "?" stood: the sign of a loss not sure.
           key: ko
               ? const Key('fight_plate_ko')
               : (previewMax > preview && unsure && preview > 0)
-                  ? const Key('fight_plate_unsure')
-                  : null,
+              ? const Key('fight_plate_unsure')
+              : null,
           maxLines: 1,
           softWrap: false,
           style: ko
               ? fightPlateText(11, color: fxRedPale, weight: FontWeight.w800)
-              : style),
-      // In the digits' font: the pixel font's "?" reads as a 9 beside them.
-      if (unsure && !ko && preview > 0 && !(previewMax > preview))
-        Padding(
+              : style,
+        ),
+        // In the digits' font: the pixel font's "?" reads as a 9 beside them.
+        if (unsure && !ko && preview > 0 && !(previewMax > preview))
+          Padding(
             padding: const EdgeInsets.only(left: 2),
-            child: Text('?',
-                key: const Key('fight_plate_unsure'),
-                style:
-                    fightPlateText(12, color: inkGold, weight: FontWeight.w800)
-                        .copyWith(fontFamily: InkFonts.prose))),
-      if (showLoss && preview > 0)
-        Padding(
+            child: Text(
+              '?',
+              key: const Key('fight_plate_unsure'),
+              style: fightPlateText(
+                12,
+                color: inkGold,
+                weight: FontWeight.w800,
+              ).copyWith(fontFamily: InkFonts.prose),
+            ),
+          ),
+        if (showLoss && preview > 0)
+          Padding(
             padding: const EdgeInsets.only(left: 4),
-            child: Text('\u2212${math.min(preview, hp)}',
-                key: const Key('fight_plate_loss'),
-                maxLines: 1,
-                softWrap: false,
-                style: fightPlateText(11,
-                    color: fxRedPale, weight: FontWeight.w800))),
-      if (gain > 0) plus(),
-    ]);
+            child: Text(
+              '\u2212${math.min(preview, hp)}',
+              key: const Key('fight_plate_loss'),
+              maxLines: 1,
+              softWrap: false,
+              style: fightPlateText(
+                11,
+                color: fxRedPale,
+                weight: FontWeight.w800,
+              ),
+            ),
+          ),
+        if (gain > 0) plus(),
+      ],
+    );
     // A range is wider than a number: it scales down whole, never cut.
     return previewMax > preview && unsure
         ? FittedBox(
-            fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: row)
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: row,
+          )
         : row;
   }
 }
@@ -274,11 +326,14 @@ class FightIronTip extends StatelessWidget {
       message: message,
       triggerMode: TooltipTriggerMode.longPress,
       decoration: ShapeDecoration(
-          color: inkPopupFill, shape: InkPopupBorder.tooltip(pixel: px)),
-      textStyle: (Theme.of(context).tooltipTheme.textStyle ??
-              Theme.of(context).textTheme.bodySmall ??
-              const TextStyle())
-          .copyWith(color: inkPopupText, fontSize: 12),
+        color: inkPopupFill,
+        shape: InkPopupBorder.tooltip(pixel: px),
+      ),
+      textStyle:
+          (Theme.of(context).tooltipTheme.textStyle ??
+                  Theme.of(context).textTheme.bodySmall ??
+                  const TextStyle())
+              .copyWith(color: inkPopupText, fontSize: 12),
       padding: EdgeInsets.all(5 * px + 3),
       // Never to the screen's very edge, as the Tower's own tips.
       margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -294,24 +349,29 @@ class _Status extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        // The first tap says what it is and what it does.
-        behavior: HitTestBehavior.opaque,
-        onTap: s.body.isEmpty
-            ? null
-            : () => showFightNotice(context,
-                icon: s.icon,
-                message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}'),
-        child: FightIronTip(
-          message: s.tip,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(s.icon, size: 12, color: s.color),
-              if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
-            ]),
+    // The first tap says what it is and what it does.
+    behavior: HitTestBehavior.opaque,
+    onTap: s.body.isEmpty
+        ? null
+        : () => showFightNotice(
+            context,
+            icon: s.icon,
+            message: '${s.tip}: ${s.body.replaceAll('\n\n', ' ')}',
           ),
+    child: FightIronTip(
+      message: s.tip,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(s.icon, size: 12, color: s.color),
+            if (s.count > 0) Text('${s.count}', style: fightPlateText(11)),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// The tile while the foes' dice turn over: a small die spinning in the
@@ -326,8 +386,9 @@ class _RollingTile extends StatefulWidget {
 class _RollingTileState extends State<_RollingTile>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 420))
-    ..repeat();
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  )..repeat();
 
   @override
   void dispose() {
@@ -337,16 +398,18 @@ class _RollingTileState extends State<_RollingTile>
 
   @override
   Widget build(BuildContext context) => Container(
-        key: const Key('fight_plate_rolling'),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        decoration: BoxDecoration(
-            color: inkBlack.withValues(alpha: 0.5),
-            border: Border.all(color: fxPaper.withValues(alpha: 0.8)),
-            borderRadius: BorderRadius.circular(3)),
-        child: RotationTransition(
-            turns: _c,
-            child: const Icon(Icons.casino, size: 12, color: fxPaper)),
-      );
+    key: const Key('fight_plate_rolling'),
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+    decoration: BoxDecoration(
+      color: inkBlack.withValues(alpha: 0.5),
+      border: Border.all(color: fxPaper.withValues(alpha: 0.8)),
+      borderRadius: BorderRadius.circular(3),
+    ),
+    child: RotationTransition(
+      turns: _c,
+      child: const Icon(Icons.casino, size: 12, color: fxPaper),
+    ),
+  );
 }
 
 /// The next blow's tile: the die's mark and its number, orange on a wind-up.
@@ -368,41 +431,47 @@ class _NextBlow extends StatelessWidget {
     final c = now
         ? fxRedPale
         : next.windUp
-            ? fxWindUp
-            : fxPaper;
+        ? fxWindUp
+        : fxPaper;
     return Container(
       key: const Key('fight_plate_next'),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
       decoration: BoxDecoration(
-          color: now
-              ? fxRed.withValues(alpha: 0.45)
-              : next.windUp
-                  ? fxWindUp.withValues(alpha: 0.18)
-                  : inkBlack.withValues(alpha: 0.5),
-          border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
-          borderRadius: BorderRadius.circular(3)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        // The heavy-blow hammer for a wind-up, the move's own icon else.
-        Icon(next.windUp ? Icons.hardware : next.icon, size: 12, color: c),
-        if (next.text != null) ...[
-          const SizedBox(width: 2),
-          Text(next.text!, style: fightPlateText(12, color: c)),
-        ],
-        // Markers the tests read: the blow lands this round / in how many.
-        if (next.windUp && turns == 0)
-          const SizedBox.shrink(key: Key('fight_plate_heavy_now')),
-        if (stopped) ...[
-          const SizedBox(width: 3),
-          Icon(Icons.shield, size: IconSize.inline, color: c),
-        ],
-        if (next.windUp && turns != null && turns! > 0) ...[
-          const SizedBox(width: 3),
-          Icon(Icons.hourglass_top, size: IconSize.inline, color: c),
-          Text('$turns',
+        color: now
+            ? fxRed.withValues(alpha: 0.45)
+            : next.windUp
+            ? fxWindUp.withValues(alpha: 0.18)
+            : inkBlack.withValues(alpha: 0.5),
+        border: Border.all(color: c.withValues(alpha: 0.8), width: 1),
+        borderRadius: BorderRadius.circular(3),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The heavy-blow hammer for a wind-up, the move's own icon else.
+          Icon(next.windUp ? Icons.hardware : next.icon, size: 12, color: c),
+          if (next.text != null) ...[
+            const SizedBox(width: 2),
+            Text(next.text!, style: fightPlateText(12, color: c)),
+          ],
+          // Markers the tests read: the blow lands this round / in how many.
+          if (next.windUp && turns == 0)
+            const SizedBox.shrink(key: Key('fight_plate_heavy_now')),
+          if (stopped) ...[
+            const SizedBox(width: 3),
+            Icon(Icons.shield, size: IconSize.inline, color: c),
+          ],
+          if (next.windUp && turns != null && turns! > 0) ...[
+            const SizedBox(width: 3),
+            Icon(Icons.hourglass_top, size: IconSize.inline, color: c),
+            Text(
+              '$turns',
               key: const Key('fight_plate_heavy_turns'),
-              style: fightPlateText(10, color: c)),
+              style: fightPlateText(10, color: c),
+            ),
+          ],
         ],
-      ]),
+      ),
     );
   }
 }
@@ -411,26 +480,30 @@ class _NextBlow extends StatelessWidget {
 const Color fightGuardianEdge = Color(0xFF8C919B);
 
 /// The backing every plate stands on, a rim when a die is aimed at it.
-Widget _plate(
-        {required Widget child,
-        Color? rim,
-        double? width,
-        bool thick = false,
-        Color? ring,
-        double minHeight = 44}) =>
-    Container(
-      width: width,
-      constraints: BoxConstraints(minHeight: minHeight),
-      padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
-      decoration: BoxDecoration(
-          color: fightPlateBacking,
-          borderRadius: BorderRadius.circular(4),
-          boxShadow:
-              ring == null ? null : [BoxShadow(color: ring, spreadRadius: 1.5)],
-          border: Border.all(
-              color: rim ?? Colors.transparent, width: thick ? 3 : 1.5)),
-      child: child,
-    );
+Widget _plate({
+  required Widget child,
+  Color? rim,
+  double? width,
+  bool thick = false,
+  Color? ring,
+  double minHeight = 44,
+}) => Container(
+  width: width,
+  constraints: BoxConstraints(minHeight: minHeight),
+  padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
+  decoration: BoxDecoration(
+    color: fightPlateBacking,
+    borderRadius: BorderRadius.circular(4),
+    boxShadow: ring == null
+        ? null
+        : [BoxShadow(color: ring, spreadRadius: 1.5)],
+    border: Border.all(
+      color: rim ?? Colors.transparent,
+      width: thick ? 3 : 1.5,
+    ),
+  ),
+  child: child,
+);
 
 /// A foe's plate: its name (it gives way to an ellipsis, never the number),
 /// its exact health, a thin bar with the aimed blow pale on it, its next blow,
@@ -541,49 +614,73 @@ class FightFoePlate extends StatelessWidget {
     final elementWidgets = [
       for (final (i, m) in elements.indexed)
         Padding(
-            key: Key('fight_plate_element_$i'),
-            padding: const EdgeInsets.only(right: 6),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(m.icon,
-                  size: 12,
-                  color: m.weak ? inkGold : fxPaper.withValues(alpha: .8)),
-              Text(m.text,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: fightPlateText(11,
-                      color: m.weak ? inkGold : fxPaper.withValues(alpha: .8),
-                      weight: FontWeight.w800)),
-            ])),
+          key: Key('fight_plate_element_$i'),
+          padding: const EdgeInsets.only(right: 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                m.icon,
+                size: 12,
+                color: m.weak ? inkGold : fxPaper.withValues(alpha: .8),
+              ),
+              Text(
+                m.text,
+                maxLines: 1,
+                softWrap: false,
+                style: fightPlateText(
+                  11,
+                  color: m.weak ? inkGold : fxPaper.withValues(alpha: .8),
+                  weight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
     ];
     final marks = [
       if (!inlineElements) ...elementWidgets,
       if (guard > 0)
-        _Status(FightPlateStatus(
-            icon: Icons.shield, count: guard, color: inkIce, tip: guardTip)),
+        _Status(
+          FightPlateStatus(
+            icon: Icons.shield,
+            count: guard,
+            color: inkIce,
+            tip: guardTip,
+          ),
+        ),
       for (final s in statuses) _Status(s),
     ];
     // The name on its own line, two at most: it is read, not guessed
     // ("Gardien de l'Inquisition" at 320 dp, French, 1.3x).
     final nameText = Text.rich(
-        TextSpan(children: [
+      TextSpan(
+        children: [
           if (tag != null && tag!.isNotEmpty)
             TextSpan(
-                text: '${tag!.toUpperCase()} ',
-                style: fightPlateText(11,
-                    color: inkGold, weight: FontWeight.w800)),
+              text: '${tag!.toUpperCase()} ',
+              style: fightPlateText(
+                11,
+                color: inkGold,
+                weight: FontWeight.w800,
+              ),
+            ),
           TextSpan(text: name),
-        ]),
-        key: const Key('fight_plate_name'),
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: fightPlateText(12));
+        ],
+      ),
+      key: const Key('fight_plate_name'),
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: fightPlateText(12),
+    );
     final hpText = _HpNumber(
-        hp: hp,
-        maxHp: maxHp,
-        preview: preview,
-        ko: ko,
-        unsure: unsure,
-        previewMax: previewMax);
+      hp: hp,
+      maxHp: maxHp,
+      preview: preview,
+      ko: ko,
+      unsure: unsure,
+      previewMax: previewMax,
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: dead ? null : onTap,
@@ -604,41 +701,49 @@ class FightFoePlate extends StatelessWidget {
             children: [
               nameText,
               if (affixes != null && affixes!.isNotEmpty)
-                Text(affixes!,
-                    key: const Key('fight_plate_affixes'),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: fightPlateText(11,
-                        color: fxPaper.withValues(alpha: 0.75),
-                        weight: FontWeight.w400)),
+                Text(
+                  affixes!,
+                  key: const Key('fight_plate_affixes'),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: fightPlateText(
+                    11,
+                    color: fxPaper.withValues(alpha: 0.75),
+                    weight: FontWeight.w400,
+                  ),
+                ),
               const SizedBox(height: 3),
               _Bar(
-                  hp: hp,
-                  maxHp: maxHp,
-                  preview: preview,
-                  previewMax: unsure ? previewMax : 0),
+                hp: hp,
+                maxHp: maxHp,
+                preview: preview,
+                previewMax: unsure ? previewMax : 0,
+              ),
               const SizedBox(height: 3),
               // The number and the next blow: side by side when
               // they fit, else one under the other, never cut.
               Wrap(
-                  spacing: 4,
-                  runSpacing: 2,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    hpText,
-                    if (inlineElements) ...elementWidgets,
-                    if (next != null)
-                      GestureDetector(
-                          key: const Key('fight_plate_next_tap'),
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onNextTap ?? onTap,
-                          child: rolling
-                              ? const _RollingTile()
-                              : _NextBlow(next!,
-                                  stopped: stopped,
-                                  turns:
-                                      heavy ? int.tryParse(heavyLabel) : null)),
-                  ]),
+                spacing: 4,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  hpText,
+                  if (inlineElements) ...elementWidgets,
+                  if (next != null)
+                    GestureDetector(
+                      key: const Key('fight_plate_next_tap'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: onNextTap ?? onTap,
+                      child: rolling
+                          ? const _RollingTile()
+                          : _NextBlow(
+                              next!,
+                              stopped: stopped,
+                              turns: heavy ? int.tryParse(heavyLabel) : null,
+                            ),
+                    ),
+                ],
+              ),
               if (marks.isNotEmpty) ...[
                 const SizedBox(height: 3),
                 Wrap(runSpacing: 2, children: marks),
@@ -694,11 +799,21 @@ class FightHeroPlate extends StatelessWidget {
     final marks = [
       // The guard held (a raised block), for as long as it holds.
       if (block > 0)
-        _Status(FightPlateStatus(
-            icon: Icons.shield, count: block, color: inkIce, tip: blockTip)),
+        _Status(
+          FightPlateStatus(
+            icon: Icons.shield,
+            count: block,
+            color: inkIce,
+            tip: blockTip,
+          ),
+        ),
       if (armourMax > 0 || armour > 0)
         FightArmourChip(
-            armour: armour, max: armourMax, after: armourAfter, tip: armourTip),
+          armour: armour,
+          max: armourMax,
+          after: armourAfter,
+          tip: armourTip,
+        ),
       for (final s in statuses) _Status(s),
     ];
     return GestureDetector(
@@ -711,28 +826,32 @@ class FightHeroPlate extends StatelessWidget {
         rim: picked
             ? inkGold
             : healed
-                ? Palette.healAim
-                : null,
+            ? Palette.healAim
+            : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Align(
-                alignment: Alignment.centerRight,
-                child: _HpNumber(
-                    hp: hp,
-                    maxHp: maxHp,
-                    preview: incoming,
-                    showLoss: true,
-                    gain: gain)),
+              alignment: Alignment.centerRight,
+              child: _HpNumber(
+                hp: hp,
+                maxHp: maxHp,
+                preview: incoming,
+                showLoss: true,
+                gain: gain,
+              ),
+            ),
             const SizedBox(height: 3),
             _Bar(hp: hp, maxHp: maxHp, preview: incoming),
             if (marks.isNotEmpty || parry != null) ...[
               const SizedBox(height: 3),
-              Row(children: [
-                Flexible(child: Wrap(runSpacing: 2, children: marks)),
-                if (parry != null) parry!,
-              ]),
+              Row(
+                children: [
+                  Flexible(child: Wrap(runSpacing: 2, children: marks)),
+                  if (parry != null) parry!,
+                ],
+              ),
             ],
           ],
         ),
@@ -779,64 +898,84 @@ class FightDieRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget written(Widget button) => GestureDetector(
-          key: const Key('fight_grey_row'),
-          behavior: HitTestBehavior.translucent,
-          onTap: onGreyTap,
-          child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Center(child: button)),
-        );
+      key: const Key('fight_grey_row'),
+      behavior: HitTestBehavior.translucent,
+      onTap: onGreyTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Center(child: button),
+      ),
+    );
     const style = ButtonStyle(
-        minimumSize: WidgetStatePropertyAll(Size(0, 44)),
-        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)));
+      minimumSize: WidgetStatePropertyAll(Size(0, 44)),
+      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 8)),
+    );
     Widget label(String s) => FittedBox(
-        fit: BoxFit.scaleDown, child: Text(s, maxLines: 1, softWrap: false));
+      fit: BoxFit.scaleDown,
+      child: Text(s, maxLines: 1, softWrap: false),
+    );
     final left = deciding
-        ? written(OutlinedButton.icon(
-            key: const Key('colossus_reroll'),
-            style: style,
-            onPressed: onReroll,
-            icon: const Icon(Icons.refresh, size: 16),
-            label: label(rerollLabel)))
+        ? written(
+            OutlinedButton.icon(
+              key: const Key('colossus_reroll'),
+              style: style,
+              onPressed: onReroll,
+              icon: const Icon(Icons.refresh, size: 16),
+              label: label(rerollLabel),
+            ),
+          )
         : const SizedBox.shrink();
-    final right = written(deciding
-        ? ElevatedButton.icon(
-            key: const Key('colossus_keep'),
-            style: style,
-            onPressed: onConfirm,
-            icon: const Icon(Icons.check, size: 16),
-            label: label(confirmLabel))
-        : ElevatedButton.icon(
-            key: const Key('colossus_roll'),
-            style: style,
-            onPressed: onRoll,
-            icon: const Icon(Icons.casino, size: 16),
-            label: label(rollLabel)));
+    final right = written(
+      deciding
+          ? ElevatedButton.icon(
+              key: const Key('colossus_keep'),
+              style: style,
+              onPressed: onConfirm,
+              icon: const Icon(Icons.check, size: 16),
+              label: label(confirmLabel),
+            )
+          : ElevatedButton.icon(
+              key: const Key('colossus_roll'),
+              style: style,
+              onPressed: onRoll,
+              icon: const Icon(Icons.casino, size: 16),
+              label: label(rollLabel),
+            ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(children: [
-        Expanded(child: Align(alignment: Alignment.centerLeft, child: left)),
-        SizedBox(width: dieSize + 16, height: dieSize + 16, child: die),
-        Expanded(
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(alignment: Alignment.centerLeft, child: left),
+          ),
+          SizedBox(width: dieSize + 16, height: dieSize + 16, child: die),
+          Expanded(
             child: Align(
-                alignment: Alignment.centerRight,
-                child: underRoll == null || deciding
-                    ? right
-                    // Roll in the middle of the row's height, the line
-                    // 10 dp under the button (44 dp tall).
-                    : SizedBox(
-                        height: dieSize + 16,
-                        child: Stack(
-                            alignment: Alignment.centerRight,
-                            clipBehavior: Clip.none,
-                            children: [
-                              right,
-                              Positioned(
-                                  right: 0,
-                                  top: (dieSize + 16) / 2 + 22 + 6,
-                                  child: underRoll!),
-                            ])))),
-      ]),
+              alignment: Alignment.centerRight,
+              child: underRoll == null || deciding
+                  ? right
+                  // Roll in the middle of the row's height, the line
+                  // 10 dp under the button (44 dp tall).
+                  : SizedBox(
+                      height: dieSize + 16,
+                      child: Stack(
+                        alignment: Alignment.centerRight,
+                        clipBehavior: Clip.none,
+                        children: [
+                          right,
+                          Positioned(
+                            right: 0,
+                            top: (dieSize + 16) / 2 + 22 + 6,
+                            child: underRoll!,
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -856,22 +995,30 @@ class FightCornerMarks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = MediaQuery.textScalerOf(context);
-    return Wrap(spacing: 4, runSpacing: 4, children: [
-      for (final m in marks)
-        DecoratedBox(
-          decoration: BoxDecoration(
-              color: fightPlateBacking, borderRadius: BorderRadius.circular(4)),
-          child: Padding(
-            padding: const EdgeInsets.all(2),
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                  textScaler:
-                      TextScaler.linear(text.scale(1) * 11 / (9 * scale))),
-              child: _Scaled(scale: scale, child: m),
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (final m in marks)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: fightPlateBacking,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(2),
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(
+                    text.scale(1) * 11 / (9 * scale),
+                  ),
+                ),
+                child: _Scaled(scale: scale, child: m),
+              ),
             ),
           ),
-        ),
-    ]);
+      ],
+    );
   }
 }
 
@@ -914,18 +1061,22 @@ class _RenderScaled extends RenderProxyBox {
     final c = child;
     if (c == null) return;
     context.pushTransform(
-        needsCompositing, offset, Matrix4.diagonal3Values(_scale, _scale, 1),
-        (context, o) {
-      context.paintChild(c, o);
-    });
+      needsCompositing,
+      offset,
+      Matrix4.diagonal3Values(_scale, _scale, 1),
+      (context, o) {
+        context.paintChild(c, o);
+      },
+    );
   }
 
   @override
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       result.addWithPaintTransform(
-          transform: Matrix4.diagonal3Values(_scale, _scale, 1),
-          position: position,
-          hitTest: (result, p) => child?.hitTest(result, position: p) ?? false);
+        transform: Matrix4.diagonal3Values(_scale, _scale, 1),
+        position: position,
+        hitTest: (result, p) => child?.hitTest(result, position: p) ?? false,
+      );
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) =>
@@ -936,15 +1087,16 @@ class _RenderScaled extends RenderProxyBox {
 
 /// The exact health, "120 → 113" while a blow is aimed, else "120/120".
 class FightHpText extends StatelessWidget {
-  const FightHpText(
-      {super.key,
-      required this.hp,
-      required this.maxHp,
-      this.preview = 0,
-      this.ko = false,
-      this.unsure = false,
-      this.previewMax = 0,
-      this.showLoss = false});
+  const FightHpText({
+    super.key,
+    required this.hp,
+    required this.maxHp,
+    this.preview = 0,
+    this.ko = false,
+    this.unsure = false,
+    this.previewMax = 0,
+    this.showLoss = false,
+  });
   final int hp, maxHp, preview, previewMax;
   final bool unsure;
   final bool showLoss;
@@ -954,19 +1106,24 @@ class FightHpText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _HpNumber(
-      hp: hp,
-      maxHp: maxHp,
-      preview: preview,
-      showLoss: showLoss,
-      ko: ko,
-      previewMax: previewMax,
-      unsure: unsure);
+    hp: hp,
+    maxHp: maxHp,
+    preview: preview,
+    showLoss: showLoss,
+    ko: ko,
+    previewMax: previewMax,
+    unsure: unsure,
+  );
 }
 
 /// A foe's next blow: its die's mark and its number, orange on a wind-up.
 class FightNextBlowTile extends StatelessWidget {
-  const FightNextBlowTile(this.next,
-      {super.key, this.turns, this.stopped = false});
+  const FightNextBlowTile(
+    this.next, {
+    super.key,
+    this.turns,
+    this.stopped = false,
+  });
   final FightNextBlow next;
   final int? turns;
   final bool stopped;
@@ -980,37 +1137,49 @@ class FightNextBlowTile extends StatelessWidget {
 /// The hero's shield: the armour meter ("12/16", "12 → 8" with what the
 /// blows leave of it) or, with no meter ([max] 0), the flat armour.
 class FightArmourChip extends StatelessWidget {
-  const FightArmourChip(
-      {super.key,
-      required this.armour,
-      this.max = 0,
-      this.after = -1,
-      this.tip = ''});
+  const FightArmourChip({
+    super.key,
+    required this.armour,
+    this.max = 0,
+    this.after = -1,
+    this.tip = '',
+  });
   final int armour, max, after;
   final String tip;
 
   @override
   Widget build(BuildContext context) => FightIronTip(
-      message: tip,
-      child: Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.shield_outlined, size: 12, color: fxPaper),
-            // The pixel font has no arrow: an icon between the two numbers,
-            // as on the health line.
-            if (max > 0 && after >= 0 && after != armour) ...[
-              Text('$armour',
-                  key: const Key('fight_plate_armour'),
-                  style: fightPlateText(11)),
-              const Icon(Icons.arrow_forward, size: 12, color: fxPaper),
-              Text('$after',
-                  key: const Key('fight_plate_armour_after'),
-                  style: fightPlateText(11)),
-            ] else
-              Text(max > 0 ? '$armour/$max' : '$armour',
-                  key: const Key('fight_plate_armour'),
-                  style: fightPlateText(11)),
-          ])));
+    message: tip,
+    child: Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.shield_outlined, size: 12, color: fxPaper),
+          // The pixel font has no arrow: an icon between the two numbers,
+          // as on the health line.
+          if (max > 0 && after >= 0 && after != armour) ...[
+            Text(
+              '$armour',
+              key: const Key('fight_plate_armour'),
+              style: fightPlateText(11),
+            ),
+            const Icon(Icons.arrow_forward, size: 12, color: fxPaper),
+            Text(
+              '$after',
+              key: const Key('fight_plate_armour_after'),
+              style: fightPlateText(11),
+            ),
+          ] else
+            Text(
+              max > 0 ? '$armour/$max' : '$armour',
+              key: const Key('fight_plate_armour'),
+              style: fightPlateText(11),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class FightStatusChip extends StatelessWidget {

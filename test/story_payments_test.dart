@@ -30,17 +30,22 @@ const _losses = {
 };
 
 void main() {
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final entry in dag.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   });
 
-  PlayerSession purse(int gold) => PlayerSession.fromJson(
-      {'raceId': 'human', 'professionId': 'warrior', 'gold': gold});
+  PlayerSession purse(int gold) => PlayerSession.fromJson({
+    'raceId': 'human',
+    'professionId': 'warrior',
+    'gold': gold,
+  });
 
   test('every price the story asks is guarded', () {
     for (final node in story.nodes.values) {
@@ -51,33 +56,44 @@ void main() {
         if (choice.goldMod >= 0 || _losses.contains(node.id)) continue;
         final price = -choice.goldMod;
         final target = story.nodeFor(choice.nextId);
-        final guarded = choice.pays ||
+        final guarded =
+            choice.pays ||
             (target?.reqGold ?? 0) >= price ||
             // The toll's scene is only reached with the toll in hand.
             node.reqGold >= price;
-        expect(guarded, isTrue,
-            reason: '${node.id}: "${choice.text}" costs $price');
+        expect(
+          guarded,
+          isTrue,
+          reason: '${node.id}: "${choice.text}" costs $price',
+        );
       }
     }
   });
 
   test('a marked payment stays shut until the purse holds it', () {
-    final lysa =
-        story.nodeFor('3005_lysa')!.choices.firstWhere((c) => c.goldMod < 0);
+    final lysa = story
+        .nodeFor('3005_lysa')!
+        .choices
+        .firstWhere((c) => c.goldMod < 0);
     expect(lysa.pays, isTrue);
     expect(isStoryChoiceLocked(lysa, story, purse(29)), isTrue);
     expect(isStoryChoiceLocked(lysa, story, purse(30)), isFalse);
     // The other ways out of the scene stay open to a broke party.
     for (final other
         in story.nodeFor('3005_lysa')!.choices.where((c) => !c.pays)) {
-      expect(isStoryChoiceLocked(other, story, purse(0)), isFalse,
-          reason: other.text);
+      expect(
+        isStoryChoiceLocked(other, story, purse(0)),
+        isFalse,
+        reason: other.text,
+      );
     }
   });
 
   test('a loss is not a payment: it takes what there is', () {
-    final stores =
-        story.nodeFor('2999')!.choices.firstWhere((c) => c.goldMod < 0);
+    final stores = story
+        .nodeFor('2999')!
+        .choices
+        .firstWhere((c) => c.goldMod < 0);
     expect(stores.pays, isFalse);
     expect(isStoryChoiceLocked(stores, story, purse(0)), isFalse);
   });

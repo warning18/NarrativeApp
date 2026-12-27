@@ -33,16 +33,16 @@ import 'support/tower_sweep.dart' show sweepPouchChoice;
 
 /// Every foe a floor of the Tower or a depth of the Descent can hold.
 Set<String> _pools(Map<String, dynamic> enemies) => {
-      for (var floor = 1; floor <= towerTop; floor++) ...[
-        ...towerPoolOf(towerBudgetOf(floor).chapter, enemies),
-        ...?towerOldWardenPoolOf(floor),
-      ],
-      for (final pool in towerWardens.values) ...pool,
-      ...towerGiantWardens.values,
-      ...towerBosses.values,
-      for (final pool in descentFoePools) ...pool,
-      for (final pool in descentGuardians.values) ...pool,
-    };
+  for (var floor = 1; floor <= towerTop; floor++) ...[
+    ...towerPoolOf(towerBudgetOf(floor).chapter, enemies),
+    ...?towerOldWardenPoolOf(floor),
+  ],
+  for (final pool in towerWardens.values) ...pool,
+  ...towerGiantWardens.values,
+  ...towerBosses.values,
+  for (final pool in descentFoePools) ...pool,
+  for (final pool in descentGuardians.values) ...pool,
+};
 
 void main() {
   final data = towerDataFromAssets();
@@ -54,21 +54,23 @@ void main() {
       for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
         for (var seed = 1; seed <= 30; seed++) {
           playTowerRun(
-              seed: seed,
-              data: data,
-              professionId: calling,
-              progress: towerAllUnlocked,
-              descent: descent,
-              pouchChoice: sweepPouchChoice,
-              onFight: (run, _) {
-                for (final id in towerFloorOf(run, data).enemyIds) {
-                  met.add(id);
-                  if (!pools.contains(id)) {
-                    strangers[id] = '${descent ? 'Descent' : 'Tower'}, '
-                        'floor ${run.floor}';
-                  }
+            seed: seed,
+            data: data,
+            professionId: calling,
+            progress: towerAllUnlocked,
+            descent: descent,
+            pouchChoice: sweepPouchChoice,
+            onFight: (run, _) {
+              for (final id in towerFloorOf(run, data).enemyIds) {
+                met.add(id);
+                if (!pools.contains(id)) {
+                  strangers[id] =
+                      '${descent ? 'Descent' : 'Tower'}, '
+                      'floor ${run.floor}';
                 }
-              });
+              }
+            },
+          );
         }
       }
     }
@@ -76,8 +78,9 @@ void main() {
     expect(strangers, isEmpty, reason: 'add their pool to _pools');
   });
 
-  testWidgets('every foe of the pools is drawn from the front on the page',
-      (tester) async {
+  testWidgets('every foe of the pools is drawn from the front on the page', (
+    tester,
+  ) async {
     final was = simpleFightPage;
     simpleFightPage = true;
     addTearDown(() => simpleFightPage = was);
@@ -102,8 +105,12 @@ void main() {
     Scene? scene;
     for (var i = 0; i < ids.length; i += 3) {
       final three = ids.skip(i).take(3).toList();
-      final still = Still('front', (_) async {},
-          faces: [attack()], foes: [for (final id in three) (id, foe(id))]);
+      final still = Still(
+        'front',
+        (_) async {},
+        faces: [attack()],
+        foes: [for (final id in three) (id, foe(id))],
+      );
       if (scene == null) {
         scene = await openStill(tester, still, AppLanguage.en, '', dpr: 3);
       } else {
@@ -115,17 +122,22 @@ void main() {
       }
       for (final (at, id) in three.indexed) {
         final figure = find.descendant(
-            of: keyed((k) => k == 'simple_foe_enemy_$at'),
-            matching: find.byWidgetPredicate(
-                (w) => w.runtimeType.toString() == '_SceneFigure'));
+          of: keyed((k) => k == 'simple_foe_enemy_$at'),
+          matching: find.byWidgetPredicate(
+            (w) => w.runtimeType.toString() == '_SceneFigure',
+          ),
+        );
         if (figure.evaluate().isEmpty) {
           wrong.add('$id: no figure');
           continue;
         }
         final asset = (tester.widget(figure.first) as dynamic).asset as String;
         if (!asset.contains(id) ||
-            !['/foes_front/', '/boss_south/', '/descent/foes/']
-                .any(asset.contains)) {
+            ![
+              '/foes_front/',
+              '/boss_south/',
+              '/descent/foes/',
+            ].any(asset.contains)) {
           wrong.add('$id is drawn as $asset');
         }
         await tester.runAsync(() async {
@@ -137,8 +149,11 @@ void main() {
         });
       }
     }
-    expect(wrong, isEmpty,
-        reason: 'no picture seen from the front:\n${wrong.join('\n')}');
+    expect(
+      wrong,
+      isEmpty,
+      reason: 'no picture seen from the front:\n${wrong.join('\n')}',
+    );
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   }, timeout: const Timeout(Duration(minutes: 4)));

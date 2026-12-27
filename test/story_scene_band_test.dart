@@ -32,28 +32,37 @@ void main() {
   });
 
   test('every place of the story but the one left bare has a band', () {
-    final dag =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final dag = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final places = {
       for (final n in dag.values)
-        if (n is Map && n['location'] != null) n['location'] as String
+        if (n is Map && n['location'] != null) n['location'] as String,
     };
     expect(places.difference(storySceneBandIds), {'hollow_shore'});
     expect(storySceneBandAsset('hollow_shore'), isNull);
     expect(storySceneBandAsset(null), isNull);
-    expect(storySceneBandAsset('greyhithe'),
-        'assets/visuals/scenes/greyhithe.png');
+    expect(
+      storySceneBandAsset('greyhithe'),
+      'assets/visuals/scenes/greyhithe.png',
+    );
   });
 
-  testWidgets('a band draws at the width of the story, a bare place nothing',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(
+  testWidgets('a band draws at the width of the story, a bare place nothing', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
-            body: Column(children: [
-      StorySceneBand(location: 'greyhithe'),
-      StorySceneBand(location: 'hollow_shore'),
-    ]))));
+          body: Column(
+            children: [
+              StorySceneBand(location: 'greyhithe'),
+              StorySceneBand(location: 'hollow_shore'),
+            ],
+          ),
+        ),
+      ),
+    );
     expect(find.byKey(const Key('story_scene_greyhithe')), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
     final box = tester.getSize(find.byType(AspectRatio).first);

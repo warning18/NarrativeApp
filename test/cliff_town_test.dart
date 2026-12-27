@@ -17,8 +17,12 @@ void main() {
   });
 
   test('the column over the water holds nothing on the quay', () {
-    final town = CliffTown.build(
-        ['barracks_annex', 'keldas_hall', 'sharpweave_den', 'hearth_hall']);
+    final town = CliffTown.build([
+      'barracks_annex',
+      'keldas_hall',
+      'sharpweave_den',
+      'hearth_hall',
+    ]);
     for (final piece in town.pieces.where((p) => p.row == 0)) {
       expect(piece.column, greaterThanOrEqualTo(1), reason: piece.id);
     }
@@ -49,8 +53,10 @@ void main() {
     final order = ['keldas_hall', 'academy', 'add_tower', 'banner_loft'];
     final a = CliffTown.build(order).pieces;
     final b = CliffTown.build(order).pieces;
-    expect([for (final p in a) '${p.id}@${p.row},${p.column}'],
-        [for (final p in b) '${p.id}@${p.row},${p.column}']);
+    expect(
+      [for (final p in a) '${p.id}@${p.row},${p.column}'],
+      [for (final p in b) '${p.id}@${p.row},${p.column}'],
+    );
   });
 
   test('a save from before the town builds its houses in order', () {
@@ -61,8 +67,12 @@ void main() {
     final later = session.copyWith(
       townOrder: ['keldas_hall', 'add_floor', 'hammersmith', 'add_tower'],
     );
-    expect(later.townPieces,
-        ['keldas_hall', 'add_floor', 'hammersmith', 'add_tower']);
+    expect(later.townPieces, [
+      'keldas_hall',
+      'add_floor',
+      'hammersmith',
+      'add_tower',
+    ]);
     final json = later.toJson();
     expect(PlayerSession.fromJson(json).townPieces, later.townPieces);
   });
@@ -75,34 +85,45 @@ void main() {
     expect(session.townPieces, ['keldas_hall', 'add_floor']);
   });
 
-  test('the watchtower is unique; storehouses and stairs grow with the town',
-      () {
-    expect(townAdditionLimit('add_tower', houseCount: 0), 1);
-    expect(townAdditionLimit('add_tower', houseCount: 9), 1);
-    expect(townAdditionLimit('add_store', houseCount: 0), 1);
-    expect(townAdditionLimit('add_store', houseCount: 4), 2);
-    expect(townAdditionLimit('add_stair', houseCount: 1), 1);
-    expect(townAdditionLimit('add_stair', houseCount: 2), 2);
-    // Plain rooms are free.
-    expect(townAdditionLimit('add_floor', houseCount: 0), isNull);
-    final pieces = ['harbor', 'add_tower', 'add_floor', 'add_floor'];
-    final tower =
-        townAdditionLimitOf('add_tower', pieces: pieces, houseCount: 1);
-    expect((tower.built, tower.limit, tower.atLimit), (1, 1, true));
-    final floor =
-        townAdditionLimitOf('add_floor', pieces: pieces, houseCount: 1);
-    expect((floor.built, floor.atLimit), (2, false));
-  });
+  test(
+    'the watchtower is unique; storehouses and stairs grow with the town',
+    () {
+      expect(townAdditionLimit('add_tower', houseCount: 0), 1);
+      expect(townAdditionLimit('add_tower', houseCount: 9), 1);
+      expect(townAdditionLimit('add_store', houseCount: 0), 1);
+      expect(townAdditionLimit('add_store', houseCount: 4), 2);
+      expect(townAdditionLimit('add_stair', houseCount: 1), 1);
+      expect(townAdditionLimit('add_stair', houseCount: 2), 2);
+      // Plain rooms are free.
+      expect(townAdditionLimit('add_floor', houseCount: 0), isNull);
+      final pieces = ['harbor', 'add_tower', 'add_floor', 'add_floor'];
+      final tower = townAdditionLimitOf(
+        'add_tower',
+        pieces: pieces,
+        houseCount: 1,
+      );
+      expect((tower.built, tower.limit, tower.atLimit), (1, 1, true));
+      final floor = townAdditionLimitOf(
+        'add_floor',
+        pieces: pieces,
+        houseCount: 1,
+      );
+      expect((floor.built, floor.atLimit), (2, false));
+    },
+  );
 
   test('a house is one of one', () {
     const built = CampWork(
-        houseId: 'harbor',
-        category: WorkCategory.sea,
-        tier: 1,
-        chapter: 1,
-        state: WorkState.built);
-    expect((built.limit.built, built.limit.limit, built.limit.atLimit),
-        (1, 1, true));
+      houseId: 'harbor',
+      category: WorkCategory.sea,
+      tier: 1,
+      chapter: 1,
+      state: WorkState.built,
+    );
+    expect(
+      (built.limit.built, built.limit.limit, built.limit.atLimit),
+      (1, 1, true),
+    );
   });
 
   testWidgets('the camp refuses an addition past its limit', (tester) async {
@@ -112,12 +133,16 @@ void main() {
     // Let the notifier's own first load finish before seeding the session.
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester
-        .runAsync(() => notifier.loadSession(PlayerSession.fromJson(const {
-              'gold': 1000,
-              'builtHouseIds': ['harbor'],
-            })));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson(const {
+          'gold': 1000,
+          'builtHouseIds': ['harbor'],
+        }),
+      ),
+    );
     await tester.runAsync(() => notifier.buildTownAddition('add_tower', 120));
     await tester.runAsync(() => notifier.buildTownAddition('add_tower', 120));
     final session = container.read(playerSessionProvider);
@@ -126,8 +151,11 @@ void main() {
     await tester.runAsync(() => notifier.buildTownAddition('add_floor', 40));
     await tester.runAsync(() => notifier.buildTownAddition('add_floor', 40));
     expect(
-        townPieceCount(
-            container.read(playerSessionProvider).townPieces, 'add_floor'),
-        2);
+      townPieceCount(
+        container.read(playerSessionProvider).townPieces,
+        'add_floor',
+      ),
+      2,
+    );
   });
 }

@@ -46,26 +46,32 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _table() =>
-    towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: _data)
-        .copyWith(
-            floor: 5,
-            coins: 20,
-            status: TowerStatus.choosing,
-            offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'second_wind'),
-          TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
-          TowerReward(TowerRewardKind.skill, id: 'void_blast'),
-        ]);
+    towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: _data,
+    ).copyWith(
+      floor: 5,
+      coins: 20,
+      status: TowerStatus.choosing,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'second_wind'),
+        TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
+        TowerReward(TowerRewardKind.skill, id: 'void_blast'),
+      ],
+    );
 
 final _full = TowerProgress(
-    marks: 214,
-    bestFloor: 23,
-    runs: 9,
-    wins: 3,
-    heatWon: 1,
-    unlocked: {for (final u in towerUnlocks) u.id},
-    perks: const {'purse', 'early_word'},
-    worn: const ['purse']);
+  marks: 214,
+  bestFloor: 23,
+  runs: 9,
+  wins: 3,
+  heatWon: 1,
+  unlocked: {for (final u in towerUnlocks) u.id},
+  perks: const {'purse', 'early_word'},
+  worn: const ['purse'],
+);
 
 /// The paper frame's ragged edge: the columns (in the sheet's pixels, median
 /// over the middle half of its height) before its first and after its last
@@ -95,8 +101,10 @@ Future<void> _loadFrameMargins() async {
   }
   left.sort();
   right.sort();
-  _frameMargins =
-      (left[left.length ~/ 2].toDouble(), right[right.length ~/ 2].toDouble());
+  _frameMargins = (
+    left[left.length ~/ 2].toDouble(),
+    right[right.length ~/ 2].toDouble(),
+  );
 }
 
 /// What a piece paints: the box of every descendant that draws a fill, a
@@ -109,7 +117,8 @@ Rect? _painted(RenderObject root) {
       final name = o is RenderCustomPaint
           ? '${o.painter.runtimeType} ${o.foregroundPainter.runtimeType}'
           : '';
-      final draws = '${o.runtimeType}' == '_RenderColoredBox' ||
+      final draws =
+          '${o.runtimeType}' == '_RenderColoredBox' ||
           o is RenderPhysicalShape ||
           o is RenderPhysicalModel ||
           o is RenderImage ||
@@ -127,8 +136,12 @@ Rect? _painted(RenderObject root) {
         if (o is RenderCustomPaint && name.contains('_WideFramePainter')) {
           // What the paper shows, not the box its ragged edge sits in.
           final scale = (o.painter as dynamic).scale as double;
-          r = Rect.fromLTRB(r.left + _frameMargins.$1 * scale, r.top,
-              r.right - _frameMargins.$2 * scale, r.bottom);
+          r = Rect.fromLTRB(
+            r.left + _frameMargins.$1 * scale,
+            r.top,
+            r.right - _frameMargins.$2 * scale,
+            r.bottom,
+          );
         }
         union = union == null ? r : union!.expandToInclude(r);
       }
@@ -155,8 +168,9 @@ String _label(Element e) {
 void main() {
   setUp(() => towerLooksTabOn = true);
   tearDown(() => towerLooksTabOn = false);
-  testWidgets('the Tower\'s snow rests on its elements, not on rules',
-      (tester) async {
+  testWidgets('the Tower\'s snow rests on its elements, not on rules', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await tester.runAsync(_loadFrameMargins);
     // The floor's own sky (v2.10.53) is whatever the seed gives; this guard is
@@ -178,14 +192,18 @@ void main() {
       Future<void> settle([int n = 12]) async {
         for (var i = 0; i < n; i++) {
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 30)));
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
           await tester.pump(const Duration(milliseconds: 100));
         }
       }
 
-      Future<void> open(String where, Widget screen,
-          {Map<String, Object> prefs = const {},
-          Future<void> Function()? act}) async {
+      Future<void> open(
+        String where,
+        Widget screen, {
+        Map<String, Object> prefs = const {},
+        Future<void> Function()? act,
+      }) async {
         final initial = <String, Object>{
           'app_language': lang.name,
           'tutorial_enabled': false,
@@ -205,13 +223,18 @@ void main() {
         addTearDown(c.dispose);
         await c.read(appLanguageProvider.notifier).setLanguage(lang);
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(UncontrolledProviderScope(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
             container: c,
             child: MaterialApp(
-                key: UniqueKey(),
-                theme: buildAppTheme(
-                    c.read(appPaletteProvider).schemeFor(Brightness.light)),
-                home: screen)));
+              key: UniqueKey(),
+              theme: buildAppTheme(
+                c.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: screen,
+            ),
+          ),
+        );
         await settle();
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
@@ -240,14 +263,18 @@ void main() {
           final right = edge.$1.dx < edge.$2.dx ? edge.$2.dx : edge.$1.dx;
           const lean = 1.5;
           if (left < painted.left - lean || right > painted.right + lean) {
-            problems.add('$id: the snow edge ${left.round()}-${right.round()} '
-                '(${(right - left).round()} px) is wider than what it rests '
-                'on, ${painted.left.round()}-${painted.right.round()} '
-                '(${painted.width.round()} px)');
+            problems.add(
+              '$id: the snow edge ${left.round()}-${right.round()} '
+              '(${(right - left).round()} px) is wider than what it rests '
+              'on, ${painted.left.round()}-${painted.right.round()} '
+              '(${painted.width.round()} px)',
+            );
           }
           if (painted.height < 16) {
-            problems.add('$id: a rule or a divider (${painted.height.round()}'
-                ' px high) holds snow');
+            problems.add(
+              '$id: a rule or a divider (${painted.height.round()}'
+              ' px high) holds snow',
+            );
           }
         }
         expect(seen, greaterThan(0), reason: '$tag $where: no snow edge seen');
@@ -255,59 +282,81 @@ void main() {
 
       // The door: marks panel, tab and button, a run to go on with, the
       // heat picker, the perk slot, Climb, the three bands.
-      await open('the door', const TowerStartScreen(), prefs: {
-        towerMarksPrefsKey: jsonEncode(_full.toJson()),
-        towerRunPrefsKey: jsonEncode(_table()
-            .copyWith(status: TowerStatus.climbing, offer: const []).toJson()),
-      });
+      await open(
+        'the door',
+        const TowerStartScreen(),
+        prefs: {
+          towerMarksPrefsKey: jsonEncode(_full.toJson()),
+          towerRunPrefsKey: jsonEncode(
+            _table()
+                .copyWith(status: TowerStatus.climbing, offer: const [])
+                .toJson(),
+          ),
+        },
+      );
       // The marks screen, each tab.
-      await open('the marks screen', const TowerMarksScreen(),
-          prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())});
+      await open(
+        'the marks screen',
+        const TowerMarksScreen(),
+        prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())},
+      );
       for (final tab in [1, 2]) {
-        await open('the marks screen tab $tab', const TowerMarksScreen(),
-            prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())},
-            act: () async {
-          await tester.tap(find.byKey(Key('tower_marks_tab_$tab')));
-          await settle();
-        });
+        await open(
+          'the marks screen tab $tab',
+          const TowerMarksScreen(),
+          prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())},
+          act: () async {
+            await tester.tap(find.byKey(Key('tower_marks_tab_$tab')));
+            await settle();
+          },
+        );
       }
       // A floor's card table.
-      await open('the card table', const TowerFloorScreen(),
-          prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())},
-          act: () async {
-        // The spoils sheet first, then the cards.
-        final take = find.text(lang == AppLanguage.fr ? 'Prendre' : 'Take');
-        if (take.evaluate().isNotEmpty) {
-          await tester.tap(take.first);
-          await settle();
-        }
-        final level = find.byType(LevelUpScreen);
-        if (level.evaluate().isNotEmpty) {
-          Navigator.of(tester.element(level)).pop();
-          await settle();
-        }
-      });
+      await open(
+        'the card table',
+        const TowerFloorScreen(),
+        prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())},
+        act: () async {
+          // The spoils sheet first, then the cards.
+          final take = find.text(lang == AppLanguage.fr ? 'Prendre' : 'Take');
+          if (take.evaluate().isNotEmpty) {
+            await tester.tap(take.first);
+            await settle();
+          }
+          final level = find.byType(LevelUpScreen);
+          if (level.evaluate().isNotEmpty) {
+            Navigator.of(tester.element(level)).pop();
+            await settle();
+          }
+        },
+      );
       // The end tally.
       await open(
-          'the end tally',
-          TowerEndScreen(
-              run: _table().copyWith(status: TowerStatus.dead, floor: 23),
-              progress: _full,
-              firstWinBonus: 20));
+        'the end tally',
+        TowerEndScreen(
+          run: _table().copyWith(status: TowerStatus.dead, floor: 23),
+          progress: _full,
+          firstWinBonus: 20,
+        ),
+      );
       // The end of a short climb by a new hero (a fight left at floor 2).
       await open(
-          'the end of a short climb',
-          TowerEndScreen(
-              run: _table().copyWith(status: TowerStatus.dead, floor: 2),
-              progress: const TowerProgress(),
-              firstWinBonus: 0));
+        'the end of a short climb',
+        TowerEndScreen(
+          run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+          progress: const TowerProgress(),
+          firstWinBonus: 0,
+        ),
+      );
       // The same, when the fight was left (the app closed mid-fight).
       await open(
-          'the end of a fight left',
-          TowerEndScreen(
-              run: _table().copyWith(status: TowerStatus.dead, floor: 2),
-              progress: const TowerProgress(marks: 1, bestFloor: 2, runs: 1),
-              fightLeft: true));
+        'the end of a fight left',
+        TowerEndScreen(
+          run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+          progress: const TowerProgress(marks: 1, bestFloor: 2, runs: 1),
+          fightLeft: true,
+        ),
+      );
     }
     expect(pieces, greaterThan(30), reason: 'the sweep saw too few pieces');
     expect(problems, isEmpty, reason: '\n${problems.take(12).join('\n')}');

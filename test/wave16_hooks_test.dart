@@ -25,29 +25,35 @@ Map<String, dynamic> _table(String name) =>
     jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
         as Map<String, dynamic>;
 
-PlayerSession _session(Map<String, dynamic> json) => PlayerSession.fromJson(
-    {'raceId': 'human', 'professionId': 'warrior', ...json});
+PlayerSession _session(Map<String, dynamic> json) => PlayerSession.fromJson({
+  'raceId': 'human',
+  'professionId': 'warrior',
+  ...json,
+});
 
 PlayerSession _roundTrip(PlayerSession s) => PlayerSession.fromJson(
-    jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+  jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+);
 
 AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
 
 Map<String, dynamic> _seaLines(String id) => {
-      '${id}_atSea': {
-        'companionID': id,
-        'trigger': 'atSea',
-        'lines': ['$id at sea, one', '$id at sea, two'],
-        'lines_fr': ['$id en mer, un', '$id en mer, deux'],
-      },
-    };
+  '${id}_atSea': {
+    'companionID': id,
+    'trigger': 'atSea',
+    'lines': ['$id at sea, one', '$id at sea, two'],
+    'lines_fr': ['$id en mer, un', '$id en mer, deux'],
+  },
+};
 
 void main() {
   group('the part of the day', () {
     test('each watch is a phase', () {
-      expect([for (var w = 0; w < 4; w++) dayPhaseOf(w)],
-          [DayPhase.dawn, DayPhase.day, DayPhase.dusk, DayPhase.night]);
+      expect(
+        [for (var w = 0; w < 4; w++) dayPhaseOf(w)],
+        [DayPhase.dawn, DayPhase.day, DayPhase.dusk, DayPhase.night],
+      );
       // Out of range is kept in it.
       expect(dayPhaseOf(9), DayPhase.night);
       expect(dayPhaseOf(-1), DayPhase.dawn);
@@ -66,9 +72,9 @@ void main() {
       final notifier = PlayerSessionNotifier();
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await notifier.loadSession(_session({'day': 2, 'watch': 1}));
-      final container = ProviderContainer(overrides: [
-        playerSessionProvider.overrideWith((ref) => notifier),
-      ]);
+      final container = ProviderContainer(
+        overrides: [playerSessionProvider.overrideWith((ref) => notifier)],
+      );
       addTearDown(container.dispose);
       expect(container.read(dayPhaseProvider), DayPhase.day);
       int watch() => container.read(playerSessionProvider).watch;
@@ -91,13 +97,19 @@ void main() {
       ];
       expect(bosses, isNotEmpty);
       for (final id in bosses) {
-        expect(hasEntranceCard(id, enemies[id] as Map<String, dynamic>), isTrue,
-            reason: id);
+        expect(
+          hasEntranceCard(id, enemies[id] as Map<String, dynamic>),
+          isTrue,
+          reason: id,
+        );
       }
       expect(
-          hasEntranceCard(
-              'slum_thug', enemies['slum_thug'] as Map<String, dynamic>),
-          isFalse);
+        hasEntranceCard(
+          'slum_thug',
+          enemies['slum_thug'] as Map<String, dynamic>,
+        ),
+        isFalse,
+      );
     });
 
     test('a foe marked entranceCard has one', () {
@@ -113,8 +125,9 @@ void main() {
   group('a word at sea', () {
     test('a kind a record may have, silent with no lines', () {
       expect(remarkTriggerOptions, contains('atSea'));
-      final said = momentRemark(RemarkBook.empty, const RemarkMemory(),
-          const ['maren'], RemarkKind.atSea);
+      final said = momentRemark(RemarkBook.empty, const RemarkMemory(), const [
+        'maren',
+      ], RemarkKind.atSea);
       expect(said.remark, isNull);
     });
 
@@ -131,30 +144,37 @@ void main() {
       expect(_session({}).toJson().containsKey('seaRemarkChapter'), isFalse);
     });
 
-    testWidgets('speakUpAtSea speaks once a chapter, and waits for lines',
-        (tester) async {
+    testWidgets('speakUpAtSea speaks once a chapter, and waits for lines', (
+      tester,
+    ) async {
       late PlayerSessionNotifier notifier;
       await tester.runAsync(() async {
         SharedPreferences.setMockInitialValues({});
         notifier = PlayerSessionNotifier();
         await Future<void>.delayed(const Duration(milliseconds: 200));
-        await notifier.loadSession(_session({
-          'recruitedAllies': [_ally('maren').toJson()],
-          'activeAllyIds': ['maren'],
-        }));
+        await notifier.loadSession(
+          _session({
+            'recruitedAllies': [_ally('maren').toJson()],
+            'activeAllyIds': ['maren'],
+          }),
+        );
       });
       var book = RemarkBook.empty;
       late WidgetRef widgetRef;
-      await tester.pumpWidget(ProviderScope(
-        overrides: [
-          playerSessionProvider.overrideWith((ref) => notifier),
-          remarkBookProvider.overrideWith((ref) => book),
-        ],
-        child: Consumer(builder: (context, ref, _) {
-          widgetRef = ref;
-          return const SizedBox();
-        }),
-      ));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            playerSessionProvider.overrideWith((ref) => notifier),
+            remarkBookProvider.overrideWith((ref) => book),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) {
+              widgetRef = ref;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
 
       // No lines yet: silent, and the chapter's turn is not used.
       expect(speakUpAtSea(widgetRef, chapter: 3), isNull);
@@ -194,23 +214,30 @@ void main() {
       'compact',
       'mire',
       'crows',
-      'penitents'
+      'penitents',
     ];
-    PoliticsState all(int power) => PoliticsState.empty
-        .copyWith(power: {for (final id in mains) id: power});
+    PoliticsState all(int power) => PoliticsState.empty.copyWith(
+      power: {for (final id in mains) id: power},
+    );
 
     test('the strongest main clan', () {
       expect(strongestPower(PoliticsState.empty, data), 60); // the Dominion
       expect(strongestPower(all(30), data), 30);
       expect(
-          strongestPower(
-              all(30).copyWith(power: {...all(30).power, 'mire': 77}), data),
-          77);
+        strongestPower(
+          all(30).copyWith(power: {...all(30).power, 'mire': 77}),
+          data,
+        ),
+        77,
+      );
       // A minor holder doesn't count.
       expect(
-          strongestPower(
-              all(30).copyWith(power: {...all(30).power, 'kindly': 90}), data),
-          30);
+        strongestPower(
+          all(30).copyWith(power: {...all(30).power, 'kindly': 90}),
+          data,
+        ),
+        30,
+      );
     });
 
     test('a condition read, held when some clan is that strong', () {
@@ -220,12 +247,18 @@ void main() {
       final world = CoastWorld(data: data, chapter: 7);
       expect(conditions.holds(world, const [], all(49)), isFalse);
       expect(
-          conditions.holds(world, const [],
-              all(49).copyWith(power: {...all(49).power, 'crows': 50})),
-          isTrue);
+        conditions.holds(
+          world,
+          const [],
+          all(49).copyWith(power: {...all(49).power, 'crows': 50}),
+        ),
+        isTrue,
+      );
       expect(EventConditions.fromJson(const {}).anyPowerAtLeast, isNull);
-      expect(EventConditions.fromJson(const {}).holds(world, const [], all(0)),
-          isTrue);
+      expect(
+        EventConditions.fromJson(const {}).holds(world, const [], all(0)),
+        isTrue,
+      );
     });
 
     test('a variant written with it: full size, else the fallback', () {
@@ -244,8 +277,10 @@ void main() {
           .firstWhere((v) => v.conditions.holds(world, const [], p))
           .news;
       expect(news(all(40)), 'half');
-      expect(news(all(40).copyWith(power: {...all(40).power, 'vigil': 60})),
-          'full');
+      expect(
+        news(all(40).copyWith(power: {...all(40).power, 'vigil': 60})),
+        'full',
+      );
     });
   });
 }

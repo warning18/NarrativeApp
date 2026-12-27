@@ -18,10 +18,11 @@ void main() {
 
   test('an implicit animation does not carry a duration of its own', () {
     final implicit = RegExp(
-        'Animated(Opacity|Switcher|Container|Rotation|Positioned|Size|Align|'
-        r'Padding|Scale|Slide|CrossFade|DefaultTextStyle)\(\s*'
-        r'(?:[^()]|\([^()]*\))*?duration:\s*(?:const\s+)?Duration\(milliseconds:\s*(\d+)\)',
-        multiLine: true);
+      'Animated(Opacity|Switcher|Container|Rotation|Positioned|Size|Align|'
+      r'Padding|Scale|Slide|CrossFade|DefaultTextStyle)\(\s*'
+      r'(?:[^()]|\([^()]*\))*?duration:\s*(?:const\s+)?Duration\(milliseconds:\s*(\d+)\)',
+      multiLine: true,
+    );
     final own = <String>[];
     for (final f in Directory('lib').listSync(recursive: true)) {
       if (f is! File || !f.path.endsWith('.dart')) continue;
@@ -31,7 +32,10 @@ void main() {
         if (int.parse(m.group(2)!) <= 520) own.add('${f.path}: ${m.group(1)}');
       }
     }
-    expect(own, isEmpty,
-        reason: 'use Motion.fast / base / slow for a UI transition');
+    expect(
+      own,
+      isEmpty,
+      reason: 'use Motion.fast / base / slow for a UI transition',
+    );
   });
 }

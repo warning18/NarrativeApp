@@ -15,8 +15,9 @@ import 'package:narrative_data_app/widgets/road_panel.dart';
 import 'dart:math';
 
 void main() {
-  testWidgets('the die lands on pilgrims, and the rations are shared',
-      (tester) async {
+  testWidgets('the die lands on pilgrims, and the rations are shared', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     const camp = FateContext(
       chapter: 4,
@@ -27,39 +28,47 @@ void main() {
       rumorPlaceIds: [],
     );
     const roll = FateRoll(
-        faceIndex: 1, face: FateFace.visitor, visitor: FateVisitor.pilgrims);
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => CampFateDialog(
-                  fateContext: camp,
-                  roll: roll,
-                  random: Random(1),
-                  restedLine: 'Day 12 begins.',
+      faceIndex: 1,
+      face: FateFace.visitor,
+      visitor: FateVisitor.pilgrims,
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => CampFateDialog(
+                    fateContext: camp,
+                    roll: roll,
+                    random: Random(1),
+                    restedLine: 'Day 12 begins.',
+                  ),
                 ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(() async {
       // The notifier reads its save first; the test's session goes over it.
       final notifier = container.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 500,
-        'provisions': 8,
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'gold': 500,
+          'provisions': 8,
+        }),
+      );
     });
 
     await tester.tap(find.text('open'));
@@ -75,11 +84,14 @@ void main() {
     expect(find.textContaining('Three pilgrims'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('fate_choice_shareRations')));
-    for (var i = 0;
-        i < 20 && find.textContaining('They eat in silence').evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 20 && find.textContaining('They eat in silence').evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     final session = container.read(playerSessionProvider);
@@ -94,8 +106,9 @@ void main() {
     expect(find.text('The fate die'), findsNothing);
   });
 
-  testWidgets('back waits for the night; a double tap hands over once',
-      (tester) async {
+  testWidgets('back waits for the night; a double tap hands over once', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     const camp = FateContext(
       chapter: 4,
@@ -106,41 +119,49 @@ void main() {
       rumorPlaceIds: [],
     );
     const roll = FateRoll(
-        faceIndex: 1, face: FateFace.visitor, visitor: FateVisitor.deserter);
+      faceIndex: 1,
+      face: FateFace.visitor,
+      visitor: FateVisitor.deserter,
+    );
     List<Object?>? closedWith;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                closedWith = await showDialog<List<Object?>>(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (_) => CampFateDialog(
-                    fateContext: camp,
-                    roll: roll,
-                    random: Random(1),
-                  ),
-                );
-              },
-              child: const Text('open'),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  closedWith = await showDialog<List<Object?>>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => CampFateDialog(
+                      fateContext: camp,
+                      roll: roll,
+                      random: Random(1),
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(() async {
       // The notifier reads its save first; the test's session goes over it.
       final notifier = container.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 100,
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'gold': 100,
+        }),
+      );
     });
 
     await tester.tap(find.text('open'));
@@ -162,12 +183,15 @@ void main() {
     // Two quick taps: the bounty is paid, and the alignment lost, once.
     await tester.tap(handOver);
     await tester.tap(handOver, warnIfMissed: false);
-    for (var i = 0;
-        i < 20 &&
-            find.byKey(const ValueKey('fate_sleep_button')).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 20 &&
+          find.byKey(const ValueKey('fate_sleep_button')).evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     final session = container.read(playerSessionProvider);
@@ -183,37 +207,43 @@ void main() {
 
   testWidgets('two quick taps on Rest rest one night', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => ElevatedButton(
-              onPressed: () =>
-                  restTheNight(context, ref, message: 'A night by the fire.'),
-              child: const Text('rest'),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) => ElevatedButton(
+                onPressed: () =>
+                    restTheNight(context, ref, message: 'A night by the fire.'),
+                child: const Text('rest'),
+              ),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(() async {
       // The notifier reads its save first; the test's session goes over it.
       final notifier = container.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'day': 4,
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'day': 4,
+        }),
+      );
     });
 
     await tester.tap(find.text('rest'));
     await tester.tap(find.text('rest'));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(container.read(playerSessionProvider).day, 5);
@@ -224,7 +254,8 @@ void main() {
     await tester.tap(find.text('rest'));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(container.read(playerSessionProvider).day, 6);

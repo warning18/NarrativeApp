@@ -57,17 +57,18 @@ void main() {
       for (var floor = 2; floor < 29; floor++) {
         if (floor % 5 == 0) continue;
         final start = towerStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                events: towerEventsLive,
-                data: data)
-            .copyWith(floor: floor);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          data: data,
+        ).copyWith(floor: floor);
         final run = start.copyWith(health: towerHeroOf(start, data).maxHealth);
         final landed = towerPick(
-            towerAfterFight(run, data, won: true, healthLeft: run.health),
-            data,
-            null);
+          towerAfterFight(run, data, won: true, healthLeft: run.health),
+          data,
+          null,
+        );
         if (towerStoreKindOf(landed) == TowerEventKind.bargain) return landed;
       }
     }
@@ -80,13 +81,13 @@ void main() {
     for (var seed = 1; seed < 400; seed++) {
       for (var floor = 2; floor < 28; floor++) {
         final run = towerStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                events: towerEventsLive,
-                rules: 4,
-                data: data)
-            .copyWith(floor: floor);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          rules: 4,
+          data: data,
+        ).copyWith(floor: floor);
         if (towerEventKindOf(run) == kind) {
           return run.copyWith(health: towerHeroOf(run, data).maxHealth);
         }
@@ -96,7 +97,11 @@ void main() {
   }
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, double width, String lang) async {
+    WidgetTester tester,
+    TowerRun run,
+    double width,
+    String lang,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -105,15 +110,22 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(width, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await _settle(tester, 30);
     await dismissPopins(tester);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -135,8 +147,9 @@ void main() {
     (TowerEventKind.bargain, 'tower_bargain_accept'),
   ]) {
     for (final (width, lang) in [(412.0, 'en'), (360.0, 'fr')]) {
-      testWidgets('${kind.name}: a sheet on arrival ($width $lang)',
-          (tester) async {
+      testWidgets('${kind.name}: a sheet on arrival ($width $lang)', (
+        tester,
+      ) async {
         final run = floorOf(kind);
         await boot(tester, run, width, lang);
         expect(find.byKey(const Key('tower_event_modal')), findsOneWidget);
@@ -149,8 +162,9 @@ void main() {
     }
   }
 
-  testWidgets('a setback: a line before the fight, one button after it',
-      (tester) async {
+  testWidgets('a setback: a line before the fight, one button after it', (
+    tester,
+  ) async {
     final run = floorOf(TowerEventKind.test);
     final c = await boot(tester, run, 412, 'en');
     // Before the fight: the line, no sheet.

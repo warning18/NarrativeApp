@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -27,21 +28,20 @@ void main() {
   /// What the player sees a card to be: a skill (a rank-up raises the skill
   /// it names), a die, a spell, a clan's oath.
   String gift(TowerReward c) => switch (c.kind) {
-        TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
-        TowerRewardKind.die => 'die:${c.id}',
-        TowerRewardKind.spell => 'spell:${c.id}',
-        TowerRewardKind.clanOath => 'oath:${c.id}',
-        // Rules 2's loot cards (Core's rules PR) and rules 4's gamble and
-        // stat pick: never on these tables.
-        TowerRewardKind.gear ||
-        TowerRewardKind.bundle ||
-        TowerRewardKind.purse ||
-        TowerRewardKind.gamble ||
-        TowerRewardKind.statPick ||
-        TowerRewardKind.rare ||
-        TowerRewardKind.fuse =>
-          '${c.kind.name}:${c.id}:${c.amount}',
-      };
+    TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+    TowerRewardKind.die => 'die:${c.id}',
+    TowerRewardKind.spell => 'spell:${c.id}',
+    TowerRewardKind.clanOath => 'oath:${c.id}',
+    // Rules 2's loot cards (Core's rules PR) and rules 4's gamble and
+    // stat pick: never on these tables.
+    TowerRewardKind.gear ||
+    TowerRewardKind.bundle ||
+    TowerRewardKind.purse ||
+    TowerRewardKind.gamble ||
+    TowerRewardKind.statPick ||
+    TowerRewardKind.rare ||
+    TowerRewardKind.fuse => '${c.kind.name}:${c.id}:${c.amount}',
+  };
 
   final problems = <String>[];
   var tables = 0;
@@ -55,11 +55,10 @@ void main() {
     final seen = <String>{};
     for (final c in cards) {
       if (!seen.add(gift(c))) {
-        problems.add('$where: ${[
-          for (final x in cards)
-            '${x.kind.name}:${x.id}'
-                '${x.clan.isEmpty ? '' : '@${x.clan}'}'
-        ].join(', ')}');
+        problems.add(
+          '$where: ${[for (final x in cards) '${x.kind.name}:${x.id}'
+                '${x.clan.isEmpty ? '' : '@${x.clan}'}'].join(', ')}',
+        );
         return;
       }
     }
@@ -68,39 +67,53 @@ void main() {
   void climb(int seed, TowerProgress progress, int heat) {
     var decision = 0;
     playTowerRun(
-        seed: seed,
-        data: data,
-        progress: progress,
-        events: towerEventsLive,
-        heat: heat,
-        choice: (run) {
-          decision++;
-          final tag = 'seed $seed heat $heat floor ${run.floor}';
-          // The offer the bot is dealt.
-          check('$tag, the offer', run.offer);
-          // The other tables this hero could be dealt on this floor: forced
-          // clans' offers (several draws), a boon, the stall's boon.
-          final hero = towerHeroOf(run, data);
-          if (run.clanPool.isNotEmpty) {
-            for (var i = 0; i < 4; i++) {
-              final cards = towerRunOfferFor(run, data, run.floor, hero,
-                  clansDue: true,
-                  random: Random(seed * 100 + decision * 7 + i));
-              if (cards.any((c) => c.clan.isNotEmpty)) clanTables++;
-              check('$tag, a clans\' offer (draw $i)', cards);
-            }
+      seed: seed,
+      data: data,
+      progress: progress,
+      events: towerEventsLive,
+      heat: heat,
+      choice: (run) {
+        decision++;
+        final tag = 'seed $seed heat $heat floor ${run.floor}';
+        // The offer the bot is dealt.
+        check('$tag, the offer', run.offer);
+        // The other tables this hero could be dealt on this floor: forced
+        // clans' offers (several draws), a boon, the stall's boon.
+        final hero = towerHeroOf(run, data);
+        if (run.clanPool.isNotEmpty) {
+          for (var i = 0; i < 4; i++) {
+            final cards = towerRunOfferFor(
+              run,
+              data,
+              run.floor,
+              hero,
+              clansDue: true,
+              random: Random(seed * 100 + decision * 7 + i),
+            );
+            if (cards.any((c) => c.clan.isNotEmpty)) clanTables++;
+            check('$tag, a clans\' offer (draw $i)', cards);
           }
-          for (var i = 0; i < 3; i++) {
-            check(
-                '$tag, a boon (draw $i)',
-                towerRunOfferFor(run, data, run.floor, hero,
-                    boon: true,
-                    random: Random(seed * 100 + decision * 11 + i)));
-          }
-          check('$tag, the stall\'s boon',
-              towerStallBoonFor(run, data, run.floor, hero));
-          return towerBotChoice(run, clans: data.clans);
-        });
+        }
+        for (var i = 0; i < 3; i++) {
+          check(
+            '$tag, a boon (draw $i)',
+            towerRunOfferFor(
+              run,
+              data,
+              run.floor,
+              hero,
+              boon: true,
+              random: Random(seed * 100 + decision * 11 + i),
+            ),
+          );
+        }
+        check(
+          '$tag, the stall\'s boon',
+          towerStallBoonFor(run, data, run.floor, hero),
+        );
+        return towerBotChoice(run, clans: data.clans);
+      },
+    );
   }
 
   test('no table of the Tower holds the same gift twice', () {
@@ -116,8 +129,12 @@ void main() {
     expect(tables, greaterThan(1000));
     expect(clanTables, greaterThan(200), reason: 'too few clans\' offers');
     expect(threeCardTables, greaterThan(400));
-    expect(problems, isEmpty,
-        reason: '${problems.length} tables with a repeated gift, e.g.\n'
-            '${problems.take(8).join('\n')}');
+    expect(
+      problems,
+      isEmpty,
+      reason:
+          '${problems.length} tables with a repeated gift, e.g.\n'
+          '${problems.take(8).join('\n')}',
+    );
   }, timeout: const Timeout(Duration(minutes: 8)));
 }

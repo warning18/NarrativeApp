@@ -59,8 +59,7 @@ ContextRule contextRuleFor({
     FightStage.waves ||
     FightStage.cliffs ||
     FightStage.shipDeck ||
-    FightStage.hall =>
-      ContextRule.risingWater,
+    FightStage.hall => ContextRule.risingWater,
     _ => ContextRule.tide,
   };
 }
@@ -98,33 +97,43 @@ int waterLevel(int round) =>
 extension ContextRuleEffects on ContextRule {
   /// How far this rule has risen in [round] (0: not yet).
   int levelAt(int round) => switch (this) {
-        ContextRule.tide => tideLevel(round),
-        ContextRule.risingWater => waterLevel(round),
-        ContextRule.still => 0,
-        _ => risingLevel(round),
-      };
+    ContextRule.tide => tideLevel(round),
+    ContextRule.risingWater => waterLevel(round),
+    ContextRule.still => 0,
+    _ => risingLevel(round),
+  };
 
   /// [damage] of [element], struck in [round] by the party ([byParty]) or
   /// an enemy ([bossFight]: a boss is in the fight; [enemyTideCap]: the
   /// level the enemies' Tide stops at, see fightTideCap): the Tide's, then
   /// the place's.
-  int blow(int damage, int round,
-      {required bool byParty,
-      String element = 'None',
-      bool bossFight = false,
-      int? enemyTideCap}) {
+  int blow(
+    int damage,
+    int round, {
+    required bool byParty,
+    String element = 'None',
+    bool bossFight = false,
+    int? enemyTideCap,
+  }) {
     if (damage <= 0 || this == ContextRule.still) return damage;
-    final tided = tideDamage(damage, round,
-        byParty: byParty, bossFight: bossFight, enemyCap: enemyTideCap);
+    final tided = tideDamage(
+      damage,
+      round,
+      byParty: byParty,
+      bossFight: bossFight,
+      enemyCap: enemyTideCap,
+    );
     return switch (this) {
-      ContextRule.risingWater => (tided *
-              (1 +
-                  (byParty ? waterBlowStep : waterEnemyStep) *
-                      waterLevel(round)))
-          .round(),
-      ContextRule.sanctified => element == 'Light'
-          ? (tided * (1 + sanctifiedLightStep * risingLevel(round))).round()
-          : tided,
+      ContextRule.risingWater =>
+        (tided *
+                (1 +
+                    (byParty ? waterBlowStep : waterEnemyStep) *
+                        waterLevel(round)))
+            .round(),
+      ContextRule.sanctified =>
+        element == 'Light'
+            ? (tided * (1 + sanctifiedLightStep * risingLevel(round))).round()
+            : tided,
       _ => tided,
     };
   }
@@ -163,13 +172,13 @@ extension ContextRuleEffects on ContextRule {
   /// The l10n key stem of the rule's log lines (`context_<stem>_omen`,
   /// `context_<stem>_log`); null for the Tide, which has its own.
   String? get logStem => switch (this) {
-        ContextRule.tide || ContextRule.still => null,
-        ContextRule.townGuards => 'guards',
-        ContextRule.marshMist => 'mist',
-        ContextRule.desertHeat => 'heat',
-        ContextRule.risingWater => 'water',
-        ContextRule.sanctified => 'holy',
-      };
+    ContextRule.tide || ContextRule.still => null,
+    ContextRule.townGuards => 'guards',
+    ContextRule.marshMist => 'mist',
+    ContextRule.desertHeat => 'heat',
+    ContextRule.risingWater => 'water',
+    ContextRule.sanctified => 'holy',
+  };
 }
 
 /// [health] after the ground took [amount]: never under 1.
@@ -213,12 +222,12 @@ bool reinforcementsCome(int round, {bool bossFight = false}) =>
 /// before they come).
 int allyStrike(int enemyMax, int round, {bool bossFight = false}) =>
     reinforcementsCome(round, bossFight: bossFight)
-        ? max(1, (enemyMax * _allyShare).round())
-        : 0;
+    ? max(1, (enemyMax * _allyShare).round())
+    : 0;
 
 /// What the holder's people strike a party member of [partyMax] health
 /// for in [round] (0 before they come).
 int foeStrike(int partyMax, int round, {bool bossFight = false}) =>
     reinforcementsCome(round, bossFight: bossFight)
-        ? max(1, (partyMax * _foeShare).round())
-        : 0;
+    ? max(1, (partyMax * _foeShare).round())
+    : 0;

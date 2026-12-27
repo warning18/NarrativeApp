@@ -10,6 +10,7 @@ import 'package:narrative_data_app/data/city_camera.dart';
 import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -24,16 +25,18 @@ void main() {
     usePhone(tester, const Size(390, 760));
     final camera = CityChartCamera();
     addTearDown(camera.dispose);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: CityChartView(
-          chart: chart,
-          look: MapLook.night,
-          animate: false,
-          camera: camera,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CityChartView(
+            chart: chart,
+            look: MapLook.night,
+            animate: false,
+            camera: camera,
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
     // The whole city at first.
@@ -41,8 +44,13 @@ void main() {
     expect(camera.fullZoom.value, isFalse);
 
     final district = chart.districts.first;
-    camera.show(CityCameraShot.arrival(district.id,
-        partyAt: district.box.center, jump: true));
+    camera.show(
+      CityCameraShot.arrival(
+        district.id,
+        partyAt: district.box.center,
+        jump: true,
+      ),
+    );
     await tester.pump();
     await tester.pump();
     final arrived = camera.zoom;
@@ -68,15 +76,17 @@ void main() {
     usePhone(tester, const Size(390, 760));
     final camera = CityChartCamera();
     addTearDown(camera.dispose);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: CityChartView(
-          chart: chart,
-          look: MapLook.night,
-          camera: camera,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CityChartView(
+            chart: chart,
+            look: MapLook.night,
+            camera: camera,
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump();
     final district = chart.districts.first;
     camera.show(CityCameraShot.arrival(district.id));

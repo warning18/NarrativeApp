@@ -6,6 +6,7 @@ import 'tower_clans_open.dart' show towerUnlockOffered;
 import 'tower_mastery.dart'
     show towerFavourOf, towerMasteryOldWinPoints, towerMasteryPointsOf;
 import 'tower_early.dart' show towerEarlyEmbersFloor;
+
 import 'dart:math';
 
 import 'tower_coins.dart';
@@ -53,92 +54,103 @@ class TowerProgress {
     // calling that has won at the top rank 2's points (the user's
     // decision); the others start at none.
     if (json.containsKey('mastery')) return read;
-    return read.copyWith(mastery: {
-      for (final MapEntry(:key, :value) in read.heatWonBy.entries)
-        if (value >= 0) key: towerMasteryOldWinPoints,
-    });
+    return read.copyWith(
+      mastery: {
+        for (final MapEntry(:key, :value) in read.heatWonBy.entries)
+          if (value >= 0) key: towerMasteryOldWinPoints,
+      },
+    );
   }
 
   factory TowerProgress._withHeatWonBy(Map<String, dynamic> json) {
     final read = TowerProgress._fromJson(json);
     final by = json['heatWonBy'];
     if (by is Map) {
-      return read.copyWith(heatWonBy: {
-        for (final e in by.entries)
-          if (e.value is num)
-            e.key.toString(): (e.value as num).toInt().clamp(0, towerHeatMax),
-      });
+      return read.copyWith(
+        heatWonBy: {
+          for (final e in by.entries)
+            if (e.value is num)
+              e.key.toString(): (e.value as num).toInt().clamp(0, towerHeatMax),
+        },
+      );
     }
     // A save from before the record per calling (R6): it never kept which
     // calling won, so every calling open now takes the old heatWon.
     if (read.heatWon < 0) return read;
     return read.copyWith(
-        heatWonBy: {for (final p in read.professions) p: read.heatWon});
+      heatWonBy: {for (final p in read.professions) p: read.heatWon},
+    );
   }
 
   factory TowerProgress._fromJson(Map<String, dynamic> json) => TowerProgress(
-        carteBest: {
-          for (final MapEntry(:key, :value)
-              in ((json['carteBest'] as Map?) ?? const {}).entries)
-            if (value is num) key.toString(): value.toInt(),
-        },
-        mastery: _intMap(json['mastery']),
-        favour: _intMap(json['favour']),
-        kills: _intMap(json['kills']),
-        lastAntagonised: {
-          for (final k in (json['lastAntagonised'] as List?) ?? const [])
-            k.toString(),
-        },
-        carteWon: {
-          for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
-        },
-        // Early Embers (tower_early.dart): a save from before it opens Embers
-        // when it has beaten the floor-10 boss (its best floor above it; the
-        // user's decision of 4 December 2026).
-        clansRefunded: json['clansRefunded'] == true,
-        callingsRefunded: json['callingsRefunded'] == true,
-        firstWinSettled: json['firstWinSettled'] == true,
-        embersOpen: json['embersOpen'] == true ||
-            ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
-        marks: (json['marks'] as num?)?.toInt() ?? 0,
-        unlocked: {
-          for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
-        },
-        bestFloor: (json['bestFloor'] as num?)?.toInt() ?? 0,
-        runs: (json['runs'] as num?)?.toInt() ?? 0,
-        wins: (json['wins'] as num?)?.toInt() ?? 0,
-        // The Green Descent (tower_descent.dart): absent, none yet.
-        bestDepth: (json['bestDepth'] as num?)?.toInt() ?? 0,
-        descentRuns: (json['descentRuns'] as num?)?.toInt() ?? 0,
-        descentWins: (json['descentWins'] as num?)?.toInt() ?? 0,
-        descentHeatWon: ((json['descentHeatWon'] as num?)?.toInt() ?? -1)
-            .clamp(-1, towerHeatMax),
-        // A save from before Heat (v2.9.0): its wins were all at heat 0, so
-        // one with a win opens Heat 1 at once.
-        heatWon: ((json['heatWon'] as num?)?.toInt() ??
+    carteBest: {
+      for (final MapEntry(:key, :value)
+          in ((json['carteBest'] as Map?) ?? const {}).entries)
+        if (value is num) key.toString(): value.toInt(),
+    },
+    mastery: _intMap(json['mastery']),
+    favour: _intMap(json['favour']),
+    kills: _intMap(json['kills']),
+    lastAntagonised: {
+      for (final k in (json['lastAntagonised'] as List?) ?? const [])
+        k.toString(),
+    },
+    carteWon: {
+      for (final k in (json['carteWon'] as List?) ?? const []) k.toString(),
+    },
+    // Early Embers (tower_early.dart): a save from before it opens Embers
+    // when it has beaten the floor-10 boss (its best floor above it; the
+    // user's decision of 4 December 2026).
+    clansRefunded: json['clansRefunded'] == true,
+    callingsRefunded: json['callingsRefunded'] == true,
+    firstWinSettled: json['firstWinSettled'] == true,
+    embersOpen:
+        json['embersOpen'] == true ||
+        ((json['bestFloor'] as num?)?.toInt() ?? 0) > towerEarlyEmbersFloor,
+    marks: (json['marks'] as num?)?.toInt() ?? 0,
+    unlocked: {
+      for (final u in (json['unlocked'] as List?) ?? const []) u.toString(),
+    },
+    bestFloor: (json['bestFloor'] as num?)?.toInt() ?? 0,
+    runs: (json['runs'] as num?)?.toInt() ?? 0,
+    wins: (json['wins'] as num?)?.toInt() ?? 0,
+    // The Green Descent (tower_descent.dart): absent, none yet.
+    bestDepth: (json['bestDepth'] as num?)?.toInt() ?? 0,
+    descentRuns: (json['descentRuns'] as num?)?.toInt() ?? 0,
+    descentWins: (json['descentWins'] as num?)?.toInt() ?? 0,
+    descentHeatWon: ((json['descentHeatWon'] as num?)?.toInt() ?? -1).clamp(
+      -1,
+      towerHeatMax,
+    ),
+    // A save from before Heat (v2.9.0): its wins were all at heat 0, so
+    // one with a win opens Heat 1 at once.
+    heatWon:
+        ((json['heatWon'] as num?)?.toInt() ??
                 (((json['wins'] as num?)?.toInt() ?? 0) > 0 ? 0 : -1))
             .clamp(-1, towerHeatMax),
-        // The Tower's own (#1801): absent in a save from before, [heatWon].
-        towerHeatWon:
-            (json['towerHeatWon'] as num?)?.toInt().clamp(-1, towerHeatMax),
-        // The marks shop (v2.10.0): absent in a save from before, none.
-        perks: {
-          for (final p in (json['perks'] as List?) ?? const [])
-            if (towerPerkOf(p.toString()) != null) p.toString(),
-        },
-        worn: towerWornPerks([
-          for (final p in (json['worn'] as List?) ?? const []) p.toString(),
-        ]),
-        trims: {
-          for (final t in (json['trims'] as List?) ?? const [])
-            if (towerTrimOf(t.toString()) != null) t.toString(),
-        },
-        trim: json['trim']?.toString(),
-        // The death recap (tower_recap.dart): absent in a save from before,
-        // none; one that can't be read, none.
-        lastClimb: _lastClimbOf(json['lastClimb']),
-        lastHint: json['lastHint']?.toString() ?? '',
-      );
+    // The Tower's own (#1801): absent in a save from before, [heatWon].
+    towerHeatWon: (json['towerHeatWon'] as num?)?.toInt().clamp(
+      -1,
+      towerHeatMax,
+    ),
+    // The marks shop (v2.10.0): absent in a save from before, none.
+    perks: {
+      for (final p in (json['perks'] as List?) ?? const [])
+        if (towerPerkOf(p.toString()) != null) p.toString(),
+    },
+    worn: towerWornPerks([
+      for (final p in (json['worn'] as List?) ?? const []) p.toString(),
+    ]),
+    trims: {
+      for (final t in (json['trims'] as List?) ?? const [])
+        if (towerTrimOf(t.toString()) != null) t.toString(),
+    },
+    trim: json['trim']?.toString(),
+    // The death recap (tower_recap.dart): absent in a save from before,
+    // none; one that can't be read, none.
+    lastClimb: _lastClimbOf(json['lastClimb']),
+    lastHint: json['lastHint']?.toString() ?? '',
+  );
 
   static TowerRun? _lastClimbOf(Object? json) {
     if (json is! Map) return null;
@@ -200,9 +212,10 @@ class TowerProgress {
   int get clansRefund => clansRefunded
       ? 0
       : towerUnlocks
-          .where(
-              (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id))
-          .fold<int>(0, (n, u) => n + u.cost);
+            .where(
+              (u) => u.kind == TowerUnlockKind.clan && unlocked.contains(u.id),
+            )
+            .fold<int>(0, (n, u) => n + u.cost);
 
   /// This record with the clans' marks given back once ([clansRefund]):
   /// the clans stay owned (they no longer gate anything), the flag set.
@@ -222,9 +235,12 @@ class TowerProgress {
   int get callingsRefund => callingsRefunded
       ? 0
       : towerUnlocks
-          .where((u) =>
-              u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
-          .fold<int>(0, (n, u) => n + u.cost);
+            .where(
+              (u) =>
+                  u.kind == TowerUnlockKind.profession &&
+                  unlocked.contains(u.id),
+            )
+            .fold<int>(0, (n, u) => n + u.cost);
 
   /// This record with the callings' marks given back once
   /// ([callingsRefund]): the callings stay owned (every calling is open
@@ -251,7 +267,8 @@ class TowerProgress {
     final towerWins = wins - descentWins;
     // A save from before the Tower's own record (#1801) reads [heatWon] for
     // it, which may be a Descent's.
-    final towerHeatKnown = descentWins == 0 ||
+    final towerHeatKnown =
+        descentWins == 0 ||
         towerHeatWon < heatWon ||
         (descentHeatWon >= 0 && towerHeatWon > descentHeatWon);
     return [
@@ -337,20 +354,21 @@ class TowerProgress {
   /// opened to everyone (tower_clans_open.dart) the shop no longer sells
   /// them, so they are not asked for (v2.10.433, QA's #1740: a new save could
   /// never open the Perks). A save that bought them before is full as it was.
-  bool get treeFull => towerUnlocks
-      .every((u) => unlocked.contains(u.id) || !towerUnlockOffered(u));
+  bool get treeFull => towerUnlocks.every(
+    (u) => unlocked.contains(u.id) || !towerUnlockOffered(u),
+  );
 
   /// The perks a new run wears: those of [worn] still owned.
   List<String> get wornPerks => towerWornPerks([
-        for (final p in worn)
-          if (perks.contains(p)) p
-      ]);
+    for (final p in worn)
+      if (perks.contains(p)) p,
+  ]);
 
   /// The trims owned: those bought, and Ash's after a win at Heat 5.
   Set<String> get trimsOwned => {
-        ...trims,
-        if (heatWon >= towerHeatMax) towerAshTrim.id,
-      };
+    ...trims,
+    if (heatWon >= towerHeatMax) towerAshTrim.id,
+  };
 
   /// Whether perk [id] can be bought now: the tree full, not owned, its
   /// marks in hand.
@@ -375,10 +393,11 @@ class TowerProgress {
   /// This record wearing [ids] on the next climbs: the owned ones, at most
   /// towerPerkSlots, in order.
   TowerProgress wear(Iterable<String> ids) => copyWith(
-          worn: towerWornPerks([
-        for (final p in ids)
-          if (perks.contains(p)) p
-      ]));
+    worn: towerWornPerks([
+      for (final p in ids)
+        if (perks.contains(p)) p,
+    ]),
+  );
 
   /// This record with perk [id] put on (a free slot, else in place of the
   /// first worn: with one slot, the one worn) or, when worn, taken off. As it is when [id] is not owned.
@@ -415,8 +434,8 @@ class TowerProgress {
   TowerProgress showTrim(String? id) => id == null
       ? copyWith(clearTrim: true)
       : trimsOwned.contains(id)
-          ? copyWith(trim: id)
-          : this;
+      ? copyWith(trim: id)
+      : this;
 
   /// The marks still to spend before everything is bought: the tree's
   /// unlocks, the perks and the trims not owned (the pace's "to go").
@@ -435,7 +454,9 @@ class TowerProgress {
   /// unlocked: the cheapest unlock's cost down to it.
   int get _firstUnlockDiscount => unlocked.isEmpty
       ? max(
-          0, towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost)
+          0,
+          towerUnlocks.map((u) => u.cost).reduce(min) - towerFirstUnlockCost,
+        )
       : 0;
 
   /// The cheapest perk not owned (the end tally's "next perk: n more"), or
@@ -512,22 +533,26 @@ class TowerProgress {
               ? run.floorReached
               : bestDepth,
           descentRuns: descentRuns + (run.isDescent ? 1 : 0),
-          descentWins: descentWins +
+          descentWins:
+              descentWins +
               (run.isDescent && run.status == TowerStatus.won ? 1 : 0),
-          descentHeatWon: run.isDescent &&
+          descentHeatWon:
+              run.isDescent &&
                   !run.carte &&
                   run.status == TowerStatus.won &&
                   run.heat > descentHeatWon
               ? run.heat
               : descentHeatWon,
           // Early Embers: the floor-10 boss beaten opens Heat 1.
-          embersOpen: embersOpen ||
+          embersOpen:
+              embersOpen ||
               (run.earlyEmbers &&
                   !run.isDescent &&
                   !run.carte &&
                   // Left at its table too: the boss is beaten (#1842).
                   run.heightCleared >= towerEarlyEmbersFloor),
-          carteBest: run.carte &&
+          carteBest:
+              run.carte &&
                   !run.isDescent &&
                   run.floorReached > (carteBest[towerCarteKey(run.heat)] ?? 0)
               ? {...carteBest, towerCarteKey(run.heat): run.floorReached}
@@ -539,9 +564,10 @@ class TowerProgress {
           // À la carte opens no ladder level; its own record is kept.
           heatWon:
               !run.carte && run.status == TowerStatus.won && run.heat > heatWon
-                  ? run.heat
-                  : heatWon,
-          towerHeatWon: !run.isDescent &&
+              ? run.heat
+              : heatWon,
+          towerHeatWon:
+              !run.isDescent &&
                   !run.carte &&
                   run.status == TowerStatus.won &&
                   run.heat > towerHeatWon
@@ -554,14 +580,16 @@ class TowerProgress {
           favour: _added(favour, towerFavourOf(run)),
           kills: _added(kills, run.slain),
           lastAntagonised: run.antagonised,
-          heatWonBy: !run.carte &&
+          heatWonBy:
+              !run.carte &&
                   run.status == TowerStatus.won &&
                   run.heat > heatWonByCalling(run.professionId)
               ? {...heatWonBy, run.professionId: run.heat}
               : heatWonBy,
           // An unreadable save's stand-in (no race) is not a climb to show;
           // its coins end with it, and are not kept.
-          lastClimb: (run.status == TowerStatus.won ||
+          lastClimb:
+              (run.status == TowerStatus.won ||
                       run.status == TowerStatus.dead) &&
                   run.raceId.isNotEmpty
               ? run.copyWith(coins: 0, coinsEarned: 0)
@@ -573,19 +601,18 @@ class TowerProgress {
 
   /// The professions a new run may take.
   Set<String> get professions => {
-        ...towerStartProfessions,
-        for (final u in towerUnlocks)
-          if (u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
-            u.value,
-      };
+    ...towerStartProfessions,
+    for (final u in towerUnlocks)
+      if (u.kind == TowerUnlockKind.profession && unlocked.contains(u.id))
+        u.value,
+  };
 
   /// The clans a new run may be sworn to.
   Set<String> get clans => {
-        ...towerStartClans,
-        for (final u in towerUnlocks)
-          if (u.kind == TowerUnlockKind.clan && unlocked.contains(u.id))
-            u.value,
-      };
+    ...towerStartClans,
+    for (final u in towerUnlocks)
+      if (u.kind == TowerUnlockKind.clan && unlocked.contains(u.id)) u.value,
+  };
 
   /// How many unlocks a new run takes the power of (towerHealthPerUnlock,
   /// towerUnlocksPerPotion).
@@ -593,12 +620,12 @@ class TowerProgress {
 
   /// The start dice and items a new run begins with.
   List<String> get startUnlocks => [
-        for (final u in towerUnlocks)
-          if ((u.kind == TowerUnlockKind.startDie ||
-                  u.kind == TowerUnlockKind.startItem) &&
-              unlocked.contains(u.id))
-            u.id,
-      ];
+    for (final u in towerUnlocks)
+      if ((u.kind == TowerUnlockKind.startDie ||
+              u.kind == TowerUnlockKind.startItem) &&
+          unlocked.contains(u.id))
+        u.id,
+  ];
 
   TowerProgress copyWith({
     int? marks,
@@ -630,106 +657,100 @@ class TowerProgress {
     int? descentRuns,
     int? descentWins,
     int? descentHeatWon,
-  }) =>
-      TowerProgress(
-        carteBest: carteBest ?? this.carteBest,
-        carteWon: carteWon ?? this.carteWon,
-        embersOpen: embersOpen ?? this.embersOpen,
-        clansRefunded: clansRefunded ?? this.clansRefunded,
-        callingsRefunded: callingsRefunded ?? this.callingsRefunded,
-        firstWinSettled: firstWinSettled ?? this.firstWinSettled,
-        bestDepth: bestDepth ?? this.bestDepth,
-        descentRuns: descentRuns ?? this.descentRuns,
-        descentWins: descentWins ?? this.descentWins,
-        descentHeatWon: descentHeatWon ?? this.descentHeatWon,
-        marks: marks ?? this.marks,
-        unlocked: unlocked ?? this.unlocked,
-        bestFloor: bestFloor ?? this.bestFloor,
-        runs: runs ?? this.runs,
-        wins: wins ?? this.wins,
-        heatWon: heatWon ?? this.heatWon,
-        towerHeatWon: towerHeatWon ?? this.towerHeatWon,
-        heatWonBy: heatWonBy ?? this.heatWonBy,
-        mastery: mastery ?? this.mastery,
-        favour: favour ?? this.favour,
-        kills: kills ?? this.kills,
-        lastAntagonised: lastAntagonised ?? this.lastAntagonised,
-        perks: perks ?? this.perks,
-        worn: worn ?? this.worn,
-        trims: trims ?? this.trims,
-        trim: clearTrim ? null : trim ?? this.trim,
-        lastClimb: lastClimb ?? this.lastClimb,
-        lastHint: lastHint ?? this.lastHint,
-      );
+  }) => TowerProgress(
+    carteBest: carteBest ?? this.carteBest,
+    carteWon: carteWon ?? this.carteWon,
+    embersOpen: embersOpen ?? this.embersOpen,
+    clansRefunded: clansRefunded ?? this.clansRefunded,
+    callingsRefunded: callingsRefunded ?? this.callingsRefunded,
+    firstWinSettled: firstWinSettled ?? this.firstWinSettled,
+    bestDepth: bestDepth ?? this.bestDepth,
+    descentRuns: descentRuns ?? this.descentRuns,
+    descentWins: descentWins ?? this.descentWins,
+    descentHeatWon: descentHeatWon ?? this.descentHeatWon,
+    marks: marks ?? this.marks,
+    unlocked: unlocked ?? this.unlocked,
+    bestFloor: bestFloor ?? this.bestFloor,
+    runs: runs ?? this.runs,
+    wins: wins ?? this.wins,
+    heatWon: heatWon ?? this.heatWon,
+    towerHeatWon: towerHeatWon ?? this.towerHeatWon,
+    heatWonBy: heatWonBy ?? this.heatWonBy,
+    mastery: mastery ?? this.mastery,
+    favour: favour ?? this.favour,
+    kills: kills ?? this.kills,
+    lastAntagonised: lastAntagonised ?? this.lastAntagonised,
+    perks: perks ?? this.perks,
+    worn: worn ?? this.worn,
+    trims: trims ?? this.trims,
+    trim: clearTrim ? null : trim ?? this.trim,
+    lastClimb: lastClimb ?? this.lastClimb,
+    lastHint: lastHint ?? this.lastHint,
+  );
 
   Map<String, dynamic> toJson() => {
-        'marks': marks,
-        if (unlocked.isNotEmpty) 'unlocked': (unlocked.toList()..sort()),
-        'bestFloor': bestFloor,
-        'runs': runs,
-        'wins': wins,
-        if (bestDepth != 0) 'bestDepth': bestDepth,
-        if (descentRuns != 0) 'descentRuns': descentRuns,
-        if (descentWins != 0) 'descentWins': descentWins,
-        if (descentHeatWon >= 0) 'descentHeatWon': descentHeatWon,
-        if (heatWon >= 0) 'heatWon': heatWon,
-        // Only when a Descent's win set them apart.
-        if (towerHeatWon != heatWon) 'towerHeatWon': towerHeatWon,
-        // Written whenever a Heat was won, even empty, so that loading never
-        // takes it for a save from before the record per calling.
-        if (heatWon >= 0 || heatWonBy.isNotEmpty)
-          'heatWonBy': {
-            for (final k in heatWonBy.keys.toList()..sort()) k: heatWonBy[k],
-          },
-        if (perks.isNotEmpty) 'perks': (perks.toList()..sort()),
-        if (worn.isNotEmpty) 'worn': worn,
-        if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
-        if (trim != null) 'trim': trim,
-        if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
-        if (lastHint.isNotEmpty) 'lastHint': lastHint,
-        // Written even empty once read, so a save from before is seeded once
-        // ([TowerProgress.fromJson]).
-        'mastery': {
-          for (final k in mastery.keys.toList()..sort()) k: mastery[k],
-        },
-        if (favour.isNotEmpty)
-          'favour': {
-            for (final k in favour.keys.toList()..sort()) k: favour[k],
-          },
-        if (kills.isNotEmpty)
-          'kills': {
-            for (final k in kills.keys.toList()..sort()) k: kills[k],
-          },
-        if (lastAntagonised.isNotEmpty)
-          'lastAntagonised': (lastAntagonised.toList()..sort()),
-        if (carteBest.isNotEmpty)
-          'carteBest': {
-            for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],
-          },
-        if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
-        if (embersOpen) 'embersOpen': true,
-        if (clansRefunded) 'clansRefunded': true,
-        if (callingsRefunded) 'callingsRefunded': true,
-        if (firstWinSettled) 'firstWinSettled': true,
-      };
+    'marks': marks,
+    if (unlocked.isNotEmpty) 'unlocked': (unlocked.toList()..sort()),
+    'bestFloor': bestFloor,
+    'runs': runs,
+    'wins': wins,
+    if (bestDepth != 0) 'bestDepth': bestDepth,
+    if (descentRuns != 0) 'descentRuns': descentRuns,
+    if (descentWins != 0) 'descentWins': descentWins,
+    if (descentHeatWon >= 0) 'descentHeatWon': descentHeatWon,
+    if (heatWon >= 0) 'heatWon': heatWon,
+    // Only when a Descent's win set them apart.
+    if (towerHeatWon != heatWon) 'towerHeatWon': towerHeatWon,
+    // Written whenever a Heat was won, even empty, so that loading never
+    // takes it for a save from before the record per calling.
+    if (heatWon >= 0 || heatWonBy.isNotEmpty)
+      'heatWonBy': {
+        for (final k in heatWonBy.keys.toList()..sort()) k: heatWonBy[k],
+      },
+    if (perks.isNotEmpty) 'perks': (perks.toList()..sort()),
+    if (worn.isNotEmpty) 'worn': worn,
+    if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
+    if (trim != null) 'trim': trim,
+    if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
+    if (lastHint.isNotEmpty) 'lastHint': lastHint,
+    // Written even empty once read, so a save from before is seeded once
+    // ([TowerProgress.fromJson]).
+    'mastery': {for (final k in mastery.keys.toList()..sort()) k: mastery[k]},
+    if (favour.isNotEmpty)
+      'favour': {for (final k in favour.keys.toList()..sort()) k: favour[k]},
+    if (kills.isNotEmpty)
+      'kills': {for (final k in kills.keys.toList()..sort()) k: kills[k]},
+    if (lastAntagonised.isNotEmpty)
+      'lastAntagonised': (lastAntagonised.toList()..sort()),
+    if (carteBest.isNotEmpty)
+      'carteBest': {
+        for (final k in carteBest.keys.toList()..sort()) k: carteBest[k],
+      },
+    if (carteWon.isNotEmpty) 'carteWon': (carteWon.toList()..sort()),
+    if (embersOpen) 'embersOpen': true,
+    if (clansRefunded) 'clansRefunded': true,
+    if (callingsRefunded) 'callingsRefunded': true,
+    if (firstWinSettled) 'firstWinSettled': true,
+  };
 }
 
 /// Every unlock bought (the balance batch's "all unlocks" case).
 TowerProgress get towerAllUnlocked => TowerProgress(
-    unlocked: {for (final u in towerUnlocks) u.id},
-    // A player who bought every unlock has climbed past floor 10 (v2.10.426:
-    // the first Legate, tower_first_legate.dart, is a new player's).
-    bestFloor: towerAllUnlockedBestFloor);
+  unlocked: {for (final u in towerUnlocks) u.id},
+  // A player who bought every unlock has climbed past floor 10 (v2.10.426:
+  // the first Legate, tower_first_legate.dart, is a new player's).
+  bestFloor: towerAllUnlockedBestFloor,
+);
 
 /// The best floor [towerAllUnlocked]'s player has reached.
 const int towerAllUnlockedBestFloor = 20;
 
 /// A saved map of ints ([TowerProgress.mastery], favour): its int values.
 Map<String, int> _intMap(Object? raw) => {
-      if (raw is Map)
-        for (final MapEntry(:key, :value) in raw.entries)
-          if (value is num) key.toString(): value.toInt(),
-    };
+  if (raw is Map)
+    for (final MapEntry(:key, :value) in raw.entries)
+      if (value is num) key.toString(): value.toInt(),
+};
 
 /// [a] with [b]'s values added.
 Map<String, int> _added(Map<String, int> a, Map<String, int> b) => b.isEmpty

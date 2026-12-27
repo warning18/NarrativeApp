@@ -9,9 +9,11 @@ const String companionAssetsRoot =
 
 /// Builds `count` sequential frame paths named frame_000.png, frame_001.png,
 /// ... under [relativeDir] (relative to [companionAssetsRoot]).
-List<String> companionFrames(String relativeDir, int count) =>
-    List<String>.generate(
-      count,
-      (i) =>
-          '$companionAssetsRoot/$relativeDir/frame_${i.toString().padLeft(3, '0')}.png',
-    );
+List<String> companionFrames(
+  String relativeDir,
+  int count,
+) => List<String>.generate(
+  count,
+  (i) =>
+      '$companionAssetsRoot/$relativeDir/frame_${i.toString().padLeft(3, '0')}.png',
+);

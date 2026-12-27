@@ -35,23 +35,31 @@ void main() {
     final path = [node.id];
     var up = node;
     while (up.depth > 1) {
-      up = map.nodes.values
-          .firstWhere((p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+      up = map.nodes.values.firstWhere(
+        (p) => p.depth == up.depth - 1 && p.next.contains(up.id),
+      );
       path.insert(0, up.id);
     }
     return path;
   }
 
-  testWidgets('#1815: the blow is capped before the Watchfire soaks it',
-      (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'cleric',
-        faces: [manaFace],
-        foes: [
-          sturdyFoe({'damage': 900})
-        ],
-        modifiers: const EncounterModifiers(
-            tower: true, calmOpening: true, towerFloor: 1, towerBlowCap: 0.3));
+  testWidgets('#1815: the blow is capped before the Watchfire soaks it', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'cleric',
+      faces: [manaFace],
+      foes: [
+        sturdyFoe({'damage': 900}),
+      ],
+      modifiers: const EncounterModifiers(
+        tower: true,
+        calmOpening: true,
+        towerFloor: 1,
+        towerBlowCap: 0.3,
+      ),
+    );
     await fight.roll();
     await fight.confirm();
     // The cap alone is 120 of 400: the fire takes its part of that.
@@ -59,27 +67,31 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('#1874: the foe\'s sheet counts its Chill, not its turns',
-      (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'warrior',
-        faces: [
-          {
-            'faceName': 'Rime Lance',
-            'type': 'Skill',
-            'value': 0,
-            'linkedSkillID': 'mage_rime_lance',
-          },
-          manaFace
-        ],
-        foes: [
-          sturdyFoe({'weakTo': <String>[], 'resists': <String>[]})
-        ],
-        modifiers: const EncounterModifiers(
-            tower: true,
-            calmOpening: true,
-            towerFloor: 1,
-            practiceFaces: [0, 1]));
+  testWidgets('#1874: the foe\'s sheet counts its Chill, not its turns', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [
+        {
+          'faceName': 'Rime Lance',
+          'type': 'Skill',
+          'value': 0,
+          'linkedSkillID': 'mage_rime_lance',
+        },
+        manaFace,
+      ],
+      foes: [
+        sturdyFoe({'weakTo': <String>[], 'resists': <String>[]}),
+      ],
+      modifiers: const EncounterModifiers(
+        tower: true,
+        calmOpening: true,
+        towerFloor: 1,
+        practiceFaces: [0, 1],
+      ),
+    );
     await fight.roll();
     await fight.confirm();
     // The foe's card, long pressed (its chips take a press of their own).
@@ -89,7 +101,9 @@ void main() {
     final sheet = anySheet;
     expect(sheet, findsOneWidget);
     expect(
-        find.descendant(of: sheet, matching: find.text('1/3')), findsOneWidget);
+      find.descendant(of: sheet, matching: find.text('1/3')),
+      findsOneWidget,
+    );
     for (final t in tester.widgetList<Text>(find.byType(Text))) {
       expect(t.data ?? '', isNot(matches(RegExp(r'\d{6}'))));
     }
@@ -98,28 +112,35 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('the foe\'s sheet says its big hit, as its die does',
-      (tester) async {
-    Future<List<String>> sheetOf(List<Map<String, dynamic>> moves,
-        {int read = 0}) async {
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [guardFace],
-          foes: [
-            sturdyFoe({'damage': 4, 'skillMoves': moves})
-          ],
-          modifiers: EncounterModifiers(
-              tower: true,
-              calmOpening: true,
-              towerFloor: 1,
-              foeDiceRead: read));
+  testWidgets('the foe\'s sheet says its big hit, as its die does', (
+    tester,
+  ) async {
+    Future<List<String>> sheetOf(
+      List<Map<String, dynamic>> moves, {
+      int read = 0,
+    }) async {
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [guardFace],
+        foes: [
+          sturdyFoe({'damage': 4, 'skillMoves': moves}),
+        ],
+        modifiers: EncounterModifiers(
+          tower: true,
+          calmOpening: true,
+          towerFloor: 1,
+          foeDiceRead: read,
+        ),
+      );
       tester.widget<FightFoePlate>(find.byType(FightFoePlate)).onLongPress!();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
       final sheet = anySheet;
       final lines = [
         for (final t in tester.widgetList<Text>(
-            find.descendant(of: sheet, matching: find.byType(Text))))
+          find.descendant(of: sheet, matching: find.byType(Text)),
+        ))
           t.data ?? '',
       ];
       Navigator.of(tester.element(sheet)).pop();
@@ -147,8 +168,10 @@ void main() {
     addTearDown(() => towerMovesAlwaysToldOverride = null);
     expect(await sheetOf(held), isNot(contains(startsWith('Big hit: '))));
     // No big hit on its die.
-    expect(await sheetOf([always('brace')], read: 100),
-        isNot(contains(startsWith('Big hit: '))));
+    expect(
+      await sheetOf([always('brace')], read: 100),
+      isNot(contains(startsWith('Big hit: '))),
+    );
   });
 
   test('#1830: a cache of the Descent is never empty, Pyre or not', () {
@@ -164,15 +187,18 @@ void main() {
           continue;
         }
         final run = descentStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                heat: heat,
-                data: data)
-            .copyWith(floor: node.depth, path: pathTo(seed, node));
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          heat: heat,
+          data: data,
+        ).copyWith(floor: node.depth, path: pathTo(seed, node));
         final opened = descentChooseStop(run, data, 0);
-        expect(opened.atPouchStep || opened.offer.isNotEmpty, isTrue,
-            reason: 'seed $seed, depth ${node.depth}');
+        expect(
+          opened.atPouchStep || opened.offer.isNotEmpty,
+          isTrue,
+          reason: 'seed $seed, depth ${node.depth}',
+        );
         caches++;
       }
     }
@@ -183,17 +209,21 @@ void main() {
     const card = TowerReward(TowerRewardKind.rare, id: towerRareHexborn);
     TowerRun at(int floor, {required bool hexborn, required int hex}) =>
         towerStart(
-                seed: 3, raceId: 'human', professionId: 'warrior', data: data)
-            .copyWith(
-                floor: floor,
-                levelUps: {
-                  if (hexborn) 3: [card],
-                },
-                gambles: {
-                  hex: [towerHexMark]
-                },
-                table: TowerTableKind.loot,
-                status: TowerStatus.choosing);
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        ).copyWith(
+          floor: floor,
+          levelUps: {
+            if (hexborn) 3: [card],
+          },
+          gambles: {
+            hex: [towerHexMark],
+          },
+          table: TowerTableKind.loot,
+          status: TowerStatus.choosing,
+        );
     int tierOf(TowerRun run) => towerPouchesOf(run, data).first.tier;
     final base = at(6, hexborn: false, hex: 5);
     final loot = [
@@ -212,7 +242,11 @@ void main() {
       final hexed = at(loot - 1, hexborn: true, hex: loot - 2);
       expect(towerHexedOf(hexed), isTrue);
       final kept = towerDealTable(
-          hexed, data, towerHeroOf(hexed, data), TowerTableKind.loot);
+        hexed,
+        data,
+        towerHeroOf(hexed, data),
+        TowerTableKind.loot,
+      );
       final next = kept.copyWith(floor: loot, table: TowerTableKind.loot);
       expect(towerHexedOf(next), isFalse);
       expect(tierOf(next), tierOf(at(loot, hexborn: false, hex: loot - 2)) + 1);
@@ -222,10 +256,11 @@ void main() {
   test('#1816: the simulated new player gets no oath before floor 10', () {
     TowerRun? first;
     playTowerRun(
-        seed: 1,
-        data: data,
-        progress: const TowerProgress(),
-        onTable: (run, _) => first ??= run);
+      seed: 1,
+      data: data,
+      progress: const TowerProgress(),
+      onTable: (run, _) => first ??= run,
+    );
     expect(first, isNotNull);
     expect(first!.oathsLate, isTrue);
   });

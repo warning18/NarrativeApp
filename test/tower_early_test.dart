@@ -20,19 +20,26 @@ void main() {
   tearDownAll(towerPlayLiveDefaults);
 
   final data = towerDataFromAssets();
-  TowerRun start({bool embers = false, bool cheap = false}) =>
-      towerStart(seed: 4, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(earlyEmbers: embers, cheapMerchant: cheap);
+  TowerRun start({bool embers = false, bool cheap = false}) => towerStart(
+    seed: 4,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  ).copyWith(earlyEmbers: embers, cheapMerchant: cheap);
 
   test('on since v2.10.162; each saved with the climb as it begins', () {
     // On for a new climb (the user's "all recommended"); this file plays
     // v2.10.161's defaults (support/tower_defaults.dart), so each is off
     // here unless a test turns it on.
-    expect(
-        [towerEarlyEmbersLive, towerCheapMerchantLive], everyElement(isTrue));
+    expect([
+      towerEarlyEmbersLive,
+      towerCheapMerchantLive,
+    ], everyElement(isTrue));
     expect([towerEarlyEmbersOn, towerCheapMerchantOn], everyElement(isFalse));
-    expect(start().toJson().keys,
-        isNot(anyOf(contains('earlyEmbers'), contains('cheapMerchant'))));
+    expect(
+      start().toJson().keys,
+      isNot(anyOf(contains('earlyEmbers'), contains('cheapMerchant'))),
+    );
     towerEarlyEmbersOverride = true;
     towerCheapMerchantOverride = true;
     addTearDown(() {
@@ -40,9 +47,14 @@ void main() {
       towerCheapMerchantOverride = null;
     });
     final on = towerStart(
-        seed: 4, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 4,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final read = TowerRun.fromJson(
-        jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
+    );
     expect([read.earlyEmbers, read.cheapMerchant], everyElement(isTrue));
   });
 
@@ -60,7 +72,8 @@ void main() {
       // Not a win: no first-win bonus, the top's record untouched.
       expect(after.heatWon, -1);
       final read = TowerProgress.fromJson(
-          jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+      );
       expect(read.embersOpen, isTrue);
       expect(read.heatOpen, 1);
     });
@@ -68,8 +81,10 @@ void main() {
     test('dying on floor 10, or the switch off: Heat stays shut', () {
       expect(none.afterRun(ended(start(embers: true), 10)).heatOpen, 0);
       expect(none.afterRun(ended(start(), 25)).heatOpen, 0);
-      expect(none.afterRun(ended(start(), 25)).toJson(),
-          isNot(contains('embersOpen')));
+      expect(
+        none.afterRun(ended(start(), 25)).toJson(),
+        isNot(contains('embersOpen')),
+      );
     });
 
     test('a save from before: open when it beat the floor-10 boss', () {
@@ -96,14 +111,16 @@ void main() {
     final cheap = start(cheap: true);
     for (final kind in [TowerStockKind.salve, TowerStockKind.potions]) {
       final full = towerStockPriceOf(start().copyWith(floor: 4), kind, 'x');
-      expect(towerStockPriceOf(cheap.copyWith(floor: 4), kind, 'x'),
-          (full + 1) ~/ 2);
+      expect(
+        towerStockPriceOf(cheap.copyWith(floor: 4), kind, 'x'),
+        (full + 1) ~/ 2,
+      );
       expect(towerStockPriceOf(cheap.copyWith(floor: 11), kind, 'x'), full);
     }
     // The boon keeps its price.
     expect(
-        towerStockPriceOf(cheap.copyWith(floor: 4), TowerStockKind.boon, 'x'),
-        towerStockPriceOf(
-            start().copyWith(floor: 4), TowerStockKind.boon, 'x'));
+      towerStockPriceOf(cheap.copyWith(floor: 4), TowerStockKind.boon, 'x'),
+      towerStockPriceOf(start().copyWith(floor: 4), TowerStockKind.boon, 'x'),
+    );
   });
 }

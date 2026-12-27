@@ -27,61 +27,78 @@ class _Bars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(height: 130),
-          // A bar's button: gone until it opens.
-          FeatureGate(
-              feature: GameFeature.politics,
-              child: Row(children: [
-                Icon(Icons.balance, key: Key('bar_politics')),
-                UnlockDot(feature: GameFeature.politics),
-              ])),
-          // A part of a screen: greyed with a lock.
-          FeatureGate(
-            feature: GameFeature.quests,
-            locked: FeatureLockedTile(feature: GameFeature.quests),
-            child: Row(children: [
-              Text('Quests list', key: Key('part_quests')),
-              UnlockDot(feature: GameFeature.quests),
-            ]),
-          ),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SizedBox(height: 130),
+      // A bar's button: gone until it opens.
+      FeatureGate(
+        feature: GameFeature.politics,
+        child: Row(
+          children: [
+            Icon(Icons.balance, key: Key('bar_politics')),
+            UnlockDot(feature: GameFeature.politics),
+          ],
+        ),
+      ),
+      // A part of a screen: greyed with a lock.
+      FeatureGate(
+        feature: GameFeature.quests,
+        locked: FeatureLockedTile(feature: GameFeature.quests),
+        child: Row(
+          children: [
+            Text('Quests list', key: Key('part_quests')),
+            UnlockDot(feature: GameFeature.quests),
+          ],
+        ),
+      ),
+    ],
+  );
 }
 
-Future<ProviderContainer> _pump(WidgetTester tester,
-    {List<String> flags = const [featureLadderFlag],
-    bool still = false,
-    Size size = const Size(360, 640)}) async {
+Future<ProviderContainer> _pump(
+  WidgetTester tester, {
+  List<String> flags = const [featureLadderFlag],
+  bool still = false,
+  Size size = const Size(360, 640),
+}) async {
   SharedPreferences.setMockInitialValues({});
   if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
   usePhone(tester, size);
-  await tester.pumpWidget(ProviderScope(
-    child: MaterialApp(
-      theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-      builder: (context, child) => MediaQuery(
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+        builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(disableAnimations: still),
-          child: child!),
-      home: const Scaffold(
-        body: RepaintBoundary(
-          key: Key('shot'),
-          child: ColoredBox(
-            color: Colors.white,
-            child: FeatureUnlockHost(
-                child: Padding(padding: EdgeInsets.all(16), child: _Bars())),
+          child: child!,
+        ),
+        home: const Scaffold(
+          body: RepaintBoundary(
+            key: Key('shot'),
+            child: ColoredBox(
+              color: Colors.white,
+              child: FeatureUnlockHost(
+                child: Padding(padding: EdgeInsets.all(16), child: _Bars()),
+              ),
+            ),
           ),
         ),
       ),
     ),
-  ));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() =>
-      container.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(baseSession().copyWith(flags: flags)));
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(AppLanguage.en),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(baseSession().copyWith(flags: flags)),
+  );
   await tester.pump();
   return container;
 }
@@ -90,8 +107,9 @@ Future<void> _save(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
   await tester.runAsync(() async {
-    final boundary = tester
-        .renderObject<RenderRepaintBoundary>(find.byKey(const Key('shot')));
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(const Key('shot')),
+    );
     final image = await boundary.toImage(pixelRatio: 2);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     File('$dir/$name.png').writeAsBytesSync(data!.buffer.asUint8List());
@@ -99,35 +117,39 @@ Future<void> _save(WidgetTester tester, String name) async {
 }
 
 void main() {
-  testWidgets('shut: the bar button is gone, the part is greyed and says when',
-      (tester) async {
-    await _pump(tester);
-    expect(find.byKey(const Key('bar_politics')), findsNothing);
-    expect(find.byKey(const Key('part_quests')), findsNothing);
-    expect(find.byKey(const Key('feature_locked_quests')), findsOneWidget);
-    expect(find.byKey(const Key('unlock_card_quests')), findsNothing);
-    await _save(tester, 'unlock-locked');
+  testWidgets(
+    'shut: the bar button is gone, the part is greyed and says when',
+    (tester) async {
+      await _pump(tester);
+      expect(find.byKey(const Key('bar_politics')), findsNothing);
+      expect(find.byKey(const Key('part_quests')), findsNothing);
+      expect(find.byKey(const Key('feature_locked_quests')), findsOneWidget);
+      expect(find.byKey(const Key('unlock_card_quests')), findsNothing);
+      await _save(tester, 'unlock-locked');
 
-    await tester.tap(find.byKey(const Key('feature_locked_quests')));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Opens in chapter 1: Quests'), findsOneWidget);
-  });
+      await tester.tap(find.byKey(const Key('feature_locked_quests')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Opens in chapter 1: Quests'), findsOneWidget);
+    },
+  );
 
-  testWidgets('a game off the ladder has everything open, and no card',
-      (tester) async {
+  testWidgets('a game off the ladder has everything open, and no card', (
+    tester,
+  ) async {
     await _pump(tester, flags: const []);
     expect(find.byKey(const Key('bar_politics')), findsOneWidget);
     expect(find.byKey(const Key('part_quests')), findsOneWidget);
     expect(find.textContaining('New:'), findsNothing);
   });
 
-  testWidgets('a feature opens: its card, its dot, then Later clears both',
-      (tester) async {
-    final container = await _pump(tester, flags: const [
-      featureLadderFlag,
-      'feat_quests',
-    ]);
+  testWidgets('a feature opens: its card, its dot, then Later clears both', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      flags: const [featureLadderFlag, 'feat_quests'],
+    );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('unlock_card_quests')), findsOneWidget);
     expect(find.text('New: Quests'), findsOneWidget);
@@ -140,16 +162,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('unlock_card_quests')), findsNothing);
     expect(find.byKey(const Key('unlock_dot_quests')), findsNothing);
-    expect(
-        container.read(playerSessionProvider).acknowledgedFeatures, ['quests']);
+    expect(container.read(playerSessionProvider).acknowledgedFeatures, [
+      'quests',
+    ]);
   });
 
   testWidgets('two at once queue: one card at a time', (tester) async {
-    final container = await _pump(tester, flags: const [
-      featureLadderFlag,
-      'feat_quests',
-      'feat_politics',
-    ]);
+    final container = await _pump(
+      tester,
+      flags: const [featureLadderFlag, 'feat_quests', 'feat_politics'],
+    );
     await tester.pump(const Duration(milliseconds: 400));
     // Ladder order: quests first.
     expect(find.byKey(const Key('unlock_card_quests')), findsOneWidget);
@@ -165,16 +187,19 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(FilledButton), findsNothing);
-    expect(container.read(playerSessionProvider).acknowledgedFeatures,
-        ['quests', 'politics']);
+    expect(container.read(playerSessionProvider).acknowledgedFeatures, [
+      'quests',
+      'politics',
+    ]);
   });
 
-  testWidgets('left alone the card goes after 6 s, the dot stays',
-      (tester) async {
-    final container = await _pump(tester, flags: const [
-      featureLadderFlag,
-      'feat_quests',
-    ]);
+  testWidgets('left alone the card goes after 6 s, the dot stays', (
+    tester,
+  ) async {
+    final container = await _pump(
+      tester,
+      flags: const [featureLadderFlag, 'feat_quests'],
+    );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('unlock_card_quests')), findsOneWidget);
     await tester.pump(unlockCardStay + const Duration(milliseconds: 100));
@@ -187,8 +212,13 @@ void main() {
   testWidgets('a fight in progress holds the card back', (tester) async {
     final container = await _pump(tester);
     container.read(combatActiveProvider.notifier).state = true;
-    await container.read(playerSessionProvider.notifier).loadSession(
-        baseSession().copyWith(flags: const [featureLadderFlag, 'feat_chest']));
+    await container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          baseSession().copyWith(
+            flags: const [featureLadderFlag, 'feat_chest'],
+          ),
+        );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('unlock_card_chest')), findsNothing);
     container.read(combatActiveProvider.notifier).state = false;
@@ -198,31 +228,37 @@ void main() {
     expect(find.text('Show me'), findsNothing);
   });
 
-  testWidgets('reduced motion: the card fades in place, the dot is still',
-      (tester) async {
-    await _pump(tester,
-        flags: const [
-          featureLadderFlag,
-          'feat_quests',
-        ],
-        still: true);
+  testWidgets('reduced motion: the card fades in place, the dot is still', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      flags: const [featureLadderFlag, 'feat_quests'],
+      still: true,
+    );
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byKey(const Key('unlock_card_quests')), findsOneWidget);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('unlock_card_quests')),
-            matching: find.byType(SlideTransition)),
-        findsNothing);
+      find.descendant(
+        of: find.byKey(const Key('unlock_card_quests')),
+        matching: find.byType(SlideTransition),
+      ),
+      findsNothing,
+    );
     expect(find.byKey(const Key('unlock_dot_quests')), findsOneWidget);
   });
 
   testWidgets('French, at 320 px', (tester) async {
-    final container = await _pump(tester,
-        flags: const [featureLadderFlag, 'feat_skills'],
-        size: const Size(320, 640));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    final container = await _pump(
+      tester,
+      flags: const [featureLadderFlag, 'feat_skills'],
+      size: const Size(320, 640),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Nouveau\u00a0: Compétences'), findsOneWidget);
     expect(find.text('Montre-moi'), findsOneWidget);

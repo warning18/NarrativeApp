@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -28,39 +29,59 @@ import 'support/tower_data.dart';
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
-  final start =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+  final start = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
 
-  final gifts = start.copyWith(status: TowerStatus.choosing, offer: const [
-    TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
-    TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
-    TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
-  ]);
-  final boon =
-      start.copyWith(floor: 6, status: TowerStatus.choosing, offer: const [
-    TowerReward(TowerRewardKind.skill, id: 'fireball'),
-    TowerReward(TowerRewardKind.die, id: 'flame_die'),
-    TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
-  ]);
-  final boon2 =
-      start.copyWith(floor: 7, status: TowerStatus.choosing, offer: const [
-    TowerReward(TowerRewardKind.skill, id: 'mage_frost_nova'),
-    TowerReward(TowerRewardKind.skill, id: 'radiant_judgment'),
-    TowerReward(TowerRewardKind.spell, id: 'spell_mending_light'),
-  ]);
+  final gifts = start.copyWith(
+    status: TowerStatus.choosing,
+    offer: const [
+      TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
+      TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
+      TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
+    ],
+  );
+  final boon = start.copyWith(
+    floor: 6,
+    status: TowerStatus.choosing,
+    offer: const [
+      TowerReward(TowerRewardKind.skill, id: 'fireball'),
+      TowerReward(TowerRewardKind.die, id: 'flame_die'),
+      TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
+    ],
+  );
+  final boon2 = start.copyWith(
+    floor: 7,
+    status: TowerStatus.choosing,
+    offer: const [
+      TowerReward(TowerRewardKind.skill, id: 'mage_frost_nova'),
+      TowerReward(TowerRewardKind.skill, id: 'radiant_judgment'),
+      TowerReward(TowerRewardKind.spell, id: 'spell_mending_light'),
+    ],
+  );
 
   TowerRun? stall;
   for (var seed = 1; seed < 400 && stall == null; seed++) {
     final run = towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        events: towerEventsLive,
-        data: data);
-    final on =
-        run.copyWith(floor: 10, health: 40, status: TowerStatus.climbing);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: towerEventsLive,
+      data: data,
+    );
+    final on = run.copyWith(
+      floor: 10,
+      health: 40,
+      status: TowerStatus.climbing,
+    );
     final landing = towerPick(
-        towerAfterFight(on, data, won: true, healthLeft: 40), data, null);
+      towerAfterFight(on, data, won: true, healthLeft: 40),
+      data,
+      null,
+    );
     if (towerStoreKindOf(landing) == TowerEventKind.merchant) {
       stall = landing.copyWith(coins: 30, health: 5);
     }
@@ -77,11 +98,13 @@ void main() {
     ('boon-reward-2', boon2),
   ];
 
-  for (final width in (Platform.environment['UX_WIDTHS'] ?? '412,360')
-      .split(',')
-      .map(double.parse)) {
-    testWidgets('cut-paper screens at ${width.toInt()}', skip: shots == null,
-        (tester) async {
+  for (final width
+      in (Platform.environment['UX_WIDTHS'] ?? '412,360')
+          .split(',')
+          .map(double.parse)) {
+    testWidgets('cut-paper screens at ${width.toInt()}', skip: shots == null, (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       mockTts();
       for (final (name, run) in scenes) {
@@ -100,19 +123,24 @@ void main() {
             .read(appLanguageProvider.notifier)
             .setLanguage(AppLanguage.en);
         final key = GlobalKey();
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
                 debugShowCheckedModeBanner: false,
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         Future<void> settle([int n = 30]) =>
             settleRounds(tester, rounds: n, realMs: 20);
 
@@ -127,10 +155,11 @@ void main() {
           await settle(5);
         }
         if (name.contains('reward') || name == 'clan-offer') {
-          for (var i = 0;
-              i < 40 &&
-                  find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
-              i++) {
+          for (
+            var i = 0;
+            i < 40 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
+            i++
+          ) {
             await settle(3);
           }
           final card = find.byKey(const Key('tower_card_1'));

@@ -44,7 +44,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -73,19 +74,30 @@ void main() {
     usePhone(tester, smokeSizes.first);
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior'})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await _settle(tester);
 
     Future<void> check(String label) async {
@@ -95,8 +107,9 @@ void main() {
       overflows.clear();
       if (shots == null) return;
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -119,17 +132,22 @@ void main() {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
         final where = '${size.width.toInt()}_${french ? 'fr' : 'en'}';
-        await tester.runAsync(() => container
-            .read(appLanguageProvider.notifier)
-            .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+        );
         final play = container.read(storyPlayProvider.notifier);
         var first = true;
         for (final (node, name) in _towns) {
           play.jumpTo(node);
           await _settle(tester);
           if (!onJourney) {
-            await tester.tap(find.text(trFor(
-                french ? AppLanguage.fr : AppLanguage.en, 'nav_journey')));
+            await tester.tap(
+              find.text(
+                trFor(french ? AppLanguage.fr : AppLanguage.en, 'nav_journey'),
+              ),
+            );
             onJourney = true;
             await _settle(tester);
             await tester.pump(const Duration(seconds: 6));
@@ -144,9 +162,11 @@ void main() {
           // The cove camp is a place of its own, not a town: no "Held by" line;
           // White Wells, a town nobody holds, says so.
           if (name != _coveCamp) {
-            expect(find.byKey(const ValueKey('journey_city_ruler')),
-                findsOneWidget,
-                reason: '$where $name: the Held by line');
+            expect(
+              find.byKey(const ValueKey('journey_city_ruler')),
+              findsOneWidget,
+              reason: '$where $name: the Held by line',
+            );
           }
           await check('${name}_district_$where');
           // The cove camp is a place, not a town: no Town tab, no line.
@@ -158,8 +178,11 @@ void main() {
             // A single place with no town view: its Town tab is greyed.
             expect(line, findsNothing, reason: '$where $name');
           } else {
-            expect(line, findsOneWidget,
-                reason: '$where $name: the Held by line in the town view');
+            expect(
+              line,
+              findsOneWidget,
+              reason: '$where $name: the Held by line in the town view',
+            );
           }
           await check('${name}_town_$where');
           if (first) {

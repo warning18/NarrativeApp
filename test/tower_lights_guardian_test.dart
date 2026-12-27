@@ -33,12 +33,13 @@ void main() {
   TowerRun underTheWarden(int nth) {
     for (var seed = 1, found = 0; seed < 400; seed++) {
       final start = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: 0,
-          rules: 2,
-          data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: 0,
+        rules: 2,
+        data: data,
+      );
       final r = start
           .copyWith(statPicks: List.filled(8, 0))
           .copyWith(floor: 4, status: TowerStatus.choosing, offer: const []);
@@ -65,23 +66,32 @@ void main() {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(384, 832));
-    final container = ProviderContainer(overrides: [
-      towerFightLauncherProvider.overrideWithValue((context, r, d) async =>
-          TowerFightResult(won: true, healthLeft: r.health)),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        towerFightLauncherProvider.overrideWithValue(
+          (context, r, d) async =>
+              TowerFightResult(won: true, healthLeft: r.health),
+        ),
+      ],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: const MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: MaterialApp(home: TowerFloorScreen()))));
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(home: TowerFloorScreen()),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     // The fight is won at once; a few short frames for the save, well
     // inside the second.
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
@@ -91,11 +101,14 @@ void main() {
     expect(find.byKey(const Key('tower_lights_moment')), findsOneWidget);
     final prefs = await tester.runAsync(SharedPreferences.getInstance);
     final saved = TowerRun.fromJson(
-        jsonDecode(prefs!.getString(towerRunPrefsKey)!)
-            as Map<String, dynamic>);
+      jsonDecode(prefs!.getString(towerRunPrefsKey)!) as Map<String, dynamic>,
+    );
     expect(saved.floor, 5);
-    expect(saved.floorsCleared, 5,
-        reason: 'closed now, the warden stays beaten');
+    expect(
+      saved.floorsCleared,
+      5,
+      reason: 'closed now, the warden stays beaten',
+    );
     // The picture shows that floor lit.
     expect(tester.widget<TowerLights>(find.byType(TowerLights)).won, 5);
     await tester.pump(towerLightsMoment);
@@ -104,8 +117,9 @@ void main() {
     expect(find.byType(TowerFloorScreen), findsOneWidget);
   });
 
-  testWidgets('Back near the end of the second closes the view only',
-      (tester) async {
+  testWidgets('Back near the end of the second closes the view only', (
+    tester,
+  ) async {
     await winTheWarden(tester, 1);
     expect(find.byKey(const Key('tower_lights_moment')), findsOneWidget);
     // About 950 ms into the second (300 are gone).
@@ -117,8 +131,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('tower_lights_moment')), findsNothing);
-    expect(find.byType(TowerFloorScreen), findsOneWidget,
-        reason: 'the floor page is still there');
+    expect(
+      find.byType(TowerFloorScreen),
+      findsOneWidget,
+      reason: 'the floor page is still there',
+    );
   });
 
   testWidgets('a tap skips the second and nothing under it', (tester) async {
@@ -130,8 +147,8 @@ void main() {
     expect(find.byType(TowerFloorScreen), findsOneWidget);
     final prefs = await tester.runAsync(SharedPreferences.getInstance);
     final saved = TowerRun.fromJson(
-        jsonDecode(prefs!.getString(towerRunPrefsKey)!)
-            as Map<String, dynamic>);
+      jsonDecode(prefs!.getString(towerRunPrefsKey)!) as Map<String, dynamic>,
+    );
     expect(saved.floor, 5, reason: 'the tap chose nothing on the next page');
     expect(saved.status, TowerStatus.choosing);
   });

@@ -14,6 +14,7 @@ import 'package:narrative_data_app/combat/specialisations.dart'
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 void main() {
@@ -28,29 +29,35 @@ void main() {
 
   test('the Watchfire takes what heals past full, up to half', () {
     expect(
-        fireAfterHeal(
-            fire: 0,
-            healing: 30,
-            currentHealth: 90,
-            maxHealth: 100,
-            beacon: false),
-        20);
+      fireAfterHeal(
+        fire: 0,
+        healing: 30,
+        currentHealth: 90,
+        maxHealth: 100,
+        beacon: false,
+      ),
+      20,
+    );
     expect(
-        fireAfterHeal(
-            fire: 45,
-            healing: 30,
-            currentHealth: 100,
-            maxHealth: 100,
-            beacon: false),
-        50);
+      fireAfterHeal(
+        fire: 45,
+        healing: 30,
+        currentHealth: 100,
+        maxHealth: 100,
+        beacon: false,
+      ),
+      50,
+    );
     expect(
-        fireAfterHeal(
-            fire: 5,
-            healing: 10,
-            currentHealth: 50,
-            maxHealth: 100,
-            beacon: false),
-        5);
+      fireAfterHeal(
+        fire: 5,
+        healing: 10,
+        currentHealth: 50,
+        maxHealth: 100,
+        beacon: false,
+      ),
+      5,
+    );
     expect(watchfireBurn(20), 40);
   });
 
@@ -66,8 +73,7 @@ void main() {
     expect(flurryDamage(30, 0), 17);
   });
 
-  test(
-      'the Trail deals five of six faces a run, none twice, and shows the '
+  test('the Trail deals five of six faces a run, none twice, and shows the '
       'next', () {
     final deck = TrailDeck(6, Random(3));
     for (var run = 0; run < 20; run++) {
@@ -86,30 +92,34 @@ void main() {
     Map<String, dynamic> table(String name) =>
         jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
             as Map<String, dynamic>;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
     final professions = tables['professions']!.keys.toList()..sort();
-    final runs = int.tryParse(Platform.environment['CORES_RUNS'] ?? '') ??
+    final runs =
+        int.tryParse(Platform.environment['CORES_RUNS'] ?? '') ??
         professions.length * 2;
     Map<String, ({double win, double rounds})> measure(Set<String> off) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: table('game_config'),
-          plan: [
-            for (var i = 0; i < runs; i++)
-              (
-                strategy: SimStrategy.random,
-                raceId: null,
-                professionId: professions[i % professions.length],
-              ),
-          ],
-          seed: 11,
-          clashOff: off);
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: table('game_config'),
+        plan: [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: professions[i % professions.length],
+            ),
+        ],
+        seed: 11,
+        clashOff: off,
+      );
       final won = <String, int>{}, fights = <String, int>{};
       final rounds = <String, int>{};
       for (final r in summaries) {
@@ -128,10 +138,12 @@ void main() {
     final withCores = measure(const {});
     for (final p in professions) {
       // ignore: avoid_print
-      print('$p: ${without[p]!.win.toStringAsFixed(1)}% '
-          '${without[p]!.rounds.toStringAsFixed(1)}r -> '
-          '${withCores[p]!.win.toStringAsFixed(1)}% '
-          '${withCores[p]!.rounds.toStringAsFixed(1)}r');
+      print(
+        '$p: ${without[p]!.win.toStringAsFixed(1)}% '
+        '${without[p]!.rounds.toStringAsFixed(1)}r -> '
+        '${withCores[p]!.win.toStringAsFixed(1)}% '
+        '${withCores[p]!.rounds.toStringAsFixed(1)}r',
+      );
     }
     // Every core plays: its profession's fights change.
     for (final p in professions) {

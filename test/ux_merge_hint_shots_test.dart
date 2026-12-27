@@ -46,55 +46,73 @@ void main() {
       usePhone(tester, const Size(360, 900));
       final boundary = GlobalKey();
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(ProviderScope(overrides: [
-        // At the camp, so the Camp tab can wear its dot.
-        campPresenceProvider.overrideWith((ref) => CampPresence.atCamp),
-      ], child: RepaintBoundary(key: boundary, child: const MyApp())));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            // At the camp, so the Camp tab can wear its dot.
+            campPresenceProvider.overrideWith((ref) => CampPresence.atCamp),
+          ],
+          child: RepaintBoundary(key: boundary, child: const MyApp()),
+        ),
+      );
       await settleApp(tester);
       await tester.tap(find.byKey(const Key('menu_edit_mode')));
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(fr ? AppLanguage.fr : AppLanguage.en));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'level': 8,
-            'characterName': 'Edda Voss',
-            'gold': 520,
-            'flags': ['feat_skills', 'feat_inventory'],
-            'unlockedSkillIds': ['fireball', 'shadow_step', 'heavy_attack'],
-            if (built) 'builtHouseIds': ['skillwright'],
-          })));
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(fr ? AppLanguage.fr : AppLanguage.en),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'level': 8,
+                'characterName': 'Edda Voss',
+                'gold': 520,
+                'flags': ['feat_skills', 'feat_inventory'],
+                'unlockedSkillIds': ['fireball', 'shadow_step', 'heavy_attack'],
+                if (built) 'builtHouseIds': ['skillwright'],
+              }),
+            ),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settleApp(tester);
       container.read(storyPlayProvider.notifier).jumpTo('100');
       await settleApp(tester);
       final theme = '${dark ? 'dark' : 'light'}${fr ? '-fr' : ''}';
       Future<void> save(String name) => tester.runAsync(() async {
-            final render = boundary.currentContext!.findRenderObject()
+        final render =
+            boundary.currentContext!.findRenderObject()
                 as RenderRepaintBoundary;
-            final image = await render.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
-            File('$shots/$name-$theme.png')
-                .writeAsBytesSync(bytes!.buffer.asUint8List());
-          });
+        final image = await render.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$name-$theme.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      navigator.push(MaterialPageRoute<void>(
-          builder: (_) => const SkillsScreen(initialTab: 1)));
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const SkillsScreen(initialTab: 1),
+        ),
+      );
       await settleApp(tester);
       for (var k = 0; k < 16; k++) {
         await tester.pump(const Duration(seconds: 1));
       }
       for (var k = 0; k < 3; k++) {
         final buttons = find.descendant(
-            of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        );
         if (buttons.evaluate().isEmpty) break;
         await tester.tap(buttons.last);
         await settleApp(tester);

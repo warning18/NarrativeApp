@@ -8,8 +8,13 @@ import 'support/practice_page_walk.dart';
 
 void main() {
   testWidgets(
-      'practice page, warrior 384x832, text x1.3: the sheet fits',
-      (tester) => walkPracticePage(tester, 'warrior', const Size(384, 832),
-          textScale: 1.3),
-      timeout: const Timeout(Duration(minutes: 4)));
+    'practice page, warrior 384x832, text x1.3: the sheet fits',
+    (tester) => walkPracticePage(
+      tester,
+      'warrior',
+      const Size(384, 832),
+      textScale: 1.3,
+    ),
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
 }

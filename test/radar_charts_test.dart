@@ -12,13 +12,16 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/widgets/ability_radar.dart';
 import 'package:narrative_data_app/widgets/radar_chart.dart';
+
 import 'support/pump.dart';
 
 String t(String key) => trFor(AppLanguage.en, key);
 
 Widget host(Widget child) => MaterialApp(
-      home: Scaffold(body: SingleChildScrollView(child: Center(child: child))),
-    );
+  home: Scaffold(
+    body: SingleChildScrollView(child: Center(child: child)),
+  ),
+);
 
 void main() {
   group('geometry', () {
@@ -43,9 +46,9 @@ void main() {
   });
 
   group('elemental points', () {
-    final items =
-        jsonDecode(File('assets/gamedata/items.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final items = jsonDecode(
+      File('assets/gamedata/items.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
 
     test('a kit adds up each element\'s damage and resistance', () {
       final kit = elementPointsFor([
@@ -78,21 +81,25 @@ void main() {
 
   testWidgets('a chart narrower than its size shrinks to fit', (tester) async {
     usePhone(tester, const Size(300, 900));
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: Padding(
-          padding: EdgeInsets.all(16),
-          child: AbilityRadar(
-            size: 320,
-            t: t,
-            values: {'strength': 3, 'luck': 5},
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: AbilityRadar(
+              size: 320,
+              t: t,
+              values: {'strength': 3, 'luck': 5},
+            ),
           ),
         ),
       ),
-    ));
+    );
     expect(tester.takeException(), isNull);
     expect(
-        tester.getSize(find.byType(RadarChart)).width, lessThanOrEqualTo(268));
+      tester.getSize(find.byType(RadarChart)).width,
+      lessThanOrEqualTo(268),
+    );
   });
 
   group('the abilities as one shape', () {
@@ -117,7 +124,7 @@ void main() {
         'WIS',
         'PER',
         'LUCK',
-        'CHA'
+        'CHA',
       ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
@@ -126,23 +133,30 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
       // Read aloud as a list.
       final handle = tester.ensureSemantics();
-      expect(find.bySemanticsLabel(RegExp('Strength 4, Dexterity 4')),
-          findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Strength 4, Dexterity 4')),
+        findsOneWidget,
+      );
       handle.dispose();
     });
 
-    testWidgets('what changed shows at its corner, with a legend',
-        (tester) async {
+    testWidgets('what changed shows at its corner, with a legend', (
+      tester,
+    ) async {
       // `const` would make 'dexterity' a duplicate key of the const `values`.
       // ignore: prefer_const_constructors
-      await tester.pumpWidget(host(AbilityRadar(
-        // ignore: prefer_const_literals_to_create_immutables
-        values: {...values, 'dexterity': 5, 'wisdom': 1},
-        before: values,
-        beforeLabel: 'Before',
-        nowLabel: 'Your memories',
-        t: t,
-      )));
+      await tester.pumpWidget(
+        host(
+          AbilityRadar(
+            // ignore: prefer_const_literals_to_create_immutables
+            values: {...values, 'dexterity': 5, 'wisdom': 1},
+            before: values,
+            beforeLabel: 'Before',
+            nowLabel: 'Your memories',
+            t: t,
+          ),
+        ),
+      );
       expect(find.text('+1'), findsNWidgets(2));
       expect(find.text('Before'), findsOneWidget);
       expect(find.text('Your memories'), findsOneWidget);
@@ -150,15 +164,15 @@ void main() {
   });
 
   group('the elements', () {
-    final items =
-        jsonDecode(File('assets/gamedata/items.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final items = jsonDecode(
+      File('assets/gamedata/items.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final kit = elementPointsFor([
       'staff_t6',
       'plate_emberproof',
       'cloak_frostward',
       'circlet_radiance',
-      'void_banner'
+      'void_banner',
     ], items);
 
     testWidgets('four views of the same points', (tester) async {
@@ -185,10 +199,12 @@ void main() {
       expect(find.text('0 / 3'), findsOneWidget);
     });
 
-    testWidgets('nothing equipped says so instead of drawing nothing',
-        (tester) async {
-      await tester.pumpWidget(host(
-          ElementsCard(points: elementPointsFor(const [], const {}), t: t)));
+    testWidgets('nothing equipped says so instead of drawing nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(ElementsCard(points: elementPointsFor(const [], const {}), t: t)),
+      );
       expect(find.byKey(const Key('elements_empty')), findsOneWidget);
       expect(find.text(t('elements_empty')), findsOneWidget);
       expect(find.byType(SegmentedButton<int>), findsNothing);

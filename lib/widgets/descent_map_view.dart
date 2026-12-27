@@ -44,8 +44,8 @@ enum DescentNodeState {
 /// first; empty before the first step) and what follows from it.
 class DescentProgress {
   DescentProgress(this.map, List<String> path, {this.elite = const {}})
-      : path = List.unmodifiable(path),
-        assert(path.isEmpty || descentPathValid(map, path)) {
+    : path = List.unmodifiable(path),
+      assert(path.isEmpty || descentPathValid(map, path)) {
     final from = here;
     if (from == null) {
       _next.add(map.entry.id);
@@ -67,13 +67,17 @@ class DescentProgress {
   /// "Fight" for an Elite.
   factory DescentProgress.ofRun(TowerRun run, {TowerData? data}) {
     final map = descentMapOfRun(run);
-    return DescentProgress(map, run.path, elite: {
-      if (data != null)
-        for (final n in map.nodes.values)
-          if (n.kind == DescentNodeKind.fight &&
-              descentNodeIsElite(run, n, data))
-            n.id,
-    });
+    return DescentProgress(
+      map,
+      run.path,
+      elite: {
+        if (data != null)
+          for (final n in map.nodes.values)
+            if (n.kind == DescentNodeKind.fight &&
+                descentNodeIsElite(run, n, data))
+              n.id,
+      },
+    );
   }
 
   final DescentMap map;
@@ -85,8 +89,8 @@ class DescentProgress {
   /// The kind a node shows: an Elite for a Fight node whose fight is one.
   DescentNodeKind kindOf(DescentNode n) =>
       n.kind == DescentNodeKind.fight && elite.contains(n.id)
-          ? DescentNodeKind.elite
-          : n.kind;
+      ? DescentNodeKind.elite
+      : n.kind;
   final Set<String> _next = {};
   final Set<String> _open = {};
 
@@ -98,9 +102,9 @@ class DescentProgress {
 
   /// The nodes one step down.
   List<DescentNode> get ways => [
-        for (final n in map.nodes.values)
-          if (_next.contains(n.id)) n,
-      ]..sort((a, b) => a.lane.compareTo(b.lane));
+    for (final n in map.nodes.values)
+      if (_next.contains(n.id)) n,
+  ]..sort((a, b) => a.lane.compareTo(b.lane));
 
   DescentNodeState stateOf(String id) {
     if (path.isNotEmpty && path.last == id) return DescentNodeState.here;
@@ -130,8 +134,14 @@ const Color descentMoss = inkVerdigris;
 /// The sign of a node kind, drawn in [colour] round [c] in a square of
 /// [size]; [ground] is the colour behind it (for the holes in a sign).
 /// Placeholders until Art draws the set.
-void paintDescentSign(Canvas canvas, DescentNodeKind kind, Offset c,
-    double size, Color colour, Color ground) {
+void paintDescentSign(
+  Canvas canvas,
+  DescentNodeKind kind,
+  Offset c,
+  double size,
+  Color colour,
+  Color ground,
+) {
   final r = size / 2;
   final p = Paint()
     ..color = colour
@@ -141,8 +151,9 @@ void paintDescentSign(Canvas canvas, DescentNodeKind kind, Offset c,
     ..isAntiAlias = false;
   void box(double a, double b, double d, double e, [Paint? paint]) =>
       canvas.drawRect(
-          Rect.fromLTRB(c.dx + a * r, c.dy + b * r, c.dx + d * r, c.dy + e * r),
-          paint ?? p);
+        Rect.fromLTRB(c.dx + a * r, c.dy + b * r, c.dx + d * r, c.dy + e * r),
+        paint ?? p,
+      );
   switch (kind) {
     case DescentNodeKind.fight:
       // A sword, point down.
@@ -166,13 +177,14 @@ void paintDescentSign(Canvas canvas, DescentNodeKind kind, Offset c,
     case DescentNodeKind.rest:
       // A camp fire.
       canvas.drawPath(
-          Path()
-            ..moveTo(c.dx, c.dy - r)
-            ..lineTo(c.dx + r * .75, c.dy + r * .45)
-            ..lineTo(c.dx, c.dy + r * .7)
-            ..lineTo(c.dx - r * .75, c.dy + r * .45)
-            ..close(),
-          p);
+        Path()
+          ..moveTo(c.dx, c.dy - r)
+          ..lineTo(c.dx + r * .75, c.dy + r * .45)
+          ..lineTo(c.dx, c.dy + r * .7)
+          ..lineTo(c.dx - r * .75, c.dy + r * .45)
+          ..close(),
+        p,
+      );
       box(-1, .75, 1, 1);
     case DescentNodeKind.shop:
       // A coin.
@@ -227,8 +239,9 @@ class DescentLayout {
   double get height => top + rowHeight * descentDepths;
 
   Offset at(DescentNode n) => Offset(
-      width * (0.5 + (n.lane - descentMiddleLane) * (mini ? 0.3 : 0.32)),
-      top + (n.depth - 0.5) * rowHeight);
+    width * (0.5 + (n.lane - descentMiddleLane) * (mini ? 0.3 : 0.32)),
+    top + (n.depth - 0.5) * rowHeight,
+  );
 
   /// The node under [p], within a finger's reach of its box.
   DescentNode? hit(DescentMap map, Offset p) {
@@ -285,7 +298,8 @@ class DescentRoutePainter extends CustomPainter {
           final open = progress.stateOf(n.id) == DescentNodeState.here;
           final rank = walked ? 2 : (open ? 1 : 0);
           if (rank != pass) continue;
-          final lostWay = progress.stateOf(id) == DescentNodeState.lost ||
+          final lostWay =
+              progress.stateOf(id) == DescentNodeState.lost ||
               (progress.stateOf(n.id) == DescentNodeState.lost);
           final a = layout.at(n), b = layout.at(map.nodes[id]!);
           final mid = (a.dy + b.dy) / 2;
@@ -298,12 +312,13 @@ class DescentRoutePainter extends CustomPainter {
             ..color = walked
                 ? _done
                 : open
-                    ? inkPaper
-                    : lostWay
-                        ? inkIron.withValues(alpha: 0.55)
-                        : inkGrey.withValues(alpha: 0.75)
-            ..strokeWidth =
-                layout.mini ? (walked ? 2 : 1) : (walked ? 3 : (open ? 2 : 1));
+                ? inkPaper
+                : lostWay
+                ? inkIron.withValues(alpha: 0.55)
+                : inkGrey.withValues(alpha: 0.75)
+            ..strokeWidth = layout.mini
+                ? (walked ? 2 : 1)
+                : (walked ? 3 : (open ? 2 : 1));
           if (walked || open) {
             canvas.drawPath(path, line);
           } else {
@@ -318,11 +333,12 @@ class DescentRoutePainter extends CustomPainter {
               ..strokeWidth = 2;
             for (final dy in [-3.0, 3.0]) {
               canvas.drawPath(
-                  Path()
-                    ..moveTo(x - 5, y + dy - 3)
-                    ..lineTo(x, y + dy + 2)
-                    ..lineTo(x + 5, y + dy - 3),
-                  mark);
+                Path()
+                  ..moveTo(x - 5, y + dy - 3)
+                  ..lineTo(x, y + dy + 2)
+                  ..lineTo(x + 5, y + dy - 3),
+                mark,
+              );
             }
           }
         }
@@ -358,8 +374,11 @@ class DescentRoutePainter extends CustomPainter {
     };
     if (layout.mini) {
       final q = layout.node / 2;
-      final r =
-          Rect.fromCenter(center: c, width: big ? q * 3 : q * 2, height: q * 2);
+      final r = Rect.fromCenter(
+        center: c,
+        width: big ? q * 3 : q * 2,
+        height: q * 2,
+      );
       if (big) {
         canvas.drawRect(r, fill..color = inkRed);
         return;
@@ -367,21 +386,23 @@ class DescentRoutePainter extends CustomPainter {
       if (state == DescentNodeState.next) {
         canvas.drawRect(r, fill..color = _ground);
         canvas.drawRect(
-            r,
-            edge
-              ..color = inkPaper
-              ..strokeWidth = 1);
+          r,
+          edge
+            ..color = inkPaper
+            ..strokeWidth = 1,
+        );
       } else {
         canvas.drawRect(r, fill..color = colour);
       }
       if (state == DescentNodeState.here) {
         canvas.drawCircle(
-            c,
-            q * 2.2,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5
-              ..color = _done);
+          c,
+          q * 2.2,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5
+            ..color = _done,
+        );
       }
       return;
     }
@@ -389,32 +410,37 @@ class DescentRoutePainter extends CustomPainter {
     final r = Rect.fromCenter(center: c, width: big ? s * 1.3 : s, height: s);
     final ground = state == DescentNodeState.travelled ? _doneGround : _ground;
     canvas.drawRect(r, fill..color = ground);
-    final lit = state == DescentNodeState.here ||
+    final lit =
+        state == DescentNodeState.here ||
         state == DescentNodeState.next ||
         n.id == selected;
     canvas.drawRect(
-        r,
-        edge
-          ..color = big ? inkRed : colour
-          ..strokeWidth = lit || big ? 2 : 1);
+      r,
+      edge
+        ..color = big ? inkRed : colour
+        ..strokeWidth = lit || big ? 2 : 1,
+    );
     if (state == DescentNodeState.next) {
       // Corner studs: reachable now, told by shape as well as colour.
       for (final corner in [
         r.topLeft,
         r.topRight,
         r.bottomLeft,
-        r.bottomRight
+        r.bottomRight,
       ]) {
-        canvas.drawRect(Rect.fromCenter(center: corner, width: 5, height: 5),
-            fill..color = n.id == selected ? _done : inkPaper);
+        canvas.drawRect(
+          Rect.fromCenter(center: corner, width: 5, height: 5),
+          fill..color = n.id == selected ? _done : inkPaper,
+        );
       }
     }
     if (n.id == selected) {
       canvas.drawRect(
-          r.inflate(3),
-          edge
-            ..color = _done
-            ..strokeWidth = 2);
+        r.inflate(3),
+        edge
+          ..color = _done
+          ..strokeWidth = 2,
+      );
     }
     paintDescentSign(canvas, progress.kindOf(n), c, s * 0.5, colour, ground);
     if (state == DescentNodeState.here && head) {
@@ -423,8 +449,13 @@ class DescentRoutePainter extends CustomPainter {
       final hr = s * 0.24;
       canvas.drawCircle(h, hr + 1.5, Paint()..color = inkBlack);
       canvas.drawCircle(h, hr, Paint()..color = inkGrey);
-      canvas.drawArc(Rect.fromCircle(center: h, radius: hr + 1.5), math.pi,
-          math.pi, true, Paint()..color = inkPaper);
+      canvas.drawArc(
+        Rect.fromCircle(center: h, radius: hr + 1.5),
+        math.pi,
+        math.pi,
+        true,
+        Paint()..color = inkPaper,
+      );
     }
   }
 
@@ -441,8 +472,11 @@ class DescentRoutePainter extends CustomPainter {
 /// The four stretches of the descent as thin brackets down an edge (as the
 /// Tower's rail brackets its three bands): the one stood in lit in paper.
 class DescentStretchPainter extends CustomPainter {
-  const DescentStretchPainter(
-      {required this.rowHeight, required this.top, required this.depth});
+  const DescentStretchPainter({
+    required this.rowHeight,
+    required this.top,
+    required this.depth,
+  });
 
   final double rowHeight;
   final double top;
@@ -459,8 +493,9 @@ class DescentStretchPainter extends CustomPainter {
       final paint = Paint()
         ..isAntiAlias = false
         ..strokeWidth = 1.5
-        ..color =
-            descentStretchOf(math.max(1, depth)) == k ? inkPaper : inkSlate;
+        ..color = descentStretchOf(math.max(1, depth)) == k
+            ? inkPaper
+            : inkSlate;
       canvas.drawLine(Offset(x, y0), Offset(x, y1), paint);
       canvas.drawLine(Offset(x, y0), Offset(x + 3, y0), paint);
       canvas.drawLine(Offset(x, y1), Offset(x + 3, y1), paint);
@@ -500,15 +535,18 @@ class DescentWallPainter extends CustomPainter {
         if (rnd.nextDouble() < 0.82) {
           final r = Rect.fromLTWH(x + 1, y + 1, w - 2, h - 2);
           canvas.drawRect(
-              r,
-              block
-                ..color = rnd.nextBool()
-                    ? const Color(0xFF12161A)
-                    : const Color(0xFF161B1E));
+            r,
+            block
+              ..color = rnd.nextBool()
+                  ? const Color(0xFF12161A)
+                  : const Color(0xFF161B1E),
+          );
           canvas.drawRect(r, ink);
           if (rnd.nextDouble() < 0.3) {
-            canvas.drawRect(Rect.fromLTWH(x + 1, y + 1, w - 2, 3),
-                block..color = descentMoss.withValues(alpha: 0.9));
+            canvas.drawRect(
+              Rect.fromLTWH(x + 1, y + 1, w - 2, 3),
+              block..color = descentMoss.withValues(alpha: 0.9),
+            );
           }
         }
         x += w;
@@ -532,7 +570,9 @@ class DescentWallPainter extends CustomPainter {
         if (rnd.nextBool()) {
           final s = x0 < size.width / 2 ? 1.0 : -1.0;
           canvas.drawRect(
-              Rect.fromLTWH(x + (s > 0 ? 2 : -9), y - 3, 7, 5), leaf);
+            Rect.fromLTWH(x + (s > 0 ? 2 : -9), y - 3, 7, 5),
+            leaf,
+          );
         }
       }
       canvas.drawPath(path, vine);
@@ -547,8 +587,12 @@ class DescentWallPainter extends CustomPainter {
 /// The whole route as a narrow strip: small marks, the depth stood on
 /// framed. A tap anywhere on it calls [onOpen].
 class DescentMiniMap extends StatelessWidget {
-  const DescentMiniMap(
-      {super.key, required this.progress, required this.width, this.onOpen});
+  const DescentMiniMap({
+    super.key,
+    required this.progress,
+    required this.width,
+    this.onOpen,
+  });
 
   final DescentProgress progress;
   final double width;
@@ -568,47 +612,63 @@ class DescentMiniMap extends StatelessWidget {
           width: width,
           child: ColoredBox(
             color: inkBlack,
-            child: LayoutBuilder(builder: (context, box) {
-              final row = (box.maxHeight - 16) / descentDepths;
-              final layout = DescentLayout(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final row = (box.maxHeight - 16) / descentDepths;
+                final layout = DescentLayout(
                   width: width,
                   rowHeight: row,
                   node: math.min(8, row * 0.55),
                   top: 8,
-                  mini: true);
-              final depth = math.max(1, progress.depth);
-              return RepaintBoundary(
-                child: Stack(children: [
-                  Positioned.fill(
-                      child: CustomPaint(
+                  mini: true,
+                );
+                final depth = math.max(1, progress.depth);
+                return RepaintBoundary(
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
                           painter: DescentRoutePainter(
-                              progress: progress, layout: layout))),
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 6,
-                    child: CustomPaint(
-                        painter: DescentStretchPainter(
-                            rowHeight: row, top: 8, depth: depth)),
-                  ),
-                  // The depth stood on and the one below it.
-                  Positioned(
-                    left: 2,
-                    right: 2,
-                    top: 8 + (depth - 1) * row - 2,
-                    height: math.min(2, descentDepths - depth + 1) * row + 4,
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                color: inkGold.withValues(alpha: 0.7))),
+                            progress: progress,
+                            layout: layout,
+                          ),
+                        ),
                       ),
-                    ),
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        bottom: 0,
+                        width: 6,
+                        child: CustomPaint(
+                          painter: DescentStretchPainter(
+                            rowHeight: row,
+                            top: 8,
+                            depth: depth,
+                          ),
+                        ),
+                      ),
+                      // The depth stood on and the one below it.
+                      Positioned(
+                        left: 2,
+                        right: 2,
+                        top: 8 + (depth - 1) * row - 2,
+                        height:
+                            math.min(2, descentDepths - depth + 1) * row + 4,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: inkGold.withValues(alpha: 0.7),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
-              );
-            }),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -647,94 +707,118 @@ class _DescentRouteMapState extends State<DescentRouteMap> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, box) {
-      final narrow = box.maxWidth < 360;
-      final layout = DescentLayout(
+    return LayoutBuilder(
+      builder: (context, box) {
+        final narrow = box.maxWidth < 360;
+        final layout = DescentLayout(
           width: box.maxWidth - 28,
           rowHeight: narrow ? 58 : 72,
           node: narrow ? 34 : 40,
-          top: 12);
-      // Open on the depth stood on, a row and a half from the top.
-      _scroll ??= ScrollController(
+          top: 12,
+        );
+        // Open on the depth stood on, a row and a half from the top.
+        _scroll ??= ScrollController(
           initialScrollOffset: math.max(
-              0,
-              math.min(layout.height + 24 - box.maxHeight,
-                  (widget.progress.depth - 1.5) * layout.rowHeight)));
-      final language = _languageOf(context);
-      final numbers = Theme.of(context)
-          .textTheme
-          .labelSmall
-          ?.copyWith(fontFamily: InkFonts.system, fontSize: 12, color: inkGrey);
-      return SingleChildScrollView(
-        key: const Key('descent_route_scroll'),
-        controller: _scroll,
-        child: SizedBox(
-          height: layout.height + 24,
-          child: Stack(children: [
-            Positioned.fill(
-                child: RepaintBoundary(
+            0,
+            math.min(
+              layout.height + 24 - box.maxHeight,
+              (widget.progress.depth - 1.5) * layout.rowHeight,
+            ),
+          ),
+        );
+        final language = _languageOf(context);
+        final numbers = Theme.of(context).textTheme.labelSmall?.copyWith(
+          fontFamily: InkFonts.system,
+          fontSize: 12,
+          color: inkGrey,
+        );
+        return SingleChildScrollView(
+          key: const Key('descent_route_scroll'),
+          controller: _scroll,
+          child: SizedBox(
+            height: layout.height + 24,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: RepaintBoundary(
                     child: CustomPaint(
-                        painter: DescentWallPainter(
-                            seed: widget.progress.map.seed)))),
-            Positioned(
-              left: 2,
-              top: 0,
-              width: 8,
-              height: layout.height,
-              child: CustomPaint(
-                  key: const Key('descent_route_stretches'),
-                  painter: DescentStretchPainter(
+                      painter: DescentWallPainter(
+                        seed: widget.progress.map.seed,
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 2,
+                  top: 0,
+                  width: 8,
+                  height: layout.height,
+                  child: CustomPaint(
+                    key: const Key('descent_route_stretches'),
+                    painter: DescentStretchPainter(
                       rowHeight: layout.rowHeight,
                       top: layout.top,
-                      depth: widget.progress.depth)),
-            ),
-            for (var d = 1; d <= descentDepths; d++)
-              Positioned(
-                left: 12,
-                top: layout.top + (d - 0.5) * layout.rowHeight - 8,
-                child: Text('$d',
-                    style: d == widget.progress.depth
-                        ? numbers?.copyWith(color: inkGold)
-                        : numbers),
-              ),
-            Positioned(
-              left: 28,
-              top: 0,
-              width: layout.width,
-              height: layout.height,
-              child: Semantics(
-                label: trFor(language, 'descent_route'),
-                child: GestureDetector(
-                  key: const Key('descent_route'),
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (t) {
-                    final n = layout.hit(widget.progress.map, t.localPosition);
-                    if (n != null) widget.onNode?.call(n);
-                  },
-                  child: CustomPaint(
-                      painter: DescentRoutePainter(
+                      depth: widget.progress.depth,
+                    ),
+                  ),
+                ),
+                for (var d = 1; d <= descentDepths; d++)
+                  Positioned(
+                    left: 12,
+                    top: layout.top + (d - 0.5) * layout.rowHeight - 8,
+                    child: Text(
+                      '$d',
+                      style: d == widget.progress.depth
+                          ? numbers?.copyWith(color: inkGold)
+                          : numbers,
+                    ),
+                  ),
+                Positioned(
+                  left: 28,
+                  top: 0,
+                  width: layout.width,
+                  height: layout.height,
+                  child: Semantics(
+                    label: trFor(language, 'descent_route'),
+                    child: GestureDetector(
+                      key: const Key('descent_route'),
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (t) {
+                        final n = layout.hit(
+                          widget.progress.map,
+                          t.localPosition,
+                        );
+                        if (n != null) widget.onNode?.call(n);
+                      },
+                      child: CustomPaint(
+                        painter: DescentRoutePainter(
                           progress: widget.progress,
                           layout: layout,
                           selected: widget.selected,
                           fell: widget.fell,
-                          head: false)),
+                          head: false,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
+                if (widget.progress.here case final here?)
+                  Positioned(
+                    key: const Key('descent_route_head'),
+                    left: 28 + layout.at(here).dx + layout.node / 2 - 13,
+                    top: layout.at(here).dy - layout.node / 2 - 9,
+                    width: 22,
+                    height: 22,
+                    child: const IgnorePointer(
+                      child: HeadAvatar(id: 'hero', name: '', size: 22),
+                    ),
+                  ),
+              ],
             ),
-            if (widget.progress.here case final here?)
-              Positioned(
-                key: const Key('descent_route_head'),
-                left: 28 + layout.at(here).dx + layout.node / 2 - 13,
-                top: layout.at(here).dy - layout.node / 2 - 9,
-                width: 22,
-                height: 22,
-                child: const IgnorePointer(
-                    child: HeadAvatar(id: 'hero', name: '', size: 22)),
-              ),
-          ]),
-        ),
-      );
-    });
+          ),
+        );
+      },
+    );
   }
 }
 
@@ -780,62 +864,79 @@ class DescentNodeCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: ground,
             border: Border.all(
-                color: done ? inkGold : (lit ? inkPaper : inkIron),
-                width: lit ? 2 : 1),
+              color: done ? inkGold : (lit ? inkPaper : inkIron),
+              width: lit ? 2 : 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(children: [
-                SizedBox(
-                  width: 30,
-                  height: 30,
-                  child: CustomPaint(
-                      painter: _SignPainter(kind, colour, ground, 22)),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(trFor(language, descentKindKey(kind)),
-                          style: text.titleMedium?.copyWith(
-                              fontFamily: InkFonts.display,
-                              fontSize: 17,
-                              color: colour)),
-                      if (line != null)
-                        Text(line!,
-                            style: text.bodySmall?.copyWith(
-                                fontFamily: InkFonts.prose,
-                                fontSize: 13,
-                                color: inkGrey)),
-                    ],
+              Row(
+                children: [
+                  SizedBox(
+                    width: 30,
+                    height: 30,
+                    child: CustomPaint(
+                      painter: _SignPainter(kind, colour, ground, 22),
+                    ),
                   ),
-                ),
-              ]),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          trFor(language, descentKindKey(kind)),
+                          style: text.titleMedium?.copyWith(
+                            fontFamily: InkFonts.display,
+                            fontSize: 17,
+                            color: colour,
+                          ),
+                        ),
+                        if (line != null)
+                          Text(
+                            line!,
+                            style: text.bodySmall?.copyWith(
+                              fontFamily: InkFonts.prose,
+                              fontSize: 13,
+                              color: inkGrey,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
               if (then.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
-                  child: Row(children: [
-                    Text(trFor(language, 'descent_then'),
+                  child: Row(
+                    children: [
+                      Text(
+                        trFor(language, 'descent_then'),
                         style: text.labelSmall?.copyWith(
-                            fontFamily: InkFonts.system,
-                            fontSize: 12,
-                            color: inkGrey)),
-                    for (final k in then)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Container(
-                          width: 22,
-                          height: 22,
-                          decoration:
-                              BoxDecoration(border: Border.all(color: inkIron)),
-                          child: CustomPaint(
-                              painter: _SignPainter(k, inkGrey, ground, 12)),
+                          fontFamily: InkFonts.system,
+                          fontSize: 12,
+                          color: inkGrey,
                         ),
                       ),
-                  ]),
+                      for (final k in then)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Container(
+                            width: 22,
+                            height: 22,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: inkIron),
+                            ),
+                            child: CustomPaint(
+                              painter: _SignPainter(k, inkGrey, ground, 12),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
             ],
           ),
@@ -854,7 +955,13 @@ class _SignPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size box) => paintDescentSign(
-      canvas, kind, box.center(Offset.zero), size, colour, ground);
+    canvas,
+    kind,
+    box.center(Offset.zero),
+    size,
+    colour,
+    ground,
+  );
 
   @override
   bool shouldRepaint(_SignPainter old) =>
@@ -903,91 +1010,119 @@ class _DescentDepthViewState extends State<DescentDepthView> {
         ? ways.first
         : ways.where((n) => n.id == _picked).firstOrNull;
     final here = progress.here;
-    final label = text.labelSmall
-        ?.copyWith(fontFamily: InkFonts.system, fontSize: 12, color: inkGrey);
-    return LayoutBuilder(builder: (context, box) {
-      final strip = box.maxWidth < 360 ? 56.0 : 64.0;
-      return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        DescentMiniMap(
-            progress: progress, width: strip, onOpen: widget.onOpenMap),
-        const VerticalDivider(width: 1, thickness: 1, color: inkIron),
-        Expanded(
-          child: Stack(children: [
-            Positioned.fill(
-                child: RepaintBoundary(
-                    child: CustomPaint(
-                        painter: DescentWallPainter(
-                            seed: progress.map.seed, vines: false)))),
-            Positioned.fill(
-                child: ColoredBox(color: inkBlack.withValues(alpha: 0.45))),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    final label = text.labelSmall?.copyWith(
+      fontFamily: InkFonts.system,
+      fontSize: 12,
+      color: inkGrey,
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final strip = box.maxWidth < 360 ? 56.0 : 64.0;
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DescentMiniMap(
+              progress: progress,
+              width: strip,
+              onOpen: widget.onOpenMap,
+            ),
+            const VerticalDivider(width: 1, thickness: 1, color: inkIron),
+            Expanded(
+              child: Stack(
                 children: [
-                  Text(
-                      trFor(language, 'descent_depth_of')
-                          .replaceAll('{n}', '${math.max(1, progress.depth)}')
-                          .replaceAll('{max}', '$descentDepths'),
-                      key: const Key('descent_depth_label'),
-                      style: label),
-                  const SizedBox(height: 6),
-                  if (here != null)
-                    DescentNodeCard(
-                        key: const Key('descent_here'),
-                        kind: progress.kindOf(here),
-                        done: true),
-                  const SizedBox(height: 12),
-                  if (ways.isNotEmpty)
-                    Text(
-                        trFor(
-                                language,
-                                ways.length == 1
-                                    ? 'descent_one_way'
-                                    : 'descent_ways')
-                            .replaceAll('{n}', '${ways.length}'),
-                        style: label),
-                  const SizedBox(height: 6),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final n in ways)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: DescentNodeCard(
-                                key: Key('descent_way_${n.id}'),
-                                kind: progress.kindOf(n),
-                                line: widget.lineOf?.call(n),
-                                then: [
-                                  for (final m in progress.map.nextOf(n.id))
-                                    progress.kindOf(m)
-                                ],
-                                lit: picked?.id == n.id,
-                                onTap: () => setState(() => _picked = n.id),
-                              ),
-                            ),
-                        ],
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: DescentWallPainter(
+                          seed: progress.map.seed,
+                          vines: false,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: DescentGoButton(
-                      onTap: picked == null || widget.onGo == null
-                          ? null
-                          : () => widget.onGo!(picked),
+                  Positioned.fill(
+                    child: ColoredBox(color: inkBlack.withValues(alpha: 0.45)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          trFor(language, 'descent_depth_of')
+                              .replaceAll(
+                                '{n}',
+                                '${math.max(1, progress.depth)}',
+                              )
+                              .replaceAll('{max}', '$descentDepths'),
+                          key: const Key('descent_depth_label'),
+                          style: label,
+                        ),
+                        const SizedBox(height: 6),
+                        if (here != null)
+                          DescentNodeCard(
+                            key: const Key('descent_here'),
+                            kind: progress.kindOf(here),
+                            done: true,
+                          ),
+                        const SizedBox(height: 12),
+                        if (ways.isNotEmpty)
+                          Text(
+                            trFor(
+                              language,
+                              ways.length == 1
+                                  ? 'descent_one_way'
+                                  : 'descent_ways',
+                            ).replaceAll('{n}', '${ways.length}'),
+                            style: label,
+                          ),
+                        const SizedBox(height: 6),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                for (final n in ways)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: DescentNodeCard(
+                                      key: Key('descent_way_${n.id}'),
+                                      kind: progress.kindOf(n),
+                                      line: widget.lineOf?.call(n),
+                                      then: [
+                                        for (final m in progress.map.nextOf(
+                                          n.id,
+                                        ))
+                                          progress.kindOf(m),
+                                      ],
+                                      lit: picked?.id == n.id,
+                                      onTap: () =>
+                                          setState(() => _picked = n.id),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: DescentGoButton(
+                            onTap: picked == null || widget.onGo == null
+                                ? null
+                                : () => widget.onGo!(picked),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          ]),
-        ),
-      ]);
-    });
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -1011,11 +1146,14 @@ class DescentGoButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           alignment: Alignment.center,
           color: onTap == null ? inkRedDeep.withValues(alpha: 0.5) : inkRed,
-          child: Text(trFor(language, 'descent_go'),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontFamily: InkFonts.display,
-                  fontSize: 17,
-                  color: onTap == null ? inkGrey : inkPaper)),
+          child: Text(
+            trFor(language, 'descent_go'),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontFamily: InkFonts.display,
+              fontSize: 17,
+              color: onTap == null ? inkGrey : inkPaper,
+            ),
+          ),
         ),
       ),
     );
@@ -1025,12 +1163,13 @@ class DescentGoButton extends StatelessWidget {
 /// The whole map as a page: the route, and at its foot the node picked
 /// with "Go down" when it is one step away.
 class DescentMapScreen extends StatefulWidget {
-  const DescentMapScreen(
-      {super.key,
-      required this.progress,
-      this.lineOf,
-      this.onGo,
-      this.fell = const {}});
+  const DescentMapScreen({
+    super.key,
+    required this.progress,
+    this.lineOf,
+    this.onGo,
+    this.fell = const {},
+  });
 
   final DescentProgress progress;
   final String? Function(DescentNode node)? lineOf;
@@ -1051,61 +1190,78 @@ class _DescentMapScreenState extends State<DescentMapScreen> {
     final language = _languageOf(context);
     final text = Theme.of(context).textTheme;
     final picked = _picked;
-    final canGo = picked != null &&
+    final canGo =
+        picked != null &&
         widget.progress.stateOf(picked.id) == DescentNodeState.next;
     return Scaffold(
       backgroundColor: inkBlack,
       appBar: AppBar(
         backgroundColor: inkBlack,
         foregroundColor: inkPaper,
-        title: Text(trFor(language, 'descent_title'),
-            style: text.titleLarge
-                ?.copyWith(fontFamily: InkFonts.display, color: inkPaper)),
+        title: Text(
+          trFor(language, 'descent_title'),
+          style: text.titleLarge?.copyWith(
+            fontFamily: InkFonts.display,
+            color: inkPaper,
+          ),
+        ),
       ),
       body: SafeArea(
-        child: Column(children: [
-          Expanded(
-            child: DescentRouteMap(
-              progress: widget.progress,
-              selected: picked?.id,
-              fell: widget.fell,
-              onNode: (n) => setState(() => _picked = n),
-            ),
-          ),
-          Container(
-            decoration: const BoxDecoration(
-                color: inkBlack,
-                border: Border(top: BorderSide(color: inkIron))),
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            child: Row(children: [
-              Expanded(
-                child: picked == null
-                    ? Text(trFor(language, 'descent_tap_node'),
-                        key: const Key('descent_map_hint'),
-                        style: text.bodySmall?.copyWith(
-                            fontFamily: InkFonts.prose,
-                            fontSize: 13,
-                            color: inkGrey))
-                    : DescentNodeCard(
-                        key: const Key('descent_map_picked'),
-                        kind: widget.progress.kindOf(picked),
-                        line: widget.lineOf?.call(picked),
-                        lit: canGo,
-                        done: widget.progress.stateOf(picked.id) ==
-                                DescentNodeState.travelled ||
-                            widget.progress.stateOf(picked.id) ==
-                                DescentNodeState.here),
+        child: Column(
+          children: [
+            Expanded(
+              child: DescentRouteMap(
+                progress: widget.progress,
+                selected: picked?.id,
+                fell: widget.fell,
+                onNode: (n) => setState(() => _picked = n),
               ),
-              if (canGo && widget.onGo != null) ...[
-                const SizedBox(width: 10),
-                DescentGoButton(onTap: () {
-                  Navigator.of(context).pop();
-                  widget.onGo!(picked);
-                }),
-              ],
-            ]),
-          ),
-        ]),
+            ),
+            Container(
+              decoration: const BoxDecoration(
+                color: inkBlack,
+                border: Border(top: BorderSide(color: inkIron)),
+              ),
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: picked == null
+                        ? Text(
+                            trFor(language, 'descent_tap_node'),
+                            key: const Key('descent_map_hint'),
+                            style: text.bodySmall?.copyWith(
+                              fontFamily: InkFonts.prose,
+                              fontSize: 13,
+                              color: inkGrey,
+                            ),
+                          )
+                        : DescentNodeCard(
+                            key: const Key('descent_map_picked'),
+                            kind: widget.progress.kindOf(picked),
+                            line: widget.lineOf?.call(picked),
+                            lit: canGo,
+                            done:
+                                widget.progress.stateOf(picked.id) ==
+                                    DescentNodeState.travelled ||
+                                widget.progress.stateOf(picked.id) ==
+                                    DescentNodeState.here,
+                          ),
+                  ),
+                  if (canGo && widget.onGo != null) ...[
+                    const SizedBox(width: 10),
+                    DescentGoButton(
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        widget.onGo!(picked);
+                      },
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

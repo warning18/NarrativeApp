@@ -11,38 +11,44 @@ import 'package:narrative_data_app/widgets/fit_words_text.dart';
 import 'support/fonts.dart';
 
 Widget _card(String power) => MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: TowerStyledCard(
-            style: TowerCardStyle.skill,
-            kind: 'Compétence',
-            name: 'Étreinte glaciale',
-            text: 'L’eau du port au cœur de l’hiver, qui fige et retient.',
-            vignette: 'assets/visuals/tower_cards/stat_point.png',
-            badge: const SizedBox(width: 16, height: 16),
-            power: power,
-            note: 'Corneilles +1',
-            notePips: (word: 'Serment', now: 2, gain: 1, max: 4),
-            nudge: '+1 INT',
-          ),
-        ),
+  home: Scaffold(
+    body: Center(
+      child: TowerStyledCard(
+        style: TowerCardStyle.skill,
+        kind: 'Compétence',
+        name: 'Étreinte glaciale',
+        text: 'L’eau du port au cœur de l’hiver, qui fige et retient.',
+        vignette: 'assets/visuals/tower_cards/stat_point.png',
+        badge: const SizedBox(width: 16, height: 16),
+        power: power,
+        note: 'Corneilles +1',
+        notePips: (word: 'Serment', now: 2, gain: 1, max: 4),
+        nudge: '+1 INT',
       ),
-    );
+    ),
+  ),
+);
 
 /// The card's italic words (its name is fitted too).
 final _words = find.byWidgetPredicate(
-    (w) => w is FitWordsText && w.text.startsWith('L’eau du port'));
+  (w) => w is FitWordsText && w.text.startsWith('L’eau du port'),
+);
 
 void main() {
-  testWidgets('a two-line effect: the words give way to the oath row',
-      (tester) async {
+  testWidgets('a two-line effect: the words give way to the oath row', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
-    await tester
-        .pumpWidget(_card('Dégâts 11 · Glace · Étourdit pendant 1 tour'));
+    await tester.pumpWidget(
+      _card('Dégâts 11 · Glace · Étourdit pendant 1 tour'),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_card_power')), findsOneWidget);
-    expect(_words, findsNothing,
-        reason: 'no italic words left to lie over the oath row');
+    expect(
+      _words,
+      findsNothing,
+      reason: 'no italic words left to lie over the oath row',
+    );
     expect(tester.takeException(), isNull);
   });
 

@@ -51,9 +51,9 @@ const Map<String, Map<int, int>> _shrunkDiceFacesV3 = {
 /// Every die that shrank after a save's dice data version [from], each
 /// old face index to its new one.
 Map<String, Map<int, int>> _shrunkSince(int from) => {
-      if (from < 2) ...shrunkDiceFaces,
-      if (from < 3) ..._shrunkDiceFacesV3,
-    };
+  if (from < 2) ...shrunkDiceFaces,
+  if (from < 3) ..._shrunkDiceFacesV3,
+};
 
 /// The companions whose signature die shrank (companions.json
 /// `signatureDiceId`), whose own face picks move with it.
@@ -143,17 +143,15 @@ Map<String, dynamic> resizedDiceSave(Map<String, dynamic> json) {
       for (final entry in picks.entries)
         entry.key.toString():
             shrunk.containsKey(entry.key.toString()) && entry.value is Map
-                ? _moved(shrunk[entry.key.toString()]!, entry.value as Map)
-                : entry.value,
+            ? _moved(shrunk[entry.key.toString()]!, entry.value as Map)
+            : entry.value,
     };
   }
 
   // A companion's picks, on their one signature die.
   final allies = json['recruitedAllies'];
   if (allies is List && from < 2) {
-    out['recruitedAllies'] = [
-      for (final ally in allies) _movedAlly(ally),
-    ];
+    out['recruitedAllies'] = [for (final ally in allies) _movedAlly(ally)];
   }
 
   // The Hammersmith's work, moved with its face or paid back.
@@ -164,17 +162,21 @@ Map<String, dynamic> resizedDiceSave(Map<String, dynamic> json) {
       for (final entry in upgrades.entries)
         entry.key.toString():
             shrunk.containsKey(_dieOfUpgradesKey(entry.key.toString())) &&
-                    entry.value is Map
-                ? _moved(shrunk[_dieOfUpgradesKey(entry.key.toString())]!,
-                    entry.value as Map, (work) {
-                    if (work is! Map) return;
-                    final refund = smithingRefundFor(
-                        FaceUpgrade.fromJson(Map<String, dynamic>.from(work)));
-                    refundGold += refund.gold;
-                    refundIron += refund.iron;
-                    refundTrophies += refund.trophies;
-                  })
-                : entry.value,
+                entry.value is Map
+            ? _moved(
+                shrunk[_dieOfUpgradesKey(entry.key.toString())]!,
+                entry.value as Map,
+                (work) {
+                  if (work is! Map) return;
+                  final refund = smithingRefundFor(
+                    FaceUpgrade.fromJson(Map<String, dynamic>.from(work)),
+                  );
+                  refundGold += refund.gold;
+                  refundIron += refund.iron;
+                  refundTrophies += refund.trophies;
+                },
+              )
+            : entry.value,
     };
   }
   if (refundGold > 0) {

@@ -47,8 +47,8 @@ const String heroAnimFolder = 'assets/visuals/heroes/anim/';
 /// human's walk is the one the side view already carries.
 String heroAnimAsset(String people, String calling, String what) =>
     people == 'human' && what == 'walk'
-        ? 'assets/visuals/heroes/${calling}_walk_east.png'
-        : '$heroAnimFolder${people}_${calling}_${what}_east.png';
+    ? 'assets/visuals/heroes/${calling}_walk_east.png'
+    : '$heroAnimFolder${people}_${calling}_${what}_east.png';
 
 /// How many frames the walk strip of [people] and [calling] has (the human
 /// rogue's has eight).
@@ -66,8 +66,9 @@ class HeroAnimImages {
         try {
           if (ink) return await InkSprites.strip(asset, frames);
           final data = await rootBundle.load(asset);
-          final codec =
-              await ui.instantiateImageCodec(data.buffer.asUint8List());
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(),
+          );
           return (await codec.getNextFrame()).image;
         } catch (_) {
           return null;
@@ -138,12 +139,16 @@ class _HeroAnimState extends ConsumerState<HeroAnim>
   Future<void> _load() async {
     final people = widget.raceId, call = widget.professionId;
     final idle = await HeroAnimImages.of(
-        heroAnimAsset(people, call, 'idle'), heroIdleFrames,
-        ink: widget.ink);
+      heroAnimAsset(people, call, 'idle'),
+      heroIdleFrames,
+      ink: widget.ink,
+    );
     final walk = _walks
         ? await HeroAnimImages.of(
-            heroAnimAsset(people, call, 'walk'), heroWalkFramesOf(people, call),
-            ink: widget.ink)
+            heroAnimAsset(people, call, 'walk'),
+            heroWalkFramesOf(people, call),
+            ink: widget.ink,
+          )
         : null;
     if (!mounted) return;
     setState(() {
@@ -165,13 +170,15 @@ class _HeroAnimState extends ConsumerState<HeroAnim>
     } else if (ms < start + walkMs) {
       final k = (ms - start) / walkMs;
       _pose.value = _Pose(
-          walking: true,
-          frame: ((ms - start) ~/ heroWalkFrameMs) % _walkFrames,
-          // Ease out: the hero slows as they arrive.
-          dx: -widget.walkFrom * (1 - k) * (1 - k));
+        walking: true,
+        frame: ((ms - start) ~/ heroWalkFrameMs) % _walkFrames,
+        // Ease out: the hero slows as they arrive.
+        dx: -widget.walkFrom * (1 - k) * (1 - k),
+      );
     } else {
       _pose.value = _Pose(
-          frame: heroIdleFrameAt((ms - start - walkMs) ~/ heroIdleFrameMs));
+        frame: heroIdleFrameAt((ms - start - walkMs) ~/ heroIdleFrameMs),
+      );
     }
   }
 
@@ -217,10 +224,11 @@ class _HeroAnimState extends ConsumerState<HeroAnim>
                 child: CustomPaint(
                   key: Key(pose.walking ? 'hero_anim_walk' : 'hero_anim_idle'),
                   painter: _StripPainter(
-                      pose.walking ? (_walk ?? idle) : idle,
-                      pose.walking ? _walkFrames : heroIdleFrames,
-                      pose.frame,
-                      widget.ink),
+                    pose.walking ? (_walk ?? idle) : idle,
+                    pose.walking ? _walkFrames : heroIdleFrames,
+                    pose.frame,
+                    widget.ink,
+                  ),
                 ),
               ),
       ),
@@ -256,7 +264,7 @@ class _Pose {
 
 class _StripPainter extends CustomPainter {
   _StripPainter(this.image, this.frames, this.frame, this.ink)
-      : super(repaint: ink ? towerFlash : null);
+    : super(repaint: ink ? towerFlash : null);
 
   final ui.Image image;
   final int frames, frame;
@@ -266,16 +274,17 @@ class _StripPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final fw = image.width / frames;
     canvas.drawImageRect(
-        image,
-        Rect.fromLTWH(fw * frame, 0, fw, image.height.toDouble()),
-        Offset.zero & size,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false
-          // Lightning turns the Tower's figures to silhouettes.
-          ..colorFilter = ink && towerFlash.value > 0.25
-              ? const ColorFilter.mode(inkBlack, BlendMode.srcATop)
-              : null);
+      image,
+      Rect.fromLTWH(fw * frame, 0, fw, image.height.toDouble()),
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false
+        // Lightning turns the Tower's figures to silhouettes.
+        ..colorFilter = ink && towerFlash.value > 0.25
+            ? const ColorFilter.mode(inkBlack, BlendMode.srcATop)
+            : null,
+    );
   }
 
   @override

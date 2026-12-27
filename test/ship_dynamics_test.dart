@@ -39,41 +39,51 @@ ShipState _ship({
   Map<ShipRoom, int> levels = const {},
   List<ShipWeapon> weapons = const [],
   int crew = 1,
-}) =>
-    ShipState(
-      hull: hull,
-      maxHull: maxHull,
-      layers: layers,
-      rooms: {
-        for (final room in ShipRoom.values)
-          room: RoomState(level: levels[room] ?? 1),
-      },
-      weapons: weapons,
-      repairsPerRound: crew,
-    );
+}) => ShipState(
+  hull: hull,
+  maxHull: maxHull,
+  layers: layers,
+  rooms: {
+    for (final room in ShipRoom.values)
+      room: RoomState(level: levels[room] ?? 1),
+  },
+  weapons: weapons,
+  repairsPerRound: crew,
+);
 
 const _gun = ShipWeapon(
-    id: 'gun', name: 'Gun', nameFr: 'Canon', damage: 12, chargeTurns: 1);
+  id: 'gun',
+  name: 'Gun',
+  nameFr: 'Canon',
+  damage: 12,
+  chargeTurns: 1,
+);
 const _bigGun = ShipWeapon(
-    id: 'big', name: 'Big gun', nameFr: '', damage: 22, chargeTurns: 3);
+  id: 'big',
+  name: 'Big gun',
+  nameFr: '',
+  damage: 22,
+  chargeTurns: 3,
+);
 const _theirGun = ShipWeapon(
-    id: 'enemy_weapon_0',
-    name: 'Their gun',
-    nameFr: '',
-    damage: 10,
-    chargeTurns: 1);
+  id: 'enemy_weapon_0',
+  name: 'Their gun',
+  nameFr: '',
+  damage: 10,
+  chargeTurns: 1,
+);
 
 ShipCrew _member(String id, {bool player = false}) => ShipCrew(
-      id: id,
-      name: id,
-      strength: 3,
-      dexterity: 3,
-      constitution: 3,
-      wisdom: 3,
-      health: 40,
-      maxHealth: 50,
-      isPlayer: player,
-    );
+  id: id,
+  name: id,
+  strength: 3,
+  dexterity: 3,
+  constitution: 3,
+  wisdom: 3,
+  health: 40,
+  maxHealth: 50,
+  isPlayer: player,
+);
 
 final _you = _member('player', player: true);
 
@@ -90,96 +100,106 @@ ShipBattle _battle({
   EnemyHabit habit = EnemyHabit.none,
   BoardingProfile boarding = const BoardingProfile(),
   BeastProfile? beast,
-}) =>
-    ShipBattle(
-      player: player ?? _ship(weapons: const [_gun]),
-      enemy: enemy ??
-          _ship(levels: const {ShipRoom.helm: 2}, weapons: const [_theirGun]),
-      crew: crew ?? [_you],
-      random: random ?? _Rolls(),
-      rules: rules,
-      habit: habit,
-      boarding: boarding,
-      beast: beast,
-    );
+}) => ShipBattle(
+  player: player ?? _ship(weapons: const [_gun]),
+  enemy:
+      enemy ??
+      _ship(levels: const {ShipRoom.helm: 2}, weapons: const [_theirGun]),
+  crew: crew ?? [_you],
+  random: random ?? _Rolls(),
+  rules: rules,
+  habit: habit,
+  boarding: boarding,
+  beast: beast,
+);
 
 void main() {
-  test('every line and label of the dynamics has its words in both languages',
-      () {
-    final keys = [
-      for (final intent in ShipIntent.values) ...[
-        'ship_intent_${intent.name}',
-        'ship_intent_${intent.name}_hint',
-      ],
-      for (final key in ['volley', 'flee', 'ram']) ...[
-        'beast_ship_intent_$key',
-        'beast_ship_intent_${key}_hint',
-      ],
-      'ship_intent_hidden',
-      'ship_intent_hidden_hint',
-      'tip_ship_intent',
-      'tip_ship_push',
-      for (final room in ShipRoom.values) 'ship_push_${room.name}_hint',
-      for (final key in [
-        'button',
-        'title',
-        'once_label',
-        'strain_label',
-        'strain_hint',
-        'flash',
-        'strain_flash',
-      ])
-        'ship_push_$key',
-      for (final key in [
-        'intent_helm_slow',
-        'intent_ram_missed',
-        'intent_board_foiled',
-        'intent_board_held',
-        'intent_mend',
-        'intent_brace',
-        'push_guns',
-        'push_helm',
-        'push_bulwark',
-        'push_hold',
-        'push_strain',
-        'push_strain_fire',
-        'fire_spreads',
-        'sail_sighted',
-        'sail_arrives',
-      ])
-        'ship_log_$key',
-      'ship_heavy_label',
-      'ship_heavy_hint',
-      'ship_weather_squall_coming',
-      'ship_weather_squall_coming_hint',
-      'ship_sail_coming_label',
-      'ship_sail_coming_hint',
-      'ship_consort_label',
-      'ship_consort_hint',
-    ];
-    // The enemy's name stands without an article in French.
-    final article = RegExp(r"\b(le|la|les|du|des|au|aux|l')\s*\{ship\}",
-        caseSensitive: false);
-    for (final key in keys) {
-      final en = trFor(AppLanguage.en, key);
-      expect(en, isNot(key), reason: key);
-      final fr = trFor(AppLanguage.fr, key);
-      // (A missing French falls back to the English.)
-      expect(fr, isNot(en), reason: key);
-      expect(article.hasMatch(fr), isFalse, reason: '$key: $fr');
-    }
-    expect(consortWeaponFor(_ship(weapons: const [_gun])).nameFor(true),
-        'Canons du renfort');
-  });
+  test(
+    'every line and label of the dynamics has its words in both languages',
+    () {
+      final keys = [
+        for (final intent in ShipIntent.values) ...[
+          'ship_intent_${intent.name}',
+          'ship_intent_${intent.name}_hint',
+        ],
+        for (final key in ['volley', 'flee', 'ram']) ...[
+          'beast_ship_intent_$key',
+          'beast_ship_intent_${key}_hint',
+        ],
+        'ship_intent_hidden',
+        'ship_intent_hidden_hint',
+        'tip_ship_intent',
+        'tip_ship_push',
+        for (final room in ShipRoom.values) 'ship_push_${room.name}_hint',
+        for (final key in [
+          'button',
+          'title',
+          'once_label',
+          'strain_label',
+          'strain_hint',
+          'flash',
+          'strain_flash',
+        ])
+          'ship_push_$key',
+        for (final key in [
+          'intent_helm_slow',
+          'intent_ram_missed',
+          'intent_board_foiled',
+          'intent_board_held',
+          'intent_mend',
+          'intent_brace',
+          'push_guns',
+          'push_helm',
+          'push_bulwark',
+          'push_hold',
+          'push_strain',
+          'push_strain_fire',
+          'fire_spreads',
+          'sail_sighted',
+          'sail_arrives',
+        ])
+          'ship_log_$key',
+        'ship_heavy_label',
+        'ship_heavy_hint',
+        'ship_weather_squall_coming',
+        'ship_weather_squall_coming_hint',
+        'ship_sail_coming_label',
+        'ship_sail_coming_hint',
+        'ship_consort_label',
+        'ship_consort_hint',
+      ];
+      // The enemy's name stands without an article in French.
+      final article = RegExp(
+        r"\b(le|la|les|du|des|au|aux|l')\s*\{ship\}",
+        caseSensitive: false,
+      );
+      for (final key in keys) {
+        final en = trFor(AppLanguage.en, key);
+        expect(en, isNot(key), reason: key);
+        final fr = trFor(AppLanguage.fr, key);
+        // (A missing French falls back to the English.)
+        expect(fr, isNot(en), reason: key);
+        expect(article.hasMatch(fr), isFalse, reason: '$key: $fr');
+      }
+      expect(
+        consortWeaponFor(_ship(weapons: const [_gun])).nameFor(true),
+        'Canons du renfort',
+      );
+    },
+  );
 
   group('intents: what the enemy means to do', () {
     test('a volley by default, and nothing but volleys without intents', () {
       final b = _battle();
       expect(b.intent, ShipIntent.volley);
       final off = _battle(
-          habit: EnemyHabit.ram,
-          rules: const ShipBattleRules(
-              weather: false, seaEvents: false, intents: false));
+        habit: EnemyHabit.ram,
+        rules: const ShipBattleRules(
+          weather: false,
+          seaEvents: false,
+          intents: false,
+        ),
+      );
       expect(off.intent, ShipIntent.volley);
     });
 
@@ -192,56 +212,69 @@ void main() {
       expect(marksman.intentRange, ShipRange.long);
       // A helm knocked out steers nowhere.
       final pinned = _battle(
-          habit: EnemyHabit.marksman,
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 0}, weapons: const [_theirGun]));
+        habit: EnemyHabit.marksman,
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 0},
+          weapons: const [_theirGun],
+        ),
+      );
       expect(pinned.intent, ShipIntent.volley);
     });
 
-    test(
-        'guns hurt to a pip: a boarder comes alongside, a gunner goes where '
+    test('guns hurt to a pip: a boarder comes alongside, a gunner goes where '
         'its guns reach', () {
       final b = _battle(
-          habit: EnemyHabit.marksman,
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
-              weapons: const [_theirGun]),
-          boarding: const BoardingProfile(crew: ['bandit']));
+        habit: EnemyHabit.marksman,
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
+          weapons: const [_theirGun],
+        ),
+        boarding: const BoardingProfile(crew: ['bandit']),
+      );
       expect(b.intent, ShipIntent.pullAway, reason: 'a marksman, guns whole');
-      b.enemy =
-          b.enemy.withRoom(ShipRoom.guns, const RoomState(level: 2, damage: 1));
+      b.enemy = b.enemy.withRoom(
+        ShipRoom.guns,
+        const RoomState(level: 2, damage: 1),
+      );
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.closeIn);
       expect(b.intentRange, ShipRange.close);
 
       // No crew to board with: where most of its guns reach.
       const shortGun = ShipWeapon(
-          id: 'enemy_weapon_1',
-          name: 'Short',
-          nameFr: '',
-          damage: 6,
-          chargeTurns: 1,
-          ranges: {ShipRange.close});
+        id: 'enemy_weapon_1',
+        name: 'Short',
+        nameFr: '',
+        damage: 6,
+        chargeTurns: 1,
+        ranges: {ShipRange.close},
+      );
       final gunner = _battle(
-          habit: EnemyHabit.marksman,
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
-              weapons: const [_theirGun, shortGun]));
+        habit: EnemyHabit.marksman,
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
+          weapons: const [_theirGun, shortGun],
+        ),
+      );
       expect(gunner.intent, ShipIntent.pullAway);
-      gunner.enemy = gunner.enemy
-          .withRoom(ShipRoom.guns, const RoomState(level: 2, damage: 1));
+      gunner.enemy = gunner.enemy.withRoom(
+        ShipRoom.guns,
+        const RoomState(level: 2, damage: 1),
+      );
       gunner.planEnemyTurn();
       expect(gunner.intent, ShipIntent.closeIn);
     });
 
     test('a boarder thrown back once stands off from a full bulwark', () {
       final b = _battle(
-          habit: EnemyHabit.boarder,
-          player: _ship(
-              layers: 2,
-              levels: const {ShipRoom.bulwark: 2},
-              weapons: const [_gun]),
-          boarding: const BoardingProfile(crew: ['wisp']));
+        habit: EnemyHabit.boarder,
+        player: _ship(
+          layers: 2,
+          levels: const {ShipRoom.bulwark: 2},
+          weapons: const [_gun],
+        ),
+        boarding: const BoardingProfile(crew: ['wisp']),
+      );
       expect(b.intent, ShipIntent.closeIn);
       b.boardersRepelled();
       b.planEnemyTurn();
@@ -254,37 +287,44 @@ void main() {
 
     test('a hurt runner makes sail, unless its helm is out', () {
       final b = _battle(
-          habit: EnemyHabit.flee,
-          enemy: _ship(
-              hull: 30,
-              levels: const {ShipRoom.helm: 2},
-              weapons: const [_theirGun]));
+        habit: EnemyHabit.flee,
+        enemy: _ship(
+          hull: 30,
+          levels: const {ShipRoom.helm: 2},
+          weapons: const [_theirGun],
+        ),
+      );
       expect(b.intent, ShipIntent.flee);
       expect(b.intentRange, ShipRange.long);
       final pinned = _battle(
-          habit: EnemyHabit.flee,
-          enemy: _ship(
-              hull: 30,
-              levels: const {ShipRoom.helm: 0},
-              weapons: const [_theirGun]));
+        habit: EnemyHabit.flee,
+        enemy: _ship(
+          hull: 30,
+          levels: const {ShipRoom.helm: 0},
+          weapons: const [_theirGun],
+        ),
+      );
       expect(pinned.intent, isNot(ShipIntent.flee));
     });
 
-    test(
-        'guns out, holed or burning: all hands to the pumps, not twice '
+    test('guns out, holed or burning: all hands to the pumps, not twice '
         'running unless the guns are still out', () {
       final b = _battle(
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 2, ShipRoom.guns: 1},
-              weapons: const [_theirGun]));
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 2, ShipRoom.guns: 1},
+          weapons: const [_theirGun],
+        ),
+      );
       b.enemy = b.enemy.copyWith(leaks: 2);
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.mend);
       b.turn++;
       b.planEnemyTurn();
       expect(b.intent, isNot(ShipIntent.mend), reason: 'not two running');
-      b.enemy =
-          b.enemy.withRoom(ShipRoom.guns, const RoomState(level: 1, damage: 1));
+      b.enemy = b.enemy.withRoom(
+        ShipRoom.guns,
+        const RoomState(level: 1, damage: 1),
+      );
       b.turn++;
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.mend);
@@ -302,39 +342,54 @@ void main() {
 
     test('its boarding party masses at the rail on its nerve, or eagerly', () {
       final b = _battle(
-          boarding: const BoardingProfile(crew: ['bandit'], chance: 0.4));
+        boarding: const BoardingProfile(crew: ['bandit'], chance: 0.4),
+      );
       b.range = ShipRange.close;
       expect(b.enemyIntentFor(boardRoll: () => 0.3).intent, ShipIntent.board);
-      expect(b.enemyIntentFor(boardRoll: () => 0.5).intent,
-          isNot(ShipIntent.board));
+      expect(
+        b.enemyIntentFor(boardRoll: () => 0.5).intent,
+        isNot(ShipIntent.board),
+      );
       // An eager boarder comes on its third round alongside, nerve or not.
       final eager = _battle(
-          habit: EnemyHabit.boarder,
-          boarding: const BoardingProfile(crew: ['wisp']));
+        habit: EnemyHabit.boarder,
+        boarding: const BoardingProfile(crew: ['wisp']),
+      );
       eager.range = ShipRange.close;
       eager.roundsAlongside = 2;
       expect(
-          eager.enemyIntentFor(boardRoll: () => 0.99).intent, ShipIntent.board);
+        eager.enemyIntentFor(boardRoll: () => 0.99).intent,
+        ShipIntent.board,
+      );
       eager.roundsAlongside = 3;
-      expect(eager.enemyIntentFor(boardRoll: () => 0.99).intent,
-          ShipIntent.volley);
+      expect(
+        eager.enemyIntentFor(boardRoll: () => 0.99).intent,
+        ShipIntent.volley,
+      );
     });
 
-    test(
-        'a hurt ship braces when the Eel\'s ready guns would tear it open, '
+    test('a hurt ship braces when the Eel\'s ready guns would tear it open, '
         'once in three rounds', () {
       final b = _battle(
-          player: _ship(weapons: const [_gun]),
-          enemy: _ship(
-              hull: 60,
-              levels: const {ShipRoom.helm: 0},
-              weapons: const [_theirGun]));
-      expect(b.intent, isNot(ShipIntent.brace),
-          reason: 'at 60 of 100 it is not hurt enough');
+        player: _ship(weapons: const [_gun]),
+        enemy: _ship(
+          hull: 60,
+          levels: const {ShipRoom.helm: 0},
+          weapons: const [_theirGun],
+        ),
+      );
+      expect(
+        b.intent,
+        isNot(ShipIntent.brace),
+        reason: 'at 60 of 100 it is not hurt enough',
+      );
       b.enemy = b.enemy.copyWith(hull: 30);
       b.planEnemyTurn();
-      expect(b.intent, isNot(ShipIntent.brace),
-          reason: '12 of 30 could not all but sink it');
+      expect(
+        b.intent,
+        isNot(ShipIntent.brace),
+        reason: '12 of 30 could not all but sink it',
+      );
       b.enemy = b.enemy.copyWith(hull: 20);
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.brace);
@@ -356,12 +411,14 @@ void main() {
 
     test('a beast\'s shows what it does anyway', () {
       final b = _battle(
-          enemy: _ship(
-              hull: 200,
-              maxHull: 200,
-              levels: const {ShipRoom.helm: 2},
-              weapons: const [_theirGun]),
-          beast: const BeastProfile(diveEvery: 2, breach: 10));
+        enemy: _ship(
+          hull: 200,
+          maxHull: 200,
+          levels: const {ShipRoom.helm: 2},
+          weapons: const [_theirGun],
+        ),
+        beast: const BeastProfile(diveEvery: 2, breach: 10),
+      );
       expect(b.intent, ShipIntent.volley, reason: 'round 1');
       b.turn = 2;
       expect(b.intent, ShipIntent.dive);
@@ -376,8 +433,9 @@ void main() {
   group('intents: what the enemy does', () {
     test('pulled away from, the ram cuts empty water and waits', () {
       final b = _battle(
-          habit: EnemyHabit.ram,
-          player: _ship(layers: 1, weapons: const [_gun]));
+        habit: EnemyHabit.ram,
+        player: _ship(layers: 1, weapons: const [_gun]),
+      );
       b.range = ShipRange.close;
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.ram);
@@ -398,9 +456,12 @@ void main() {
 
     test('pulled away from, the boarders are left at the rail', () {
       final b = _battle(
-          player:
-              _ship(levels: const {ShipRoom.bulwark: 0}, weapons: const [_gun]),
-          boarding: const BoardingProfile(crew: ['bandit'], chance: 1));
+        player: _ship(
+          levels: const {ShipRoom.bulwark: 0},
+          weapons: const [_gun],
+        ),
+        boarding: const BoardingProfile(crew: ['bandit'], chance: 1),
+      );
       b.range = ShipRange.close;
       b.planEnemyTurn();
       expect(b.intent, ShipIntent.board);
@@ -412,9 +473,12 @@ void main() {
 
       // Alongside with the rail open, they come.
       final c = _battle(
-          player:
-              _ship(levels: const {ShipRoom.bulwark: 0}, weapons: const [_gun]),
-          boarding: const BoardingProfile(crew: ['bandit'], chance: 1));
+        player: _ship(
+          levels: const {ShipRoom.bulwark: 0},
+          weapons: const [_gun],
+        ),
+        boarding: const BoardingProfile(crew: ['bandit'], chance: 1),
+      );
       c.range = ShipRange.close;
       c.planEnemyTurn();
       c.startEnemyPhase();
@@ -422,22 +486,27 @@ void main() {
 
       // A rail that holds keeps them aboard their own ship.
       final shut = _battle(
-          player: _ship(layers: 1, weapons: const [_gun]),
-          boarding: const BoardingProfile(crew: ['bandit'], chance: 1));
+        player: _ship(layers: 1, weapons: const [_gun]),
+        boarding: const BoardingProfile(crew: ['bandit'], chance: 1),
+      );
       shut.range = ShipRange.close;
       shut.planEnemyTurn();
       expect(shut.intent, ShipIntent.board);
       shut.startEnemyPhase();
       expect(shut.enemyBoards(), isNull);
       expect(
-          shut.log.any((l) => l.key == 'ship_log_intent_board_held'), isTrue);
+        shut.log.any((l) => l.key == 'ship_log_intent_board_held'),
+        isTrue,
+      );
     });
 
     test('a round at the pumps: more repairs, and its guns hold fire', () {
       final b = _battle(
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
-              weapons: const [_theirGun]));
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 2, ShipRoom.guns: 2},
+          weapons: const [_theirGun],
+        ),
+      );
       b.enemy = b.enemy
           .withRoom(ShipRoom.guns, const RoomState(level: 2, damage: 2))
           .withRoom(ShipRoom.hold, const RoomState(level: 1, damage: 1));
@@ -448,18 +517,23 @@ void main() {
       expect(b.enemy.room(ShipRoom.guns).damage, 0);
       expect(b.enemy.room(ShipRoom.hold).damage, 0);
       expect(b.enemyVolley, isEmpty);
-      expect(b.enemy.weapons.single.isReady, isTrue,
-          reason: 'its guns charge still: the next volley is a full one');
+      expect(
+        b.enemy.weapons.single.isReady,
+        isTrue,
+        reason: 'its guns charge still: the next volley is a full one',
+      );
       expect(b.log.any((l) => l.key == 'ship_log_intent_mend'), isTrue);
     });
 
     test('braced, it takes half the hull and holds its fire', () {
       final b = _battle(
-          player: _ship(weapons: const [_gun]),
-          enemy: _ship(
-              hull: 20,
-              levels: const {ShipRoom.helm: 0},
-              weapons: const [_theirGun]));
+        player: _ship(weapons: const [_gun]),
+        enemy: _ship(
+          hull: 20,
+          levels: const {ShipRoom.helm: 0},
+          weapons: const [_theirGun],
+        ),
+      );
       expect(b.intent, ShipIntent.brace);
       expect(b.preview('gun', ShipRoom.guns)!.hullDamage, 6);
       final shot = b.fire('gun', ShipRoom.guns)!;
@@ -475,19 +549,25 @@ void main() {
       expect(intentHelmChance(_ship(levels: const {ShipRoom.helm: 1})), 0.7);
       expect(intentHelmChance(_ship(levels: const {ShipRoom.helm: 3})), 1.0);
       final slow = _battle(
-          habit: EnemyHabit.ram,
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 1}, weapons: const [_theirGun]),
-          random: _Rolls()..fallback = 0.8);
+        habit: EnemyHabit.ram,
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 1},
+          weapons: const [_theirGun],
+        ),
+        random: _Rolls()..fallback = 0.8,
+      );
       expect(slow.intent, ShipIntent.closeIn);
       slow.startEnemyPhase();
       expect(slow.range, ShipRange.medium);
       expect(slow.log.any((l) => l.key == 'ship_log_intent_helm_slow'), isTrue);
       final quick = _battle(
-          habit: EnemyHabit.ram,
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 1}, weapons: const [_theirGun]),
-          random: _Rolls()..fallback = 0.6);
+        habit: EnemyHabit.ram,
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 1},
+          weapons: const [_theirGun],
+        ),
+        random: _Rolls()..fallback = 0.6,
+      );
       quick.startEnemyPhase();
       expect(quick.range, ShipRange.close);
     });
@@ -511,7 +591,9 @@ void main() {
   group('push a room past its limit', () {
     test('the guns: every weapon a step closer, a gun one short fires now', () {
       final b = _battle(
-          player: _ship(weapons: [_gun, _bigGun.withCharge(1)]), crew: [_you]);
+        player: _ship(weapons: [_gun, _bigGun.withCharge(1)]),
+        crew: [_you],
+      );
       // The first turn charged every weapon a step.
       expect(b.weaponById('big')!.charge, 2);
       expect(b.canFire(b.weaponById('big')!), isFalse);
@@ -537,18 +619,22 @@ void main() {
 
     test('the bulwark: a layer past what it holds, never past three', () {
       final b = _battle(
-          player: _ship(
-              layers: 1,
-              levels: const {ShipRoom.bulwark: 1},
-              weapons: const [_gun]));
+        player: _ship(
+          layers: 1,
+          levels: const {ShipRoom.bulwark: 1},
+          weapons: const [_gun],
+        ),
+      );
       expect(b.player.maxLayers, 1);
       b.pushRoom(ShipRoom.bulwark);
       expect(b.player.layers, 2);
       final full = _battle(
-          player: _ship(
-              layers: 3,
-              levels: const {ShipRoom.bulwark: 3},
-              weapons: const [_gun]));
+        player: _ship(
+          layers: 3,
+          levels: const {ShipRoom.bulwark: 3},
+          weapons: const [_gun],
+        ),
+      );
       expect(full.canPush(ShipRoom.bulwark), isFalse);
     });
 
@@ -574,80 +660,105 @@ void main() {
       expect(b.pushStrainChance(ShipRoom.guns), 30);
     });
 
-    test('a strained room loses a pip; under a third of the chance it burns',
-        () {
-      // Rolls: the enemy's aim, then the strain.
-      final b = _battle(
-          player:
-              _ship(levels: const {ShipRoom.guns: 2}, weapons: const [_bigGun]),
-          random: _Rolls([0.5, 0.20]));
-      b.pushRoom(ShipRoom.guns);
-      expect(b.player.room(ShipRoom.guns).damage, 1);
-      expect(b.player.room(ShipRoom.guns).onFire, isFalse);
-      expect(b.log.last.key, 'ship_log_push_strain');
-      final burnt = _battle(
-          player:
-              _ship(levels: const {ShipRoom.guns: 2}, weapons: const [_bigGun]),
-          random: _Rolls([0.5, 0.05]));
-      burnt.pushRoom(ShipRoom.guns);
-      expect(burnt.player.room(ShipRoom.guns).onFire, isTrue);
-      expect(burnt.log.last.key, 'ship_log_push_strain_fire');
-      final spared = _battle(
-          player:
-              _ship(levels: const {ShipRoom.guns: 2}, weapons: const [_bigGun]),
-          random: _Rolls([0.5, 0.30]));
-      spared.pushRoom(ShipRoom.guns);
-      expect(spared.player.room(ShipRoom.guns).damage, 0);
-    });
-
     test(
-        'not a room knocked out, not once the battle is over, not without '
+      'a strained room loses a pip; under a third of the chance it burns',
+      () {
+        // Rolls: the enemy's aim, then the strain.
+        final b = _battle(
+          player: _ship(
+            levels: const {ShipRoom.guns: 2},
+            weapons: const [_bigGun],
+          ),
+          random: _Rolls([0.5, 0.20]),
+        );
+        b.pushRoom(ShipRoom.guns);
+        expect(b.player.room(ShipRoom.guns).damage, 1);
+        expect(b.player.room(ShipRoom.guns).onFire, isFalse);
+        expect(b.log.last.key, 'ship_log_push_strain');
+        final burnt = _battle(
+          player: _ship(
+            levels: const {ShipRoom.guns: 2},
+            weapons: const [_bigGun],
+          ),
+          random: _Rolls([0.5, 0.05]),
+        );
+        burnt.pushRoom(ShipRoom.guns);
+        expect(burnt.player.room(ShipRoom.guns).onFire, isTrue);
+        expect(burnt.log.last.key, 'ship_log_push_strain_fire');
+        final spared = _battle(
+          player: _ship(
+            levels: const {ShipRoom.guns: 2},
+            weapons: const [_bigGun],
+          ),
+          random: _Rolls([0.5, 0.30]),
+        );
+        spared.pushRoom(ShipRoom.guns);
+        expect(spared.player.room(ShipRoom.guns).damage, 0);
+      },
+    );
+
+    test('not a room knocked out, not once the battle is over, not without '
         'the rule', () {
       final b = _battle(
-          player:
-              _ship(levels: const {ShipRoom.helm: 0}, weapons: const [_gun]));
+        player: _ship(levels: const {ShipRoom.helm: 0}, weapons: const [_gun]),
+      );
       expect(b.canPush(ShipRoom.helm), isFalse);
       b.end = BattleEnd.won;
       expect(b.canPushAny, isFalse);
       final off = _battle(
-          rules: const ShipBattleRules(
-              weather: false, seaEvents: false, push: false));
+        rules: const ShipBattleRules(
+          weather: false,
+          seaEvents: false,
+          push: false,
+        ),
+      );
       expect(off.canPushAny, isFalse);
     });
   });
 
   group('the battle gets worse', () {
-    test('a fire nobody fights spreads after two round-ends, not after one',
-        () {
-      // Nobody aboard to fight it; every roll a spread.
-      final b = _battle(
+    test(
+      'a fire nobody fights spreads after two round-ends, not after one',
+      () {
+        // Nobody aboard to fight it; every roll a spread.
+        final b = _battle(
           crew: const [],
           player: _ship(weapons: const [_gun]),
-          random: _Rolls()..fallback = 0.0);
-      b.player = b.player
-          .withRoom(ShipRoom.guns, const RoomState(level: 3, onFire: true));
-      b.startEnemyPhase();
-      b.endRound();
-      expect(b.log.any((l) => l.key == 'ship_log_fire_spreads'), isFalse);
-      expect(b.player.room(ShipRoom.guns).onFire, isTrue);
-      b.startEnemyPhase();
-      b.endRound();
-      final spread = b.log.where((l) => l.key == 'ship_log_fire_spreads');
-      expect(spread, hasLength(1));
-      expect(spread.single.side, BattleSide.eel);
-      // Helm or bulwark, beside the guns.
-      expect(spread.single.room, isIn([ShipRoom.helm, ShipRoom.bulwark]));
-      expect(b.player.room(spread.single.room!).onFire, isTrue);
-    });
+          random: _Rolls()..fallback = 0.0,
+        );
+        b.player = b.player.withRoom(
+          ShipRoom.guns,
+          const RoomState(level: 3, onFire: true),
+        );
+        b.startEnemyPhase();
+        b.endRound();
+        expect(b.log.any((l) => l.key == 'ship_log_fire_spreads'), isFalse);
+        expect(b.player.room(ShipRoom.guns).onFire, isTrue);
+        b.startEnemyPhase();
+        b.endRound();
+        final spread = b.log.where((l) => l.key == 'ship_log_fire_spreads');
+        expect(spread, hasLength(1));
+        expect(spread.single.side, BattleSide.eel);
+        // Helm or bulwark, beside the guns.
+        expect(spread.single.room, isIn([ShipRoom.helm, ShipRoom.bulwark]));
+        expect(b.player.room(spread.single.room!).onFire, isTrue);
+      },
+    );
 
     test('without the rule a fire stays where it is', () {
       final b = _battle(
-          crew: const [],
-          rules: const ShipBattleRules(
-              weather: false, seaEvents: false, escalation: false),
-          random: _Rolls()..fallback = 0.0);
-      b.player = b.player
-          .withRoom(ShipRoom.guns, const RoomState(level: 3, onFire: true));
+        crew: const [],
+        rules: const ShipBattleRules(
+          weather: false,
+          seaEvents: false,
+          escalation: false,
+        ),
+        random: _Rolls()..fallback = 0.0,
+      );
+      b.player = b.player.withRoom(
+        ShipRoom.guns,
+        const RoomState(level: 3, onFire: true),
+      );
       for (var i = 0; i < 2; i++) {
         b.startEnemyPhase();
         b.endRound();
@@ -657,8 +768,11 @@ void main() {
 
     test('each leak makes a ship heavy: 5 evasion off', () {
       final b = _battle(
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 3}, weapons: const [_theirGun]));
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 3},
+          weapons: const [_theirGun],
+        ),
+      );
       final eel = b.playerEvasion;
       final them = b.enemyEvasion;
       b.player = b.player.copyWith(leaks: 2);
@@ -671,10 +785,14 @@ void main() {
       for (var i = 0; i < 100; i++) {
         final roll = i / 100;
         expect(nextWeatherFor(SeaWeather.calm, roll), isNot(SeaWeather.squall));
-        expect(nextWeatherFor(SeaWeather.tailwind, roll),
-            isNot(SeaWeather.squall));
-        expect(nextWeatherFor(SeaWeather.fog, roll),
-            isIn([SeaWeather.fog, SeaWeather.calm]));
+        expect(
+          nextWeatherFor(SeaWeather.tailwind, roll),
+          isNot(SeaWeather.squall),
+        );
+        expect(
+          nextWeatherFor(SeaWeather.fog, roll),
+          isIn([SeaWeather.fog, SeaWeather.calm]),
+        );
       }
       expect(nextWeatherFor(SeaWeather.crosswind, 0.0), SeaWeather.crosswind);
       expect(nextWeatherFor(SeaWeather.crosswind, 0.36), SeaWeather.squall);
@@ -686,10 +804,12 @@ void main() {
 
     test('a second sail: from round 6, three round-ends out, once', () {
       final b = _battle(
-          enemy: _ship(
-              levels: const {ShipRoom.helm: 0},
-              weapons: const [_theirGun, _bigGun]),
-          random: _Rolls()..fallback = 0.0);
+        enemy: _ship(
+          levels: const {ShipRoom.helm: 0},
+          weapons: const [_theirGun, _bigGun],
+        ),
+        random: _Rolls()..fallback = 0.0,
+      );
       for (var round = 1; round < sailFromRound; round++) {
         b.startEnemyPhase();
         b.endRound();
@@ -708,8 +828,9 @@ void main() {
         b.endRound();
       }
       expect(b.consortArrived, isTrue);
-      final consort =
-          b.enemy.weapons.firstWhere((w) => w.id == consortWeaponId);
+      final consort = b.enemy.weapons.firstWhere(
+        (w) => w.id == consortWeaponId,
+      );
       expect(consort.damage, 22, reason: 'the enemy\'s biggest gun');
       expect(consort.ranges, {ShipRange.medium, ShipRange.long});
       expect(b.log.any((l) => l.key == 'ship_log_sail_arrives'), isTrue);
@@ -719,31 +840,38 @@ void main() {
         b.endRound();
       }
       expect(
-          b.enemy.weapons.where((w) => w.id == consortWeaponId), hasLength(1),
-          reason: 'once a battle');
+        b.enemy.weapons.where((w) => w.id == consortWeaponId),
+        hasLength(1),
+        reason: 'once a battle',
+      );
     });
 
-    test('with its friend up, a ship that closes stands off where both reach',
-        () {
-      final b = _battle(habit: EnemyHabit.ram);
-      b.range = ShipRange.close;
-      b.rammed = true;
-      b.planEnemyTurn();
-      expect(b.intent, ShipIntent.volley, reason: 'it likes it close');
-      b.enemy = b.enemy
-          .copyWith(weapons: [...b.enemy.weapons, consortWeaponFor(b.enemy)]);
-      b.planEnemyTurn();
-      expect(b.intent, ShipIntent.pullAway);
-      expect(b.intentRange, ShipRange.medium);
-    });
+    test(
+      'with its friend up, a ship that closes stands off where both reach',
+      () {
+        final b = _battle(habit: EnemyHabit.ram);
+        b.range = ShipRange.close;
+        b.rammed = true;
+        b.planEnemyTurn();
+        expect(b.intent, ShipIntent.volley, reason: 'it likes it close');
+        b.enemy = b.enemy.copyWith(
+          weapons: [...b.enemy.weapons, consortWeaponFor(b.enemy)],
+        );
+        b.planEnemyTurn();
+        expect(b.intent, ShipIntent.pullAway);
+        expect(b.intentRange, ShipRange.medium);
+      },
+    );
 
     test('a hurt raider waits for its friend on the horizon', () {
       final b = _battle(
-          habit: EnemyHabit.flee,
-          enemy: _ship(
-              hull: 30,
-              levels: const {ShipRoom.helm: 2},
-              weapons: const [_theirGun]));
+        habit: EnemyHabit.flee,
+        enemy: _ship(
+          hull: 30,
+          levels: const {ShipRoom.helm: 2},
+          weapons: const [_theirGun],
+        ),
+      );
       expect(b.intent, ShipIntent.flee);
       b.sailIn = 2;
       b.planEnemyTurn();
@@ -761,9 +889,10 @@ void main() {
 
     test('no friend comes for a beast', () {
       final b = _battle(
-          enemy: _ship(hull: 500, maxHull: 500, weapons: const [_theirGun]),
-          beast: const BeastProfile(),
-          random: _Rolls()..fallback = 0.0);
+        enemy: _ship(hull: 500, maxHull: 500, weapons: const [_theirGun]),
+        beast: const BeastProfile(),
+        random: _Rolls()..fallback = 0.0,
+      );
       for (var round = 1; round < 12 && !b.over; round++) {
         b.player = b.player.copyWith(hull: 100);
         b.startEnemyPhase();

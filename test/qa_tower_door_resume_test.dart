@@ -53,16 +53,25 @@ void main() {
   // At the foot: nothing, the Descent's closed sign (a climb played, none
   // won), or its card.
   for (final foot in ['nothing', 'sign', 'card']) {
-    testWidgets('with $foot at the foot: both buttons are whole',
-        (tester) async {
+    testWidgets('with $foot at the foot: both buttons are whole', (
+      tester,
+    ) async {
       mockTts();
       final wrong = <String>[];
       for (final descent in [false, true]) {
         final run = descent
             ? descentStart(
-                seed: 3, raceId: 'human', professionId: 'warrior', data: data)
+                seed: 3,
+                raceId: 'human',
+                professionId: 'warrior',
+                data: data,
+              )
             : towerStart(
-                seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+                seed: 3,
+                raceId: 'human',
+                professionId: 'warrior',
+                data: data,
+              );
         for (final (size, bars) in _phones) {
           descentOverride = foot != 'nothing';
           towerDiscoveryOn = foot == 'sign';
@@ -72,30 +81,45 @@ void main() {
             towerRunPrefsKey: jsonEncode(run.copyWith(floor: 7).toJson()),
             if (foot == 'sign') ...{
               'tower_discovery_v1': '{"unlocked":["marks"]}',
-              towerMarksPrefsKey:
-                  jsonEncode(const TowerProgress(runs: 1).toJson()),
+              towerMarksPrefsKey: jsonEncode(
+                const TowerProgress(runs: 1).toJson(),
+              ),
             },
           });
           usePhone(tester, size, bars: bars);
           await tester.pumpWidget(
-              ProviderScope(key: UniqueKey(), child: const MyApp()));
+            ProviderScope(key: UniqueKey(), child: const MyApp()),
+          );
           await settleRounds(tester, rounds: 6, realMs: 20);
-          tester.state<NavigatorState>(find.byType(Navigator).first).push(
-              MaterialPageRoute<void>(
-                  builder: (_) => const TowerStartScreen()));
+          tester
+              .state<NavigatorState>(find.byType(Navigator).first)
+              .push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const TowerStartScreen(),
+                ),
+              );
           await settleRounds(tester, rounds: 14, realMs: 30);
 
-          final where = '${size.width.round()}x${size.height.round()}, '
+          final where =
+              '${size.width.round()}x${size.height.round()}, '
               '${descent ? 'a descent' : 'a climb'}';
-          final page =
-              Rect.fromLTRB(0, bars.$1, size.width, size.height - bars.$2 - 12);
+          final page = Rect.fromLTRB(
+            0,
+            bars.$1,
+            size.width,
+            size.height - bars.$2 - 12,
+          );
           Finder key(String k) => find.byKey(Key(k));
           expect(
-              key('tower_descent_card').evaluate().isNotEmpty, foot == 'card',
-              reason: where);
+            key('tower_descent_card').evaluate().isNotEmpty,
+            foot == 'card',
+            reason: where,
+          );
           expect(
-              key('tower_descent_locked').evaluate().isNotEmpty, foot == 'sign',
-              reason: where);
+            key('tower_descent_locked').evaluate().isNotEmpty,
+            foot == 'sign',
+            reason: where,
+          );
           final buttons = {
             'Continue': key('tower_continue'),
             'Enter': key('tower_climb'),
@@ -106,8 +130,10 @@ void main() {
             final r = places[name] = tester.getRect(f);
             final seen = r.intersect(page);
             if (seen.height < r.height - .5 || seen.width < r.width - .5) {
-              wrong.add('$where: $name shows ${seen.height.round()} of '
-                  '${r.height.round()}');
+              wrong.add(
+                '$where: $name shows ${seen.height.round()} of '
+                '${r.height.round()}',
+              );
             }
             if (f.hitTestable().evaluate().isEmpty) {
               wrong.add('$where: $name cannot be tapped');

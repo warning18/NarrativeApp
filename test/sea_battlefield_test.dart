@@ -13,9 +13,9 @@ import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 
 void main() {
   test('every port names waters the sea knows', () {
-    final ports =
-        jsonDecode(File('assets/gamedata/ports.json').readAsStringSync())
-            as Map;
+    final ports = jsonDecode(
+      File('assets/gamedata/ports.json').readAsStringSync(),
+    ) as Map;
     final names = {for (final w in SeaWaters.values) w.name};
     for (final entry in ports.entries) {
       final waters = (entry.value as Map)['waters'];
@@ -26,8 +26,10 @@ void main() {
 
   test('waters fall back on the port, then on the open sea', () {
     expect(seaWatersFor(portId: 'port_drowned_stair'), SeaWaters.drowned);
-    expect(seaWatersFor(name: 'nonsense', portId: 'port_black_reliquary'),
-        SeaWaters.abyss);
+    expect(
+      seaWatersFor(name: 'nonsense', portId: 'port_black_reliquary'),
+      SeaWaters.abyss,
+    );
     expect(seaWatersFor(), SeaWaters.open);
   });
 
@@ -42,7 +44,7 @@ void main() {
             ? [ShipRoom.helm, ShipRoom.bulwark, ShipRoom.hold, ShipRoom.guns]
             : [ShipRoom.helm, ShipRoom.hold, ShipRoom.guns, ShipRoom.bulwark];
         final rects = [
-          for (final r in order) topShipRoomRect(r, box, look, flip: flip)
+          for (final r in order) topShipRoomRect(r, box, look, flip: flip),
         ];
         for (var i = 0; i < rects.length; i++) {
           expect(band.contains(rects[i].center), isTrue);
@@ -50,8 +52,10 @@ void main() {
           if (i > 0) {
             final a = rects[i - 1], b = rects[i];
             expect(a.overlaps(b), isFalse, reason: '${look.id} $flip');
-            expect(flip ? b.center.dx < a.center.dx : b.center.dx > a.center.dx,
-                isTrue);
+            expect(
+              flip ? b.center.dx < a.center.dx : b.center.dx > a.center.dx,
+              isTrue,
+            );
           }
         }
       }
@@ -65,8 +69,11 @@ void main() {
         for (final t in [0.0, 3.7, 61.2]) {
           final recorder = ui.PictureRecorder();
           final canvas = Canvas(recorder);
-          SeaSurfacePainter(waters: waters, weather: weather, t: t)
-              .paint(canvas, size);
+          SeaSurfacePainter(
+            waters: waters,
+            weather: weather,
+            t: t,
+          ).paint(canvas, size);
           for (final look in [TopShipLook.rustyEel, ...TopShipLook.enemies]) {
             TopShipPainter(
               look: look,
@@ -101,8 +108,10 @@ void main() {
     for (final beast in TopBeast.values) {
       expect(File(beast.asset).existsSync(), isTrue, reason: beast.asset);
     }
-    expect(File('pubspec.yaml').readAsStringSync(),
-        contains('assets/visuals/sea_beasts/'));
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      contains('assets/visuals/sea_beasts/'),
+    );
     expect(TopShipLook.brinejaw.beast, TopBeast.wyrm);
     expect(TopShipLook.paleLeviathan.beast, TopBeast.leviathan);
     expect(TopShipLook.tideKraken.beast, TopBeast.kraken);
@@ -114,7 +123,8 @@ void main() {
       SeaBeastSprites.of(beast);
     }
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 600)));
+      () => Future<void>.delayed(const Duration(milliseconds: 600)),
+    );
     for (final beast in TopBeast.values) {
       expect(SeaBeastSprites.of(beast), isNotNull, reason: '$beast');
     }

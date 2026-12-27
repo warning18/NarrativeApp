@@ -21,10 +21,12 @@ import 'support/pump.dart';
 
 /// A mage with a one-face Mana die ([faceValue] mana; Wisdom 1 adds none)
 /// in a fight; the pool's size.
-Future<int> enterDrawerFight(WidgetTester tester,
-    {int faceValue = 1,
-    Size size = const Size(600, 1600),
-    int wisdom = 1}) async {
+Future<int> enterDrawerFight(
+  WidgetTester tester, {
+  int faceValue = 1,
+  Size size = const Size(600, 1600),
+  int wisdom = 1,
+}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -44,23 +46,31 @@ Future<int> enterDrawerFight(WidgetTester tester,
     }),
   });
   usePhone(tester, size);
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'mage',
-        'ownedDiceIds': ['pour_die'],
-        'equippedDiceId': 'pour_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'wisdom': wisdom,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'mage',
+            'ownedDiceIds': ['pour_die'],
+            'equippedDiceId': 'pour_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'wisdom': wisdom,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -68,14 +78,18 @@ Future<int> enterDrawerFight(WidgetTester tester,
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);

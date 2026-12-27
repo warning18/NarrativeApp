@@ -22,29 +22,36 @@ void main() {
     titles: _table('titles'),
   );
   PoliticsState standing(String clan, num value, {String sworn = ''}) =>
-      setStandingValue(PoliticsState.empty, clan, value, 'edit', data: data)
-          .state
-          .copyWith(swornFactionId: sworn);
+      setStandingValue(
+        PoliticsState.empty,
+        clan,
+        value,
+        'edit',
+        data: data,
+      ).state.copyWith(swornFactionId: sworn);
 
   test('each main clan has its one die; the others none', () {
-    expect({
-      for (final clan in [
-        'dominion',
-        'vigil',
-        'compact',
-        'mire',
-        'crows',
-        'penitents',
-      ])
-        clan: clanDieOf(clan, dice),
-    }, {
-      'dominion': 'lantern_die',
-      'vigil': 'vigil_die',
-      'compact': 'cinder_die',
-      'mire': 'court_die',
-      'crows': 'tally_die',
-      'penitents': 'ossuary_die',
-    });
+    expect(
+      {
+        for (final clan in [
+          'dominion',
+          'vigil',
+          'compact',
+          'mire',
+          'crows',
+          'penitents',
+        ])
+          clan: clanDieOf(clan, dice),
+      },
+      {
+        'dominion': 'lantern_die',
+        'vigil': 'vigil_die',
+        'compact': 'cinder_die',
+        'mire': 'court_die',
+        'crows': 'tally_die',
+        'penitents': 'ossuary_die',
+      },
+    );
     for (final clan in ['choir', 'pit', 'giants']) {
       expect(clanDieOf(clan, dice), isNull, reason: clan);
     }
@@ -62,28 +69,31 @@ void main() {
       'cinder_die',
       'court_die',
       'tally_die',
-      'ossuary_die'
+      'ossuary_die',
     ]) {
       expect(sold, isNot(contains(id)), reason: id);
     }
     final quests = _table('quests');
     expect(
-        quests.values
-            .whereType<Map<String, dynamic>>()
-            .any((q) => q['rewardDiceID'] == 'tally_die'),
-        isTrue);
+      quests.values.whereType<Map<String, dynamic>>().any(
+        (q) => q['rewardDiceID'] == 'tally_die',
+      ),
+      isTrue,
+    );
   });
 
-  test("Resonance: the faces of 1 to 3 count one more, the others as they are",
-      () {
-    final faces = [
-      {'type': 'Skill', 'value': 0},
-      {'type': 'Attack', 'value': 1},
-      {'type': 'Defend', 'value': 3},
-      {'type': 'Heal', 'value': 4},
-    ];
-    expect([for (final f in resonantFaces(faces)) f['value']], [0, 2, 4, 4]);
-  });
+  test(
+    "Resonance: the faces of 1 to 3 count one more, the others as they are",
+    () {
+      final faces = [
+        {'type': 'Skill', 'value': 0},
+        {'type': 'Attack', 'value': 1},
+        {'type': 'Defend', 'value': 3},
+        {'type': 'Heal', 'value': 4},
+      ];
+      expect([for (final f in resonantFaces(faces)) f['value']], [0, 2, 4, 4]);
+    },
+  );
 
   test('Resonance lights with the main clan at Friend or better', () {
     final vigil = dice['vigil_die'] as Map<String, dynamic>;
@@ -93,9 +103,13 @@ void main() {
     expect(of(standing('vigil', 5, sworn: 'vigil')), Resonance.standingLow);
     expect(of(standing('vigil', 40, sworn: 'mire')), Resonance.notMainClan);
     expect(
-        resonanceOf(dice['starter_die'] as Map<String, dynamic>,
-            politics: standing('vigil', 40, sworn: 'vigil'), data: data),
-        Resonance.none);
+      resonanceOf(
+        dice['starter_die'] as Map<String, dynamic>,
+        politics: standing('vigil', 40, sworn: 'vigil'),
+        data: data,
+      ),
+      Resonance.none,
+    );
   });
 
   test('the banner card brings the die from Trusted, once', () {

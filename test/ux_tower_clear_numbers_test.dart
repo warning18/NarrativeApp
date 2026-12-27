@@ -52,33 +52,45 @@ void main() {
   /// A loot table (rules 4) whose card 0 is the gear [id].
   TowerRun table(String id) {
     final start = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    final run = towerAfterFight(
+      start,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
     expect(run.table, TowerTableKind.loot);
-    final withOffer = run.copyWith(offer: [
-      TowerReward(TowerRewardKind.gear, id: id),
-      ...run.offer.skip(1),
-    ]);
+    final withOffer = run.copyWith(
+      offer: [
+        TowerReward(TowerRewardKind.gear, id: id),
+        ...run.offer.skip(1),
+      ],
+    );
     // The worn piece: an old friend's gift, read back from the saved run.
     final json =
         jsonDecode(jsonEncode(withOffer.toJson())) as Map<String, dynamic>;
-    json['startGear'] =
-        TowerReward(TowerRewardKind.gear, id: _worn(data)).toJson();
+    json['startGear'] = TowerReward(
+      TowerRewardKind.gear,
+      id: _worn(data),
+    ).toJson();
     return TowerRun.fromJson(json);
   }
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, double w, String lang) async {
+    WidgetTester tester,
+    TowerRun run,
+    double w,
+    String lang,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -87,14 +99,21 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(w, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settle(tester, 30);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -116,12 +135,13 @@ void main() {
       for (final MapEntry(:key, :value) in data.items.entries)
         if ((value as Map)['equipSlot'] == 'Weapon' &&
             towerGearScore(key, data) > score)
-          key
+          key,
     ].first;
   }
 
-  testWidgets('a gear card in hand shows its effect with its comparison only',
-      (tester) async {
+  testWidgets('a gear card in hand shows its effect with its comparison only', (
+    tester,
+  ) async {
     await boot(tester, table(weaponAbove()), 360, 'en');
     expect(find.byKey(const Key('tower_card_0')), findsOneWidget);
     // The numbers: the attack row with its delta against the worn piece.
@@ -134,42 +154,52 @@ void main() {
     // One picture of the piece: the item art on the card.
     expect(find.byType(ItemPixelIcon), findsAtLeastNWidgets(1));
     // Lift the gear card (a point of it as drawn, inside the hand's box).
-    final c0 =
-        tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
+    final c0 = tester.renderObject<RenderBox>(
+      find.byKey(const Key('tower_card_0')),
+    );
     final fan = tester.getRect(find.byType(ClanHandFan));
-    await tester.tapAt(Offset(
-        fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy));
+    await tester.tapAt(
+      Offset(fan.left + 10, c0.localToGlobal(Offset(0, c0.size.height / 2)).dy),
+    );
     await settle(tester, 6);
     // The kind word is on the card in hand (a resting card leaves its small
     // print off, 2.10.520).
     final card = find.byKey(const Key('tower_card_0'));
-    expect(find.descendant(of: card, matching: find.text('WEAPON')),
-        findsOneWidget);
     expect(
-        find.descendant(of: card, matching: find.text('GEAR')), findsNothing);
+      find.descendant(of: card, matching: find.text('WEAPON')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.text('GEAR')),
+      findsNothing,
+    );
     await shot(tester, 'gear-card-numbers-360');
   });
 
-  testWidgets('a foe with a wind-up wears its plate on the landing',
-      (tester) async {
+  testWidgets('a foe with a wind-up wears its plate on the landing', (
+    tester,
+  ) async {
     // A climb whose first foe can wind up.
     TowerRun? found;
     for (var seed = 1; seed < 80 && found == null; seed++) {
       final run = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 4,
-          data: data,
-          events: 0);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 4,
+        data: data,
+        events: 0,
+      );
       if (towerFoeWindUpOf(run, data).any((w) => w != null)) found = run;
     }
     final start = found!;
     final windUps = towerFoeWindUpOf(start, data);
     await boot(tester, start, 360, 'en');
     for (var i = 0; i < windUps.length && i < 3; i++) {
-      expect(find.byKey(Key('tower_windup_plate_$i')),
-          windUps[i] == null ? findsNothing : findsOneWidget);
+      expect(
+        find.byKey(Key('tower_windup_plate_$i')),
+        windUps[i] == null ? findsNothing : findsOneWidget,
+      );
     }
     expect(find.textContaining('Can wind up'), findsWidgets);
     await shot(tester, 'windup-landing-360');

@@ -47,8 +47,10 @@ final RegExp _nbsp = RegExp('[^ ][:;!?»]|«[^ ]');
 /// A plain space before a percent sign (it is a no-break space in French),
 /// and a straight apostrophe between two letters (it is ’).
 final RegExp _plainPercent = RegExp(r'\d %');
-final RegExp _straightApostrophe =
-    RegExp("(?<=[A-Za-zÀ-ÿ])'(?=[A-Za-zÀ-ÿ])", unicode: true);
+final RegExp _straightApostrophe = RegExp(
+  "(?<=[A-Za-zÀ-ÿ])'(?=[A-Za-zÀ-ÿ])",
+  unicode: true,
+);
 
 /// The Void is « le Néant » in French everywhere (80 uses against a stray
 /// « Vide »); the adjective « vide » stays lower case.
@@ -57,32 +59,40 @@ final RegExp _voidWord = RegExp(r'(?<!\p{L})Vide(?!\p{L})', unicode: true);
 /// Tutoiement, with accent-aware boundaries (not \b, which stops at every
 /// accented letter: « hôtes » holds a « tes » to it).
 final RegExp _tu = RegExp(
-    r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
-    caseSensitive: false,
-    unicode: true);
+  r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// Phrases [_tu] trips on that address nobody: « ton » the noun (du ton de
 /// quelqu'un, sur un ton d'affaires) and « tu » the participle of se taire
 /// (le Vide s'est tu). Blanked before the check.
 final List<RegExp> _notAnAddress = [
   RegExp(
-      r"(?<!\p{L})(?:un|le|du|ce|au|son|même|quel|bon|mauvais|sur un) ton(?!\p{L})",
-      caseSensitive: false,
-      unicode: true),
-  RegExp(r"(?<!\p{L})s['’](?:est|était|étaient|étant|être) tue?s?(?!\p{L})",
-      caseSensitive: false, unicode: true),
+    r"(?<!\p{L})(?:un|le|du|ce|au|son|même|quel|bon|mauvais|sur un) ton(?!\p{L})",
+    caseSensitive: false,
+    unicode: true,
+  ),
+  RegExp(
+    r"(?<!\p{L})s['’](?:est|était|étaient|étant|être) tue?s?(?!\p{L})",
+    caseSensitive: false,
+    unicode: true,
+  ),
 ];
 
 /// A past participle agreed with the player: « Vous êtes arrivé(e) »,
 /// « vous avez été payé », « vous voilà perdu ».
 final RegExp _gendered = RegExp(
-    r"(?<!\p{L})vous (?:êtes|avez été|voilà|voici) \p{L}+ée?s?(?!\p{L})",
-    caseSensitive: false,
-    unicode: true);
+  r"(?<!\p{L})vous (?:êtes|avez été|voilà|voici) \p{L}+ée?s?(?!\p{L})",
+  caseSensitive: false,
+  unicode: true,
+);
 
 /// « Un ami », « Une amie »: the player called a friend with a gender.
-final RegExp _genderedFriend =
-    RegExp(r'(?<!\p{L})(?:Un|Une) (?:ami|amie)(?!\p{L})', unicode: true);
+final RegExp _genderedFriend = RegExp(
+  r'(?<!\p{L})(?:Un|Une) (?:ami|amie)(?!\p{L})',
+  unicode: true,
+);
 
 /// Everything wrong with [text] at [field] of [file], in words.
 List<String> _faults(String file, String field, String text) {
@@ -109,8 +119,10 @@ List<String> _faults(String file, String field, String text) {
 /// written under: a key ending in `_fr` or `Fr` (its own, or the nearest
 /// one above a list or a map), through maps and lists.
 Iterable<({String path, String field, String text})> _french(
-    Object? value, String path,
-    {String field = ''}) sync* {
+  Object? value,
+  String path, {
+  String field = '',
+}) sync* {
   if (value is String) {
     if (field.isNotEmpty) yield (path: path, field: field, text: value);
   } else if (value is Map) {
@@ -154,31 +166,43 @@ void main() {
     expect(_faults('x', 'line_fr', "L'os"), ['straight apostrophe']);
     expect(_faults('x', 'line_fr', 'Le Vide'), ['the Void is « Néant »']);
     expect(
-        _faults('x', 'line_fr', 'Ha$nbsp! Non$nbsp: ici$nbsp; là.'), isEmpty);
+      _faults('x', 'line_fr', 'Ha$nbsp! Non$nbsp: ici$nbsp; là.'),
+      isEmpty,
+    );
     expect(_faults('x', 'line_fr', 'Ha! Non.'), ['no-break space']);
     expect(_faults('x', 'line_fr', '«${nbsp}Entrez.$nbsp»'), isEmpty);
     expect(_faults('x', 'line_fr', '« Entrez. »'), ['no-break space']);
     expect(_faults('x', 'line_fr', 'Nos hôtes vous attendent.'), isEmpty);
     expect(_faults('x', 'line_fr', 'Tu viens$nbsp?'), ['tutoiement']);
     expect(_faults('x', 'line_fr', 'Donne-moi ta main.'), ['tutoiement']);
-    expect(_faults('x', 'line_fr', 'Il parle, t’avertit, et se tait.'),
-        ['tutoiement']);
+    expect(_faults('x', 'line_fr', 'Il parle, t’avertit, et se tait.'), [
+      'tutoiement',
+    ]);
     expect(
-        _faults('x', 'line_fr', 'Elle me dit, du ton de quelqu’un…'), isEmpty);
+      _faults('x', 'line_fr', 'Elle me dit, du ton de quelqu’un…'),
+      isEmpty,
+    );
     expect(_faults('x', 'line_fr', 'Le Néant s’est tu.'), isEmpty);
     expect(
-        _faults('companions.json', 'dodgeLineFr', 'Tu n’as saisi que l’ombre.'),
-        isEmpty);
-    expect(_faults('x', 'line_fr', 'Vous êtes arrivé trop tard.'),
-        ['gendered form']);
-    expect(_faults('x', 'line_fr', 'Vous êtes arrivée trop tard.'),
-        ['gendered form']);
+      _faults('companions.json', 'dodgeLineFr', 'Tu n’as saisi que l’ombre.'),
+      isEmpty,
+    );
+    expect(_faults('x', 'line_fr', 'Vous êtes arrivé trop tard.'), [
+      'gendered form',
+    ]);
+    expect(_faults('x', 'line_fr', 'Vous êtes arrivée trop tard.'), [
+      'gendered form',
+    ]);
     expect(_faults('x', 'line_fr', 'vous avez été payé.'), ['gendered form']);
     expect(_faults('x', 'line_fr', 'Et vous voilà tout près.'), isEmpty);
-    expect(_faults('shops.json', 'keeperLineKnown_fr', 'Un ami$nbsp! Entrez.'),
-        ['gendered friend']);
     expect(
-        _faults('items.json', 'description_fr', 'Un ami l’a forgé.'), isEmpty);
+      _faults('shops.json', 'keeperLineKnown_fr', 'Un ami$nbsp! Entrez.'),
+      ['gendered friend'],
+    );
+    expect(
+      _faults('items.json', 'description_fr', 'Un ami l’a forgé.'),
+      isEmpty,
+    );
   });
 
   test('the French strings are found through maps and lists', () {
@@ -193,8 +217,7 @@ void main() {
         'deep_fr': {'en': 'x', 'fr': 'y'},
       },
       'Fr': 'not a French key',
-    }, 'r')
-        .toList();
+    }, 'r').toList();
     expect(found.map((f) => f.path), [
       'r.name_fr',
       'r.phases[0].nameFr',
@@ -203,8 +226,12 @@ void main() {
       'r.nested.deep_fr.en',
       'r.nested.deep_fr.fr',
     ]);
-    expect(found.map((f) => f.field).toSet(),
-        {'name_fr', 'nameFr', 'lines_fr', 'deep_fr'});
+    expect(found.map((f) => f.field).toSet(), {
+      'name_fr',
+      'nameFr',
+      'lines_fr',
+      'deep_fr',
+    });
   });
 
   test('every French string keeps French typography and says « vous »', () {
@@ -234,18 +261,26 @@ void main() {
     // An exempt record that reads clean now leaves the allowlist.
     for (final file in _allowlist.entries) {
       for (final id in file.value) {
-        expect(data[file.key]?.containsKey(id) ?? false, isTrue,
-            reason: '${file.key} $id is in the allowlist but not the data');
-        expect(stillExempt[file.key]?.contains(id) ?? false, isTrue,
-            reason:
-                '${file.key} $id reads clean: remove it from the allowlist');
+        expect(
+          data[file.key]?.containsKey(id) ?? false,
+          isTrue,
+          reason: '${file.key} $id is in the allowlist but not the data',
+        );
+        expect(
+          stillExempt[file.key]?.contains(id) ?? false,
+          isTrue,
+          reason: '${file.key} $id reads clean: remove it from the allowlist',
+        );
       }
     }
   });
 
   test('the allowlist only shrinks', () {
     final size = _allowlist.values.fold<int>(0, (n, ids) => n + ids.length);
-    expect(size, lessThanOrEqualTo(_allowlistSize),
-        reason: 'fix the French rather than exempt it');
+    expect(
+      size,
+      lessThanOrEqualTo(_allowlistSize),
+      reason: 'fix the French rather than exempt it',
+    );
   });
 }

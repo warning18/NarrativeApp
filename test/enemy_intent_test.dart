@@ -20,8 +20,12 @@ Map<String, dynamic> _load(String name) {
   throw StateError('Cannot find $name');
 }
 
-EnemyMoveResult _useOnly(String skillId, Map<String, dynamic> skills,
-    {int damage = 10, AppLanguage language = AppLanguage.en}) {
+EnemyMoveResult _useOnly(
+  String skillId,
+  Map<String, dynamic> skills, {
+  int damage = 10,
+  AppLanguage language = AppLanguage.en,
+}) {
   return resolveEnemyMove(
     enemy: {
       'enemyName': 'Test Foe',
@@ -45,25 +49,39 @@ void main() {
   group('taunt', () {
     test('the defender steps in while the guard holds, then no more', () {
       expect(
-          guardianTakesBlow(
-              guardianStanding: true, guardianBlock: 8, aimedAtGuardian: false),
-          isTrue);
+        guardianTakesBlow(
+          guardianStanding: true,
+          guardianBlock: 8,
+          aimedAtGuardian: false,
+        ),
+        isTrue,
+      );
       // The first blow spent the block: the next goes where it was aimed.
       expect(
-          guardianTakesBlow(
-              guardianStanding: true, guardianBlock: 0, aimedAtGuardian: false),
-          isFalse);
+        guardianTakesBlow(
+          guardianStanding: true,
+          guardianBlock: 0,
+          aimedAtGuardian: false,
+        ),
+        isFalse,
+      );
       expect(
-          guardianTakesBlow(
-              guardianStanding: false,
-              guardianBlock: 8,
-              aimedAtGuardian: false),
-          isFalse);
+        guardianTakesBlow(
+          guardianStanding: false,
+          guardianBlock: 8,
+          aimedAtGuardian: false,
+        ),
+        isFalse,
+      );
       expect(
-          guardianTakesBlow(
-              guardianStanding: true, guardianBlock: 8, aimedAtGuardian: true),
-          isFalse,
-          reason: 'already theirs');
+        guardianTakesBlow(
+          guardianStanding: true,
+          guardianBlock: 8,
+          aimedAtGuardian: true,
+        ),
+        isFalse,
+        reason: 'already theirs',
+      );
     });
   });
 
@@ -77,15 +95,20 @@ void main() {
 
     test('an attack said outright stays an attack, even one that heals', () {
       expect(
-          enemyIntentOf({'intent': 'attack', 'damageMod': 0, 'healAmount': 18}),
-          EnemyIntent.attack);
+        enemyIntentOf({'intent': 'attack', 'damageMod': 0, 'healAmount': 18}),
+        EnemyIntent.attack,
+      );
     });
 
     test('a skill that only heals is a heal; a strike is an attack', () {
       expect(
-          enemyIntentOf({'damageMod': 0, 'healAmount': 20}), EnemyIntent.heal);
-      expect(enemyIntentOf({'damageMod': 5, 'healAmount': 10}),
-          EnemyIntent.attack);
+        enemyIntentOf({'damageMod': 0, 'healAmount': 20}),
+        EnemyIntent.heal,
+      );
+      expect(
+        enemyIntentOf({'damageMod': 5, 'healAmount': 10}),
+        EnemyIntent.attack,
+      );
       expect(enemyIntentOf({'damageMod': 5}), EnemyIntent.attack);
     });
   });
@@ -122,8 +145,12 @@ void main() {
       expect(move.damage, (10 + 1) * 2);
       expect(move.releaseMessage, isNotEmpty);
       expect(categoryFor(move), MoveCategory.charge);
-      final fr = _useOnly('heavy_windup', skills,
-          damage: 10, language: AppLanguage.fr);
+      final fr = _useOnly(
+        'heavy_windup',
+        skills,
+        damage: 10,
+        language: AppLanguage.fr,
+      );
       expect(fr.releaseMessage, isNot(move.releaseMessage));
     });
 
@@ -152,8 +179,11 @@ void main() {
       expect(damageAfterElement(20, ghoul, 'Ice'), 10);
       expect(damageAfterElement(20, ghoul, 'Earth'), 20);
       expect(damageAfterElement(20, ghoul, 'None'), 20);
-      expect(damageAfterElement(1, ghoul, 'Ice'), 1,
-          reason: 'a hit that did something still does at least 1');
+      expect(
+        damageAfterElement(1, ghoul, 'Ice'),
+        1,
+        reason: 'a hit that did something still does at least 1',
+      );
       expect(damageAfterElement(0, ghoul, 'Light'), 0);
     });
 
@@ -166,8 +196,11 @@ void main() {
           expect(elementOptions, contains(element), reason: entry.key);
           expect(element, isNot('None'), reason: entry.key);
         }
-        expect(weak.toSet().intersection(resist.toSet()), isEmpty,
-            reason: entry.key);
+        expect(
+          weak.toSet().intersection(resist.toSet()),
+          isEmpty,
+          reason: entry.key,
+        );
       }
     });
 
@@ -187,24 +220,31 @@ void main() {
       expect(damageThroughGuard(10, 0), (damage: 10, guard: 0));
     });
 
-    test('a wind-up breaks on a quarter of its health, a stun or a weakness',
-        () {
-      expect(chargeBroken(damageThisRound: 24, maxHealth: 100), isFalse);
-      expect(chargeBroken(damageThisRound: 25, maxHealth: 100), isTrue);
-      expect(chargeBroken(damageThisRound: 0, maxHealth: 100, stunned: true),
-          isTrue);
-      expect(
+    test(
+      'a wind-up breaks on a quarter of its health, a stun or a weakness',
+      () {
+        expect(chargeBroken(damageThisRound: 24, maxHealth: 100), isFalse);
+        expect(chargeBroken(damageThisRound: 25, maxHealth: 100), isTrue);
+        expect(
+          chargeBroken(damageThisRound: 0, maxHealth: 100, stunned: true),
+          isTrue,
+        );
+        expect(
           chargeBroken(damageThisRound: 1, maxHealth: 100, hitWeakness: true),
-          isTrue);
-    });
+          isTrue,
+        );
+      },
+    );
 
-    test('an enemy heal scales with its health, never below the written one',
-        () {
-      expect(scaledEnemyHeal(20, maxHealth: 300, baseMaxHealth: 150), 40);
-      expect(scaledEnemyHeal(20, maxHealth: 150, baseMaxHealth: 150), 20);
-      expect(scaledEnemyHeal(20, maxHealth: 100, baseMaxHealth: 150), 20);
-      expect(scaledEnemyHeal(0, maxHealth: 300, baseMaxHealth: 150), 0);
-    });
+    test(
+      'an enemy heal scales with its health, never below the written one',
+      () {
+        expect(scaledEnemyHeal(20, maxHealth: 300, baseMaxHealth: 150), 40);
+        expect(scaledEnemyHeal(20, maxHealth: 150, baseMaxHealth: 150), 20);
+        expect(scaledEnemyHeal(20, maxHealth: 100, baseMaxHealth: 150), 20);
+        expect(scaledEnemyHeal(0, maxHealth: 300, baseMaxHealth: 150), 0);
+      },
+    );
 
     test('a hit taken costs one point of momentum instead of all of it', () {
       expect(momentumAfterHit(3), 2);
@@ -241,8 +281,11 @@ void main() {
               .toSet();
       expect(kit('inquisition_high_warden'), {'fireball', 'void_blast'});
       expect(kit('hollow_court_zealot'), {'void_blast'});
-      expect(kit('void_manifestation'),
-          {'void_blast', 'shadow_step', 'disorienting_pulse'});
+      expect(kit('void_manifestation'), {
+        'void_blast',
+        'shadow_step',
+        'disorienting_pulse',
+      });
     });
   });
 }

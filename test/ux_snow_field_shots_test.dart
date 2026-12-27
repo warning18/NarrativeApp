@@ -25,29 +25,40 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5,
-    int? floor,
-    int events = 0,
-    double width = 412,
-    double height = 860,
-    bool reduce = false}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  double width = 412,
+  double height = 860,
+  bool reduce = false,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
   usePhone(tester, Size(width, height));
-  await tester.pumpWidget(Directionality(
-    textDirection: TextDirection.ltr,
-    child:
-        RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())),
-  ));
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: RepaintBoundary(
+        key: key,
+        child: const ProviderScope(child: MyApp()),
+      ),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -62,7 +73,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -90,7 +102,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           FakeAccessibilityFeatures(disableAnimations: reduce);
       addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
       final key = GlobalKey();
       await _bootFight(tester, key, floor: 1, reduce: reduce);
       final dir = '$shots/snow-field-$name';

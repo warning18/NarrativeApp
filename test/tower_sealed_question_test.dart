@@ -27,21 +27,28 @@ void main() {
   TowerRun stall() {
     for (var seed = 1; seed < 4000; seed++) {
       final run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       for (var f = 2; f < 26; f++) {
         if (run.doorsOn && towerForkQuiet(f)) continue;
         if (towerStrangerAt(run, f) &&
             towerStrangerWaresOf(seed, f).contains(TowerStockKind.sealedGear)) {
           return towerAllWorn(
-              run.copyWith(floor: f + 1, store: f, coins: 60), data);
+            run.copyWith(floor: f + 1, store: f, coins: 60),
+            data,
+          );
         }
       }
     }
     throw StateError('no sealed bundle');
   }
 
-  testWidgets('bought, the bundle asks Worn / New on a small French phone',
-      (tester) async {
+  testWidgets('bought, the bundle asks Worn / New on a small French phone', (
+    tester,
+  ) async {
     final run = stall();
     mockTts();
     usePhone(tester, const Size(360, 640));
@@ -51,13 +58,22 @@ void main() {
     });
     late WidgetRef ref;
     late BuildContext context;
-    await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(home: Scaffold(body: Consumer(builder: (c, r, _) {
-      ref = r;
-      context = c;
-      r.watch(towerProvider);
-      return const SizedBox.expand();
-    })))));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Consumer(
+              builder: (c, r, _) {
+                ref = r;
+                context = c;
+                r.watch(towerProvider);
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 6, realMs: 20);
     TowerRun saved() => ref.read(towerProvider).value!.run!;
     final worn = towerHeroOf(run, data).equippedBySlot;
@@ -72,15 +88,20 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byKey(const Key('tower_gear_replace')), findsOneWidget);
-      await tester.tap(find.byKey(
-          Key(wear ? 'tower_gear_replace_yes' : 'tower_gear_replace_keep')));
+      await tester.tap(
+        find.byKey(
+          Key(wear ? 'tower_gear_replace_yes' : 'tower_gear_replace_keep'),
+        ),
+      );
       await settleRounds(tester, rounds: 6, realMs: 20);
       await done;
       expect(find.byKey(const Key('tower_gear_replace')), findsNothing);
       final gear = saved().stallExtra[run.store]!.last.id;
       final slot = data.items[gear]!['equipSlot'] as String;
-      expect(towerHeroOf(saved(), data).equippedBySlot[slot],
-          wear ? gear : worn[slot]);
+      expect(
+        towerHeroOf(saved(), data).equippedBySlot[slot],
+        wear ? gear : worn[slot],
+      );
       expect(tester.takeException(), isNull);
     }
   });

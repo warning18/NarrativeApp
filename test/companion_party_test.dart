@@ -13,6 +13,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/camp_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -44,29 +45,42 @@ const _onlyVica = {
 Future<void> _settle(WidgetTester tester, {int n = 4}) =>
     settleRounds(tester, rounds: n, realMs: 100);
 
-Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
-    {double width = 412, bool french = false}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester,
+  Map<String, dynamic> save, {
+  double width = 412,
+  bool french = false,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, Size(width, 900));
-  await tester.pumpWidget(ProviderScope(
-    key: UniqueKey(),
-    overrides: [
-      reachedChapterProvider.overrideWithValue(8),
-      campTabProvider.overrideWith((ref) => CampTab.party),
-    ],
-    child: const MaterialApp(home: Scaffold(body: CampScreen(embedded: true))),
-  ));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(appLanguageProvider.notifier)
-      .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(),
+      overrides: [
+        reachedChapterProvider.overrideWithValue(8),
+        campTabProvider.overrideWith((ref) => CampTab.party),
+      ],
+      child: const MaterialApp(
+        home: Scaffold(body: CampScreen(embedded: true)),
+      ),
+    ),
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+  );
   container.read(playerSessionProvider);
   await _settle(tester);
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson(save)));
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(PlayerSession.fromJson(save)),
+  );
   await _settle(tester, n: 6);
   return container;
 }
@@ -74,8 +88,9 @@ Future<ProviderContainer> _open(WidgetTester tester, Map<String, dynamic> save,
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('the seats, the bench, no third seat and one line of mention',
-      (tester) async {
+  testWidgets('the seats, the bench, no third seat and one line of mention', (
+    tester,
+  ) async {
     await _open(tester, _party);
     expect(find.byKey(const Key('party_seat_kelda')), findsOneWidget);
     expect(find.byKey(const Key('party_seat_sable')), findsOneWidget);
@@ -89,8 +104,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a hero with only Vica: her seat, an open seat, an empty bench',
-      (tester) async {
+  testWidgets('a hero with only Vica: her seat, an open seat, an empty bench', (
+    tester,
+  ) async {
     await _open(tester, _onlyVica);
     expect(find.byKey(const Key('party_seat_vica')), findsOneWidget);
     expect(find.byKey(const Key('party_open_seat_0')), findsOneWidget);
@@ -98,45 +114,53 @@ void main() {
     expect(find.byKey(const Key('companion_portrait_vica')), findsOneWidget);
     // Her own picture, not the class mark.
     expect(
-        find.descendant(
-            of: find.byKey(const Key('companion_portrait_vica')),
-            matching: find.byType(Image)),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('companion_portrait_vica')),
+        matching: find.byType(Image),
+      ),
+      findsOneWidget,
+    );
     // Her page: she cannot be benched while she is the only one seated.
     await tester.tap(find.byKey(const Key('party_seat_vica')));
     await _settle(tester);
-    final toggle = tester
-        .widget<OutlinedButton>(find.byKey(const Key('party_toggle_vica')));
+    final toggle = tester.widget<OutlinedButton>(
+      find.byKey(const Key('party_toggle_vica')),
+    );
     expect(toggle.onPressed, isNull);
     expect(find.byKey(const Key('companion_stays_vica')), findsOneWidget);
     expect(find.textContaining('Guide dog'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a companion\'s page: approval, the bench note, the seat button',
-      (tester) async {
-    final container = await _open(tester, _party);
-    await tester.tap(find.byKey(const Key('party_seat_kelda')));
-    await _settle(tester);
-    expect(find.byKey(const Key('approval_tier_kelda')), findsOneWidget);
-    expect(find.text('Devoted'), findsWidgets);
-    expect(find.byKey(const Key('companion_bench_note')), findsOneWidget);
-    // Seated: the button moves them to the bench.
-    await tester.tap(find.byKey(const Key('party_toggle_kelda')));
-    await _settle(tester);
-    expect(container.read(playerSessionProvider).activeAllyIds, ['sable']);
-    // Benched: the seat button takes a seat again (there is one open).
-    await tester.tap(find.byKey(const Key('party_toggle_kelda')));
-    await _settle(tester);
-    expect(container.read(playerSessionProvider).activeAllyIds,
-        containsAll(['kelda', 'sable']));
-    // Any notice the seat earned finishes before the test does.
-    await tester.pump(const Duration(seconds: 8));
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'a companion\'s page: approval, the bench note, the seat button',
+    (tester) async {
+      final container = await _open(tester, _party);
+      await tester.tap(find.byKey(const Key('party_seat_kelda')));
+      await _settle(tester);
+      expect(find.byKey(const Key('approval_tier_kelda')), findsOneWidget);
+      expect(find.text('Devoted'), findsWidgets);
+      expect(find.byKey(const Key('companion_bench_note')), findsOneWidget);
+      // Seated: the button moves them to the bench.
+      await tester.tap(find.byKey(const Key('party_toggle_kelda')));
+      await _settle(tester);
+      expect(container.read(playerSessionProvider).activeAllyIds, ['sable']);
+      // Benched: the seat button takes a seat again (there is one open).
+      await tester.tap(find.byKey(const Key('party_toggle_kelda')));
+      await _settle(tester);
+      expect(
+        container.read(playerSessionProvider).activeAllyIds,
+        containsAll(['kelda', 'sable']),
+      );
+      // Any notice the seat earned finishes before the test does.
+      await tester.pump(const Duration(seconds: 8));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('at 320 px in French the formation does not overflow',
-      (tester) async {
+  testWidgets('at 320 px in French the formation does not overflow', (
+    tester,
+  ) async {
     await _open(tester, _party, width: 320, french: true);
     expect(find.byKey(const Key('party_seat_kelda')), findsOneWidget);
     expect(find.byKey(const Key('party_still_out_there')), findsOneWidget);

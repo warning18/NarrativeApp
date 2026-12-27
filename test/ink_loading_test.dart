@@ -10,10 +10,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/ink_loading.dart';
 
 void main() {
-  testWidgets('the ring shows at once, the line only after two seconds',
-      (tester) async {
-    await tester.pumpWidget(const ProviderScope(
-        child: MaterialApp(home: Scaffold(body: InkLoading()))));
+  testWidgets('the ring shows at once, the line only after two seconds', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: Scaffold(body: InkLoading())),
+      ),
+    );
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     double opacity() =>
         tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).opacity;
@@ -30,13 +34,17 @@ void main() {
   test('no screen draws a bare CircularProgressIndicator()', () {
     final bare = RegExp(r'CircularProgressIndicator\(\s*\)');
     final found = <String>[];
-    for (final file in Directory('lib/screens')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final file
+        in Directory('lib/screens')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       if (bare.hasMatch(file.readAsStringSync())) found.add(file.path);
     }
-    expect(found, isEmpty,
-        reason: 'use InkLoading (lib/widgets/ink_loading.dart): $found');
+    expect(
+      found,
+      isEmpty,
+      reason: 'use InkLoading (lib/widgets/ink_loading.dart): $found',
+    );
   });
 }

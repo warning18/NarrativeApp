@@ -15,35 +15,37 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test('a restart: the rules are played, whatever an old switch saved',
-      () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    SharedPreferences.resetStatic();
-    // Switched on in an earlier session; this one has not opened Settings.
-    SharedPreferences.setMockInitialValues({
-      'tower_mage_mana': true,
-      'tower_one_stat_card': true,
-      'tower_short_wardens': true,
-      'tower_early_die': true,
-      'tower_early_embers': true,
-      'tower_cheap_merchant': true,
-      'tower_fresh_doors': false,
-    });
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    final run = await container
-        .read(towerProvider.notifier)
-        .start(data: data, raceId: 'human', professionId: 'mage', seed: 7);
-    expect(run.mageMana, isTrue);
-    expect(run.oneStatCard, isTrue);
-    expect(run.shortWardens, isTrue);
-    expect(run.earlyDie, isTrue);
-    expect(run.earlyEmbers, isTrue);
-    expect(run.cheapMerchant, isTrue);
-    // A rule of the game since v2.10.201: an old saved "off" is ignored.
-    expect(run.freshDoors, isTrue);
-    expect(run.freshBargains, isTrue);
-  });
+  test(
+    'a restart: the rules are played, whatever an old switch saved',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      SharedPreferences.resetStatic();
+      // Switched on in an earlier session; this one has not opened Settings.
+      SharedPreferences.setMockInitialValues({
+        'tower_mage_mana': true,
+        'tower_one_stat_card': true,
+        'tower_short_wardens': true,
+        'tower_early_die': true,
+        'tower_early_embers': true,
+        'tower_cheap_merchant': true,
+        'tower_fresh_doors': false,
+      });
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final run = await container
+          .read(towerProvider.notifier)
+          .start(data: data, raceId: 'human', professionId: 'mage', seed: 7);
+      expect(run.mageMana, isTrue);
+      expect(run.oneStatCard, isTrue);
+      expect(run.shortWardens, isTrue);
+      expect(run.earlyDie, isTrue);
+      expect(run.earlyEmbers, isTrue);
+      expect(run.cheapMerchant, isTrue);
+      // A rule of the game since v2.10.201: an old saved "off" is ignored.
+      expect(run.freshDoors, isTrue);
+      expect(run.freshBargains, isTrue);
+    },
+  );
 
   test('the door step says when its landing holds an Elite', () {
     var seen = 0;
@@ -51,13 +53,14 @@ void main() {
       for (var k = 0; k < towerForkFloors.length; k++) {
         final fork = towerForkFloors[k];
         final run = towerDealDoors(
-            towerStart(
-                    seed: seed,
-                    raceId: 'human',
-                    professionId: 'warrior',
-                    data: data)
-                .copyWith(floor: fork + 1, crest: fork),
-            data: data);
+          towerStart(
+            seed: seed,
+            raceId: 'human',
+            professionId: 'warrior',
+            data: data,
+          ).copyWith(floor: fork + 1, crest: fork),
+          data: data,
+        );
         final view = towerDoorViewOf(run, data);
         if (view == null) continue;
         final landing = towerFloorOf(run, data);

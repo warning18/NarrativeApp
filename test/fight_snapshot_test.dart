@@ -65,16 +65,19 @@ void main() {
     expect(lines['modifiers'], 'tower, foes ×1.045, affixes armored');
     expect(fightModifiersSnapshotOf(EncounterModifiers.none), 'none');
     final empty = fightSnapshotOf(
-        round: 0,
-        foes: const [],
-        heroHealth: 0,
-        heroMaxHealth: 0,
-        mana: 0,
-        maxMana: 0,
-        dice: const [],
-        modifiers: EncounterModifiers.none);
-    expect([empty['foes'], empty['dice'], empty['anomaly'], empty['ground']],
-        ['none', 'none', 'none', 'none']);
+      round: 0,
+      foes: const [],
+      heroHealth: 0,
+      heroMaxHealth: 0,
+      mana: 0,
+      maxMana: 0,
+      dice: const [],
+      modifiers: EncounterModifiers.none,
+    );
+    expect(
+      [empty['foes'], empty['dice'], empty['anomaly'], empty['ground']],
+      ['none', 'none', 'none', 'none'],
+    );
   });
 
   test('the hub: the last fight opened lends, and only its owner detaches', () {
@@ -96,35 +99,46 @@ void main() {
       'gamedb_dice': jsonEncode(gamedata('dice.json')),
     });
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await loadApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final hub = container.read(fightSnapshotProvider);
     expect(hub.read(), isNull);
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy:
-                  gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
-              modifiers: const EncounterModifiers(
-                forcedCondition: BattlefieldCondition.highGround,
-                forcedGoal: FightGoal.slay,
-                difficultyMultiplier: 1.2,
-              ),
-            )));
+          enemyId: 'slum_thug',
+          enemy: gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+            difficultyMultiplier: 1.2,
+          ),
+        ),
+      ),
+    );
     await loadApp(tester);
     await tester.tap(find.text('Enter Battle'));
     await settle(tester);
@@ -135,12 +149,18 @@ void main() {
     expect(lines['hero'], '400/400');
     expect(lines['dice'], startsWith('player'));
     // The hero's odds, as the fight rolls them (hero_combat_odds.dart).
-    expect(lines['odds'],
-        matches(RegExp(r'^dodge \d+%, crit \d+%, block \d+%, nudges \d+$')));
     expect(
-        lines['modifiers'],
-        allOf(contains('foes ×1.200'), contains('condition highGround'),
-            contains('goal slay')));
+      lines['odds'],
+      matches(RegExp(r'^dodge \d+%, crit \d+%, block \d+%, nudges \d+$')),
+    );
+    expect(
+      lines['modifiers'],
+      allOf(
+        contains('foes ×1.200'),
+        contains('condition highGround'),
+        contains('goal slay'),
+      ),
+    );
 
     navigator.pop();
     await settle(tester);

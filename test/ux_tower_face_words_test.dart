@@ -23,10 +23,12 @@ void main() {
     expect(towerFaceLine(skill, AppLanguage.fr), 'Compétence');
   });
 
-  test('English keeps a face\'s own name where the place-a-skill step had it',
-      () {
-    expect(towerFaceLine(slash, AppLanguage.en, ownName: true), 'Slash 1');
-    expect(towerFaceLine(slash, AppLanguage.en), 'Attack 1');
-    expect(towerFaceLine(guard, AppLanguage.en), 'Guard 4');
-  });
+  test(
+    'English keeps a face\'s own name where the place-a-skill step had it',
+    () {
+      expect(towerFaceLine(slash, AppLanguage.en, ownName: true), 'Slash 1');
+      expect(towerFaceLine(slash, AppLanguage.en), 'Attack 1');
+      expect(towerFaceLine(guard, AppLanguage.en), 'Guard 4');
+    },
+  );
 }

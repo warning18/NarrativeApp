@@ -23,6 +23,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _gamedata(String name) =>
@@ -34,8 +35,9 @@ const _runsPerSeed = 40;
 
 void main() {
   test('the clash rules\' gap over the plain rules does not drift', () {
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -79,20 +81,30 @@ void main() {
       if (number != null && number >= 2 && number <= 8) midGaps.add(gap);
       // Chapter 1 keeps its own 0.25 (since v1.429); chapters 2-8 get 0.31,
       // the worst pooled chapter on v1.535 (0.278) plus seed room.
-      expect(gap.abs(), lessThan(chapter == 'Chapter 1' ? 0.25 : 0.31),
-          reason: '$chapter: plain ${plain[chapter]!.toStringAsFixed(3)}, '
-              'clash ${other.toStringAsFixed(3)}');
+      expect(
+        gap.abs(),
+        lessThan(chapter == 'Chapter 1' ? 0.25 : 0.31),
+        reason:
+            '$chapter: plain ${plain[chapter]!.toStringAsFixed(3)}, '
+            'clash ${other.toStringAsFixed(3)}',
+      );
     }
     // A rule that makes every fight a little kinder crosses no single
     // chapter's limit, so the mean gap over chapters 2-8 has its own.
     expect(midGaps, hasLength(7), reason: '$report');
     final mean = midGaps.reduce((a, b) => a + b) / midGaps.length;
     // 0.20: the v1.535 mean (0.165) plus seed room.
-    expect(mean.abs(), lessThan(0.20),
-        reason: 'mean gap, chapters 2-8: ${mean.toStringAsFixed(3)} ($report)');
+    expect(
+      mean.abs(),
+      lessThan(0.20),
+      reason: 'mean gap, chapters 2-8: ${mean.toStringAsFixed(3)} ($report)',
+    );
     // The clash rules stay a net plus for the player.
-    expect(mean, greaterThan(0),
-        reason: 'mean gap, chapters 2-8: ${mean.toStringAsFixed(3)} ($report)');
+    expect(
+      mean,
+      greaterThan(0),
+      reason: 'mean gap, chapters 2-8: ${mean.toStringAsFixed(3)} ($report)',
+    );
     printOnFailure('$report mean 2-8 ${mean.toStringAsFixed(3)}');
   });
 }

@@ -16,6 +16,7 @@ import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/bounty_board.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -40,8 +41,11 @@ const _contracts = [
 ];
 
 /// Opens the board with [contracts] posted; returns the container.
-Future<ProviderContainer> _open(WidgetTester tester,
-    {List<Contract> contracts = _contracts, GlobalKey? boundary}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester, {
+  List<Contract> contracts = _contracts,
+  GlobalKey? boundary,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(390, 900));
@@ -50,72 +54,86 @@ Future<ProviderContainer> _open(WidgetTester tester,
   addTearDown(container.dispose);
   // Let the notifier's own first load finish before seeding the session.
   container.read(playerSessionProvider.notifier);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   final chapter = container.read(reachedChapterProvider);
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({'gold': 5}).copyWith(
-        contracts: contracts,
-        contractsChapter: chapter,
-        contractBoards: 1,
-      )));
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({'gold': 5}).copyWith(
+            contracts: contracts,
+            contractsChapter: chapter,
+            contractBoards: 1,
+          ),
+        ),
+  );
   Widget board = const SingleChildScrollView(
-      padding: EdgeInsets.all(16), child: BountyBoard());
+    padding: EdgeInsets.all(16),
+    child: BountyBoard(),
+  );
   if (boundary != null) {
     board = RepaintBoundary(key: boundary, child: board);
   }
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      theme: buildAppTheme(const ColorScheme.dark()),
-      home: Scaffold(body: board),
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(const ColorScheme.dark()),
+        home: Scaffold(body: board),
+      ),
     ),
-  ));
+  );
   await tester.pump();
   return container;
 }
 
 void main() {
   testWidgets(
-      'claiming a met contract pays it, stamps it PAID and takes it off',
-      (tester) async {
-    final container = await _open(tester);
-    await tester.pump(const Duration(seconds: 2));
+    'claiming a met contract pays it, stamps it PAID and takes it off',
+    (tester) async {
+      final container = await _open(tester);
+      await tester.pump(const Duration(seconds: 2));
 
-    expect(find.byKey(const Key('contract_board1_0')), findsOneWidget);
-    // The board reads: the chapter and what waits, each note's progress.
-    expect(find.byKey(const Key('board_header')), findsOneWidget);
-    expect(find.textContaining('1 to claim'), findsOneWidget);
-    expect(find.text('2 of 2'), findsOneWidget);
-    expect(find.text('1 of 4'), findsOneWidget);
-    // The seal of a met note is live; the other's is flat.
-    InkResponse seal(String id) => tester.widget<InkResponse>(find.descendant(
-        of: find.byKey(Key('contract_claim_$id')),
-        matching: find.byType(InkResponse)));
-    expect(seal('board1_1').onTap, isNull);
-    expect(seal('board1_0').onTap, isNotNull);
+      expect(find.byKey(const Key('contract_board1_0')), findsOneWidget);
+      // The board reads: the chapter and what waits, each note's progress.
+      expect(find.byKey(const Key('board_header')), findsOneWidget);
+      expect(find.textContaining('1 to claim'), findsOneWidget);
+      expect(find.text('2 of 2'), findsOneWidget);
+      expect(find.text('1 of 4'), findsOneWidget);
+      // The seal of a met note is live; the other's is flat.
+      InkResponse seal(String id) => tester.widget<InkResponse>(
+        find.descendant(
+          of: find.byKey(Key('contract_claim_$id')),
+          matching: find.byType(InkResponse),
+        ),
+      );
+      expect(seal('board1_1').onTap, isNull);
+      expect(seal('board1_0').onTap, isNotNull);
 
-    final essenceBefore = container.read(playerSessionProvider).skillEssence;
-    await tester.tap(find.byKey(const Key('contract_claim_board1_0')));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump();
+      final essenceBefore = container.read(playerSessionProvider).skillEssence;
+      await tester.tap(find.byKey(const Key('contract_claim_board1_0')));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
 
-    final session = container.read(playerSessionProvider);
-    expect(session.gold, 60);
-    expect(session.skillEssence, essenceBefore + 100);
-    expect(session.contracts.map((c) => c.id), ['board1_1']);
-    expect(find.textContaining('+55'), findsWidgets);
-    // The note is stamped PAID where it hung, then drops off the board.
-    expect(find.byKey(const Key('contract_paid_stamp')), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1200));
-    expect(find.byKey(const Key('contract_board1_0')), findsNothing);
-    expect(find.byKey(const Key('contract_paid_stamp')), findsNothing);
-    expect(find.byKey(const Key('contract_board1_1')), findsOneWidget);
-  });
+      final session = container.read(playerSessionProvider);
+      expect(session.gold, 60);
+      expect(session.skillEssence, essenceBefore + 100);
+      expect(session.contracts.map((c) => c.id), ['board1_1']);
+      expect(find.textContaining('+55'), findsWidgets);
+      // The note is stamped PAID where it hung, then drops off the board.
+      expect(find.byKey(const Key('contract_paid_stamp')), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1200));
+      expect(find.byKey(const Key('contract_board1_0')), findsNothing);
+      expect(find.byKey(const Key('contract_paid_stamp')), findsNothing);
+      expect(find.byKey(const Key('contract_board1_1')), findsOneWidget);
+    },
+  );
 
-  testWidgets('with reduced motion a claimed note is simply gone',
-      (tester) async {
+  testWidgets('with reduced motion a claimed note is simply gone', (
+    tester,
+  ) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -129,8 +147,9 @@ void main() {
     expect(find.byKey(const Key('contract_board1_0')), findsNothing);
   });
 
-  testWidgets('with nothing met the header counts the notices up',
-      (tester) async {
+  testWidgets('with nothing met the header counts the notices up', (
+    tester,
+  ) async {
     await _open(tester, contracts: [_contracts[1]]);
     await tester.pump(const Duration(seconds: 2));
     expect(find.textContaining('1 notices up'), findsOneWidget);
@@ -143,30 +162,37 @@ void main() {
     if (dir == null) return;
     await tester.runAsync(loadAppFonts);
     final key = GlobalKey();
-    await _open(tester, boundary: key, contracts: const [
-      Contract(
+    await _open(
+      tester,
+      boundary: key,
+      contracts: const [
+        Contract(
           id: 'b0',
           kind: ContractKind.hunt,
           targetEnemyId: 'cave_rat',
           required: 5,
           progress: 5,
           rewardGold: 55,
-          rewardEssence: 100),
-      Contract(
+          rewardEssence: 100,
+        ),
+        Contract(
           id: 'b1',
           kind: ContractKind.flawless,
           required: 3,
           progress: 2,
           rewardGold: 55,
-          rewardEssence: 100),
-      Contract(
+          rewardEssence: 100,
+        ),
+        Contract(
           id: 'b2',
           kind: ContractKind.weakness,
           required: 4,
           progress: 0,
           rewardGold: 55,
-          rewardEssence: 100),
-    ]);
+          rewardEssence: 100,
+        ),
+      ],
+    );
     await tester.pump(const Duration(seconds: 2));
     await tester.runAsync(() async {
       final b =

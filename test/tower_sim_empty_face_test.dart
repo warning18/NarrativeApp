@@ -24,27 +24,49 @@ void main() {
   test('an Empty Face is worth nothing until a skill is set on it', () {
     for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
       final run = towerStart(
-          seed: 1, raceId: 'human', professionId: calling, data: data);
+        seed: 1,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+      );
       final hero = towerHeroOf(run, data);
       final faces = hero.diceFaces;
       final i = faces.indexWhere(isTowerEmptyFace);
       expect(i, greaterThanOrEqualTo(0), reason: '$calling has no Empty Face');
       expect(
-          simFaceValue(faces, i, const {}, skills,
-              damage: hero.baseDamage, maxHealth: hero.maxHealth),
-          0.0,
-          reason: '$calling: the Empty Face casts nothing');
+        simFaceValue(
+          faces,
+          i,
+          const {},
+          skills,
+          damage: hero.baseDamage,
+          maxHealth: hero.maxHealth,
+        ),
+        0.0,
+        reason: '$calling: the Empty Face casts nothing',
+      );
       expect(
-          simFaceValue(faces, i, {'$i': 'precision_thrust'}, skills,
-              damage: hero.baseDamage, maxHealth: hero.maxHealth),
-          greaterThan(0.0),
-          reason: '$calling: a skill set on it is that skill');
+        simFaceValue(
+          faces,
+          i,
+          {'$i': 'precision_thrust'},
+          skills,
+          damage: hero.baseDamage,
+          maxHealth: hero.maxHealth,
+        ),
+        greaterThan(0.0),
+        reason: '$calling: a skill set on it is that skill',
+      );
     }
   });
 
   test('the placement keeps a technique face before the Empty Face', () {
     final run = towerStart(
-        seed: 1, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final hero = towerHeroOf(run, data);
     final faces = hero.diceFaces;
     final empty = faces.indexWhere(isTowerEmptyFace);
@@ -56,12 +78,16 @@ void main() {
     // One open slot to fill: an open face that is not the Empty Face
     // takes it first (the study's order).
     final placed = simSkillAssignments(
-        faces: faces,
-        current: const {},
-        unlocked: [hero.unlockedSkillIds.first],
-        skills: skills);
-    expect(placed.keys, isNot(contains('$empty')),
-        reason: 'the Empty Face is filled last: $placed');
+      faces: faces,
+      current: const {},
+      unlocked: [hero.unlockedSkillIds.first],
+      skills: skills,
+    );
+    expect(
+      placed.keys,
+      isNot(contains('$empty')),
+      reason: 'the Empty Face is filled last: $placed',
+    );
   });
 
   test('the bot rolls an Empty Face again while a roll is left', () {
@@ -70,22 +96,31 @@ void main() {
     for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
       for (var seed = 1; seed <= 6; seed++) {
         playTowerRun(
-            seed: seed,
-            data: data,
-            professionId: calling,
-            progress: towerAllUnlocked);
+          seed: seed,
+          data: data,
+          professionId: calling,
+          progress: towerAllUnlocked,
+        );
         playTowerRun(
-            seed: seed,
-            data: data,
-            professionId: calling,
-            progress: towerAllUnlocked,
-            descent: true);
+          seed: seed,
+          data: data,
+          professionId: calling,
+          progress: towerAllUnlocked,
+          descent: true,
+        );
       }
     }
-    expect(debugSimEmptyFaceRolled, greaterThan(0),
-        reason: 'the climbs never rolled an Empty Face');
-    expect(debugSimEmptyFaceKeptEarly, 0,
-        reason: 'the bot kept an Empty Face $debugSimEmptyFaceKeptEarly '
-            'times with a roll left (rolled $debugSimEmptyFaceRolled)');
+    expect(
+      debugSimEmptyFaceRolled,
+      greaterThan(0),
+      reason: 'the climbs never rolled an Empty Face',
+    );
+    expect(
+      debugSimEmptyFaceKeptEarly,
+      0,
+      reason:
+          'the bot kept an Empty Face $debugSimEmptyFaceKeptEarly '
+          'times with a roll left (rolled $debugSimEmptyFaceRolled)',
+    );
   });
 }

@@ -60,11 +60,18 @@ void main() {
     final overflows = captureOverflows();
     Directory(out).createSync(recursive: true);
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(overrides: [
-      storedCityPlans,
-      towerFightLauncherProvider.overrideWithValue((context, run, data) async =>
-          TowerFightResult(won: true, healthLeft: run.health)),
-    ], child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storedCityPlans,
+          towerFightLauncherProvider.overrideWithValue(
+            (context, run, data) async =>
+                TowerFightResult(won: true, healthLeft: run.health),
+          ),
+        ],
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     Future<void> settle([int n = 6]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
@@ -92,8 +99,9 @@ void main() {
       if (!keep.contains(name)) return;
       await tester.pump(const Duration(milliseconds: 300));
       final bytes = await tester.runAsync(() async {
-        final object = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final object =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final image = await object.toImage();
         return image.toByteData(format: ui.ImageByteFormat.png);
       });
@@ -105,7 +113,8 @@ void main() {
       // A lazy list (a small phone) has not built a card below the fold yet.
       for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
         final vertical = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         await tester.drag(vertical.first, const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -113,7 +122,8 @@ void main() {
       // bottom bar: bring it to the middle before the tap.
       final y = tester.getCenter(f.first).dy;
       final vertical = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if ((y < 220 || y > tester.view.physicalSize.height - 170) &&
           vertical.evaluate().isNotEmpty) {
         await tester.drag(vertical.first, Offset(0, 300 - y));
@@ -124,15 +134,17 @@ void main() {
     }
 
     String visible() => [
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t when t.isNotEmpty) t
-        ].take(40).join(' | ');
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+    ].take(40).join(' | ');
 
     await settle();
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(lang));
+      () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+    );
     await settle();
 
     await tester.ensureVisible(find.byKey(const Key('menu_tower')));
@@ -163,8 +175,11 @@ void main() {
         if (levelUps == 1) await shot('tower-8-level-up-after-floor-$floor');
         if (find.text(trFor(lang, 'stat_pick_take')).evaluate().isNotEmpty) {
           // The three gains are dealt at random: take whichever is first.
-          final gain = find.textContaining(RegExp(
-              r'^(Constitution|Strength|Force|Dexterity|Dextérité|Intelligence|Wisdom|Sagesse|Perception|Luck|Chance|Charisma|Charisme)$'));
+          final gain = find.textContaining(
+            RegExp(
+              r'^(Constitution|Strength|Force|Dexterity|Dextérité|Intelligence|Wisdom|Sagesse|Perception|Luck|Chance|Charisma|Charisme)$',
+            ),
+          );
           await tester.tap(gain.first);
           await settle();
           if (levelUps == 1) await shot('tower-8-level-up-picked');
@@ -188,8 +203,10 @@ void main() {
             .evaluate()
             .isNotEmpty) {
           final empty = find.text(trFor(lang, 'tower_spoils_none'));
-          await shot('tower-7-spoils-floor-$floor'
-              '${empty.evaluate().isEmpty ? '-with-items' : '-nothing'}');
+          await shot(
+            'tower-7-spoils-floor-$floor'
+            '${empty.evaluate().isEmpty ? '-with-items' : '-nothing'}',
+          );
           await tester.tap(find.text(trFor(lang, 'tower_take')));
           await settle(10);
           debugPrint('SPOILS TAKEN $floor ${visible()}');
@@ -239,7 +256,8 @@ void main() {
     await shot('tower-9-marks-screen');
     debugPrint('MARKS ${visible()}');
     File('$out/_overflow.txt').writeAsStringSync(
-        overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n');
+      overflows.isEmpty ? 'none\n' : '${overflows.toSet().join('\n')}\n',
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 }

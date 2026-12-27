@@ -25,7 +25,7 @@ double _badShare(Map<TowerGambleOutcome, int> weights) {
   final total = weights.values.fold<int>(0, (n, w) => n + w);
   final bad = [
     for (final e in weights.entries)
-      if (_bad.contains(e.key)) e.value
+      if (_bad.contains(e.key)) e.value,
   ].fold<int>(0, (n, w) => n + w);
   return bad / total;
 }
@@ -56,7 +56,8 @@ void main() {
     final run = start();
     expect(run.riskyGamble, isTrue);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.riskyGamble, isTrue);
     // Carried by every move.
     expect(back.copyWith(floor: 9).riskyGamble, isTrue);
@@ -69,8 +70,11 @@ void main() {
     var badRisky = 0, badLive = 0, dealt = 0;
     for (var seed = 1; seed <= 3000; seed++) {
       final live = towerStart(
-              seed: seed, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: 1 + seed % 29);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(floor: 1 + seed % 29);
       final risky = live.copyWith(riskyGamble: true);
       const cards = [
         TowerReward(TowerRewardKind.skill, id: 'a'),

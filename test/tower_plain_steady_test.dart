@@ -10,8 +10,9 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 
 void main() {
-  final raw = jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File('assets/gamedata/dice.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = (raw['dice'] ?? raw) as Map<String, dynamic>;
   final tower = towerDataFromAssets().dice;
 
@@ -46,9 +47,11 @@ void main() {
           continue;
         }
         seen++;
-        expect((after[i] as Map)['value'],
-            ((before[i] as Map)['value'] as num) + towerSteadyFaceBonus,
-            reason: '$id face $i');
+        expect(
+          (after[i] as Map)['value'],
+          ((before[i] as Map)['value'] as num) + towerSteadyFaceBonus,
+          reason: '$id face $i',
+        );
         expect((after[i] as Map)['type'], (before[i] as Map)['type']);
       }
     }

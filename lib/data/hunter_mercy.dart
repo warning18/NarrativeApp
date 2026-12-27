@@ -45,18 +45,20 @@ int hunterAlignmentOf(Map<String, dynamic>? enemy) =>
 /// The chance a hunter of [hunter] alignment spared by a character of
 /// [player] alignment comes back to stab them.
 double betrayalChance(int hunter, int player) => min(
-    betrayalMax, _betrayalBase + _betrayalPerPoint * (hunter - player).abs());
+  betrayalMax,
+  _betrayalBase + _betrayalPerPoint * (hunter - player).abs(),
+);
 
 /// How a high Perception reads a hunter: its side ('good', 'neutral',
 /// 'evil') and whether it is close to the reader's alignment.
 ({String side, bool close}) readHunter(int hunter, int player) => (
-      side: hunter >= alignmentThreshold
-          ? 'good'
-          : hunter <= -alignmentThreshold
-              ? 'evil'
-              : 'neutral',
-      close: (hunter - player).abs() <= _closeAlignment,
-    );
+  side: hunter >= alignmentThreshold
+      ? 'good'
+      : hunter <= -alignmentThreshold
+      ? 'evil'
+      : 'neutral',
+  close: (hunter - player).abs() <= _closeAlignment,
+);
 
 String betrayerFlag(String enemyId) => 'betrayer_$enemyId';
 String sparedFlag(String enemyId) => 'spared_$enemyId';
@@ -66,10 +68,10 @@ final RegExp _betrayal = RegExp(r'^betrayal_(.+)_(\d+)$');
 
 /// The betrayals on their way in [flags]: enemy id → roads left.
 Map<String, int> pendingBetrayals(Iterable<String> flags) => {
-      for (final flag in flags)
-        if (_betrayal.firstMatch(flag) case final m?)
-          m.group(1)!: int.parse(m.group(2)!),
-    };
+  for (final flag in flags)
+    if (_betrayal.firstMatch(flag) case final m?)
+      m.group(1)!: int.parse(m.group(2)!),
+};
 
 /// Whether [enemyId] may be spared: it has never betrayed the party.
 bool sparable(String enemyId, Iterable<String> flags) =>
@@ -87,11 +89,15 @@ const String _backstabFr =
 /// The betrayal's ambush: a one-node chain in which [enemyId] (from
 /// [enemies]) strikes first.
 StoryNode betrayalAmbushNode(
-    String enemyId, Map<String, dynamic> enemies, Random random) {
+  String enemyId,
+  Map<String, dynamic> enemies,
+  Random random,
+) {
   final enemy = enemies[enemyId] as Map<String, dynamic>? ?? const {};
   String text(String key) => enemy[key]?.toString() ?? '';
-  final nameFr =
-      text('enemyName_fr').isEmpty ? text('enemyName') : text('enemyName_fr');
+  final nameFr = text('enemyName_fr').isEmpty
+      ? text('enemyName')
+      : text('enemyName_fr');
   return StoryNode(
     id: 'betrayal_${enemyId}_${random.nextInt(1 << 30)}',
     description: _backstabEn

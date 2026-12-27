@@ -47,7 +47,8 @@ const int playerFlightMs = 350;
 const int playerNumberMs = 450;
 const int playerBarMs = 400;
 const int playerBeatMs = 400;
-const int playerActMs = playerActGlowMs +
+const int playerActMs =
+    playerActGlowMs +
     playerFlightMs +
     playerNumberMs +
     playerBarMs +
@@ -92,16 +93,19 @@ extension _FightFoePacing on _FightScreenState {
 
   /// The health of every fighter now, by bar id.
   Map<String, int> _hpSnapshot() => {
-        for (final m in _party) 'm:${m.id}': m.currentHealth,
-        for (final e in _enemies) 'e:${e.key}': e.currentHealth,
-      };
+    for (final m in _party) 'm:${m.id}': m.currentHealth,
+    for (final e in _enemies) 'e:${e.key}': e.currentHealth,
+  };
 
   /// The bars of a round of the player's actions: held at [before] (their
   /// health as the round began) and moved to each action's own [steps] (the
   /// health after it, at [atMs] x1 from now: after its number), then let go
   /// at [endMs]. Timers the screen cancels when it goes.
-  void _holdHpSteps(Map<String, int> before,
-      List<({int atMs, Map<String, int> shown})> steps, int endMs) {
+  void _holdHpSteps(
+    Map<String, int> before,
+    List<({int atMs, Map<String, int> shown})> steps,
+    int endMs,
+  ) {
     if (!_hpLag) return;
     final now = _hpSnapshot();
     final ids = [
@@ -325,8 +329,8 @@ extension _FightFoeDice on _FightScreenState {
     // The foes' own dice are thrown one after another (foe_real_die_throw).
     final thrown = widget.modifiers.foeRealDice
         ? _enemies
-            .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
-            .length
+              .where((e) => e.isAlive && !_foeDieLocked.contains(e.key))
+              .length
         : 0;
     // The new page turns every next-blow tile over once, all foes together
     // (a flicker on each plate), then reads the result: under a second.
@@ -337,12 +341,16 @@ extension _FightFoeDice on _FightScreenState {
       return;
     }
     _foePhaseTimer = Timer(
-        _foeTime(foeThrowBannerMs +
+      _foeTime(
+        foeThrowBannerMs +
             foeThrowTumbleMs +
             foeThrowReadMs +
-            (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0)), () {
-      if (identical(_foePhaseDone, done)) _closeFoePhase();
-    });
+            (thrown > 1 ? (thrown - 1) * foeRealStaggerMs : 0),
+      ),
+      () {
+        if (identical(_foePhaseDone, done)) _closeFoePhase();
+      },
+    );
   }
 
   /// What [enemy]'s wind-up lands for when it isn't broken, as its die's
@@ -362,19 +370,21 @@ extension _FightFoeDice on _FightScreenState {
           : '?';
     }
     final faces = enemyDieFacesOf(
-        {...enemy.data, 'damage': enemy.damage}, skills,
-        healthPercent: enemy.maxHealth <= 0
-            ? 100
-            : enemy.currentHealth / enemy.maxHealth * 100,
-        elementsHit: enemy.elementsHitThisRound);
+      {...enemy.data, 'damage': enemy.damage},
+      skills,
+      healthPercent: enemy.maxHealth <= 0
+          ? 100
+          : enemy.currentHealth / enemy.maxHealth * 100,
+      elementsHit: enemy.elementsHitThisRound,
+    );
     // The round it can land in at the soonest: now when it is held, the next
     // while it winds up, else the one after.
     final pending = enemy.pendingMove;
     final ahead = pending?.release ?? false
         ? 0
         : pending?.move.intent == EnemyIntent.charge
-            ? 1
-            : 2;
+        ? 1
+        : 2;
     final hits = [
       for (final f in faces)
         if (f.category == MoveCategory.charge)
@@ -388,26 +398,30 @@ extension _FightFoeDice on _FightScreenState {
   /// rest ([_incomingDamage], #1827).
   FoeDieFace _toldFace(_EnemyMember enemy, FoeDieFace face, {int? round}) =>
       face.damage <= 0
-          ? face
-          : FoeDieFace(
-              skillId: face.skillId,
-              intent: face.intent,
-              category: face.category,
+      ? face
+      : FoeDieFace(
+          skillId: face.skillId,
+          intent: face.intent,
+          category: face.category,
+          element: face.element,
+          damage: _incomingDamage(
+            enemy,
+            EnemyMoveResult(
+              damage: face.damage,
+              message: '',
               element: face.element,
-              damage: _incomingDamage(
-                  enemy,
-                  EnemyMoveResult(
-                      damage: face.damage, message: '', element: face.element),
-                  leaderStanding: _leaderStanding,
-                  announced: true,
-                  plan: _plannedFaces(
-                      ref.read(localizedDbProvider(skillsSchema)).value ??
-                          const {},
-                      ref.read(localizedDbProvider(itemsSchema)).value ??
-                          const {}),
-                  round: round ??
-                      _roundsStarted +
-                          (face.intent == EnemyIntent.charge ? 1 : 0)));
+            ),
+            leaderStanding: _leaderStanding,
+            announced: true,
+            plan: _plannedFaces(
+              ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+              ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+            ),
+            round:
+                round ??
+                _roundsStarted + (face.intent == EnemyIntent.charge ? 1 : 0),
+          ),
+        );
 
   /// [enemy]'s die built from its moves and set on the one it rolled; face
   /// down when it rolls at its own turn (a reactive foe).
@@ -427,11 +441,14 @@ extension _FightFoeDice on _FightScreenState {
       _foeDieLanded[enemy.key] = 0;
       return;
     }
-    var die = enemyDieFacesOf({...enemy.data, 'damage': enemy.damage}, skills,
-        healthPercent: enemy.maxHealth <= 0
-            ? 100
-            : enemy.currentHealth / enemy.maxHealth * 100,
-        elementsHit: enemy.elementsHitThisRound);
+    var die = enemyDieFacesOf(
+      {...enemy.data, 'damage': enemy.damage},
+      skills,
+      healthPercent: enemy.maxHealth <= 0
+          ? 100
+          : enemy.currentHealth / enemy.maxHealth * 100,
+      elementsHit: enemy.elementsHitThisRound,
+    );
     final seed = Object.hash(_roundsStarted, enemy.key);
     var at = foeDieLandedFaceOf(die, pending.move.skillId, seed);
     if (at == null || die[at] != rolled) {
@@ -488,35 +505,41 @@ extension _FightFoeDice on _FightScreenState {
   /// eye doesn't read), with what the round changed since the throw (a
   /// wind-up broken, a stun, a foe fallen).
   List<FoeDieView> get _foeDiceViews => [
-        for (final enemy in _enemies)
-          if (_foeDieFaces[enemy.key] case final faces?)
-            foeDieViewOf(
-              enemyKey: enemy.key,
-              enemyId: enemy.enemyId,
-              // The Tower's early read (tower_gentle_start.dart): the dice
-              // only, not the telegraph badges.
-              tier: _shownTierFor(enemy, read: widget.modifiers.foeDiceRead),
-              faces: [for (final f in faces) _toldFace(enemy, f)],
-              landed: _foeDieLanded[enemy.key],
-              targetId: enemy.pendingMove?.targetId,
-              locked: _foeDieLocked.contains(enemy.key),
-              live: faces.isEmpty,
-              next: enemy.nextMove == null
-                  ? null
-                  : _toldFace(enemy, foeDieFaceOfMove(enemy.nextMove!.move),
-                      round: _roundsStarted +
-                          (enemy.nextMove!.move.intent == EnemyIntent.charge
-                              ? 2
-                              : 1)),
-              broken: _foeDieLocked.contains(enemy.key) &&
-                  enemy.isAlive &&
-                  enemy.chargedBlow == null,
-              stunned: enemy.statusEffects
-                  .any((e) => e.type == StatusEffectType.stun),
-              gone: !enemy.isAlive,
-              frozen: isFrozen(enemy.statusEffects),
-            ),
-      ];
+    for (final enemy in _enemies)
+      if (_foeDieFaces[enemy.key] case final faces?)
+        foeDieViewOf(
+          enemyKey: enemy.key,
+          enemyId: enemy.enemyId,
+          // The Tower's early read (tower_gentle_start.dart): the dice
+          // only, not the telegraph badges.
+          tier: _shownTierFor(enemy, read: widget.modifiers.foeDiceRead),
+          faces: [for (final f in faces) _toldFace(enemy, f)],
+          landed: _foeDieLanded[enemy.key],
+          targetId: enemy.pendingMove?.targetId,
+          locked: _foeDieLocked.contains(enemy.key),
+          live: faces.isEmpty,
+          next: enemy.nextMove == null
+              ? null
+              : _toldFace(
+                  enemy,
+                  foeDieFaceOfMove(enemy.nextMove!.move),
+                  round:
+                      _roundsStarted +
+                      (enemy.nextMove!.move.intent == EnemyIntent.charge
+                          ? 2
+                          : 1),
+                ),
+          broken:
+              _foeDieLocked.contains(enemy.key) &&
+              enemy.isAlive &&
+              enemy.chargedBlow == null,
+          stunned: enemy.statusEffects.any(
+            (e) => e.type == StatusEffectType.stun,
+          ),
+          gone: !enemy.isAlive,
+          frozen: isFrozen(enemy.statusEffects),
+        ),
+  ];
 }
 
 extension _FightFoeFlight on _FightScreenState {
@@ -537,7 +560,7 @@ extension _FightFoeFlight on _FightScreenState {
       flights.add((
         from: rectToOverlay(context, from),
         to: rectToOverlay(context, to),
-        face: foeLandedFaceOf(view)
+        face: foeLandedFaceOf(view),
       ));
     }
     if (flights.isEmpty) return;
@@ -553,16 +576,20 @@ extension _FightFoeFlight on _FightScreenState {
             entry.remove();
             if (mounted) _update(() => _foeFlying = false);
           },
-          builder: (_, t, __) => Stack(children: [
-            for (final f in flights)
-              Positioned.fromRect(
-                rect: Rect.lerp(f.from, f.to, t)!,
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: FittedBox(child: FoeDieGlyph(face: f.face, size: 56)),
+          builder: (_, t, __) => Stack(
+            children: [
+              for (final f in flights)
+                Positioned.fromRect(
+                  rect: Rect.lerp(f.from, f.to, t)!,
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: FittedBox(
+                      child: FoeDieGlyph(face: f.face, size: 56),
+                    ),
+                  ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );

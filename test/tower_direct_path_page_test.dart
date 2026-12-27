@@ -28,27 +28,32 @@ void main() {
   final faces = [attack('None', 1), attack('None', 1), guard];
   const hero = {'maxHealth': 3000, 'currentHealth': 3000};
 
-  Future<Scene> open(WidgetTester tester, void Function() onCommit,
-          {bool ambush = false}) =>
-      openStill(
-          tester,
-          Still('direct', (_) async {},
-              floor: 12,
-              faces: faces,
-              ambush: ambush,
-              onFirstRoll: onCommit,
-              foes: [
-                ('street_bandit', foe('street_bandit', health: 4000)),
-              ],
-              session: hero),
-          AppLanguage.en,
-          '',
-          size: const Size(384, 832));
+  Future<Scene> open(
+    WidgetTester tester,
+    void Function() onCommit, {
+    bool ambush = false,
+  }) => openStill(
+    tester,
+    Still(
+      'direct',
+      (_) async {},
+      floor: 12,
+      faces: faces,
+      ambush: ambush,
+      onFirstRoll: onCommit,
+      foes: [('street_bandit', foe('street_bandit', health: 4000))],
+      session: hero,
+    ),
+    AppLanguage.en,
+    '',
+    size: const Size(384, 832),
+  );
 
   bool onPage() => find.byType(FightScreen).evaluate().isNotEmpty;
 
-  testWidgets('before the first roll: Back leaves, nothing committed',
-      (tester) async {
+  testWidgets('before the first roll: Back leaves, nothing committed', (
+    tester,
+  ) async {
     var commits = 0;
     final scene = await open(tester, () => commits++);
     expect(scene.page.canRoll, isTrue);
@@ -61,8 +66,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('the first roll commits the fight once; Back is then refused',
-      (tester) async {
+  testWidgets('the first roll commits the fight once; Back is then refused', (
+    tester,
+  ) async {
     var commits = 0;
     final scene = await open(tester, () => commits++);
     await scene.roll();
@@ -78,8 +84,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets("an ambush's first blow commits the fight before any roll",
-      (tester) async {
+  testWidgets("an ambush's first blow commits the fight before any roll", (
+    tester,
+  ) async {
     var commits = 0;
     await open(tester, () => commits++, ambush: true);
     expect(commits, 1);

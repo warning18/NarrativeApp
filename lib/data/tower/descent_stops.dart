@@ -52,32 +52,32 @@ enum DescentEvent {
 /// An event's id and its strings' stem (`descent_<id>_title`, `_scene`,
 /// `_choice_<n>`, `_result_<n>`, or `_pass_<n>` / `_fail_<n>` for a check).
 String descentEventId(DescentEvent e) => switch (e) {
-      DescentEvent.lostPath => 'lost_path',
-      DescentEvent.collapse => 'collapse',
-      DescentEvent.inscription => 'inscription',
-      DescentEvent.figFruit => 'fig_fruit',
-      DescentEvent.bridge => 'bridge',
-      DescentEvent.den => 'den',
-      DescentEvent.camp => 'camp',
-      DescentEvent.pool => 'pool',
-      DescentEvent.seed => 'seed',
-      DescentEvent.diary => 'diary',
-    };
+  DescentEvent.lostPath => 'lost_path',
+  DescentEvent.collapse => 'collapse',
+  DescentEvent.inscription => 'inscription',
+  DescentEvent.figFruit => 'fig_fruit',
+  DescentEvent.bridge => 'bridge',
+  DescentEvent.den => 'den',
+  DescentEvent.camp => 'camp',
+  DescentEvent.pool => 'pool',
+  DescentEvent.seed => 'seed',
+  DescentEvent.diary => 'diary',
+};
 
 /// The ability an event's choice checks (a d20 plus its modifier against
 /// the depth's DC, towerSetbackDcOf), or null: no check.
 String? descentCheckOf(DescentEvent e, int option) => switch ((e, option)) {
-      (DescentEvent.collapse, 0) => 'dexterity',
-      (DescentEvent.inscription, 0) => 'intelligence',
-      (DescentEvent.bridge, 0) => 'dexterity',
-      _ => null,
-    };
+  (DescentEvent.collapse, 0) => 'dexterity',
+  (DescentEvent.inscription, 0) => 'intelligence',
+  (DescentEvent.bridge, 0) => 'dexterity',
+  _ => null,
+};
 
 /// How many choices an event offers.
 int descentOptionCountOf(DescentEvent e) => switch (e) {
-      DescentEvent.figFruit || DescentEvent.pool => 3,
-      _ => 2,
-    };
+  DescentEvent.figFruit || DescentEvent.pool => 3,
+  _ => 2,
+};
 
 /// A rest's heal (of the max health), its train a stat card.
 const double descentRestHeal = 0.35;
@@ -132,8 +132,8 @@ TowerRun descentLeaveStore(TowerRun run) =>
 int descentTrainingsOf(TowerRun run) => !run.isDescent
     ? 0
     : run.descentStops.values
-        .where((c) => c == 'rest:1' || c == 'inscription:0:pass')
-        .length;
+          .where((c) => c == 'rest:1' || c == 'inscription:0:pass')
+          .length;
 
 bool descentStopPending(TowerRun run) {
   final node = descentNodeOf(run);
@@ -145,12 +145,12 @@ bool descentStopPending(TowerRun run) {
 
 /// [node]'s stop kind, or null for a fight, an elite, a gate, a guardian.
 DescentStopKind? descentStopKindOf(DescentNode node) => switch (node.kind) {
-      DescentNodeKind.event => DescentStopKind.event,
-      DescentNodeKind.rest => DescentStopKind.rest,
-      DescentNodeKind.shop => DescentStopKind.shop,
-      DescentNodeKind.treasure => DescentStopKind.treasure,
-      _ => null,
-    };
+  DescentNodeKind.event => DescentStopKind.event,
+  DescentNodeKind.rest => DescentStopKind.rest,
+  DescentNodeKind.shop => DescentStopKind.shop,
+  DescentNodeKind.treasure => DescentStopKind.treasure,
+  _ => null,
+};
 
 Random _stopRandom(TowerRun run, DescentNode node) =>
     towerRandom(run.seed, node.depth * 8 + node.lane, TowerStream.descentStop);
@@ -214,12 +214,13 @@ DescentStopView? descentStopOf(TowerRun run) {
   final kind = descentStopKindOf(node)!;
   return switch (kind) {
     DescentStopKind.event => () {
-        final e = descentEventAt(run, node);
-        return DescentStopView(kind,
-            event: e, options: descentOptionCountOf(e));
-      }(),
-    DescentStopKind.rest =>
-      const DescentStopView(DescentStopKind.rest, options: 2),
+      final e = descentEventAt(run, node);
+      return DescentStopView(kind, event: e, options: descentOptionCountOf(e));
+    }(),
+    DescentStopKind.rest => const DescentStopView(
+      DescentStopKind.rest,
+      options: 2,
+    ),
     _ => DescentStopView(kind, options: 1),
   };
 }
@@ -227,7 +228,9 @@ DescentStopView? descentStopOf(TowerRun run) {
 /// What [run]'s stop on [depth] gave, as the screen reads it: its kind, its
 /// event, the choice taken and, for a check, whether it passed.
 ({String stop, int option, bool? passed})? descentStopResultOf(
-    TowerRun run, int depth) {
+  TowerRun run,
+  int depth,
+) {
   final code = run.descentStops[depth];
   if (code == null) return null;
   final parts = code.split(':');
@@ -251,28 +254,35 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
   int bag(int potions) => min(towerBagCapOf(run), potions);
   TowerRun record(TowerRun r, String code) =>
       r.copyWith(descentStops: {...r.descentStops, r.floor: code});
-  TowerRun train(TowerRun r) => r.copyWith(levelUps: {
-        ...r.levelUps,
-        r.floor: [
-          ...?r.levelUps[r.floor],
-          TowerReward(TowerRewardKind.statPick, id: hero.preferredStat),
-        ],
-      });
+  TowerRun train(TowerRun r) => r.copyWith(
+    levelUps: {
+      ...r.levelUps,
+      r.floor: [
+        ...?r.levelUps[r.floor],
+        TowerReward(TowerRewardKind.statPick, id: hero.preferredStat),
+      ],
+    },
+  );
 
   switch (view.kind) {
     case DescentStopKind.rest:
       final rested = record(run, 'rest:$option');
       return _moveOn(
-          option == 0
-              ? rested.copyWith(health: heal(descentRestHeal))
-              : train(rested),
-          data);
+        option == 0
+            ? rested.copyWith(health: heal(descentRestHeal))
+            : train(rested),
+        data,
+      );
     case DescentStopKind.shop:
       return _moveOn(record(run, 'shop:0'), data);
     case DescentStopKind.treasure:
       // The node's spoils and card table, as a fight won with no blow.
-      return towerAfterFight(record(run, 'treasure:0'), data,
-          won: true, healthLeft: run.health);
+      return towerAfterFight(
+        record(run, 'treasure:0'),
+        data,
+        won: true,
+        healthLeft: run.health,
+      );
     case DescentStopKind.event:
       break;
   }
@@ -284,15 +294,23 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
   if (check != null) {
     final random = _stopRandom(run, node)..nextInt(DescentEvent.values.length);
     final roll = random.nextInt(20) + 1;
-    passed = roll + towerCheckModifierOf(hero, check) >=
+    passed =
+        roll + towerCheckModifierOf(hero, check) >=
         towerSetbackDcOf(node.depth);
   }
-  final code = '$id:$option${passed == null ? '' : passed ? ':pass' : ':fail'}';
+  final code =
+      '$id:$option${passed == null
+          ? ''
+          : passed
+          ? ':pass'
+          : ':fail'}';
   final r = record(run, code);
-  final hex = r.copyWith(gambles: {
-    ...r.gambles,
-    r.floor: [...?r.gambles[r.floor], towerHexMark],
-  });
+  final hex = r.copyWith(
+    gambles: {
+      ...r.gambles,
+      r.floor: [...?r.gambles[r.floor], towerHexMark],
+    },
+  );
   switch ((e, option)) {
     case (DescentEvent.lostPath, 0):
     case (DescentEvent.bridge, 1):
@@ -314,20 +332,25 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       // Fed, or hexed: the fig keeps its counsel (seven in ten feed).
       final fed = _outcomeRandom(run, node).nextInt(10) < 7;
       return _moveOn(
-          fed ? r.copyWith(health: heal(descentFigHeal)) : hex, data);
+        fed ? r.copyWith(health: heal(descentFigHeal)) : hex,
+        data,
+      );
     case (DescentEvent.figFruit, 1):
       return _moveOn(r.copyWith(potions: bag(r.potions + 1)), data);
     case (DescentEvent.bridge, 0):
       return _moveOn(
-          passed! ? r : r.copyWith(health: hurt(descentBridgeFailCost)), data);
+        passed! ? r : r.copyWith(health: hurt(descentBridgeFailCost)),
+        data,
+      );
     case (DescentEvent.den, 0):
       // Spared: a potion left for the hero on the next depth.
       return _moveOn(r, data);
     case (DescentEvent.den, _):
       // The hoard, then the mother: the node's fight.
       return r.copyWith(
-          coins: r.coins + descentHoardCoins,
-          coinsEarned: r.coinsEarned + descentHoardCoins);
+        coins: r.coins + descentHoardCoins,
+        coinsEarned: r.coinsEarned + descentHoardCoins,
+      );
     case (DescentEvent.camp, 0):
       // A small shop: the merchant on the landing below.
       return _moveOn(r, data);
@@ -350,10 +373,12 @@ TowerRun descentChooseStop(TowerRun run, TowerData data, int option) {
       return _moveOn(r.copyWith(health: heal(descentDiaryHeal)), data);
     case (DescentEvent.diary, _):
       return _moveOn(
-          r.copyWith(
-              coins: r.coins + descentDiaryCoins,
-              coinsEarned: r.coinsEarned + descentDiaryCoins),
-          data);
+        r.copyWith(
+          coins: r.coins + descentDiaryCoins,
+          coinsEarned: r.coinsEarned + descentDiaryCoins,
+        ),
+        data,
+      );
     default:
       // Leave it, pass, walk away: nothing.
       return _moveOn(r, data);
@@ -390,13 +415,16 @@ typedef TowerStoreDraw = ({bool bargain, String clanId});
 TowerRun descentGiftsOn(TowerRun run, int depth, {TowerData? data}) {
   var next = run;
   void pay() => next = next.copyWith(
-      coins: next.coins + descentSeedCoins,
-      coinsEarned: next.coinsEarned + descentSeedCoins);
+    coins: next.coins + descentSeedCoins,
+    coinsEarned: next.coinsEarned + descentSeedCoins,
+  );
   if (next.descentStops[depth - descentSeedDepths] == 'seed:0') pay();
   if (depth == descentDepths) {
-    for (var d = descentDepths - descentSeedDepths + 1;
-        d < descentDepths;
-        d++) {
+    for (
+      var d = descentDepths - descentSeedDepths + 1;
+      d < descentDepths;
+      d++
+    ) {
       if (next.descentStops[d] == 'seed:0') pay();
     }
   }
@@ -407,9 +435,10 @@ TowerRun descentGiftsOn(TowerRun run, int depth, {TowerData? data}) {
       final max = towerHeroOf(next, data).maxHealth;
       final paid = towerOverflowCoinsOf(next, 1);
       next = next.copyWith(
-          health: min(max, next.health + towerOverflowHealOf(next, 1)),
-          coins: next.coins + paid,
-          coinsEarned: next.coinsEarned + paid);
+        health: min(max, next.health + towerOverflowHealOf(next, 1)),
+        coins: next.coins + paid,
+        coinsEarned: next.coinsEarned + paid,
+      );
     }
   }
   return next;
@@ -423,15 +452,16 @@ TowerRun _moveOn(TowerRun run, TowerData data) {
   }
   final chose = run.copyWith(status: TowerStatus.choosing, offer: const []);
   return towerOpenStore(
-      chose,
-      run.copyWith(
-        status: TowerStatus.climbing,
-        floor: run.floor + 1,
-        offer: const [],
-        clearShortcut: true,
-        clearParley: true,
-      ),
-      data: data);
+    chose,
+    run.copyWith(
+      status: TowerStatus.climbing,
+      floor: run.floor + 1,
+      offer: const [],
+      clearShortcut: true,
+      clearParley: true,
+    ),
+    data: data,
+  );
 }
 
 /// [run] dropped a depth (the collapse): moved on, and its way down taken
@@ -449,12 +479,13 @@ TowerRun _drop(TowerRun run, TowerData data) {
 /// to: none once the depth has switched.
 List<DescentNode> _otherBranchesOf(TowerRun run, DescentNode node) =>
     run.path.length < 2 || descentSwitchedAt(run, run.floor)
-        ? const []
-        : [
-            for (final n
-                in descentMapOfRun(run).nextOf(run.path[run.path.length - 2]))
-              if (n.id != node.id) n,
-          ];
+    ? const []
+    : [
+        for (final n in descentMapOfRun(
+          run,
+        ).nextOf(run.path[run.path.length - 2]))
+          if (n.id != node.id) n,
+      ];
 
 /// [run] on another branch of [node]'s depth (the lost path's going on,
 /// the bridge refused): a sibling reached from the same node above, seeded,
@@ -462,7 +493,11 @@ List<DescentNode> _otherBranchesOf(TowerRun run, DescentNode node) =>
 /// switches once. [recorded] (the stop's choice kept) moved on, with no
 /// cost, when the depth has switched already or has no other branch.
 TowerRun _switchBranch(
-    TowerRun run, DescentNode node, TowerData data, TowerRun recorded) {
+  TowerRun run,
+  DescentNode node,
+  TowerData data,
+  TowerRun recorded,
+) {
   final others = _otherBranchesOf(run, node);
   if (others.isEmpty) return _moveOn(recorded, data);
   final pick = _outcomeRandom(run, node).nextInt(others.length);
@@ -487,17 +522,17 @@ int descentBotStopChoice(TowerRun run, TowerData data) {
   return switch (view.kind) {
     DescentStopKind.rest => share < 0.6 ? 0 : 1,
     DescentStopKind.event => switch (view.event!) {
-        DescentEvent.lostPath => 1,
-        DescentEvent.collapse => 0,
-        DescentEvent.inscription => 0,
-        DescentEvent.figFruit => share < 0.5 ? 0 : 1,
-        DescentEvent.bridge => share > 0.5 ? 0 : 1,
-        DescentEvent.den => share > 0.6 ? 1 : 0,
-        DescentEvent.camp => 0,
-        DescentEvent.pool => share < 0.8 ? 0 : 2,
-        DescentEvent.seed => 0,
-        DescentEvent.diary => 1,
-      },
+      DescentEvent.lostPath => 1,
+      DescentEvent.collapse => 0,
+      DescentEvent.inscription => 0,
+      DescentEvent.figFruit => share < 0.5 ? 0 : 1,
+      DescentEvent.bridge => share > 0.5 ? 0 : 1,
+      DescentEvent.den => share > 0.6 ? 1 : 0,
+      DescentEvent.camp => 0,
+      DescentEvent.pool => share < 0.8 ? 0 : 2,
+      DescentEvent.seed => 0,
+      DescentEvent.diary => 1,
+    },
     _ => 0,
   };
 }

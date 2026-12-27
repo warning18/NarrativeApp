@@ -18,6 +18,7 @@ import 'package:narrative_data_app/gamedata/db_schema.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -56,49 +57,61 @@ void main() {
     for (final french in [false, true]) {
       final label = '${size.width.toInt()} px ${french ? 'French' : 'English'}';
 
-      testWidgets('dice loadout: the face tiles are one size, $label',
-          (tester) async {
+      testWidgets('dice loadout: the face tiles are one size, $label', (
+        tester,
+      ) async {
         final overflows = _collectOverflows(tester);
         mockTts();
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
         // Tall, so the whole list is built: the width is what is measured.
         usePhone(tester, Size(size.width, 1800));
 
         final container = ProviderContainer();
         addTearDown(container.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: buildAppTheme(ColorScheme.fromSeed(
-                seedColor: Colors.amber, brightness: Brightness.dark)),
-            home: const DiceLoadoutScreen(),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                ColorScheme.fromSeed(
+                  seedColor: Colors.amber,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              home: const DiceLoadoutScreen(),
+            ),
           ),
-        ));
+        );
         await settleApp(tester);
         // Faces: a plain one, three picks of a skill (the third is past its
         // limit), a locked-by-limit one, and a long-named skill.
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'dwarf',
-              'professionId': 'warrior',
-              'ownedDiceIds': ['starter_die'],
-              'equippedDiceId': 'starter_die',
-              'unlockedSkillIds': [
-                'warrior_shield_bash',
-                'dwarf_stoneskin',
-                'final_stand',
-              ],
-              'diceSkillAssignments': {
-                'starter_die': {
-                  '0': 'warrior_shield_bash',
-                  '1': 'final_stand',
-                  '4': 'warrior_shield_bash',
-                  '5': 'warrior_shield_bash',
-                },
-              },
-            })));
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'dwarf',
+                  'professionId': 'warrior',
+                  'ownedDiceIds': ['starter_die'],
+                  'equippedDiceId': 'starter_die',
+                  'unlockedSkillIds': [
+                    'warrior_shield_bash',
+                    'dwarf_stoneskin',
+                    'final_stand',
+                  ],
+                  'diceSkillAssignments': {
+                    'starter_die': {
+                      '0': 'warrior_shield_bash',
+                      '1': 'final_stand',
+                      '4': 'warrior_shield_bash',
+                      '5': 'warrior_shield_bash',
+                    },
+                  },
+                }),
+              ),
+        );
         await settleApp(tester);
         await settleApp(tester);
 
@@ -118,8 +131,11 @@ void main() {
         }
         expect(sizes, isNotEmpty);
         final all = {for (final s in sizes.values) ...s};
-        expect(all.length, 1,
-            reason: 'face tiles differ in size: $sizes ($label)');
+        expect(
+          all.length,
+          1,
+          reason: 'face tiles differ in size: $sizes ($label)',
+        );
         expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
       });
 
@@ -132,35 +148,49 @@ void main() {
     {
       testWidgets('camp town: the cards fit, $label', (tester) async {
         final overflows = _collectOverflows(tester);
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
         usePhone(tester, size);
-        final houses =
-            json.decode(File('assets/gamedata/houses.json').readAsStringSync())
-                as Map<String, dynamic>;
+        final houses = json.decode(
+          File('assets/gamedata/houses.json').readAsStringSync(),
+        ) as Map<String, dynamic>;
 
-        await tester.pumpWidget(ProviderScope(
-          child: MaterialApp(
-            theme: buildAppTheme(ColorScheme.fromSeed(
-                seedColor: Colors.amber, brightness: Brightness.dark)),
-            home: Scaffold(
-              body: SingleChildScrollView(
-                child: CampTownSection(
-                  houses: houses,
-                  shops: const {},
-                  zones: const {},
-                  achievements: const {},
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: buildAppTheme(
+                ColorScheme.fromSeed(
+                  seedColor: Colors.amber,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: CampTownSection(
+                    houses: houses,
+                    shops: const {},
+                    zones: const {},
+                    achievements: const {},
+                  ),
                 ),
               ),
             ),
           ),
-        ));
+        );
         final container = ProviderScope.containerOf(
-            tester.element(find.byType(CampTownSection)));
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson(
-                {'gold': 400, 'builtHouseIds': <String>[]})));
+          tester.element(find.byType(CampTownSection)),
+        );
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(
+                PlayerSession.fromJson({
+                  'gold': 400,
+                  'builtHouseIds': <String>[],
+                }),
+              ),
+        );
         await settleApp(tester);
 
         // Every card of both trays, scrolled into view: a house (built,
@@ -170,9 +200,11 @@ void main() {
           await tester.pump();
           await tester.tap(find.byKey(Key(tab)));
           await tester.pump(const Duration(milliseconds: 300));
-          final cards = find.byWidgetPredicate((w) =>
-              w.key is ValueKey<String> &&
-              (w.key as ValueKey<String>).value.startsWith('town_card_'));
+          final cards = find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key as ValueKey<String>).value.startsWith('town_card_'),
+          );
           final n = cards.evaluate().length;
           expect(n, greaterThan(0), reason: tab);
           for (var i = 0; i < n; i++) {
@@ -199,45 +231,55 @@ void main() {
   for (final size in _sizes) {
     for (final french in [false, true]) {
       final label = '${size.width.toInt()} px ${french ? 'French' : 'English'}';
-      testWidgets(
-          'dice loadout: the picked face\'s card keeps its height, '
+      testWidgets('dice loadout: the picked face\'s card keeps its height, '
           '$label', (tester) async {
         final overflows = _collectOverflows(tester);
         mockTts();
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
         usePhone(tester, Size(size.width, 1800));
         final container = ProviderContainer();
         addTearDown(container.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-            theme: buildAppTheme(ColorScheme.fromSeed(
-                seedColor: Colors.amber, brightness: Brightness.dark)),
-            home: const DiceLoadoutScreen(),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                ColorScheme.fromSeed(
+                  seedColor: Colors.amber,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              home: const DiceLoadoutScreen(),
+            ),
           ),
-        ));
+        );
         await settleApp(tester);
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'cleric',
-              'ownedDiceIds': ['apprentice_die'],
-              'equippedDiceId': 'apprentice_die',
-              'unlockedSkillIds': [
-                'cleric_prayer',
-                'cleric_holy_light',
-                'orc_berserk_rage',
-              ],
-              'diceSkillAssignments': {
-                'apprentice_die': {
-                  '1': 'cleric_prayer',
-                  '4': 'cleric_holy_light',
-                  '5': 'orc_berserk_rage',
-                },
-              },
-            })));
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(
+                PlayerSession.fromJson({
+                  'raceId': 'human',
+                  'professionId': 'cleric',
+                  'ownedDiceIds': ['apprentice_die'],
+                  'equippedDiceId': 'apprentice_die',
+                  'unlockedSkillIds': [
+                    'cleric_prayer',
+                    'cleric_holy_light',
+                    'orc_berserk_rage',
+                  ],
+                  'diceSkillAssignments': {
+                    'apprentice_die': {
+                      '1': 'cleric_prayer',
+                      '4': 'cleric_holy_light',
+                      '5': 'orc_berserk_rage',
+                    },
+                  },
+                }),
+              ),
+        );
         await settleApp(tester);
         final heights = <int, double>{};
         final tiles = <int, Size>{};
@@ -249,108 +291,131 @@ void main() {
           // The card is the row that holds the cube and the face's text.
           final card = find
               .ancestor(
-                  of: find.byKey(const Key('die_face_name')),
-                  matching: find.byType(Row))
+                of: find.byKey(const Key('die_face_name')),
+                matching: find.byType(Row),
+              )
               .first;
           heights[pick] = tester.getSize(card).height;
           tiles[pick] = tester.getSize(slot);
         }
         expect(tiles.values.toSet().length, 1, reason: 'tiles $tiles');
-        expect(heights.values.toSet().length, 1,
-            reason: 'the card changes height with the face: $heights');
+        expect(
+          heights.values.toSet().length,
+          1,
+          reason: 'the card changes height with the face: $heights',
+        );
         expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
       }, skip: skipUntilFixPack);
 
       for (final state in const ['bare', 'rich', 'built']) {
         testWidgets(
-            'camp town: no house title breaks inside a word, $label, $state',
-            (tester) async {
-          SharedPreferences.setMockInitialValues(
-              {if (french) 'app_language': 'fr'});
-          usePhone(tester, size);
-          final houses = json.decode(
-                  File('assets/gamedata/houses.json').readAsStringSync())
-              as Map<String, dynamic>;
-          await tester.pumpWidget(ProviderScope(
-            child: MaterialApp(
-              theme: buildAppTheme(ColorScheme.fromSeed(
-                  seedColor: Colors.amber, brightness: Brightness.dark)),
-              home: Scaffold(
-                body: SingleChildScrollView(
-                  child: CampTownSection(
-                    houses: houses,
-                    shops: const {},
-                    zones: const {},
-                    achievements: const {},
+          'camp town: no house title breaks inside a word, $label, $state',
+          (tester) async {
+            SharedPreferences.setMockInitialValues({
+              if (french) 'app_language': 'fr',
+            });
+            usePhone(tester, size);
+            final houses = json.decode(
+              File('assets/gamedata/houses.json').readAsStringSync(),
+            ) as Map<String, dynamic>;
+            await tester.pumpWidget(
+              ProviderScope(
+                child: MaterialApp(
+                  theme: buildAppTheme(
+                    ColorScheme.fromSeed(
+                      seedColor: Colors.amber,
+                      brightness: Brightness.dark,
+                    ),
+                  ),
+                  home: Scaffold(
+                    body: SingleChildScrollView(
+                      child: CampTownSection(
+                        houses: houses,
+                        shops: const {},
+                        zones: const {},
+                        achievements: const {},
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ));
-          if (state != 'bare') {
-            // Rich and unlocked, then some built: the cards in the states a
-            // player meets them in (a button, a status chip, a built mark).
-            final container = ProviderScope.containerOf(
-                tester.element(find.byType(CampTownSection)));
-            await tester.runAsync(() => container
-                .read(playerSessionProvider.notifier)
-                .loadSession(PlayerSession.fromJson({
-                  'gold': 9000,
-                  'enemyKillCounts': <String, int>{},
-                  'flags': [
-                    'scaffold_yards_cleared',
-                    'cinder_row_cleared',
-                    'banner_second_piece_lead',
-                    'ossuary_galleries_cleared',
-                    'dead_heart_cleared',
-                  ],
-                  if (state == 'built')
-                    'builtHouseIds': [
-                      'keldas_hall',
-                      'hammersmith',
-                      'academy',
-                      'harbor',
-                    ],
-                })));
-          }
-          await settleApp(tester);
-          final broken = <String>[];
-          for (final tab in ['town_tab_houses', 'town_tab_additions']) {
-            await tester.tap(find.byKey(Key(tab)));
-            await tester.pump(const Duration(milliseconds: 300));
-            final cards = find.byWidgetPredicate((w) =>
-                w.key is ValueKey<String> &&
-                (w.key as ValueKey<String>).value.startsWith('town_card_'));
-            for (var i = 0; i < cards.evaluate().length; i++) {
-              final card = cards.at(i);
-              await tester.ensureVisible(card);
-              await tester.pump();
-              // Every Text of the card: each word must fit the line it has.
-              for (final p in find
-                  .descendant(of: card, matching: find.byType(RichText))
-                  .evaluate()
-                  .map((e) => e.renderObject)
-                  .whereType<RenderParagraph>()) {
-                final span = p.text;
-                final style = span.style;
-                final text = span.toPlainText();
-                for (final word in text.split(RegExp(r'\s+'))) {
-                  if (word.length < 6) continue;
-                  final painter = TextPainter(
+            );
+            if (state != 'bare') {
+              // Rich and unlocked, then some built: the cards in the states a
+              // player meets them in (a button, a status chip, a built mark).
+              final container = ProviderScope.containerOf(
+                tester.element(find.byType(CampTownSection)),
+              );
+              await tester.runAsync(
+                () => container
+                    .read(playerSessionProvider.notifier)
+                    .loadSession(
+                      PlayerSession.fromJson({
+                        'gold': 9000,
+                        'enemyKillCounts': <String, int>{},
+                        'flags': [
+                          'scaffold_yards_cleared',
+                          'cinder_row_cleared',
+                          'banner_second_piece_lead',
+                          'ossuary_galleries_cleared',
+                          'dead_heart_cleared',
+                        ],
+                        if (state == 'built')
+                          'builtHouseIds': [
+                            'keldas_hall',
+                            'hammersmith',
+                            'academy',
+                            'harbor',
+                          ],
+                      }),
+                    ),
+              );
+            }
+            await settleApp(tester);
+            final broken = <String>[];
+            for (final tab in ['town_tab_houses', 'town_tab_additions']) {
+              await tester.tap(find.byKey(Key(tab)));
+              await tester.pump(const Duration(milliseconds: 300));
+              final cards = find.byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key as ValueKey<String>).value.startsWith('town_card_'),
+              );
+              for (var i = 0; i < cards.evaluate().length; i++) {
+                final card = cards.at(i);
+                await tester.ensureVisible(card);
+                await tester.pump();
+                // Every Text of the card: each word must fit the line it has.
+                for (final p
+                    in find
+                        .descendant(of: card, matching: find.byType(RichText))
+                        .evaluate()
+                        .map((e) => e.renderObject)
+                        .whereType<RenderParagraph>()) {
+                  final span = p.text;
+                  final style = span.style;
+                  final text = span.toPlainText();
+                  for (final word in text.split(RegExp(r'\s+'))) {
+                    if (word.length < 6) continue;
+                    final painter = TextPainter(
                       text: TextSpan(text: word, style: style),
                       textDirection: TextDirection.ltr,
-                      textScaler: p.textScaler)
-                    ..layout();
-                  if (painter.width > p.size.width + 0.5) {
-                    broken.add('"$word" needs ${painter.width.round()} px in '
-                        '${p.size.width.round()} px');
+                      textScaler: p.textScaler,
+                    )..layout();
+                    if (painter.width > p.size.width + 0.5) {
+                      broken.add(
+                        '"$word" needs ${painter.width.round()} px in '
+                        '${p.size.width.round()} px',
+                      );
+                    }
                   }
                 }
               }
             }
-          }
-          expect(broken, isEmpty, reason: broken.toSet().join('\n'));
-        }, skip: skipUntilFixPack);
+            expect(broken, isEmpty, reason: broken.toSet().join('\n'));
+          },
+          skip: skipUntilFixPack,
+        );
       }
     }
   }

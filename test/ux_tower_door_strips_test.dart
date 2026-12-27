@@ -25,21 +25,27 @@ void main() {
   });
 
   for (final width in [336.0, 244.0]) {
-    testWidgets('every kind has its strip, ${width.toInt()} px wide card',
-        (tester) async {
+    testWidgets('every kind has its strip, ${width.toInt()} px wide card', (
+      tester,
+    ) async {
       usePhone(tester, const Size(412, 900));
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: width,
-              child: Column(children: [
-                for (final kind in TowerDoorKind.values) TowerDoorStrip(kind),
-              ]),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: width,
+                child: Column(
+                  children: [
+                    for (final kind in TowerDoorKind.values)
+                      TowerDoorStrip(kind),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       for (final kind in TowerDoorKind.values) {
         final f = find.byKey(Key('tower_door_strip_${kind.name}'));

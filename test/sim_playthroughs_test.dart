@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -22,8 +23,9 @@ void main() {
   test('every goal and every profession plays through to a real ending', () {
     final runs = int.parse(Platform.environment['SIM_RUNS'] ?? '40');
     final seed = int.parse(Platform.environment['SIM_SEED'] ?? '7');
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -52,11 +54,13 @@ void main() {
               professions[(i ~/ goals.length) % professions.length] as String?,
         ),
     ];
-    final results = simulatePlaythroughs(story,
-        tables: tables,
-        gameConfig: _table('game_config'),
-        plan: plan,
-        seed: seed);
+    final results = simulatePlaythroughs(
+      story,
+      tables: tables,
+      gameConfig: _table('game_config'),
+      plan: plan,
+      seed: seed,
+    );
 
     for (final r in results) {
       final who = '${r.strategy.name} ${r.raceId} ${r.professionId}';
@@ -64,77 +68,81 @@ void main() {
       expect(r.furthestChapter, 8, reason: who);
     }
     // Every goal and every profession was played.
-    expect({for (final r in results) r.strategy}.length,
-        only != null ? 1 : (runs >= goals.length ? goals.length : runs));
+    expect(
+      {for (final r in results) r.strategy}.length,
+      only != null ? 1 : (runs >= goals.length ? goals.length : runs),
+    );
 
     final out = Platform.environment['SIM_OUT'];
     if (out != null) {
-      File(out).writeAsStringSync(jsonEncode([
-        for (final r in results)
-          {
-            'strategy': r.strategy.name,
-            'race': r.raceId,
-            'profession': r.professionId,
-            'level': r.finalLevel,
-            'gold': r.finalGold,
-            'alignment': r.finalAlignment,
-            'endedHow': r.endedHow,
-            'endingText': r.ending,
-            'chapter': r.furthestChapter,
-            'steps': r.steps,
-            'unique': r.uniqueNodes,
-            'won': r.fightsWon,
-            'lost': r.fightsLost,
-            'encounters': r.combatEncounters,
-            'casts': r.totalCasts,
-            'potions': r.potionsUsed,
-            'shops': r.shops,
-            'quests': r.quests,
-            'flags': r.flags,
-            'signs': r.signs,
-            'offers': r.offers,
-            'skills': r.skillsLearned,
-            'byChapter': {
-              for (final e in r.byChapter.entries)
-                e.key: {
-                  'attempts': e.value.attempts,
-                  'won': e.value.won,
-                  'fights': e.value.fights,
-                },
+      File(out).writeAsStringSync(
+        jsonEncode([
+          for (final r in results)
+            {
+              'strategy': r.strategy.name,
+              'race': r.raceId,
+              'profession': r.professionId,
+              'level': r.finalLevel,
+              'gold': r.finalGold,
+              'alignment': r.finalAlignment,
+              'endedHow': r.endedHow,
+              'endingText': r.ending,
+              'chapter': r.furthestChapter,
+              'steps': r.steps,
+              'unique': r.uniqueNodes,
+              'won': r.fightsWon,
+              'lost': r.fightsLost,
+              'encounters': r.combatEncounters,
+              'casts': r.totalCasts,
+              'potions': r.potionsUsed,
+              'shops': r.shops,
+              'quests': r.quests,
+              'flags': r.flags,
+              'signs': r.signs,
+              'offers': r.offers,
+              'skills': r.skillsLearned,
+              'byChapter': {
+                for (final e in r.byChapter.entries)
+                  e.key: {
+                    'attempts': e.value.attempts,
+                    'won': e.value.won,
+                    'fights': e.value.fights,
+                  },
+              },
+              'enemies': r.enemiesFought,
+              'enemiesLost': r.enemiesLost,
+              'enemiesByChapter': {
+                for (final c in r.enemiesByChapter.entries)
+                  c.key: {
+                    for (final e in c.value.entries)
+                      e.key: {'fought': e.value.fought, 'lost': e.value.lost},
+                  },
+              },
+              'arrivals': {
+                for (final a in r.arrivals.entries)
+                  '${a.key}': {'level': a.value.level, 'gold': a.value.gold},
+              },
+              'housesBuilt': r.housesBuilt,
+              'riskyOutcomes': r.riskyOutcomes,
+              'campRolls': r.campRolls,
+              'blessings': r.temple.blessings,
+              'blessingGold': r.temple.gold,
+              'questRecords': [
+                for (final q in r.questRecords)
+                  {
+                    'id': q.questId,
+                    'from': q.acceptedAtStep,
+                    'to': q.completedAtStep,
+                    'gold': q.gold,
+                    'xp': q.xp,
+                    'item': q.itemId,
+                    'turnIn': q.turnIn,
+                  },
+              ],
+              'questsStuck': r.questsStuck,
             },
-            'enemies': r.enemiesFought,
-            'enemiesLost': r.enemiesLost,
-            'enemiesByChapter': {
-              for (final c in r.enemiesByChapter.entries)
-                c.key: {
-                  for (final e in c.value.entries)
-                    e.key: {'fought': e.value.fought, 'lost': e.value.lost},
-                },
-            },
-            'arrivals': {
-              for (final a in r.arrivals.entries)
-                '${a.key}': {'level': a.value.level, 'gold': a.value.gold},
-            },
-            'housesBuilt': r.housesBuilt,
-            'riskyOutcomes': r.riskyOutcomes,
-            'campRolls': r.campRolls,
-            'blessings': r.temple.blessings,
-            'blessingGold': r.temple.gold,
-            'questRecords': [
-              for (final q in r.questRecords)
-                {
-                  'id': q.questId,
-                  'from': q.acceptedAtStep,
-                  'to': q.completedAtStep,
-                  'gold': q.gold,
-                  'xp': q.xp,
-                  'item': q.itemId,
-                  'turnIn': q.turnIn,
-                },
-            ],
-            'questsStuck': r.questsStuck,
-          },
-      ]));
+        ]),
+      );
     }
   }, timeout: const Timeout(Duration(minutes: 30)));
 }

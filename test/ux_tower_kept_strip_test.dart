@@ -46,8 +46,9 @@ void main() {
   });
 
   // One test for every case (a second one in a file leaks state).
-  testWidgets('the kept strip stands in place of the faces row',
-      (tester) async {
+  testWidgets('the kept strip stands in place of the faces row', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -56,10 +57,18 @@ void main() {
     final data = towerDataFromAssets();
     final key = GlobalKey();
 
-    Future<void> boot(int seed, int floor, Size size,
-        {AppLanguage lang = AppLanguage.en}) async {
+    Future<void> boot(
+      int seed,
+      int floor,
+      Size size, {
+      AppLanguage lang = AppLanguage.en,
+    }) async {
       var run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -67,11 +76,15 @@ void main() {
       });
       usePhone(tester, size);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(RepaintBoundary(
+      await tester.pumpWidget(
+        RepaintBoundary(
           key: key,
-          child: ProviderScope(overrides: [
-            fightRandomProvider.overrideWithValue(() => Random(1))
-          ], child: const MyApp())));
+          child: ProviderScope(
+            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+            child: const MyApp(),
+          ),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
       Future<void> tapKey(String k) async {
@@ -83,10 +96,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(lang));
+        () => c.read(appLanguageProvider.notifier).setLanguage(lang),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
@@ -117,9 +132,11 @@ void main() {
       });
     }
 
-    final tile = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+    final tile = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+    );
 
     towerPanelLayout.value = TowerPanelLayout.ordinary;
     await boot(5, 5, const Size(412, 915));
@@ -127,10 +144,16 @@ void main() {
     expect(find.byKey(const Key('tower_kept_strip')), findsOneWidget);
     expect(find.text('No die kept'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^Kept\n0/1$')), findsOneWidget);
-    expect(find.byKey(const Key('tower_face_strip')), findsNothing,
-        reason: 'the faces row is gone: the long press shows the faces');
-    expect(find.textContaining('Drag a die onto a fighter'), findsOneWidget,
-        reason: 'the first round of a fight still says how to aim and keep');
+    expect(
+      find.byKey(const Key('tower_face_strip')),
+      findsNothing,
+      reason: 'the faces row is gone: the long press shows the faces',
+    );
+    expect(
+      find.textContaining('Drag a die onto a fighter'),
+      findsOneWidget,
+      reason: 'the first round of a fight still says how to aim and keep',
+    );
     await shot('kept-0-412');
     // Pick the die, then tap it again: it is kept, and sits in the strip.
     await tester.tap(tile.first);
@@ -138,11 +161,14 @@ void main() {
     await tester.tap(tile.first);
     await settleRounds(tester, rounds: 12, realMs: 40);
     expect(
-        find.byWidgetPredicate((w) =>
+      find.byWidgetPredicate(
+        (w) =>
             w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>).value.startsWith('kept_die_')),
-        findsOneWidget,
-        reason: 'the kept die stands in the strip');
+            (w.key! as ValueKey<String>).value.startsWith('kept_die_'),
+      ),
+      findsOneWidget,
+      reason: 'the kept die stands in the strip',
+    );
     expect(find.text('No die kept'), findsNothing);
     expect(find.textContaining(RegExp(r'^Kept\n1/1$')), findsOneWidget);
     await shot('kept-1-412');

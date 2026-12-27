@@ -6,16 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 
-TowerRun _run(String calling, int heat,
-        {TowerStatus status = TowerStatus.won}) =>
-    TowerRun(
-      seed: 1,
-      raceId: 'human',
-      professionId: calling,
-      health: 10,
-      status: status,
-      heat: heat,
-    );
+TowerRun _run(
+  String calling,
+  int heat, {
+  TowerStatus status = TowerStatus.won,
+}) => TowerRun(
+  seed: 1,
+  raceId: 'human',
+  professionId: calling,
+  health: 10,
+  status: status,
+  heat: heat,
+);
 
 void main() {
   group('a win', () {
@@ -90,8 +92,11 @@ void main() {
       });
       expect(kept.heatWonBy, {'mage': 1});
       expect(kept.heatWon, 3);
-      final empty = TowerProgress.fromJson(
-          {'wins': 3, 'heatWon': 3, 'heatWonBy': <String, dynamic>{}});
+      final empty = TowerProgress.fromJson({
+        'wins': 3,
+        'heatWon': 3,
+        'heatWonBy': <String, dynamic>{},
+      });
       expect(empty.heatWonBy, isEmpty);
       expect(empty.heatWon, 3);
     });

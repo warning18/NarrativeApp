@@ -32,7 +32,11 @@ void main() {
   });
 
   Future<void> boot(
-      WidgetTester tester, TowerRun run, double w, String lang) async {
+    WidgetTester tester,
+    TowerRun run,
+    double w,
+    String lang,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -42,39 +46,48 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(w, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     for (var i = 0; i < 30; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
   TowerRun rules5(int floor) => towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 5,
-          data: data)
-      .copyWith(floor: floor);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: 5,
+    data: data,
+  ).copyWith(floor: floor);
 
   for (final (w, lang, text) in [
     (412.0, 'en', 'Ambush: foes strike first'),
     (360.0, 'fr', 'Embuscade : les adversaires frappent d’abord'),
   ]) {
-    testWidgets('floor 2 of rules 5 wears the Ambush tag ($lang $w)',
-        (tester) async {
+    testWidgets('floor 2 of rules 5 wears the Ambush tag ($lang $w)', (
+      tester,
+    ) async {
       await boot(tester, rules5(2), w, lang);
       expect(find.text(text), findsOneWidget);
       expect(tester.takeException(), isNull);
       if (shots != null) {
         await tester.runAsync(() async {
-          final b = shotKey.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
+          final b =
+              shotKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 1.5);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/ambush-tag-$lang-${w.toInt()}.png')

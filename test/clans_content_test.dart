@@ -18,15 +18,23 @@ Map<String, dynamic> _json(String name) =>
         as Map<String, dynamic>;
 
 /// Every string under a key ending in `_fr`, with where it is.
-List<(String, String)> _frenchTexts(Object? value, String path,
-    {bool french = false}) {
+List<(String, String)> _frenchTexts(
+  Object? value,
+  String path, {
+  bool french = false,
+}) {
   if (value is String) return french ? [(path, value)] : const [];
   final out = <(String, String)>[];
   if (value is Map) {
     for (final e in value.entries) {
       final key = e.key.toString();
-      out.addAll(_frenchTexts(e.value, '$path.$key',
-          french: french || key.endsWith('_fr')));
+      out.addAll(
+        _frenchTexts(
+          e.value,
+          '$path.$key',
+          french: french || key.endsWith('_fr'),
+        ),
+      );
     }
   } else if (value is List) {
     for (var i = 0; i < value.length; i++) {
@@ -58,20 +66,23 @@ void main() {
     'compact',
     'mire',
     'crows',
-    'penitents'
+    'penitents',
   ];
 
-  test(
-      'thirteen factions: six clans, the Choir and the Pit, four tribes '
+  test('thirteen factions: six clans, the Choir and the Pit, four tribes '
       'and the Open Hand', () {
     // The Open Hand (v1.195) is the dead clan, of kind `lost`: no clan
     // among the six, whatever kind the parser reads it as.
     expect(factionsDb['open_hand']['kind'], 'lost');
     expect(
-        data.clans.map((f) => f.id).where((id) => id != 'open_hand'), clanIds);
+      data.clans.map((f) => f.id).where((id) => id != 'open_hand'),
+      clanIds,
+    );
     expect(data.otherworld.map((f) => f.id), ['choir', 'pit']);
-    expect(data.tribes.map((f) => f.id),
-        unorderedEquals(['giants', 'oni', 'tidekin', 'kindly']));
+    expect(
+      data.tribes.map((f) => f.id),
+      unorderedEquals(['giants', 'oni', 'tidekin', 'kindly']),
+    );
     expect(data.factions, hasLength(13));
     // The note on the Sworn boons' new kinds is no faction.
     expect(factionsDb['_newKinds'], isA<List>());
@@ -172,10 +183,13 @@ void main() {
         'line',
         'line_fr',
         'favour',
-        'favour_fr'
+        'favour_fr',
       ]) {
-        expect(raw[field]?.toString() ?? '', isNotEmpty,
-            reason: '${s.id}.$field');
+        expect(
+          raw[field]?.toString() ?? '',
+          isNotEmpty,
+          reason: '${s.id}.$field',
+        );
       }
       expect(raw['color'].toString(), startsWith('#'), reason: s.id);
       expect((raw['lean'] as num).abs(), lessThanOrEqualTo(1), reason: s.id);
@@ -216,10 +230,11 @@ void main() {
 
   test('titles: real factions and sources, known effects', () {
     expect(data.titles.length, greaterThanOrEqualTo(30));
-    final source =
-        RegExp('^(offer|quest|intrigue|story|tier:(known|trusted|sworn)|'
-            'while:(unfriendly|resented|friendly|friend)|'
-            r'mark:foe:[a-z_]+|throne:[a-z_]+)$');
+    final source = RegExp(
+      '^(offer|quest|intrigue|story|tier:(known|trusted|sworn)|'
+      'while:(unfriendly|resented|friendly|friend)|'
+      r'mark:foe:[a-z_]+|throne:[a-z_]+)$',
+    );
     for (final t in data.titles.values) {
       final id = t.id;
       expect(titlesDb[id]['id'], id);
@@ -231,12 +246,18 @@ void main() {
         expect(id, 'throne_${t.factionId}', reason: id);
       }
       if (t.source.startsWith('mark:foe:')) {
-        expect(data.subclans, contains(t.source.substring('mark:foe:'.length)),
-            reason: id);
+        expect(
+          data.subclans,
+          contains(t.source.substring('mark:foe:'.length)),
+          reason: id,
+        );
         expect(t.negative, isTrue, reason: id);
       }
-      expect([t.nameFr, t.line, t.lineFr], everyElement(isNotEmpty),
-          reason: id);
+      expect(
+        [t.nameFr, t.line, t.lineFr],
+        everyElement(isNotEmpty),
+        reason: id,
+      );
       // Titles act through Signs' effects: every kind one it knows.
       expect(t.unknownEffectKinds, isEmpty, reason: id);
     }
@@ -256,75 +277,86 @@ void main() {
       }
     }
     for (final clan in clanIds) {
-      expect(data.titlesFor(factionId: clan, source: 'tier:sworn'), isNotEmpty,
-          reason: clan);
+      expect(
+        data.titlesFor(factionId: clan, source: 'tier:sworn'),
+        isNotEmpty,
+        reason: clan,
+      );
     }
     // Every faction that can win the Lantern Throne has its crown.
     for (final winner in [...clanIds, 'open_hand']) {
-      expect(data.titlesFor(factionId: winner, source: 'throne:$winner'),
-          hasLength(1),
-          reason: winner);
+      expect(
+        data.titlesFor(factionId: winner, source: 'throne:$winner'),
+        hasLength(1),
+        reason: winner,
+      );
     }
   });
 
-  test('the eleven intrigues: six stages each, outcomes that name real ids',
-      () {
-    expect(data.intrigues, hasLength(11));
-    for (final intrigue in data.intrigues.values) {
-      final id = intrigue.id;
-      expect(intriguesDb[id]['id'], id);
-      expect([
-        intrigue.nameFr,
-        intrigue.premise,
-        intrigue.premiseFr
-      ], everyElement(isNotEmpty), reason: id);
-      expect([for (final s in intrigue.stages) s.stage], intrigueStageNames,
-          reason: id);
-      for (final s in intrigue.stages) {
-        expect(s.chapter, isNotEmpty, reason: id);
-        expect(s.textFr, isNotEmpty, reason: id);
-        for (final lang in AppLanguage.values) {
-          expect(trFor(lang, s.key), isNot(s.key), reason: s.key);
+  test(
+    'the eleven intrigues: six stages each, outcomes that name real ids',
+    () {
+      expect(data.intrigues, hasLength(11));
+      for (final intrigue in data.intrigues.values) {
+        final id = intrigue.id;
+        expect(intriguesDb[id]['id'], id);
+        expect(
+          [intrigue.nameFr, intrigue.premise, intrigue.premiseFr],
+          everyElement(isNotEmpty),
+          reason: id,
+        );
+        expect(
+          [for (final s in intrigue.stages) s.stage],
+          intrigueStageNames,
+          reason: id,
+        );
+        for (final s in intrigue.stages) {
+          expect(s.chapter, isNotEmpty, reason: id);
+          expect(s.textFr, isNotEmpty, reason: id);
+          for (final lang in AppLanguage.values) {
+            expect(trFor(lang, s.key), isNot(s.key), reason: s.key);
+          }
         }
-      }
-      expect(intrigue.factionIds, isNotEmpty, reason: id);
-      for (final f in intrigue.factionIds) {
-        expect(data.factions, contains(f), reason: '$id: $f');
-      }
-      for (final s in intrigue.subclanIds) {
-        expect(data.subclans, contains(s), reason: '$id: $s');
-      }
-      expect(intrigue.outcomes.length, greaterThanOrEqualTo(2), reason: id);
-      for (final outcome in intrigue.outcomes) {
-        expect(outcome.nameFr, isNotEmpty, reason: id);
-        for (final e in outcome.effects) {
-          final what = '$id: ${e.raw}';
-          if (e.factionId.isNotEmpty) {
-            expect(data.factions, contains(e.factionId), reason: what);
-            expect(e.delta, isNot(0), reason: what);
-          } else if (e.subclanId.isNotEmpty) {
-            expect(data.subclans, contains(e.subclanId), reason: what);
-            expect(e.mark, isNotNull, reason: what);
-          } else if (e.companionId.isNotEmpty) {
-            expect(companions, contains(e.companionId), reason: what);
-            expect(e.change, isNotEmpty, reason: what);
-          } else if (e.titleId.isNotEmpty) {
-            expect(data.titles, contains(e.titleId), reason: what);
-          } else {
-            expect(e.note, isNotEmpty, reason: what);
-            expect(e.noteFr, isNotEmpty, reason: what);
+        expect(intrigue.factionIds, isNotEmpty, reason: id);
+        for (final f in intrigue.factionIds) {
+          expect(data.factions, contains(f), reason: '$id: $f');
+        }
+        for (final s in intrigue.subclanIds) {
+          expect(data.subclans, contains(s), reason: '$id: $s');
+        }
+        expect(intrigue.outcomes.length, greaterThanOrEqualTo(2), reason: id);
+        for (final outcome in intrigue.outcomes) {
+          expect(outcome.nameFr, isNotEmpty, reason: id);
+          for (final e in outcome.effects) {
+            final what = '$id: ${e.raw}';
+            if (e.factionId.isNotEmpty) {
+              expect(data.factions, contains(e.factionId), reason: what);
+              expect(e.delta, isNot(0), reason: what);
+            } else if (e.subclanId.isNotEmpty) {
+              expect(data.subclans, contains(e.subclanId), reason: what);
+              expect(e.mark, isNotNull, reason: what);
+            } else if (e.companionId.isNotEmpty) {
+              expect(companions, contains(e.companionId), reason: what);
+              expect(e.change, isNotEmpty, reason: what);
+            } else if (e.titleId.isNotEmpty) {
+              expect(data.titles, contains(e.titleId), reason: what);
+            } else {
+              expect(e.note, isNotEmpty, reason: what);
+              expect(e.noteFr, isNotEmpty, reason: what);
+            }
           }
         }
       }
-    }
-  });
+    },
+  );
 
   test('every French line keeps French typography and says « vous »', () {
     final nbsp = RegExp('[^\u00a0][:;!?»]|«[^\u00a0]');
     final tu = RegExp(
-        r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
-        caseSensitive: false,
-        unicode: true);
+      r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes|te)(?!\p{L})|t['’](?=\p{L}))",
+      caseSensitive: false,
+      unicode: true,
+    );
     var checked = 0;
     for (final name in [
       'factions',

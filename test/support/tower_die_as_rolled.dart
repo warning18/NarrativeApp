@@ -14,13 +14,18 @@ import 'package:narrative_data_app/data/tower/tower_session.dart';
 /// stands on the floor it fights next). What a face casts is
 /// `faceSkillId(faces[i], kept['$i'])`.
 ({List<Map<String, dynamic>> faces, Map<String, String> kept}) dieAsRolled(
-    TowerRun run, TowerData data) {
+  TowerRun run,
+  TowerData data,
+) {
   final hero = towerHeroOf(run, data);
   final session = towerSessionOf(run, data, hero: hero);
   final die = session.equippedDiceId!;
   final faces = hero.ownedDice[die]!;
-  final kept = limitedFaceAssignments(data.facesOf(die),
-      session.diceSkillAssignments[die] ?? const {}, data.skills);
+  final kept = limitedFaceAssignments(
+    data.facesOf(die),
+    session.diceSkillAssignments[die] ?? const {},
+    data.skills,
+  );
   return (
     faces: carverBastionFor(run.professionId)
         ? bastionFaces(faces, kept, bastionKitAt(run.floor))

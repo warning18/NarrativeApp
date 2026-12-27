@@ -28,7 +28,10 @@ Map<String, dynamic> _json(String name) =>
         as Map<String, dynamic>;
 
 AllyState _ally(String id) => AllyState(
-    companionId: id, currentHealth: AllyState.fullHealthSentinel, approval: 10);
+  companionId: id,
+  currentHealth: AllyState.fullHealthSentinel,
+  approval: 10,
+);
 
 void main() {
   setUpAll(() async {
@@ -62,40 +65,54 @@ void main() {
         ),
         const SmokeCase(
           'walk_bubbles',
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            WalkBubble(speaker: 'Maren', line: 'Quiet. Hear that?'),
-            SizedBox(height: 12),
-            WalkBubble(
-              speaker: 'Malrik the Long-Named of the Ember Sisters',
-              line: 'The last time we crossed these dunes, half the water was '
-                  'gone by the second day and nobody said a word about it '
-                  'until the sand had taken the other half as well.',
-              width: 296,
-              tailX: 200,
-            ),
-          ]),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              WalkBubble(speaker: 'Maren', line: 'Quiet. Hear that?'),
+              SizedBox(height: 12),
+              WalkBubble(
+                speaker: 'Malrik the Long-Named of the Ember Sisters',
+                line:
+                    'The last time we crossed these dunes, half the water was '
+                    'gone by the second day and nobody said a word about it '
+                    'until the sand had taken the other half as well.',
+                width: 296,
+                tailX: 200,
+              ),
+            ],
+          ),
         ),
         SmokeCase(
           'clan_flags',
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final id in clanBannerFactionIds)
-              ClanFlag(factionId: id, height: 56),
-            for (final id in clanBannerFactionIds)
-              ClanFlag(factionId: id, height: 24, found: false),
-          ]),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final id in clanBannerFactionIds)
+                ClanFlag(factionId: id, height: 56),
+              for (final id in clanBannerFactionIds)
+                ClanFlag(factionId: id, height: 24, found: false),
+            ],
+          ),
         ),
         SmokeCase(
           'level_up_radar',
           const LevelUpScreen(),
-          session: PlayerSession.fromJson(
-              {'statPoints': 3, 'professionId': 'ranger', 'raceId': 'human'}),
+          session: PlayerSession.fromJson({
+            'statPoints': 3,
+            'professionId': 'ranger',
+            'raceId': 'human',
+          }),
           bare: true,
         ),
         SmokeCase(
           'level_up_stats',
           const LevelUpStats(),
-          session: PlayerSession.fromJson(
-              {'statPoints': 2, 'professionId': 'mage', 'raceId': 'elf'}),
+          session: PlayerSession.fromJson({
+            'statPoints': 2,
+            'professionId': 'mage',
+            'raceId': 'elf',
+          }),
         ),
       ],
       overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],

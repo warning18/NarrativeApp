@@ -10,8 +10,9 @@ import 'drawer_core_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('a Mana face pours as it lands, over the top too, and is heard',
-      (tester) async {
+  testWidgets('a Mana face pours as it lands, over the top too, and is heard', (
+    tester,
+  ) async {
     drawerCoreOverride = true;
     drawerRimeOverride = true;
     addTearDown(() {

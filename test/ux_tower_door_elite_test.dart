@@ -31,13 +31,15 @@ void main() {
   setUp(() => towerDoorsOverride = true);
   tearDown(() => towerDoorsOverride = null);
 
-  TowerRun landing(int seed, int floor) => towerDealDoors(towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 12,
-          data: data)
-      .copyWith(floor: floor, doors: [], status: TowerStatus.climbing));
+  TowerRun landing(int seed, int floor) => towerDealDoors(
+    towerStart(
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 12,
+      data: data,
+    ).copyWith(floor: floor, doors: [], status: TowerStatus.climbing),
+  );
 
   testWidgets('the Elite warning above the doors', (tester) async {
     await tester.runAsync(loadAppFonts);
@@ -79,17 +81,20 @@ void main() {
       await container.read(appLanguageProvider.notifier).setLanguage(lang);
       final key = GlobalKey();
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerFloorScreen()),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerFloorScreen(),
+            ),
+          ),
         ),
-      ));
+      );
       await settleRounds(tester, rounds: 25, realMs: 20);
       final line = find.byKey(const Key('tower_door_landing_elite'));
       if (name == 'plain') {

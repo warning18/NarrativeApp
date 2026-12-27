@@ -16,7 +16,11 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed) => towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
 
   /// The climb of [seed] on the landing after [floor], its store open.
   TowerRun atStore(int seed, int floor) =>
@@ -39,16 +43,21 @@ void main() {
       expect(trader.goods.map((g) => g.id), containsAll(['salve', 'potions']));
       // The smith opens from the stores of landing towerSmithFirstFloor.
       final smith = market.stalls[1];
-      expect(smith.open, run.coinSink && run.floor >= towerSmithFirstFloor,
-          reason: 'floor $f');
+      expect(
+        smith.open,
+        run.coinSink && run.floor >= towerSmithFirstFloor,
+        reason: 'floor $f',
+      );
       if (smith.open) {
         expect(smith.goods.single.kind, TowerStoreGoodKind.smith);
       }
       expect(market.stalls[2].open, isFalse);
       expect(market.stalls[2].soldOut, isFalse);
       // Every good of the store is on one stall.
-      expect([for (final s in market.stalls) ...s.goods].map((g) => g.id),
-          towerStoreGoodsOf(run, data).map((g) => g.id));
+      expect(
+        [for (final s in market.stalls) ...s.goods].map((g) => g.id),
+        towerStoreGoodsOf(run, data).map((g) => g.id),
+      );
     }
   });
 
@@ -59,8 +68,10 @@ void main() {
       if (run.stallOffer.isNotEmpty) run = towerTakeStallBoon(run, 0);
     }
     final trader = towerMarketOf(run, data)!.stalls[0];
-    expect(trader.goods.where((g) => g.id != 'boon2').every((g) => g.soldOut),
-        isTrue);
+    expect(
+      trader.goods.where((g) => g.id != 'boon2').every((g) => g.soldOut),
+      isTrue,
+    );
   });
 
   test('a merchant met by chance is the bonfire\'s, never a Market', () {
@@ -84,8 +95,11 @@ void main() {
         if (towerShopFloorsOf(run.rules).contains(f) ||
             (run.doorsOn && towerForkQuiet(f))) {
           expect(towerIsMarketAt(run, f), isTrue);
-          expect(towerStrangerAt(run, f), isFalse,
-              reason: 'seed $seed floor $f');
+          expect(
+            towerStrangerAt(run, f),
+            isFalse,
+            reason: 'seed $seed floor $f',
+          );
         }
       }
     }

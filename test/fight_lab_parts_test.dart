@@ -8,28 +8,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('the lab fits no more guns than the Eel has gun slots',
-      (tester) async {
+  testWidgets('the lab fits no more guns than the Eel has gun slots', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 3200));
 
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: FightLabScreen())));
+      const ProviderScope(child: MaterialApp(home: FightLabScreen())),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FightLabScreen)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'shipPartIds': ['ballista'],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FightLabScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'shipPartIds': ['ballista'],
+            }),
+          ),
+    );
     await settleApp(tester);
 
     final pick = find.byKey(const Key('fight_lab_pick_parts'));

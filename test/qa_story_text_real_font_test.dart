@@ -17,6 +17,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -31,7 +32,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -52,33 +54,46 @@ void main() {
 
   // One test for every size and language: the game data is read on the first
   // pass and a read begun inside one test never finishes for the next.
-  testWidgets('the longest scenes read on a phone, 360 and 320 px, EN and FR',
-      (tester) async {
+  testWidgets('the longest scenes read on a phone, 360 and 320 px, EN and FR', (
+    tester,
+  ) async {
     final overflows = captureOverflows();
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 740));
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior'})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
+          ),
+    );
     final story = container.read(storyDataProvider).value!;
     for (final size in const [Size(360, 740), Size(320, 568)]) {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
         final label =
             '${size.width.toInt()} px ${french ? 'French' : 'English'}';
-        await tester.runAsync(() => container
-            .read(appLanguageProvider.notifier)
-            .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+        );
         for (final id in _scenes) {
           final where = '$id at $label';
           expect(story.nodeFor(id), isNotNull, reason: '$id is not a scene');
@@ -86,8 +101,9 @@ void main() {
           await _settle(tester);
           // Close an arrival pop-up if one opened.
           final dialogButton = find.descendant(
-              of: find.byType(AlertDialog),
-              matching: find.byType(FilledButton));
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          );
           if (dialogButton.evaluate().isNotEmpty) {
             await tester.tap(dialogButton.first, warnIfMissed: false);
             await _settle(tester);
@@ -98,16 +114,19 @@ void main() {
           expect(overflows, isEmpty, reason: '$where: ${overflows.join('; ')}');
           if (shots != null) {
             final image = await tester.runAsync(() async {
-              final object = boundary.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+              final object =
+                  boundary.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
               return object.toImage();
             });
             final bytes = await tester.runAsync(
-                () => image!.toByteData(format: ui.ImageByteFormat.png));
+              () => image!.toByteData(format: ui.ImageByteFormat.png),
+            );
             Directory(shots).createSync(recursive: true);
-            File('$shots/story_${id}_${size.width.toInt()}_'
-                    '${french ? 'fr' : 'en'}.png')
-                .writeAsBytesSync(bytes!.buffer.asUint8List());
+            File(
+              '$shots/story_${id}_${size.width.toInt()}_'
+              '${french ? 'fr' : 'en'}.png',
+            ).writeAsBytesSync(bytes!.buffer.asUint8List());
           }
         }
       }

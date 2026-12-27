@@ -55,7 +55,11 @@ void main() {
 
   test('a climb keeps the switch as it began, saved with it', () {
     TowerRun begin() => towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     armourMeterOverride = false;
     final off = begin();
     expect(off.armourMeter, isFalse);
@@ -64,7 +68,8 @@ void main() {
     final on = begin();
     expect(on.armourMeter, isTrue);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
+    );
     expect(back.armourMeter, isTrue);
     // Switched off later, the climb plays on as it began.
     armourMeterOverride = false;
@@ -72,8 +77,9 @@ void main() {
     // Its fight carries it to the fight screen.
     final floor = towerFloorOf(on, data);
     expect(
-        floor.modifiersFor('warrior', armourMeter: on.armourMeter).armourMeter,
-        isTrue);
+      floor.modifiersFor('warrior', armourMeter: on.armourMeter).armourMeter,
+      isTrue,
+    );
     expect(floor.modifiersFor('warrior').armourMeter, isFalse);
   });
 
@@ -121,8 +127,11 @@ void main() {
       armourMeterOverride = true;
       for (final calling in ['warrior', 'cleric', 'mage', 'rogue', 'ranger']) {
         for (var seed = 1; seed <= 3; seed++) {
-          final run =
-              playTowerRun(seed: seed, data: data, professionId: calling);
+          final run = playTowerRun(
+            seed: seed,
+            data: data,
+            professionId: calling,
+          );
           expect(run.armourMeter, isTrue);
           expect(run.isOver, isTrue, reason: '$calling $seed');
         }

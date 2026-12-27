@@ -40,21 +40,28 @@ void main() {
     expect(towerFaceLine(blank, AppLanguage.en), 'Empty');
     expect(towerFaceLine(blank, AppLanguage.fr), 'Vide');
     expect(towerFaceTip(blank, AppLanguage.en), 'Empty');
-    expect(towerFaceTip(blank, AppLanguage.en, assigned: 'cleave'),
-        isNot('Empty'));
+    expect(
+      towerFaceTip(blank, AppLanguage.en, assigned: 'cleave'),
+      isNot('Empty'),
+    );
     expect(towerFaceLine(slash, AppLanguage.en, ownName: true), 'Slash 3');
   });
 
-  testWidgets('on: the die draws the dashed mark; a set skill draws its own',
-      (tester) async {
+  testWidgets('on: the die draws the dashed mark; a set skill draws its own', (
+    tester,
+  ) async {
     towerEmptyFaceLookOn = true;
-    await tester.pumpWidget(MaterialApp(
-      home: Row(children: [
-        towerDieGlyph(blank),
-        towerDieGlyph(blank, skillId: 'cleave'),
-        towerDieGlyph(slash),
-      ]),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            towerDieGlyph(blank),
+            towerDieGlyph(blank, skillId: 'cleave'),
+            towerDieGlyph(slash),
+          ],
+        ),
+      ),
+    );
     expect(find.byKey(const Key('empty_face_mark')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -62,19 +69,26 @@ void main() {
   testWidgets('the mark at a die tile\'s sizes', (tester) async {
     for (final size in [16.0, 24.0, 40.0, 72.0]) {
       await tester.pumpWidget(
-          MaterialApp(home: Center(child: EmptyFaceMark(size: size))));
+        MaterialApp(
+          home: Center(child: EmptyFaceMark(size: size)),
+        ),
+      );
       expect(tester.getSize(find.byType(EmptyFaceMark)), Size(size, size));
       expect(tester.takeException(), isNull);
     }
   });
 
-  testWidgets('on: the face disc is dim, with a dash and EMPTY',
-      (tester) async {
+  testWidgets('on: the face disc is dim, with a dash and EMPTY', (
+    tester,
+  ) async {
     towerEmptyFaceLookOn = true;
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Center(
-            child:
-                TowerFaceDisc(face: blank, side: 48, skillId: 'tower_blank'))));
+          child: TowerFaceDisc(face: blank, side: 48, skillId: 'tower_blank'),
+        ),
+      ),
+    );
     expect(find.byKey(const Key('tower_face_disc_empty')), findsOneWidget);
     expect(find.text('EMPTY'), findsOneWidget);
   });

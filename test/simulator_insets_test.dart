@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 
 void main() {
@@ -22,12 +23,13 @@ void main() {
 
   for (final size in const [Size(360, 640), Size(320, 568)]) {
     for (final french in [false, true]) {
-      testWidgets(
-          'the play-to-chapter button clears the system bar at '
-          '${size.width.toInt()} px ${french ? 'in French' : 'in English'}',
-          (tester) async {
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
+      testWidgets('the play-to-chapter button clears the system bar at '
+          '${size.width.toInt()} px ${french ? 'in French' : 'in English'}', (
+        tester,
+      ) async {
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         const bar = 48.0;
@@ -35,30 +37,44 @@ void main() {
         tester.view.viewPadding = const FakeViewPadding(bottom: bar);
         addTearDown(tester.view.reset);
 
-        await tester.pumpWidget(ProviderScope(
-          child: MaterialApp(
-            theme: buildAppTheme(ColorScheme.fromSeed(
-                seedColor: Colors.amber, brightness: Brightness.dark)),
-            home: const PlaythroughSimulatorScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: buildAppTheme(
+                ColorScheme.fromSeed(
+                  seedColor: Colors.amber,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              home: const PlaythroughSimulatorScreen(),
+            ),
           ),
-        ));
+        );
         final container = ProviderScope.containerOf(
-            tester.element(find.byType(PlaythroughSimulatorScreen)));
+          tester.element(find.byType(PlaythroughSimulatorScreen)),
+        );
         container.read(appLanguageProvider);
-        await tester
-            .runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(seconds: 1)),
+        );
         await tester.pump(const Duration(milliseconds: 300));
 
         // A chapter chip, so the button is enabled, then the button itself.
         // The controls scroll as one list: fail here if it is not there.
         expect(find.byKey(const Key('sim_scroll_full')), findsOneWidget);
         final button = find.byIcon(Icons.fast_forward);
-        await tester.dragUntilVisible(button,
-            find.byKey(const Key('sim_scroll_full')), const Offset(0, -120));
+        await tester.dragUntilVisible(
+          button,
+          find.byKey(const Key('sim_scroll_full')),
+          const Offset(0, -120),
+        );
         await tester.pump(const Duration(milliseconds: 300));
         final rect = tester.getRect(button);
-        expect(rect.bottom, lessThanOrEqualTo(size.height - bar),
-            reason: 'the button ends above the 48 px system bar');
+        expect(
+          rect.bottom,
+          lessThanOrEqualTo(size.height - bar),
+          reason: 'the button ends above the 48 px system bar',
+        );
         expect(tester.takeException(), isNull);
         // Hit-testable: a tap lands on the button, not on whatever is over it.
         expect(button.hitTestable(), findsOneWidget);

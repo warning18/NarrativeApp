@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
 import 'package:narrative_data_app/widgets/pixel_portrait.dart';
+
 import 'support/old_pace.dart';
 
 Future<void> _load(WidgetTester tester, String id) async {
@@ -17,25 +18,29 @@ Future<void> _load(WidgetTester tester, String id) async {
   await tester.pump();
 }
 
-Widget _app(CombatVfxController controller, GlobalKey anchor,
-        {bool alive = true, bool animate = true, bool boss = false}) =>
-    MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: KeyedSubtree(
-            key: anchor,
-            child: PixelEnemyPortrait(
-              enemyId: 'slum_thug',
-              alive: alive,
-              controller: controller,
-              anchor: anchor,
-              animate: animate,
-              boss: boss,
-            ),
-          ),
+Widget _app(
+  CombatVfxController controller,
+  GlobalKey anchor, {
+  bool alive = true,
+  bool animate = true,
+  bool boss = false,
+}) => MaterialApp(
+  home: Scaffold(
+    body: Center(
+      child: KeyedSubtree(
+        key: anchor,
+        child: PixelEnemyPortrait(
+          enemyId: 'slum_thug',
+          alive: alive,
+          controller: controller,
+          anchor: anchor,
+          animate: animate,
+          boss: boss,
         ),
       ),
-    );
+    ),
+  ),
+);
 
 bool _has(String key) => find.byKey(ValueKey(key)).evaluate().isNotEmpty;
 
@@ -52,8 +57,9 @@ void main() {
     expect(opaque, inInclusiveRange(150, 900));
   });
 
-  testWidgets('a blow flashes it, a strike lunges it, then it rests',
-      (tester) async {
+  testWidgets('a blow flashes it, a strike lunges it, then it rests', (
+    tester,
+  ) async {
     await _load(tester, 'slum_thug');
     final controller = CombatVfxController();
     final anchor = GlobalKey();
@@ -67,8 +73,12 @@ void main() {
     expect(_has('portrait_still'), isTrue);
 
     // A strike waits for its delay.
-    controller.cue(anchor, PortraitCue.lunge,
-        delayMs: 200, dir: const Offset(-1, 0.4));
+    controller.cue(
+      anchor,
+      PortraitCue.lunge,
+      delayMs: 200,
+      dir: const Offset(-1, 0.4),
+    );
     await tester.pump();
     expect(_has('portrait_still'), isTrue);
     await tester.pump(const Duration(milliseconds: 250));
@@ -83,8 +93,9 @@ void main() {
     expect(_has('portrait_still'), isTrue);
   });
 
-  testWidgets('beaten, it waits for the last blow, dissolves and is gone',
-      (tester) async {
+  testWidgets('beaten, it waits for the last blow, dissolves and is gone', (
+    tester,
+  ) async {
     await _load(tester, 'slum_thug');
     final controller = CombatVfxController();
     final anchor = GlobalKey();
@@ -115,12 +126,15 @@ void main() {
   });
 
   testWidgets('a boss falls more slowly', (tester) async {
-    expect(portraitCueMs(PortraitCue.death, boss: true),
-        greaterThan(portraitCueMs(PortraitCue.death)));
+    expect(
+      portraitCueMs(PortraitCue.death, boss: true),
+      greaterThan(portraitCueMs(PortraitCue.death)),
+    );
   });
 
-  testWidgets('with animations off it is the still sprite, always',
-      (tester) async {
+  testWidgets('with animations off it is the still sprite, always', (
+    tester,
+  ) async {
     await _load(tester, 'slum_thug');
     final controller = CombatVfxController();
     final anchor = GlobalKey();
@@ -128,8 +142,9 @@ void main() {
     controller.cue(anchor, PortraitCue.hit);
     await tester.pump(const Duration(milliseconds: 50));
     expect(_has('portrait_still'), isTrue);
-    await tester
-        .pumpWidget(_app(controller, anchor, alive: false, animate: false));
+    await tester.pumpWidget(
+      _app(controller, anchor, alive: false, animate: false),
+    );
     await tester.pump(const Duration(seconds: 3));
     expect(_has('portrait_still'), isTrue);
     expect(_has('portrait_gone'), isFalse);

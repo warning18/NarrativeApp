@@ -30,8 +30,9 @@ void main() {
   group('the windows', () {
     test('a window is a fixed stretch of the strip, the four in turn', () {
       expect(
-          [for (var i = 0; i < 8; i++) sceneWindowAt(i * sceneWindowSpan + 1)],
-          [0, 1, 2, 3, 0, 1, 2, 3]);
+        [for (var i = 0; i < 8; i++) sceneWindowAt(i * sceneWindowSpan + 1)],
+        [0, 1, 2, 3, 0, 1, 2, 3],
+      );
       // Anywhere inside a stretch is the same window.
       expect(sceneWindowAt(0), sceneWindowAt(sceneWindowSpan - 0.01));
       expect(sceneWindowAt(sceneWindowSpan), 1);
@@ -45,10 +46,11 @@ void main() {
         expect(sceneWindowOfId(id), inInclusiveRange(0, 3));
       }
       expect(
-          {
-            for (final s in ['a', 'b', 'c', 'd', 'e', 'f']) sceneWindowOfId(s)
-          }.length,
-          greaterThan(1));
+        {
+          for (final s in ['a', 'b', 'c', 'd', 'e', 'f']) sceneWindowOfId(s),
+        }.length,
+        greaterThan(1),
+      );
     });
 
     test('a walk along a path passes its stops in order', () {
@@ -66,9 +68,9 @@ void main() {
       // 40 units of road over 4 days: each day a different window.
       const path = [100.0, 140.0];
       List<int> days() => [
-            for (var d = 0; d < 4; d++)
-              sceneWindowAt(pathXAt(path, (d + 0.5) / 4)!)
-          ];
+        for (var d = 0; d < 4; d++)
+          sceneWindowAt(pathXAt(path, (d + 0.5) / 4)!),
+      ];
       expect(days(), days());
       expect(days().toSet().length, greaterThan(2));
     });
@@ -77,9 +79,7 @@ void main() {
   group('the camera at x', () {
     test('the land pans with x, with no jump at a window border', () {
       final seen = <double>[];
-      final probe = [
-        SideLayer(1, (c, size, scroll, t, u) => seen.add(scroll)),
-      ];
+      final probe = [SideLayer(1, (c, size, scroll, t, u) => seen.add(scroll))];
       const size = ui.Size(360, 190);
       final canvas = ui.Canvas(ui.PictureRecorder());
       void at(double x) =>
@@ -87,28 +87,45 @@ void main() {
       // Across the border between two windows the offset runs on.
       at(sceneWindowSpan - 0.5);
       at(sceneWindowSpan + 0.5);
-      expect(seen[0],
-          closeTo((sceneWindowSpan - 0.5) / sceneWindowSpan * 360, 1e-6));
+      expect(
+        seen[0],
+        closeTo((sceneWindowSpan - 0.5) / sceneWindowSpan * 360, 1e-6),
+      );
       expect(seen[1] - seen[0], closeTo(1 / sceneWindowSpan * 360, 1e-6));
     });
 
-    test('the landmark of the window shows unless the camera is on the move',
-        () {
-      final base = desertLayers(progress: 0.5);
-      // Window 1 has its landmark; window 0 has none.
-      expect(withSceneAt(base, 'desert', sceneWindowSpan + 1),
-          hasLength(base.length + 1));
-      expect(withSceneAt(base, 'desert', 1), hasLength(base.length));
-      expect(withSceneAt(base, 'desert', sceneWindowSpan + 1, landmark: 0),
-          hasLength(base.length));
-      for (final a in [0.0, 0.3, 1.0]) {
-        for (final layer
-            in withSceneAt(base, 'desert', sceneWindowSpan + 1, landmark: a)) {
-          layer.paint(ui.Canvas(ui.PictureRecorder()), const ui.Size(360, 190),
-              90, 1.3, 190 / sideViewRows);
+    test(
+      'the landmark of the window shows unless the camera is on the move',
+      () {
+        final base = desertLayers(progress: 0.5);
+        // Window 1 has its landmark; window 0 has none.
+        expect(
+          withSceneAt(base, 'desert', sceneWindowSpan + 1),
+          hasLength(base.length + 1),
+        );
+        expect(withSceneAt(base, 'desert', 1), hasLength(base.length));
+        expect(
+          withSceneAt(base, 'desert', sceneWindowSpan + 1, landmark: 0),
+          hasLength(base.length),
+        );
+        for (final a in [0.0, 0.3, 1.0]) {
+          for (final layer in withSceneAt(
+            base,
+            'desert',
+            sceneWindowSpan + 1,
+            landmark: a,
+          )) {
+            layer.paint(
+              ui.Canvas(ui.PictureRecorder()),
+              const ui.Size(360, 190),
+              90,
+              1.3,
+              190 / sideViewRows,
+            );
+          }
         }
-      }
-    });
+      },
+    );
   });
 
   group('the kits', () {
@@ -142,11 +159,17 @@ void main() {
     test('a version after the first adds its landmark layer', () {
       for (final e in kits.entries) {
         final base = e.value();
-        expect(withSceneWindow(base, e.key, 0), hasLength(base.length),
-            reason: e.key);
+        expect(
+          withSceneWindow(base, e.key, 0),
+          hasLength(base.length),
+          reason: e.key,
+        );
         for (var v = 1; v < sceneWindowCount; v++) {
-          expect(withSceneWindow(base, e.key, v), hasLength(base.length + 1),
-              reason: '${e.key} $v');
+          expect(
+            withSceneWindow(base, e.key, v),
+            hasLength(base.length + 1),
+            reason: '${e.key} $v',
+          );
         }
       }
     });
@@ -154,8 +177,10 @@ void main() {
     test('the crossing builds every terrain at every version', () {
       for (final terrain in crossingSceneTerrains) {
         for (var v = 0; v < sceneWindowCount; v++) {
-          _paint(crossingLayers(terrain, 0.4, version: v),
-              const ui.Size(360, 190));
+          _paint(
+            crossingLayers(terrain, 0.4, version: v),
+            const ui.Size(360, 190),
+          );
         }
       }
     });
@@ -167,8 +192,11 @@ void main() {
 
     test('starts as the old version, ends as the new one', () {
       final log = <int>[];
-      final layer =
-          sceneDissolve([counting(log, 1)], [counting(log, 2)], seconds: 1);
+      final layer = sceneDissolve(
+        [counting(log, 1)],
+        [counting(log, 2)],
+        seconds: 1,
+      );
       final canvas = ui.Canvas(ui.PictureRecorder());
       const size = ui.Size(360, 190);
       final unit = size.height / sideViewRows;

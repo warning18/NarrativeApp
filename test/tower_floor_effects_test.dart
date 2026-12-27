@@ -22,14 +22,15 @@ void main() {
     for (var seed = 1; seed <= 12; seed++) {
       for (final heat in [0, 5]) {
         final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            heat: heat,
-            // The Heat 5 climbs on rules 21, whose floors 2 and 3 are a
-            // forced ambush (none from rules 22).
-            rules: heat == 0 ? towerRulesLive : 21,
-            data: data);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          heat: heat,
+          // The Heat 5 climbs on rules 21, whose floors 2 and 3 are a
+          // forced ambush (none from rules 22).
+          rules: heat == 0 ? towerRulesLive : 21,
+          data: data,
+        );
         for (var f = 1; f <= towerTop; f++) {
           final at = run.copyWith(floor: f);
           final floor = towerFloorOf(at, data);
@@ -37,19 +38,31 @@ void main() {
           if (effects.isEmpty) plain++;
           kinds.addAll(effects.map((e) => e.kind));
           bool has(TowerFloorEffectKind k) => effects.any((e) => e.kind == k);
-          expect(has(TowerFloorEffectKind.boss),
-              floor.kind == TowerFloorKind.boss);
-          expect(has(TowerFloorEffectKind.warden),
-              floor.kind == TowerFloorKind.warden);
+          expect(
+            has(TowerFloorEffectKind.boss),
+            floor.kind == TowerFloorKind.boss,
+          );
+          expect(
+            has(TowerFloorEffectKind.warden),
+            floor.kind == TowerFloorKind.warden,
+          );
           expect(has(TowerFloorEffectKind.ambush), floor.ambush);
           expect(
-              has(TowerFloorEffectKind.elite), floor.elite || floor.elitePack);
-          expect(effects.where((e) => e.kind == TowerFloorEffectKind.affix),
-              hasLength(floor.affixes.length));
-          expect(has(TowerFloorEffectKind.storm),
-              towerFightWeatherOf(at, floor)?.stormCertain ?? false);
-          expect(effects.where((e) => e.kind == TowerFloorEffectKind.heat),
-              hasLength(heat));
+            has(TowerFloorEffectKind.elite),
+            floor.elite || floor.elitePack,
+          );
+          expect(
+            effects.where((e) => e.kind == TowerFloorEffectKind.affix),
+            hasLength(floor.affixes.length),
+          );
+          expect(
+            has(TowerFloorEffectKind.storm),
+            towerFightWeatherOf(at, floor)?.stormCertain ?? false,
+          );
+          expect(
+            effects.where((e) => e.kind == TowerFloorEffectKind.heat),
+            hasLength(heat),
+          );
           // In the pop-in's order: the kinds never go back.
           final order = [for (final e in effects) e.kind.index];
           expect(order, [...order]..sort(), reason: 'seed $seed floor $f');
@@ -64,21 +77,25 @@ void main() {
     }
     expect(plain, greaterThan(0), reason: 'a plain floor gets the banner');
     expect(
-        kinds,
-        containsAll([
-          TowerFloorEffectKind.boss,
-          TowerFloorEffectKind.warden,
-          TowerFloorEffectKind.ambush,
-          TowerFloorEffectKind.elite,
-          TowerFloorEffectKind.weather,
-          TowerFloorEffectKind.heat,
-        ]));
+      kinds,
+      containsAll([
+        TowerFloorEffectKind.boss,
+        TowerFloorEffectKind.warden,
+        TowerFloorEffectKind.ambush,
+        TowerFloorEffectKind.elite,
+        TowerFloorEffectKind.weather,
+        TowerFloorEffectKind.heat,
+      ]),
+    );
   });
 
   test('the boss row fills its floor', () {
     final run = towerStart(
-            seed: 2, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(floor: 10);
+      seed: 2,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(floor: 10);
     final boss = towerFloorEffectsOf(run, data).first;
     expect(boss.kind, TowerFloorEffectKind.boss);
     expect(boss.args, {'n': '10'});

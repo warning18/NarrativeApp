@@ -37,14 +37,17 @@ void main() {
   SharedPreferences.setMockInitialValues({});
   final rawPlans = _table('city_plans');
   final plans = cityPlanRecordsFrom(rawPlans);
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final stops = StoryStops.of(
     story: story,
     geography: geography,
@@ -70,13 +73,21 @@ void main() {
       final city = plan.cityId;
       final kinds = [for (final s in plan.services) s.kind];
       expect(kinds.toSet(), hasLength(kinds.length), reason: city);
-      expect(kinds, containsAll(['notice_board', 'market', 'tavern', 'temple']),
-          reason: city);
       expect(
-          kinds.contains('harbour'), plan.squares.any((s) => s.kind == 'quay'),
-          reason: '$city: a harbour where the plan has a quay');
-      expect(kinds.contains('forge'), townForgeDistricts.containsKey(city),
-          reason: city);
+        kinds,
+        containsAll(['notice_board', 'market', 'tavern', 'temple']),
+        reason: city,
+      );
+      expect(
+        kinds.contains('harbour'),
+        plan.squares.any((s) => s.kind == 'quay'),
+        reason: '$city: a harbour where the plan has a quay',
+      );
+      expect(
+        kinds.contains('forge'),
+        townForgeDistricts.containsKey(city),
+        reason: city,
+      );
       for (final s in plan.services) {
         final why = '$city ${s.id}';
         expect(s.id, '${city}_${s.kind}', reason: why);
@@ -110,41 +121,55 @@ void main() {
   test('the stored pins are what the plan lays out', () {
     for (final MapEntry(:key, :value) in rawPlans.entries) {
       final record = value as Map<String, dynamic>;
-      expect(jsonEncode(record['services']),
-          jsonEncode(placeTownServices(key, record)),
-          reason: '$key: run dart run tool/city_plans/place_services.dart');
+      expect(
+        jsonEncode(record['services']),
+        jsonEncode(placeTownServices(key, record)),
+        reason: '$key: run dart run tool/city_plans/place_services.dart',
+      );
     }
   });
 
   test('Saltmouth: shops at the market and the forge, its port, a rest', () {
     final salt = {
-      for (final s in townServicesOf(plans['saltmouth']!, stops,
-          story: story, unlockedShopIds: {'arcane_bazaar'}))
+      for (final s in townServicesOf(
+        plans['saltmouth']!,
+        stops,
+        story: story,
+        unlockedShopIds: {'arcane_bazaar'},
+      ))
         s.kind: s,
     };
     final market = salt['market']!.opens;
-    expect(market.map((o) => o.id),
-        containsAll(['arcane_bazaar', 'apothecary_row', 'black_market_docks']));
+    expect(
+      market.map((o) => o.id),
+      containsAll(['arcane_bazaar', 'apothecary_row', 'black_market_docks']),
+    );
     expect(market.every((o) => o.action == TownServiceAction.shop), isTrue);
     expect(market.firstWhere((o) => o.id == 'arcane_bazaar').unlocked, isTrue);
     expect(
-        market.firstWhere((o) => o.id == 'apothecary_row').unlocked, isFalse);
-    expect(salt['forge']!.opens.map((o) => o.id),
-        containsAll(['weaponsmith_forge', 'shieldwrights_hall']));
+      market.firstWhere((o) => o.id == 'apothecary_row').unlocked,
+      isFalse,
+    );
+    expect(
+      salt['forge']!.opens.map((o) => o.id),
+      containsAll(['weaponsmith_forge', 'shieldwrights_hall']),
+    );
     expect(salt['forge']!.pin.district, 'saltmouth_wharf');
     expect(salt['harbour']!.opens.single, (
       action: TownServiceAction.port,
       id: 'port_smugglers_wharf',
-      unlocked: true
+      unlocked: true,
     ));
     expect(salt['tavern']!.opens.single.action, TownServiceAction.rest);
-    expect(salt['notice_board']!.opens.single.action,
-        TownServiceAction.bountyBoard);
+    expect(
+      salt['notice_board']!.opens.single.action,
+      TownServiceAction.bountyBoard,
+    );
     // The temple (temple.dart): kept by whoever rules its district.
     expect(salt['temple']!.opens.single, (
       action: TownServiceAction.temple,
       id: 'saltmouth_wharf',
-      unlocked: true
+      unlocked: true,
     ));
   });
 
@@ -167,38 +192,44 @@ void main() {
     expect(wrack['market']!.opens, isEmpty);
     // The Reliquary's Last Lantern is unlocked by a choice in the city.
     final reliquary = {
-      for (final s
-          in townServicesOf(plans['black_reliquary']!, stops, story: story))
+      for (final s in townServicesOf(
+        plans['black_reliquary']!,
+        stops,
+        story: story,
+      ))
         s.kind: s,
     };
     expect(reliquary['market']!.opens.map((o) => o.id), ['last_lantern']);
     expect(reliquary['harbour']!.opens, isEmpty);
     // With no story, only the board, the rest and the temple open.
     final bare = townServicesOf(plans['saltmouth']!, null);
-    expect([
-      for (final s in bare)
-        if (s.opens.isNotEmpty) s.kind
-    ], [
-      'notice_board',
-      'tavern',
-      'temple'
-    ]);
+    expect(
+      [
+        for (final s in bare)
+          if (s.opens.isNotEmpty) s.kind,
+      ],
+      ['notice_board', 'tavern', 'temple'],
+    );
   });
 
   test('the provider gives a town\'s services from the stored plans', () async {
-    final container = ProviderContainer(overrides: [
-      cityPlanRecordsProvider.overrideWith((ref) async => plans),
-      storyStopsProvider.overrideWithValue(stops),
-      storyDataProvider.overrideWith((ref) async => story),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        cityPlanRecordsProvider.overrideWith((ref) async => plans),
+        storyStopsProvider.overrideWithValue(stops),
+        storyDataProvider.overrideWith((ref) async => story),
+      ],
+    );
     addTearDown(container.dispose);
     expect(container.read(townServicesProvider('saltmouth')), isEmpty);
     await container.read(cityPlanRecordsProvider.future);
     await container.read(storyDataProvider.future);
     final services = container.read(townServicesProvider('saltmouth'));
     expect(services.map((s) => s.kind), contains('harbour'));
-    expect(services.firstWhere((s) => s.kind == 'harbour').opens.single.id,
-        'port_smugglers_wharf');
+    expect(
+      services.firstWhere((s) => s.kind == 'harbour').opens.single.id,
+      'port_smugglers_wharf',
+    );
     expect(container.read(townServicesProvider('nowhere')), isEmpty);
     // The saved session loads before the container goes.
     await Future<void>.delayed(const Duration(milliseconds: 100));

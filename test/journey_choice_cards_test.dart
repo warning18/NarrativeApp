@@ -25,6 +25,7 @@ import 'package:narrative_data_app/providers/city_provider.dart'
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -46,44 +47,57 @@ Future<void> _shot(WidgetTester tester, String name) async {
 }
 
 int _count(String prefix) => find
-    .byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        RegExp('^$prefix\\d+\$').hasMatch((w.key as ValueKey<String>).value))
+    .byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          RegExp('^$prefix\\d+\$').hasMatch((w.key as ValueKey<String>).value),
+    )
     .evaluate()
     .length;
 
 void main() {
-  testWidgets('the scene view holds what is done here, the map the ways on',
-      (tester) async {
+  testWidgets('the scene view holds what is done here, the map the ways on', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        // The generated plan under the marks, not the stored city chart.
-        cityPlanRecordsProvider.overrideWith((ref) async => const {}),
-      ],
-      child: RepaintBoundary(key: _shotKey, child: const MyApp()),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          // The generated plan under the marks, not the stored city chart.
+          cityPlanRecordsProvider.overrideWith((ref) async => const {}),
+        ],
+        child: RepaintBoundary(key: _shotKey, child: const MyApp()),
+      ),
+    );
     await tester.runAsync(loadAppFonts);
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'gold': 127,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 127,
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     final play = container.read(storyPlayProvider.notifier);
     // A sheet opening or closing, over a map that never stops moving.
@@ -103,43 +117,59 @@ void main() {
     await settleApp(tester);
     await tester.pump(const Duration(seconds: 6));
     expect(_count('journey_step_'), 1, reason: 'the fight walks on: a mark');
-    expect(find.byKey(const ValueKey('journey_pin_tag_0')), findsOneWidget,
-        reason: 'the fight says so on its name');
-    expect(_count('journey_choice_card_'), 0,
-        reason: 'the choices done here are not on the map');
+    expect(
+      find.byKey(const ValueKey('journey_pin_tag_0')),
+      findsOneWidget,
+      reason: 'the fight says so on its name',
+    );
+    expect(
+      _count('journey_choice_card_'),
+      0,
+      reason: 'the choices done here are not on the map',
+    );
     expect(find.byKey(const ValueKey('journey_open_choices')), findsOneWidget);
     await _shot(tester, 'choice-cards-bridge-map');
     await tester.tap(find.byKey(const ValueKey('journey_open_choices')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(_count('journey_choice_card_'), 1);
     final toll = find.byKey(const ValueKey('journey_choice_card_0'));
-    expect(find.descendant(of: toll, matching: find.textContaining('Pay the')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: toll, matching: find.textContaining('Pay the')),
+      findsOneWidget,
+    );
     // The price comes from the next scene, and the card says it.
-    expect(find.descendant(of: toll, matching: find.textContaining('30')),
-        findsWidgets);
+    expect(
+      find.descendant(of: toll, matching: find.textContaining('30')),
+      findsWidgets,
+    );
     expect(find.byKey(const ValueKey('journey_go')), findsNothing);
     await _shot(tester, 'choice-cards-bridge');
 
     // A tap picks a card: Go appears on it, and its tag gives way.
     await tester.tap(toll);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.descendant(of: toll, matching: find.byType(FilledButton)),
-        findsOneWidget);
+    expect(
+      find.descendant(of: toll, matching: find.byType(FilledButton)),
+      findsOneWidget,
+    );
     await _shot(tester, 'choice-cards-bridge-picked');
 
     // French, and the narrowest phone.
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     tester.view.physicalSize = const Size(320, 640);
     await settleApp(tester);
     expect(find.byKey(const ValueKey('journey_choice_card_0')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await _shot(tester, 'choice-cards-bridge-fr-320');
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     tester.view.physicalSize = const Size(400, 860);
     await settleApp(tester);
     // Back to the map.
@@ -162,18 +192,27 @@ void main() {
     expect(pins, greaterThan(3));
     expect(_count('journey_choice_card_'), 0, reason: 'a hub shows chips');
     for (final id in ['fight', 'talkDecide', 'checksPay']) {
-      expect(find.byKey(ValueKey('choice_chip_$id')), findsNothing,
-          reason: 'the map offers only the ways that move the party');
-      expect(find.byKey(ValueKey('choice_ring_chip_$id')), findsNothing,
-          reason: id);
+      expect(
+        find.byKey(ValueKey('choice_chip_$id')),
+        findsNothing,
+        reason: 'the map offers only the ways that move the party',
+      );
+      expect(
+        find.byKey(ValueKey('choice_ring_chip_$id')),
+        findsNothing,
+        reason: id,
+      );
     }
     await _shot(tester, 'choice-hub-map');
     await tester.tap(find.byKey(const ValueKey('journey_open_choices')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(_count('journey_choice_card_'), 0, reason: 'a hub shows chips');
     for (final id in ['talkDecide', 'checksPay']) {
-      expect(find.byKey(ValueKey('choice_chip_$id')), findsOneWidget,
-          reason: id);
+      expect(
+        find.byKey(ValueKey('choice_chip_$id')),
+        findsOneWidget,
+        reason: id,
+      );
     }
     // Drawn with no plan (this test loads none), the wharf's one fight
     // ("Fend off a plague hound") walks on: a mark on the map, not a chip

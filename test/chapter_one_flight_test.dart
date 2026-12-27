@@ -18,8 +18,10 @@ void main() {
   final raw = _json('assets/Cleaned_Narrative_DAG.json');
   final nodes = {
     for (final entry in raw.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   };
   bool inChapterOne(String id) {
     final head = int.tryParse(id.split('_').first);
@@ -29,23 +31,33 @@ void main() {
   test('no scene of chapter 1 opens a shop', () {
     for (final node in nodes.values.where((n) => inChapterOne(n.id))) {
       for (final choice in node.choices) {
-        expect(choice.unlockShopId ?? '', isEmpty,
-            reason: '${node.id}: ${choice.text}');
+        expect(
+          choice.unlockShopId ?? '',
+          isEmpty,
+          reason: '${node.id}: ${choice.text}',
+        );
       }
     }
     final shops = _json('assets/gamedata/shops.json');
     expect(
-        SubNodeEngine.filterShopPool(
-            shops: shops, unlockedShopIds: const [], chapter: 1),
-        isEmpty);
+      SubNodeEngine.filterShopPool(
+        shops: shops,
+        unlockedShopIds: const [],
+        chapter: 1,
+      ),
+      isEmpty,
+    );
   });
 
   test('the docks give one piece of salvaged gear', () {
     final grabs = nodes['891']!.choices.where((c) => c.grantsItem).toList();
     expect(grabs, hasLength(2));
     for (final grab in grabs) {
-      expect(grab.hideIfFlags, grab.flagsToAdd,
-          reason: 'taking one hides the other');
+      expect(
+        grab.hideIfFlags,
+        grab.flagsToAdd,
+        reason: 'taking one hides the other',
+      );
       expect(grab.nextId, '891');
     }
     final items = _json('assets/gamedata/items.json');
@@ -64,8 +76,10 @@ void main() {
     expect(choice.grantsItem, isTrue);
     expect(choice.hasEffects, isTrue);
     expect(StoryChoice.fromJson(choice.toJson()).grantItemId, 'sword_t1');
-    expect(StoryChoice.fromJson(const {'text': 'x', 'next_id': 'y'}).grantsItem,
-        isFalse);
+    expect(
+      StoryChoice.fromJson(const {'text': 'x', 'next_id': 'y'}).grantsItem,
+      isFalse,
+    );
   });
 
   test('no hunter or temptation finds the party in chapter 1', () {
@@ -73,15 +87,16 @@ void main() {
     for (var seed = 0; seed < 200; seed++) {
       for (final score in [-60, 0, 60]) {
         expect(
-            maybeAlignmentEvent(
-              alignmentScore: score,
-              activeQuestIds: const [],
-              completedQuestIds: const [],
-              enemies: enemies,
-              chapter: 1,
-              random: Random(seed),
-            ),
-            isNull);
+          maybeAlignmentEvent(
+            alignmentScore: score,
+            activeQuestIds: const [],
+            completedQuestIds: const [],
+            enemies: enemies,
+            chapter: 1,
+            random: Random(seed),
+          ),
+          isNull,
+        );
       }
     }
   });
@@ -89,8 +104,9 @@ void main() {
   test('the heirloom quest and Vess wait until the party is out of Alster', () {
     final quests = _json('assets/gamedata/quests.json');
     for (final id in ['q_retrieve_banner', 'q_ch1_vess_in_the_dark']) {
-      final objective = ((quests[id] as Map)['objectives'] as List).single
-          as Map<String, dynamic>;
+      final objective =
+          ((quests[id] as Map)['objectives'] as List).single
+              as Map<String, dynamic>;
       expect(objective['type'], 'Flag', reason: id);
       expect(objective['targetFlag'], 'void_banner_bearer', reason: id);
     }

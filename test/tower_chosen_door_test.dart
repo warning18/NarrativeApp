@@ -31,15 +31,21 @@ void main() {
     final chosen = <TowerEventKind, TowerRun>{};
     for (var seed = 1; seed <= 400 && chosen.length < 3; seed++) {
       final start = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       for (final fork in towerForkFloors) {
         final run = towerDealDoors(
-            start.copyWith(
-                floor: fork + 1,
-                crest: fork,
-                health: towerHeroOf(start, data).maxHealth ~/ 2,
-                status: TowerStatus.climbing),
-            data: data);
+          start.copyWith(
+            floor: fork + 1,
+            crest: fork,
+            health: towerHeroOf(start, data).maxHealth ~/ 2,
+            status: TowerStatus.climbing,
+          ),
+          data: data,
+        );
         if (!towerDoorPending(run)) continue;
         for (final (i, id) in towerDoorOfferOf(run).indexed) {
           if (!const {'parley', 'shortcut', 'bargain'}.contains(id)) continue;
@@ -61,9 +67,12 @@ void main() {
         towerRunPrefsKey: jsonEncode(run.toJson()),
         'tutorial_enabled': false,
       });
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: ValueKey('door ${kind.name}'),
-          child: const MaterialApp(home: TowerFloorScreen())));
+          child: const MaterialApp(home: TowerFloorScreen()),
+        ),
+      );
       for (var i = 0; i < 40 && arrival.evaluate().isEmpty; i++) {
         await settleRounds(tester, rounds: 1, realMs: 20);
       }
@@ -71,10 +80,16 @@ void main() {
         tester.widget<TowerArrival>(arrival).onClose();
       }
       await settleRounds(tester, rounds: 12, realMs: 20);
-      expect(find.byKey(const Key('tower_event_intro')), findsNothing,
-          reason: '${kind.name}: the player chose it, nothing sudden');
-      expect(find.byKey(const Key('tower_event_modal')), findsOneWidget,
-          reason: kind.name);
+      expect(
+        find.byKey(const Key('tower_event_intro')),
+        findsNothing,
+        reason: '${kind.name}: the player chose it, nothing sudden',
+      );
+      expect(
+        find.byKey(const Key('tower_event_modal')),
+        findsOneWidget,
+        reason: kind.name,
+      );
       await tester.pumpWidget(const SizedBox());
     }
   });

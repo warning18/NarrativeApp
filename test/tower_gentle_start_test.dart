@@ -30,10 +30,15 @@ void main() {
       towerMasteryOn,
     ], everyElement(isTrue));
     final run = towerStart(
-        seed: 1, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(run.blowCap, isTrue);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.blowCap, isTrue);
     // A save from before: no cap.
     final old = run.toJson()..remove('blowCap');
@@ -53,9 +58,11 @@ void main() {
 
   test('the fight is given both (TowerFloor.modifiersFor)', () {
     final floors = towerFloorsFor(1, data.enemies);
-    final early = floors[2].modifiersFor('warrior',
-        blowCap: towerBlowCapOf(3, on: true),
-        foeDiceRead: towerFoeDiceReadOf(3));
+    final early = floors[2].modifiersFor(
+      'warrior',
+      blowCap: towerBlowCapOf(3, on: true),
+      foeDiceRead: towerFoeDiceReadOf(3),
+    );
     expect(early.towerBlowCap, towerBlowCapShare);
     expect(early.foeDiceRead, 5);
     final late = floors[24].modifiersFor('warrior');

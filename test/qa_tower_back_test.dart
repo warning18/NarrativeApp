@@ -28,18 +28,19 @@ void main() {
   TowerRun weatherFloor() {
     for (var seed = 1; seed < 200; seed++) {
       final start = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: towerRulesLive,
-          data: data152,
-          events: 0);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: towerRulesLive,
+        data: data152,
+        events: 0,
+      );
       TowerRun on(int floor) => TowerRun.fromJson({
-            ...start.toJson(),
-            'rules': towerRulesLive,
-            'weather': true,
-            'floor': floor,
-          });
+        ...start.toJson(),
+        'rules': towerRulesLive,
+        'weather': true,
+        'floor': floor,
+      });
       String? skyOf(TowerRun run) => towerFloorEffectsOf(run, data152)
           .where((e) => e.kind == TowerFloorEffectKind.weather)
           .firstOrNull
@@ -56,8 +57,10 @@ void main() {
   Future<Rig152> open(WidgetTester tester, {required bool arrival}) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/qa_back', AppLanguage.en);
-    await rig.boot(runPrefs152(weatherFloor(), arrival: arrival),
-        size: const Size(412, 860));
+    await rig.boot(
+      runPrefs152(weatherFloor(), arrival: arrival),
+      size: const Size(412, 860),
+    );
     await rig.openTower();
     return rig;
   }
@@ -70,20 +73,25 @@ void main() {
   bool onFloor(Rig152 rig) => rig.has('tower_fight');
   bool left(Rig152 rig) => rig.has('tower_continue') || rig.has('menu_tower');
 
-  testWidgets('Back closes the arrival pop-in first, then leaves the floor',
-      (tester) async {
+  testWidgets('Back closes the arrival pop-in first, then leaves the floor', (
+    tester,
+  ) async {
     final rig = await open(tester, arrival: true);
     expect(rig.has('tower_arrival'), isTrue, reason: 'no arrival pop-in');
     await back(tester, rig);
-    expect(rig.has('tower_arrival'), isFalse,
-        reason: 'Back did not close the pop-in');
+    expect(
+      rig.has('tower_arrival'),
+      isFalse,
+      reason: 'Back did not close the pop-in',
+    );
     expect(onFloor(rig), isTrue, reason: 'Back left the floor from under it');
     await back(tester, rig);
     expect(left(rig), isTrue, reason: 'the second Back did not leave');
   });
 
-  testWidgets('Back closes an open tab first, then leaves the floor',
-      (tester) async {
+  testWidgets('Back closes an open tab first, then leaves the floor', (
+    tester,
+  ) async {
     final rig = await open(tester, arrival: false);
     expect(rig.has('tower_arrival'), isFalse);
     expect(onFloor(rig), isTrue);
@@ -96,19 +104,24 @@ void main() {
     expect(left(rig), isTrue, reason: 'the second Back did not leave');
   });
 
-  testWidgets('a tab over the pop-in: Back closes the tab, the pop-in, leaves',
-      (tester) async {
-    final rig = await open(tester, arrival: true);
-    expect(rig.has('tower_arrival'), isTrue);
-    await rig.tapKey('tower_bookmark_dice');
-    await back(tester, rig);
-    expect(left(rig), isFalse, reason: 'Back left the floor from the tab');
-    expect(rig.has('tower_arrival'), isTrue,
-        reason: 'the first Back closed the pop-in, not the tab');
-    await back(tester, rig);
-    expect(rig.has('tower_arrival'), isFalse);
-    expect(onFloor(rig), isTrue, reason: 'the second Back left the floor');
-    await back(tester, rig);
-    expect(left(rig), isTrue, reason: 'the third Back did not leave');
-  });
+  testWidgets(
+    'a tab over the pop-in: Back closes the tab, the pop-in, leaves',
+    (tester) async {
+      final rig = await open(tester, arrival: true);
+      expect(rig.has('tower_arrival'), isTrue);
+      await rig.tapKey('tower_bookmark_dice');
+      await back(tester, rig);
+      expect(left(rig), isFalse, reason: 'Back left the floor from the tab');
+      expect(
+        rig.has('tower_arrival'),
+        isTrue,
+        reason: 'the first Back closed the pop-in, not the tab',
+      );
+      await back(tester, rig);
+      expect(rig.has('tower_arrival'), isFalse);
+      expect(onFloor(rig), isTrue, reason: 'the second Back left the floor');
+      await back(tester, rig);
+      expect(left(rig), isTrue, reason: 'the third Back did not leave');
+    },
+  );
 }

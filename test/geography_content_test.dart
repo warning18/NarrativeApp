@@ -71,11 +71,11 @@ void main() {
   Map<String, dynamic> place(String id) => geo[id] as Map<String, dynamic>;
 
   List<String> landmarksOf(Map<String, dynamic> record) => [
-        if (record['landmark'] is String &&
-            (record['landmark'] as String).isNotEmpty)
-          record['landmark'] as String,
-        ...((record['landmarks'] as List?) ?? const []).cast<String>(),
-      ];
+    if (record['landmark'] is String &&
+        (record['landmark'] as String).isNotEmpty)
+      record['landmark'] as String,
+    ...((record['landmarks'] as List?) ?? const []).cast<String>(),
+  ];
 
   /// [id] and every place above it, most specific first.
   List<String> pathOf(String id) {
@@ -104,43 +104,59 @@ void main() {
           expect(parent, '', reason: '$key: a continent has no parent');
           continue;
         }
-        expect(geo.containsKey(parent), isTrue,
-            reason: '$key: parent "$parent"');
+        expect(
+          geo.containsKey(parent),
+          isTrue,
+          reason: '$key: parent "$parent"',
+        );
         // A building stands in a district, or straight in a location that
         // has no districts (the Spire, the Hollow Court: v1.470).
         final parentLevel = _levels.indexOf(place(parent!)['level'] as String);
-        final skips = record['level'] == 'building' &&
+        final skips =
+            record['level'] == 'building' &&
             place(parent)['level'] == 'location' &&
-            !geo.values.any((p) =>
-                (p as Map<String, dynamic>)['parent'] == parent &&
-                p['level'] == 'district');
-        expect(parentLevel, skips ? level - 2 : level - 1,
-            reason: '$key: parent "$parent" is not one level up');
+            !geo.values.any(
+              (p) =>
+                  (p as Map<String, dynamic>)['parent'] == parent &&
+                  p['level'] == 'district',
+            );
+        expect(
+          parentLevel,
+          skips ? level - 2 : level - 1,
+          reason: '$key: parent "$parent" is not one level up',
+        );
         final path = pathOf(key);
         expect(path.length, skips ? level : level + 1, reason: '$key: $path');
         expect(place(path.last)['level'], 'continent', reason: key);
       }
     });
 
-    test(
-        'a biome only on zones, a ruler only on countries, a kind only on '
+    test('a biome only on zones, a ruler only on countries, a kind only on '
         'locations', () {
       for (final MapEntry(:key, :value) in geo.entries) {
         final record = value as Map<String, dynamic>;
         final level = record['level'];
         expect(record.containsKey('biome'), level == 'zone', reason: key);
         expect(record.containsKey('ruler'), level == 'country', reason: key);
-        expect(record.containsKey('kind'),
-            level == 'location' || level == 'building',
-            reason: key);
+        expect(
+          record.containsKey('kind'),
+          level == 'location' || level == 'building',
+          reason: key,
+        );
         if (level == 'zone') {
-          expect(biomes.containsKey(record['biome']), isTrue,
-              reason: '$key: biome ${record['biome']}');
+          expect(
+            biomes.containsKey(record['biome']),
+            isTrue,
+            reason: '$key: biome ${record['biome']}',
+          );
         }
         if (level == 'country') {
           final ruler = record['ruler'] as String;
-          expect(ruler.isEmpty || factions.containsKey(ruler), isTrue,
-              reason: '$key: ruler $ruler');
+          expect(
+            ruler.isEmpty || factions.containsKey(ruler),
+            isTrue,
+            reason: '$key: ruler $ruler',
+          );
         }
         if (level == 'location') {
           expect(_kinds, contains(record['kind']), reason: key);
@@ -185,8 +201,11 @@ void main() {
       for (final MapEntry(:key, :value) in story.entries) {
         final location = (value as Map<String, dynamic>)['location'];
         expect(location, isA<String>(), reason: '$key has no location');
-        expect(isPlaceToStand(location as String), isTrue,
-            reason: '$key: "$location"');
+        expect(
+          isPlaceToStand(location as String),
+          isTrue,
+          reason: '$key: "$location"',
+        );
       }
     });
 
@@ -202,8 +221,11 @@ void main() {
         for (final scene in landmark.scenes) {
           final location =
               (story[scene] as Map<String, dynamic>)['location'] as String;
-          expect(pathOf(location), contains(home),
-              reason: '${landmark.id}: $scene stands at $location');
+          expect(
+            pathOf(location),
+            contains(home),
+            reason: '${landmark.id}: $scene stands at $location',
+          );
         }
       }
     });
@@ -214,20 +236,27 @@ void main() {
       // placed there, the chase was scored as a journey into the frost.
       for (final scene in ['6001', '6002']) {
         expect(
-            (story[scene] as Map<String, dynamic>)['location'], 'hollow_court',
-            reason: scene);
+          (story[scene] as Map<String, dynamic>)['location'],
+          'hollow_court',
+          reason: scene,
+        );
       }
       // The gate guard is fought below the gate, before the market.
-      expect((story['2021'] as Map<String, dynamic>)['location'],
-          'saltmouth_landward_gate');
+      expect(
+        (story['2021'] as Map<String, dynamic>)['location'],
+        'saltmouth_landward_gate',
+      );
     });
 
     test('every expedition zone happens at a location or a district', () {
       for (final MapEntry(:key, :value) in zones.entries) {
         final location = (value as Map<String, dynamic>)['location'];
         expect(location, isA<String>(), reason: key);
-        expect(isPlaceToStand(location as String), isTrue,
-            reason: '$key: "$location"');
+        expect(
+          isPlaceToStand(location as String),
+          isTrue,
+          reason: '$key: "$location"',
+        );
       }
     });
 
@@ -243,33 +272,44 @@ void main() {
   });
 
   group('biomes.json', () {
-    test('the eleven biomes, each with its fauna, flora, weather and hazards',
-        () {
-      expect(biomes.keys.toSet(), _biomeIds);
-      final hazardIds = <String>{};
-      for (final MapEntry(:key, :value) in biomes.entries) {
-        final biome = value as Map<String, dynamic>;
-        expect(biome['fauna'], hasLength(6), reason: '$key fauna');
-        expect(biome['flora'], hasLength(6), reason: '$key flora');
-        expect(biome['weather'], hasLength(3), reason: '$key weather');
-        expect(biome['hazards'], hasLength(2), reason: '$key hazards');
-        expect(_patterns, contains(biome['pattern']), reason: key);
-        final palette = biome['palette'] as Map<String, dynamic>;
-        for (final colour in ['ground', 'detail', 'accent', 'water']) {
-          expect(palette[colour], matches(RegExp(r'^#[0-9A-Fa-f]{6}$')),
-              reason: '$key palette $colour');
+    test(
+      'the eleven biomes, each with its fauna, flora, weather and hazards',
+      () {
+        expect(biomes.keys.toSet(), _biomeIds);
+        final hazardIds = <String>{};
+        for (final MapEntry(:key, :value) in biomes.entries) {
+          final biome = value as Map<String, dynamic>;
+          expect(biome['fauna'], hasLength(6), reason: '$key fauna');
+          expect(biome['flora'], hasLength(6), reason: '$key flora');
+          expect(biome['weather'], hasLength(3), reason: '$key weather');
+          expect(biome['hazards'], hasLength(2), reason: '$key hazards');
+          expect(_patterns, contains(biome['pattern']), reason: key);
+          final palette = biome['palette'] as Map<String, dynamic>;
+          for (final colour in ['ground', 'detail', 'accent', 'water']) {
+            expect(
+              palette[colour],
+              matches(RegExp(r'^#[0-9A-Fa-f]{6}$')),
+              reason: '$key palette $colour',
+            );
+          }
+          for (final hazard
+              in (biome['hazards'] as List).cast<Map<String, dynamic>>()) {
+            expect(
+              hazardIds.add(hazard['id'] as String),
+              isTrue,
+              reason: '$key: hazard ${hazard['id']} twice',
+            );
+          }
         }
-        for (final hazard
-            in (biome['hazards'] as List).cast<Map<String, dynamic>>()) {
-          expect(hazardIds.add(hazard['id'] as String), isTrue,
-              reason: '$key: hazard ${hazard['id']} twice');
-        }
-      }
-    });
+      },
+    );
 
     test('every text in both languages, with French typography', () {
       void check(
-          String where, Map<String, dynamic> entry, List<String> fields) {
+        String where,
+        Map<String, dynamic> entry,
+        List<String> fields,
+      ) {
         for (final field in fields) {
           for (final name in [field, '${field}_fr']) {
             final text = entry[name] as String? ?? '';
@@ -289,8 +329,11 @@ void main() {
           for (final entry
               in (biome[list] as List).cast<Map<String, dynamic>>()) {
             check('$key.$list.${entry['name']}', entry, ['name', 'note']);
-            expect((entry['note'] as String).length, lessThanOrEqualTo(90),
-                reason: '$key.$list.${entry['name']}: a note is one line');
+            expect(
+              (entry['note'] as String).length,
+              lessThanOrEqualTo(90),
+              reason: '$key.$list.${entry['name']}: a note is one line',
+            );
           }
         }
         for (final entry
@@ -333,8 +376,9 @@ void main() {
           if (biome == null) continue;
           crossed.putIfAbsent(biome.id, () {
             final from = world.locationOfNode(node)?.id;
-            final to =
-                world.locationOfNode(storyData.nodeFor(choice.nextId))?.id;
+            final to = world
+                .locationOfNode(storyData.nodeFor(choice.nextId))
+                ?.id;
             return '${node.id} > ${choice.nextId} ($from > $to)';
           });
         }
@@ -365,9 +409,13 @@ void main() {
       const knownRoadless = [
         'arid_coast', 'desert', 'temperate', 'volcanic', 'jungle', //
       ];
-      expect(roadless, unorderedEquals(knownRoadless),
-          reason: 'lands with hazards off every chapter-2+ journey: '
-              '$roadless; crossed: $crossed');
+      expect(
+        roadless,
+        unorderedEquals(knownRoadless),
+        reason:
+            'lands with hazards off every chapter-2+ journey: '
+            '$roadless; crossed: $crossed',
+      );
       // What the roads do cross, they cross from a real journey.
       for (final id in withHazards) {
         if (knownRoadless.contains(id)) continue;

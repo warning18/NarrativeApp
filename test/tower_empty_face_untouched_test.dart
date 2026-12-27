@@ -53,7 +53,10 @@ void main() {
               final smithed = smithedFaces(raw, session.upgradesOfDie(die));
               final resonant = resonantFaces(smithed, raw: raw);
               final fight = bastionFaces(
-                  resonant, limitedFaceAssignments(raw, assigned, skills), kit);
+                resonant,
+                limitedFaceAssignments(raw, assigned, skills),
+                kit,
+              );
               final bot = bastionFaces(hero.diceFaces, assigned, kit);
               for (var i = 0; i < held.length; i++) {
                 if (!isTowerEmptyFace(held[i], assigned: assigned, index: i)) {
@@ -67,28 +70,34 @@ void main() {
                   ('bot', bot),
                 ]) {
                   if (i >= faces.length || !stillEmpty(faces[i])) {
-                    problems.add('$calling seed $seed '
-                        '${descent ? 'descent' : 'tower'} floor ${run.floor} '
-                        '$die face ${i + 1} ($where): '
-                        '${i < faces.length ? faces[i] : 'missing'}');
+                    problems.add(
+                      '$calling seed $seed '
+                      '${descent ? 'descent' : 'tower'} floor ${run.floor} '
+                      '$die face ${i + 1} ($where): '
+                      '${i < faces.length ? faces[i] : 'missing'}',
+                    );
                   }
                 }
               }
             }
 
             playTowerRun(
-                seed: seed,
-                data: data,
-                professionId: calling,
-                progress: progress,
-                descent: descent,
-                onTable: (run, _) => check(run));
+              seed: seed,
+              data: data,
+              professionId: calling,
+              progress: progress,
+              descent: descent,
+              onTable: (run, _) => check(run),
+            );
           }
         }
       }
     }
-    expect(problems.take(10), isEmpty,
-        reason: '${problems.length} faces written to');
+    expect(
+      problems.take(10),
+      isEmpty,
+      reason: '${problems.length} faces written to',
+    );
     // Not empty-handed: the two callings whose start die holds it.
     expect(seen['warrior'] ?? 0, greaterThan(0), reason: '$seen');
     expect(seen['mage'] ?? 0, greaterThan(0), reason: '$seen');

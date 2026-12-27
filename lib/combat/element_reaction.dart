@@ -18,14 +18,7 @@
 /// - [eclipse] (Light + Void): the hit does [_eclipseBonusShare] more.
 ///
 /// Everything here is pure, like enemy_affix.dart.
-enum ElementReaction {
-  conduct,
-  shatter,
-  firestorm,
-  freeze,
-  sandblast,
-  eclipse,
-}
+enum ElementReaction { conduct, shatter, firestorm, freeze, sandblast, eclipse }
 
 /// How many rounds after the priming hit a partner still springs it: the
 /// same round and the next.
@@ -59,14 +52,17 @@ ElementReaction? reactionBetween(String a, String b) {
 /// The elements still priming an enemy in [round]: [marks] maps an element
 /// to the round it was struck in.
 List<String> activeMarks(Map<String, int> marks, int round) => [
-      for (final entry in marks.entries)
-        if (round - entry.value <= _reactionWindowRounds) entry.key,
-    ]..sort();
+  for (final entry in marks.entries)
+    if (round - entry.value <= _reactionWindowRounds) entry.key,
+]..sort();
 
 /// What a hit of [element] springs on an enemy primed with [marks] in
 /// [round]: the reaction and the element that primed it, or null.
 ({ElementReaction reaction, String primer})? reactionOn(
-    Map<String, int> marks, String element, int round) {
+  Map<String, int> marks,
+  String element,
+  int round,
+) {
   if (element == 'None') return null;
   for (final primer in activeMarks(marks, round)) {
     final reaction = reactionBetween(primer, element);
@@ -91,10 +87,10 @@ int reactionBonus(ElementReaction reaction, int landed) {
 
 /// The share of the hit that reaches every other enemy, or 0.
 double reactionSpreadShare(ElementReaction reaction) => switch (reaction) {
-      ElementReaction.conduct => conductChainShare,
-      ElementReaction.firestorm => _firestormSplashShare,
-      _ => 0.0,
-    };
+  ElementReaction.conduct => conductChainShare,
+  ElementReaction.firestorm => _firestormSplashShare,
+  _ => 0.0,
+};
 
 /// l10n key of the reaction's name.
 String reactionLabelKey(ElementReaction reaction) =>
@@ -114,6 +110,6 @@ const List<String> strikeElements = [
 
 /// The elements that react with [element] (in either order), sorted.
 List<String> reactionPartners(String element) => [
-      for (final other in strikeElements)
-        if (reactionBetween(element, other) != null) other,
-    ]..sort();
+  for (final other in strikeElements)
+    if (reactionBetween(element, other) != null) other,
+]..sort();

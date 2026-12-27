@@ -21,54 +21,65 @@ import 'geography_test.dart' show biomeJson;
 /// The Black Reliquary's gate (6010_gate) and its Dead Heart (6003b): two
 /// landmarks, one city (Saltmouth is one landmark since v1.536), here on a
 /// headland whose roads hold a hazard.
-Geography _world() => Geography.parse(geography: {
-      'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
-      'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
-      'head': {
-        'level': 'zone',
-        'parent': 'coast',
-        'biome': 'arid_coast',
-        'name': 'Headland'
-      },
-      'saltmouth': {
-        'level': 'location',
-        'parent': 'head',
-        'kind': 'city',
-        'name': 'Saltmouth',
-        'landmark': ''
-      },
-      'gate': {
-        'level': 'district',
-        'parent': 'saltmouth',
-        'name': 'Gate',
-        'landmark': 'reliquary'
-      },
-      'heart': {
-        'level': 'district',
-        'parent': 'saltmouth',
-        'name': 'Dead Heart',
-        'landmark': 'heart'
-      },
-    }, biomes: {
-      'arid_coast':
-          biomeJson('Arid coast', 'dunes', hazards: ['sandstorm', 'heat']),
-    });
+Geography _world() => Geography.parse(
+  geography: {
+    'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
+    'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
+    'head': {
+      'level': 'zone',
+      'parent': 'coast',
+      'biome': 'arid_coast',
+      'name': 'Headland',
+    },
+    'saltmouth': {
+      'level': 'location',
+      'parent': 'head',
+      'kind': 'city',
+      'name': 'Saltmouth',
+      'landmark': '',
+    },
+    'gate': {
+      'level': 'district',
+      'parent': 'saltmouth',
+      'name': 'Gate',
+      'landmark': 'reliquary',
+    },
+    'heart': {
+      'level': 'district',
+      'parent': 'saltmouth',
+      'name': 'Dead Heart',
+      'landmark': 'heart',
+    },
+  },
+  biomes: {
+    'arid_coast': biomeJson(
+      'Arid coast',
+      'dunes',
+      hazards: ['sandstorm', 'heat'],
+    ),
+  },
+);
 
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('a walk between districts throws no hazard at autoplay',
-      (tester) async {
+  testWidgets('a walk between districts throws no hazard at autoplay', (
+    tester,
+  ) async {
     late WidgetRef ref;
-    await tester.pumpWidget(ProviderScope(
-      overrides: [geographyProvider.overrideWithValue(_world())],
-      child: Consumer(builder: (context, r, _) {
-        ref = r;
-        return const SizedBox.shrink();
-      }),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [geographyProvider.overrideWithValue(_world())],
+        child: Consumer(
+          builder: (context, r, _) {
+            ref = r;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
     await tester.pump();
     await tester.runAsync(() async {
       // The session's own first load and save must be over before the
@@ -82,8 +93,9 @@ void main() {
       final world = ref.read(geographyProvider);
       expect(isRoadStep('6010_gate', '6003b'), isTrue);
       expect(world.travelsBetween(story, '6010_gate', '6003b'), isFalse);
-      final share =
-          hazardShareFor(world.roadBiome(story, '6010_gate', '6003b'));
+      final share = hazardShareFor(
+        world.roadBiome(story, '6010_gate', '6003b'),
+      );
       expect(share, greaterThan(0));
 
       // Stand at the gate with a history long enough that the landmark
@@ -92,9 +104,11 @@ void main() {
       play.jumpTo('6010_gate');
       final condition = ref.read(chapterConditionProvider);
       var found = false;
-      for (var at = ref.read(storyPlayProvider).history.length;
-          at < 200;
-          at++) {
+      for (
+        var at = ref.read(storyPlayProvider).history.length;
+        at < 200;
+        at++
+      ) {
         if (roadEventFor(
               story: story,
               fromNodeId: '6010_gate',
@@ -116,8 +130,12 @@ void main() {
       expect(ref.read(reachedChapterProvider), greaterThanOrEqualTo(2));
 
       final before = ref.read(playerSessionProvider);
-      final taken = await meetRoadHazard(ref, story,
-          fromNodeId: '6010_gate', toNodeId: '6003b');
+      final taken = await meetRoadHazard(
+        ref,
+        story,
+        fromNodeId: '6010_gate',
+        toNodeId: '6003b',
+      );
       expect(taken, isNull);
       final after = ref.read(playerSessionProvider);
       expect(after.currentHealth, before.currentHealth);

@@ -24,11 +24,12 @@ void main() {
   tearDown(() => towerClanRankOverride = false);
 
   TowerRun start({Map<String, int> favour = const {}}) => towerStart(
-      seed: 4,
-      raceId: 'human',
-      professionId: 'warrior',
-      favour: favour,
-      data: data);
+    seed: 4,
+    raceId: 'human',
+    professionId: 'warrior',
+    favour: favour,
+    data: data,
+  );
 
   test('off by default; the ranks of a favour', () {
     expect(towerClanRankOn, isFalse);
@@ -51,7 +52,8 @@ void main() {
     expect(run.clanRank, isTrue);
     expect(run.clanRanks, {'mire': 3, 'crows': 4});
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.clanRanks, run.clanRanks);
     expect(back.clanRank, isTrue);
   });
@@ -65,7 +67,8 @@ void main() {
 
   test('rank 3: the clan\'s Bargain one cost step lower', () {
     final ranked = start().copyWith(
-        clanRanks: {'dominion': 3, 'crows': 3, 'penitents': 3, 'compact': 3});
+      clanRanks: {'dominion': 3, 'crows': 3, 'penitents': 3, 'compact': 3},
+    );
     final plain = start();
     int cost(TowerRun run, TowerBargainDeal deal, int n) =>
         towerClanBargainCostOf(run, deal, n);
@@ -85,48 +88,67 @@ void main() {
     }
     // Rank 2 is not enough.
     expect(
-        cost(start().copyWith(clanRanks: {'dominion': 2}),
-            TowerBargainDeal.tally, 12),
-        12);
+      cost(
+        start().copyWith(clanRanks: {'dominion': 2}),
+        TowerBargainDeal.tally,
+        12,
+      ),
+      12,
+    );
   });
 
   test('rank 3 with the Compact: the Smith takes nothing, gives as ever', () {
     const floor = 14;
     final base = start().copyWith(
-        floor: floor + 1,
-        store: floor,
-        freshBargains: true,
-        bargainDeals: {floor: TowerBargainDeal.smith.name});
+      floor: floor + 1,
+      store: floor,
+      freshBargains: true,
+      bargainDeals: {floor: TowerBargainDeal.smith.name},
+    );
     final hero = towerHeroOf(base, data);
     final faces = towerSmithDealFacesOf(hero)!;
     final before = hero.ownedDice[faces.die]!;
     for (final (rank, loss) in [(0, towerSmithDealLoss), (3, 0)]) {
       final run = base.copyWith(clanRanks: {if (rank > 0) 'compact': rank});
-      final took =
-          towerTakeFreshBargain(run, data, floor, TowerBargainDeal.smith, true);
+      final took = towerTakeFreshBargain(
+        run,
+        data,
+        floor,
+        TowerBargainDeal.smith,
+        true,
+      );
       expect(took.bargainDeals[floor], endsWith(':$loss'));
       final after = towerHeroOf(took, data).ownedDice[faces.die]!;
-      expect(after[faces.weak]['value'],
-          (before[faces.weak]['value'] as num) - loss,
-          reason: 'rank $rank');
-      expect(after[faces.best]['value'],
-          (before[faces.best]['value'] as num) + towerSmithDealGain);
+      expect(
+        after[faces.weak]['value'],
+        (before[faces.weak]['value'] as num) - loss,
+        reason: 'rank $rank',
+      );
+      expect(
+        after[faces.best]['value'],
+        (before[faces.best]['value'] as num) + towerSmithDealGain,
+      );
     }
     // A record from before (four parts): the usual loss.
-    final old = base.copyWith(bargainTaken: {
-      floor
-    }, bargainDeals: {
-      floor: 'smith:${faces.die}:${faces.weak}:${faces.best}',
-    });
-    expect(towerHeroOf(old, data).ownedDice[faces.die]![faces.weak]['value'],
-        (before[faces.weak]['value'] as num) - towerSmithDealLoss);
+    final old = base.copyWith(
+      bargainTaken: {floor},
+      bargainDeals: {floor: 'smith:${faces.die}:${faces.weak}:${faces.best}'},
+    );
+    expect(
+      towerHeroOf(old, data).ownedDice[faces.die]![faces.weak]['value'],
+      (before[faces.weak]['value'] as num) - towerSmithDealLoss,
+    );
   });
 
   test('rank 4: the clans a climb may start sworn to', () {
     expect(
-        towerClanStartOathsOf({'mire': 4, 'vigil': 5, 'dominion': 3},
-            pool: towerStartClans),
-        ['mire']);
+      towerClanStartOathsOf({
+        'mire': 4,
+        'vigil': 5,
+        'dominion': 3,
+      }, pool: towerStartClans),
+      ['mire'],
+    );
     expect(towerClanStartOathsOf({'mire': 4, 'vigil': 5}), ['vigil', 'mire']);
     expect(towerClanStartOathsOf(const {}), isEmpty);
   });

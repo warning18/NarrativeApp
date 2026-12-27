@@ -32,6 +32,7 @@ import 'skill_fight_harness.dart' show settle;
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
+
 import 'package:narrative_data_app/widgets/spells_panel.dart' show SpellRow;
 
 void main() {
@@ -134,51 +135,66 @@ class _Result {
 /// One floor played on the real fight screen: the hero as it stood on [run]'s
 /// floor with full health, the floor's foes, the naive way (Roll Dice, then
 /// Confirm, until the fight ends). Null when the fight did not end in time.
-Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
-    TowerData data, int seed) async {
+Future<_Result?> _realFight(
+  WidgetTester tester,
+  TowerRun run,
+  TowerFloor floor,
+  TowerData data,
+  int seed,
+) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'tutorial_enabled': false,
   });
   usePhone(tester, const Size(412, 860));
-  final session = towerSessionOf(run, data)
-      .copyWith(currentHealth: towerHeroOf(run, data).maxHealth);
-  await tester.pumpWidget(ProviderScope(
+  final session = towerSessionOf(
+    run,
+    data,
+  ).copyWith(currentHealth: towerHeroOf(run, data).maxHealth);
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(), // a new scope, or the last fight's state is kept
-      overrides: [
-        fightRandomProvider.overrideWithValue(() => Random(seed)),
-      ],
-      child: const MyApp()));
+      overrides: [fightRandomProvider.overrideWithValue(() => Random(seed))],
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
   // The app loads its own session as it starts: the hero is given after.
-  await tester.runAsync(() =>
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-          .read(playerSessionProvider.notifier)
-          .loadSession(session));
+  await tester.runAsync(
+    () =>
+        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
+            .read(playerSessionProvider.notifier)
+            .loadSession(session),
+  );
   await settle(tester);
   final records = <String, Map<String, dynamic>>{
     for (final id in floor.enemyIds)
       id: data.enemies[id] as Map<String, dynamic>,
   };
-  final before =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-          .read(playerSessionProvider);
-  debugPrint('SESSION floor ${floor.floor}: session lvl ${session.level} '
-      'hp ${session.maxHealth}, app has lvl ${before.level} hp '
-      '${before.maxHealth} ${before.professionId}');
+  final before = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  ).read(playerSessionProvider);
+  debugPrint(
+    'SESSION floor ${floor.floor}: session lvl ${session.level} '
+    'hp ${session.maxHealth}, app has lvl ${before.level} hp '
+    '${before.maxHealth} ${before.professionId}',
+  );
   bool? won;
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: floor.enemyIds.first,
-                enemy: records[floor.enemyIds.first]!,
-                additionalEnemyIds: floor.enemyIds.skip(1).toList(),
-                additionalEnemies: {
-                  for (final id in floor.enemyIds.skip(1)) id: records[id]!,
-                },
-                modifiers: floor.modifiersFor(run.professionId),
-              )))
+            enemyId: floor.enemyIds.first,
+            enemy: records[floor.enemyIds.first]!,
+            additionalEnemyIds: floor.enemyIds.skip(1).toList(),
+            additionalEnemies: {
+              for (final id in floor.enemyIds.skip(1)) id: records[id]!,
+            },
+            modifiers: floor.modifiersFor(run.professionId),
+          ),
+        ),
+      )
       .then((v) => won = v)
       .ignore();
   await settle(tester);
@@ -193,9 +209,9 @@ Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
     // A boss beaten opens the clans' offer over the fight: "Victory!" (the
     // screen waits for a tap; the fight is won).
     if (find.textContaining('Victory!').evaluate().isNotEmpty) {
-      final left =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-              .read(playerSessionProvider);
+      final left = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      ).read(playerSessionProvider);
       return _Result(true, left.currentHealth / left.maxHealth);
     }
     // The hero down: the fight is lost (the screen waits for a tap).
@@ -209,22 +225,27 @@ Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
       // the screen allows it (the Reroll button's enabled).
       if (_play != 'naive') {
         final cube = find.byKey(const ValueKey('die_cube_player'));
-        final empty = cube.evaluate().isNotEmpty &&
+        final empty =
+            cube.evaluate().isNotEmpty &&
             tester.widget<Die3D>(cube).fx == DieFx.fizzle;
-        final rollsLeftBtn = find.byWidgetPredicate((w) =>
-            w is OutlinedButton &&
-            w.onPressed != null &&
-            find
-                .descendant(
+        final rollsLeftBtn = find.byWidgetPredicate(
+          (w) =>
+              w is OutlinedButton &&
+              w.onPressed != null &&
+              find
+                  .descendant(
                     of: find.byWidget(w),
-                    matching: find.textContaining('Reroll'))
-                .evaluate()
-                .isNotEmpty);
+                    matching: find.textContaining('Reroll'),
+                  )
+                  .evaluate()
+                  .isNotEmpty,
+        );
         if (empty && rollsLeftBtn.evaluate().isNotEmpty) {
           await tester.tap(rollsLeftBtn.first);
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 10)));
+            () => Future<void>.delayed(const Duration(milliseconds: 10)),
+          );
           continue;
         }
       }
@@ -235,19 +256,23 @@ Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
         // The spells sit behind one button (v2.10.368): open the list, tap the
         // first row it can pay.
         final spells = find.descendant(
-            of: find.byKey(const Key('spells_button')),
-            matching:
-                find.byWidgetPredicate((w) => w is InkWell && w.onTap != null));
+          of: find.byKey(const Key('spells_button')),
+          matching: find.byWidgetPredicate(
+            (w) => w is InkWell && w.onTap != null,
+          ),
+        );
         if (spells.evaluate().isNotEmpty) {
           await tester.tap(spells.first, warnIfMissed: false);
           await tester.pump(const Duration(milliseconds: 400));
-          final rows =
-              find.byWidgetPredicate((w) => w is SpellRow && w.enabled);
+          final rows = find.byWidgetPredicate(
+            (w) => w is SpellRow && w.enabled,
+          );
           if (rows.evaluate().isNotEmpty) {
             await tester.tap(rows.first, warnIfMissed: false);
             await tester.pump(const Duration(milliseconds: 400));
             await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 10)));
+              () => Future<void>.delayed(const Duration(milliseconds: 10)),
+            );
             continue;
           }
           // Nothing to cast: close the list and roll.
@@ -258,21 +283,19 @@ Future<_Result?> _realFight(WidgetTester tester, TowerRun run, TowerFloor floor,
       await tester.tap(roll.first);
     }
     await tester.pump(const Duration(milliseconds: 400));
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
   }
   if (won == null) {
-    debugPrint('STUCK floor ${floor.floor}: ${[
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String t when t.isNotEmpty) t
-    ].take(60).join(' | ')} || buttons: ${[
-      for (final e in find.byType(ButtonStyleButton).evaluate())
-        '${find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate().map((t) => (t.widget as Text).data).join('/')}:${(e.widget as ButtonStyleButton).enabled}'
-    ]}');
+    debugPrint(
+      'STUCK floor ${floor.floor}: ${[for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(60).join(' | ')} || buttons: ${[for (final e in find.byType(ButtonStyleButton).evaluate()) '${find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate().map((t) => (t.widget as Text).data).join('/')}:${(e.widget as ButtonStyleButton).enabled}']}',
+    );
     return null;
   }
-  final left =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)))
-          .read(playerSessionProvider);
+  final left = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  ).read(playerSessionProvider);
   return _Result(won!, left.currentHealth / left.maxHealth);
 }

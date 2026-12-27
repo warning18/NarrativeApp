@@ -10,12 +10,14 @@ import 'package:narrative_data_app/data/journey_map.dart';
 import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/journey_fx.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 final _fx = find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter is JourneyFxPainter);
+  (w) => w is CustomPaint && w.painter is JourneyFxPainter,
+);
 
 Future<ProviderContainer> _openJourney(WidgetTester tester) async {
   mockTts();
@@ -46,29 +48,29 @@ void main() {
       JourneyWeather weather = JourneyWeather.ash,
       List<JourneyFxStep> steps = const [
         JourneyFxStep(
-            centre: Offset(60, 120),
-            kind: JourneyStepKind.fight,
-            colour: Color(0xFFAA3333),
-            locked: false,
-            row: 0),
+          centre: Offset(60, 120),
+          kind: JourneyStepKind.fight,
+          colour: Color(0xFFAA3333),
+          locked: false,
+          row: 0,
+        ),
       ],
       int? selected,
       (Offset, double)? rattle,
       ValueNotifier<double>? time,
-    }) =>
-        JourneyFxPainter(
-          time: time ?? clock,
-          steps: steps,
-          here: here,
-          hereRadius: 26,
-          stepRadius: 22,
-          mark: const Color(0xFF102030),
-          fog: const Color(0xFFEEEEEE),
-          weather: weather,
-          weatherColour: const Color(0xFF8FC3CF),
-          selected: selected,
-          rattle: rattle,
-        );
+    }) => JourneyFxPainter(
+      time: time ?? clock,
+      steps: steps,
+      here: here,
+      hereRadius: 26,
+      stepRadius: 22,
+      mark: const Color(0xFF102030),
+      fog: const Color(0xFFEEEEEE),
+      weather: weather,
+      weatherColour: const Color(0xFF8FC3CF),
+      selected: selected,
+      rattle: rattle,
+    );
     final same = painter();
     // The same fields, the same clock: the ticks redraw it, a rebuild
     // need not.
@@ -77,24 +79,31 @@ void main() {
     expect(painter(here: const Offset(41, 300)).shouldRepaint(same), isTrue);
     expect(painter(weather: JourneyWeather.rain).shouldRepaint(same), isTrue);
     expect(painter(selected: 0).shouldRepaint(same), isTrue);
-    expect(painter(rattle: (const Offset(60, 120), 1.5)).shouldRepaint(same),
-        isTrue);
+    expect(
+      painter(rattle: (const Offset(60, 120), 1.5)).shouldRepaint(same),
+      isTrue,
+    );
     expect(painter(steps: const []).shouldRepaint(same), isTrue);
     expect(
-        painter(steps: const [
+      painter(
+        steps: const [
           JourneyFxStep(
-              centre: Offset(60, 120),
-              kind: JourneyStepKind.fight,
-              colour: Color(0xFFAA3333),
-              locked: true,
-              row: 0),
-        ]).shouldRepaint(same),
-        isTrue);
+            centre: Offset(60, 120),
+            kind: JourneyStepKind.fight,
+            colour: Color(0xFFAA3333),
+            locked: true,
+            row: 0,
+          ),
+        ],
+      ).shouldRepaint(same),
+      isTrue,
+    );
     expect(painter(time: ValueNotifier<double>(0)).shouldRepaint(same), isTrue);
   });
 
-  testWidgets('the effects run only while the Journey tab is on screen',
-      (tester) async {
+  testWidgets('the effects run only while the Journey tab is on screen', (
+    tester,
+  ) async {
     final container = await _openJourney(tester);
     void show(int tab) =>
         container.read(homeTabIndexProvider.notifier).state = tab;
@@ -108,8 +117,10 @@ void main() {
     await settleApp(tester);
     expect(_fx, findsOneWidget);
     // Picking a step and a shut way's rattle don't get in the way.
-    await tester.tap(find.byKey(const ValueKey('journey_step_2')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const ValueKey('journey_step_2')),
+      warnIfMissed: false,
+    );
     await tester.pump(const Duration(milliseconds: 500));
     expect(tester.takeException(), isNull);
     show(1);

@@ -32,8 +32,11 @@ class _Play {
 final _skip = find.byKey(const Key('tower_tap_skip'));
 
 Future<_Play> _playHand(WidgetTester tester, {required bool tapping}) async {
-  final fight =
-      await openFoesFight(tester, floor: foesPlainFloor, ambush: false);
+  final fight = await openFoesFight(
+    tester,
+    floor: foesPlainFloor,
+    ambush: false,
+  );
   final play = _Play();
   // The foes throw first; the board is then the player's.
   await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll to tap');
@@ -56,8 +59,11 @@ Future<_Play> _playHand(WidgetTester tester, {required bool tapping}) async {
   for (var i = 0; i < 200; i++) {
     final now = fight.look();
     if (now.decision) break;
-    expect(_skip, findsNothing,
-        reason: 'the landing beat before Reroll and Confirm is never skipped');
+    expect(
+      _skip,
+      findsNothing,
+      reason: 'the landing beat before Reroll and Confirm is never skipped',
+    );
     await tester.pump(foesStep);
     play.toDecision++;
   }
@@ -94,77 +100,96 @@ void main() {
   });
 
   testWidgets(
-      'a tap lands the hero\'s dice and plays the blows to their numbers; '
-      'the landing beat and the results stay', (tester) async {
-    final calm = await _playHand(tester, tapping: false);
-    final tapped = await _playHand(tester, tapping: true);
-    final report = 'untouched: faced ${calm.toFaced}, decision '
-        '${calm.toDecision}, foes ${calm.toFoes}; tapped: faced '
-        '${tapped.toFaced}, decision ${tapped.toDecision}, foes '
-        '${tapped.toFoes} (${tapped.skipTaps} taps)';
-    expect(tapped.skipTaps, greaterThan(0), reason: report);
-    // The throw is cut short.
-    expect(tapped.toFaced, lessThan(calm.toFaced), reason: report);
-    // The beat before Reroll and Confirm is as long as untouched.
-    expect((tapped.toDecision - calm.toDecision).abs(), lessThanOrEqualTo(1),
-        reason: report);
-    // The blows end well before they would untouched.
-    expect(tapped.toFoes, lessThan(calm.toFoes - 10), reason: report);
-    // The same blows: every health line reads the same.
-    expect(tapped.bars, calm.bars, reason: report);
-    expect(calm.bars, isNotEmpty);
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    'a tap lands the hero\'s dice and plays the blows to their numbers; '
+    'the landing beat and the results stay',
+    (tester) async {
+      final calm = await _playHand(tester, tapping: false);
+      final tapped = await _playHand(tester, tapping: true);
+      final report =
+          'untouched: faced ${calm.toFaced}, decision '
+          '${calm.toDecision}, foes ${calm.toFoes}; tapped: faced '
+          '${tapped.toFaced}, decision ${tapped.toDecision}, foes '
+          '${tapped.toFoes} (${tapped.skipTaps} taps)';
+      expect(tapped.skipTaps, greaterThan(0), reason: report);
+      // The throw is cut short.
+      expect(tapped.toFaced, lessThan(calm.toFaced), reason: report);
+      // The beat before Reroll and Confirm is as long as untouched.
+      expect(
+        (tapped.toDecision - calm.toDecision).abs(),
+        lessThanOrEqualTo(1),
+        reason: report,
+      );
+      // The blows end well before they would untouched.
+      expect(tapped.toFoes, lessThan(calm.toFoes - 10), reason: report);
+      // The same blows: every health line reads the same.
+      expect(tapped.bars, calm.bars, reason: report);
+      expect(calm.bars, isNotEmpty);
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets(
-      'the effects layer: a skip lands every blow waiting or playing now, '
-      'with its number', (tester) async {
-    final controller = CombatVfxController();
-    final hero = GlobalKey(), foe = GlobalKey();
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Stack(children: [
-        Positioned(
-            left: 20,
-            top: 300,
-            width: 80,
-            height: 80,
-            child: SizedBox(key: hero)),
-        Positioned(
-            left: 220,
-            top: 100,
-            width: 80,
-            height: 80,
-            child: SizedBox(key: foe)),
-        Positioned.fill(child: CombatVfxLayer(controller: controller)),
-      ]),
-    ));
-    final landed = <String>[];
-    controller.addCueListener((c) => landed.add(c.target == foe ? 'foe' : '?'));
-    // Two blows: one now, one a second and a half later (the Tower's next
-    // action).
-    controller.play(
+    'the effects layer: a skip lands every blow waiting or playing now, '
+    'with its number',
+    (tester) async {
+      final controller = CombatVfxController();
+      final hero = GlobalKey(), foe = GlobalKey();
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            children: [
+              Positioned(
+                left: 20,
+                top: 300,
+                width: 80,
+                height: 80,
+                child: SizedBox(key: hero),
+              ),
+              Positioned(
+                left: 220,
+                top: 100,
+                width: 80,
+                height: 80,
+                child: SizedBox(key: foe),
+              ),
+              Positioned.fill(child: CombatVfxLayer(controller: controller)),
+            ],
+          ),
+        ),
+      );
+      final landed = <String>[];
+      controller.addCueListener(
+        (c) => landed.add(c.target == foe ? 'foe' : '?'),
+      );
+      // Two blows: one now, one a second and a half later (the Tower's next
+      // action).
+      controller.play(
         style: VfxStyle.slash,
         target: foe,
         source: hero,
         text: '-4',
-        textKind: VfxTextKind.damage);
-    controller.play(
+        textKind: VfxTextKind.damage,
+      );
+      controller.play(
         style: VfxStyle.slash,
         target: foe,
         source: hero,
         delayMs: 1500,
         text: '-6',
-        textKind: VfxTextKind.damage);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(landed, isEmpty, reason: 'nothing has landed yet');
-    controller.skipToImpact();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
-    expect(landed, ['foe', 'foe'], reason: 'both blows land at the tap');
-    // Their numbers still play out (the beat queue waits for them).
-    expect(controller.busy, isTrue);
-    await tester.pump(const Duration(seconds: 2));
-    expect(controller.busy, isFalse);
-  });
+        textKind: VfxTextKind.damage,
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(landed, isEmpty, reason: 'nothing has landed yet');
+      controller.skipToImpact();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(landed, ['foe', 'foe'], reason: 'both blows land at the tap');
+      // Their numbers still play out (the beat queue waits for them).
+      expect(controller.busy, isTrue);
+      await tester.pump(const Duration(seconds: 2));
+      expect(controller.busy, isFalse);
+    },
+  );
 }

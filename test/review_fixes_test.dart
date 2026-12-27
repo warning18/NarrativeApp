@@ -28,7 +28,7 @@ Future<PlayerSessionNotifier> _notifierWith(Map<String, dynamic> json) async {
 StoryData _loadStory() {
   for (final path in [
     'assets/Cleaned_Narrative_DAG.json',
-    '../assets/Cleaned_Narrative_DAG.json'
+    '../assets/Cleaned_Narrative_DAG.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -37,7 +37,9 @@ StoryData _loadStory() {
       return StoryData({
         for (final entry in decoded.entries)
           entry.key: StoryNode.fromJson(
-              entry.key, entry.value as Map<String, dynamic>),
+            entry.key,
+            entry.value as Map<String, dynamic>,
+          ),
       });
     }
   }
@@ -60,23 +62,29 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('one copy, one wearer', () {
-    test('a single copy worn by the player cannot also go on an ally',
-        () async {
-      final notifier = await _notifierWith({
-        'inventoryItemIds': ['lance'],
-        'recruitedAllies': [
-          {'companionId': 'kelda', 'currentHealth': 50},
-        ],
-      });
-      await notifier.equipItem('lance', slot: 'Weapon', items: _items);
-      expect(notifier.state.equippedItemIds, ['lance']);
-      expect(notifier.state.freeCopiesOf('lance', wearerId: 'kelda'), 0);
+    test(
+      'a single copy worn by the player cannot also go on an ally',
+      () async {
+        final notifier = await _notifierWith({
+          'inventoryItemIds': ['lance'],
+          'recruitedAllies': [
+            {'companionId': 'kelda', 'currentHealth': 50},
+          ],
+        });
+        await notifier.equipItem('lance', slot: 'Weapon', items: _items);
+        expect(notifier.state.equippedItemIds, ['lance']);
+        expect(notifier.state.freeCopiesOf('lance', wearerId: 'kelda'), 0);
 
-      await notifier.equipAllyItem('kelda', 'lance',
-          slot: 'Weapon', items: _items);
-      expect(notifier.state.recruitedAllies.single.equippedItemIds, isEmpty);
-      expect(notifier.state.wearersOf('lance'), [playerWearerId]);
-    });
+        await notifier.equipAllyItem(
+          'kelda',
+          'lance',
+          slot: 'Weapon',
+          items: _items,
+        );
+        expect(notifier.state.recruitedAllies.single.equippedItemIds, isEmpty);
+        expect(notifier.state.wearersOf('lance'), [playerWearerId]);
+      },
+    );
 
     test('a second copy can be worn by an ally', () async {
       final notifier = await _notifierWith({
@@ -86,8 +94,12 @@ void main() {
           {'companionId': 'kelda', 'currentHealth': 50},
         ],
       });
-      await notifier.equipAllyItem('kelda', 'lance',
-          slot: 'Weapon', items: _items);
+      await notifier.equipAllyItem(
+        'kelda',
+        'lance',
+        slot: 'Weapon',
+        items: _items,
+      );
       expect(notifier.state.recruitedAllies.single.equippedItemIds, ['lance']);
       expect(notifier.state.wearersOf('lance'), [playerWearerId, 'kelda']);
     });
@@ -112,8 +124,13 @@ void main() {
   group('tomes', () {
     test('a bought tome is read on the spot, not carried', () async {
       final notifier = await _notifierWith({'gold': 500});
-      await notifier.buyItem('last_lantern', 'tome_of_mastery', 200, 1,
-          item: _items['tome_of_mastery'] as Map<String, dynamic>);
+      await notifier.buyItem(
+        'last_lantern',
+        'tome_of_mastery',
+        200,
+        1,
+        item: _items['tome_of_mastery'] as Map<String, dynamic>,
+      );
       expect(notifier.state.gold, 300);
       // A Tome of Mastery brings an offer from the clans (v1.194).
       expect(notifier.state.pendingOffers.single.source, OfferSource.tome);
@@ -125,12 +142,16 @@ void main() {
         'inventoryItemIds': ['tome_of_insight'],
       });
       await notifier.readTome(
-          'tome_of_insight', _items['tome_of_insight'] as Map<String, dynamic>);
+        'tome_of_insight',
+        _items['tome_of_insight'] as Map<String, dynamic>,
+      );
       expect(notifier.state.statPoints, 1);
       expect(notifier.state.inventoryItemIds, isEmpty);
       // A second read does nothing: the copy is gone.
       await notifier.readTome(
-          'tome_of_insight', _items['tome_of_insight'] as Map<String, dynamic>);
+        'tome_of_insight',
+        _items['tome_of_insight'] as Map<String, dynamic>,
+      );
       expect(notifier.state.statPoints, 1);
     });
   });
@@ -150,10 +171,11 @@ void main() {
       expect(resume, isNot(StoryRepository.startNodeId));
       final startChoices = story.nodeFor(StoryRepository.startNodeId)!.choices;
       expect(
-          startChoices
-              .where((c) => c.opensCharacterCreation)
-              .map((c) => c.nextId),
-          contains(resume));
+        startChoices
+            .where((c) => c.opensCharacterCreation)
+            .map((c) => c.nextId),
+        contains(resume),
+      );
     });
 
     test('a place of the open chapters has no way onward but the roads', () {
@@ -162,22 +184,26 @@ void main() {
       for (final id in ['3005', '5010', '6010', '7100']) {
         final place = story.nodeFor(id)!;
         expect(
-            place.choices
-                .where((c) => !isLocalChoice(c, place.id, story))
-                .map((c) => c.nextId),
-            isEmpty,
-            reason: id);
+          place.choices
+              .where((c) => !isLocalChoice(c, place.id, story))
+              .map((c) => c.nextId),
+          isEmpty,
+          reason: id,
+        );
       }
       final wharf = story.nodeFor('2015')!;
       expect(
-          wharf.choices
-              .where((c) => !isLocalChoice(c, wharf.id, story))
-              .map((c) => c.nextId),
-          containsAll(['2010_crane', '2010_liora']));
+        wharf.choices
+            .where((c) => !isLocalChoice(c, wharf.id, story))
+            .map((c) => c.nextId),
+        containsAll(['2010_crane', '2010_liora']),
+      );
       // The three ways past Vane are one step in (v1.581): the hub's
       // "Deal with Vane at the gate" opens a scene that holds them.
-      expect(story.nodeFor('2015_vane')!.choices.map((c) => c.nextId),
-          containsAll(['2030', '2040', '2011']));
+      expect(
+        story.nodeFor('2015_vane')!.choices.map((c) => c.nextId),
+        containsAll(['2030', '2040', '2011']),
+      );
     });
   });
 
@@ -185,8 +211,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final zones =
-        await container.read(gameDbProvider(zonesSchema).notifier).whenLoaded();
+    final zones = await container
+        .read(gameDbProvider(zonesSchema).notifier)
+        .whenLoaded();
     expect(zones, contains('z_beyond_the_tear'));
   });
 }

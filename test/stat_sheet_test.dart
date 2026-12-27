@@ -15,6 +15,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/skills_radar_card.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -37,37 +38,45 @@ Future<void> _settle(WidgetTester tester) =>
     settleRounds(tester, rounds: 3, realMs: 50);
 
 void main() {
-  testWidgets('the popin: the number, what a point does, where it comes from',
-      (tester) async {
+  testWidgets('the popin: the number, what a point does, where it comes from', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     if (Platform.environment['UX_SHOTS'] != null) await loadAppFonts();
     usePhone(tester, const Size(360, 760));
 
-    await tester.pumpWidget(ProviderScope(
-      child: RepaintBoundary(
-        key: _shotKey,
-        child: MaterialApp(
-          theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-          home: const Scaffold(
-            body: SingleChildScrollView(child: SkillsRadarCard()),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(
+          key: _shotKey,
+          child: MaterialApp(
+            theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+            home: const Scaffold(
+              body: SingleChildScrollView(child: SkillsRadarCard()),
+            ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'ranger',
-          'dexterity': 16,
-          'statSources': {
-            'pick:duelist': {'dexterity': 2},
-            'pick:hunter': {'dexterity': 1},
-            'patron:open_hand': {'dexterity': 1},
-          },
-        })));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'ranger',
+              'dexterity': 16,
+              'statSources': {
+                'pick:duelist': {'dexterity': 2},
+                'pick:hunter': {'dexterity': 1},
+                'patron:open_hand': {'dexterity': 1},
+              },
+            }),
+          ),
+    );
     await _settle(tester);
 
     // Nothing is open; the radar says it can be tapped.
@@ -79,17 +88,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('stat_sheet_dexterity')), findsOneWidget);
     // The exact number, the session's.
-    expect(tester.widget<Text>(find.byKey(const Key('stat_sheet_value'))).data,
-        '16');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('stat_sheet_value'))).data,
+      '16',
+    );
     // What a point does for a ranger: damage and dodge.
-    final does =
-        tester.widget<Text>(find.byKey(const Key('stat_sheet_effects'))).data!;
+    final does = tester
+        .widget<Text>(find.byKey(const Key('stat_sheet_effects')))
+        .data!;
     expect(does, allOf(contains('damage'), contains('dodge')));
     // Where it comes from: the picks add up their paths, the patron's gift is
     // the Open Hand's, and the rows add up to the number.
     expect(find.byKey(const Key('stat_src_pick')), findsOneWidget);
-    expect(find.text('+3'), findsOneWidget,
-        reason: 'two picks and one: the picks line is +3');
+    expect(
+      find.text('+3'),
+      findsOneWidget,
+      reason: 'two picks and one: the picks line is +3',
+    );
     expect(find.byKey(const Key('stat_src_patron')), findsOneWidget);
     expect(find.text('The Open Hand'), findsOneWidget);
     await _shot(tester, 'stat-sheet-dex-en');
@@ -98,17 +113,20 @@ void main() {
     // French, and the narrowest phone.
     await tester.tapAt(const Offset(180, 20));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     tester.view.physicalSize = const Size(320, 640);
     await _settle(tester);
     await tester.tap(find.text('DEX'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const Key('stat_sheet_dexterity')), findsOneWidget);
     expect(
-        tester.widget<Text>(find.byKey(const Key('stat_sheet_effects'))).data,
-        startsWith('Chaque point'));
+      tester.widget<Text>(find.byKey(const Key('stat_sheet_effects'))).data,
+      startsWith('Chaque point'),
+    );
     await _shot(tester, 'stat-sheet-dex-fr-320');
     expect(tester.takeException(), isNull);
   });

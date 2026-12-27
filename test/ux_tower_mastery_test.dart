@@ -46,25 +46,39 @@ void main() {
   tearDown(() => towerMasteryOverride = null);
 
   // A lost climb of the human mage, floor 12: 11 floors, a Warden, a boss.
-  TowerRun ended({bool on = false}) =>
-      towerStart(seed: 3, raceId: 'human', professionId: 'mage', data: data)
-          .copyWith(floor: 12, status: TowerStatus.dead, mastery: on);
+  TowerRun ended({bool on = false}) => towerStart(
+    seed: 3,
+    raceId: 'human',
+    professionId: 'mage',
+    data: data,
+  ).copyWith(floor: 12, status: TowerStatus.dead, mastery: on);
 
   Future<GlobalKey> openEnd(
-      WidgetTester tester, TowerRun run, int pointsAfter) async {
+    WidgetTester tester,
+    TowerRun run,
+    int pointsAfter,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 1000));
-    final progress = const TowerProgress()
-        .copyWith(marks: 31, bestFloor: 12, mastery: {'mage': pointsAfter});
+    final progress = const TowerProgress().copyWith(
+      marks: 31,
+      bestFloor: 12,
+      mastery: {'mage': pointsAfter},
+    );
     final b = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: b,
-            child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                home: TowerEndScreen(run: run, progress: progress)))));
+          key: b,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerEndScreen(run: run, progress: progress),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 14, realMs: 20);
     // The numbers are folded under Details (the end screen is one screen).
     await tester.tap(find.byKey(const Key('tower_end_details')));
@@ -72,8 +86,9 @@ void main() {
     return b;
   }
 
-  testWidgets('the end screen: points, a rank-up seal, the title',
-      (tester) async {
+  testWidgets('the end screen: points, a rank-up seal, the title', (
+    tester,
+  ) async {
     final run = ended();
     final earned = towerMasteryPointsOf(run);
     expect(earned, 18);
@@ -92,8 +107,9 @@ void main() {
     await shot(tester, b, 'mastery_end_off_360');
   });
 
-  testWidgets('the end screen with the switch on: epithet and the die line',
-      (tester) async {
+  testWidgets('the end screen with the switch on: epithet and the die line', (
+    tester,
+  ) async {
     final run = ended(on: true);
     // Rank 2 reached on this climb: the die opens.
     await openEnd(tester, run, 75 + 3);
@@ -101,8 +117,9 @@ void main() {
     expect(find.byKey(const Key('tower_mastery_epithet')), findsNothing);
   });
 
-  testWidgets('the end screen with the switch on: rank 3 gives the epithet',
-      (tester) async {
+  testWidgets('the end screen with the switch on: rank 3 gives the epithet', (
+    tester,
+  ) async {
     final b = await openEnd(tester, ended(on: true), 140 + 18);
     expect(find.byKey(const Key('tower_mastery_epithet')), findsOneWidget);
     expect(find.text('Who kept a flame'), findsOneWidget);
@@ -113,11 +130,16 @@ void main() {
     await openEnd(tester, ended(on: true), 287 + 18);
     expect(find.byKey(const Key('tower_mastery_opens_look')), findsOneWidget);
     expect(
-        find.text('A new look is yours: weapon and banner.'), findsOneWidget);
+      find.text('A new look is yours: weapon and banner.'),
+      findsOneWidget,
+    );
   });
 
-  Future<GlobalKey> openChoice(WidgetTester tester, int points,
-      {bool? masteryOn}) async {
+  Future<GlobalKey> openChoice(
+    WidgetTester tester,
+    int points, {
+    bool? masteryOn,
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     // Calling mastery is a rule of the game since v2.10.197; [masteryOn]
@@ -131,19 +153,27 @@ void main() {
     final b = GlobalKey();
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: RepaintBoundary(
-            key: b,
-            child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                home: TowerNight(
-                    child:
-                        RaceProfessionScreen(onChosen: (_, __) async {}))))));
+          key: b,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerNight(
+              child: RaceProfessionScreen(onChosen: (_, __) async {}),
+            ),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 12, realMs: 20);
     // The record: the mage's points.
-    container.read(towerProvider.notifier).state = AsyncData(TowerState(
-        progress: const TowerProgress().copyWith(mastery: {'mage': points})));
+    container.read(towerProvider.notifier).state = AsyncData(
+      TowerState(
+        progress: const TowerProgress().copyWith(mastery: {'mage': points}),
+      ),
+    );
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     // The callings: cleric, mage ...
@@ -153,8 +183,9 @@ void main() {
     return b;
   }
 
-  testWidgets('the hero choice: the strip, the die locked, no accent yet',
-      (tester) async {
+  testWidgets('the hero choice: the strip, the die locked, no accent yet', (
+    tester,
+  ) async {
     towerMasteryOverride = true;
     final b = await openChoice(tester, 30);
     expect(find.byKey(const Key('tower_mastery_strip_mage')), findsOneWidget);
@@ -164,8 +195,9 @@ void main() {
     await shot(tester, b, 'mastery_choice_locked_360');
   });
 
-  testWidgets('the hero choice at rank 4: the die is open, the accent shows',
-      (tester) async {
+  testWidgets('the hero choice at rank 4: the die is open, the accent shows', (
+    tester,
+  ) async {
     towerMasteryOverride = true;
     final b = await openChoice(tester, 310);
     expect(find.byKey(const Key('tower_mastery_die_locked')), findsNothing);

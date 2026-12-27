@@ -16,46 +16,56 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 import 'support/pump.dart';
 
 FoeDieFace _strike(int damage) => FoeDieFace(
-    skillId: '',
-    intent: EnemyIntent.attack,
-    category: MoveCategory.attack,
-    damage: damage,
-    element: '');
+  skillId: '',
+  intent: EnemyIntent.attack,
+  category: MoveCategory.attack,
+  damage: damage,
+  element: '',
+);
 FoeDieFace _windup(int damage) => FoeDieFace(
-    skillId: 'heavy',
-    intent: EnemyIntent.attack,
-    category: MoveCategory.charge,
-    damage: damage,
-    element: '');
+  skillId: 'heavy',
+  intent: EnemyIntent.attack,
+  category: MoveCategory.charge,
+  damage: damage,
+  element: '',
+);
 
-FoeDieView _view(TelegraphTier tier,
-        {bool locked = false,
-        bool live = false,
-        bool broken = false,
-        FoeDieFace? next}) =>
-    foeDieViewOf(
-        enemyKey: 'e0',
-        enemyId: 'rat',
-        tier: tier,
-        faces: locked
-            ? [_windup(18)]
-            : [_strike(4), _strike(4), _windup(18), _strike(4)],
-        landed: locked ? 0 : 0,
-        targetId: 'hero',
-        locked: locked,
-        live: live,
-        broken: broken,
-        next: next);
+FoeDieView _view(
+  TelegraphTier tier, {
+  bool locked = false,
+  bool live = false,
+  bool broken = false,
+  FoeDieFace? next,
+}) => foeDieViewOf(
+  enemyKey: 'e0',
+  enemyId: 'rat',
+  tier: tier,
+  faces: locked
+      ? [_windup(18)]
+      : [_strike(4), _strike(4), _windup(18), _strike(4)],
+  landed: locked ? 0 : 0,
+  targetId: 'hero',
+  locked: locked,
+  live: live,
+  broken: broken,
+  next: next,
+);
 
 void main() {
-  testWidgets('the icon, the tray and the pop-in follow the read',
-      (tester) async {
+  testWidgets('the icon, the tray and the pop-in follow the read', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 800));
     Future<void> show(Widget w) async {
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: ProviderContainer(),
-          child: MaterialApp(home: Scaffold(body: Center(child: w)))));
+          child: MaterialApp(
+            home: Scaffold(body: Center(child: w)),
+          ),
+        ),
+      );
       await tester.pump();
     }
 
@@ -68,19 +78,28 @@ void main() {
       (TelegraphTier.full, 'Strike −4'),
     ]) {
       await show(FoeDieChip(view: _view(tier)));
-      expect(find.text('?'), tier.index < 2 ? findsOneWidget : findsNothing,
-          reason: '$tier');
       expect(
-          find.text('Strike −4'), text == null ? findsNothing : findsOneWidget,
-          reason: '$tier');
+        find.text('?'),
+        tier.index < 2 ? findsOneWidget : findsNothing,
+        reason: '$tier',
+      );
+      expect(
+        find.text('Strike −4'),
+        text == null ? findsNothing : findsOneWidget,
+        reason: '$tier',
+      );
     }
     await show(FoeDieChip(view: _view(TelegraphTier.full, locked: true)));
     expect(find.text('Wind-up −18'), findsOneWidget);
     expect(find.text('releases next'), findsOneWidget);
-    await show(FoeDieChip(
-        view: _view(TelegraphTier.full, locked: true, broken: true)));
-    expect(find.text('releases next'), findsNothing,
-        reason: 'a broken charge is no warning any more');
+    await show(
+      FoeDieChip(view: _view(TelegraphTier.full, locked: true, broken: true)),
+    );
+    expect(
+      find.text('releases next'),
+      findsNothing,
+      reason: 'a broken charge is no warning any more',
+    );
     // A foe rolled at its own turn (the iron golem): "?" whatever the read.
     await show(FoeDieChip(view: _view(TelegraphTier.full, live: true)));
     expect(find.text('?'), findsOneWidget);
@@ -94,14 +113,21 @@ void main() {
     expect(find.text('Strike −4'), findsNothing);
 
     // The pop-in: all of it at full, "?" for the rest below.
-    await show(Consumer(
+    await show(
+      Consumer(
         builder: (context, ref, _) => TextButton(
-            key: const Key('open'),
-            onPressed: () => showFoeDieDetail(context, ref,
-                view: _view(TelegraphTier.full, next: _windup(18)),
-                foeName: 'Brine Jack',
-                targetName: (id) => 'You'),
-            child: const Text('open'))));
+          key: const Key('open'),
+          onPressed: () => showFoeDieDetail(
+            context,
+            ref,
+            view: _view(TelegraphTier.full, next: _windup(18)),
+            foeName: 'Brine Jack',
+            targetName: (id) => 'You',
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('foe_die_detail_e0')), findsOneWidget);
@@ -113,14 +139,21 @@ void main() {
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
 
-    await show(Consumer(
+    await show(
+      Consumer(
         builder: (context, ref, _) => TextButton(
-            key: const Key('open'),
-            onPressed: () => showFoeDieDetail(context, ref,
-                view: _view(TelegraphTier.none),
-                foeName: 'Brine Jack',
-                targetName: (id) => 'You'),
-            child: const Text('open'))));
+          key: const Key('open'),
+          onPressed: () => showFoeDieDetail(
+            context,
+            ref,
+            view: _view(TelegraphTier.none),
+            foeName: 'Brine Jack',
+            targetName: (id) => 'You',
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Brine Jack · ?'), findsOneWidget);

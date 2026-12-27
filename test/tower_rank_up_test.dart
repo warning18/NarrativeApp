@@ -30,6 +30,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -37,8 +38,12 @@ import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final start =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+  final start = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   final hero = towerHeroOf(start, data);
   final onDie = hero.diceSkillAssignments.values.first;
 
@@ -55,16 +60,19 @@ void main() {
       );
 
   // A skill the hero has not learned, one the warrior may take.
-  final newSkill = (data.skills.entries
-          .where((e) =>
-              !hero.unlockedSkillIds.contains(e.key) &&
-              (e.value as Map)['manaCost'] == null &&
-              ((e.value as Map)['restrictedProfessionID'] ?? '') == '' &&
-              ((e.value as Map)['requiredSkillID'] ?? '') == '')
-          .map((e) => e.key)
-          .toList()
-        ..sort())
-      .first;
+  final newSkill =
+      (data.skills.entries
+              .where(
+                (e) =>
+                    !hero.unlockedSkillIds.contains(e.key) &&
+                    (e.value as Map)['manaCost'] == null &&
+                    ((e.value as Map)['restrictedProfessionID'] ?? '') == '' &&
+                    ((e.value as Map)['requiredSkillID'] ?? '') == '',
+              )
+              .map((e) => e.key)
+              .toList()
+            ..sort())
+          .first;
 
   group('which card a skill becomes', () {
     test('a skill with a free face stays a skill', () {
@@ -110,38 +118,43 @@ void main() {
     double score(String id) =>
         simSkillScore(data.skills[id] as Map<String, dynamic>);
     // The skills that fight from a face (no mana skill), best first.
-    final fighting = [
-      for (final MapEntry(:key, :value) in data.skills.entries)
-        if (value is Map<String, dynamic> &&
-            ((value['damageMultiplier'] as num?) ?? 1) > 0)
-          key,
-    ]..sort((a, b) {
-        final byScore = score(b).compareTo(score(a));
-        return byScore != 0 ? byScore : a.compareTo(b);
-      });
+    final fighting =
+        [
+          for (final MapEntry(:key, :value) in data.skills.entries)
+            if (value is Map<String, dynamic> &&
+                ((value['damageMultiplier'] as num?) ?? 1) > 0)
+              key,
+        ]..sort((a, b) {
+          final byScore = score(b).compareTo(score(a));
+          return byScore != 0 ? byScore : a.compareTo(b);
+        });
     // The best of them not learned, the rest learned: the die is full, its
     // faces held by the next best, and the best outranks every one of them
     // (with no tier, it would push the weakest off its face).
     final stronger = fighting.first;
     final full = hero.copy()..unlockedSkillIds.addAll(fighting.skip(1));
     towerApplyReward(
-        full, TowerReward(TowerRewardKind.skill, id: fighting.last), data);
+      full,
+      TowerReward(TowerRewardKind.skill, id: fighting.last),
+      data,
+    );
     final placedIds = full.diceSkillAssignments.values.toSet();
-    final weakest = (placedIds.toList()
-          ..sort((a, b) => score(a).compareTo(score(b))))
-        .first;
-    TowerHeroView view(
-            {Set<String>? unlocked, Map<String, int> tiers = const {}}) =>
-        TowerHeroView(
-          raceId: 'human',
-          professionId: 'warrior',
-          health: 30,
-          maxHealth: 30,
-          unlockedSkillIds: unlocked ?? full.unlockedSkillIds,
-          diceFaces: full.diceFaces,
-          diceSkillAssignments: full.diceSkillAssignments,
-          skillTiers: tiers,
-        );
+    final weakest =
+        (placedIds.toList()..sort((a, b) => score(a).compareTo(score(b))))
+            .first;
+    TowerHeroView view({
+      Set<String>? unlocked,
+      Map<String, int> tiers = const {},
+    }) => TowerHeroView(
+      raceId: 'human',
+      professionId: 'warrior',
+      health: 30,
+      maxHealth: 30,
+      unlockedSkillIds: unlocked ?? full.unlockedSkillIds,
+      diceFaces: full.diceFaces,
+      diceSkillAssignments: full.diceSkillAssignments,
+      skillTiers: tiers,
+    );
 
     test('the die is full and the stronger skill outranks it', () {
       expect(placedIds.length, full.diceFaces.where(isOpenSkillFace).length);
@@ -153,12 +166,18 @@ void main() {
       // The control: with no tier the weakest gives its face up.
       final plain = full.copy();
       towerApplyReward(
-          plain, TowerReward(TowerRewardKind.skill, id: stronger), data);
+        plain,
+        TowerReward(TowerRewardKind.skill, id: stronger),
+        data,
+      );
       expect(plain.diceSkillAssignments.values, isNot(contains(weakest)));
       // Ranked once, it keeps its face.
       final ranked = full.copy()..skillTiers[weakest] = 1;
       towerApplyReward(
-          ranked, TowerReward(TowerRewardKind.skill, id: stronger), data);
+        ranked,
+        TowerReward(TowerRewardKind.skill, id: stronger),
+        data,
+      );
       expect(ranked.diceSkillAssignments.values, contains(weakest));
     });
 
@@ -191,40 +210,48 @@ void main() {
       expect(towerRankUpFor(stronger, view(), data.skills), isNull);
     });
 
-    test('over a batch, every skill ranked up is still on the die at the end',
-        () {
-      for (final progress in [const TowerProgress(), towerAllUnlocked]) {
-        for (var seed = 1; seed <= 40; seed++) {
-          final run = playTowerRun(
+    test(
+      'over a batch, every skill ranked up is still on the die at the end',
+      () {
+        for (final progress in [const TowerProgress(), towerAllUnlocked]) {
+          for (var seed = 1; seed <= 40; seed++) {
+            final run = playTowerRun(
               seed: seed,
               data: data,
               progress: progress,
-              events: towerEventsLive);
-          final end = towerHeroOf(run, data);
-          final onEnd = end.diceSkillAssignments.values.toSet();
-          final open = end.diceFaces.where(isOpenSkillFace).length;
-          final ranked = {
-            for (final card in run.taken.values)
-              if (card.kind == TowerRewardKind.rankUp) card.id,
-          };
-          // Each ranked skill is on the die at the end, or the die rolled
-          // (the bot's choice) has fewer open faces than the skills ranked,
-          // every one of them holding a ranked skill.
-          if (ranked.difference(onEnd).isNotEmpty) {
-            expect(onEnd.length, open, reason: 'seed $seed: a face left');
-            expect(ranked.containsAll(onEnd), isTrue,
-                reason: 'seed $seed: an unranked skill took a ranked face');
+              events: towerEventsLive,
+            );
+            final end = towerHeroOf(run, data);
+            final onEnd = end.diceSkillAssignments.values.toSet();
+            final open = end.diceFaces.where(isOpenSkillFace).length;
+            final ranked = {
+              for (final card in run.taken.values)
+                if (card.kind == TowerRewardKind.rankUp) card.id,
+            };
+            // Each ranked skill is on the die at the end, or the die rolled
+            // (the bot's choice) has fewer open faces than the skills ranked,
+            // every one of them holding a ranked skill.
+            if (ranked.difference(onEnd).isNotEmpty) {
+              expect(onEnd.length, open, reason: 'seed $seed: a face left');
+              expect(
+                ranked.containsAll(onEnd),
+                isTrue,
+                reason: 'seed $seed: an unranked skill took a ranked face',
+              );
+            }
           }
         }
-      }
-    });
+      },
+    );
   });
 
   group('the fallback: nothing on the die to raise', () {
     test('every skill on the die at the last tier: the skill card stays', () {
-      final maxed = view(tiers: {
-        for (final id in hero.diceSkillAssignments.values) id: maxSkillTier,
-      });
+      final maxed = view(
+        tiers: {
+          for (final id in hero.diceSkillAssignments.values) id: maxSkillTier,
+        },
+      );
       expect(towerRankUpFor(newSkill, maxed, data.skills), isNull);
     });
 
@@ -244,24 +271,29 @@ void main() {
     });
   });
 
-  test('a rank-up taken raises the tier, up to the last, and the fight sees it',
-      () {
-    // One card a floor: floors 1 to 4 each took a rank-up (one past the
-    // last tier).
-    final run = start.copyWith(floor: maxSkillTier + 2, taken: {
-      ...start.taken,
-      for (var f = 1; f <= maxSkillTier + 1; f++)
-        f: TowerReward(TowerRewardKind.rankUp, id: onDie),
-    });
-    expect(run.heightCleared, maxSkillTier + 1);
-    final ranked = towerHeroOf(run, data);
-    expect(ranked.skillTiers[onDie], maxSkillTier);
-    expect(towerSessionOf(run, data).skillTiers[onDie], maxSkillTier);
-    // The copy the rebuild keeps has its own tiers.
-    final copy = ranked.copy()..skillTiers[onDie] = 0;
-    expect(ranked.skillTiers[onDie], maxSkillTier);
-    expect(copy.skillTiers[onDie], 0);
-  });
+  test(
+    'a rank-up taken raises the tier, up to the last, and the fight sees it',
+    () {
+      // One card a floor: floors 1 to 4 each took a rank-up (one past the
+      // last tier).
+      final run = start.copyWith(
+        floor: maxSkillTier + 2,
+        taken: {
+          ...start.taken,
+          for (var f = 1; f <= maxSkillTier + 1; f++)
+            f: TowerReward(TowerRewardKind.rankUp, id: onDie),
+        },
+      );
+      expect(run.heightCleared, maxSkillTier + 1);
+      final ranked = towerHeroOf(run, data);
+      expect(ranked.skillTiers[onDie], maxSkillTier);
+      expect(towerSessionOf(run, data).skillTiers[onDie], maxSkillTier);
+      // The copy the rebuild keeps has its own tiers.
+      final copy = ranked.copy()..skillTiers[onDie] = 0;
+      expect(ranked.skillTiers[onDie], maxSkillTier);
+      expect(copy.skillTiers[onDie], 0);
+    },
+  );
 
   test('a rank-up card is saved and read back', () {
     const card = TowerReward(TowerRewardKind.rankUp, id: 'heavy_attack');
@@ -269,29 +301,36 @@ void main() {
   });
 
   test('the bot takes a rank-up as it takes a skill', () {
-    final run = start.copyWith(status: TowerStatus.choosing, offer: [
-      const TowerReward(TowerRewardKind.spell, id: 'x'),
-      TowerReward(TowerRewardKind.rankUp, id: onDie),
-    ]);
+    final run = start.copyWith(
+      status: TowerStatus.choosing,
+      offer: [
+        const TowerReward(TowerRewardKind.spell, id: 'x'),
+        TowerReward(TowerRewardKind.rankUp, id: onDie),
+      ],
+    );
     expect(towerBotChoice(run, clans: data.clans), 1);
   });
 
   // The card as the player reads it, on the cards of a won floor.
   final shots = Platform.environment['UX_SHOTS'];
-  testWidgets('the rank-up card on the offer screen, English and French',
-      (tester) async {
+  testWidgets('the rank-up card on the offer screen, English and French', (
+    tester,
+  ) async {
     // The app's fonts: the card's words at their real width.
     await tester.runAsync(loadAppFonts);
     for (final (lang, width) in [
       (AppLanguage.en, 412.0),
-      (AppLanguage.fr, 360.0)
+      (AppLanguage.fr, 360.0),
     ]) {
       mockTts();
-      final run = start.copyWith(status: TowerStatus.choosing, offer: [
-        TowerReward(TowerRewardKind.rankUp, id: onDie),
-        if (data.dice.containsKey('flame_die'))
-          const TowerReward(TowerRewardKind.die, id: 'flame_die'),
-      ]);
+      final run = start.copyWith(
+        status: TowerStatus.choosing,
+        offer: [
+          TowerReward(TowerRewardKind.rankUp, id: onDie),
+          if (data.dice.containsKey('flame_die'))
+            const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+        ],
+      );
       SharedPreferences.setMockInitialValues({
         'app_language': lang.name,
         'tower_run_v1': jsonEncode(run.toJson()),
@@ -302,35 +341,42 @@ void main() {
       addTearDown(container.dispose);
       await container.read(appLanguageProvider.notifier).setLanguage(lang);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerFloorScreen()),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerFloorScreen(),
+            ),
+          ),
         ),
-      ));
+      );
       Future<void> settle([int n = 30]) =>
           settleRounds(tester, rounds: n, realMs: 20);
 
       // The localized tables load in the background: wait for the cards.
-      for (var i = 0;
-          i < 20 &&
-              find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
-              find.byType(LevelUpScreen).evaluate().isEmpty &&
-              find.byKey(const Key('loot_sheet_take')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 20 &&
+            find.byKey(const Key('tower_card_0')).evaluate().isEmpty &&
+            find.byType(LevelUpScreen).evaluate().isEmpty &&
+            find.byKey(const Key('loot_sheet_take')).evaluate().isEmpty;
+        i++
+      ) {
         await settle(5);
       }
       // The Level Up and the spoils, in whichever order they open (the
       // Tower's tables load a little longer since the clans' offers read
       // the clans' tables too), until the cards show.
-      for (var i = 0;
-          i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 4 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+        i++
+      ) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();
@@ -348,16 +394,23 @@ void main() {
       // repeated in full under the row.
       final kind = fr ? 'Amélioration' : 'Upgrade';
       expect(
-          find.byWidgetPredicate(
-              (w) => w is Text && w.data?.toLowerCase() == kind.toLowerCase()),
-          findsOneWidget);
+        find.byWidgetPredicate(
+          (w) => w is Text && w.data?.toLowerCase() == kind.toLowerCase(),
+        ),
+        findsOneWidget,
+      );
       expect(
-          find.textContaining(fr ? 'Rang 1 à 2' : 'Rank 1 to 2'), findsWidgets);
+        find.textContaining(fr ? 'Rang 1 à 2' : 'Rank 1 to 2'),
+        findsWidgets,
+      );
       expect(
-          find.textContaining(fr
+        find.textContaining(
+          fr
               ? 'Plus de face libre sur votre dé'
-              : 'No free face left on your die'),
-          findsWidgets);
+              : 'No free face left on your die',
+        ),
+        findsWidgets,
+      );
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {

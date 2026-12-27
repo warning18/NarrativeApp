@@ -22,12 +22,12 @@ void main() {
 
   test('the climb keeps it in its save; an old save plays as before', () {
     final run = towerStart(
-            seed: 7,
-            raceId: 'human',
-            professionId: 'warrior',
-            clanId: '',
-            data: towerDataFromAssets())
-        .copyWith(upperSlope: true);
+      seed: 7,
+      raceId: 'human',
+      professionId: 'warrior',
+      clanId: '',
+      data: towerDataFromAssets(),
+    ).copyWith(upperSlope: true);
     expect(TowerRun.fromJson(run.toJson()).upperSlope, isTrue);
     final old = run.toJson()..remove('upperSlope');
     expect(TowerRun.fromJson(old).upperSlope, isFalse);

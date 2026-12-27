@@ -14,12 +14,16 @@ final DbSchema questsSchema = DbSchema(
     FieldSchema(key: 'questID', label: 'Quest ID', type: FieldType.text),
     FieldSchema(key: 'questName', label: 'Quest Name', type: FieldType.text),
     FieldSchema(
-        key: 'questName_fr', label: 'Quest Name (FR)', type: FieldType.text),
+      key: 'questName_fr',
+      label: 'Quest Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'chapter',
+      label: 'Chapter',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
       key: 'category',
       label: 'Category',
@@ -33,7 +37,8 @@ final DbSchema questsSchema = DbSchema(
       label: 'Clan (its plate, display only)',
       type: FieldType.reference,
       referenceSchemaId: 'factions',
-      help: 'The look of the quest\'s plate. The rules read the faction, '
+      help:
+          'The look of the quest\'s plate. The rules read the faction, '
           'not this.',
     ),
     FieldSchema(key: 'difficulty', label: 'Difficulty', type: FieldType.text),
@@ -45,20 +50,21 @@ final DbSchema questsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'objectives',
-      label:
-          'Objectives [{description, type: [Kill, Gather, Talk, Reach], targetEnemyID (or targetEnemyIDs, any of which counts; countFromAccept: only kills after the quest is taken), targetItemID, targetNPCName, targetNPCID (npcs.json id, for Talk gating), requiredAmount}]',
+      label: 'Objectives [{description, type: [Kill, Gather, Talk, Reach], targetEnemyID (or targetEnemyIDs, any of which counts; countFromAccept: only kills after the quest is taken), targetItemID, targetNPCName, targetNPCID (npcs.json id, for Talk gating), requiredAmount}]',
       type: FieldType.json,
     ),
     FieldSchema(
-        key: 'rewardGold',
-        label: 'Reward Gold',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'rewardGold',
+      label: 'Reward Gold',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'rewardXP',
-        label: 'Reward XP',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'rewardXP',
+      label: 'Reward XP',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'rewardItemID',
       label: 'Reward Item ID',
@@ -95,40 +101,42 @@ final DbSchema questsSchema = DbSchema(
       type: FieldType.text,
     ),
     FieldSchema(
-        key: 'npcDialogueText',
-        label: 'NPC Dialogue Text',
-        type: FieldType.multilineText),
+      key: 'npcDialogueText',
+      label: 'NPC Dialogue Text',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'npcDialogueText_fr',
-        label: 'NPC Dialogue Text (FR)',
-        type: FieldType.multilineText),
+      key: 'npcDialogueText_fr',
+      label: 'NPC Dialogue Text (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'requiredGold',
-        label: 'Required Gold',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'requiredGold',
+      label: 'Required Gold',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'requiredFlags',
-        label: 'Required Flags',
-        type: FieldType.stringList),
+      key: 'requiredFlags',
+      label: 'Required Flags',
+      type: FieldType.stringList,
+    ),
     FieldSchema(
       key: 'questChoices',
-      label:
-          'Quest Choices [{buttonText, goldModifier, alignmentModifier, nextEventID, lockedText}]',
+      label: 'Quest Choices [{buttonText, goldModifier, alignmentModifier, nextEventID, lockedText}]',
       type: FieldType.json,
     ),
     FieldSchema(
       key: 'turnInChoices',
-      label:
-          'Turn-in Choices [{choiceText, choiceText_fr, rewardGold, alignmentChange, flag, approvalMods: {companionId|*: n}, resultText, resultText_fr, politics: {standing: {faction: n}, marks: {subclan: friend|foe}} (applied once at turn-in, v1.204)}]',
+      label: 'Turn-in Choices [{choiceText, choiceText_fr, rewardGold, alignmentChange, flag, approvalMods: {companionId|*: n}, resultText, resultText_fr, politics: {standing: {faction: n}, marks: {subclan: friend|foe}} (applied once at turn-in, v1.204)}]',
       type: FieldType.json,
     ),
     FieldSchema(
-        key: 'detourEligible',
-        label:
-            'Can be offered by a random detour or expedition (off for a quest with its own giver in a town, v1.204)',
-        type: FieldType.boolean,
-        defaultValue: true),
+      key: 'detourEligible',
+      label: 'Can be offered by a random detour or expedition (off for a quest with its own giver in a town, v1.204)',
+      type: FieldType.boolean,
+      defaultValue: true,
+    ),
     _visualAssetFieldSchema('quests'),
   ],
 );
@@ -144,35 +152,44 @@ final DbSchema shopsSchema = DbSchema(
     FieldSchema(key: 'shopID', label: 'Shop ID', type: FieldType.text),
     FieldSchema(key: 'shopName', label: 'Shop Name', type: FieldType.text),
     FieldSchema(
-        key: 'shopName_fr', label: 'Shop Name (FR)', type: FieldType.text),
+      key: 'shopName_fr',
+      label: 'Shop Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'shopDescription',
-        label: 'Shop Description',
-        type: FieldType.multilineText),
+      key: 'shopDescription',
+      label: 'Shop Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'shopDescription_fr',
-        label: 'Shop Description (FR)',
-        type: FieldType.multilineText),
+      key: 'shopDescription_fr',
+      label: 'Shop Description (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'minChapter',
-        label: 'First chapter it can turn up on a detour or expedition',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'minChapter',
+      label: 'First chapter it can turn up on a detour or expedition',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
-        key: 'detourEligible',
-        label: 'Can turn up on a detour or expedition (off for house shops)',
-        type: FieldType.boolean,
-        defaultValue: true),
+      key: 'detourEligible',
+      label: 'Can turn up on a detour or expedition (off for house shops)',
+      type: FieldType.boolean,
+      defaultValue: true,
+    ),
     FieldSchema(
-        key: 'unlockLevel',
-        label: 'Unlock Level',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'unlockLevel',
+      label: 'Unlock Level',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
-        key: 'buildCost',
-        label: 'Build Cost',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'buildCost',
+      label: 'Build Cost',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'initialStock',
       label: 'Initial Stock',
@@ -181,7 +198,8 @@ final DbSchema shopsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'stockQuantities',
-      label: 'Stock Quantities {itemID: quantity} — how many units of each '
+      label:
+          'Stock Quantities {itemID: quantity} — how many units of each '
           'Initial Stock item this shop has to sell (missing entries default '
           'to 1). Sold-out items stop being purchasable; stock never '
           'replenishes.',
@@ -204,7 +222,8 @@ final DbSchema shopsSchema = DbSchema(
       label: 'Faction',
       type: FieldType.reference,
       referenceSchemaId: 'factions',
-      help: 'The faction the shop belongs to, if any: its prices follow '
+      help:
+          'The faction the shop belongs to, if any: its prices follow '
           'the character\'s standing with them (+40% Hostile ... -25% '
           'Sworn), and it won\'t trade with someone it hunts.',
     ),
@@ -215,46 +234,59 @@ final DbSchema shopsSchema = DbSchema(
       referenceSchemaId: 'items',
     ),
     FieldSchema(
-        key: 'stockDraw',
-        label: 'Stock Draw — how many of the pool are on the shelf each '
-            'chapter (0: the whole pool)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'stockDraw',
+      label:
+          'Stock Draw — how many of the pool are on the shelf each '
+          'chapter (0: the whole pool)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(key: 'keeperName', label: 'Keeper', type: FieldType.text),
     FieldSchema(
-        key: 'keeperName_fr', label: 'Keeper (FR)', type: FieldType.text),
+      key: 'keeperName_fr',
+      label: 'Keeper (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'keeperLine',
-        label: 'Keeper\'s line (Unknown or Known standing, or no faction)',
-        type: FieldType.multilineText),
+      key: 'keeperLine',
+      label: 'Keeper\'s line (Unknown or Known standing, or no faction)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLine_fr',
-        label: 'Keeper\'s line (FR)',
-        type: FieldType.multilineText),
+      key: 'keeperLine_fr',
+      label: 'Keeper\'s line (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineWary',
-        label: 'Keeper\'s line when Wary or Hostile',
-        type: FieldType.multilineText),
+      key: 'keeperLineWary',
+      label: 'Keeper\'s line when Wary or Hostile',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineWary_fr',
-        label: 'Keeper\'s line when Wary or Hostile (FR)',
-        type: FieldType.multilineText),
+      key: 'keeperLineWary_fr',
+      label: 'Keeper\'s line when Wary or Hostile (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineTrusted',
-        label: 'Keeper\'s line when Trusted',
-        type: FieldType.multilineText),
+      key: 'keeperLineTrusted',
+      label: 'Keeper\'s line when Trusted',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineTrusted_fr',
-        label: 'Keeper\'s line when Trusted (FR)',
-        type: FieldType.multilineText),
+      key: 'keeperLineTrusted_fr',
+      label: 'Keeper\'s line when Trusted (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineSworn',
-        label: 'Keeper\'s line when Sworn',
-        type: FieldType.multilineText),
+      key: 'keeperLineSworn',
+      label: 'Keeper\'s line when Sworn',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'keeperLineSworn_fr',
-        label: 'Keeper\'s line when Sworn (FR)',
-        type: FieldType.multilineText),
+      key: 'keeperLineSworn_fr',
+      label: 'Keeper\'s line when Sworn (FR)',
+      type: FieldType.multilineText,
+    ),
     _visualAssetFieldSchema('shops'),
   ],
 );
@@ -268,13 +300,20 @@ final DbSchema companionsSchema = DbSchema(
   visualAssetField: 'visualAsset',
   fields: [
     FieldSchema(
-        key: 'companionID', label: 'Companion ID', type: FieldType.text),
+      key: 'companionID',
+      label: 'Companion ID',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'companionName', label: 'Companion Name', type: FieldType.text),
+      key: 'companionName',
+      label: 'Companion Name',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'companionName_fr',
-        label: 'Companion Name (FR)',
-        type: FieldType.text),
+      key: 'companionName_fr',
+      label: 'Companion Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'raceId',
       label: 'Race',
@@ -301,8 +340,7 @@ final DbSchema companionsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'requiredHouseId',
-      label:
-          'Required House ID (empty = joins active party unconditionally, still subject to capacity)',
+      label: 'Required House ID (empty = joins active party unconditionally, still subject to capacity)',
       type: FieldType.reference,
       referenceSchemaId: 'houses',
     ),
@@ -437,24 +475,31 @@ final DbSchema housesSchema = DbSchema(
     ),
     FieldSchema(key: 'houseName', label: 'House Name', type: FieldType.text),
     FieldSchema(
-        key: 'houseName_fr', label: 'House Name (FR)', type: FieldType.text),
+      key: 'houseName_fr',
+      label: 'House Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'buildCost',
-        label: 'Build Cost (Gold)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'buildCost',
+      label: 'Build Cost (Gold)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'materialCost',
-        label: 'Build materials {itemId: count}',
-        type: FieldType.json),
+      key: 'materialCost',
+      label: 'Build materials {itemId: count}',
+      type: FieldType.json,
+    ),
     FieldSchema(
       key: 'companionHealthBonus',
       label:
@@ -495,19 +540,18 @@ final DbSchema housesSchema = DbSchema(
       label: 'Roll power (camp_rolls.dart)',
       type: FieldType.enumeration,
       enumOptions: ['reroll', 'banish', 'raise'],
-      help: 'The power it gives over the stat pick and the clans\' offer: '
+      help:
+          'The power it gives over the stat pick and the clans\' offer: '
           'reroll the set, banish a card for some draws, raise a card.',
     ),
     FieldSchema(
       key: 'requiredFlags',
-      label:
-          'Required Flags (all must be set to build; a zone\'s rewardFlag gates on clearing that zone)',
+      label: 'Required Flags (all must be set to build; a zone\'s rewardFlag gates on clearing that zone)',
       type: FieldType.stringList,
     ),
     FieldSchema(
       key: 'unlockedByFlags',
-      label:
-          'Unlocked By Flags (any one set opens it, whatever the required flags)',
+      label: 'Unlocked By Flags (any one set opens it, whatever the required flags)',
       type: FieldType.stringList,
     ),
     FieldSchema(
@@ -529,23 +573,30 @@ final DbSchema achievementsSchema = DbSchema(
   visualAssetField: 'visualAsset',
   fields: [
     FieldSchema(
-        key: 'achievementID', label: 'Achievement ID', type: FieldType.text),
+      key: 'achievementID',
+      label: 'Achievement ID',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'achievementName',
-        label: 'Achievement Name',
-        type: FieldType.text),
+      key: 'achievementName',
+      label: 'Achievement Name',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'achievementName_fr',
-        label: 'Achievement Name (FR)',
-        type: FieldType.text),
+      key: 'achievementName_fr',
+      label: 'Achievement Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     _visualAssetFieldSchema('achievements'),
   ],
 );
@@ -561,20 +612,26 @@ final DbSchema npcsSchema = DbSchema(
     FieldSchema(key: 'npcID', label: 'NPC ID', type: FieldType.text),
     FieldSchema(key: 'npcName', label: 'NPC Name', type: FieldType.text),
     FieldSchema(
-        key: 'npcName_fr', label: 'NPC Name (FR)', type: FieldType.text),
+      key: 'npcName_fr',
+      label: 'NPC Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'chapter',
+      label: 'Chapter',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (French)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (French)',
+      type: FieldType.multilineText,
+    ),
     // The People codex (v1.204, see people_codex.dart): who they are and
     // where they are met.
     FieldSchema(key: 'role', label: 'Role', type: FieldType.text),
@@ -596,11 +653,15 @@ final DbSchema npcsSchema = DbSchema(
       enumOptions: _npcKindOptions,
     ),
     FieldSchema(
-        key: 'want', label: 'What they want', type: FieldType.multilineText),
+      key: 'want',
+      label: 'What they want',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'want_fr',
-        label: 'What they want (FR)',
-        type: FieldType.multilineText),
+      key: 'want_fr',
+      label: 'What they want (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'metNodes',
       label: 'Met in scenes (node ids: visiting one reveals them)',
@@ -618,16 +679,15 @@ final DbSchema npcsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'requiredFlag',
-      label:
-          'Required Flag (legacy records only, with no metNodes/metFlags/shopId: empty = always discoverable)',
+      label: 'Required Flag (legacy records only, with no metNodes/metFlags/shopId: empty = always discoverable)',
       type: FieldType.text,
     ),
     FieldSchema(
       key: 'states',
-      label:
-          'What passed between you [{flag, andFlags, unlessFlags, conditions, line, line_fr}], shown in order when held',
+      label: 'What passed between you [{flag, andFlags, unlessFlags, conditions, line, line_fr}], shown in order when held',
       type: FieldType.json,
-      help: 'flag held, andFlags all held, unlessFlags none held. '
+      help:
+          'flag held, andFlags all held, unlessFlags none held. '
           'conditions (optional, v1.210): a politicsIf map (standingAtLeast '
           '{faction: n}, standingAtMost, marks {sub-clan: friend}, claim, '
           'rungAtLeast...) that must hold too; flag may then be "" (no flag '
@@ -659,22 +719,23 @@ final DbSchema chaptersSchema = DbSchema(
   fields: [
     FieldSchema(key: 'chapterID', label: 'Chapter ID', type: FieldType.text),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter (places and zones with this chapter belong to it)',
-        type: FieldType.integer,
-        defaultValue: 3),
+      key: 'chapter',
+      label: 'Chapter (places and zones with this chapter belong to it)',
+      type: FieldType.integer,
+      defaultValue: 3,
+    ),
     FieldSchema(key: 'label', label: 'Label', type: FieldType.text),
     FieldSchema(key: 'label_fr', label: 'Label (FR)', type: FieldType.text),
     FieldSchema(key: 'title', label: 'Title', type: FieldType.text),
     FieldSchema(key: 'title_fr', label: 'Title (FR)', type: FieldType.text),
     FieldSchema(
-        key: 'campNodeId',
-        label: 'Camp scene (the story stands here while the chapter is open)',
-        type: FieldType.text),
+      key: 'campNodeId',
+      label: 'Camp scene (the story stands here while the chapter is open)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'activityGoal',
-      label:
-          'Activity goal (expeditions cleared and things done in the chapter\'s places before the main quest opens)',
+      label: 'Activity goal (expeditions cleared and things done in the chapter\'s places before the main quest opens)',
       type: FieldType.integer,
       defaultValue: 6,
     ),
@@ -684,32 +745,40 @@ final DbSchema chaptersSchema = DbSchema(
       type: FieldType.stringList,
     ),
     FieldSchema(
-        key: 'mainQuestTitle', label: 'Main quest title', type: FieldType.text),
+      key: 'mainQuestTitle',
+      label: 'Main quest title',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'mainQuestTitle_fr',
-        label: 'Main quest title (FR)',
-        type: FieldType.text),
+      key: 'mainQuestTitle_fr',
+      label: 'Main quest title (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'mainQuestHint',
-        label: 'Main quest hint (shown while it is shut)',
-        type: FieldType.multilineText),
+      key: 'mainQuestHint',
+      label: 'Main quest hint (shown while it is shut)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'mainQuestHint_fr',
-        label: 'Main quest hint (FR)',
-        type: FieldType.multilineText),
+      key: 'mainQuestHint_fr',
+      label: 'Main quest hint (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'recommendedLevel',
-        label:
-            'Recommended level (shown before setting out for this chapter; empty for none)',
-        type: FieldType.integer),
+      key: 'recommendedLevel',
+      label: 'Recommended level (shown before setting out for this chapter; empty for none)',
+      type: FieldType.integer,
+    ),
     FieldSchema(
-        key: 'recommendedLevelNote',
-        label: 'Recommended level note (said when the party is under it)',
-        type: FieldType.multilineText),
+      key: 'recommendedLevelNote',
+      label: 'Recommended level note (said when the party is under it)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'recommendedLevelNote_fr',
-        label: 'Recommended level note (FR)',
-        type: FieldType.multilineText),
+      key: 'recommendedLevelNote_fr',
+      label: 'Recommended level note (FR)',
+      type: FieldType.multilineText,
+    ),
   ],
 );
 
@@ -735,7 +804,8 @@ final DbSchema companionRemarksSchema = DbSchema(
       label: 'When they say it',
       type: FieldType.enumeration,
       enumOptions: remarkTriggerOptions,
-      help: 'kindApproved / kindDisapproved: a kind deed they like / '
+      help:
+          'kindApproved / kindDisapproved: a kind deed they like / '
           'dislike. cruelApproved, cruelDisapproved, profitApproved, '
           'profitDisapproved: the same for cruelty and for gold earned. '
           'approved / disapproved: a scene\'s own reaction. checkPassed, '
@@ -746,7 +816,8 @@ final DbSchema companionRemarksSchema = DbSchema(
       key: 'choiceKey',
       label: 'Story choice',
       type: FieldType.text,
-      help: 'Only with the trigger "choice": a flag the choice sets, or '
+      help:
+          'Only with the trigger "choice": a flag the choice sets, or '
           'nodeId#index (the choice\'s place in its scene, counting from 0).',
     ),
     FieldSchema(
@@ -765,7 +836,8 @@ final DbSchema companionRemarksSchema = DbSchema(
       key: 'lines_fr',
       label: 'Lines (French)',
       type: FieldType.stringList,
-      help: 'In the same order as the English. « vous » to the player, '
+      help:
+          'In the same order as the English. « vous » to the player, '
           'nothing that agrees with the player\'s gender. Left empty, the '
           'English is used.',
     ),
@@ -785,11 +857,15 @@ final DbSchema intriguesSchema = DbSchema(
     FieldSchema(key: 'name', label: 'Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(
-        key: 'premise', label: 'Premise', type: FieldType.multilineText),
+      key: 'premise',
+      label: 'Premise',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'premise_fr',
-        label: 'Premise (FR)',
-        type: FieldType.multilineText),
+      key: 'premise_fr',
+      label: 'Premise (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'factions',
       label: 'Factions involved',
@@ -800,7 +876,8 @@ final DbSchema intriguesSchema = DbSchema(
       key: 'stages',
       label: 'Stages [{stage, chapter, text, text_fr, npcId}]',
       type: FieldType.json,
-      help: 'Six: Clue, Hook, Turn, Reveal, Crisis, Choice. The story '
+      help:
+          'Six: Clue, Hook, Turn, Reveal, Crisis, Choice. The story '
           'marks the one reached with the flag intrigue_<id>_stage_<n>. '
           'npcId (optional, v1.210): the person at that stage, an npcs.json '
           'id; shown beside the stage once reached and on their page.',
@@ -809,7 +886,8 @@ final DbSchema intriguesSchema = DbSchema(
       key: 'outcomes',
       label: 'Outcomes [{name, name_fr, effects, npcId}]',
       type: FieldType.json,
-      help: 'effects: [{"faction": "vigil", "delta": 25}, {"subclan": '
+      help:
+          'effects: [{"faction": "vigil", "delta": 25}, {"subclan": '
           '"inquisition", "mark": "foe"}, {"note": "...", "note_fr": '
           '"..."}]. npcId (optional, v1.210): the person the outcome turns '
           'on, an npcs.json id.',
@@ -834,7 +912,8 @@ final DbSchema politicsEventsSchema = DbSchema(
       key: 'trigger',
       label: 'Trigger {chapter, day, flag}',
       type: FieldType.json,
-      help: 'Every key given must hold: chapter (the chapter reached is at '
+      help:
+          'Every key given must hold: chapter (the chapter reached is at '
           'least it), day (the story\'s day is at least it), flag or flags '
           '(held), notFlags. A list of triggers fires on any. None: only '
           'a story choice\'s "event" or Edit Mode fires it.',
@@ -849,7 +928,8 @@ final DbSchema politicsEventsSchema = DbSchema(
       key: 'variants',
       label: 'Variants [{conditions, effects, news, news_fr}]',
       type: FieldType.json,
-      help: 'The first whose conditions hold fires; the last is the '
+      help:
+          'The first whose conditions hold fires; the last is the '
           'default. conditions: flags, notFlags, chapterAtLeast, '
           'standingAtLeast {faction: n}, standingAtMost, relationAtLeast '
           '{"a|b": step}, relationAtMost, marks {sub-clan: friend}. effects: '

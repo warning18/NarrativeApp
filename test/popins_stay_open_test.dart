@@ -10,20 +10,20 @@ import 'package:narrative_data_app/widgets/detail_dialog.dart';
 import 'package:narrative_data_app/widgets/stat_sheet.dart';
 
 Widget _host(void Function(BuildContext) open) => ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => Center(
-              child: GestureDetector(
-                key: const Key('held'),
-                onLongPress: () => open(context),
-                child: const SizedBox(width: 120, height: 60, child: Text('x')),
-              ),
-            ),
+  child: MaterialApp(
+    home: Scaffold(
+      body: Builder(
+        builder: (context) => Center(
+          child: GestureDetector(
+            key: const Key('held'),
+            onLongPress: () => open(context),
+            child: const SizedBox(width: 120, height: 60, child: Text('x')),
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 Future<void> _frames(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
@@ -32,8 +32,9 @@ Future<void> _frames(WidgetTester tester) async {
 }
 
 Future<void> _holdAndLetGo(WidgetTester tester) async {
-  final hold = await tester
-      .startGesture(tester.getCenter(find.byKey(const Key('held'))));
+  final hold = await tester.startGesture(
+    tester.getCenter(find.byKey(const Key('held'))),
+  );
   await tester.pump(const Duration(milliseconds: 700));
   await hold.up();
   await _frames(tester);
@@ -41,35 +42,50 @@ Future<void> _holdAndLetGo(WidgetTester tester) async {
 
 void main() {
   testWidgets(
-      'an item, skill or title popin stays open, and a tap outside closes it',
-      (tester) async {
-    await tester.pumpWidget(_host((context) => showDetailDialog(context,
-        title: 'The Juggernaut',
-        description: 'You take the blow to give back a worse one.',
-        rows: const [MapEntry('Constitution', '+1')])));
-    await _holdAndLetGo(tester);
-    expect(find.text('The Juggernaut'), findsOneWidget,
-        reason: 'it stays open when the finger lifts');
-    expect(find.textContaining('Release'), findsNothing);
-    await tester.tapAt(const Offset(4, 4));
-    await _frames(tester);
-    expect(find.text('The Juggernaut'), findsNothing);
+    'an item, skill or title popin stays open, and a tap outside closes it',
+    (tester) async {
+      await tester.pumpWidget(
+        _host(
+          (context) => showDetailDialog(
+            context,
+            title: 'The Juggernaut',
+            description: 'You take the blow to give back a worse one.',
+            rows: const [MapEntry('Constitution', '+1')],
+          ),
+        ),
+      );
+      await _holdAndLetGo(tester);
+      expect(
+        find.text('The Juggernaut'),
+        findsOneWidget,
+        reason: 'it stays open when the finger lifts',
+      );
+      expect(find.textContaining('Release'), findsNothing);
+      await tester.tapAt(const Offset(4, 4));
+      await _frames(tester);
+      expect(find.text('The Juggernaut'), findsNothing);
 
-    // Opened again: the back gesture closes it.
-    await _holdAndLetGo(tester);
-    expect(find.text('The Juggernaut'), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await _frames(tester);
-    expect(find.text('The Juggernaut'), findsNothing);
-  });
+      // Opened again: the back gesture closes it.
+      await _holdAndLetGo(tester);
+      expect(find.text('The Juggernaut'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await _frames(tester);
+      expect(find.text('The Juggernaut'), findsNothing);
+    },
+  );
 
-  testWidgets('the stat popin stays open, and a tap outside closes it',
-      (tester) async {
-    await tester
-        .pumpWidget(_host((context) => showStatSheet(context, 'strength')));
+  testWidgets('the stat popin stays open, and a tap outside closes it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host((context) => showStatSheet(context, 'strength')),
+    );
     await _holdAndLetGo(tester);
-    expect(find.byType(StatSheet), findsOneWidget,
-        reason: 'it stays open when the finger lifts');
+    expect(
+      find.byType(StatSheet),
+      findsOneWidget,
+      reason: 'it stays open when the finger lifts',
+    );
     await tester.tapAt(const Offset(4, 4));
     await _frames(tester);
     expect(find.byType(StatSheet), findsNothing);

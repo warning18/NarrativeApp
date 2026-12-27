@@ -68,14 +68,8 @@ const double armourMeterManaShare = 1.5;
 /// The sweep's tuning (qa_tower_sweep_test's TOWER_SWEEP_ARMOUR_TUNE), in
 /// place of the constants.
 @visibleForTesting
-({
-  int fill,
-  int block,
-  double cap,
-  double flat,
-  double heal,
-  double mana
-})? armourMeterTuning;
+({int fill, int block, double cap, double flat, double heal, double mana})?
+armourMeterTuning;
 
 int get _fill => armourMeterTuning?.fill ?? armourMeterFillScale;
 int get _blockScale => armourMeterTuning?.block ?? armourMeterBlockScale;
@@ -96,8 +90,8 @@ int armourMeterFlatCut(int armour) => (max(0, armour) * _flatShare).floor();
 /// so the bar's read before Confirm is the round's.
 int armourMeterGained(int meter, int gain, int maxHealth, {int? cap}) =>
     gain <= 0
-        ? meter
-        : max(meter, min(cap ?? armourMeterCap(maxHealth), meter + gain));
+    ? meter
+    : max(meter, min(cap ?? armourMeterCap(maxHealth), meter + gain));
 
 /// What a heal of [healed] adds to the meter.
 int armourMeterFromHeal(int healed) => (max(0, healed) * _healShare).floor();
@@ -122,8 +116,10 @@ int armourMeterOpening(int armour, int maxHealth) =>
 /// never past the cap, and never lowered by it.
 int armourMeterRaised(int meter, int block, int maxHealth, {int? cap}) {
   if (block <= 0) return meter;
-  return max(meter,
-      min(cap ?? armourMeterCap(maxHealth), meter + block * _blockScale));
+  return max(
+    meter,
+    min(cap ?? armourMeterCap(maxHealth), meter + block * _blockScale),
+  );
 }
 
 /// A blow of [damage] met by the meter [meter]: what gets through, and the

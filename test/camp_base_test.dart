@@ -24,17 +24,26 @@ void main() {
   final dag = _loadJson('assets/Cleaned_Narrative_DAG.json');
   final story = StoryData({
     for (final entry in dag.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   });
   final houses = _loadJson('assets/gamedata/houses.json');
   final shops = _loadJson('assets/gamedata/shops.json');
 
   test('the camp has one name, and every open chapter stands at it', () {
-    final camps =
-        story.nodes.values.where((n) => n.settlement?.isCamp ?? false);
-    expect(camps.map((n) => n.id).toSet(),
-        {'3001_camp', '4999_camp', '6002_camp', '7001', '7400', '7800'});
+    final camps = story.nodes.values.where(
+      (n) => n.settlement?.isCamp ?? false,
+    );
+    expect(camps.map((n) => n.id).toSet(), {
+      '3001_camp',
+      '4999_camp',
+      '6002_camp',
+      '7001',
+      '7400',
+      '7800',
+    });
     for (final camp in camps) {
       expect(camp.settlement!.nameFor(false), 'The Cove Camp');
       expect(camp.settlement!.nameFor(true), 'Le camp de la crique');
@@ -51,8 +60,9 @@ void main() {
     // After the ledger, the party sails home; the Quarter's thread is the
     // fifth chapter's main quest.
     // The Court's remnants besiege the camp on the way home (v1.176).
-    expect(story.nodeFor('6002')!.choices.map((c) => c.nextId).toSet(),
-        {'6002_siege'});
+    expect(story.nodeFor('6002')!.choices.map((c) => c.nextId).toSet(), {
+      '6002_siege',
+    });
     // How the dead are laid out is the player's to choose (v1.181); every
     // choice goes home.
     for (final choice in story.nodeFor('6002_siege_end')!.choices) {
@@ -70,8 +80,11 @@ void main() {
       expect(place, isNotNull, reason: id);
       expect(place!.isCamp, isFalse, reason: id);
       expect(place.chapter, isNotNull, reason: id);
-      expect(place.portId, isNull,
-          reason: '$id: its zones are launched by the story itself');
+      expect(
+        place.portId,
+        isNull,
+        reason: '$id: its zones are launched by the story itself',
+      );
     }
   });
 
@@ -80,20 +93,32 @@ void main() {
     // visit through it is still an arrival; a later return is not.
     expect(isSettlementArrival('6010', '6010_gate', history: ['6002']), isTrue);
     expect(
-        isSettlementArrival('6010', '6010_lysa_dead',
-            history: ['6002', '6010_gate']),
-        isTrue);
+      isSettlementArrival(
+        '6010',
+        '6010_lysa_dead',
+        history: ['6002', '6010_gate'],
+      ),
+      isTrue,
+    );
     expect(
-        isSettlementArrival('6010', '6010_hounds',
-            history: ['6010_gate', '6010']),
-        isFalse);
+      isSettlementArrival(
+        '6010',
+        '6010_hounds',
+        history: ['6010_gate', '6010'],
+      ),
+      isFalse,
+    );
     expect(
-        isSettlementArrival('4999_camp', '4999_standard', history: []), isTrue);
+      isSettlementArrival('4999_camp', '4999_standard', history: []),
+      isTrue,
+    );
   });
 
   test('the Vault moved from the Quarter to a house at the camp', () {
-    expect(story.nodeFor('3005')!.choices.map((c) => c.unlockShopId),
-        isNot(contains('smugglers_vault')));
+    expect(
+      story.nodeFor('3005')!.choices.map((c) => c.unlockShopId),
+      isNot(contains('smugglers_vault')),
+    );
     expect(story.nodeFor('3005_vault'), isNull);
     final cellar = houses['smugglers_cellar'] as Map<String, dynamic>;
     expect(cellar['unlocksShopId'], 'smugglers_vault');
@@ -121,11 +146,12 @@ void main() {
       }
     }
     expect(
-        story
-            .nodeFor('7004')!
-            .flagCallbacks
-            .where((c) => c.flag == 'camp_founded')
-            .length,
-        1);
+      story
+          .nodeFor('7004')!
+          .flagCallbacks
+          .where((c) => c.flag == 'camp_founded')
+          .length,
+      1,
+    );
   });
 }

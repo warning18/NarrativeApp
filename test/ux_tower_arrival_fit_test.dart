@@ -18,19 +18,24 @@ import 'support/fonts.dart';
 import 'support/pump.dart';
 
 List<TowerFloorEffect> _rows(int n) => [
-      for (var i = 0; i < n; i++)
-        const TowerFloorEffect(
-            kind: TowerFloorEffectKind.heat,
-            nameKey: 'tower_arrival_ambush',
-            lineKey: 'tower_arrival_ambush_line',
-            red: true),
-    ];
+  for (var i = 0; i < n; i++)
+    const TowerFloorEffect(
+      kind: TowerFloorEffectKind.heat,
+      nameKey: 'tower_arrival_ambush',
+      lineKey: 'tower_arrival_ambush_line',
+      red: true,
+    ),
+];
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
-  Future<GlobalKey> show(WidgetTester tester, int rows, AppLanguage lang,
-      {required VoidCallback onClose}) async {
+  Future<GlobalKey> show(
+    WidgetTester tester,
+    int rows,
+    AppLanguage lang, {
+    required VoidCallback onClose,
+  }) async {
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
@@ -38,19 +43,32 @@ void main() {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     await tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-    await tester.pumpWidget(UncontrolledProviderScope(
+      () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: RepaintBoundary(
-            key: boundary,
-            child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                home: Scaffold(
-                    body: Stack(children: [
+          key: boundary,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(
+              body: Stack(
+                children: [
                   Positioned.fill(
-                      child: TowerArrival(
-                          floor: 15, effects: _rows(rows), onClose: onClose)),
-                ]))))));
+                    child: TowerArrival(
+                      floor: 15,
+                      effects: _rows(rows),
+                      onClose: onClose,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     return boundary;
@@ -69,12 +87,14 @@ void main() {
   }
 
   for (final lang in AppLanguage.values) {
-    testWidgets('twelve rows scroll and wait for "Got it" (${lang.name})',
-        (tester) async {
+    testWidgets('twelve rows scroll and wait for "Got it" (${lang.name})', (
+      tester,
+    ) async {
       var closed = false;
       final framed = await show(tester, 12, lang, onClose: () => closed = true);
-      final panel =
-          tester.getRect(find.byKey(const Key('tower_arrival_panel')));
+      final panel = tester.getRect(
+        find.byKey(const Key('tower_arrival_panel')),
+      );
       expect(panel.top, greaterThanOrEqualTo(towerArrivalTopInset));
       expect(panel.bottom, lessThanOrEqualTo(740));
       expect(find.byKey(const Key('tower_arrival_ok')), findsOneWidget);
@@ -82,8 +102,10 @@ void main() {
       // It stays past its usual time, and a tap on the dim does not close it.
       await tester.pump(towerArrivalStay + const Duration(seconds: 1));
       expect(find.byKey(const Key('tower_arrival')), findsOneWidget);
-      await tester.drag(find.byKey(const Key('tower_arrival_scroll')),
-          const Offset(0, -2000));
+      await tester.drag(
+        find.byKey(const Key('tower_arrival_scroll')),
+        const Offset(0, -2000),
+      );
       await tester.pump();
       expect(closed, isFalse);
       await tester.tap(find.byKey(const Key('tower_arrival_ok')));
@@ -93,8 +115,9 @@ void main() {
     });
   }
 
-  testWidgets('a short panel needs no button and closes by itself',
-      (tester) async {
+  testWidgets('a short panel needs no button and closes by itself', (
+    tester,
+  ) async {
     var closed = false;
     await show(tester, 2, AppLanguage.en, onClose: () => closed = true);
     expect(find.byKey(const Key('tower_arrival_ok')), findsNothing);

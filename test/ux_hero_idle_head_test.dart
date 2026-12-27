@@ -16,21 +16,25 @@ const _headRows = 14;
 
 void main() {
   test('the idle loop plays 0 to 8 and back to 1', () {
-    expect([for (var i = 0; i < 18; i++) heroIdleFrameAt(i)],
-        [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1]);
+    expect(
+      [for (var i = 0; i < 18; i++) heroIdleFrameAt(i)],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0, 1],
+    );
     expect(heroIdleFrames, 9);
     expect(heroIdleFrameMs, 130);
   });
 
-  testWidgets('every idle strip is nine frames and the head moves',
-      (tester) async {
+  testWidgets('every idle strip is nine frames and the head moves', (
+    tester,
+  ) async {
     for (final people in ['human', 'elf', 'dwarf', 'orc', 'voidkin']) {
       for (final call in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
         final asset = heroAnimAsset(people, call, 'idle');
         final rgba = await tester.runAsync(() async {
           final data = await rootBundle.load(asset);
-          final codec =
-              await ui.instantiateImageCodec(data.buffer.asUint8List());
+          final codec = await ui.instantiateImageCodec(
+            data.buffer.asUint8List(),
+          );
           final image = (await codec.getNextFrame()).image;
           final bytes = (await image.toByteData())!.buffer.asUint8List();
           return (bytes, image.width, image.height);
@@ -52,21 +56,24 @@ void main() {
           return [
             for (var y = t; y < t + _headRows; y++)
               for (var x = 0; x < _cell; x++)
-                ...bytes.sublist((y * width + f * _cell + x) * 4,
-                    (y * width + f * _cell + x) * 4 + 4)
+                ...bytes.sublist(
+                  (y * width + f * _cell + x) * 4,
+                  (y * width + f * _cell + x) * 4 + 4,
+                ),
           ];
         }
 
         final first = head(0);
         expect(
-            [for (var f = 1; f < heroIdleFrames; f++) head(f)].any((h) {
-              for (var i = 0; i < h.length; i++) {
-                if (h[i] != first[i]) return true;
-              }
-              return false;
-            }),
-            isTrue,
-            reason: '$asset: the head moves');
+          [for (var f = 1; f < heroIdleFrames; f++) head(f)].any((h) {
+            for (var i = 0; i < h.length; i++) {
+              if (h[i] != first[i]) return true;
+            }
+            return false;
+          }),
+          isTrue,
+          reason: '$asset: the head moves',
+        );
       }
     }
   });

@@ -22,6 +22,7 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart'
     show ChartCalque, ChartMapPainter;
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -41,25 +42,34 @@ void main() {
     travelTargets: const {'sleeper': 'no_such_scene'},
   );
 
-  Future<void> open(WidgetTester tester, TravelHistory history,
-      {String? focusId,
-      bool fighting = false,
-      Map<String, HeardOfPlace> heard = const {}}) async {
+  Future<void> open(
+    WidgetTester tester,
+    TravelHistory history, {
+    String? focusId,
+    bool fighting = false,
+    Map<String, HeardOfPlace> heard = const {},
+  }) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        travelHistoryProvider.overrideWithValue(history),
-        heardOfPlacesProvider.overrideWithValue(heard),
-        storyDataProvider.overrideWith((ref) async => const StoryData({})),
-        if (fighting) combatActiveProvider.overrideWith((ref) => true),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: FullMapScreen(focusId: focusId),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          travelHistoryProvider.overrideWithValue(history),
+          heardOfPlacesProvider.overrideWithValue(heard),
+          storyDataProvider.overrideWith((ref) async => const StoryData({})),
+          if (fighting) combatActiveProvider.overrideWith((ref) => true),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: FullMapScreen(focusId: focusId),
+        ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -70,11 +80,13 @@ void main() {
         .onSelect!(landmarkById(id)!);
   }
 
-  testWidgets('the page is the Journey chart at the world level',
-      (tester) async {
+  testWidgets('the page is the Journey chart at the world level', (
+    tester,
+  ) async {
     await open(tester, withTarget);
-    final map = tester
-        .widget<JourneyWorldMap>(find.byKey(const ValueKey('full_world_map')));
+    final map = tester.widget<JourneyWorldMap>(
+      find.byKey(const ValueKey('full_world_map')),
+    );
     expect(map.level, JourneyMapLevel.world);
     // No streets to zoom into from here, and no button for itself.
     expect(map.onZoomIn, isNull);
@@ -98,8 +110,9 @@ void main() {
     expect(find.byKey(const Key('travel_go')), findsNothing);
   });
 
-  testWidgets('the place the party stands at says so, with nothing to take',
-      (tester) async {
+  testWidgets('the place the party stands at says so, with nothing to take', (
+    tester,
+  ) async {
     await open(tester, withTarget);
     tapPlace(tester, withTarget.currentId!);
     await tester.pump(const Duration(milliseconds: 400));
@@ -108,55 +121,76 @@ void main() {
   });
 
   testWidgets(
-      'a place heard of with a road offers to set out, by its expedition',
-      (tester) async {
-    final id = travels.heardOf.first;
-    await open(tester, travels, heard: {
-      id: HeardOfPlace(
-          landmarkId: id,
-          action: HeardOfAction.setOut,
-          expeditionId: 'z_nowhere',
-          expeditionPortId: 'port_x'),
-    });
-    tapPlace(tester, id);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('map_set_out')), findsOneWidget);
-    expect(find.byKey(const Key('map_set_out_expedition')), findsOneWidget);
-    expect(find.byKey(const Key('heard_setout_warning')), findsOneWidget);
-    expect(find.byKey(const Key('travel_go')), findsNothing);
-    final out =
-        tester.widget<FilledButton>(find.byKey(const Key('map_set_out')));
-    expect(out.onPressed, isNotNull);
-  });
+    'a place heard of with a road offers to set out, by its expedition',
+    (tester) async {
+      final id = travels.heardOf.first;
+      await open(
+        tester,
+        travels,
+        heard: {
+          id: HeardOfPlace(
+            landmarkId: id,
+            action: HeardOfAction.setOut,
+            expeditionId: 'z_nowhere',
+            expeditionPortId: 'port_x',
+          ),
+        },
+      );
+      tapPlace(tester, id);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('map_set_out')), findsOneWidget);
+      expect(find.byKey(const Key('map_set_out_expedition')), findsOneWidget);
+      expect(find.byKey(const Key('heard_setout_warning')), findsOneWidget);
+      expect(find.byKey(const Key('travel_go')), findsNothing);
+      final out = tester.widget<FilledButton>(
+        find.byKey(const Key('map_set_out')),
+      );
+      expect(out.onPressed, isNotNull);
+    },
+  );
 
-  testWidgets('a place heard of with no way yet says why, and can be the goal',
-      (tester) async {
-    final id = travels.heardOf.first;
-    await open(tester, travels, heard: {
-      id: HeardOfPlace(
-          landmarkId: id,
-          action: HeardOfAction.markGoal,
-          reason: HeardOfReason.laterChapter,
-          chapter: 4),
-    });
-    tapPlace(tester, id);
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('heard_reason_laterChapter')), findsOneWidget);
-    expect(find.textContaining('chapter 4'), findsOneWidget);
-    expect(find.byKey(const Key('map_set_out')), findsNothing);
-    await tester.tap(find.byKey(const Key('map_goal_button')));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-    await tester.pump(const Duration(milliseconds: 400));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FullMapScreen)));
-    expect(
-        container.read(playerSessionProvider).flags, contains(mapGoalFlag(id)));
-  });
+  testWidgets(
+    'a place heard of with no way yet says why, and can be the goal',
+    (tester) async {
+      final id = travels.heardOf.first;
+      await open(
+        tester,
+        travels,
+        heard: {
+          id: HeardOfPlace(
+            landmarkId: id,
+            action: HeardOfAction.markGoal,
+            reason: HeardOfReason.laterChapter,
+            chapter: 4,
+          ),
+        },
+      );
+      tapPlace(tester, id);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const Key('heard_reason_laterChapter')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('chapter 4'), findsOneWidget);
+      expect(find.byKey(const Key('map_set_out')), findsNothing);
+      await tester.tap(find.byKey(const Key('map_goal_button')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump(const Duration(milliseconds: 400));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(FullMapScreen)),
+      );
+      expect(
+        container.read(playerSessionProvider).flags,
+        contains(mapGoalFlag(id)),
+      );
+    },
+  );
 
-  testWidgets('during a fight the offer stays but cannot be taken',
-      (tester) async {
+  testWidgets('during a fight the offer stays but cannot be taken', (
+    tester,
+  ) async {
     await open(tester, withTarget, fighting: true);
     tapPlace(tester, 'sleeper');
     await tester.pump(const Duration(milliseconds: 400));
@@ -172,8 +206,9 @@ void main() {
     expect(find.byKey(const Key('travel_go')), findsOneWidget);
   });
 
-  testWidgets('the toolbar opens the legend, and the journeys turn the chart',
-      (tester) async {
+  testWidgets('the toolbar opens the legend, and the journeys turn the chart', (
+    tester,
+  ) async {
     await open(tester, withTarget);
     expect(find.byKey(const Key('map_story')), findsOneWidget);
     await tester.tap(find.byKey(const Key('map_legend')));
@@ -190,8 +225,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     // Three places walked: a tap on a stretch faces the chart to where it ends.
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FullMapScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FullMapScreen)),
+    );
     final play = container.read(storyPlayProvider.notifier);
     for (final id in const ['965', '1100', '1120']) {
       play.jumpTo(id);
@@ -201,20 +237,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     final rows = find.byWidgetPredicate(
-        (w) => w.key.toString().contains('map_journey_') && w is ListTile);
+      (w) => w.key.toString().contains('map_journey_') && w is ListTile,
+    );
     expect(rows, findsWidgets);
     await tester.tap(rows.first);
     await tester.pump(const Duration(milliseconds: 400));
-    final map = tester
-        .widget<JourneyWorldMap>(find.byKey(const ValueKey('full_world_map')));
+    final map = tester.widget<JourneyWorldMap>(
+      find.byKey(const ValueKey('full_world_map')),
+    );
     expect(map.focus, isNotNull);
   });
 
-  testWidgets('the chapters reached are chips, one picks that chapter out',
-      (tester) async {
+  testWidgets('the chapters reached are chips, one picks that chapter out', (
+    tester,
+  ) async {
     await open(tester, withTarget);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FullMapScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FullMapScreen)),
+    );
     final play = container.read(storyPlayProvider.notifier);
     for (final id in const ['965', '1100', '1120', '2001', '2005']) {
       play.jumpTo(id);
@@ -225,22 +265,24 @@ void main() {
     expect(chip, findsOneWidget);
     await tester.tap(chip);
     await tester.pump(const Duration(milliseconds: 300));
-    final map = tester
-        .widget<JourneyWorldMap>(find.byKey(const ValueKey('full_world_map')));
+    final map = tester.widget<JourneyWorldMap>(
+      find.byKey(const ValueKey('full_world_map')),
+    );
     expect(map.chapterFilter, 2);
     expect(map.focus?.chapter, 2);
     await tester.tap(find.byKey(const Key('world_map_chip_0')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-        tester
-            .widget<JourneyWorldMap>(
-                find.byKey(const ValueKey('full_world_map')))
-            .chapterFilter,
-        0);
+      tester
+          .widget<JourneyWorldMap>(find.byKey(const ValueKey('full_world_map')))
+          .chapterFilter,
+      0,
+    );
   });
 
-  testWidgets('the layers sheet offers the plain map, Clans and the chapters',
-      (tester) async {
+  testWidgets('the layers sheet offers the plain map, Clans and the chapters', (
+    tester,
+  ) async {
     await open(tester, withTarget);
     await tester.tap(find.byKey(const Key('journey_layers')));
     await tester.pump(const Duration(milliseconds: 400));
@@ -258,17 +300,19 @@ void main() {
     for (final key in const [
       'calque_none',
       'calque_clans',
-      'calque_chapters'
+      'calque_chapters',
     ]) {
       expect(find.byKey(Key(key)), findsOneWidget, reason: key);
     }
   });
 
-  testWidgets('the Clans layer hands the painter who holds each land',
-      (tester) async {
+  testWidgets('the Clans layer hands the painter who holds each land', (
+    tester,
+  ) async {
     await open(tester, withTarget);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FullMapScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FullMapScreen)),
+    );
     ChartMapPainter painter() => tester
         .widgetList<CustomPaint>(find.byType(CustomPaint))
         .map((c) => c.painter)
@@ -284,11 +328,13 @@ void main() {
     expect(painter().zoneHolders, isNotEmpty);
   });
 
-  testWidgets('"Replay all" in the journeys sheet walks the road again',
-      (tester) async {
+  testWidgets('"Replay all" in the journeys sheet walks the road again', (
+    tester,
+  ) async {
     await open(tester, withTarget);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FullMapScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FullMapScreen)),
+    );
     final play = container.read(storyPlayProvider.notifier);
     for (final id in const ['965', '1100', '1120']) {
       play.jumpTo(id);
@@ -299,8 +345,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.byKey(const Key('map_replay')));
     await tester.pump(const Duration(milliseconds: 400));
-    final map = tester
-        .widget<JourneyWorldMap>(find.byKey(const ValueKey('full_world_map')));
+    final map = tester.widget<JourneyWorldMap>(
+      find.byKey(const ValueKey('full_world_map')),
+    );
     expect(map.replayToken, 1);
     expect(map.replayLegs, isNotNull);
     // Let the walk run out.
@@ -308,66 +355,86 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the Journey chart offers the full map from its controls',
-      (tester) async {
+  testWidgets('the Journey chart offers the full map from its controls', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     var opened = 0;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: Scaffold(
-          body: SizedBox(
-            width: 360,
-            height: 500,
-            child: JourneyWorldMap(
-              level: JourneyMapLevel.world,
-              palette: ChartPalette.of(MapLook.night),
-              here: null,
-              discovered: const {},
-              legs: const [],
-              ahead: null,
-              shopPlaces: const {},
-              campPlaces: const {},
-              chapterColor: (_) => Colors.amber,
-              onLayers: () {},
-              onFullMap: () => opened++,
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: Scaffold(
+            body: SizedBox(
+              width: 360,
+              height: 500,
+              child: JourneyWorldMap(
+                level: JourneyMapLevel.world,
+                palette: ChartPalette.of(MapLook.night),
+                here: null,
+                discovered: const {},
+                legs: const [],
+                ahead: null,
+                shopPlaces: const {},
+                campPlaces: const {},
+                chapterColor: (_) => Colors.amber,
+                onLayers: () {},
+                onFullMap: () => opened++,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('journey_full_map')));
     expect(opened, 1);
   });
 
-  testWidgets('closing the map removes the map page, not what is over it',
-      (tester) async {
+  testWidgets('closing the map removes the map page, not what is over it', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final key = GlobalKey<NavigatorState>();
     late Route<dynamic> mapRoute;
-    await tester.pumpWidget(MaterialApp(
-      navigatorKey: key,
-      home: const Scaffold(body: Text('journey')),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: key,
+        home: const Scaffold(body: Text('journey')),
+      ),
+    );
     mapRoute = MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('map')));
+      builder: (_) => const Scaffold(body: Text('map')),
+    );
     key.currentState!.push(mapRoute);
     await tester.pumpAndSettle();
     // A notice (a route here) lands over the map.
-    key.currentState!.push(MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('walked to X'))));
+    key.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('walked to X')),
+      ),
+    );
     await tester.pumpAndSettle();
 
     closeMapRoute(key.currentState!, mapRoute);
     await tester.pumpAndSettle();
-    expect(find.text('walked to X'), findsOneWidget,
-        reason: 'the notice stays');
+    expect(
+      find.text('walked to X'),
+      findsOneWidget,
+      reason: 'the notice stays',
+    );
     key.currentState!.pop();
     await tester.pumpAndSettle();
-    expect(find.text('map'), findsNothing,
-        reason: 'the map is gone: popping the notice lands on the journey');
+    expect(
+      find.text('map'),
+      findsNothing,
+      reason: 'the map is gone: popping the notice lands on the journey',
+    );
     expect(find.text('journey'), findsOneWidget);
     // Closing a route that is gone is harmless.
     closeMapRoute(key.currentState!, mapRoute);

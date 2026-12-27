@@ -33,8 +33,14 @@ void main() {
   Future<void> settle(WidgetTester tester) =>
       settleRounds(tester, rounds: 12, realMs: 40);
 
-  Future<void> show(WidgetTester tester, String name, double width, Widget app,
-      {Map<String, Object> prefs = const {}, double height = 780}) async {
+  Future<void> show(
+    WidgetTester tester,
+    String name,
+    double width,
+    Widget app, {
+    Map<String, Object> prefs = const {},
+    double height = 780,
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final key = GlobalKey();
     tester.view.physicalSize = Size(width, height);
@@ -42,7 +48,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-        RepaintBoundary(key: key, child: ProviderScope(child: app)));
+      RepaintBoundary(
+        key: key,
+        child: ProviderScope(child: app),
+      ),
+    );
     await settle(tester);
     expect(tester.takeException(), isNull, reason: name);
     await shoot(tester, key, name);

@@ -8,6 +8,7 @@
 // synergy" mark, over the vignette's corner) and [footer] (a price, under the
 // words). Nothing draws in them today.
 import '../../theme/motion.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -36,8 +37,12 @@ const double _towerTarotMaxTextScale = 1.15;
 
 /// How the cards of an offer [width] wide lie, with [textScale]: tarot cards
 /// in a row, or rows.
-bool towerTarotFits(double width, double textScale,
-        {int count = 3, double gap = 8}) =>
+bool towerTarotFits(
+  double width,
+  double textScale, {
+  int count = 3,
+  double gap = 8,
+}) =>
     textScale <= _towerTarotMaxTextScale &&
     (width - gap * (count - 1)) / count >= _towerTarotMinWidth;
 
@@ -63,18 +68,23 @@ class TowerSeal extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Stack(fit: StackFit.expand, children: [
-        if (rarity == null)
-          disc
-        else
-          Image.asset(towerCardSealBlank,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (rarity == null)
+            disc
+          else
+            Image.asset(
+              towerCardSealBlank,
               width: size,
               height: size,
               filterQuality: FilterQuality.none,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => disc),
-        CustomPaint(painter: _PipsPainter((rarity ?? -1) + 1)),
-      ]),
+              errorBuilder: (_, __, ___) => disc,
+            ),
+          CustomPaint(painter: _PipsPainter((rarity ?? -1) + 1)),
+        ],
+      ),
     );
   }
 }
@@ -123,30 +133,36 @@ class TowerOutlinedIcon extends StatelessWidget {
       Offset(-1, 1),
       Offset(1, 1),
     ];
-    return Stack(clipBehavior: Clip.none, children: [
-      for (final d in shifts)
-        Transform.translate(
-          offset: d,
-          child: ColorFiltered(
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        for (final d in shifts)
+          Transform.translate(
+            offset: d,
+            child: ColorFiltered(
               colorFilter: const ColorFilter.mode(inkBlack, BlendMode.srcIn),
-              child: child),
-        ),
-      child,
-    ]);
+              child: child,
+            ),
+          ),
+        child,
+      ],
+    );
   }
 }
 
 /// The picture in a card's corner or frame: an asset, or [fallback].
 Widget towerCardPicture(String? asset, double size, {Widget? fallback}) =>
     asset == null
-        ? (fallback ?? SizedBox(width: size, height: size))
-        : Image.asset(asset,
-            width: size,
-            height: size,
-            filterQuality: FilterQuality.none,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) =>
-                fallback ?? SizedBox(width: size, height: size));
+    ? (fallback ?? SizedBox(width: size, height: size))
+    : Image.asset(
+        asset,
+        width: size,
+        height: size,
+        filterQuality: FilterQuality.none,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) =>
+            fallback ?? SizedBox(width: size, height: size),
+      );
 
 /// Art's die for a card whose picture is missing, in a [size] box: its 24
 /// pixels drawn whole (1x, or 2x from 44 up), so a little over or under the
@@ -154,12 +170,14 @@ Widget towerCardPicture(String? asset, double size, {Widget? fallback}) =>
 Widget towerDiceFallback(double size) {
   final side = size >= 44 ? IconSize.s48 : IconSize.s24;
   return SizedBox(
-      width: size,
-      height: size,
-      child: OverflowBox(
-          maxWidth: side,
-          maxHeight: side,
-          child: PixelGlyph(PixelGlyphs.towerDiceFallback, size: side)));
+    width: size,
+    height: size,
+    child: OverflowBox(
+      maxWidth: side,
+      maxHeight: side,
+      child: PixelGlyph(PixelGlyphs.towerDiceFallback, size: side),
+    ),
+  );
 }
 
 /// One card as a tarot card, [width] wide (its height follows).
@@ -216,103 +234,138 @@ class TowerTarotCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: inkBlack,
           border: Border.all(
-              color: held ? inkRed : inkPaper.withValues(alpha: dim ? 0.55 : 1),
-              width: held ? 3 : 1.5),
+            color: held ? inkRed : inkPaper.withValues(alpha: dim ? 0.55 : 1),
+            width: held ? 3 : 1.5,
+          ),
         ),
-        child: Stack(fit: StackFit.expand, children: [
-          // The content sits inside the frame's border.
-          Padding(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // The content sits inside the frame's border.
+            Padding(
               // The frame's bottom edge is thicker (curls and a line): a little more room.
               padding: const EdgeInsets.fromLTRB(
-                  _frameInset, _frameInset, _frameInset, _frameInset + 5),
-              child: Column(children: [
-                Expanded(
-                  flex: 9,
-                  child: Stack(fit: StackFit.expand, children: [
-                    picture ??
-                        Image.asset(vignette,
-                            fit: BoxFit.cover,
-                            filterQuality: FilterQuality.none,
-                            errorBuilder: (_, __, ___) =>
-                                const ColoredBox(color: inkDark)),
-                    // No corner badge (the user, 2.10.520): the picture
-                    // takes the corner.
-                    // A die or a spell has no rarity: no blank seal on the art.
-                    if (rarity != null)
-                      Positioned(
-                          left: 5, bottom: 5, child: TowerSeal(rarity: rarity)),
-                    if (tag != null)
-                      Positioned(right: 4, bottom: 6, child: tag!),
-                  ]),
-                ),
-                Container(
-                  color: inkPaper,
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(5, 4, 5, 4),
-                  child: Text(name,
+                _frameInset,
+                _frameInset,
+                _frameInset,
+                _frameInset + 5,
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    flex: 9,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        picture ??
+                            Image.asset(
+                              vignette,
+                              fit: BoxFit.cover,
+                              filterQuality: FilterQuality.none,
+                              errorBuilder: (_, __, ___) =>
+                                  const ColoredBox(color: inkDark),
+                            ),
+                        // No corner badge (the user, 2.10.520): the picture
+                        // takes the corner.
+                        // A die or a spell has no rarity: no blank seal on the art.
+                        if (rarity != null)
+                          Positioned(
+                            left: 5,
+                            bottom: 5,
+                            child: TowerSeal(rarity: rarity),
+                          ),
+                        if (tag != null)
+                          Positioned(right: 4, bottom: 6, child: tag!),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    color: inkPaper,
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(5, 4, 5, 4),
+                    child: Text(
+                      name,
                       key: nameKey,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: inkDisplay(12, inkOnPaper, height: 1.05)),
-                ),
-                Expanded(
-                  flex: 8,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(5, 4, 5, 3),
-                    // The words at a readable size, cut by whole lines with an
-                    // ellipsis (never a half line); the card in hand shows all of
-                    // them under the row.
-                    child: Column(children: [
-                      // The kind (it sat over the vignette): under the art,
-                      // where the picture stays as drawn.
-                      Text(kind.toUpperCase(),
-                          maxLines: 1,
-                          style: inkProse(8, inkPaper.withValues(alpha: 0.7))
-                              .copyWith(
-                                  letterSpacing: 0.6,
-                                  fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Expanded(
-                        child: LayoutBuilder(builder: (context, box) {
-                          final style = inkProse(9.5, inkPaper);
-                          // One line's real height (the font's own), for
-                          // whole lines.
-                          final probe = TextPainter(
-                            text: TextSpan(text: 'Ag', style: style),
-                            textDirection: TextDirection.ltr,
-                            textScaler: MediaQuery.textScalerOf(context),
-                          )..layout();
-                          final line = probe.height;
-                          probe.dispose();
-                          final lines =
-                              math.max(1, (box.maxHeight / line).floor());
-                          return Text(text,
-                              maxLines: lines,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: style);
-                        }),
-                      ),
-                    ]),
+                      style: inkDisplay(12, inkOnPaper, height: 1.05),
+                    ),
                   ),
-                ),
-                if (footer != null)
-                  SizedBox(
+                  Expanded(
+                    flex: 8,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(5, 4, 5, 3),
+                      // The words at a readable size, cut by whole lines with an
+                      // ellipsis (never a half line); the card in hand shows all of
+                      // them under the row.
+                      child: Column(
+                        children: [
+                          // The kind (it sat over the vignette): under the art,
+                          // where the picture stays as drawn.
+                          Text(
+                            kind.toUpperCase(),
+                            maxLines: 1,
+                            style: inkProse(8, inkPaper.withValues(alpha: 0.7))
+                                .copyWith(
+                                  letterSpacing: 0.6,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                final style = inkProse(9.5, inkPaper);
+                                // One line's real height (the font's own), for
+                                // whole lines.
+                                final probe = TextPainter(
+                                  text: TextSpan(text: 'Ag', style: style),
+                                  textDirection: TextDirection.ltr,
+                                  textScaler: MediaQuery.textScalerOf(context),
+                                )..layout();
+                                final line = probe.height;
+                                probe.dispose();
+                                final lines = math.max(
+                                  1,
+                                  (box.maxHeight / line).floor(),
+                                );
+                                return Text(
+                                  text,
+                                  maxLines: lines,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.center,
+                                  style: style,
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (footer != null)
+                    SizedBox(
                       width: double.infinity,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: footer)),
-              ])),
-          // Art's frame over the card: its corner curls and thin border (a
-          // nine-slice, so it fits any card; a missing picture draws nothing).
-          IgnorePointer(
-            child: Image.asset(towerCardFrame,
+                      child: FittedBox(fit: BoxFit.scaleDown, child: footer),
+                    ),
+                ],
+              ),
+            ),
+            // Art's frame over the card: its corner curls and thin border (a
+            // nine-slice, so it fits any card; a missing picture draws nothing).
+            IgnorePointer(
+              child: Image.asset(
+                towerCardFrame,
                 scale: _frameScale,
                 fit: BoxFit.fill,
                 centerSlice: const Rect.fromLTRB(12, 12, 100, 148),
                 filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-          ),
-        ]),
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
     return GestureDetector(
@@ -321,11 +374,16 @@ class TowerTarotCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: Motion.fast,
         transform: Matrix4.translationValues(0, held ? -6 : 0, 0),
-        decoration: BoxDecoration(boxShadow: [
-          if (held)
-            const BoxShadow(
-                color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 6)),
-        ]),
+        decoration: BoxDecoration(
+          boxShadow: [
+            if (held)
+              const BoxShadow(
+                color: Color(0x99000000),
+                blurRadius: 10,
+                offset: Offset(0, 6),
+              ),
+          ],
+        ),
         // The rarity as a smoky halo behind the card (a die or a spell has
         // none; the common none).
         child: halo ? TowerHalo(index: rarity, radius: 4, child: card) : card,
@@ -366,72 +424,92 @@ class TowerRowCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: inkBlack,
         border: Border.all(
-            color: held ? inkRed : inkPaper.withValues(alpha: 0.7),
-            width: held ? 2.5 : 1),
+          color: held ? inkRed : inkPaper.withValues(alpha: 0.7),
+          width: held ? 2.5 : 1,
+        ),
       ),
       child: IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(width: 5, color: rarity == null ? inkSlate : inkRed),
-          Expanded(
-            child: Column(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 5, color: rarity == null ? inkSlate : inkRed),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
                     color: inkPaper,
                     padding: const EdgeInsets.fromLTRB(10, 4, 8, 4),
-                    child: Row(children: [
-                      Expanded(
-                          child: Text(name,
-                              key: nameKey,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style:
-                                  inkDisplay(15.5, inkOnPaper, height: 1.05))),
-                      const SizedBox(width: 6),
-                      TowerSeal(rarity: rarity, size: 20),
-                      const SizedBox(width: 6),
-                      Text(kind.toUpperCase(),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            key: nameKey,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: inkDisplay(15.5, inkOnPaper, height: 1.05),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        TowerSeal(rarity: rarity, size: 20),
+                        const SizedBox(width: 6),
+                        Text(
+                          kind.toUpperCase(),
                           style: inkProse(9, inkSlate).copyWith(
-                              letterSpacing: 1, fontWeight: FontWeight.w700)),
-                    ]),
+                            letterSpacing: 1,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                     child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 52,
-                            height: 52,
-                            color: inkDark,
-                            alignment: Alignment.center,
-                            child: icon,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          color: inkDark,
+                          alignment: Alignment.center,
+                          child: icon,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(text, style: inkProse(11.5, inkPaper)),
+                              if (tag != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: tag,
+                                ),
+                              if (footer != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 4),
+                                  child: footer,
+                                ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(text, style: inkProse(11.5, inkPaper)),
-                                  if (tag != null)
-                                    Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: tag),
-                                  if (footer != null)
-                                    Padding(
-                                        padding: const EdgeInsets.only(top: 4),
-                                        child: footer),
-                                ]),
-                          ),
-                        ]),
+                        ),
+                      ],
+                    ),
                   ),
-                ]),
-          ),
-        ]),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
     if (dim) card = Opacity(opacity: 0.72, child: card);
     return GestureDetector(
-        behavior: HitTestBehavior.opaque, onTap: onTap, child: card);
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
+    );
   }
 }

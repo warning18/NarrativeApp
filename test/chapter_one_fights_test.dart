@@ -49,41 +49,51 @@ void main() {
       expect(again.luckyDieReveal, isTrue);
       final plain = StoryChoice.fromJson(const {'text': 'x', 'next_id': 'y'});
       expect(
-          plain.noHeal || plain.tutorialFight || plain.luckyDieReveal, isFalse);
-      expect(plain.toJson().keys,
-          isNot(anyOf(contains('noHeal'), contains('tutorialFight'))));
+        plain.noHeal || plain.tutorialFight || plain.luckyDieReveal,
+        isFalse,
+      );
+      expect(
+        plain.toJson().keys,
+        isNot(anyOf(contains('noHeal'), contains('tutorialFight'))),
+      );
     });
 
     test('reach the fight as its modifiers, with the loss branch', () {
-      final modifiers = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'Rob the dice table',
-        nextId: '110',
-        triggerEnemyId: 'street_bandit',
-        loseNextId: '115',
-        noHeal: true,
-      ));
+      final modifiers = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'Rob the dice table',
+          nextId: '110',
+          triggerEnemyId: 'street_bandit',
+          loseNextId: '115',
+          noHeal: true,
+        ),
+      );
       expect(modifiers.keepWounds, isTrue);
       expect(modifiers.lossContinues, isTrue);
       expect(modifiers.tutorial, isFalse);
       expect(modifiers.isDefault, isFalse);
-      final lesson = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'x',
-        nextId: 'y',
-        triggerEnemyId: 'den_bouncer',
-        tutorialFight: true,
-        luckyDieReveal: true,
-      ));
+      final lesson = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'x',
+          nextId: 'y',
+          triggerEnemyId: 'den_bouncer',
+          tutorialFight: true,
+          luckyDieReveal: true,
+        ),
+      );
       expect(lesson.tutorial, isTrue);
       expect(lesson.luckyDieReveal, isTrue);
       expect(lesson.lossContinues, isFalse);
       // A sneak gone wrong keeps its ambush even with a loss branch.
-      final caught = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'x',
-        nextId: 'y',
-        triggerEnemyId: 'slum_thug',
-        forcedCondition: 'ambush',
-        loseNextId: 'z',
-      ));
+      final caught = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'x',
+          nextId: 'y',
+          triggerEnemyId: 'slum_thug',
+          forcedCondition: 'ambush',
+          loseNextId: 'z',
+        ),
+      );
       expect(caught.forcedCondition, BattlefieldCondition.ambush);
       expect(caught.lossContinues, isTrue);
       // A zone's tier stamped on keeps them.
@@ -95,73 +105,98 @@ void main() {
     test('a hunt, an ambush and a champion keep the choice\'s own flags', () {
       // What the choice carries holds whatever kind of fight it opens
       // (v1.201.2): a hunt with a loss branch is no permadeath.
-      final hunt = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'Follow the trail',
-        nextId: 'won',
-        triggerEnemyId: 'harbor_rat',
-        huntName: 'Old Scar',
-        loseNextId: 'lost',
-        noHeal: true,
-        forcedCondition: 'dark',
-      ));
+      final hunt = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'Follow the trail',
+          nextId: 'won',
+          triggerEnemyId: 'harbor_rat',
+          huntName: 'Old Scar',
+          loseNextId: 'lost',
+          noHeal: true,
+          forcedCondition: 'dark',
+        ),
+      );
       expect(hunt.isHunt, isTrue);
       expect(hunt.namedEnemyName, 'Old Scar');
       expect(hunt.lossContinues, isTrue);
       expect(hunt.keepWounds, isTrue);
       expect(hunt.forcedCondition, BattlefieldCondition.dark);
-      final ambush = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'x',
-        nextId: 'y',
-        triggerEnemyId: 'slum_thug',
-        isHunterAmbush: true,
-        loseNextId: 'z',
-        tutorialFight: true,
-      ));
+      final ambush = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'x',
+          nextId: 'y',
+          triggerEnemyId: 'slum_thug',
+          isHunterAmbush: true,
+          loseNextId: 'z',
+          tutorialFight: true,
+        ),
+      );
       expect(ambush.isHunterAmbush, isTrue);
       expect(ambush.lossContinues, isTrue);
       expect(ambush.tutorial, isTrue);
-      final champion = EncounterModifiers.fromChoice(const StoryChoice(
-        text: 'x',
-        nextId: 'y',
-        triggerEnemyId: 'slum_thug',
-        roadEvent: 'elite',
-        forcedCondition: 'ambush',
-        loseNextId: 'z',
-        luckyDieReveal: true,
-      ));
+      final champion = EncounterModifiers.fromChoice(
+        const StoryChoice(
+          text: 'x',
+          nextId: 'y',
+          triggerEnemyId: 'slum_thug',
+          roadEvent: 'elite',
+          forcedCondition: 'ambush',
+          loseNextId: 'z',
+          luckyDieReveal: true,
+        ),
+      );
       expect(champion.forceElite, isTrue);
       expect(champion.forcedCondition, BattlefieldCondition.ambush);
       expect(champion.lossContinues, isTrue);
       expect(champion.luckyDieReveal, isTrue);
       // A plain fight's modifiers are still the shared default.
       expect(
-          EncounterModifiers.fromChoice(const StoryChoice(
+        EncounterModifiers.fromChoice(
+          const StoryChoice(
             text: 'x',
             nextId: 'y',
             triggerEnemyId: 'slum_thug',
-          )).isDefault,
-          isTrue);
+          ),
+        ).isDefault,
+        isTrue,
+      );
     });
 
     test('the lucky die: a first wound that never fells, then its sign', () {
       // The blow is the enemy's own, capped at a fifth of the player's
       // health, and always leaves them standing.
       expect(
-          luckyDieOpeningBlow(
-              enemyDamage: 8, playerHealth: 100, playerMaxHealth: 100),
-          8);
+        luckyDieOpeningBlow(
+          enemyDamage: 8,
+          playerHealth: 100,
+          playerMaxHealth: 100,
+        ),
+        8,
+      );
       expect(
-          luckyDieOpeningBlow(
-              enemyDamage: 60, playerHealth: 100, playerMaxHealth: 100),
-          20);
+        luckyDieOpeningBlow(
+          enemyDamage: 60,
+          playerHealth: 100,
+          playerMaxHealth: 100,
+        ),
+        20,
+      );
       expect(
-          luckyDieOpeningBlow(
-              enemyDamage: 8, playerHealth: 3, playerMaxHealth: 100),
-          2);
+        luckyDieOpeningBlow(
+          enemyDamage: 8,
+          playerHealth: 3,
+          playerMaxHealth: 100,
+        ),
+        2,
+      );
       expect(
-          luckyDieOpeningBlow(
-              enemyDamage: 8, playerHealth: 1, playerMaxHealth: 100),
-          0);
+        luckyDieOpeningBlow(
+          enemyDamage: 8,
+          playerHealth: 1,
+          playerMaxHealth: 100,
+        ),
+        0,
+      );
       expect(luckyDieStrike(50), 20);
       expect(luckyDieStrike(1), 1);
     });
@@ -176,20 +211,26 @@ void main() {
       return notifier;
     }
 
-    test('a level-up does not refill health; outside a chain it does',
-        () async {
-      final session = baseSession().copyWith(currentHealth: 40);
-      final chained = await notifierWith(session);
-      expect(
+    test(
+      'a level-up does not refill health; outside a chain it does',
+      () async {
+        final session = baseSession().copyWith(currentHealth: 40);
+        final chained = await notifierWith(session);
+        expect(
           await chained.applyCombatResult(
-              hpAfter: 40, xpGain: 100, keepWounds: true),
-          isTrue);
-      expect(chained.state.currentHealth, 40);
-      expect(chained.state.level, 2);
-      final free = await notifierWith(session);
-      await free.applyCombatResult(hpAfter: 40, xpGain: 100);
-      expect(free.state.currentHealth, free.state.maxHealth);
-    });
+            hpAfter: 40,
+            xpGain: 100,
+            keepWounds: true,
+          ),
+          isTrue,
+        );
+        expect(chained.state.currentHealth, 40);
+        expect(chained.state.level, 2);
+        final free = await notifierWith(session);
+        await free.applyCombatResult(hpAfter: 40, xpGain: 100);
+        expect(free.state.currentHealth, free.state.maxHealth);
+      },
+    );
   });
 
   test('old saves on removed chapter 1 scenes land on what replaced them', () {
@@ -205,8 +246,10 @@ void main() {
 
   test('the starting die is the lucky charm', () {
     expect(dieDisplayName('starter_die'), 'Lucky Die');
-    expect(dieDisplayName('starter_die', language: AppLanguage.fr),
-        'Dé porte-bonheur');
+    expect(
+      dieDisplayName('starter_die', language: AppLanguage.fr),
+      'Dé porte-bonheur',
+    );
     expect(dieDisplayName('gambler_die'), 'Gambler Die');
   });
 
@@ -230,14 +273,14 @@ void main() {
     const trials = 12;
 
     SimCharacter make(String race, String prof) => SimCharacter.create(
-          raceId: race,
-          race: races[race] as Map<String, dynamic>,
-          professionId: prof,
-          profession: professions[prof] as Map<String, dynamic>,
-          gameConfig: gameConfig,
-          dice: dice,
-          spells: spells,
-        );
+      raceId: race,
+      race: races[race] as Map<String, dynamic>,
+      professionId: prof,
+      profession: professions[prof] as Map<String, dynamic>,
+      gameConfig: gameConfig,
+      dice: dice,
+      spells: spells,
+    );
 
     MapEntry<String, Map<String, dynamic>> foe(String id, {double hp = 1}) {
       final raw = Map<String, dynamic>.from(enemies[id] as Map);
@@ -258,8 +301,12 @@ void main() {
       ).won;
       if (!won) return false;
       final left = c.currentHealth;
-      c.gainXp(ids.fold<int>(
-          0, (sum, id) => sum + ((enemies[id] as Map)['xpReward'] as int)));
+      c.gainXp(
+        ids.fold<int>(
+          0,
+          (sum, id) => sum + ((enemies[id] as Map)['xpReward'] as int),
+        ),
+      );
       c.currentHealth = min(left, c.maxHealth);
       return true;
     }
@@ -267,9 +314,10 @@ void main() {
     // The first fight, the lucky die's: the enemy's blow, then its sign.
     bool lesson(SimCharacter c, String id, Random r) {
       c.currentHealth -= luckyDieOpeningBlow(
-          enemyDamage: (enemies[id] as Map)['damage'] as int,
-          playerHealth: c.currentHealth,
-          playerMaxHealth: c.maxHealth);
+        enemyDamage: (enemies[id] as Map)['damage'] as int,
+        playerHealth: c.currentHealth,
+        playerMaxHealth: c.maxHealth,
+      );
       return fight(c, [id], r, hp: 1 - luckyDieStrikeShare);
     }
 
@@ -284,8 +332,11 @@ void main() {
               wins++;
             }
           }
-          expect(wins, greaterThanOrEqualTo(trials - 1),
-              reason: '$id against a $race $prof');
+          expect(
+            wins,
+            greaterThanOrEqualTo(trials - 1),
+            reason: '$id against a $race $prof',
+          );
         }
       }
     });
@@ -316,8 +367,11 @@ void main() {
         // foe may flee, and the last link is won a little more often.
         expect(rates.last, inInclusiveRange(0.2, 0.8), reason: '$hub: $rates');
         for (var i = 1; i < rates.length; i++) {
-          expect(rates[i], lessThanOrEqualTo(rates[i - 1]),
-              reason: '$hub: $rates');
+          expect(
+            rates[i],
+            lessThanOrEqualTo(rates[i - 1]),
+            reason: '$hub: $rates',
+          );
         }
       }
     });
@@ -347,8 +401,11 @@ void main() {
       }
       final rate = wins / tries;
       expect(rate, inInclusiveRange(0.55, 0.9), reason: 'won $rate');
-      expect(winners.length, greaterThanOrEqualTo(4),
-          reason: 'winnable by most professions: $winners');
+      expect(
+        winners.length,
+        greaterThanOrEqualTo(4),
+        reason: 'winnable by most professions: $winners',
+      );
     });
   });
 }

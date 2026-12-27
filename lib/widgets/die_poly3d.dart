@@ -24,13 +24,13 @@ const double _tumbleTurns = 2.5;
 /// solids are fuller than a cube and a d20's facets are small, so the bigger
 /// sizes are drawn bigger (they overflow the square, which does not clip).
 double dieSolidScale(DieShape shape) => switch (shape) {
-      DieShape.d4 => 1.2,
-      DieShape.d8 => 1.25,
-      DieShape.d10 => 1.3,
-      DieShape.d12 => 1.4,
-      DieShape.d20 => 1.5,
-      _ => 1.0,
-    };
+  DieShape.d4 => 1.2,
+  DieShape.d8 => 1.25,
+  DieShape.d10 => 1.3,
+  DieShape.d12 => 1.4,
+  DieShape.d20 => 1.5,
+  _ => 1.0,
+};
 
 /// How a solid rests: tipped and turned a little from the front facet square
 /// to the viewer, and rolled about the line of sight. The d8 and the d12 sit
@@ -42,22 +42,22 @@ double dieSolidScale(DieShape shape) => switch (shape) {
 /// (its [tilt]) with its corner up, then turned a little about the upright so
 /// the next face shows beside it. Before, it was tipped over an edge.
 ({double tip, double turn, double roll, double tilt}) dieRestPoseOf(
-        DieShape shape) =>
-    switch (shape) {
-      DieShape.d4 => (
-          tip: dieRestTipX,
-          turn: -0.8,
-          roll: -math.pi / 2,
-          tilt: math.acos(1 / 3) - math.pi / 2
-        ),
-      DieShape.d10 => (
-          tip: dieRestTipX,
-          turn: dieRestTurnY,
-          roll: -math.pi / 2,
-          tilt: 0.0
-        ),
-      _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0, tilt: 0.0),
-    };
+  DieShape shape,
+) => switch (shape) {
+  DieShape.d4 => (
+    tip: dieRestTipX,
+    turn: -0.8,
+    roll: -math.pi / 2,
+    tilt: math.acos(1 / 3) - math.pi / 2,
+  ),
+  DieShape.d10 => (
+    tip: dieRestTipX,
+    turn: dieRestTurnY,
+    roll: -math.pi / 2,
+    tilt: 0.0,
+  ),
+  _ => (tip: dieRestTipX, turn: dieRestTurnY, roll: 0.0, tilt: 0.0),
+};
 
 /// The least side, in logical pixels, a facet's glyph box may have to be
 /// drawn (a plaque smaller than this does not read).
@@ -128,10 +128,10 @@ class PolyDie3D extends StatelessWidget {
       ..multiply(_rest(solid));
     final m = model.storage;
     Vec3 rot(Vec3 p) => [
-          m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
-          m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
-          m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
-        ];
+      m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
+      m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
+      m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
+    ];
     const eye = -1 / _perspective;
     final placed = <(double, Widget)>[];
     for (var i = 0; i < solid.faces.length; i++) {
@@ -147,18 +147,36 @@ class PolyDie3D extends StatelessWidget {
       final v = vcross(u, n);
       final pts = [
         for (final k in solid.faces[i])
-          Offset(vdot(vsub(solid.verts[k], c), u) * radius,
-              vdot(vsub(solid.verts[k], c), v) * radius)
+          Offset(
+            vdot(vsub(solid.verts[k], c), u) * radius,
+            vdot(vsub(solid.verts[k], c), v) * radius,
+          ),
       ];
       final r = pts.map((p) => p.distance).reduce(math.max);
       final box = _inradius(pts) * 1.7;
       final facing = -nr[2];
       final glyph =
           showGlyphs && facing >= _dieGlyphCosLimit && box >= _dieGlyphMinSide
-              ? box
-              : 0.0;
-      final basis = Matrix4(u[0], u[1], u[2], 0, v[0], v[1], v[2], 0, n[0],
-          n[1], n[2], 0, c[0] * radius, c[1] * radius, c[2] * radius, 1);
+          ? box
+          : 0.0;
+      final basis = Matrix4(
+        u[0],
+        u[1],
+        u[2],
+        0,
+        v[0],
+        v[1],
+        v[2],
+        0,
+        n[0],
+        n[1],
+        n[2],
+        0,
+        c[0] * radius,
+        c[1] * radius,
+        c[2] * radius,
+        1,
+      );
       final matrix = (Matrix4.identity()..setEntry(3, 2, _perspective))
           .multiplied(model)
           .multiplied(basis)
@@ -206,15 +224,35 @@ Matrix4 _rest(DieSolid s) {
   final n = _outward(s, 0, c);
   final u = vnorm(vsub(s.verts[s.faces[0][0]], c));
   final v = vcross(u, n);
-  return Matrix4(u[0], v[0], -n[0], 0, u[1], v[1], -n[1], 0, u[2], v[2], -n[2],
-      0, 0, 0, 0, 1);
+  return Matrix4(
+    u[0],
+    v[0],
+    -n[0],
+    0,
+    u[1],
+    v[1],
+    -n[1],
+    0,
+    u[2],
+    v[2],
+    -n[2],
+    0,
+    0,
+    0,
+    0,
+    1,
+  );
 }
 
 /// Facet [i]'s unit normal, pointing out of the solid.
 Vec3 _outward(DieSolid s, int i, Vec3 c) {
   final f = s.faces[i];
-  var n = vnorm(vcross(
-      vsub(s.verts[f[1]], s.verts[f[0]]), vsub(s.verts[f[2]], s.verts[f[0]])));
+  var n = vnorm(
+    vcross(
+      vsub(s.verts[f[1]], s.verts[f[0]]),
+      vsub(s.verts[f[2]], s.verts[f[0]]),
+    ),
+  );
   if (vdot(n, c) < 0) n = [-n[0], -n[1], -n[2]];
   return n;
 }
@@ -256,8 +294,10 @@ class _Facet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill =
-        Color.alphaBlend(face.color.withValues(alpha: 0.28), skin.base);
+    final fill = Color.alphaBlend(
+      face.color.withValues(alpha: 0.28),
+      skin.base,
+    );
     return SizedBox(
       width: side,
       height: side,
@@ -268,20 +308,24 @@ class _Facet extends StatelessWidget {
           if (skin.plate != null)
             ClipPath(
               clipper: _FacetClip(points),
-              child: Image.asset(skin.plate!,
-                  key: const Key('die_facet_plate'),
-                  fit: BoxFit.cover,
-                  filterQuality: FilterQuality.none,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, __, ___) => ColoredBox(color: fill)),
+              child: Image.asset(
+                skin.plate!,
+                key: const Key('die_facet_plate'),
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.none,
+                gaplessPlayback: true,
+                errorBuilder: (_, __, ___) => ColoredBox(color: fill),
+              ),
             ),
           CustomPaint(
-              painter: _FacetPainter(
-                  points,
-                  skin.plate != null ? Colors.transparent : fill,
-                  skin.plate != null ? face.color : skin.edge,
-                  muted ? 1 - light * 0.7 : 1 - light,
-                  front)),
+            painter: _FacetPainter(
+              points,
+              skin.plate != null ? Colors.transparent : fill,
+              skin.plate != null ? face.color : skin.edge,
+              muted ? 1 - light * 0.7 : 1 - light,
+              front,
+            ),
+          ),
           if (glyphBox > 0)
             Center(
               // Solid (v2.2.2): a glyph is never faded, the lamp darkens the
@@ -328,28 +372,33 @@ class _FacetPainter extends CustomPainter {
     final path = Path()..addPolygon(points, true);
     canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
-        path, Paint()..color = Colors.black.withValues(alpha: shade * 0.62));
+      path,
+      Paint()..color = Colors.black.withValues(alpha: shade * 0.62),
+    );
     if (front) {
       canvas.drawPath(
-          path,
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.16)
-            ..style = PaintingStyle.fill);
-      canvas.drawPath(
-          path,
-          Paint()
-            ..color = edge.withValues(alpha: 0.35)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 7
-            ..strokeJoin = StrokeJoin.round);
-    }
-    canvas.drawPath(
         path,
         Paint()
-          ..color = front ? Color.lerp(edge, Colors.white, 0.45)! : edge
+          ..color = Colors.white.withValues(alpha: 0.16)
+          ..style = PaintingStyle.fill,
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = edge.withValues(alpha: 0.35)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = front ? 3.2 : 1.8
-          ..strokeJoin = StrokeJoin.round);
+          ..strokeWidth = 7
+          ..strokeJoin = StrokeJoin.round,
+      );
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = front ? Color.lerp(edge, Colors.white, 0.45)! : edge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = front ? 3.2 : 1.8
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override

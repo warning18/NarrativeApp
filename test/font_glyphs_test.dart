@@ -82,17 +82,18 @@ Set<int> _usedChars() {
     if (f.path.endsWith('.json')) read(f);
   }
   read(File('assets/Cleaned_Narrative_DAG.json'));
-  for (final f
-      in Directory('lib').listSync(recursive: true).whereType<File>()) {
+  for (final f in Directory(
+    'lib',
+  ).listSync(recursive: true).whereType<File>()) {
     if (f.path.endsWith('.dart')) read(f);
   }
   return chars.where((c) => c >= 0x20 && c != 0x7F).toSet();
 }
 
 void main() {
-  final manifest =
-      jsonDecode(File('assets/fonts/GLYPHS.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final manifest = jsonDecode(
+    File('assets/fonts/GLYPHS.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final used = _usedChars();
 
   for (final entry in manifest.entries) {
@@ -100,29 +101,37 @@ void main() {
       final cmap = _cmap(File('assets/fonts/${entry.key}').readAsBytesSync());
       final absent = {
         for (final h in (entry.value['absent_in_source'] as List))
-          int.parse(h as String, radix: 16)
+          int.parse(h as String, radix: 16),
       };
       final lost = [
         for (final c in used)
-          if (!absent.contains(c) && !cmap.contains(c)) c
+          if (!absent.contains(c) && !cmap.contains(c)) c,
       ];
       expect(
-          lost
-              .map((c) => 'U+${c.toRadixString(16).toUpperCase()} '
-                  '${String.fromCharCode(c)}')
-              .toList(),
-          isEmpty,
-          reason: 'cut by the subset: run tool/subset_fonts.py again');
+        lost
+            .map(
+              (c) =>
+                  'U+${c.toRadixString(16).toUpperCase()} '
+                  '${String.fromCharCode(c)}',
+            )
+            .toList(),
+        isEmpty,
+        reason: 'cut by the subset: run tool/subset_fonts.py again',
+      );
     });
 
     test('${entry.key} still has the French and English letters', () {
       final cmap = _cmap(File('assets/fonts/${entry.key}').readAsBytesSync());
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+      const letters =
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
           '0123456789 .,;:!?\'"()-+/%&*';
       const french = 'àâäçéèêëîïôöùûüÿÀÂÇÉÈÊËÎÏÔÙÛÜ«»';
       for (final c in (letters + french).runes) {
-        expect(cmap.contains(c), isTrue,
-            reason: 'U+${c.toRadixString(16)} ${String.fromCharCode(c)}');
+        expect(
+          cmap.contains(c),
+          isTrue,
+          reason: 'U+${c.toRadixString(16)} ${String.fromCharCode(c)}',
+        );
       }
     });
   }

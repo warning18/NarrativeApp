@@ -22,8 +22,9 @@ void main() {
     expect(walkPlaceholderColour('mira'), walkPlaceholderColour('mira'));
   });
 
-  testWidgets('the party draws alone, with companions, moving or waiting',
-      (tester) async {
+  testWidgets('the party draws alone, with companions, moving or waiting', (
+    tester,
+  ) async {
     const alone = [WalkingPartyMember(id: heroWalkerId, spriteKey: 'hero')];
     const three = [
       WalkingPartyMember(id: heroWalkerId, spriteKey: 'hero'),
@@ -32,15 +33,17 @@ void main() {
     ];
     for (final party in [alone, three]) {
       for (final moving in [true, false]) {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: SideViewScene(
-              layers: desertLayers(progress: 0.3),
-              actors: desertActors(party: party, moving: moving),
-              moving: moving,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SideViewScene(
+                layers: desertLayers(progress: 0.3),
+                actors: desertActors(party: party, moving: moving),
+                moving: moving,
+              ),
             ),
           ),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
       }

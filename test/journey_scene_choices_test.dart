@@ -12,12 +12,14 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('the wreck arrival: its choices are in the scene view',
-      (tester) async {
+  testWidgets('the wreck arrival: its choices are in the scene view', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -30,17 +32,23 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'gold': 50,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 50,
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     final play = container.read(storyPlayProvider.notifier);
     await tester.tap(find.text('Journey'));
@@ -55,9 +63,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     final fire = find.byKey(const ValueKey('journey_choice_card_0'));
     expect(
-        find.descendant(
-            of: fire, matching: find.textContaining('Fight the fire')),
-        findsOneWidget);
+      find.descendant(
+        of: fire,
+        matching: find.textContaining('Fight the fire'),
+      ),
+      findsOneWidget,
+    );
 
     // Taking it (a second tap) brings the party to the wreck.
     await tester.tap(fire);
@@ -76,22 +87,26 @@ void main() {
     // (v1.553, scene_lock.dart).
     expect(find.byKey(const ValueKey('journey_choose_first')), findsOneWidget);
     expect(
-        tester
-            .widget<ButtonStyleButton>(
-                find.byKey(const ValueKey('journey_continue')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<ButtonStyleButton>(
+            find.byKey(const ValueKey('journey_continue')),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(
-        tester
-            .widget<IconButton>(
-                find.byKey(const ValueKey('journey_reading_exit')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('journey_reading_exit')),
+          )
+          .onPressed,
+      isNull,
+    );
     final mast = find.byKey(const ValueKey('journey_choice_card_0'));
     expect(
-        find.descendant(
-            of: mast, matching: find.textContaining('Lash yourself')),
-        findsOneWidget);
+      find.descendant(of: mast, matching: find.textContaining('Lash yourself')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('journey_choice_card_1')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

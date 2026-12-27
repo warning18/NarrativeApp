@@ -36,8 +36,9 @@ void main() {
   });
 
   test('a good edited table is still read, with nothing reported', () async {
-    SharedPreferences.setMockInitialValues(
-        {'gamedb_enemies': '{"only_one": {"name": "Only"}}'});
+    SharedPreferences.setMockInitialValues({
+      'gamedb_enemies': '{"only_one": {"name": "Only"}}',
+    });
     final records = await GameDbRepository(enemiesSchema).loadRecords();
     expect(records.keys, ['only_one']);
     expect(reported, isEmpty);

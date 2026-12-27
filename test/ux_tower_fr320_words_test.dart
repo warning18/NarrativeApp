@@ -39,11 +39,14 @@ List<String> brokenWords(WidgetTester tester) {
   void visit(RenderObject o) {
     if (o is RenderParagraph) {
       final text = o.text.toPlainText();
-      for (final m
-          in RegExp(r'[\p{L}\p{N}’ ]+', unicode: true).allMatches(text)) {
+      for (final m in RegExp(
+        r'[\p{L}\p{N}’ ]+',
+        unicode: true,
+      ).allMatches(text)) {
         if (m.end - m.start < 3) continue;
         final boxes = o.getBoxesForSelection(
-            TextSelection(baseOffset: m.start, extentOffset: m.end));
+          TextSelection(baseOffset: m.start, extentOffset: m.end),
+        );
         final tops = {for (final b in boxes) b.top.round()};
         if (tops.length > 1) broken.add('"${m.group(0)}" in "$text"');
       }
@@ -66,7 +69,8 @@ List<String> overlappingTexts(WidgetTester tester, Finder root) {
       final text = o.text.toPlainText();
       if (text.trim().isNotEmpty) {
         final boxes = o.getBoxesForSelection(
-            TextSelection(baseOffset: 0, extentOffset: text.length));
+          TextSelection(baseOffset: 0, extentOffset: text.length),
+        );
         if (boxes.isNotEmpty) {
           var r = boxes.first.toRect();
           for (final b in boxes.skip(1)) {
@@ -134,59 +138,86 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.fr);
-    await t.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
+    await t.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
           key: key,
           child: const MaterialApp(
-              debugShowCheckedModeBanner: false, home: TowerFloorScreen())),
-    ));
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settle(t);
   }
 
   TowerRun loot() {
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     // Floor 4: on rules 17 the loot table comes every 3 floors (1, 4, 7...).
-    return towerAfterFight(start.copyWith(floor: 4), data,
-        won: true, healthLeft: start.health);
+    return towerAfterFight(
+      start.copyWith(floor: 4),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
   }
 
   TowerRun levelUp(String calling) =>
-      towerStart(seed: 5, raceId: 'human', professionId: calling, data: data)
-          .copyWith(
-              floor: 12,
-              status: TowerStatus.choosing,
-              table: TowerTableKind.levelUp);
+      towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+      ).copyWith(
+        floor: 12,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+      );
 
   /// A loot table (rules 4) whose card 0 is a better weapon than the worn one:
   /// taking it asks to replace the worn piece (the gear step).
   TowerRun gearTable() {
-    final weapons = [
-      for (final MapEntry(:key, :value) in data.items.entries)
-        if ((value as Map)['equipSlot'] == 'Weapon') key,
-    ]..sort(
-        (a, b) => towerGearScore(a, data).compareTo(towerGearScore(b, data)));
+    final weapons =
+        [
+          for (final MapEntry(:key, :value) in data.items.entries)
+            if ((value as Map)['equipSlot'] == 'Weapon') key,
+        ]..sort(
+          (a, b) => towerGearScore(a, data).compareTo(towerGearScore(b, data)),
+        );
     final worn = weapons.first;
     final better = weapons.firstWhere(
-        (w) => towerGearScore(w, data) > towerGearScore(worn, data));
+      (w) => towerGearScore(w, data) > towerGearScore(worn, data),
+    );
     final start = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
-    final withOffer = run.copyWith(offer: [
-      TowerReward(TowerRewardKind.gear, id: better),
-      ...run.offer.skip(1),
-    ]);
+    final run = towerAfterFight(
+      start,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
+    final withOffer = run.copyWith(
+      offer: [
+        TowerReward(TowerRewardKind.gear, id: better),
+        ...run.offer.skip(1),
+      ],
+    );
     final json =
         jsonDecode(jsonEncode(withOffer.toJson())) as Map<String, dynamic>;
     json['startGear'] = TowerReward(TowerRewardKind.gear, id: worn).toJson();
@@ -194,8 +225,9 @@ void main() {
   }
 
   // One test for every screen (a second one in a file leaks state).
-  testWidgets('no word of the step screens breaks at French 320, 1.3x',
-      (tester) async {
+  testWidgets('no word of the step screens breaks at French 320, 1.3x', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final problems = <String>[];
@@ -232,8 +264,11 @@ void main() {
     expect(card, findsOneWidget);
     await tester.fling(card, const Offset(0, -260), 1500, warnIfMissed: false);
     await settle(tester, 12);
-    expect(find.byKey(const Key('tower_pick_confirm')), findsNothing,
-        reason: 'a Level Up card needs no confirm');
+    expect(
+      find.byKey(const Key('tower_pick_confirm')),
+      findsNothing,
+      reason: 'a Level Up card needs no confirm',
+    );
     check('level up taken');
 
     // The gear step: the worn piece and the new one side by side (a table
@@ -243,20 +278,25 @@ void main() {
     // The first card (its left edge: the cards overlap), then Take.
     // (the hand's cards lean: a point of the first card as drawn, inside the
     // hand's box).
-    final c0 =
-        tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
+    final c0 = tester.renderObject<RenderBox>(
+      find.byKey(const Key('tower_card_0')),
+    );
     // (inside the first card's own strip, left of the next card: the fan
     // keeps its lean inside the hand since 2.10.519).
     await tester.tapAt(
-        c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)));
+      c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)),
+    );
     await settle(tester, 4);
     final takeGear = find.byKey(const Key('tower_take'));
     await tester.ensureVisible(takeGear);
     await tester.pump();
     await tester.tap(takeGear);
     await settle(tester, 8);
-    expect(find.byKey(const Key('tower_gear_replace')), findsOneWidget,
-        reason: 'the gear step');
+    expect(
+      find.byKey(const Key('tower_gear_replace')),
+      findsOneWidget,
+      reason: 'the gear step',
+    );
     check('gear step');
     await shot(tester, 'fr320-gear-step');
 

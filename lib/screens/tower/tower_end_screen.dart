@@ -4,6 +4,7 @@
 import 'descent_words.dart';
 import '../../widgets/fit_title.dart';
 import '../../widgets/tower_lights.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import '../../gamedata/db_schema.dart' show professionsSchema;
 import '../../providers/game_db_providers.dart' show localizedDbProvider;
 import '../../widgets/ink_button.dart' show InkButton;
 import 'tower_clan_rank_view.dart' show towerClanRankName, towerClanTitle;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
@@ -46,14 +48,15 @@ import '../../feedback/feedback_ui.dart' show FeedbackSlot;
 
 /// The end of a run, in the Tower's night theme (its body below).
 class TowerEndScreen extends StatelessWidget {
-  const TowerEndScreen(
-      {super.key,
-      required this.run,
-      required this.progress,
-      this.fightLeft = false,
-      this.oldRules = false,
-      this.heatBefore = -1,
-      this.firstWinBonus = 0});
+  const TowerEndScreen({
+    super.key,
+    required this.run,
+    required this.progress,
+    this.fightLeft = false,
+    this.oldRules = false,
+    this.heatBefore = -1,
+    this.firstWinBonus = 0,
+  });
 
   /// The first-win bonus this run banked (firstWinBonusOf, before end()).
   final int firstWinBonus;
@@ -78,24 +81,27 @@ class TowerEndScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TowerNight(
-      floor: run.floor,
-      child: _TowerEndBody(
-          run: run,
-          progress: progress,
-          fightLeft: fightLeft,
-          oldRules: oldRules,
-          heatBefore: heatBefore,
-          firstWinBonus: firstWinBonus));
+    floor: run.floor,
+    child: _TowerEndBody(
+      run: run,
+      progress: progress,
+      fightLeft: fightLeft,
+      oldRules: oldRules,
+      heatBefore: heatBefore,
+      firstWinBonus: firstWinBonus,
+    ),
+  );
 }
 
 class _TowerEndBody extends ConsumerWidget {
-  const _TowerEndBody(
-      {required this.run,
-      required this.progress,
-      this.fightLeft = false,
-      this.oldRules = false,
-      this.heatBefore = -1,
-      this.firstWinBonus = 0});
+  const _TowerEndBody({
+    required this.run,
+    required this.progress,
+    this.fightLeft = false,
+    this.oldRules = false,
+    this.heatBefore = -1,
+    this.firstWinBonus = 0,
+  });
 
   final int heatBefore;
   final int firstWinBonus;
@@ -111,16 +117,20 @@ class _TowerEndBody extends ConsumerWidget {
     final data = await ref.read(towerDataProvider.future);
     // A second tap while the first climb is begun: the first one opens.
     if (ref.read(towerProvider.notifier).starting) return;
-    await ref.read(towerProvider.notifier).start(
-        data: data,
-        raceId: run.raceId,
-        professionId: run.professionId,
-        heat: run.heat,
-        // After a Green Descent, a new descent (#1759).
-        descent: run.isDescent);
+    await ref
+        .read(towerProvider.notifier)
+        .start(
+          data: data,
+          raceId: run.raceId,
+          professionId: run.professionId,
+          heat: run.heat,
+          // After a Green Descent, a new descent (#1759).
+          descent: run.isDescent,
+        );
     if (!context.mounted) return;
     await Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const TowerFloorScreen()));
+      MaterialPageRoute(builder: (_) => const TowerFloorScreen()),
+    );
   }
 
   /// The recap's hint in the reader's language: nothing while Narrative's
@@ -135,32 +145,45 @@ class _TowerEndBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final won = run.status == TowerStatus.won;
     final line = switch (run.status) {
-      TowerStatus.won =>
-        tr(ref, towerKeyFor('tower_victory', descent: run.isDescent)),
-      TowerStatus.dead =>
-        tr(ref, towerKeyFor('tower_death', descent: run.isDescent)),
+      TowerStatus.won => tr(
+        ref,
+        towerKeyFor('tower_victory', descent: run.isDescent),
+      ),
+      TowerStatus.dead => tr(
+        ref,
+        towerKeyFor('tower_death', descent: run.isDescent),
+      ),
       _ => tr(ref, towerKeyFor('tower_left', descent: run.isDescent)),
-    }
-        .replaceAll('{n}', '${run.floorReached}');
+    }.replaceAll('{n}', '${run.floorReached}');
 
     final paper = towerEndText(context);
     // What can move the player: said outside the folded details only when it
     // happens (a mastery rank gained, a Heat opened, a clan rank reached).
     final news = <Widget>[];
     Widget sign(String text, Key key) => Padding(
-        padding: const EdgeInsets.only(top: 6),
-        child: Row(children: [
+      padding: const EdgeInsets.only(top: 6),
+      child: Row(
+        children: [
           Flexible(
-              child: Container(
-                  key: key,
-                  padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
-                  decoration: BoxDecoration(
-                      color: inkGold,
-                      border: Border.all(color: inkBlack, width: 2)),
-                  child: Text(text,
-                      style: paper.titleSmall?.copyWith(
-                          color: inkBlack, fontWeight: FontWeight.w800)))),
-        ]));
+            child: Container(
+              key: key,
+              padding: const EdgeInsets.fromLTRB(8, 2, 8, 2),
+              decoration: BoxDecoration(
+                color: inkGold,
+                border: Border.all(color: inkBlack, width: 2),
+              ),
+              child: Text(
+                text,
+                style: paper.titleSmall?.copyWith(
+                  color: inkBlack,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     if (run.professionId.isNotEmpty) {
       final earned = towerMasteryPointsOf(run);
       final after = progress.masteryOf(run.professionId);
@@ -168,12 +191,16 @@ class _TowerEndBody extends ConsumerWidget {
       final rank = towerMasteryRankOf(after);
       if (rank > towerMasteryRankOf(before)) {
         final name = towerCallingNameIn(
-            ref.watch(localizedDbProvider(professionsSchema)).value ?? const {},
-            run.professionId);
-        news.add(sign(
+          ref.watch(localizedDbProvider(professionsSchema)).value ?? const {},
+          run.professionId,
+        );
+        news.add(
+          sign(
             '${tr(ref, 'tower_mastery_tab').replaceAll('{calling}', name)} · '
             '${tr(ref, 'tower_mastery_seal').replaceAll('{n}', '$rank')}',
-            const Key('tower_end_news_rank')));
+            const Key('tower_end_news_rank'),
+          ),
+        );
       }
     }
     if (run.clanRank) {
@@ -181,11 +208,14 @@ class _TowerEndBody extends ConsumerWidget {
         final now = progress.favour[e.key] ?? e.value;
         final r = towerClanRankOf(now);
         if (r > towerClanRankOf((now - e.value).clamp(0, now))) {
-          news.add(sign(
+          news.add(
+            sign(
               tr(ref, 'tower_clan_rank_line')
                   .replaceAll('{clan}', towerClanTitle(ref, e.key))
                   .replaceAll('{rank}', towerClanRankName(ref, r)),
-              Key('tower_end_news_clan_${e.key}')));
+              Key('tower_end_news_clan_${e.key}'),
+            ),
+          );
         }
       }
     }
@@ -199,120 +229,151 @@ class _TowerEndBody extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title:
-            FitTitle(tr(ref, run.isDescent ? 'descent_title' : 'tower_name')),
+        title: FitTitle(
+          tr(ref, run.isDescent ? 'descent_title' : 'tower_name'),
+        ),
         actions: const [FeedbackSlot()],
       ),
       // The snow falls behind the band, the cards and the buttons: the
       // scope's overlay hands its flakes to this page (SnowFlakesHandOff).
       body: SnowFlakesHandOff(
         child: TowerBackdrop(
-            floor: run.floorReached,
-            asset: run.status == TowerStatus.abandoned
-                ? null
-                : towerEndPlate(won: won),
-            child: Stack(children: [
+          floor: run.floorReached,
+          asset: run.status == TowerStatus.abandoned
+              ? null
+              : towerEndPlate(won: won),
+          child: Stack(
+            children: [
               // The tower behind the page (the user's decision of 26
               // December 2026): the best climb's embers, the floor of the
               // fall in red, held in the gap above the buttons; the whole
               // front lit for a win.
               if (run.status != TowerStatus.abandoned)
                 Positioned.fill(
-                    child: TowerLights(
-                  descent: run.isDescent,
-                  won: won ? run.floorReached : run.floorsCleared,
-                  best: math.max(run.floorReached,
-                      run.isDescent ? progress.bestDepth : progress.bestFloor),
-                  fell: won ? null : run.floorReached,
-                  focus: won ? null : run.floorReached,
-                  focusAt: 0.71,
-                  topClear: 100,
-                  veil: 0.58,
-                  label: tr(ref,
-                          towerKeyFor('tower_best', descent: run.isDescent))
-                      .replaceAll('{n}',
-                          '${math.max(run.floorReached, run.isDescent ? progress.bestDepth : progress.bestFloor)}'),
-                )),
+                  child: TowerLights(
+                    descent: run.isDescent,
+                    won: won ? run.floorReached : run.floorsCleared,
+                    best: math.max(
+                      run.floorReached,
+                      run.isDescent ? progress.bestDepth : progress.bestFloor,
+                    ),
+                    fell: won ? null : run.floorReached,
+                    focus: won ? null : run.floorReached,
+                    focusAt: 0.71,
+                    topClear: 100,
+                    veil: 0.58,
+                    label:
+                        tr(
+                          ref,
+                          towerKeyFor('tower_best', descent: run.isDescent),
+                        ).replaceAll(
+                          '{n}',
+                          '${math.max(run.floorReached, run.isDescent ? progress.bestDepth : progress.bestFloor)}',
+                        ),
+                  ),
+                ),
               if (inkSnowFieldOf(context) case final snow?)
                 Positioned.fill(child: SnowFlakesLayer(field: snow)),
               SafeArea(
-                child: Column(children: [
-                  Expanded(
-                    // Flakes fall behind the band, the cards and the buttons.
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          InkSeasonBehind(
-                            minWidth: 0,
-                            child: TowerEndBand(
-                              title: run.isDescent
-                                  ? tr(ref, 'descent_depth_short')
-                                      .replaceAll('{n}', '${run.floorReached}')
-                                      .replaceAll('{max}', '$descentDepths')
-                                  : tr(ref, 'tower_floor_of')
-                                      .replaceAll('{n}', '${run.floorReached}'),
-                              titleKey: const Key('tower_end_floor'),
-                              line: line,
-                              lineKey: const Key('tower_end_line'),
-                              colors: towerEndBandColors(
+                child: Column(
+                  children: [
+                    Expanded(
+                      // Flakes fall behind the band, the cards and the buttons.
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            InkSeasonBehind(
+                              minWidth: 0,
+                              child: TowerEndBand(
+                                title: run.isDescent
+                                    ? tr(ref, 'descent_depth_short')
+                                          .replaceAll(
+                                            '{n}',
+                                            '${run.floorReached}',
+                                          )
+                                          .replaceAll('{max}', '$descentDepths')
+                                    : tr(ref, 'tower_floor_of').replaceAll(
+                                        '{n}',
+                                        '${run.floorReached}',
+                                      ),
+                                titleKey: const Key('tower_end_floor'),
+                                line: line,
+                                lineKey: const Key('tower_end_line'),
+                                colors: towerEndBandColors(
                                   won: won,
-                                  left: run.status == TowerStatus.abandoned),
-                              extra: oldRules
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(bottom: 4),
-                                      child: Text(
+                                  left: run.status == TowerStatus.abandoned,
+                                ),
+                                extra: oldRules
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
+                                        child: Text(
                                           tr(ref, 'tower_old_climb_ended'),
                                           key: const Key('tower_end_old_rules'),
                                           style: paper.bodyLarge?.copyWith(
-                                              fontWeight: FontWeight.w700)))
-                                  : fightLeft
-                                      ? Padding(
-                                          padding:
-                                              const EdgeInsets.only(bottom: 4),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      )
+                                    : fightLeft
+                                    ? Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 4,
+                                        ),
+                                        child: Text(
+                                          tr(
+                                            ref,
+                                            towerResumeFightOn
+                                                ? towerKeyFor(
+                                                    'tower_fight_closed_third',
+                                                    descent: run.isDescent,
+                                                  )
+                                                : 'tower_fight_left',
+                                          ),
+                                          key: const Key(
+                                            'tower_end_fight_left',
+                                          ),
+                                          style: paper.bodyLarge?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      )
+                                    : switch (towerCloseLine(ref, run)) {
+                                        final close? => Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: 4,
+                                          ),
                                           child: Text(
-                                              tr(
-                                                  ref,
-                                                  towerResumeFightOn
-                                                      ? towerKeyFor(
-                                                          'tower_fight_closed_third',
-                                                          descent:
-                                                              run.isDescent)
-                                                      : 'tower_fight_left'),
-                                              key: const Key(
-                                                  'tower_end_fight_left'),
-                                              style: paper.bodyLarge?.copyWith(
-                                                  fontWeight: FontWeight.w700)))
-                                      : switch (towerCloseLine(ref, run)) {
-                                          final close? => Padding(
-                                              padding: const EdgeInsets.only(
-                                                  bottom: 4),
-                                              child: Text(close,
-                                                  key: const Key(
-                                                      'tower_end_close'),
-                                                  style: paper.bodyLarge
-                                                      ?.copyWith(
-                                                          fontStyle: FontStyle
-                                                              .italic))),
-                                          null => null,
-                                        },
+                                            close,
+                                            key: const Key('tower_end_close'),
+                                            style: paper.bodyLarge?.copyWith(
+                                              fontStyle: FontStyle.italic,
+                                            ),
+                                          ),
+                                        ),
+                                        null => null,
+                                      },
+                              ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                            child: Column(
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   if (run.status == TowerStatus.dead &&
                                       run.killer != null) ...[
                                     InkSeasonBehind(
-                                        minWidth: 0,
-                                        child: TowerRecapPanel(
-                                            compact: true,
-                                            descent: run.isDescent,
-                                            killer: run.killer!,
-                                            hint: _recapHint(ref))),
+                                      minWidth: 0,
+                                      child: TowerRecapPanel(
+                                        compact: true,
+                                        descent: run.isDescent,
+                                        killer: run.killer!,
+                                        hint: _recapHint(ref),
+                                      ),
+                                    ),
                                     const SizedBox(height: 8),
                                   ],
                                   InkSeasonBehind(
@@ -325,81 +386,99 @@ class _TowerEndBody extends ConsumerWidget {
                                           Container(
                                             color: inkRedDeep,
                                             padding: const EdgeInsets.fromLTRB(
-                                                8, 3, 8, 3),
+                                              8,
+                                              3,
+                                              8,
+                                              3,
+                                            ),
                                             child: Text(
-                                                towerEarnedText(ref, run.marks),
-                                                key: const Key(
-                                                    'tower_end_earned'),
-                                                style: paper.titleMedium
-                                                    ?.copyWith(
-                                                        color: inkPaper)),
+                                              towerEarnedText(ref, run.marks),
+                                              key: const Key(
+                                                'tower_end_earned',
+                                              ),
+                                              style: paper.titleMedium
+                                                  ?.copyWith(color: inkPaper),
+                                            ),
                                           ),
                                           const SizedBox(height: 4),
                                           // The total after the gain, one line.
-                                          Row(children: [
-                                            const TowerMarksIcon(),
-                                            const SizedBox(width: 6),
-                                            Flexible(
+                                          Row(
+                                            children: [
+                                              const TowerMarksIcon(),
+                                              const SizedBox(width: 6),
+                                              Flexible(
                                                 child: Text(
-                                                    '${towerMarksCountText(ref, progress.marks)} · '
-                                                    '${tr(ref, towerKeyFor('tower_best', descent: run.isDescent)).replaceAll('{n}', '${run.isDescent ? progress.bestDepth : progress.bestFloor}')}',
-                                                    key: const Key(
-                                                        'tower_end_bank'),
-                                                    style: paper.bodySmall)),
-                                          ]),
+                                                  '${towerMarksCountText(ref, progress.marks)} · '
+                                                  '${tr(ref, towerKeyFor('tower_best', descent: run.isDescent)).replaceAll('{n}', '${run.isDescent ? progress.bestDepth : progress.bestFloor}')}',
+                                                  key: const Key(
+                                                    'tower_end_bank',
+                                                  ),
+                                                  style: paper.bodySmall,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                           if (heatNew)
                                             TowerHeatEndLines(
-                                                heat: run.heat,
-                                                won: won,
-                                                openedNew: true),
+                                              heat: run.heat,
+                                              won: won,
+                                              openedNew: true,
+                                            ),
                                           ...news,
                                           Theme(
                                             data: Theme.of(context).copyWith(
-                                                dividerColor:
-                                                    Colors.transparent),
+                                              dividerColor: Colors.transparent,
+                                            ),
                                             child: ExpansionTile(
                                               key: const Key(
-                                                  'tower_end_details'),
+                                                'tower_end_details',
+                                              ),
                                               tilePadding: EdgeInsets.zero,
                                               childrenPadding: EdgeInsets.zero,
                                               iconColor: inkPaper,
                                               collapsedIconColor: inkPaper,
                                               title: Text(
-                                                  tr(ref, 'tower_end_details'),
-                                                  style: paper.bodySmall),
+                                                tr(ref, 'tower_end_details'),
+                                                style: paper.bodySmall,
+                                              ),
                                               children: [
                                                 if (run.status ==
                                                         TowerStatus.dead &&
                                                     run.killer != null) ...[
                                                   TowerRecapDetails(
-                                                      descent: run.isDescent,
-                                                      killer: run.killer!,
-                                                      hint: _recapHint(ref)),
+                                                    descent: run.isDescent,
+                                                    killer: run.killer!,
+                                                    hint: _recapHint(ref),
+                                                  ),
                                                   const SizedBox(height: 8),
                                                 ],
                                                 if (!heatNew)
                                                   TowerHeatEndLines(
-                                                      heat: run.heat,
-                                                      won: won,
-                                                      openedNew: false),
+                                                    heat: run.heat,
+                                                    won: won,
+                                                    openedNew: false,
+                                                  ),
                                                 const SizedBox(height: 8),
                                                 TowerEndTally(
-                                                    run: run,
-                                                    after: progress,
-                                                    firstWinBonus:
-                                                        firstWinBonus),
-                                                if (run.professionId
+                                                  run: run,
+                                                  after: progress,
+                                                  firstWinBonus: firstWinBonus,
+                                                ),
+                                                if (run
+                                                    .professionId
                                                     .isNotEmpty) ...[
                                                   const SizedBox(height: 12),
                                                   TowerMasteryEndCard(
-                                                      run: run,
-                                                      progress: progress),
+                                                    run: run,
+                                                    progress: progress,
+                                                  ),
                                                 ],
                                                 if (run.clanRank) ...[
                                                   const SizedBox(height: 12),
                                                   TowerClanEndCard(
-                                                      run: run,
-                                                      progress: progress),
+                                                    run: run,
+                                                    progress: progress,
+                                                  ),
                                                 ],
                                               ],
                                             ),
@@ -408,126 +487,156 @@ class _TowerEndBody extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                ]),
-                          ),
-                        ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  // The way on, pinned: one width each, the snow behind them.
-                  // No lit window behind the buttons or the gold line: from
-                  // the first button down the tower goes to near black (it
-                  // fades in over the block's first rows).
-                  DecoratedBox(
+                    // The way on, pinned: one width each, the snow behind them.
+                    // No lit window behind the buttons or the gold line: from
+                    // the first button down the tower goes to near black (it
+                    // fades in over the block's first rows).
+                    DecoratedBox(
                       key: const Key('tower_end_foot_shade'),
                       decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              stops: const [
-                            0,
-                            0.08
-                          ],
-                              colors: [
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0, 0.08],
+                          colors: [
                             inkDeep.withValues(alpha: 0),
                             inkDeep.withValues(alpha: towerEndFootShade),
-                          ])),
+                          ],
+                        ),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
-                        child: LayoutBuilder(builder: (context, c) {
-                          final full = c.maxWidth;
-                          final half = (full - 10) / 2;
-                          return InkSeasonBehind(
-                            minWidth: 0,
-                            child: Column(
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            final full = c.maxWidth;
+                            final half = (full - 10) / 2;
+                            return InkSeasonBehind(
+                              minWidth: 0,
+                              child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: InkButton(
-                                        buttonKey:
-                                            const Key('tower_end_again_same'),
-                                        primary: true,
-                                        height: 46,
-                                        minWidth: full,
-                                        label: tr(
-                                            ref,
-                                            run.isDescent
-                                                ? 'descent_again_same'
-                                                : 'tower_climb_same'),
-                                        onPressed: () =>
-                                            _climbSame(context, ref),
-                                      )),
+                                    alignment: Alignment.centerLeft,
+                                    child: InkButton(
+                                      buttonKey: const Key(
+                                        'tower_end_again_same',
+                                      ),
+                                      primary: true,
+                                      height: 46,
+                                      minWidth: full,
+                                      label: tr(
+                                        ref,
+                                        run.isDescent
+                                            ? 'descent_again_same'
+                                            : 'tower_climb_same',
+                                      ),
+                                      onPressed: () => _climbSame(context, ref),
+                                    ),
+                                  ),
                                   const SizedBox(height: 8),
-                                  Row(children: [
-                                    wide(
+                                  Row(
+                                    children: [
+                                      wide(
                                         half,
                                         InkButton(
-                                          buttonKey:
-                                              const Key('tower_end_again'),
+                                          buttonKey: const Key(
+                                            'tower_end_again',
+                                          ),
                                           height: 46,
                                           minWidth: half,
                                           label: tr(
-                                              ref,
-                                              towerKeyFor('tower_climb_again',
-                                                  descent: run.isDescent)),
+                                            ref,
+                                            towerKeyFor(
+                                              'tower_climb_again',
+                                              descent: run.isDescent,
+                                            ),
+                                          ),
                                           onPressed: () => Navigator.of(context)
-                                              .pushReplacement(MaterialPageRoute(
+                                              .pushReplacement(
+                                                MaterialPageRoute(
                                                   builder: (_) =>
-                                                      const TowerStartScreen())),
-                                        )),
-                                    const SizedBox(width: 10),
-                                    wide(
+                                                      const TowerStartScreen(),
+                                                ),
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      wide(
                                         half,
                                         Stack(
-                                            alignment: Alignment.centerRight,
-                                            children: [
-                                              InkButton(
-                                                buttonKey: const Key(
-                                                    'tower_end_marks'),
-                                                height: 46,
-                                                minWidth: half,
-                                                label: tr(
-                                                    ref, 'tower_marks_button'),
-                                                onPressed: () => Navigator.of(
-                                                        context)
-                                                    .push(MaterialPageRoute(
-                                                        builder: (_) =>
-                                                            const TowerMarksScreen())),
+                                          alignment: Alignment.centerRight,
+                                          children: [
+                                            InkButton(
+                                              buttonKey: const Key(
+                                                'tower_end_marks',
                                               ),
-                                              // Lit only when something can be bought.
-                                              if (buyable > 0)
-                                                Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            right: 12),
-                                                    child: IgnorePointer(
-                                                        child: Text('$buyable',
-                                                            key: const Key(
-                                                                'tower_end_marks_lit'),
-                                                            style: paper
-                                                                .titleMedium
-                                                                ?.copyWith(
-                                                                    color:
-                                                                        inkGold,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w800)))),
-                                            ])),
-                                  ]),
+                                              height: 46,
+                                              minWidth: half,
+                                              label: tr(
+                                                ref,
+                                                'tower_marks_button',
+                                              ),
+                                              onPressed: () =>
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder: (_) =>
+                                                          const TowerMarksScreen(),
+                                                    ),
+                                                  ),
+                                            ),
+                                            // Lit only when something can be bought.
+                                            if (buyable > 0)
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 12,
+                                                ),
+                                                child: IgnorePointer(
+                                                  child: Text(
+                                                    '$buyable',
+                                                    key: const Key(
+                                                      'tower_end_marks_lit',
+                                                    ),
+                                                    style: paper.titleMedium
+                                                        ?.copyWith(
+                                                          color: inkGold,
+                                                          fontWeight:
+                                                              FontWeight.w800,
+                                                        ),
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                   TextButton(
                                     key: const Key('tower_end_back'),
-                                    onPressed: () => Navigator.of(context)
-                                        .popUntil((r) => r.isFirst),
+                                    onPressed: () =>
+                                        Navigator.of(context)
+                                            .popUntil((r) => r.isFirst),
                                     child: Text(tr(ref, 'tower_back')),
                                   ),
-                                ]),
-                          );
-                        }),
-                      )),
-                ]),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ])),
+            ],
+          ),
+        ),
       ),
     );
   }

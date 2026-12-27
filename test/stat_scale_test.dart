@@ -31,26 +31,34 @@ void main() {
     });
 
     test('the damage stat is base damage, Constitution health', () {
-      expect(abilityGainEffects({'strength': 2, 'constitution': 1}, 'warrior'),
-          (baseDamage: 2, maxHealth: 3));
+      expect(
+        abilityGainEffects({'strength': 2, 'constitution': 1}, 'warrior'),
+        (baseDamage: 2, maxHealth: 3),
+      );
       // Strength is not a rogue's damage.
-      expect(abilityGainEffects({'strength': 2}, 'rogue'),
-          (baseDamage: 0, maxHealth: 0));
-      expect(abilityGainEffects({'dexterity': 1}, 'rogue'),
-          (baseDamage: 1, maxHealth: 0));
+      expect(abilityGainEffects({'strength': 2}, 'rogue'), (
+        baseDamage: 0,
+        maxHealth: 0,
+      ));
+      expect(abilityGainEffects({'dexterity': 1}, 'rogue'), (
+        baseDamage: 1,
+        maxHealth: 0,
+      ));
     });
 
-    test('Perception: a warrior blocks, a ranger or rogue crits and dodges',
-        () {
-      expect(blockChanceFor('warrior', 4), 12);
-      expect(blockChanceFor('warrior', 40), blockCap);
-      expect(blockChanceFor('rogue', 4), 0);
-      expect(blockedBlow(7), 3);
-      expect(perceptionCritBonus('ranger', 3), 3);
-      expect(perceptionCritBonus('mage', 3), 0);
-      expect(perceptionDodgeBonus('rogue', 3), 3);
-      expect(perceptionDodgeBonus('warrior', 3), 0);
-    });
+    test(
+      'Perception: a warrior blocks, a ranger or rogue crits and dodges',
+      () {
+        expect(blockChanceFor('warrior', 4), 12);
+        expect(blockChanceFor('warrior', 40), blockCap);
+        expect(blockChanceFor('rogue', 4), 0);
+        expect(blockedBlow(7), 3);
+        expect(perceptionCritBonus('ranger', 3), 3);
+        expect(perceptionCritBonus('mage', 3), 0);
+        expect(perceptionDodgeBonus('rogue', 3), 3);
+        expect(perceptionDodgeBonus('warrior', 3), 0);
+      },
+    );
 
     test('a session\'s gains bring their damage and health', () {
       final s = PlayerSession.fromJson({
@@ -87,9 +95,13 @@ void main() {
       expect(en('constitution', 'mage'), '+1 CON: +3 health');
       expect(en('wisdom', 'cleric'), '+1 WIS: +1 mana');
       expect(
-          en('perception', 'warrior'), '+1 PER: +3% block, reads foes better');
-      expect(en('perception', 'ranger'),
-          '+1 PER: +1% crit, +1% dodge, reads foes better');
+        en('perception', 'warrior'),
+        '+1 PER: +3% block, reads foes better',
+      );
+      expect(
+        en('perception', 'ranger'),
+        '+1 PER: +1% crit, +1% dodge, reads foes better',
+      );
       expect(en('luck', 'mage'), '+1 LUCK: +1.5% crit, rarer picks');
       expect(en('charisma', 'mage'), '+1 CHA: −2% shop prices');
     });
@@ -102,10 +114,14 @@ void main() {
     });
 
     test('in French', () {
-      expect(statPickEffect('dexterity', 'rogue', 1, AppLanguage.fr),
-          '+1 DEX: +1 dégâts, +2\u00a0% d’esquive');
-      expect(statPickEffect('wisdom', 'mage', 1, AppLanguage.fr),
-          '+1 SAG: +1 mana');
+      expect(
+        statPickEffect('dexterity', 'rogue', 1, AppLanguage.fr),
+        '+1 DEX: +1 dégâts, +2\u00a0% d’esquive',
+      );
+      expect(
+        statPickEffect('wisdom', 'mage', 1, AppLanguage.fr),
+        '+1 SAG: +1 mana',
+      );
     });
 
     test('every ability has a line for every profession', () {
@@ -114,7 +130,7 @@ void main() {
         'ranger',
         'rogue',
         'mage',
-        'cleric'
+        'cleric',
       ]) {
         for (final stat in [
           'strength',
@@ -126,8 +142,11 @@ void main() {
           'luck',
           'charisma',
         ]) {
-          expect(statPickEffects(stat, profession, 1), isNotEmpty,
-              reason: '$profession $stat');
+          expect(
+            statPickEffects(stat, profession, 1),
+            isNotEmpty,
+            reason: '$profession $stat',
+          );
         }
       }
     });
@@ -142,9 +161,12 @@ void main() {
       expect(checkBonusFor(16), 10);
       expect(checkBonusFor(-2), 0);
       expect(
-          abilityModifierFor(
-              'dexterity', PlayerSession.fromJson({'dexterity': 9})),
-          8);
+        abilityModifierFor(
+          'dexterity',
+          PlayerSession.fromJson({'dexterity': 9}),
+        ),
+        8,
+      );
     });
 
     test('a natural 1 fails and a natural 20 passes, whatever the score', () {
@@ -198,20 +220,22 @@ void main() {
         expect(s.statPickOffer, isEmpty);
         // An ally keeps its share of health; a full one stays full.
         for (final a in s.recruitedAllies) {
-          final before = (raw['recruitedAllies'] as List)
-                  .firstWhere((r) => (r as Map)['companionId'] == a.companionId)
-              as Map;
+          final before = (raw['recruitedAllies'] as List).firstWhere(
+            (r) => (r as Map)['companionId'] == a.companionId,
+          ) as Map;
           final hp = (before['currentHealth'] as num).toInt();
           expect(
-              a.currentHealth,
-              hp >= AllyState.fullHealthSentinel
-                  ? AllyState.fullHealthSentinel
-                  : rescaleAmount(hp),
-              reason: a.companionId);
+            a.currentHealth,
+            hp >= AllyState.fullHealthSentinel
+                ? AllyState.fullHealthSentinel
+                : rescaleAmount(hp),
+            reason: a.companionId,
+          );
         }
         // Saved again, it is on the new version and never rescaled twice.
         final again = PlayerSession.fromJson(
-            jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+          jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+        );
         expect(s.toJson()['saveVersion'], statScaleSaveVersion);
         expect(again.maxHealth, 38);
         expect(again.baseDamage, 4);
@@ -224,8 +248,10 @@ void main() {
         ]) {
           expect(again.toJson()[stat], s.toJson()[stat], reason: stat);
         }
-        expect([for (final a in again.recruitedAllies) a.currentHealth],
-            [for (final a in s.recruitedAllies) a.currentHealth]);
+        expect(
+          [for (final a in again.recruitedAllies) a.currentHealth],
+          [for (final a in s.recruitedAllies) a.currentHealth],
+        );
       });
     }
 

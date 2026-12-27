@@ -66,35 +66,43 @@ Future<List<Heal>> playHeals(
             'faceName': 'Mend',
             'type': 'Heal',
             'value': dieHeal,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(),
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': professionId,
-        'ownedDiceIds': ['heal_die'],
-        'equippedDiceId': 'heal_die',
-        'maxHealth': 4000,
-        'currentHealth': 2000,
-        'wisdom': 6,
-        'mana': 40,
-        'potionCount': potions,
-        'knownSpellIds': ['spell_mending_light'],
-        'specIds': specIds,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': professionId,
+            'ownedDiceIds': ['heal_die'],
+            'equippedDiceId': 'heal_die',
+            'maxHealth': 4000,
+            'currentHealth': 2000,
+            'wisdom': 6,
+            'mana': 40,
+            'potionCount': potions,
+            'knownSpellIds': ['spell_mending_light'],
+            'specIds': specIds,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 90000,
@@ -104,13 +112,18 @@ Future<List<Heal>> playHeals(
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: EncounterModifiers(
-                    forcedCondition: condition, forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: EncounterModifiers(
+              forcedCondition: condition,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -120,8 +133,8 @@ Future<List<Heal>> playHeals(
   // you recover N HP" line is the face's own number, before the rule.
   int hp() {
     for (final e in find.byType(Text).evaluate()) {
-      final m =
-          RegExp(r'^(\d+) ?/ ?4000$').firstMatch((e.widget as Text).data ?? '');
+      final m = RegExp(r'^(\d+) ?/ ?4000$')
+          .firstMatch((e.widget as Text).data ?? '');
       if (m != null) return int.parse(m.group(1)!);
     }
     fail('the hero\'s health is not on the screen');
@@ -145,13 +158,13 @@ Future<List<Heal>> playHeals(
         await settle(tester);
     }
     await tester.pump(const Duration(milliseconds: 800));
-    heals.add(Heal(
-        switch (step) {
-          HealStep.spell => 'spell',
-          HealStep.potion => 'potion',
-          HealStep.round => 'die',
-        },
-        hp() - before));
+    heals.add(
+      Heal(switch (step) {
+        HealStep.spell => 'spell',
+        HealStep.potion => 'potion',
+        HealStep.round => 'die',
+      }, hp() - before),
+    );
   }
   return heals;
 }

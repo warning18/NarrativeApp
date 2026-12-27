@@ -18,12 +18,14 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  final raw =
-      jsonDecode(File('assets/gamedata/city_plans.json').readAsStringSync())
-          as Map<String, dynamic>;
-  CityChart chartOf(String id) =>
-      CityChart.fromRecord(CityPlanRecord.fromJson(id, raw[id] as Map),
-          districtNames: const {}, name: id);
+  final raw = jsonDecode(
+    File('assets/gamedata/city_plans.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  CityChart chartOf(String id) => CityChart.fromRecord(
+    CityPlanRecord.fromJson(id, raw[id] as Map),
+    districtNames: const {},
+    name: id,
+  );
 
   test('Saltmouth is drawn flat; the other towns are not yet', () {
     expect(cityChartFlatTowns, {'saltmouth'});
@@ -38,7 +40,7 @@ void main() {
     for (final c in const [
       Color(0xFFE0479E),
       Color(0xFF2F6FE0),
-      Color(0xFF123456)
+      Color(0xFF123456),
     ]) {
       expect(CityChartFlat.shared, contains(CityChartFlat.snap(c).toARGB32()));
     }
@@ -49,15 +51,16 @@ void main() {
     for (final mark in [
       CityChartFlat.here,
       CityChartFlat.lock,
-      CityChartFlat.unknown
+      CityChartFlat.unknown,
     ]) {
       expect(mark.length, 16);
       expect(mark.every((row) => row.length == 16), isTrue);
     }
   });
 
-  testWidgets('the flat plan paints in the three looks, whole and zoomed in',
-      (tester) async {
+  testWidgets('the flat plan paints in the three looks, whole and zoomed in', (
+    tester,
+  ) async {
     final chart = chartOf('saltmouth');
     for (final look in MapLook.values) {
       for (final scale in [0.3, 1.2]) {
@@ -76,7 +79,8 @@ void main() {
         final picture = recorder.endRecording();
         final image = await tester.runAsync(() => picture.toImage(360, 480));
         final bytes = await tester.runAsync(
-            () => image!.toByteData(format: ui.ImageByteFormat.rawRgba));
+          () => image!.toByteData(format: ui.ImageByteFormat.rawRgba),
+        );
         // The ink line is on the picture: some pixel is the ink itself.
         final data = bytes!.buffer.asUint8List();
         var inked = 0;

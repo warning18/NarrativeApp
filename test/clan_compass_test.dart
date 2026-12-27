@@ -30,8 +30,9 @@ final _shotKey = GlobalKey();
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -56,7 +57,8 @@ void main() {
     container.read(appLanguageProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() async {
       for (final schema in [
         factionsSchema,
@@ -67,34 +69,42 @@ void main() {
         await container.read(gameDbProvider(schema).notifier).whenLoaded();
       }
     });
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           ...baseSession().toJson(),
           'raceId': 'human',
           'professionId': 'warrior',
         }).copyWith(
-          politics:
-              const PoliticsState(standings: {'vigil': 28, 'compact': -12}),
-        )));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        builder: (context, child) =>
-            RepaintBoundary(key: _shotKey, child: child),
-        home: const Scaffold(
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(12),
-            child: ClanCompassCard(),
+          politics: const PoliticsState(
+            standings: {'vigil': 28, 'compact': -12},
           ),
         ),
       ),
-    ));
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          builder: (context, child) =>
+              RepaintBoundary(key: _shotKey, child: child),
+          home: const Scaffold(
+            body: SingleChildScrollView(
+              padding: EdgeInsets.all(12),
+              child: ClanCompassCard(),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     return container;
   }
 
-  testWidgets('the ring keeps friends together and feuds apart',
-      (tester) async {
+  testWidgets('the ring keeps friends together and feuds apart', (
+    tester,
+  ) async {
     final container = await open(tester);
     final data = container.read(clanDataProvider);
     final politics = container.read(playerSessionProvider).politics;
@@ -107,8 +117,11 @@ void main() {
     for (var i = 0; i < order.length; i++) {
       final a = order[i];
       final b = order[(i + 1) % order.length];
-      expect(step(a, b), greaterThanOrEqualTo(3),
-          reason: '$a and $b are neighbours: not at war');
+      expect(
+        step(a, b),
+        greaterThanOrEqualTo(3),
+        reason: '$a and $b are neighbours: not at war',
+      );
     }
     // Where each sits: the first at the top centre, all apart.
     final at = compassPositions(const Size(300, 200), order.length);
@@ -117,8 +130,9 @@ void main() {
     expect(at.toSet().length, order.length);
   });
 
-  testWidgets('each crest wears the standing; a tap names friends and foes',
-      (tester) async {
+  testWidgets('each crest wears the standing; a tap names friends and foes', (
+    tester,
+  ) async {
     await open(tester);
     expect(find.byKey(const Key('clans_compass_card')), findsOneWidget);
     for (final id in [
@@ -127,20 +141,24 @@ void main() {
       'compact',
       'mire',
       'crows',
-      'penitents'
+      'penitents',
     ]) {
       expect(find.byKey(Key('compass_$id')), findsOneWidget, reason: id);
     }
     expect(
-        find.descendant(
-            of: find.byKey(const Key('compass_vigil')),
-            matching: find.text('28')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('compass_vigil')),
+        matching: find.text('28'),
+      ),
+      findsOneWidget,
+    );
     expect(
-        find.descendant(
-            of: find.byKey(const Key('compass_compact')),
-            matching: find.text('-12')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('compass_compact')),
+        matching: find.text('-12'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('clans_compass_focus')), findsNothing);
     await tester.tap(find.byKey(const Key('compass_vigil')));
     await tester.pump();

@@ -16,8 +16,9 @@ void main() {
 
   // #1741: a boon bought here shows its three cards in the Market's room (the
   // same table as a floor's stall), the shop closing to let them show.
-  testWidgets('a boon bought at the trader deals its three cards on the table',
-      (tester) async {
+  testWidgets('a boon bought at the trader deals its three cards on the table', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     final run = climb152(5).copyWith(floor: 11, store: 10, coins: 40);
     final rig = Rig152(tester, '/tmp/ux_market_boon', AppLanguage.en);
@@ -32,10 +33,16 @@ void main() {
     await rig.settle(30);
     await tester.tap(find.byKey(const Key('tower_good_buy')));
     await rig.settle(40);
-    expect(find.byKey(const Key('tower_market_sheet_0')), findsNothing,
-        reason: 'the shop closes to show the cards');
-    expect(find.byKey(const Key('tower_market_boon')), findsOneWidget,
-        reason: 'the Market room swaps to its boon table');
+    expect(
+      find.byKey(const Key('tower_market_sheet_0')),
+      findsNothing,
+      reason: 'the shop closes to show the cards',
+    );
+    expect(
+      find.byKey(const Key('tower_market_boon')),
+      findsOneWidget,
+      reason: 'the Market room swaps to its boon table',
+    );
     expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget);
     for (final k in ['tower_card_0', 'tower_card_1', 'tower_card_2']) {
       expect(find.byKey(Key(k)), findsOneWidget, reason: k);
@@ -53,12 +60,16 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('tower_boon_choose_first')), findsOneWidget);
-    expect(find.byKey(const Key('tower_stall_boon_table')), findsOneWidget,
-        reason: 'the table stays: one of the three is still to be taken');
+    expect(
+      find.byKey(const Key('tower_stall_boon_table')),
+      findsOneWidget,
+      reason: 'the table stays: one of the three is still to be taken',
+    );
     // The panels and grounds are decoded off the fake clock: let them in.
     for (var i = 0; i < 3; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 400)));
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await rig.shot('boon-table');

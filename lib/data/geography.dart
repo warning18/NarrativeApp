@@ -147,16 +147,16 @@ class GeoLine {
   String noteFor(bool french) => _either(french, noteFr, note);
 
   static List<GeoLine> listFrom(Object? raw) => [
-        if (raw is List)
-          for (final entry in raw)
-            if (entry is Map && _text(entry, 'name').isNotEmpty)
-              GeoLine(
-                name: _text(entry, 'name'),
-                nameFr: _text(entry, 'name_fr'),
-                note: _text(entry, 'note'),
-                noteFr: _text(entry, 'note_fr'),
-              ),
-      ];
+    if (raw is List)
+      for (final entry in raw)
+        if (entry is Map && _text(entry, 'name').isNotEmpty)
+          GeoLine(
+            name: _text(entry, 'name'),
+            nameFr: _text(entry, 'name_fr'),
+            note: _text(entry, 'note'),
+            noteFr: _text(entry, 'note_fr'),
+          ),
+  ];
 }
 
 /// What a biome's land can throw at the party on the road (see
@@ -192,23 +192,23 @@ class BiomeHazard {
   String nameFor(bool french) => _either(french, nameFr, name);
 
   static List<BiomeHazard> listFrom(Object? raw) => [
-        if (raw is List)
-          for (final entry in raw)
-            if (entry is Map && _text(entry, 'name').isNotEmpty)
-              BiomeHazard(
-                id: _text(entry, 'id').isEmpty
-                    ? _text(entry, 'name').toLowerCase()
-                    : _text(entry, 'id'),
-                name: _text(entry, 'name'),
-                nameFr: _text(entry, 'name_fr'),
-                text: _text(entry, 'text'),
-                textFr: _text(entry, 'text_fr'),
-                push: _text(entry, 'push'),
-                pushFr: _text(entry, 'push_fr'),
-                wait: _text(entry, 'wait'),
-                waitFr: _text(entry, 'wait_fr'),
-              ),
-      ];
+    if (raw is List)
+      for (final entry in raw)
+        if (entry is Map && _text(entry, 'name').isNotEmpty)
+          BiomeHazard(
+            id: _text(entry, 'id').isEmpty
+                ? _text(entry, 'name').toLowerCase()
+                : _text(entry, 'id'),
+            name: _text(entry, 'name'),
+            nameFr: _text(entry, 'name_fr'),
+            text: _text(entry, 'text'),
+            textFr: _text(entry, 'text_fr'),
+            push: _text(entry, 'push'),
+            pushFr: _text(entry, 'push_fr'),
+            wait: _text(entry, 'wait'),
+            waitFr: _text(entry, 'wait_fr'),
+          ),
+  ];
 }
 
 /// A biome's four colours, for the Journey map's backdrop.
@@ -274,18 +274,18 @@ class Biome {
   });
 
   factory Biome.fromJson(String id, Map<dynamic, dynamic> raw) => Biome(
-        id: id,
-        name: _text(raw, 'name').isEmpty ? id : _text(raw, 'name'),
-        nameFr: _text(raw, 'name_fr'),
-        blurb: _text(raw, 'blurb'),
-        blurbFr: _text(raw, 'blurb_fr'),
-        fauna: GeoLine.listFrom(raw['fauna']),
-        flora: GeoLine.listFrom(raw['flora']),
-        weather: GeoLine.listFrom(raw['weather']),
-        hazards: BiomeHazard.listFrom(raw['hazards']),
-        palette: BiomePalette.from(raw['palette']),
-        pattern: BiomePattern.named(_text(raw, 'pattern')),
-      );
+    id: id,
+    name: _text(raw, 'name').isEmpty ? id : _text(raw, 'name'),
+    nameFr: _text(raw, 'name_fr'),
+    blurb: _text(raw, 'blurb'),
+    blurbFr: _text(raw, 'blurb_fr'),
+    fauna: GeoLine.listFrom(raw['fauna']),
+    flora: GeoLine.listFrom(raw['flora']),
+    weather: GeoLine.listFrom(raw['weather']),
+    hazards: BiomeHazard.listFrom(raw['hazards']),
+    palette: BiomePalette.from(raw['palette']),
+    pattern: BiomePattern.named(_text(raw, 'pattern')),
+  );
 
   final String id;
   final String name;
@@ -385,12 +385,13 @@ class GeoPlace {
       lockQuest: level == GeoLevel.district ? _lockText(raw, 'quest') : '',
       lockOpensOn: level == GeoLevel.district
           ? (_lockText(raw, 'opensOn') == geoLockOpensOnAccepted
-              ? geoLockOpensOnAccepted
-              : geoLockOpensOnDone)
+                ? geoLockOpensOnAccepted
+                : geoLockOpensOnDone)
           : '',
       lockedText: level == GeoLevel.district ? _text(raw, 'lockedText') : '',
-      lockedTextFr:
-          level == GeoLevel.district ? _text(raw, 'lockedText_fr') : '',
+      lockedTextFr: level == GeoLevel.district
+          ? _text(raw, 'lockedText_fr')
+          : '',
       unheld: raw['unheld'] == true,
     );
   }
@@ -510,11 +511,11 @@ class GeoPlace {
 /// nothing, and the screens that use it show nothing of it.
 class Geography {
   Geography._(this.places, this.biomes)
-      : _byLandmark = {
-          for (final place in places.values)
-            for (final landmark in place.landmarks) landmark: place.id,
-        },
-        _children = _childrenOf(places);
+    : _byLandmark = {
+        for (final place in places.values)
+          for (final landmark in place.landmarks) landmark: place.id,
+      },
+      _children = _childrenOf(places);
 
   /// The records of geography.json and biomes.json, parsed. A record that
   /// is not a place (no level of the five) is left out.
@@ -560,15 +561,15 @@ class Geography {
 
   /// The continents, in the file's order.
   List<GeoPlace> get continents => [
-        for (final place in places.values)
-          if (place.level == GeoLevel.continent) place,
-      ];
+    for (final place in places.values)
+      if (place.level == GeoLevel.continent) place,
+  ];
 
   /// The places one level under [id], in the file's order.
   List<GeoPlace> childrenOf(String id) => [
-        for (final child in _children[id] ?? const <String>[])
-          if (places[child] != null) places[child]!,
-      ];
+    for (final child in _children[id] ?? const <String>[])
+      if (places[child] != null) places[child]!,
+  ];
 
   /// From the continent down to [id] itself (its parents first); empty
   /// for a place that doesn't exist. A broken chain stops where it breaks.
@@ -627,8 +628,9 @@ class Geography {
   }
 
   /// What [id] is: its own tags and those of every place above it.
-  Set<String> tagsOf(String? id) =>
-      {for (final place in pathOf(id)) ...place.tags};
+  Set<String> tagsOf(String? id) => {
+    for (final place in pathOf(id)) ...place.tags,
+  };
 
   /// The watches a walk to [id] takes: its own, else the nearest place above
   /// it that says, else [fallback].

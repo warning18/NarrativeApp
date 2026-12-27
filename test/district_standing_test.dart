@@ -35,8 +35,10 @@ void main() {
     relations: _table('relations'),
     titles: _table('titles'),
   );
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final ids = [for (final d in districtsOfCity(geo, 'saltmouth')) d.id];
 
   Map<String, DistrictStanding> standings({
@@ -45,18 +47,17 @@ void main() {
     List<String> done = const [],
     String? cityId = 'saltmouth',
     AppLanguage language = AppLanguage.en,
-  }) =>
-      districtStandingsOf(
-        districtIds: ids,
-        cityId: cityId,
-        geography: geo,
-        politics: politics,
-        flags: flags,
-        completedQuestIds: done,
-        data: data,
-        rulers: const {},
-        language: language,
-      );
+  }) => districtStandingsOf(
+    districtIds: ids,
+    cityId: cityId,
+    geography: geo,
+    politics: politics,
+    flags: flags,
+    completedQuestIds: done,
+    data: data,
+    rulers: const {},
+    language: language,
+  );
 
   group('districtStandingsOf', () {
     test('the shut districts carry their reason and quest, no holder', () {
@@ -69,8 +70,10 @@ void main() {
         expect(s[id]!.crest, isNull, reason: id);
       }
       expect(s[_tern]!.lockedText, geo.place(_tern)!.lockedText);
-      expect(standings(language: AppLanguage.fr)[_tern]!.lockedText,
-          geo.place(_tern)!.lockedTextFr);
+      expect(
+        standings(language: AppLanguage.fr)[_tern]!.lockedText,
+        geo.place(_tern)!.lockedTextFr,
+      );
     });
 
     test('a quest done opens its district', () {
@@ -90,24 +93,39 @@ void main() {
     });
 
     test(
-        'the strongest other clan is the rival; the flip mark follows the flag',
-        () {
-      var state = PoliticsState.empty;
-      state = addInfluence(state, _yard, 'dominion', 15,
-              flags: const [], data: data, geography: geo)
-          .state;
-      state = addInfluence(state, _yard, 'crows', 5,
-              flags: const [], data: data, geography: geo)
-          .state;
-      final s = standings(politics: state);
-      expect(s[_yard]!.holderId, 'compact');
-      expect(s[_yard]!.rivalId, 'dominion');
-      expect(s[_yard]!.rivalInfluence, 15);
-      expect(s[_yard]!.crest!.rival, 15 / maxInfluence);
-      expect(s[_yard]!.crest!.hold, holderStartInfluence / maxInfluence);
-      expect(standings(flags: [districtFlippedFlag(_yard)])[_yard]!.flipped,
-          isTrue);
-    });
+      'the strongest other clan is the rival; the flip mark follows the flag',
+      () {
+        var state = PoliticsState.empty;
+        state = addInfluence(
+          state,
+          _yard,
+          'dominion',
+          15,
+          flags: const [],
+          data: data,
+          geography: geo,
+        ).state;
+        state = addInfluence(
+          state,
+          _yard,
+          'crows',
+          5,
+          flags: const [],
+          data: data,
+          geography: geo,
+        ).state;
+        final s = standings(politics: state);
+        expect(s[_yard]!.holderId, 'compact');
+        expect(s[_yard]!.rivalId, 'dominion');
+        expect(s[_yard]!.rivalInfluence, 15);
+        expect(s[_yard]!.crest!.rival, 15 / maxInfluence);
+        expect(s[_yard]!.crest!.hold, holderStartInfluence / maxInfluence);
+        expect(
+          standings(flags: [districtFlippedFlag(_yard)])[_yard]!.flipped,
+          isTrue,
+        );
+      },
+    );
 
     test('the flip tick sits where the rival would take the district', () {
       final c = standings()[_yard]!.crest!;
@@ -116,8 +134,10 @@ void main() {
 
     test('influence is counted in every town, not outside one', () {
       // Wave 18 step 2: any town (step 1 counted it in Saltmouth only).
-      expect(standings(cityId: 'ashen_quarter')[_yard]!.influence,
-          holderStartInfluence);
+      expect(
+        standings(cityId: 'ashen_quarter')[_yard]!.influence,
+        holderStartInfluence,
+      );
       final s = standings(cityId: null);
       expect(s[_yard]!.influence, isNull);
       expect(s[_yard]!.crest?.hold, isNull);
@@ -126,15 +146,18 @@ void main() {
 
   group('the list rows', () {
     Widget host(Widget child) => ProviderScope(
-          child: MaterialApp(home: Scaffold(body: child)),
-        );
+      child: MaterialApp(home: Scaffold(body: child)),
+    );
 
-    testWidgets('a shut district gives its reason in two lines',
-        (tester) async {
+    testWidgets('a shut district gives its reason in two lines', (
+      tester,
+    ) async {
       final s = standings()[_tern]!;
       await tester.pumpWidget(host(DistrictStandingLine(s)));
       expect(
-          find.byKey(const Key('district_locked_text_$_tern')), findsOneWidget);
+        find.byKey(const Key('district_locked_text_$_tern')),
+        findsOneWidget,
+      );
       expect(find.text(s.lockedText), findsOneWidget);
       expect(find.byKey(const Key('district_influence_$_tern')), findsNothing);
     });
@@ -144,7 +167,9 @@ void main() {
       await tester.pumpWidget(host(DistrictStandingLine(s)));
       expect(find.byKey(const Key('district_holder_$_yard')), findsOneWidget);
       expect(
-          find.byKey(const Key('district_influence_$_yard')), findsOneWidget);
+        find.byKey(const Key('district_influence_$_yard')),
+        findsOneWidget,
+      );
       expect(find.textContaining('$holderStartInfluence'), findsOneWidget);
       expect(_pixel(PixelGlyphs.star), findsNothing);
     });
@@ -154,12 +179,14 @@ void main() {
       await tester.pumpWidget(host(DistrictStandingLine(s)));
       expect(_pixel(PixelGlyphs.star), findsOneWidget);
       expect(
-          find.textContaining(trFor(AppLanguage.en, 'district_changed_hands')),
-          findsOneWidget);
+        find.textContaining(trFor(AppLanguage.en, 'district_changed_hands')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('the lead is a padlock when shut, the plain marker else',
-        (tester) async {
+    testWidgets('the lead is a padlock when shut, the plain marker else', (
+      tester,
+    ) async {
       const plain = SizedBox(key: Key('plain'), width: 12, height: 12);
       final all = standings();
       await tester.pumpWidget(host(DistrictLead(all[_tern]!, plain: plain)));
@@ -167,7 +194,8 @@ void main() {
       expect(find.byKey(const Key('plain')), findsNothing);
       // A clan without a flag keeps the row's own marker.
       await tester.pumpWidget(
-          host(const DistrictLead(DistrictStanding(id: 'x'), plain: plain)));
+        host(const DistrictLead(DistrictStanding(id: 'x'), plain: plain)),
+      );
       expect(find.byKey(const Key('plain')), findsOneWidget);
     });
   });

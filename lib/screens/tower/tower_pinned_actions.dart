@@ -27,27 +27,27 @@ class TowerPinnedActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: body),
-          DecoratedBox(
-            key: const Key('tower_pinned_actions'),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0, 0.18],
-                colors: [
-                  inkBlack.withValues(alpha: 0),
-                  inkBlack.withValues(alpha: 0.82),
-                ],
-              ),
-            ),
-            child: Padding(
-              padding: padding.copyWith(top: padding.top + towerPinnedFade),
-              child: actions,
-            ),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Expanded(child: body),
+      DecoratedBox(
+        key: const Key('tower_pinned_actions'),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0, 0.18],
+            colors: [
+              inkBlack.withValues(alpha: 0),
+              inkBlack.withValues(alpha: 0.82),
+            ],
           ),
-        ],
-      );
+        ),
+        child: Padding(
+          padding: padding.copyWith(top: padding.top + towerPinnedFade),
+          child: actions,
+        ),
+      ),
+    ],
+  );
 }

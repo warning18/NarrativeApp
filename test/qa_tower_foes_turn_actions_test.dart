@@ -77,10 +77,10 @@ class _Means {
   final String health;
 
   int? of(String signal) => switch (signal) {
-        'mana' => mana,
-        'potions' => potions,
-        _ => antidotes,
-      };
+    'mana' => mana,
+    'potions' => potions,
+    _ => antidotes,
+  };
 }
 
 /// Whether the potions are rings with a spoken label, no written button.
@@ -112,11 +112,11 @@ class _Bar {
   /// The first line of every tooltip on screen (and of what is spoken: a page
   /// without words says its counts so).
   Iterable<String> get _tips => {
-        for (final e in find.byType(Tooltip).evaluate())
-          ((e.widget as Tooltip).message ?? '').split('\n').first,
-        if (_drawn(fight))
-          for (final s in fight.page.said()) s.split('\n').first,
-      };
+    for (final e in find.byType(Tooltip).evaluate())
+      ((e.widget as Tooltip).message ?? '').split('\n').first,
+    if (_drawn(fight))
+      for (final s in fight.page.said()) s.split('\n').first,
+  };
 
   static int? _count(Iterable<String> tips, RegExp pattern) {
     for (final tip in tips) {
@@ -141,17 +141,21 @@ class _Bar {
   Finder button(String control) {
     if (control == _bolt || control == _ward) {
       return find.descendant(
-          of: find.byKey(const Key('spells_button')),
-          matching: find.byType(InkWell));
+        of: find.byKey(const Key('spells_button')),
+        matching: find.byType(InkWell),
+      );
     }
     if (_drawn(fight)) {
-      return find
-          .byKey(Key(control == _potion ? 'simple_potion' : 'simple_antidote'));
+      return find.byKey(
+        Key(control == _potion ? 'simple_potion' : 'simple_antidote'),
+      );
     }
     return find.descendant(
-        of: find.byWidgetPredicate(
-            (w) => w is Tooltip && (w.message ?? '').startsWith('$control (')),
-        matching: find.byType(InkWell));
+      of: find.byWidgetPredicate(
+        (w) => w is Tooltip && (w.message ?? '').startsWith('$control ('),
+      ),
+      matching: find.byType(InkWell),
+    );
   }
 
   bool enabled(String control) => FoesFight.enabled(button(control));
@@ -206,12 +210,21 @@ class _Bar {
   /// Taps [control] now that the board is the player's, answers its target
   /// sheet, and returns what the screen shows a little later.
   Future<_Means> use(String control) async {
-    expect(button(control), findsOneWidget,
-        reason: '$control is not on the bar once the foes\' turn is over');
-    expect(enabled(control), isTrue,
-        reason: '$control takes no tap once the foes\' turn is over');
-    expect(await fight.tapIfReachable(button(control)), isTrue,
-        reason: 'a tap does not reach $control once the foes\' turn is over');
+    expect(
+      button(control),
+      findsOneWidget,
+      reason: '$control is not on the bar once the foes\' turn is over',
+    );
+    expect(
+      enabled(control),
+      isTrue,
+      reason: '$control takes no tap once the foes\' turn is over',
+    );
+    expect(
+      await fight.tapIfReachable(button(control)),
+      isTrue,
+      reason: 'a tap does not reach $control once the foes\' turn is over',
+    );
     if (control == _potion) {
       // The Tower's own page says first what a potion gives.
       await tester.pump(foesStep);
@@ -221,13 +234,19 @@ class _Bar {
     }
     if (control == _bolt || control == _ward) {
       // The list opened: pick the spell's row.
-      final row = find.byKey(Key(
-          'spell_row_${control == _bolt ? 'spell_arcane_bolt' : 'spell_mana_ward'}'));
+      final row = find.byKey(
+        Key(
+          'spell_row_${control == _bolt ? 'spell_arcane_bolt' : 'spell_mana_ward'}',
+        ),
+      );
       for (var i = 0; i < 6 && row.evaluate().isEmpty; i++) {
         await tester.pump(foesStep);
       }
-      expect(await fight.tapIfReachable(row), isTrue,
-          reason: '$control is not in the open list');
+      expect(
+        await fight.tapIfReachable(row),
+        isTrue,
+        reason: '$control is not in the open list',
+      );
     }
     for (var i = 0; i < 12; i++) {
       await tester.pump(foesStep);
@@ -257,12 +276,12 @@ class _Played {
 /// spells.json, less the Ash Well's 1 unless the mage is the Drawer (whose
 /// pour replaces the Ash Well's discount: drawer_core.dart).
 int _manaCostOf(String c) {
-  final spells =
-      jsonDecode(File('assets/gamedata/spells.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final spells = jsonDecode(
+    File('assets/gamedata/spells.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final id = {_bolt: 'spell_arcane_bolt', _ward: 'spell_mana_ward'}[c]!;
-  final cost =
-      ((spells[id] as Map<String, dynamic>)['manaCost'] as num).toInt();
+  final cost = ((spells[id] as Map<String, dynamic>)['manaCost'] as num)
+      .toInt();
   return ashWellDiscountFor('mage') ? ashWellSpellCost(cost) : cost;
 }
 
@@ -280,10 +299,10 @@ String _courseText(List<({int at, int? value})> course) =>
 String _phase(FoesLook l) => l.banner
     ? 'the foes\' dice rolling ("Foes\' turn")'
     : l.acting
-        ? 'a foe acting'
-        : l.between
-            ? 'the beat between two foes'
-            : 'the foes\' turn just over';
+    ? 'a foe acting'
+    : l.between
+    ? 'the beat between two foes'
+    : 'the foes\' turn just over';
 
 /// The untouched plays kept for the cases that share one (the same floor,
 /// the same seed, the same scene): played once in a run of the whole file.
@@ -304,24 +323,28 @@ Future<void> _guard(
   required Future<FoesPlay> Function(FoesFight fight, bool poking) scene,
 }) async {
   Future<_Played> play(bool poking) async {
-    final fight = await openFoesFight(tester,
-        floor: floor,
-        ambush: ambush,
-        professionId: 'mage',
-        // The bag: two potions beside the flask's, two antidotes. A scratch,
-        // as a potion pressed at full health stays in the bag (#1842).
-        prepare: (run) =>
-            run.copyWith(potions: 2, antidotes: 2, health: run.health - 1));
+    final fight = await openFoesFight(
+      tester,
+      floor: floor,
+      ambush: ambush,
+      professionId: 'mage',
+      // The bag: two potions beside the flask's, two antidotes. A scratch,
+      // as a potion pressed at full health stays in the bag (#1842).
+      prepare: (run) =>
+          run.copyWith(potions: 2, antidotes: 2, health: run.health - 1),
+    );
     final bar = _Bar(fight);
     final played = _Played(bar, await scene(fight, poking));
     if (foesPrintTrace) {
-      debugPrint('$name, ${poking ? 'tapped (${bar.taps}, targets picked '
-              '${bar.picks})' : 'untouched'}: '
-          '${foesPicture(fight.trace)}; mana '
-          '${_courseText(bar.course('mana', 0))}; potions '
-          '${_courseText(bar.course('potions', 0))}; antidotes '
-          '${_courseText(bar.course('antidotes', 0))}; health at the end '
-          '${bar.means.last.health}');
+      debugPrint(
+        '$name, ${poking ? 'tapped (${bar.taps}, targets picked '
+                  '${bar.picks})' : 'untouched'}: '
+        '${foesPicture(fight.trace)}; mana '
+        '${_courseText(bar.course('mana', 0))}; potions '
+        '${_courseText(bar.course('potions', 0))}; antidotes '
+        '${_courseText(bar.course('antidotes', 0))}; health at the end '
+        '${bar.means.last.health}',
+      );
     }
     return played;
   }
@@ -334,22 +357,38 @@ Future<void> _guard(
   final control = kept ?? await play(false);
   if (untouchedAs != null) _untouched[untouchedAs] = control;
   final seen = control.picture;
-  expect(control.play.count((l) => l.banner), greaterThanOrEqualTo(minBanner),
-      reason: '$name, untouched: "Foes\' turn" was not seen for $minBanner '
-          'steps: the guard would check nothing. $seen');
-  expect(control.play.count((l) => l.acting), greaterThanOrEqualTo(minActing),
-      reason: '$name, untouched: no foe was seen acting for $minActing '
-          'steps: the guard would check nothing. $seen');
+  expect(
+    control.play.count((l) => l.banner),
+    greaterThanOrEqualTo(minBanner),
+    reason:
+        '$name, untouched: "Foes\' turn" was not seen for $minBanner '
+        'steps: the guard would check nothing. $seen',
+  );
+  expect(
+    control.play.count((l) => l.acting),
+    greaterThanOrEqualTo(minActing),
+    reason:
+        '$name, untouched: no foe was seen acting for $minActing '
+        'steps: the guard would check nothing. $seen',
+  );
   if (between) {
-    expect(control.play.count((l) => l.between && !l.acting), greaterThan(0),
-        reason: '$name, untouched: the beat between two foes was not seen. '
-            '$seen');
+    expect(
+      control.play.count((l) => l.between && !l.acting),
+      greaterThan(0),
+      reason:
+          '$name, untouched: the beat between two foes was not seen. '
+          '$seen',
+    );
   }
   for (final c in controls) {
-    expect(control.bar.shown[c] ?? 0, greaterThanOrEqualTo(20),
-        reason: '$name, untouched: $c was not on the bar for 20 steps of the '
-            'foes\' turn (${control.bar.shown[c] ?? 0}): the guard would '
-            'check nothing of it. $seen');
+    expect(
+      control.bar.shown[c] ?? 0,
+      greaterThanOrEqualTo(20),
+      reason:
+          '$name, untouched: $c was not on the bar for 20 steps of the '
+          'foes\' turn (${control.bar.shown[c] ?? 0}): the guard would '
+          'check nothing of it. $seen',
+    );
   }
   // What each action costs is there all through the foes' turn: a tap that
   // did nothing was refused, not unaffordable.
@@ -357,17 +396,26 @@ Future<void> _guard(
     if (!control.trace[i].foesTurn) continue;
     final m = control.bar.means[i];
     if (controls.contains(_bolt) || controls.contains(_ward)) {
-      expect(m.mana, greaterThanOrEqualTo(1),
-          reason: '$name, untouched: no mana for a spell at step $i');
+      expect(
+        m.mana,
+        greaterThanOrEqualTo(1),
+        reason: '$name, untouched: no mana for a spell at step $i',
+      );
     }
     if (controls.contains(_potion)) {
-      expect(m.potions, greaterThanOrEqualTo(1),
-          reason: '$name, untouched: no potion at step $i');
+      expect(
+        m.potions,
+        greaterThanOrEqualTo(1),
+        reason: '$name, untouched: no potion at step $i',
+      );
     }
   }
   if (controls.contains(_antidote)) {
-    expect(control.bar.means.last.antidotes, greaterThanOrEqualTo(1),
-        reason: '$name, untouched: no antidote to drink');
+    expect(
+      control.bar.means.last.antidotes,
+      greaterThanOrEqualTo(1),
+      reason: '$name, untouched: no antidote to drink',
+    );
   }
   if (kept == null) await closeFoesApp(tester);
 
@@ -395,26 +443,34 @@ Future<void> _guard(
       for (final c in _signalOf.keys)
         if (_signalOf[c] == signal && bar.shown[c] != null)
           '$c tapped ${bar.taps[c] ?? 0} time(s), not greyed out for '
-              '${bar.live[c] ?? 0} of its ${bar.shown[c] ?? 0} steps on the bar'
+              '${bar.live[c] ?? 0} of its ${bar.shown[c] ?? 0} steps on the bar',
     ].join('; ');
-    wrong.add('the $signal changed with ${_phase(tapped.trace[at])} (step '
-        '$at): ${_courseText(had)}; untouched: ${_courseText(wanted)}. '
-        '$by');
+    wrong.add(
+      'the $signal changed with ${_phase(tapped.trace[at])} (step '
+      '$at): ${_courseText(had)}; untouched: ${_courseText(wanted)}. '
+      '$by',
+    );
   }
   if (bar.sheetSteps > 0) {
-    wrong.add('a spell\'s "Choose a target" sheet was up for ${bar.sheetSteps} '
-        'step(s) of the foes\' turn (${bar.picks} target(s) picked in it)');
+    wrong.add(
+      'a spell\'s "Choose a target" sheet was up for ${bar.sheetSteps} '
+      'step(s) of the foes\' turn (${bar.picks} target(s) picked in it)',
+    );
   }
   if (bar.means.last.health != control.bar.means.last.health) {
-    wrong.add('health at the end of the watch is ${bar.means.last.health}; '
-        'untouched it is ${control.bar.means.last.health}');
+    wrong.add(
+      'health at the end of the watch is ${bar.means.last.health}; '
+      'untouched it is ${control.bar.means.last.health}',
+    );
   }
   wrong.addAll(foesBlowsLost(control.play, tapped.play));
   if (wrong.isNotEmpty) {
-    fail('$name: the player acted during the foes\' turn. Tapped only while '
-        'the foes\' turn was on screen '
-        '(${_only == null ? 'every phase' : 'phase $_only only'}): '
-        '${wrong.join(' | ')}. $got');
+    fail(
+      '$name: the player acted during the foes\' turn. Tapped only while '
+      'the foes\' turn was on screen '
+      '(${_only == null ? 'every phase' : 'phase $_only only'}): '
+      '${wrong.join(' | ')}. $got',
+    );
   }
 
   // The board is the player's again: the same taps go through, so the taps
@@ -431,13 +487,15 @@ Future<void> _guard(
     // Well's 1 off only for a mage that is not the Drawer, v2.10.352); a
     // potion or the antidote takes one.
     expect(
-        after.of(signal),
-        c == _antidote
-            ? isNull
-            : before.of(signal)! - (signal == 'mana' ? _manaCostOf(c) : 1),
-        reason: '$name: once the foes\' turn is over, $c is used on a tap '
-            '($signal ${before.of(signal)} before, '
-            '${after.of(signal) ?? 'off the bar'} after)');
+      after.of(signal),
+      c == _antidote
+          ? isNull
+          : before.of(signal)! - (signal == 'mana' ? _manaCostOf(c) : 1),
+      reason:
+          '$name: once the foes\' turn is over, $c is used on a tap '
+          '($signal ${before.of(signal)} before, '
+          '${after.of(signal) ?? 'off the bar'} after)',
+    );
   }
 }
 
@@ -457,112 +515,128 @@ void runCases({required bool real}) {
   });
 
   testWidgets(
-      '1. a plain floor: no spell, no potion while the foes throw their dice',
-      (tester) async {
-    await _guard(
-      tester,
-      name: 'Plain floor, the foes\' dice as the fight begins',
-      floor: foesPlainFloor,
-      minBanner: 20,
-      minActing: 0,
-      // Two foes: the Bolt asks for its target.
-      controls: const [_potion, _bolt],
-      scene: (fight, poking) async {
-        await fight.watchFoesTurn(poking: poking);
-        return FoesPlay(fight, 0);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    '1. a plain floor: no spell, no potion while the foes throw their dice',
+    (tester) async {
+      await _guard(
+        tester,
+        name: 'Plain floor, the foes\' dice as the fight begins',
+        floor: foesPlainFloor,
+        minBanner: 20,
+        minActing: 0,
+        // Two foes: the Bolt asks for its target.
+        controls: const [_potion, _bolt],
+        scene: (fight, poking) async {
+          await fight.watchFoesTurn(poking: poking);
+          return FoesPlay(fight, 0);
+        },
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets(
-      '2. a plain floor: no spell, no potion, no antidote while the foes act '
-      'one by one, nor while they throw the next round\'s dice',
-      (tester) async {
-    await _guard(
-      tester,
-      name: 'Plain floor, after Confirm (the foes act, then throw again)',
-      floor: foesPlainFloor,
-      minBanner: 20,
-      minActing: 20,
-      between: true,
-      untouchedAs: 'after Confirm',
-      // The second foe poisons the hero: the antidote comes on the bar as
-      // it acts. With their own dice the poison comes on a Skill face, at
-      // the foe's odds: no seed in 24 gave it in the round watched, so the
-      // antidote is judged by the move-list run alone.
-      controls:
-          real ? const [_potion, _bolt] : const [_potion, _antidote, _bolt],
-      scene: (fight, poking) async {
-        // Round 1 is played untouched: its throw is case 1's.
-        await fight.playHand();
-        final from = fight.trace.length;
-        await fight.watchFoesTurn(poking: poking);
-        return FoesPlay(fight, from);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    '2. a plain floor: no spell, no potion, no antidote while the foes act '
+    'one by one, nor while they throw the next round\'s dice',
+    (tester) async {
+      await _guard(
+        tester,
+        name: 'Plain floor, after Confirm (the foes act, then throw again)',
+        floor: foesPlainFloor,
+        minBanner: 20,
+        minActing: 20,
+        between: true,
+        untouchedAs: 'after Confirm',
+        // The second foe poisons the hero: the antidote comes on the bar as
+        // it acts. With their own dice the poison comes on a Skill face, at
+        // the foe's odds: no seed in 24 gave it in the round watched, so the
+        // antidote is judged by the move-list run alone.
+        controls: real
+            ? const [_potion, _bolt]
+            : const [_potion, _antidote, _bolt],
+        scene: (fight, poking) async {
+          // Round 1 is played untouched: its throw is case 1's.
+          await fight.playHand();
+          final from = fight.trace.length;
+          await fight.watchFoesTurn(poking: poking);
+          return FoesPlay(fight, from);
+        },
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets(
-      '3. an ambush floor: no spell, no potion while the foes strike first',
-      (tester) async {
-    await _guard(
-      tester,
-      name: 'Ambush floor, the foes before the first hand',
-      floor: foesAmbushFloor,
-      ambush: true,
-      minBanner: 20,
-      minActing: 20,
-      // One foe: the Bolt is cast on the tap.
-      controls: const [_potion, _bolt],
-      scene: (fight, poking) async {
-        await fight.watchFoesTurn(poking: poking);
-        return FoesPlay(fight, 0);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+    '3. an ambush floor: no spell, no potion while the foes strike first',
+    (tester) async {
+      await _guard(
+        tester,
+        name: 'Ambush floor, the foes before the first hand',
+        floor: foesAmbushFloor,
+        ambush: true,
+        minBanner: 20,
+        minActing: 20,
+        // One foe: the Bolt is cast on the tap.
+        controls: const [_potion, _bolt],
+        scene: (fight, poking) async {
+          await fight.watchFoesTurn(poking: poking);
+          return FoesPlay(fight, 0);
+        },
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 
   testWidgets(
-      '4. the hand being played, before the foes\' turn: the spells stay '
-      'shut, so no target sheet waits through it', (tester) async {
-    await _guard(
-      tester,
-      name: 'Plain floor, the Bolt tried as the hand is played, then during '
-          'the foes\' turn',
-      floor: foesPlainFloor,
-      minBanner: 20,
-      minActing: 20,
-      between: true,
-      // Untouched, this is case 2's play.
-      untouchedAs: 'after Confirm',
-      controls: const [_bolt],
-      scene: (fight, poking) async {
-        await fight.playHand();
-        final from = fight.trace.length;
-        if (poking) {
-          // The hand is being played, no foe has moved yet. A sheet opened
-          // here once stayed up through the foes' turn, its pick dropped
-          // without a word (#1812): the spells wait for the next round now.
-          final spells = find.descendant(
+    '4. the hand being played, before the foes\' turn: the spells stay '
+    'shut, so no target sheet waits through it',
+    (tester) async {
+      await _guard(
+        tester,
+        name:
+            'Plain floor, the Bolt tried as the hand is played, then during '
+            'the foes\' turn',
+        floor: foesPlainFloor,
+        minBanner: 20,
+        minActing: 20,
+        between: true,
+        // Untouched, this is case 2's play.
+        untouchedAs: 'after Confirm',
+        controls: const [_bolt],
+        scene: (fight, poking) async {
+          await fight.playHand();
+          final from = fight.trace.length;
+          if (poking) {
+            // The hand is being played, no foe has moved yet. A sheet opened
+            // here once stayed up through the foes' turn, its pick dropped
+            // without a word (#1812): the spells wait for the next round now.
+            final spells = find.descendant(
               of: find.byKey(const Key('spells_button')),
-              matching: find.byType(InkWell));
-          final bolt = find.byKey(const Key('spell_row_spell_arcane_bolt'));
-          final sheet = find.textContaining('Choose a target');
-          expect(fight.look().foesTurn, isFalse);
-          expect(find.byKey(const Key('spells_button')), findsOneWidget);
-          var tried = 0;
-          for (var i = 0; i < 6 && !fight.look().foesTurn; i++) {
-            await fight.tapIfReachable(spells);
-            tried++;
-            await fight.step();
-            expect(bolt.evaluate().isEmpty && sheet.evaluate().isEmpty, isTrue,
-                reason: 'the spells opened while the hand was played, before '
-                    'the foes\' turn. ${foesPicture(fight.trace, from)}');
+              matching: find.byType(InkWell),
+            );
+            final bolt = find.byKey(const Key('spell_row_spell_arcane_bolt'));
+            final sheet = find.textContaining('Choose a target');
+            expect(fight.look().foesTurn, isFalse);
+            expect(find.byKey(const Key('spells_button')), findsOneWidget);
+            var tried = 0;
+            for (var i = 0; i < 6 && !fight.look().foesTurn; i++) {
+              await fight.tapIfReachable(spells);
+              tried++;
+              await fight.step();
+              expect(
+                bolt.evaluate().isEmpty && sheet.evaluate().isEmpty,
+                isTrue,
+                reason:
+                    'the spells opened while the hand was played, before '
+                    'the foes\' turn. ${foesPicture(fight.trace, from)}',
+              );
+            }
+            expect(tried, greaterThan(0));
           }
-          expect(tried, greaterThan(0));
-        }
-        await fight.watchFoesTurn(poking: poking);
-        return FoesPlay(fight, from);
-      },
-    );
-  }, timeout: const Timeout(Duration(minutes: 3)));
+          await fight.watchFoesTurn(poking: poking);
+          return FoesPlay(fight, from);
+        },
+      );
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }

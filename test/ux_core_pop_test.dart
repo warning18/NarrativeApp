@@ -13,8 +13,11 @@ void main() {
   testWidgets('an Edge notch pops +1 EDGE over the hero', (tester) async {
     inkerCoreOverride = true;
     addTearDown(() => inkerCoreOverride = null);
-    await enterCarverFight(tester,
-        professionId: 'rogue', size: const Size(412, 860));
+    await enterCarverFight(
+      tester,
+      professionId: 'rogue',
+      size: const Size(412, 860),
+    );
     expect(find.byKey(const Key('core_pop')), findsNothing);
     expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
     await FightPageDriver.of(tester).roll();
@@ -27,7 +30,10 @@ void main() {
     await pumpUntil(tester, () => shows('Confirm'));
     await settle(tester);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.byKey(const Key('core_pop')), findsNothing,
-        reason: 'it fades out and removes itself');
+    expect(
+      find.byKey(const Key('core_pop')),
+      findsNothing,
+      reason: 'it fades out and removes itself',
+    );
   });
 }

@@ -18,8 +18,9 @@ import 'support/tower_screens_152.dart';
 
 void main() {
   setUp(() => towerDiscoveryOn = false);
-  testWidgets('the panel\'s Stats tab reads « Carac. » in French',
-      (tester) async {
+  testWidgets('the panel\'s Stats tab reads « Carac. » in French', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final run = climb152(3).copyWith(status: TowerStatus.climbing);
@@ -32,17 +33,27 @@ void main() {
     usePhone(tester, const Size(360, 780));
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: c, child: const MaterialApp(home: TowerFloorScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
-    await tester.tap(find.byKey(const Key('tower_bookmark_dice')),
-        warnIfMissed: false);
+    await tester.tap(
+      find.byKey(const Key('tower_bookmark_dice')),
+      warnIfMissed: false,
+    );
     await settleRounds(tester, rounds: 20, realMs: 40);
     final panel = find.byKey(const Key('tower_bookmark_panel_dice'));
     expect(panel, findsOneWidget);
-    expect(find.descendant(of: panel, matching: find.text('Carac.')),
-        findsOneWidget);
-    expect(find.descendant(of: panel, matching: find.text('Caractéristiques')),
-        findsNothing);
+    expect(
+      find.descendant(of: panel, matching: find.text('Carac.')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: panel, matching: find.text('Caractéristiques')),
+      findsNothing,
+    );
   });
 }

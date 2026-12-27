@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The places of the district's list, one row each.
-final placeRows = find.byWidgetPredicate((w) =>
-    w.key is ValueKey<String> &&
-    (w.key as ValueKey<String>).value.startsWith('place_row_'));
+final placeRows = find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key as ValueKey<String>).value.startsWith('place_row_'),
+);
 
 /// Raises the list of places under the map (the handle zooms the map fully).
 Future<void> raisePlaces(WidgetTester tester) async {

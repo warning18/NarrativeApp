@@ -30,32 +30,43 @@ void main() {
   test('every tower_* key of the screens is named by a test', () {
     final keys = <String>{};
     final pattern = RegExp(r"Key\('(tower_[a-z0-9_]*)");
-    for (final f in Directory('lib/screens')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f
+        in Directory('lib/screens')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       for (final m in pattern.allMatches(f.readAsStringSync())) {
         keys.add(m.group(1)!);
       }
     }
     final tests = [
-      for (final f in Directory('test')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) =>
-              f.path.endsWith('.dart') &&
-              !f.path.endsWith('qa_tower_keys_test.dart')))
-        f.readAsStringSync()
+      for (final f
+          in Directory('test')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where(
+                (f) =>
+                    f.path.endsWith('.dart') &&
+                    !f.path.endsWith('qa_tower_keys_test.dart'),
+              ))
+        f.readAsStringSync(),
     ].join('\n');
     expect(keys.length, greaterThan(100), reason: 'the scan found no keys');
     final missing = {
       for (final k in keys)
-        if (!tests.contains(k)) k
+        if (!tests.contains(k)) k,
     };
-    expect(missing.difference(_unreferenced), isEmpty,
-        reason: 'a new tower_* key no test names: write one that finds it');
-    expect(_unreferenced.difference(missing), isEmpty,
-        reason: 'a key is named by a test now: delete its line from '
-            '_unreferenced');
+    expect(
+      missing.difference(_unreferenced),
+      isEmpty,
+      reason: 'a new tower_* key no test names: write one that finds it',
+    );
+    expect(
+      _unreferenced.difference(missing),
+      isEmpty,
+      reason:
+          'a key is named by a test now: delete its line from '
+          '_unreferenced',
+    );
   });
 }

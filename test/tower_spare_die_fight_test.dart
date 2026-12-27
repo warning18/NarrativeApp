@@ -37,18 +37,21 @@ void main() {
   test('the launcher hands the fight the Spare die only when it is held', () {
     final data = towerDataFromAssets();
     // A warrior with a die in the bag (the oath's clan die).
-    final bagged = towerStart(
-            seed: 7,
-            raceId: 'human',
-            professionId: 'warrior',
-            rules: 10,
-            data: data)
-        .copyWith(taken: {
-      0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil'),
-    });
-    final held = bagged.copyWith(levelUps: {
-      6: [const TowerReward(TowerRewardKind.rare, id: towerRareSpareDie)],
-    });
+    final bagged =
+        towerStart(
+          seed: 7,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 10,
+          data: data,
+        ).copyWith(
+          taken: {0: const TowerReward(TowerRewardKind.clanOath, id: 'vigil')},
+        );
+    final held = bagged.copyWith(
+      levelUps: {
+        6: [const TowerReward(TowerRewardKind.rare, id: towerRareSpareDie)],
+      },
+    );
     final floor = towerFloorOf(held, data);
     final records = {
       for (final id in floor.enemyIds) id: <String, dynamic>{'id': id},
@@ -57,28 +60,41 @@ void main() {
     final spare = towerSpareDieOf(held, hero, data);
     expect(spare, isNotNull);
 
-    final modifiers =
-        towerFightScreen(held, floor, records, data: data).modifiers;
+    final modifiers = towerFightScreen(
+      held,
+      floor,
+      records,
+      data: data,
+    ).modifiers;
     expect(modifiers.openingDieFaces, hero.ownedDice[spare]);
-    expect(modifiers.openingDieAssignments,
-        towerSpareDiePlaced(hero, spare!, data));
+    expect(
+      modifiers.openingDieAssignments,
+      towerSpareDiePlaced(hero, spare!, data),
+    );
     expect(modifiers.tower, isTrue);
     // Not held, or no data handed: no opening die.
     expect(
-        towerFightScreen(bagged, floor, records, data: data)
-            .modifiers
-            .openingDieFaces,
-        isEmpty);
-    expect(towerFightScreen(held, floor, records).modifiers.openingDieFaces,
-        isEmpty);
+      towerFightScreen(
+        bagged,
+        floor,
+        records,
+        data: data,
+      ).modifiers.openingDieFaces,
+      isEmpty,
+    );
+    expect(
+      towerFightScreen(held, floor, records).modifiers.openingDieFaces,
+      isEmpty,
+    );
     expect(towerOpeningDieOf(bagged, data), isNull);
   });
 
   // The app's fight: a hero whose own die only defends, a spare die that
   // only strikes. Struck before the first roll means the spare die played.
   // One app, two fights in turn (with the die, then without).
-  testWidgets('the spare die strikes as the fight opens; without it, nothing',
-      (tester) async {
+  testWidgets('the spare die strikes as the fight opens; without it, nothing', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'combat_dice_speed': 'quad',
@@ -100,22 +116,30 @@ void main() {
       }),
     });
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await loadApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    Future<void> loadHero() => tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['guard_die'],
-          'equippedDiceId': 'guard_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    Future<void> loadHero() => tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['guard_die'],
+              'equippedDiceId': 'guard_die',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final hits = <FightHitEvent>[];
     final sub = container.read(fightEventsProvider).hits.listen(hits.add);
     addTearDown(sub.cancel);
@@ -123,32 +147,36 @@ void main() {
       ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
       'maxHealth': 900,
     };
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
 
     Future<void> openFight({required bool spare}) async {
       await loadHero();
       hits.clear();
-      navigator.push(MaterialPageRoute<bool>(
+      navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay,
-                  openingDieFaces: spare
-                      ? const [
-                          {
-                            'faceName': 'Strike',
-                            'type': 'Attack',
-                            'value': 9,
-                            'element': 'None',
-                            'linkedSkillID': '',
-                          },
-                        ]
-                      : const [],
-                ),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+              openingDieFaces: spare
+                  ? const [
+                      {
+                        'faceName': 'Strike',
+                        'type': 'Attack',
+                        'value': 9,
+                        'element': 'None',
+                        'linkedSkillID': '',
+                      },
+                    ]
+                  : const [],
+            ),
+          ),
+        ),
+      );
       await loadApp(tester);
       await tester.tap(find.text('Enter Battle'));
       await settle(tester);

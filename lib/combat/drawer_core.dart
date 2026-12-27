@@ -149,11 +149,11 @@ int get drawerBrimWidth => drawerBrimWidthOverride ?? drawerBrimWidthLive;
 /// [maxMana] adds, the round's brim [used] or not.
 int drawerBrimOf(int pool, int maxMana, {required bool used}) =>
     _starter('brim') &&
-            !used &&
-            pool < maxMana &&
-            pool >= maxMana - drawerBrimWidth
-        ? maxMana - pool
-        : 0;
+        !used &&
+        pool < maxMana &&
+        pool >= maxMana - drawerBrimWidth
+    ? maxMana - pool
+    : 0;
 
 /// Open Vein: whether a spell of [cost] can be cast from a pool of [mana]
 /// by a hero at [health], the round's vein [used] or not.
@@ -163,15 +163,19 @@ bool drawerVeinCovers(int mana, int cost, int health, {required bool used}) =>
 /// Two Hands: what a spell of [cost] and [element] costs after a spell of
 /// [lastElement] (this fight's last; null before the first), the round's
 /// [used] or not.
-int drawerTwoHandsCost(int cost, String element,
-        {String? lastElement, required bool used}) =>
+int drawerTwoHandsCost(
+  int cost,
+  String element, {
+  String? lastElement,
+  required bool used,
+}) =>
     _starter('hands') &&
-            !used &&
-            lastElement != null &&
-            element != lastElement &&
-            cost > 1
-        ? cost - 1
-        : cost;
+        !used &&
+        lastElement != null &&
+        element != lastElement &&
+        cost > 1
+    ? cost - 1
+    : cost;
 
 /// The Drawer's pool as the fight exposes it (for UX-2's mana meter): a
 /// listenable that fires whenever the pool moves (a pour as a die lands, a

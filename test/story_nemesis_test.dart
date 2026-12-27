@@ -28,8 +28,10 @@ void main() {
     relations: _table('relations'),
     titles: _table('titles'),
   );
-  PoliticsState at(Map<String, num> standings,
-      [PoliticsState from = PoliticsState.storyStart]) {
+  PoliticsState at(
+    Map<String, num> standings, [
+    PoliticsState from = PoliticsState.storyStart,
+  ]) {
     var state = from;
     for (final e in standings.entries) {
       state = setStandingValue(state, e.key, e.value, 'edit', data: data).state;
@@ -47,7 +49,8 @@ void main() {
     expect(back.isStoryNemesis, isTrue);
     // A state of today's format without a nemesis keeps none.
     final none = PoliticsState.fromJson(
-        jsonDecode(jsonEncode(PoliticsState.empty.toJson())));
+      jsonDecode(jsonEncode(PoliticsState.empty.toJson())),
+    );
     expect(none.nemesis, '');
   });
 
@@ -55,33 +58,38 @@ void main() {
     final old = PoliticsState.fromJson({'standings': <String, dynamic>{}});
     expect(old.isStoryNemesis, isTrue);
     expect(
-        PoliticsState.fromJson({
-          'standings': {'dominion': 14.0}
-        }).nemesis,
-        '');
+      PoliticsState.fromJson({
+        'standings': {'dominion': 14.0},
+      }).nemesis,
+      '',
+    );
     // Its own nemesis kept, and earned.
     final crows = PoliticsState.fromJson({'nemesis': 'crows'});
     expect(crows.nemesis, 'crows');
     expect(crows.isStoryNemesis, isFalse);
     // The Dominion fallen, or broken lately: none.
     expect(
-        PoliticsState.fromJson({
-          'fallen': ['dominion']
-        }).nemesis,
-        '');
+      PoliticsState.fromJson({
+        'fallen': ['dominion'],
+      }).nemesis,
+      '',
+    );
     expect(
-        PoliticsState.fromJson({
-          'nemesisCooldown': {'dominion': 6}
-        }).nemesis,
-        '');
+      PoliticsState.fromJson({
+        'nemesisCooldown': {'dominion': 6},
+      }).nemesis,
+      '',
+    );
   });
 
   test('at Wary it holds; at Friendly it lets go', () {
     const start = PoliticsState.storyStart;
     expect(start.tierOf('dominion', data), StandingTier.wary);
     expect(updateNemesis(start, data, chapter: 2).isStoryNemesis, isTrue);
-    expect(updateNemesis(at({'dominion': 0}), data, chapter: 2).isStoryNemesis,
-        isTrue);
+    expect(
+      updateNemesis(at({'dominion': 0}), data, chapter: 2).isStoryNemesis,
+      isTrue,
+    );
     final friendly = updateNemesis(at({'dominion': 12}), data, chapter: 2);
     expect(friendly.nemesis, '');
     expect(friendly.news.last.eventId, 'nemesis_end:dominion');
@@ -93,8 +101,9 @@ void main() {
     expect(earned.isStoryNemesis, isFalse);
     // From there the ordinary rules: it lets go at Wary.
     expect(
-        updateNemesis(at({'dominion': -8}, earned), data, chapter: 3).nemesis,
-        '');
+      updateNemesis(at({'dominion': -8}, earned), data, chapter: 3).nemesis,
+      '',
+    );
   });
 
   test('a clan crossed harder takes its place', () {
@@ -104,42 +113,60 @@ void main() {
     expect(crows.news.last.eventId, 'nemesis:crows');
     // Crossed less than the Dominion: the Dominion stays.
     final both = updateNemesis(
-        at({'dominion': -50, 'crows': -40}, PoliticsState.storyStart), data,
-        chapter: 2);
+      at({'dominion': -50, 'crows': -40}, PoliticsState.storyStart),
+      data,
+      chapter: 2,
+    );
     expect(both.nemesis, 'dominion');
   });
 
   test('broken, it is gone, and cools down as any nemesis', () {
-    final broken =
-        breakNemesis(PoliticsState.storyStart, 'dominion', data, chapter: 5);
+    final broken = breakNemesis(
+      PoliticsState.storyStart,
+      'dominion',
+      data,
+      chapter: 5,
+    );
     expect(broken.nemesis, '');
     expect(broken.nemesisReason, '');
     expect(updateNemesis(broken, data, chapter: 6).nemesis, '');
   });
 
   test('it hunts at the Hostile odds, and its people hold back', () {
-    expect(rivalHunts(PoliticsState.storyStart, data),
-        {'dominion': rivalHunterChanceHostile});
+    expect(rivalHunts(PoliticsState.storyStart, data), {
+      'dominion': rivalHunterChanceHostile,
+    });
     final earned = PoliticsState.empty.copyWith(nemesis: 'dominion');
     expect(rivalHunts(earned, data), {'dominion': rivalHunterChanceHunted});
     final geography = Geography.parse(
-        geography: _table('geography'), biomes: _table('biomes'));
+      geography: _table('geography'),
+      biomes: _table('biomes'),
+    );
     final seat = data.faction('dominion')!.seat;
     expect(holderOf(seat, geography, PoliticsState.storyStart), 'dominion');
-    expect(reinforcementAt(seat, geography, PoliticsState.storyStart, data),
-        Reinforcement.none);
+    expect(
+      reinforcementAt(seat, geography, PoliticsState.storyStart, data),
+      Reinforcement.none,
+    );
     expect(reinforcementAt(seat, geography, earned, data), Reinforcement.foes);
   });
 
   test('the pact or Vane backed for the throne side you with it for good', () {
     for (final flag in dominionSidedFlags) {
-      final sided = updateNemesis(PoliticsState.storyStart, data,
-          chapter: 7, flags: [flag]);
+      final sided = updateNemesis(
+        PoliticsState.storyStart,
+        data,
+        chapter: 7,
+        flags: [flag],
+      );
       expect(sided.nemesis, '', reason: flag);
       // Not even crossed after: no nemesis from it.
       final crossed = updateNemesis(
-          at({'dominion': -70}, PoliticsState.empty), data,
-          chapter: 7, flags: [flag]);
+        at({'dominion': -70}, PoliticsState.empty),
+        data,
+        chapter: 7,
+        flags: [flag],
+      );
       expect(crossed.nemesis, isNot('dominion'), reason: flag);
     }
   });
@@ -148,7 +175,9 @@ void main() {
     final line = nemesisReasonLine(PoliticsState.storyStart)!;
     expect(line.en, contains('Shroud'));
     expect(line.fr, contains('Linceul'));
-    expect(nemesisReasonLine(PoliticsState.empty.copyWith(nemesis: 'crows')),
-        isNull);
+    expect(
+      nemesisReasonLine(PoliticsState.empty.copyWith(nemesis: 'crows')),
+      isNull,
+    );
   });
 }

@@ -76,29 +76,39 @@ const String _fullKey = 'tower_door_figure_rest_full';
 /// What choice [option] of the stop [stem] does, said before it is taken;
 /// null when the stop has no such line (or it waits for #1757). [healthFull]:
 /// the hero has nothing to heal.
-String? descentEffectLine(AppLanguage language, String stem, int option,
-        {bool healthFull = false}) =>
-    healthFull && _healsOnly(stem, option)
-        ? trFor(language, _fullKey)
-        : _line(
-            language, 'descent_${stem}_effect_$option', _figures(stem, option));
+String? descentEffectLine(
+  AppLanguage language,
+  String stem,
+  int option, {
+  bool healthFull = false,
+}) => healthFull && _healsOnly(stem, option)
+    ? trFor(language, _fullKey)
+    : _line(language, 'descent_${stem}_effect_$option', _figures(stem, option));
 
 /// What choice [option] of the stop [stem] did: [passed] after a check,
 /// [hexed] for the fig, [stat] the ability a train or a read gave (its
 /// skills.json name, e.g. `strength`). Null when the result says it all
 /// (the trader, the treasure) or the line waits for #1757. [healthFull]: the
 /// hero had nothing to heal when choosing.
-String? descentOutcomeLine(AppLanguage language, String stem, int option,
-    {bool? passed, bool hexed = false, String? stat, bool healthFull = false}) {
+String? descentOutcomeLine(
+  AppLanguage language,
+  String stem,
+  int option, {
+  bool? passed,
+  bool hexed = false,
+  String? stat,
+  bool healthFull = false,
+}) {
   if (healthFull &&
       (_healsOnly(stem, option) ||
           (stem == 'fig_fruit' && option == 0 && !hexed))) {
     return trFor(language, _fullKey);
   }
   final key = switch ((stem, option, passed)) {
-    ('fig_fruit', 0, _) => hexed
-        ? 'descent_fig_fruit_outcome_hexed_0'
-        : 'descent_fig_fruit_outcome_fed_0',
+    ('fig_fruit', 0, _) =>
+      hexed
+          ? 'descent_fig_fruit_outcome_hexed_0'
+          : 'descent_fig_fruit_outcome_fed_0',
     (_, _, final bool p) =>
       'descent_${stem}_outcome_${p ? 'pass' : 'fail'}_$option',
     _ => 'descent_${stem}_outcome_$option',
@@ -121,27 +131,30 @@ class DescentStopEffect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        // A calm dark ground under the words, the width of the button above:
-        // they read over the moss, the hand and the stairs (451's board).
-        child: InkSeasonBehind(
-          minWidth: 0,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: inkBlack.withValues(alpha: 0.78),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              child: Text(text,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: inkPaper.withValues(alpha: 0.9),
-                      fontSize: descentEffectFontSize,
-                      height: 1.3)),
+    padding: const EdgeInsets.only(top: 4),
+    // A calm dark ground under the words, the width of the button above:
+    // they read over the moss, the hand and the stairs (451's board).
+    child: InkSeasonBehind(
+      minWidth: 0,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: inkBlack.withValues(alpha: 0.78),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: inkPaper.withValues(alpha: 0.9),
+              fontSize: descentEffectFontSize,
+              height: 1.3,
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// The outcome line under a stop's result: what changed, in plain words.
@@ -152,10 +165,12 @@ class DescentStopOutcome extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => InkSeasonBehind(
-        minWidth: 0,
-        tight: true,
-        child: Text(text,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: inkGold, fontWeight: FontWeight.w700, height: 1.25)),
-      );
+    minWidth: 0,
+    tight: true,
+    child: Text(
+      text,
+      style: Theme.of(context).textTheme.bodyLarge
+          ?.copyWith(color: inkGold, fontWeight: FontWeight.w700, height: 1.25),
+    ),
+  );
 }

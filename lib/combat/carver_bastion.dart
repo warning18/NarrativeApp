@@ -113,15 +113,18 @@ int bastionShoulderBonus(int meter) =>
 /// the round's heal and mana fill the meter, so nothing can fill it in time
 /// (QA's played check, 24 December 2026). Before the roll Ram is never
 /// refused. The bot never spends any of them so.
-String? bastionArtDud(BastionSkill art,
-        {required int meter, required int cap, bool rolled = false}) =>
-    switch (art) {
-      BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
-        'bastion_dud_shoulder',
-      BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
-      BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
-      _ => null,
-    };
+String? bastionArtDud(
+  BastionSkill art, {
+  required int meter,
+  required int cap,
+  bool rolled = false,
+}) => switch (art) {
+  BastionSkill.shoulderIn when bastionShoulderBonus(meter) <= 0 =>
+    'bastion_dud_shoulder',
+  BastionSkill.brace when meter >= cap => 'bastion_dud_brace',
+  BastionSkill.ram when rolled && meter <= 0 => 'bastion_dud_ram',
+  _ => null,
+};
 
 /// Ram: 4 Fury; the whole meter as damage, and the meter falls to half.
 const int bastionRamCost = 4;
@@ -142,8 +145,11 @@ int bastionMeterCap(int maxHealth, {required bool bedrock}) => bedrock
 /// first Defend face [bastionTowerFaceBonus] more (not Steady: it
 /// doesn't keep itself), and Bastion Slam takes the face
 /// [bastionSlamFace] picks. [faces] is not changed.
-List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
-    Map<String, String> assignments, Set<BastionSkill> kit) {
+List<Map<String, dynamic>> bastionFaces(
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments,
+  Set<BastionSkill> kit,
+) {
   final out = [for (final f in faces) Map<String, dynamic>.of(f)];
   if (kit.contains(BastionSkill.towerFace)) {
     final i = out.indexWhere((f) => f['type'] == 'Defend');
@@ -152,8 +158,10 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
         ...out[i],
         // Its name and line: 'tower_face_name', 'tower_face_desc'.
         'faceName': 'Carved Guard',
-        'value': max(bastionTowerFaceLeast,
-            ((out[i]['value'] as num?)?.toInt() ?? 0) + bastionTowerFaceBonus),
+        'value': max(
+          bastionTowerFaceLeast,
+          ((out[i]['value'] as num?)?.toInt() ?? 0) + bastionTowerFaceBonus,
+        ),
       };
     }
   }
@@ -179,7 +187,9 @@ List<Map<String, dynamic>> bastionFaces(List<Map<String, dynamic>> faces,
 /// Face: the user's rule of 25 December 2026, nothing hides on a face that
 /// shows empty, and the first new skill finds it free.
 int bastionSlamFace(
-    List<Map<String, dynamic>> faces, Map<String, String> assignments) {
+  List<Map<String, dynamic>> faces,
+  Map<String, String> assignments,
+) {
   bool free(int i) => !assignments.containsKey('$i');
   for (var i = 0; i < faces.length; i++) {
     if (faces[i]['linkedSkillID'] == 'heavy_attack' && free(i)) return i;

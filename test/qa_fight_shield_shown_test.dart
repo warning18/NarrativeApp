@@ -42,14 +42,15 @@ Map<String, TowerRun> _scenes() {
 
   for (var seed = 1; seed <= 200 && kept.isEmpty; seed++) {
     playTowerRun(
-        seed: seed,
-        data: data152,
-        professionId: 'warrior',
-        progress: towerAllUnlocked,
-        pouchChoice: sweepPouchChoice,
-        onTable: (run, i) =>
-            look(towerBotGear(towerPick(run, data152, i), data152)),
-        onFight: (run, _) => look(run));
+      seed: seed,
+      data: data152,
+      professionId: 'warrior',
+      progress: towerAllUnlocked,
+      pouchChoice: sweepPouchChoice,
+      onTable: (run, i) =>
+          look(towerBotGear(towerPick(run, data152, i), data152)),
+      onFight: (run, _) => look(run),
+    );
   }
   return kept;
 }
@@ -61,18 +62,21 @@ int _shield(WidgetTester tester, {required bool today}) {
       : keyed((k) => k == 'party_slot_player');
   if (where.evaluate().isEmpty) return 0;
   if (today) {
-    for (final e in find
-        .descendant(of: where.first, matching: find.byType(Text))
-        .evaluate()) {
+    for (final e
+        in find
+            .descendant(of: where.first, matching: find.byType(Text))
+            .evaluate()) {
       final n = RegExp(r'\d+').firstMatch((e.widget as Text).data ?? '');
       if (n != null) return int.parse(n[0]!);
     }
     return 0;
   }
   final icon = find.descendant(
-      of: where.first,
-      matching: find.byWidgetPredicate(
-          (w) => w is Icon && w.icon == Icons.shield_outlined));
+    of: where.first,
+    matching: find.byWidgetPredicate(
+      (w) => w is Icon && w.icon == Icons.shield_outlined,
+    ),
+  );
   if (icon.evaluate().isEmpty) return 0;
   final row = find.ancestor(of: icon.first, matching: find.byType(Row)).first;
   for (final e
@@ -94,8 +98,9 @@ void main() {
   final scenes = _scenes();
 
   for (final MapEntry(key: name, value: scene) in scenes.entries) {
-    testWidgets('$name: the shield shown is the armour left, turn after turn',
-        (tester) async {
+    testWidgets('$name: the shield shown is the armour left, turn after turn', (
+      tester,
+    ) async {
       final onError = FlutterError.onError;
       final shown = <bool, List<int>>{};
       for (final today in [true, false]) {
@@ -103,18 +108,23 @@ void main() {
         final rig = Rig152(tester, Directory.systemTemp.path, AppLanguage.en)
           ..screen = 'shield shown';
         rig.listen();
-        final run =
-            scene.copyWith(health: towerHeroOf(scene, data152).maxHealth);
-        await rig.boot(runPrefs152(run),
-            size: const Size(360, 800), fightSeed: 3);
+        final run = scene.copyWith(
+          health: towerHeroOf(scene, data152).maxHealth,
+        );
+        await rig.boot(
+          runPrefs152(run),
+          size: const Size(360, 800),
+          fightSeed: 3,
+        );
         await rig.openTower();
         await rig.settle(14);
         for (final k in ['tower_event_intro', 'tower_ambush_banner']) {
           if (rig.has(k)) await rig.tapKey(k);
         }
         FightPageDriver hand() => FightPageDriver.of(tester, AppLanguage.en);
-        final fight =
-            keyed((k) => k.startsWith('tower_fight') && !k.contains('faces'));
+        final fight = keyed(
+          (k) => k.startsWith('tower_fight') && !k.contains('faces'),
+        );
         for (var i = 0; i < 6 && !hand().canRoll; i++) {
           if (fight.evaluate().isNotEmpty) {
             await tester.ensureVisible(fight.first);
@@ -129,7 +139,8 @@ void main() {
           for (var i = 0; i < 600 && !done(); i++) {
             await tester.pump(const Duration(milliseconds: 50));
             await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 2)));
+              () => Future<void>.delayed(const Duration(milliseconds: 2)),
+            );
           }
           return done();
         }
@@ -150,8 +161,11 @@ void main() {
       FlutterError.onError = onError;
       final real = shown[true]!;
       expect(real.length, greaterThan(2), reason: 'the fight went round');
-      expect(real.toSet().length, greaterThan(1),
-          reason: 'the armour never moved: nothing to check ($real)');
+      expect(
+        real.toSet().length,
+        greaterThan(1),
+        reason: 'the armour never moved: nothing to check ($real)',
+      );
       expect(shown[false], real);
     });
   }

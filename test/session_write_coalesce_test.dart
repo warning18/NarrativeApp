@@ -8,8 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 
-PlayerSession _named(String name) => PlayerSession.fromJson(
-    {'raceId': 'human', 'professionId': 'warrior', 'characterName': name});
+PlayerSession _named(String name) => PlayerSession.fromJson({
+  'raceId': 'human',
+  'professionId': 'warrior',
+  'characterName': name,
+});
 
 Future<String?> _savedName() async {
   final prefs = await SharedPreferences.getInstance();

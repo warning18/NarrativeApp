@@ -18,41 +18,54 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('a potion drunk mid-fight stays spent after a restart',
-      (tester) async {
+  testWidgets('a potion drunk mid-fight stays spent after a restart', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
     Widget app() => ProviderScope(
-        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp());
+      overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+      child: const MyApp(),
+    );
     await tester.pumpWidget(app());
     await settleApp(tester);
     var c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => c
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'characterName': 'Kill',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'potionCount': 3,
-        })));
-    final enemies =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    await tester.runAsync(
+      () => c
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'characterName': 'Kill',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'potionCount': 3,
+            }),
+          ),
+    );
+    final enemies = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     tester
         .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<bool>(
-            builder: (_) => FightScreen(enemyId: 'harbor_rat', enemy: {
-                  ...Map<String, dynamic>.from(enemies['harbor_rat'] as Map),
-                  'skillMoves': const <dynamic>[],
-                })));
+        .push(
+          MaterialPageRoute<bool>(
+            builder: (_) => FightScreen(
+              enemyId: 'harbor_rat',
+              enemy: {
+                ...Map<String, dynamic>.from(enemies['harbor_rat'] as Map),
+                'skillMoves': const <dynamic>[],
+              },
+            ),
+          ),
+        );
     await settleApp(tester);
     await tester.tapAt(const Offset(4, 300));
     await settleApp(tester);
@@ -68,7 +81,8 @@ void main() {
       await c.read(playerSessionProvider.notifier).consumePotion();
     }
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     expect(c.read(playerSessionProvider).potionCount, 2);
 
     // The kill: the whole tree goes, the saved preferences stay.
@@ -78,13 +92,20 @@ void main() {
     await settleApp(tester);
     c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.pump(const Duration(milliseconds: 200));
-    expect(c.read(playerSessionProvider).potionCount, 2,
-        reason: 'the potion stays spent');
+    expect(
+      c.read(playerSessionProvider).potionCount,
+      2,
+      reason: 'the potion stays spent',
+    );
     expect(find.byKey(const Key('menu_continue')), findsOneWidget);
-    expect(find.text('Enter Battle'), findsNothing,
-        reason: 'the fight does not come back');
+    expect(
+      find.text('Enter Battle'),
+      findsNothing,
+      reason: 'the fight does not come back',
+    );
     expect(tester.takeException(), isNull);
   });
 }

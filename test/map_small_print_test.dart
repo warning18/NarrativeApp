@@ -9,9 +9,13 @@ void main() {
     expect(ChartMapPainter.minRegionPx, greaterThanOrEqualTo(12));
     expect(ChartMapPainter.minSmallPx, greaterThanOrEqualTo(12));
     // A seat reads over the works round it, a place over its land.
-    expect(ChartMapPainter.minSeatPx,
-        greaterThanOrEqualTo(ChartMapPainter.minSmallPx));
-    expect(ChartMapPainter.minPlacePx,
-        greaterThanOrEqualTo(ChartMapPainter.minRegionPx));
+    expect(
+      ChartMapPainter.minSeatPx,
+      greaterThanOrEqualTo(ChartMapPainter.minSmallPx),
+    );
+    expect(
+      ChartMapPainter.minPlacePx,
+      greaterThanOrEqualTo(ChartMapPainter.minRegionPx),
+    );
   });
 }

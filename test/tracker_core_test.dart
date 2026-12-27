@@ -13,12 +13,15 @@ void main() {
     test('Aim tops out at 5; past it the Aim scatters', () {
       expect(trackerAimTop, 5);
       expect(trackerCarve(0), (aim: 1, scattered: false));
-      expect(trackerCarve(trackerAimTop - 1),
-          (aim: trackerAimTop, scattered: false));
+      expect(trackerCarve(trackerAimTop - 1), (
+        aim: trackerAimTop,
+        scattered: false,
+      ));
       expect(trackerCarve(trackerAimTop), (aim: 0, scattered: true));
-      expect(trackerCarve(trackerAimTop, patience: true),
-          (aim: trackerAimTop ~/ 2, scattered: true),
-          reason: 'Patience keeps half, once a fight');
+      expect(trackerCarve(trackerAimTop, patience: true), (
+        aim: trackerAimTop ~/ 2,
+        scattered: true,
+      ), reason: 'Patience keeps half, once a fight');
       expect(trackerShotReady(trackerAimTop), isTrue);
       expect(trackerShotReady(trackerAimTop - 1), isFalse);
       expect(trackerCalledShot, 1.5);
@@ -36,8 +39,9 @@ void main() {
     });
   });
 
-  testWidgets('on, a Slash carves Aim as it lands and on every reroll',
-      (tester) async {
+  testWidgets('on, a Slash carves Aim as it lands and on every reroll', (
+    tester,
+  ) async {
     trackerCoreOverride = true;
     addTearDown(() => trackerCoreOverride = null);
     await enterCarverFight(tester, professionId: 'ranger');

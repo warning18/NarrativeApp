@@ -29,28 +29,40 @@ void main() {
     });
     usePhone(tester, const Size(400, 2000));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerMarksScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerMarksScreen())),
+    );
     await settleRounds(tester, rounds: 15, realMs: 30);
-    expect(find.byKey(const Key('tower_marks_tab_3')), findsOneWidget,
-        reason: 'clan rank on');
+    expect(
+      find.byKey(const Key('tower_marks_tab_3')),
+      findsOneWidget,
+      reason: 'clan rank on',
+    );
   });
 
-  testWidgets('a Bargain taken or refused has its own character\'s line',
-      (tester) async {
+  testWidgets('a Bargain taken or refused has its own character\'s line', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'app_language': 'en'});
     usePhone(tester, const Size(360, 600));
     Future<void> show(TowerBargainDeal? deal, bool taken) async {
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           child: MaterialApp(
-              home: Scaffold(
-                  body: TowerEventResultLine(
-                      TowerEventResult(
-                          kind: TowerEventKind.bargain,
-                          passed: taken,
-                          from: 4,
-                          to: 5),
-                      deal: deal,
-                      rolls: false)))));
+            home: Scaffold(
+              body: TowerEventResultLine(
+                TowerEventResult(
+                  kind: TowerEventKind.bargain,
+                  passed: taken,
+                  from: 4,
+                  to: 5,
+                ),
+                deal: deal,
+                rolls: false,
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 200));
     }
 

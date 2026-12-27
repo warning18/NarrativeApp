@@ -20,8 +20,9 @@ import 'drawer_core_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('Rime in the fight: the landing, the Chill that holds, the melt',
-      (tester) async {
+  testWidgets('Rime in the fight: the landing, the Chill that holds, the melt', (
+    tester,
+  ) async {
     drawerCoreOverride = true;
     drawerRimeOverride = true;
     // Rime alone: the starters (live since v2.10.352) would fill a pour
@@ -64,16 +65,22 @@ void main() {
     // Round 1: the pour lands the pool on 2 = Glacier's cost: the landing.
     await roll();
     expect(pool(2), isTrue, reason: 'the pour counts as the die lands');
-    expect(chill1(), isTrue,
-        reason: 'a landing on an Ice spell\'s cost chills the foe');
+    expect(
+      chill1(),
+      isTrue,
+      reason: 'a landing on an Ice spell\'s cost chills the foe',
+    );
     await confirm();
     expect(chill1(), isTrue, reason: 'the Chill holds across the foe\'s turn');
 
     // Round 2: 4 is no Ice cost: no landing, the Chill neither grows nor melts.
     await roll();
     expect(pool(4), isTrue);
-    expect(chill1(), isTrue,
-        reason: 'a pour that is not a landing leaves the Chill');
+    expect(
+      chill1(),
+      isTrue,
+      reason: 'a pour that is not a landing leaves the Chill',
+    );
 
     // A reroll lands the same face again: 4 + 2 passes the top. No hold: it
     // pours at once, the melt clears the Chill, the excess is lost.

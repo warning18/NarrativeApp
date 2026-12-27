@@ -28,23 +28,20 @@ class TowerClanTables {
     Map<String, dynamic> factions = const {},
     Map<String, dynamic> relations = const {},
     Map<String, dynamic> skillTrees = const {},
-  }) =>
-      TowerClanTables(
-        sponsors: {
-          for (final MapEntry(:key, :value) in factions.entries)
-            if (value is Map && value['sponsors'] is List)
-              key: {
-                for (final b in value['sponsors'] as List) b.toString(),
-              },
-        },
-        relations: {
-          for (final pair in (relations['pairs'] as List?) ?? const [])
-            if (pair is Map && pair['step'] is num)
-              _pairKey('${pair['a']}', '${pair['b']}'):
-                  (pair['step'] as num).toInt(),
-        },
-        skillTrees: skillTrees,
-      );
+  }) => TowerClanTables(
+    sponsors: {
+      for (final MapEntry(:key, :value) in factions.entries)
+        if (value is Map && value['sponsors'] is List)
+          key: {for (final b in value['sponsors'] as List) b.toString()},
+    },
+    relations: {
+      for (final pair in (relations['pairs'] as List?) ?? const [])
+        if (pair is Map && pair['step'] is num)
+          _pairKey('${pair['a']}', '${pair['b']}'): (pair['step'] as num)
+              .toInt(),
+    },
+    skillTrees: skillTrees,
+  );
 
   /// Clan -> the branch ids it sponsors.
   final Map<String, Set<String>> sponsors;
@@ -65,18 +62,20 @@ String _pairKey(String a, String b) => a.compareTo(b) <= 0 ? '$a|$b' : '$b|$a';
 /// minus [towerRivalStanding] to each rival (at Heat [heat], Ash's
 /// towerRivalStandingOf). The clan first, then the others in [towerClans]'
 /// order.
-Map<String, int> towerClanRipple(String clanId, TowerClanTables tables,
-        {int heat = 0}) =>
-    {
-      clanId: towerGiftStanding,
-      for (final other in towerClans)
-        if (other != clanId)
-          if (tables.stepBetween(clanId, other) case final step?)
-            if (step >= towerAllyRelationStep)
-              other: towerAllyStanding
-            else if (step <= towerRivalRelationStep)
-              other: -towerRivalStandingOf(heat),
-    };
+Map<String, int> towerClanRipple(
+  String clanId,
+  TowerClanTables tables, {
+  int heat = 0,
+}) => {
+  clanId: towerGiftStanding,
+  for (final other in towerClans)
+    if (other != clanId)
+      if (tables.stepBetween(clanId, other) case final step?)
+        if (step >= towerAllyRelationStep)
+          other: towerAllyStanding
+        else if (step <= towerRivalRelationStep)
+          other: -towerRivalStandingOf(heat),
+};
 
 /// Standing with each of [towerClans] after [cards] (in the order they
 /// were taken): each clan's gift's ripple ([towerClanRipple]), clamped to
@@ -89,8 +88,13 @@ Map<String, int> towerClanRipple(String clanId, TowerClanTables tables,
 /// this, the standing kept in fractions and read rounded down; the first
 /// [fullFirst] cards (Old friend's start gift) in full. 1, as before.
 Map<String, int> towerStandingFrom(
-    Iterable<TowerReward> cards, TowerClanTables tables,
-    {int heat = 0, double scale = 1.0, int fullFirst = 0, int? cap}) {
+  Iterable<TowerReward> cards,
+  TowerClanTables tables, {
+  int heat = 0,
+  double scale = 1.0,
+  int fullFirst = 0,
+  int? cap,
+}) {
   final top = cap ?? towerOathStep;
   if (scale != 1.0) {
     return _scaledStandingFrom(cards, tables, heat, scale, fullFirst, top);
@@ -98,25 +102,39 @@ Map<String, int> towerStandingFrom(
   final standing = {for (final c in towerClans) c: 0};
   for (final card in cards) {
     if (card.clan.isEmpty) continue;
-    for (final MapEntry(:key, :value)
-        in towerClanRipple(card.clan, tables, heat: heat).entries) {
+    for (final MapEntry(:key, :value) in towerClanRipple(
+      card.clan,
+      tables,
+      heat: heat,
+    ).entries) {
       standing[key] = ((standing[key] ?? 0) + value).clamp(0, top);
     }
   }
   return standing;
 }
 
-Map<String, int> _scaledStandingFrom(Iterable<TowerReward> cards,
-    TowerClanTables tables, int heat, double scale, int fullFirst, int top) {
+Map<String, int> _scaledStandingFrom(
+  Iterable<TowerReward> cards,
+  TowerClanTables tables,
+  int heat,
+  double scale,
+  int fullFirst,
+  int top,
+) {
   final standing = {for (final c in towerClans) c: 0.0};
   var i = 0;
   for (final card in cards) {
     final factor = i++ < fullFirst ? 1.0 : scale;
     if (card.clan.isEmpty) continue;
-    for (final MapEntry(:key, :value)
-        in towerClanRipple(card.clan, tables, heat: heat).entries) {
-      standing[key] =
-          ((standing[key] ?? 0) + value * factor).clamp(0.0, top.toDouble());
+    for (final MapEntry(:key, :value) in towerClanRipple(
+      card.clan,
+      tables,
+      heat: heat,
+    ).entries) {
+      standing[key] = ((standing[key] ?? 0) + value * factor).clamp(
+        0.0,
+        top.toDouble(),
+      );
     }
   }
   // A hair over the floor, so 0.5 + 0.5 reads 1 whatever the rounding.
@@ -149,8 +167,11 @@ List<String> towerClanSkillsFor(
   if (sponsored.isEmpty) return const [];
   final cap = towerGiftDepthFor(standing);
   final out = <String>[];
-  for (final branch in skillBranchesFor(tables.skillTrees,
-      raceId: raceId, professionId: professionId)) {
+  for (final branch in skillBranchesFor(
+    tables.skillTrees,
+    raceId: raceId,
+    professionId: professionId,
+  )) {
     if (!sponsored.contains(branch.id)) continue;
     for (var i = 0; i < branch.skillIds.length && i <= cap; i++) {
       final id = branch.skillIds[i];

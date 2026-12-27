@@ -17,7 +17,11 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _start({int seed = 5}) => towerStart(
-    seed: seed, raceId: 'human', professionId: 'warrior', data: _data);
+  seed: seed,
+  raceId: 'human',
+  professionId: 'warrior',
+  data: _data,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -36,31 +40,42 @@ void main() {
       final left = (run.health * 2) ~/ 3;
       final next = towerAfterFight(run, _data, won: true, healthLeft: left);
       final fight = TowerFightHealth(
-          damage: run.health - left, recovery: next.health - left);
+        damage: run.health - left,
+        recovery: next.health - left,
+      );
       final change = towerChangeOf(run, next, fight: fight)!;
       // F6: what the confirm sheet shows (read on the run after the fight,
       // as the sheet does) is what the floor paid.
-      expect(change.coinsDelta, towerFloorCoinsOf(next, _data),
-          reason: 'seed $seed');
-      expect(change.coinsDelta, towerFloorCoinsOf(run, _data),
-          reason: 'seed $seed');
+      expect(
+        change.coinsDelta,
+        towerFloorCoinsOf(next, _data),
+        reason: 'seed $seed',
+      );
+      expect(
+        change.coinsDelta,
+        towerFloorCoinsOf(run, _data),
+        reason: 'seed $seed',
+      );
       expect(change.xpDelta, greaterThan(0), reason: 'seed $seed');
       expect(change.fight, same(fight));
       expect(change.healthFrom, run.health);
       expect(change.healthTo, next.health);
       expect(
-          change.healthTo, change.healthFrom - fight.damage + fight.recovery);
+        change.healthTo,
+        change.healthFrom - fight.damage + fight.recovery,
+      );
     }
   });
 
   test('a Rest door: the fill it shows is the health it gives', () {
     for (var seed = 1; seed <= 20; seed++) {
       final hurt = _start(seed: seed).copyWith(
-          floor: 4,
-          health: 3 + seed,
-          status: TowerStatus.climbing,
-          doors: const [],
-          doorOffer: const ['rest', 'elite', 'rest']);
+        floor: 4,
+        health: 3 + seed,
+        status: TowerStatus.climbing,
+        doors: const [],
+        doorOffer: const ['rest', 'elite', 'rest'],
+      );
       final fill = towerRestFillOf(hurt, _data);
       final rested = towerTakeDoor(hurt, _data, 0);
       expect(rested.health, fill, reason: 'seed $seed');

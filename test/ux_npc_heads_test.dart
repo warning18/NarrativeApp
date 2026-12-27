@@ -47,42 +47,50 @@ void main() {
     usePhone(tester, const Size(412, 2400));
     for (final dark in [false, true]) {
       final key = GlobalKey();
-      final scheme = AppPalette.stitchedInk
-          .schemeFor(dark ? Brightness.dark : Brightness.light);
-      await tester.pumpWidget(MaterialApp(
-        theme: buildAppTheme(scheme),
-        home: Scaffold(
-          body: RepaintBoundary(
-            key: key,
-            child: Container(
-              color: scheme.surface,
-              padding: const EdgeInsets.all(12),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                for (final (id, name) in _people)
-                  SceneVignette(
-                    heroName: 'Kaito',
-                    prompt: 'What do you say to $name?',
-                    faced: SceneFaced(id: id, name: name, role: 'role'),
-                  ),
-                Wrap(children: [
-                  for (final (id, name) in _people)
-                    HeadAvatar(id: id, name: name, size: 22),
-                ]),
-              ]),
+      final scheme = AppPalette.stitchedInk.schemeFor(
+        dark ? Brightness.dark : Brightness.light,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(scheme),
+          home: Scaffold(
+            body: RepaintBoundary(
+              key: key,
+              child: Container(
+                color: scheme.surface,
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final (id, name) in _people)
+                      SceneVignette(
+                        heroName: 'Kaito',
+                        prompt: 'What do you say to $name?',
+                        faced: SceneFaced(id: id, name: name, role: 'role'),
+                      ),
+                    Wrap(
+                      children: [
+                        for (final (id, name) in _people)
+                          HeadAvatar(id: id, name: name, size: 22),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 400)));
+        () => Future<void>.delayed(const Duration(milliseconds: 400)),
+      );
       await tester.pump();
       final b =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       late List<int> bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       File('$shots/heads-${dark ? 'dark' : 'light'}.png')

@@ -30,12 +30,13 @@ void main() {
 
   TowerRun runAt(int seed, int floor) {
     final start = towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: towerRulesLive,
-        data: data,
-        events: 0);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: towerRulesLive,
+      data: data,
+      events: 0,
+    );
     return TowerRun.fromJson({
       ...start.toJson(),
       'rules': towerRulesLive,
@@ -73,19 +74,32 @@ void main() {
   test('the pop-in tells the weather only when the sky changes', () {
     expect(same, isNotNull);
     expect(changed, isNotNull);
-    final kept =
-        towerArrivalEffectsOf(changed!, towerFloorEffectsOf(changed, data));
-    expect(hasKind(kept, TowerFloorEffectKind.weather), isTrue,
-        reason: 'a new sky is announced');
+    final kept = towerArrivalEffectsOf(
+      changed!,
+      towerFloorEffectsOf(changed, data),
+    );
+    expect(
+      hasKind(kept, TowerFloorEffectKind.weather),
+      isTrue,
+      reason: 'a new sky is announced',
+    );
     final left = towerArrivalEffectsOf(same!, towerFloorEffectsOf(same, data));
-    expect(hasKind(left, TowerFloorEffectKind.weather), isFalse,
-        reason: 'the same sky as the floor below is not announced again');
+    expect(
+      hasKind(left, TowerFloorEffectKind.weather),
+      isFalse,
+      reason: 'the same sky as the floor below is not announced again',
+    );
     expect(towerArrivalSkyOnly(towerSkyRowsOf(same, data)), isTrue);
-    expect(towerArrivalSkyOnly(const []), isFalse,
-        reason: 'a plain floor keeps its banner and its dice line');
+    expect(
+      towerArrivalSkyOnly(const []),
+      isFalse,
+      reason: 'a plain floor keeps its banner and its dice line',
+    );
     // What a tap on the sky box opens: the weather's row.
-    expect(hasKind(towerSkyRowsOf(same, data), TowerFloorEffectKind.weather),
-        isTrue);
+    expect(
+      hasKind(towerSkyRowsOf(same, data), TowerFloorEffectKind.weather),
+      isTrue,
+    );
   });
 
   test('a certain storm keeps the weather row, whatever the sky below', () {
@@ -94,14 +108,18 @@ void main() {
         final run = runAt(seed, floor);
         final rows = towerFloorEffectsOf(run, data);
         if (!hasKind(rows, TowerFloorEffectKind.storm)) continue;
-        expect(towerArrivalEffectsOf(run, rows), rows,
-            reason: 'seed $seed floor $floor: a storm is always told');
+        expect(
+          towerArrivalEffectsOf(run, rows),
+          rows,
+          reason: 'seed $seed floor $floor: a storm is always told',
+        );
       }
     }
   });
 
-  testWidgets('same sky: no pop-in; a tap on the sky box opens it',
-      (tester) async {
+  testWidgets('same sky: no pop-in; a tap on the sky box opens it', (
+    tester,
+  ) async {
     towerArrivalWeatherStays = true;
     addTearDown(() => towerArrivalWeatherStays = false);
     await tester.runAsync(loadAppFonts);
@@ -111,9 +129,14 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, const Size(360, 640), bars: (24, 48));
-    await tester.pumpWidget(const ProviderScope(
+    await tester.pumpWidget(
+      const ProviderScope(
         child: MaterialApp(
-            debugShowCheckedModeBanner: false, home: TowerFloorScreen())));
+          debugShowCheckedModeBanner: false,
+          home: TowerFloorScreen(),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 8, realMs: 20);
     // The floor's own pop-in, if any (an Elite, an affix), closes by itself:
     // the weather does not hold it.
@@ -131,8 +154,11 @@ void main() {
     await settleRounds(tester, rounds: 8, realMs: 20);
     expect(pop, findsOneWidget, reason: 'a tap on the sky box opens it');
     // The sky alone says nothing of the foes' dice (the user's fix of 505).
-    expect(find.byKey(const Key('tower_arrival_perception_hint')), findsNothing,
-        reason: 'the dice line is not the weather\'s');
+    expect(
+      find.byKey(const Key('tower_arrival_perception_hint')),
+      findsNothing,
+      reason: 'the dice line is not the weather\'s',
+    );
     // It stays until a tap.
     await tester.pump(const Duration(seconds: 5));
     await settleRounds(tester, rounds: 2, realMs: 10);

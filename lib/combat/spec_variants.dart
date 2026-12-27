@@ -74,8 +74,11 @@ class SpecVariantInfo {
   String voiceFor(bool french) =>
       _resolved(french && voiceFr.isNotEmpty ? voiceFr : voice, french);
 
-  String _resolved(String line, bool french) => resolvePlaceholders(line,
-      specVariantPlaceholders(id), french ? AppLanguage.fr : AppLanguage.en);
+  String _resolved(String line, bool french) => resolvePlaceholders(
+    line,
+    specVariantPlaceholders(id),
+    french ? AppLanguage.fr : AppLanguage.en,
+  );
 }
 
 /// The numbers a spec_variants.json line may name (text_placeholders.dart),
@@ -93,36 +96,35 @@ Map<String, num> specVariantPlaceholders(String id) {
       'brig_born_berserker' => {'heal': percent(mods.killHealShare)},
       'anvil_deaf_briar_guard' => {'share': percent(mods.briarShare)},
       'order_lantern_vanguard' => {
-          'heal': percent(mods.vanguardEvilHeal),
-          'baseHeal': percent(base.vanguardEvilHeal),
-        },
+        'heal': percent(mods.vanguardEvilHeal),
+        'baseHeal': percent(base.vanguardEvilHeal),
+      },
       'candlebearers_long_vigil' => {
-          'heal': percent(mods.vigilShare),
-          'baseHeal': percent(base.vigilShare),
-        },
+        'heal': percent(mods.vigilShare),
+        'baseHeal': percent(base.vigilShare),
+      },
       'ember_sisters_ashen_hand' => {
-          'cleanse': mods.ashenCleanse,
-          'baseCleanse': base.ashenCleanse,
-        },
+        'cleanse': mods.ashenCleanse,
+        'baseCleanse': base.ashenCleanse,
+      },
       'cantors_beacon' => {
-          'multiplier': mods.beaconBurn,
-          'baseMultiplier': base.beaconBurn,
-        },
+        'multiplier': mods.beaconBurn,
+        'baseMultiplier': base.beaconBurn,
+      },
       'tribunal_censer_mage' => {'round': tribunalFromRound},
       'scorched_choir_burden_bearer' => {
-          'multiplier': mods.burdenMultiplier,
-          'baseMultiplier': base.burdenMultiplier,
-        },
+        'multiplier': mods.burdenMultiplier,
+        'baseMultiplier': base.burdenMultiplier,
+      },
       'spire_fallen_burden_bearer' => {'heal': percent(mods.burdenHealShare)},
       'keyholders_tempest_toll' => {'mana': mods.spellDiscount},
-      'whisper_ledger_tempest_toll' || 'whisper_ledger_ledger_knife' => {
-          'gold': ledgerStealGold
-        },
+      'whisper_ledger_tempest_toll' ||
+      'whisper_ledger_ledger_knife' => {'gold': ledgerStealGold},
       'moss_choir_fever_blade' => {'heal': percent(mods.rotHealShare)},
       'reliquary_thieves_relicbreaker' => {
-          'mana': mods.relicMana,
-          'baseMana': base.relicMana,
-        },
+        'mana': mods.relicMana,
+        'baseMana': base.relicMana,
+      },
       'ember_sisters_relicbreaker' => {'heal': percent(mods.relicHealShare)},
       'brig_born_corsairs_eye' => {'gun': mods.gunPercent},
       'scaffolders_trapwright' => {'targets': mods.stunTargets},
@@ -134,9 +136,9 @@ Map<String, num> specVariantPlaceholders(String id) {
 
 /// spec_variants.json parsed, by id.
 Map<String, SpecVariantInfo> specVariantsFrom(Map<String, dynamic> raw) => {
-      for (final MapEntry(:key, :value) in raw.entries)
-        if (SpecVariantInfo.tryParse(key, value) case final info?) key: info,
-    };
+  for (final MapEntry(:key, :value) in raw.entries)
+    if (SpecVariantInfo.tryParse(key, value) case final info?) key: info,
+};
 
 /// The id of [spec]'s rank II.
 String rankTwoId(Spec spec) => '${specId(spec)}_ii';
@@ -157,7 +159,10 @@ int specGunPercent(Iterable<String> ids) => SpecMods(ids).gunPercent;
 /// The Inquisition's weakening (the Vanguard's heavy blow, the Censer's
 /// burn) and the Heron's Wake's slowing: a Weaken of this many percent.
 const StatusEffect specWeaken = StatusEffect(
-    type: StatusEffectType.weaken, remainingTurns: 2, magnitude: 25);
+  type: StatusEffectType.weaken,
+  remainingTurns: 2,
+  magnitude: 25,
+);
 
 /// The numbers of the specialisations, variants and ranks a character
 /// holds ([held]: their ids, as PlayerSession.specIds keeps them).
@@ -198,8 +203,8 @@ class SpecMods {
       _rank(Spec.longVigil);
   int vigilMend(int health, int maxHealth) =>
       health * 2 > maxHealth && health < maxHealth
-          ? min(maxHealth - health, max(1, (maxHealth * vigilShare).round()))
-          : 0;
+      ? min(maxHealth - health, max(1, (maxHealth * vigilShare).round()))
+      : 0;
   bool get defendFeedsFire => has('last_watch_long_vigil');
 
   // Ashen Hand
@@ -219,7 +224,8 @@ class SpecMods {
       : max(
           1,
           (overflow * strike * censerBurnPerMana * _rank(Spec.censerMage))
-              .round());
+              .round(),
+        );
   bool get censerWeakens => has('inquisition_censer_mage');
   bool get wellRefill => has('tribunal_censer_mage');
 
@@ -264,8 +270,9 @@ class SpecMods {
   // Trapwright
   int get stunTargets => has('scaffolders_trapwright') ? 2 : 1;
   StatusEffect get stun => StatusEffect(
-      type: StatusEffectType.stun,
-      remainingTurns: _two(Spec.trapwright) ? 2 : 1);
+    type: StatusEffectType.stun,
+    remainingTurns: _two(Spec.trapwright) ? 2 : 1,
+  );
   bool get trapBreaksGuard => has('quarrymen_trapwright');
 
   // Fen Guide

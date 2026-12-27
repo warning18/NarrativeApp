@@ -12,6 +12,7 @@ import 'package:narrative_data_app/data/story_graph_integrity.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -22,8 +23,9 @@ void main() {
   test('exploring runs cover more of the story than random ones', () {
     final runs = int.parse(Platform.environment['SIM_RUNS'] ?? '60');
     final seed = int.parse(Platform.environment['SIM_SEED'] ?? '7');
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -31,26 +33,29 @@ void main() {
     final tables = simTables();
     final professions = tables['professions']!.keys.toList()..sort();
     List<({SimStrategy strategy, String? raceId, String? professionId})> plan(
-            SimStrategy strategy) =>
-        [
-          for (var i = 0; i < runs; i++)
-            (
-              strategy: strategy,
-              raceId: null,
-              professionId: professions[i % professions.length],
-            ),
-        ];
+      SimStrategy strategy,
+    ) => [
+      for (var i = 0; i < runs; i++)
+        (
+          strategy: strategy,
+          raceId: null,
+          professionId: professions[i % professions.length],
+        ),
+    ];
 
     ({List<SimRunSummary> results, SimCoverage coverage}) play(
-        SimStrategy strategy,
-        {bool alternate = false}) {
+      SimStrategy strategy, {
+      bool alternate = false,
+    }) {
       final coverage = SimCoverage(alternateChecks: alternate);
-      final results = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: _table('game_config'),
-          plan: plan(strategy),
-          seed: seed,
-          coverage: coverage);
+      final results = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: _table('game_config'),
+        plan: plan(strategy),
+        seed: seed,
+        coverage: coverage,
+      );
       return (results: results, coverage: coverage);
     }
 
@@ -72,8 +77,10 @@ void main() {
 
     final out = Platform.environment['SIM_OUT'];
     if (out == null) return;
-    final report = checkStoryGraphIntegrity(story.nodes,
-        startNodeId: StoryRepository.startNodeId);
+    final report = checkStoryGraphIntegrity(
+      story.nodes,
+      startNodeId: StoryRepository.startNodeId,
+    );
     Map<String, dynamic> curve(List<SimRunSummary> rs) {
       final seenNodes = <String>{}, seenChoices = <String>{};
       final seenQuests = <String>{}, seenShops = <String>{};
@@ -83,8 +90,10 @@ void main() {
       for (var i = 0; i < rs.length; i++) {
         fresh.add({
           'newNodes': rs[i].visitedNodes.difference(seenNodes).length,
-          'newChoices':
-              rs[i].choicesTaken.toSet().difference(seenChoices).length,
+          'newChoices': rs[i].choicesTaken
+              .toSet()
+              .difference(seenChoices)
+              .length,
           'newQuests': rs[i].questIds.difference(seenQuests).length,
         });
         seenNodes.addAll(rs[i].visitedNodes);
@@ -134,23 +143,25 @@ void main() {
       };
     }
 
-    File(out).writeAsStringSync(jsonEncode({
-      'runs': runs,
-      'seed': seed,
-      'explore': curve(explore.results),
-      'exploreBothSides': curve(both.results),
-      'random': curve(random.results),
-      'universe': {
-        'nodes': story.nodes.keys.toList()..sort(),
-        'unreachable': report.unreachableNodeIds,
-        'choices': [
-          for (final n in story.nodes.values)
-            for (final c in n.choices) simChoiceKey(n.id, c),
-        ]..sort(),
-        'quests': tables['quests']!.keys.toList()..sort(),
-        'shops': tables['shops']!.keys.toList()..sort(),
-        'enemies': tables['enemies']!.keys.toList()..sort(),
-      },
-    }));
+    File(out).writeAsStringSync(
+      jsonEncode({
+        'runs': runs,
+        'seed': seed,
+        'explore': curve(explore.results),
+        'exploreBothSides': curve(both.results),
+        'random': curve(random.results),
+        'universe': {
+          'nodes': story.nodes.keys.toList()..sort(),
+          'unreachable': report.unreachableNodeIds,
+          'choices': [
+            for (final n in story.nodes.values)
+              for (final c in n.choices) simChoiceKey(n.id, c),
+          ]..sort(),
+          'quests': tables['quests']!.keys.toList()..sort(),
+          'shops': tables['shops']!.keys.toList()..sort(),
+          'enemies': tables['enemies']!.keys.toList()..sort(),
+        },
+      }),
+    );
   }, timeout: const Timeout(Duration(minutes: 30)));
 }

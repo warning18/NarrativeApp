@@ -29,13 +29,12 @@ void main() {
     (10, false),
     (20, false),
     (30, false),
-    (24, true)
+    (24, true),
   ];
   final ids = ['harbor_rat', 'demon_imp', 'white_soldier'];
   for (final (size, bars) in phones) {
     for (final (floor, descent) in floors) {
-      testWidgets(
-          '${size.width.toInt()}x${size.height.toInt()} '
+      testWidgets('${size.width.toInt()}x${size.height.toInt()} '
           '${descent ? "depth" : "floor"} $floor after a blow', (tester) async {
         await tester.runAsync(loadAppFonts);
         rootBundle.clear();
@@ -45,42 +44,55 @@ void main() {
         addTearDown(() => simpleFightPage = was);
         const count = 3;
         final scene = await openStill(
-            tester,
-            Still('plates', (_) async {},
-                floor: floor,
-                descent: descent,
-                faces: [
-                  attack()
-                ],
-                foes: [
-                  for (var i = 0; i < count; i++)
-                    (ids[i], foe(ids[i], health: 90)),
-                ]),
-            AppLanguage.en,
-            '',
-            size: size,
-            bars: bars,
-            dpr: 3);
+          tester,
+          Still(
+            'plates',
+            (_) async {},
+            floor: floor,
+            descent: descent,
+            faces: [attack()],
+            foes: [
+              for (var i = 0; i < count; i++) (ids[i], foe(ids[i], health: 90)),
+            ],
+          ),
+          AppLanguage.en,
+          '',
+          size: size,
+          bars: bars,
+          dpr: 3,
+        );
         await scene.roll();
         await scene.confirm();
         await scene.tick(40);
         final strip = tester.getRect(keyed((k) => k == 'simple_strip').first);
-        final heroPlate =
-            tester.getRect(keyed((k) => k == 'party_slot_player').first);
+        final heroPlate = tester.getRect(
+          keyed((k) => k == 'party_slot_player').first,
+        );
         final hero = tester.getRect(keyed((k) => k == 'simple_hero').first);
-        expect(heroPlate.bottom, lessThanOrEqualTo(strip.top + 0.5),
-            reason: 'the hero\'s plate $heroPlate sinks into the strip '
-                '(top ${strip.top})');
+        expect(
+          heroPlate.bottom,
+          lessThanOrEqualTo(strip.top + 0.5),
+          reason:
+              'the hero\'s plate $heroPlate sinks into the strip '
+              '(top ${strip.top})',
+        );
         for (var i = 0; i < count; i++) {
-          final f =
-              tester.getRect(keyed((k) => k == 'simple_foe_enemy_$i').first);
+          final f = tester.getRect(
+            keyed((k) => k == 'simple_foe_enemy_$i').first,
+          );
           // The hero stands in front: a foe's feet may reach his head (Art's
           // page plates do, 22 dp on a short room), never more.
           final over = hero.intersect(f);
-          expect(over.width > 2 && over.height > 30, isFalse,
-              reason: 'foe $i $f stands over the hero $hero');
-          expect(heroPlate.deflate(1).overlaps(f.deflate(2)), isFalse,
-              reason: 'the hero\'s plate $heroPlate covers foe $i $f');
+          expect(
+            over.width > 2 && over.height > 30,
+            isFalse,
+            reason: 'foe $i $f stands over the hero $hero',
+          );
+          expect(
+            heroPlate.deflate(1).overlaps(f.deflate(2)),
+            isFalse,
+            reason: 'the hero\'s plate $heroPlate covers foe $i $f',
+          );
         }
       }, timeout: const Timeout(Duration(minutes: 2)));
     }

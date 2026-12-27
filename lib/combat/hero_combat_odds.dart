@@ -65,23 +65,26 @@ HeroCombatOdds heroCombatOddsFor({
   double chainBonus = 0,
   bool cannotDodge = false,
   Map<String, TelegraphTier> telegraph = const {},
-}) =>
-    HeroCombatOdds(
-      dodge: cannotDodge
-          ? 0
-          : dodgeChanceFor(dexterity,
-                  perception: perception, professionId: professionId) +
-              gearDodge,
-      crit: min(
-          heroCritChanceCap,
-          criticalChanceFor(luck + luckBonus) +
-              gearCrit +
-              perceptionCritBonus(professionId, perception) +
-              chainBonus),
-      block: blockChanceWith(professionId, perception, gearBlock),
-      nudgesLeft: nudgesLeft,
-      telegraph: telegraph,
-    );
+}) => HeroCombatOdds(
+  dodge: cannotDodge
+      ? 0
+      : dodgeChanceFor(
+              dexterity,
+              perception: perception,
+              professionId: professionId,
+            ) +
+            gearDodge,
+  crit: min(
+    heroCritChanceCap,
+    criticalChanceFor(luck + luckBonus) +
+        gearCrit +
+        perceptionCritBonus(professionId, perception) +
+        chainBonus,
+  ),
+  block: blockChanceWith(professionId, perception, gearBlock),
+  nudgesLeft: nudgesLeft,
+  telegraph: telegraph,
+);
 
 /// [odds] as one line for the feedback note (fight_snapshot.dart's `odds`):
 /// "dodge 17%, crit 12%, block 0%, nudges 1".

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -23,17 +24,20 @@ void main() {
     await settleApp(tester);
 
     List<Offset> marks() => [
-          for (var i = 0; i < 3; i++)
-            tester.getCenter(find.byKey(ValueKey('journey_step_$i')))
-        ];
+      for (var i = 0; i < 3; i++)
+        tester.getCenter(find.byKey(ValueKey('journey_step_$i'))),
+    ];
     final before = marks();
-    final mapBefore =
-        tester.getSize(find.byKey(const ValueKey('journey_room')));
+    final mapBefore = tester.getSize(
+      find.byKey(const ValueKey('journey_room')),
+    );
     await tester.tap(find.byKey(const ValueKey('journey_step_0')));
     await settleApp(tester);
     expect(marks(), before);
     expect(
-        tester.getSize(find.byKey(const ValueKey('journey_room'))), mapBefore);
+      tester.getSize(find.byKey(const ValueKey('journey_room'))),
+      mapBefore,
+    );
     await tester.tap(find.byKey(const ValueKey('journey_step_1')));
     await settleApp(tester);
     expect(marks(), before);

@@ -85,13 +85,13 @@ class WeatherSample {
 /// The climate of one chart, kept once worked out.
 class ChartClimate {
   ChartClimate._(this.geography)
-      : _relief = ChartRelief.of(geography),
-        _elev = Float32List(cols * rows),
-        _hum = Float32List(cols * rows),
-        _warm = Float32List(cols * rows),
-        _coast = Float32List(cols * rows),
-        _land = Uint8List(cols * rows),
-        _zone = Int16List(cols * rows) {
+    : _relief = ChartRelief.of(geography),
+      _elev = Float32List(cols * rows),
+      _hum = Float32List(cols * rows),
+      _warm = Float32List(cols * rows),
+      _coast = Float32List(cols * rows),
+      _land = Uint8List(cols * rows),
+      _zone = Int16List(cols * rows) {
     _lay();
   }
 
@@ -209,8 +209,13 @@ class ChartClimate {
 
   /// Adds a rounded bump of [height] round [at], [sigma] wide, to the
   /// cells it reaches.
-  void _bump(Float32List field, Offset at, double height, double sigma,
-      {bool landOnly = true}) {
+  void _bump(
+    Float32List field,
+    Offset at,
+    double height,
+    double sigma, {
+    bool landOnly = true,
+  }) {
     final reach = sigma * 2.6;
     final i0 = math.max(0, ((at.dx - reach) / cell).floor());
     final i1 = math.min(cols - 1, ((at.dx + reach) / cell).ceil());
@@ -229,7 +234,11 @@ class ChartClimate {
 
   /// Adds a ridge along [line].
   void _ridge(
-      Float32List field, List<Offset> line, double height, double sigma) {
+    Float32List field,
+    List<Offset> line,
+    double height,
+    double sigma,
+  ) {
     for (var s = 0; s + 1 < line.length; s++) {
       final a = line[s], b = line[s + 1];
       final len = (b - a).distance;
@@ -296,19 +305,19 @@ class ChartClimate {
   }
 
   static double _biomeMoisture(String biome) => switch (biome) {
-        'temperate' => 0.62,
-        'fen' => 0.92,
-        'jungle' => 0.9,
-        'desert' => 0.1,
-        'arid_coast' => 0.3,
-        'ashlands' => 0.3,
-        'volcanic' => 0.22,
-        'sea_cliffs' => 0.58,
-        'frost' => 0.46,
-        'tear' => 0.18,
-        'sea' => 1,
-        _ => 0.5,
-      };
+    'temperate' => 0.62,
+    'fen' => 0.92,
+    'jungle' => 0.9,
+    'desert' => 0.1,
+    'arid_coast' => 0.3,
+    'ashlands' => 0.3,
+    'volcanic' => 0.22,
+    'sea_cliffs' => 0.58,
+    'frost' => 0.46,
+    'tear' => 0.18,
+    'sea' => 1,
+    _ => 0.5,
+  };
 
   /// Distance from [p] to the nearest point of [line].
   static double _toLine(Offset p, List<Offset> line) {
@@ -367,7 +376,8 @@ class ChartClimate {
           if (ii >= cols) break;
           lift = math.max(lift, _elev[j * cols + ii] - _elev[k]);
         }
-        final h = 0.55 * base +
+        final h =
+            0.55 * base +
             0.3 * seaNear +
             water +
             0.12 * (1 - _elev[k]) +
@@ -380,22 +390,25 @@ class ChartClimate {
   }
 
   static double _biomeWarmth(String biome) => switch (biome) {
-        'frost' => -12,
-        'desert' => 9,
-        'arid_coast' => 5,
-        'ashlands' => 3,
-        'volcanic' => 6,
-        'jungle' => 3,
-        'fen' => -1,
-        'sea_cliffs' => -2,
-        'tear' => -5,
-        _ => 0,
-      };
+    'frost' => -12,
+    'desert' => 9,
+    'arid_coast' => 5,
+    'ashlands' => 3,
+    'volcanic' => 6,
+    'jungle' => 3,
+    'fen' => -1,
+    'sea_cliffs' => -2,
+    'tear' => -5,
+    _ => 0,
+  };
 
   /// [p] as a longitude and latitude on this chart's globe (the band, or
   /// the whole sphere, see ChartGeography.lonSpan).
-  (double, double) _lonLat(Offset p) => GlobeView.lonLatOf(p,
-      lonSpan: geography.lonSpan, latSpan: geography.latSpan);
+  (double, double) _lonLat(Offset p) => GlobeView.lonLatOf(
+    p,
+    lonSpan: geography.lonSpan,
+    latSpan: geography.latSpan,
+  );
 
   /// Where the warmth curve ends: the band's edge (70 degrees). The whole
   /// sphere keeps the same curve, so a story place keeps the warmth it had
@@ -413,7 +426,8 @@ class ChartClimate {
         var t = 24 - 26 * latNorm * latNorm;
         // Past the band's edge (the whole sphere only), the ice cap grows
         // colder still toward the pole.
-        t -= 6 *
+        t -=
+            6 *
             ((lat.abs() - _edgeLat) / (math.pi / 2 - _edgeLat)).clamp(0.0, 1.0);
         if (_land[k] == 1) {
           t += _biomeWarmth(_biomeOfZone(g, _zone[k]));
@@ -465,12 +479,12 @@ class ChartClimate {
       _at(_warm, p) + seasonOf(day);
 
   ClimateSample sample(Offset p, {int day = 1}) => ClimateSample(
-        elevation: elevationAt(p),
-        humidity: humidityAt(p),
-        temperature: temperatureAt(p, day: day.toDouble()),
-        sea: !isLand(p),
-        biome: isLand(p) ? biomeAt(p) : '',
-      );
+    elevation: elevationAt(p),
+    humidity: humidityAt(p),
+    temperature: temperatureAt(p, day: day.toDouble()),
+    sea: !isLand(p),
+    biome: isLand(p) ? biomeAt(p) : '',
+  );
 
   // ------------------------------------------------------------ weather
 
@@ -480,7 +494,8 @@ class ChartClimate {
     final (_, lat) = _lonLat(p);
     final band = _tanh((lat.abs() - 0.36) / 0.14);
     final dx = band * 62 + 18 * math.cos(0.31 * t);
-    final dy = 24 * 0.23 * math.cos(0.23 * t + lat * 3) +
+    final dy =
+        24 * 0.23 * math.cos(0.23 * t + lat * 3) +
         10 * 0.71 * math.cos(0.71 * t);
     return (math.atan2(dy, dx), math.sqrt(dx * dx + dy * dy));
   }
@@ -489,8 +504,10 @@ class ChartClimate {
   Offset _drift(Offset p, double t) {
     final (_, lat) = _lonLat(p);
     final band = _tanh((lat.abs() - 0.36) / 0.14);
-    return Offset(band * 62 * t + 18 / 0.31 * math.sin(0.31 * t),
-        24 * math.sin(0.23 * t + lat * 3) + 10 * math.sin(0.71 * t));
+    return Offset(
+      band * 62 * t + 18 / 0.31 * math.sin(0.31 * t),
+      24 * math.sin(0.23 * t + lat * 3) + 10 * math.sin(0.71 * t),
+    );
   }
 
   /// How wet the air is over [p] for the clouds' sake: the sea counts
@@ -568,7 +585,8 @@ class ChartClimate {
         final v01 = at(i, j + 1), v11 = at(i + 1, j + 1);
         final p00 = corner(i, j), p10 = corner(i + 1, j);
         final p01 = corner(i, j + 1), p11 = corner(i + 1, j + 1);
-        final code = (v00 >= level ? 1 : 0) |
+        final code =
+            (v00 >= level ? 1 : 0) |
             (v10 >= level ? 2 : 0) |
             (v11 >= level ? 4 : 0) |
             (v01 >= level ? 8 : 0);

@@ -28,8 +28,9 @@ class InkSeasonSprites {
 
   static Future<ui.Image> load(String name) =>
       _cache.putIfAbsent(name, () async {
-        final data =
-            await rootBundle.load('assets/visuals/tower_seasons/$name.png');
+        final data = await rootBundle.load(
+          'assets/visuals/tower_seasons/$name.png',
+        );
         final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
         return (await codec.getNextFrame()).image;
       });
@@ -57,10 +58,10 @@ TowerSeason seasonOfFloor(int floor) {
   return floor <= 10
       ? TowerSeason.spring
       : floor <= 15
-          ? TowerSeason.summer
-          : floor <= 20
-              ? TowerSeason.autumn
-              : TowerSeason.winter;
+      ? TowerSeason.summer
+      : floor <= 20
+      ? TowerSeason.autumn
+      : TowerSeason.winter;
 }
 
 /// Tests and pictures only: the season of every floor.
@@ -105,7 +106,7 @@ const Map<TowerSeason, List<String>> _sprites = {
     'a_elm',
     'a_aspen',
     'a_curled',
-    'a_willow'
+    'a_willow',
   ],
   TowerSeason.spring: [
     'petal',
@@ -115,7 +116,7 @@ const Map<TowerSeason, List<String>> _sprites = {
     'petal',
     'sakura2',
     's_fresh',
-    's_pair'
+    's_pair',
   ],
   TowerSeason.summer: ['s_fresh', 's_pair', 's_samara', 's_fresh'],
   TowerSeason.winter: [],
@@ -170,8 +171,10 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
     return [
       for (final o in clock.occluders)
         if (o.occluderRect() case final r?)
-          Rect.fromPoints(layer.globalToLocal(r.topLeft),
-              layer.globalToLocal(r.bottomRight)),
+          Rect.fromPoints(
+            layer.globalToLocal(r.topLeft),
+            layer.globalToLocal(r.bottomRight),
+          ),
     ];
   }
 
@@ -212,8 +215,12 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
               child: CustomPaint(
                 key: Key('tower_season_${widget.season.name}'),
                 size: Size.infinite,
-                painter: InkSeasonPainter(widget.season, time, _images,
-                    behind: _behind),
+                painter: InkSeasonPainter(
+                  widget.season,
+                  time,
+                  _images,
+                  behind: _behind,
+                ),
               ),
             ),
           ),
@@ -223,7 +230,7 @@ class _InkSeasonLayerState extends State<InkSeasonLayer>
 /// The painter; public so pictures can drive its time by hand.
 class InkSeasonPainter extends CustomPainter {
   InkSeasonPainter(this.season, this.time, this.images, {this.behind})
-      : super(repaint: time);
+    : super(repaint: time);
 
   /// The boxes (in this painter's coordinates) that what falls goes behind: a
   /// leaf or a petal inside one is not drawn, as if the panel lay over it.
@@ -287,15 +294,18 @@ class InkSeasonPainter extends CustomPainter {
       if (summer) y = span - y; // summer leaves drift up
       y -= 20;
       // Falling leaves keep off the floor ladder's column on the left.
-      final x = tb[i * 7 + 1] * (w - _ladderClear) +
+      final x =
+          tb[i * 7 + 1] * (w - _ladderClear) +
           math.sin(t * 0.9 + phase * 6.2832) * tb[i * 7 + 4] +
           (summer ? t * 6 : 0);
       final px = inkSeasonFallX(x, w);
       canvas.save();
       canvas.translate(px, y);
-      canvas.rotate(summer
-          ? math.sin(t + phase * 6) * 0.6
-          : t * tb[i * 7 + 5] + phase * 6.2832);
+      canvas.rotate(
+        summer
+            ? math.sin(t + phase * 6) * 0.6
+            : t * tb[i * 7 + 5] + phase * 6.2832,
+      );
       canvas.scale(tb[i * 7 + 6]);
       canvas.drawImage(img, Offset(-img.width / 2, -img.height / 2), _sprite);
       canvas.restore();

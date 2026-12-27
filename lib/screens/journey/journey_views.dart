@@ -8,23 +8,23 @@ part of '../journey_screen.dart';
 /// with no change (setState is called as _update).
 extension _JourneyViews on _JourneyViewState {
   CityChartText _cityText() => CityChartText(
-        wholeCity: tr(ref, 'city_whole'),
-        unexplored: tr(ref, 'city_unexplored'),
-        go: tr(ref, 'city_go'),
-        walk: tr(ref, 'city_walk'),
-        here: tr(ref, 'city_here'),
-        zoomIn: tr(ref, 'city_zoom_in'),
-        zoomOut: tr(ref, 'city_zoom_out'),
-        waysOne: tr(ref, 'city_ways_one'),
-        waysMany: tr(ref, 'city_ways_many'),
-        kinds: {
-          CityWayKind.quest: tr(ref, 'city_kind_quest'),
-          CityWayKind.fight: tr(ref, 'city_kind_fight'),
-          CityWayKind.check: tr(ref, 'city_kind_check'),
-          CityWayKind.shop: tr(ref, 'city_kind_shop'),
-          CityWayKind.road: tr(ref, 'city_kind_road'),
-        },
-      );
+    wholeCity: tr(ref, 'city_whole'),
+    unexplored: tr(ref, 'city_unexplored'),
+    go: tr(ref, 'city_go'),
+    walk: tr(ref, 'city_walk'),
+    here: tr(ref, 'city_here'),
+    zoomIn: tr(ref, 'city_zoom_in'),
+    zoomOut: tr(ref, 'city_zoom_out'),
+    waysOne: tr(ref, 'city_ways_one'),
+    waysMany: tr(ref, 'city_ways_many'),
+    kinds: {
+      CityWayKind.quest: tr(ref, 'city_kind_quest'),
+      CityWayKind.fight: tr(ref, 'city_kind_fight'),
+      CityWayKind.check: tr(ref, 'city_kind_check'),
+      CityWayKind.shop: tr(ref, 'city_kind_shop'),
+      CityWayKind.road: tr(ref, 'city_kind_road'),
+    },
+  );
 
   /// The town in view or the district (the chart frames it again).
   void _setTown(bool town, {bool resetFocus = false}) {
@@ -86,10 +86,13 @@ extension _JourneyViews on _JourneyViewState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(name,
-                    key: const ValueKey('journey_pin_sheet_title'),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontFamily: InkFonts.display)),
+                Text(
+                  name,
+                  key: const ValueKey('journey_pin_sheet_title'),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFamily: InkFonts.display,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 for (final i in ways)
                   InkWell(
@@ -101,17 +104,26 @@ extension _JourneyViews on _JourneyViewState {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       decoration: BoxDecoration(
-                          border: Border(top: BorderSide(color: ink.seam))),
-                      child: Row(children: [
-                        Expanded(
-                          child: Text(steps[i].label,
+                        border: Border(top: BorderSide(color: ink.seam)),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              steps[i].label,
                               style: theme.textTheme.bodyMedium?.copyWith(
-                                  color: steps[i].locked ? ink.ash : null,
-                                  height: 1.2)),
-                        ),
-                        Icon(Icons.chevron_right,
-                            size: IconSize.s16, color: ink.ash),
-                      ]),
+                                color: steps[i].locked ? ink.ash : null,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: IconSize.s16,
+                            color: ink.ash,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
               ],
@@ -156,7 +168,8 @@ extension _JourneyViews on _JourneyViewState {
           _townShotAt =
               found.localToGlobal(Offset.zero, ancestor: box) & found.size;
           shot = box.toImageSync(
-              pixelRatio: MediaQuery.devicePixelRatioOf(context));
+            pixelRatio: MediaQuery.devicePixelRatioOf(context),
+          );
         }
       }
     }
@@ -214,8 +227,10 @@ extension _JourneyViews on _JourneyViewState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(tr(ref, 'travel_on_title'),
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                tr(ref, 'travel_on_title'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               const SizedBox(height: 8),
               TravelOnList(fromNodeId: fromNodeId),
             ],

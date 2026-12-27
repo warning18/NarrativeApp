@@ -84,24 +84,24 @@ class TowerFightRecord {
   final List<List<EnemyAffix>> affixes;
 
   Map<String, dynamic> toJson() => {
-        'floor': floor,
-        'won': won,
-        'rounds': rounds,
-        'healthBefore': healthBefore,
-        'healthAfter': healthAfter,
-        'maxHealth': maxHealth,
-        'potionsUsed': potionsUsed,
-        'ambush': ambush,
-        'elite': elite,
-        'elitePack': elitePack,
-        'shortcut': shortcut,
-        'hexed': hexed,
-        'kind': kind.name,
-        'foes': foes,
-        'affixes': [
-          for (final a in affixes) [for (final x in a) x.name],
-        ],
-      };
+    'floor': floor,
+    'won': won,
+    'rounds': rounds,
+    'healthBefore': healthBefore,
+    'healthAfter': healthAfter,
+    'maxHealth': maxHealth,
+    'potionsUsed': potionsUsed,
+    'ambush': ambush,
+    'elite': elite,
+    'elitePack': elitePack,
+    'shortcut': shortcut,
+    'hexed': hexed,
+    'kind': kind.name,
+    'foes': foes,
+    'affixes': [
+      for (final a in affixes) [for (final x in a) x.name],
+    ],
+  };
 }
 
 /// A floor event the bot met, reported once it is settled.
@@ -144,16 +144,16 @@ class TowerCheckRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'check',
-        'floor': floor,
-        'ability': ability,
-        'roll': roll,
-        'modifier': modifier,
-        'dc': dc,
-        'passed': passed,
-        'to': to,
-        'fell': fell,
-      };
+    'event': 'check',
+    'floor': floor,
+    'ability': ability,
+    'roll': roll,
+    'modifier': modifier,
+    'dc': dc,
+    'passed': passed,
+    'to': to,
+    'fell': fell,
+  };
 }
 
 /// A merchant's store on a landing, when the bot leaves it: what it bought
@@ -177,14 +177,14 @@ class TowerStoreRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'store',
-        'floor': floor,
-        'bought': bought,
-        'coinsBefore': coinsBefore,
-        'coinsAfter': coinsAfter,
-        'paid': paid,
-        'healed': healed,
-      };
+    'event': 'store',
+    'floor': floor,
+    'bought': bought,
+    'coinsBefore': coinsBefore,
+    'coinsAfter': coinsAfter,
+    'paid': paid,
+    'healed': healed,
+  };
 }
 
 /// Rules 4's pedlar (towerBuyPotion): the potions the bot bought on [floor]
@@ -203,18 +203,21 @@ class TowerPedlarRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'pedlar',
-        'floor': floor,
-        'potions': potions,
-        'coinsBefore': coinsBefore,
-        'coinsAfter': coinsAfter,
-      };
+    'event': 'pedlar',
+    'floor': floor,
+    'potions': potions,
+    'coinsBefore': coinsBefore,
+    'coinsAfter': coinsAfter,
+  };
 }
 
 /// A bargain on a landing: taken or refused, and the max health it cost.
 class TowerBargainRecord extends TowerEventRecord {
-  const TowerBargainRecord(
-      {required super.floor, required this.taken, required this.cut});
+  const TowerBargainRecord({
+    required super.floor,
+    required this.taken,
+    required this.cut,
+  });
 
   final bool taken;
 
@@ -222,8 +225,12 @@ class TowerBargainRecord extends TowerEventRecord {
   final int cut;
 
   @override
-  Map<String, dynamic> toJson() =>
-      {'event': 'bargain', 'floor': floor, 'taken': taken, 'cut': cut};
+  Map<String, dynamic> toJson() => {
+    'event': 'bargain',
+    'floor': floor,
+    'taken': taken,
+    'cut': cut,
+  };
 }
 
 /// A parley: talked or fought. A talk's check numbers are null when it
@@ -251,23 +258,27 @@ class TowerParleyRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'parley',
-        'floor': floor,
-        'talked': talked,
-        'passed': passed,
-        if (ability != null) 'ability': ability,
-        if (roll != null) 'roll': roll,
-        if (modifier != null) 'modifier': modifier,
-        if (dc != null) 'dc': dc,
-      };
+    'event': 'parley',
+    'floor': floor,
+    'talked': talked,
+    'passed': passed,
+    if (ability != null) 'ability': ability,
+    if (roll != null) 'roll': roll,
+    if (modifier != null) 'modifier': modifier,
+    if (dc != null) 'dc': dc,
+  };
 }
 
 /// A shortcut: declined (reported at the choice), or taken and its fight
 /// won (reported on landing, [landedOn]) or lost (reported after the
 /// fight, the climb over).
 class TowerShortcutRecord extends TowerEventRecord {
-  const TowerShortcutRecord(
-      {required super.floor, required this.taken, this.won, this.landedOn});
+  const TowerShortcutRecord({
+    required super.floor,
+    required this.taken,
+    this.won,
+    this.landedOn,
+  });
 
   final bool taken;
 
@@ -279,12 +290,12 @@ class TowerShortcutRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'shortcut',
-        'floor': floor,
-        'taken': taken,
-        if (won != null) 'won': won,
-        if (landedOn != null) 'landedOn': landedOn,
-      };
+    'event': 'shortcut',
+    'floor': floor,
+    'taken': taken,
+    if (won != null) 'won': won,
+    if (landedOn != null) 'landedOn': landedOn,
+  };
 }
 
 /// A rival's floor, after its fight: outrun (won within towerRivalRounds,
@@ -303,12 +314,12 @@ class TowerRivalRecord extends TowerEventRecord {
 
   @override
   Map<String, dynamic> toJson() => {
-        'event': 'rival',
-        'floor': floor,
-        'outrun': outrun,
-        'won': won,
-        'rounds': rounds,
-      };
+    'event': 'rival',
+    'floor': floor,
+    'outrun': outrun,
+    'won': won,
+    'rounds': rounds,
+  };
 }
 
 /// Called once per fight the bot plays, with the run after towerAfterFight.
@@ -324,4 +335,7 @@ typedef TowerEventHook = void Function(TowerRun run, TowerEventRecord event);
 /// range, the bot's). QA's hook to record or force the pouch opened; the
 /// cards taken after it are still the bot's.
 typedef TowerPouchChoice = int Function(
-    TowerRun run, List<TowerPouch> pouches, int botIndex);
+  TowerRun run,
+  List<TowerPouch> pouches,
+  int botIndex,
+);

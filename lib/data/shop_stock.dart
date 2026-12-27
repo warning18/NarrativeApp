@@ -16,7 +16,8 @@ List<String> shopStockFor(Map<String, dynamic> shop, {required int chapter}) {
   if (pool.isEmpty) return _ids(shop['initialStock']);
   if (draw <= 0 || draw >= pool.length) return pool;
   final seed = stableHash('${shop['shopID']}@$chapter');
-  final order = [...pool]..sort((a, b) {
+  final order = [...pool]
+    ..sort((a, b) {
       final ha = stableHash('$seed:$a'), hb = stableHash('$seed:$b');
       return ha != hb ? ha.compareTo(hb) : a.compareTo(b);
     });
@@ -26,8 +27,11 @@ List<String> shopStockFor(Map<String, dynamic> shop, {required int chapter}) {
 
 /// [shopStockFor], with one item of the chapter ahead (its `lootChapter`
 /// past [chapter]) swapped in when the draw holds none and the pool does.
-List<String> shopStockWithAhead(Map<String, dynamic> shop,
-    {required int chapter, required Map<String, dynamic> items}) {
+List<String> shopStockWithAhead(
+  Map<String, dynamic> shop, {
+  required int chapter,
+  required Map<String, dynamic> items,
+}) {
   final picked = shopStockFor(shop, chapter: chapter);
   final pool = _ids(shop['stockPool']);
   if (pool.isEmpty || picked.length == pool.length) return picked;
@@ -38,8 +42,9 @@ List<String> shopStockWithAhead(Map<String, dynamic> shop,
   final ahead = pool.where((id) => lootChapter(id) > chapter).toList();
   if (ahead.isEmpty) return picked;
   final seed = stableHash('${shop['shopID']}@$chapter:ahead');
-  ahead
-      .sort((a, b) => stableHash('$seed:$a').compareTo(stableHash('$seed:$b')));
+  ahead.sort(
+    (a, b) => stableHash('$seed:$a').compareTo(stableHash('$seed:$b')),
+  );
   return [...picked.take(picked.length - 1), ahead.first];
 }
 
@@ -65,8 +70,11 @@ String? shopKeeperName(Map<String, dynamic> shop, AppLanguage language) {
 /// faction (null: no faction): their Wary line below Unknown, their
 /// Trusted or Sworn line above Known, their plain line otherwise, and the
 /// plain line again where a shop has no line for the tier.
-String? shopKeeperLine(Map<String, dynamic> shop, AppLanguage language,
-    {StandingTier? tier}) {
+String? shopKeeperLine(
+  Map<String, dynamic> shop,
+  AppLanguage language, {
+  StandingTier? tier,
+}) {
   String? line(String key) {
     final fr = shop['${key}_fr']?.toString().trim();
     final en = shop[key]?.toString().trim();
@@ -79,8 +87,7 @@ String? shopKeeperLine(Map<String, dynamic> shop, AppLanguage language,
     StandingTier.hostile ||
     StandingTier.resented ||
     StandingTier.unfriendly ||
-    StandingTier.wary =>
-      line('keeperLineWary'),
+    StandingTier.wary => line('keeperLineWary'),
     StandingTier.trusted => line('keeperLineTrusted'),
     StandingTier.sworn => line('keeperLineSworn') ?? line('keeperLineTrusted'),
     _ => null,

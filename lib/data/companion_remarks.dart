@@ -123,11 +123,11 @@ const Map<String, RemarkKind> houseBuiltRemarkKinds = {
 /// The remark kind for what a risky gift's die did, after the fallbacks
 /// ([RiskyResult.outcome]).
 RemarkKind riskyOutcomeRemarkKind(RiskyOutcome outcome) => switch (outcome) {
-      RiskyOutcome.gift => RemarkKind.riskyWon,
-      RiskyOutcome.health => RemarkKind.riskyLostHealth,
-      RiskyOutcome.gold => RemarkKind.riskyLostGold,
-      RiskyOutcome.curse => RemarkKind.riskyLostCurse,
-    };
+  RiskyOutcome.gift => RemarkKind.riskyWon,
+  RiskyOutcome.health => RemarkKind.riskyLostHealth,
+  RiskyOutcome.gold => RemarkKind.riskyLostGold,
+  RiskyOutcome.curse => RemarkKind.riskyLostCurse,
+};
 
 /// The trigger of a Companion Remarks record written for one story choice
 /// (its `choiceKey` names the choice).
@@ -260,19 +260,22 @@ class RemarkMemory {
   // A deed the party cares about: whoever took it hardest. One who just
   // came to trust the player completely, started losing patience or
   // walked out says so in the approval notice, in words of their own.
-  final moved = <String, ({int delta, RemarkKind kind})>{
-    for (final reaction in reactions)
-      if (!reaction.hasOwnWords && activeAllyIds.contains(reaction.companionId))
-        reaction.companionId: (
-          delta: reaction.delta,
-          kind: remarkKindFor(
-            reaction,
-            companions[reaction.companionId] as Map<String, dynamic>?,
-            deed,
-          ),
-        ),
-  }..removeWhere(
-      (id, m) => !hasDeedLine(id) && book.linesFor(id, m.kind).isEmpty);
+  final moved =
+      <String, ({int delta, RemarkKind kind})>{
+        for (final reaction in reactions)
+          if (!reaction.hasOwnWords &&
+              activeAllyIds.contains(reaction.companionId))
+            reaction.companionId: (
+              delta: reaction.delta,
+              kind: remarkKindFor(
+                reaction,
+                companions[reaction.companionId] as Map<String, dynamic>?,
+                deed,
+              ),
+            ),
+      }..removeWhere(
+        (id, m) => !hasDeedLine(id) && book.linesFor(id, m.kind).isEmpty,
+      );
   // Who has something to say: whoever was moved, and whoever has a line
   // written for this choice. A written line comes first, then the
   // strongest feeling, then whoever spoke least recently.
@@ -299,11 +302,15 @@ class RemarkMemory {
     CompanionRemark say(String id) {
       final RemarkKind kind = moved[id]?.kind ?? RemarkKind.approved;
       final written = hasDeedLine(id) ? deedKey : null;
-      final spoken = _spoken(current, id, kind,
-          lineCount: written != null
-              ? book.choiceLinesFor(written, id).length
-              : book.linesFor(id, kind).length,
-          deedKey: written);
+      final spoken = _spoken(
+        current,
+        id,
+        kind,
+        lineCount: written != null
+            ? book.choiceLinesFor(written, id).length
+            : book.linesFor(id, kind).length,
+        deedKey: written,
+      );
       current = spoken.memory;
       return spoken.remark;
     }
@@ -311,16 +318,17 @@ class RemarkMemory {
     remarks.add(say(first));
     // Someone who took it the other way answers.
     final firstDelta = moved[first]?.delta ?? 0;
-    final answerers = [
-      for (final entry in moved.entries)
-        if (entry.key != first &&
-            firstDelta != 0 &&
-            entry.value.delta.sign == -firstDelta.sign)
-          entry.key,
-    ]..sort((a, b) {
-        final byWeight = weight(b).compareTo(weight(a));
-        return byWeight != 0 ? byWeight : byTurns(a, b);
-      });
+    final answerers =
+        [
+          for (final entry in moved.entries)
+            if (entry.key != first &&
+                firstDelta != 0 &&
+                entry.value.delta.sign == -firstDelta.sign)
+              entry.key,
+        ]..sort((a, b) {
+          final byWeight = weight(b).compareTo(weight(a));
+          return byWeight != 0 ? byWeight : byTurns(a, b);
+        });
     if (answerers.isNotEmpty) remarks.add(say(answerers.first));
     return (remarks: remarks, memory: current);
   }
@@ -336,19 +344,30 @@ class RemarkMemory {
       if (book.linesFor(id, action).isNotEmpty) id,
   ]..sort(byTurns);
   if (speakers.isEmpty) return (remarks: const [], memory: current);
-  final spoken = _spoken(current, speakers.first, action,
-      lineCount: book.linesFor(speakers.first, action).length);
+  final spoken = _spoken(
+    current,
+    speakers.first,
+    action,
+    lineCount: book.linesFor(speakers.first, action).length,
+  );
   return (remarks: [spoken.remark], memory: spoken.memory);
 }
 
 /// [companionId]'s word to the player on a drink shared at the camp, and
 /// the memory after it; nothing when they have no such line.
 ({CompanionRemark? remark, RemarkMemory memory}) drinkRemark(
-    RemarkBook book, RemarkMemory memory, String companionId) {
+  RemarkBook book,
+  RemarkMemory memory,
+  String companionId,
+) {
   final lines = book.linesFor(companionId, RemarkKind.drink);
   if (lines.isEmpty) return (remark: null, memory: memory);
-  final spoken =
-      _spoken(memory, companionId, RemarkKind.drink, lineCount: lines.length);
+  final spoken = _spoken(
+    memory,
+    companionId,
+    RemarkKind.drink,
+    lineCount: lines.length,
+  );
   return (remark: spoken.remark, memory: spoken.memory);
 }
 
@@ -359,7 +378,10 @@ class RemarkMemory {
 /// walk doesn't pile onto a remark the scene just made. Called once per
 /// walk, so a walk has at most one.
 ({CompanionRemark? remark, RemarkMemory memory}) walkRemark(
-    RemarkBook book, RemarkMemory memory, List<String> walkers) {
+  RemarkBook book,
+  RemarkMemory memory,
+  List<String> walkers,
+) {
   final last = memory.lastRemarkAt;
   if (last != null && memory.choices - last < remarkCooldownChoices) {
     return (remark: null, memory: memory);
@@ -371,13 +393,18 @@ class RemarkMemory {
   ];
   if (speakers.isEmpty) return (remark: null, memory: memory);
   // Least recently spoken first; on a tie, the one further forward.
-  final order = [for (var i = 0; i < speakers.length; i++) i]..sort((a, b) {
+  final order = [for (var i = 0; i < speakers.length; i++) i]
+    ..sort((a, b) {
       final byTurn = lastSpoke(speakers[a]).compareTo(lastSpoke(speakers[b]));
       return byTurn != 0 ? byTurn : a.compareTo(b);
     });
   final id = speakers[order.first];
-  final spoken = _spoken(memory, id, RemarkKind.walk,
-      lineCount: book.linesFor(id, RemarkKind.walk).length);
+  final spoken = _spoken(
+    memory,
+    id,
+    RemarkKind.walk,
+    lineCount: book.linesFor(id, RemarkKind.walk).length,
+  );
   return (remark: spoken.remark, memory: spoken.memory);
 }
 
@@ -393,8 +420,12 @@ class RemarkMemory {
 /// No cooldown: like a deed the party cares about, the player chose this
 /// moment and it comes rarely, so it is always remarked on. The caller
 /// makes one call per moment, so a moment has at most one remark.
-({CompanionRemark? remark, RemarkMemory memory}) momentRemark(RemarkBook book,
-    RemarkMemory memory, List<String> partyIds, RemarkKind kind) {
+({CompanionRemark? remark, RemarkMemory memory}) momentRemark(
+  RemarkBook book,
+  RemarkMemory memory,
+  List<String> partyIds,
+  RemarkKind kind,
+) {
   int lastSpoke(String id) => memory.lastSpokeAt[id] ?? -1;
   final speakers = [
     for (final id in partyIds)
@@ -402,29 +433,34 @@ class RemarkMemory {
   ];
   if (speakers.isEmpty) return (remark: null, memory: memory);
   int said(String id) => [
-        for (final entry in memory.used.entries)
-          if (entry.key.startsWith('$id/')) entry.value,
-      ].fold(0, (a, b) => a + b);
-  final order = [for (var i = 0; i < speakers.length; i++) i]..sort((a, b) {
+    for (final entry in memory.used.entries)
+      if (entry.key.startsWith('$id/')) entry.value,
+  ].fold(0, (a, b) => a + b);
+  final order = [for (var i = 0; i < speakers.length; i++) i]
+    ..sort((a, b) {
       final byTurn = lastSpoke(speakers[a]).compareTo(lastSpoke(speakers[b]));
       if (byTurn != 0) return byTurn;
       final bySaid = said(speakers[a]).compareTo(said(speakers[b]));
       return bySaid != 0 ? bySaid : a.compareTo(b);
     });
   final id = speakers[order.first];
-  final spoken =
-      _spoken(memory, id, kind, lineCount: book.linesFor(id, kind).length);
+  final spoken = _spoken(
+    memory,
+    id,
+    kind,
+    lineCount: book.linesFor(id, kind).length,
+  );
   return (remark: spoken.remark, memory: spoken.memory);
 }
 
 /// [memory] with [companionId] having just spoken.
 RemarkMemory _noted(RemarkMemory memory, String companionId) => RemarkMemory(
-      seed: memory.seed,
-      choices: memory.choices,
-      lastRemarkAt: memory.choices,
-      lastSpokeAt: {...memory.lastSpokeAt, companionId: memory.choices},
-      used: memory.used,
-    );
+  seed: memory.seed,
+  choices: memory.choices,
+  lastRemarkAt: memory.choices,
+  lastSpokeAt: {...memory.lastSpokeAt, companionId: memory.choices},
+  used: memory.used,
+);
 
 /// [companionId] says the next of their [lineCount] lines for [kind] (or
 /// for the choice [deedKey]): which one, and the memory after it.
@@ -478,8 +514,10 @@ RemarkKind remarkKindFor(
   Map<String, dynamic>? companion,
   RemarkDeed deed,
 ) {
-  final alignment =
-      approvalDeltaFor(companion, alignmentMod: deed.alignmentMod);
+  final alignment = approvalDeltaFor(
+    companion,
+    alignmentMod: deed.alignmentMod,
+  );
   final profit = approvalDeltaFor(companion, goldMod: deed.goldMod);
   final explicit = explicitApprovalFor(deed.approvalMods, reaction.companionId);
   final up = reaction.delta > 0;
@@ -487,12 +525,13 @@ RemarkKind remarkKindFor(
     (weight: alignment, kind: _alignmentKind(deed.alignmentMod, alignment)),
     (
       weight: profit,
-      kind:
-          profit > 0 ? RemarkKind.profitApproved : RemarkKind.profitDisapproved
+      kind: profit > 0
+          ? RemarkKind.profitApproved
+          : RemarkKind.profitDisapproved,
     ),
     (
       weight: explicit,
-      kind: explicit > 0 ? RemarkKind.approved : RemarkKind.disapproved
+      kind: explicit > 0 ? RemarkKind.approved : RemarkKind.disapproved,
     ),
   ].where((part) => part.weight != 0 && (part.weight > 0) == up).toList();
   if (parts.isEmpty) {
@@ -517,11 +556,14 @@ RemarkKind _alignmentKind(int alignmentMod, int weight) {
 /// sets, then `nodeId#index`, its place among [choices] in [nodeId]'s
 /// scene (for a choice with no flag of its own).
 List<String> deedKeysFor<T>(
-        String nodeId, List<T> choices, T choice, List<String> flags) =>
-    [
-      ...flags,
-      if (choices.contains(choice)) '$nodeId#${choices.indexOf(choice)}',
-    ];
+  String nodeId,
+  List<T> choices,
+  T choice,
+  List<String> flags,
+) => [
+  ...flags,
+  if (choices.contains(choice)) '$nodeId#${choices.indexOf(choice)}',
+];
 
 /// The companions' remark lines, as the Companion Remarks table has them
 /// (see the top of this file): one record per companion and trigger, its
@@ -563,14 +605,18 @@ class RemarkBook {
   final Map<String, Map<String, _Lines>> _choice = {};
 
   /// [companionId]'s lines for [kind]; empty when they have none.
-  List<String> linesFor(String companionId, RemarkKind kind,
-          {bool french = false}) =>
-      _general[companionId]?[kind]?.pick(french) ?? const [];
+  List<String> linesFor(
+    String companionId,
+    RemarkKind kind, {
+    bool french = false,
+  }) => _general[companionId]?[kind]?.pick(french) ?? const [];
 
   /// [companionId]'s lines for the story choice named [choiceKey].
-  List<String> choiceLinesFor(String choiceKey, String companionId,
-          {bool french = false}) =>
-      _choice[choiceKey]?[companionId]?.pick(french) ?? const [];
+  List<String> choiceLinesFor(
+    String choiceKey,
+    String companionId, {
+    bool french = false,
+  }) => _choice[choiceKey]?[companionId]?.pick(french) ?? const [];
 
   /// Whether some companion has a line for the choice named [choiceKey].
   bool hasChoice(String choiceKey) => _choice.containsKey(choiceKey);
@@ -582,18 +628,19 @@ class RemarkBook {
   Iterable<String> get choiceKeys => _choice.keys;
 
   /// Every companion's lines for [choiceKey].
-  Map<String, List<String>> choiceLinesOf(String choiceKey,
-          {bool french = false}) =>
-      {
-        for (final id in _choice[choiceKey]?.keys ?? const <String>[])
-          id: choiceLinesFor(choiceKey, id, french: french),
-      };
+  Map<String, List<String>> choiceLinesOf(
+    String choiceKey, {
+    bool french = false,
+  }) => {
+    for (final id in _choice[choiceKey]?.keys ?? const <String>[])
+      id: choiceLinesFor(choiceKey, id, french: french),
+  };
 
   static List<String> _linesOf(Object? value) => [
-        if (value is List)
-          for (final line in value)
-            if (line.toString().trim().isNotEmpty) line.toString().trim(),
-      ];
+    if (value is List)
+      for (final line in value)
+        if (line.toString().trim().isNotEmpty) line.toString().trim(),
+  ];
 }
 
 class _Lines {

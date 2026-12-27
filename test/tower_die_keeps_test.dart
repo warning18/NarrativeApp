@@ -39,10 +39,15 @@ void main() {
 
   /// A climb on floor 3 with [card] taken, its face not chosen yet.
   TowerRun waiting(String race, String calling) =>
-      towerStart(seed: 5, raceId: race, professionId: calling, data: data)
-          .copyWith(floor: 3, taken: {
-        1: const TowerReward(TowerRewardKind.skill, id: card),
-      });
+      towerStart(
+        seed: 5,
+        raceId: race,
+        professionId: calling,
+        data: data,
+      ).copyWith(
+        floor: 3,
+        taken: {1: const TowerReward(TowerRewardKind.skill, id: card)},
+      );
 
   Map<String, String> dieOf(TowerRun run) =>
       towerHeroOf(run, data).diceSkillAssignments;
@@ -60,41 +65,56 @@ void main() {
     }
   }
 
-  test('a placed skill takes the chosen face only; a rank-up moves none off',
-      () {
-    var placings = 0, replaced = 0;
-    for (final (run, face, label) in choices()) {
-      final before = dieOf(run);
-      final placed = towerPlaceSkill(run, data, face.index);
-      final after = dieOf(placed);
-      expect(after, {...before, '${face.index}': card}, reason: label);
-      expect(towerPushedOffBy(run, data, face.index), isEmpty, reason: label);
-      placings++;
-      if (before['${face.index}'] != null) replaced++;
-      for (final id in after.values.toSet()) {
-        final ranked = dieOf(placed.copyWith(floor: 4, taken: {
-          ...placed.taken,
-          2: TowerReward(TowerRewardKind.rankUp, id: id),
-        }));
-        expect(ranked.values.toSet(), after.values.toSet(),
-            reason: '$label, $id ranked up');
+  test(
+    'a placed skill takes the chosen face only; a rank-up moves none off',
+    () {
+      var placings = 0, replaced = 0;
+      for (final (run, face, label) in choices()) {
+        final before = dieOf(run);
+        final placed = towerPlaceSkill(run, data, face.index);
+        final after = dieOf(placed);
+        expect(after, {...before, '${face.index}': card}, reason: label);
+        expect(towerPushedOffBy(run, data, face.index), isEmpty, reason: label);
+        placings++;
+        if (before['${face.index}'] != null) replaced++;
+        for (final id in after.values.toSet()) {
+          final ranked = dieOf(
+            placed.copyWith(
+              floor: 4,
+              taken: {
+                ...placed.taken,
+                2: TowerReward(TowerRewardKind.rankUp, id: id),
+              },
+            ),
+          );
+          expect(
+            ranked.values.toSet(),
+            after.values.toSet(),
+            reason: '$label, $id ranked up',
+          );
+        }
       }
-    }
-    expect(placings, greaterThan(100));
-    expect(replaced, greaterThan(20));
-  });
+      expect(placings, greaterThan(100));
+      expect(replaced, greaterThan(20));
+    },
+  );
 
   test('the choice and the rule are saved with the climb', () {
     final run = waiting('human', 'mage');
-    final at = towerSkillFacesOf(run, data)
-        .firstWhere((f) => f.skillId == 'mage_channel');
+    final at = towerSkillFacesOf(
+      run,
+      data,
+    ).firstWhere((f) => f.skillId == 'mage_channel');
     final placed = towerPlaceSkill(run, data, at.index);
     expect(towerAsideSkillsOf(placed), {'mage_channel'});
     // Off the die, not unlearned.
     expect(
-        towerHeroOf(placed, data).unlockedSkillIds, contains('mage_channel'));
+      towerHeroOf(placed, data).unlockedSkillIds,
+      contains('mage_channel'),
+    );
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(placed.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(placed.toJson())) as Map<String, dynamic>,
+    );
     expect(back.dieKeeps, isTrue);
     expect(dieOf(back), dieOf(placed));
   });
@@ -110,8 +130,11 @@ void main() {
         for (final id in before.values)
           if (id != before['${face.index}'] && !after.containsValue(id)) id,
       };
-      expect(towerPushedOffBy(run, data, face.index).toSet(), gone,
-          reason: label);
+      expect(
+        towerPushedOffBy(run, data, face.index).toSet(),
+        gone,
+        reason: label,
+      );
       if (gone.isNotEmpty) told++;
     }
     expect(told, greaterThan(0));
@@ -119,37 +142,45 @@ void main() {
 
   for (final keeps in [true, false]) {
     testWidgets(
-        keeps
-            ? 'the step tells the one skill lost'
-            : 'on a climb begun before, the step tells the second loss too',
-        (tester) async {
-      towerDieKeepsOverride = keeps;
-      final run = waiting('voidkin', 'mage');
-      final at = towerSkillFacesOf(run, data)
-          .firstWhere((f) => f.skillId == 'mage_channel');
-      final pushed = towerPushedOffBy(run, data, at.index);
-      expect(pushed, keeps ? isEmpty : ['voidkin_umbral_veil']);
-      mockTts();
-      SharedPreferences.setMockInitialValues({
-        towerRunPrefsKey: jsonEncode(run.toJson()),
-        'app_language': 'en',
-        'tutorial_enabled': false,
-        'tower_arrival_seen': '${run.seed}:${run.floor}',
-      });
-      usePhone(tester, const Size(360, 860));
-      await tester.pumpWidget(
-          const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
-      await settleRounds(tester, rounds: 30, realMs: 40);
-      await tester.tap(find.byKey(Key('tower_place_face_${at.index}')));
-      await tester.pump();
-      String name(String id) => skillDisplayName(id, language: AppLanguage.en);
-      final line =
-          tester.widget<Text>(find.byKey(const Key('tower_place_line'))).data!;
-      expect(line, contains('${name('mage_channel')} is lost'));
-      expect(line.contains('Also off the die: ${name('voidkin_umbral_veil')}.'),
+      keeps
+          ? 'the step tells the one skill lost'
+          : 'on a climb begun before, the step tells the second loss too',
+      (tester) async {
+        towerDieKeepsOverride = keeps;
+        final run = waiting('voidkin', 'mage');
+        final at = towerSkillFacesOf(
+          run,
+          data,
+        ).firstWhere((f) => f.skillId == 'mage_channel');
+        final pushed = towerPushedOffBy(run, data, at.index);
+        expect(pushed, keeps ? isEmpty : ['voidkin_umbral_veil']);
+        mockTts();
+        SharedPreferences.setMockInitialValues({
+          towerRunPrefsKey: jsonEncode(run.toJson()),
+          'app_language': 'en',
+          'tutorial_enabled': false,
+          'tower_arrival_seen': '${run.seed}:${run.floor}',
+        });
+        usePhone(tester, const Size(360, 860));
+        await tester.pumpWidget(
+          const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+        );
+        await settleRounds(tester, rounds: 30, realMs: 40);
+        await tester.tap(find.byKey(Key('tower_place_face_${at.index}')));
+        await tester.pump();
+        String name(String id) =>
+            skillDisplayName(id, language: AppLanguage.en);
+        final line = tester
+            .widget<Text>(find.byKey(const Key('tower_place_line')))
+            .data!;
+        expect(line, contains('${name('mage_channel')} is lost'));
+        expect(
+          line.contains('Also off the die: ${name('voidkin_umbral_veil')}.'),
           !keeps,
-          reason: line);
-      expect(tester.takeException(), isNull);
-    });
+          reason: line,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 }

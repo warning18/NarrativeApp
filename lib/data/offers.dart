@@ -187,16 +187,16 @@ class OfferTicket {
       (source == OfferSource.quest || source == OfferSource.intrigue);
 
   Map<String, dynamic> toJson() => {
-        'source': source.name,
-        if (detail.isNotEmpty) 'detail': detail,
-        if (factionId.isNotEmpty) 'faction': factionId,
-      };
+    'source': source.name,
+    if (detail.isNotEmpty) 'detail': detail,
+    if (factionId.isNotEmpty) 'faction': factionId,
+  };
 
   factory OfferTicket.fromJson(Map<String, dynamic> json) => OfferTicket(
-        source: _offerSourceNamed(json['source']?.toString()),
-        detail: json['detail']?.toString() ?? '',
-        factionId: json['faction']?.toString() ?? '',
-      );
+    source: _offerSourceNamed(json['source']?.toString()),
+    detail: json['detail']?.toString() ?? '',
+    factionId: json['faction']?.toString() ?? '',
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -261,11 +261,11 @@ class OfferGift {
   final String partnerId;
 
   Map<String, dynamic> toJson() => {
-        'kind': kind.name,
-        'id': id,
-        'rarity': rarity.name,
-        if (partnerId.isNotEmpty) 'partner': partnerId,
-      };
+    'kind': kind.name,
+    'id': id,
+    'rarity': rarity.name,
+    if (partnerId.isNotEmpty) 'partner': partnerId,
+  };
 
   static OfferGift? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -275,7 +275,8 @@ class OfferGift {
     return OfferGift(
       kind: kind,
       id: id,
-      rarity: SignRarity.values
+      rarity:
+          SignRarity.values
               .where((r) => r.name == raw['rarity']?.toString())
               .firstOrNull ??
           SignRarity.common,
@@ -330,39 +331,39 @@ class Suitor {
 
   /// This suitor's card made risky, with the die's [roll].
   Suitor asRisky(int roll) => Suitor(
-        factionId: factionId,
-        subclanId: subclanId,
-        gift: gift,
-        firstMeeting: firstMeeting,
-        greetingIndex: greetingIndex,
-        risky: true,
-        riskRoll: roll,
-        raised: raised,
-      );
+    factionId: factionId,
+    subclanId: subclanId,
+    gift: gift,
+    firstMeeting: firstMeeting,
+    greetingIndex: greetingIndex,
+    risky: true,
+    riskRoll: roll,
+    raised: raised,
+  );
 
   /// This suitor's card raised at the Star Well (camp_rolls.dart) to
   /// [gift], voiced by [subclanId] (its own when null).
   Suitor asRaised(OfferGift gift, {String? subclanId}) => Suitor(
-        factionId: factionId,
-        subclanId: subclanId ?? this.subclanId,
-        gift: gift,
-        firstMeeting: firstMeeting,
-        greetingIndex: greetingIndex,
-        risky: risky,
-        riskRoll: riskRoll,
-        raised: true,
-      );
+    factionId: factionId,
+    subclanId: subclanId ?? this.subclanId,
+    gift: gift,
+    firstMeeting: firstMeeting,
+    greetingIndex: greetingIndex,
+    risky: risky,
+    riskRoll: riskRoll,
+    raised: true,
+  );
 
   Map<String, dynamic> toJson() => {
-        'faction': factionId,
-        if (subclanId.isNotEmpty) 'subclan': subclanId,
-        'gift': gift.toJson(),
-        if (firstMeeting) 'first': true,
-        'greeting': greetingIndex,
-        if (risky) 'risky': true,
-        if (risky) 'riskRoll': riskRoll,
-        if (raised) 'raised': true,
-      };
+    'faction': factionId,
+    if (subclanId.isNotEmpty) 'subclan': subclanId,
+    'gift': gift.toJson(),
+    if (firstMeeting) 'first': true,
+    'greeting': greetingIndex,
+    if (risky) 'risky': true,
+    if (risky) 'riskRoll': riskRoll,
+    if (raised) 'raised': true,
+  };
 
   static Suitor? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -398,15 +399,15 @@ class Suitor {
 
   @override
   int get hashCode => Object.hash(
-        factionId,
-        subclanId,
-        gift,
-        firstMeeting,
-        greetingIndex,
-        risky,
-        riskRoll,
-        raised,
-      );
+    factionId,
+    subclanId,
+    gift,
+    firstMeeting,
+    greetingIndex,
+    risky,
+    riskRoll,
+    raised,
+  );
 }
 
 /// The offer on the table: drawn once for its [ticket] and kept until a
@@ -429,10 +430,10 @@ class ClanOffer {
       suitors.where((s) => s.factionId == factionId).firstOrNull;
 
   Map<String, dynamic> toJson() => {
-        'ticket': ticket.toJson(),
-        'suitors': [for (final s in suitors) s.toJson()],
-        if (solo) 'solo': true,
-      };
+    'ticket': ticket.toJson(),
+    'suitors': [for (final s in suitors) s.toJson()],
+    if (solo) 'solo': true,
+  };
 
   static ClanOffer? tryParse(Object? raw) {
     if (raw is! Map) return null;
@@ -471,11 +472,10 @@ List<OfferTicket> migratedOffers({
   int skillPoints = 0,
   int perkPicks = 0,
   int signPicks = 0,
-}) =>
-    [
-      for (var i = 0; i < max(0, skillPoints + perkPicks + signPicks); i++)
-        const OfferTicket(source: OfferSource.migrated),
-    ];
+}) => [
+  for (var i = 0; i < max(0, skillPoints + perkPicks + signPicks); i++)
+    const OfferTicket(source: OfferSource.migrated),
+];
 
 // --- Drawing an offer -------------------------------------------------------
 
@@ -564,37 +564,37 @@ class OfferContext {
 
   /// This context with [bans] as its warded gifts.
   OfferContext withBans(Set<String> bans) => OfferContext(
-        data: data,
-        politics: politics,
-        signs: signs,
-        heldSigns: heldSigns,
-        skills: skills,
-        skillTrees: skillTrees,
-        items: items,
-        raceId: raceId,
-        professionId: professionId,
-        knownSkillIds: knownSkillIds,
-        ownedItemIds: ownedItemIds,
-        knownSpellIds: knownSpellIds,
-        spells: spells,
-        flags: flags,
-        alignment: alignment,
-        patronsThisLife: patronsThisLife,
-        favour: favour,
-        patronsMet: patronsMet,
-        heldTitleIds: heldTitleIds,
-        swornBoonIds: swornBoonIds,
-        perkRanks: perkRanks,
-        luck: luck,
-        specs: specs,
-        heldSpecIds: heldSpecIds,
-        specVariants: specVariants,
-        placeHolder: placeHolder,
-        riskyGifts: riskyGifts,
-        bannedGifts: bans,
-        dice: dice,
-        ownedDiceIds: ownedDiceIds,
-      );
+    data: data,
+    politics: politics,
+    signs: signs,
+    heldSigns: heldSigns,
+    skills: skills,
+    skillTrees: skillTrees,
+    items: items,
+    raceId: raceId,
+    professionId: professionId,
+    knownSkillIds: knownSkillIds,
+    ownedItemIds: ownedItemIds,
+    knownSpellIds: knownSpellIds,
+    spells: spells,
+    flags: flags,
+    alignment: alignment,
+    patronsThisLife: patronsThisLife,
+    favour: favour,
+    patronsMet: patronsMet,
+    heldTitleIds: heldTitleIds,
+    swornBoonIds: swornBoonIds,
+    perkRanks: perkRanks,
+    luck: luck,
+    specs: specs,
+    heldSpecIds: heldSpecIds,
+    specVariants: specVariants,
+    placeHolder: placeHolder,
+    riskyGifts: riskyGifts,
+    bannedGifts: bans,
+    dice: dice,
+    ownedDiceIds: ownedDiceIds,
+  );
 
   /// Whether risky gifts are open (the Parley Tent built, see
   /// risky_gifts.dart).
@@ -779,13 +779,13 @@ List<AccordOffer> _accordsFor(String factionId, OfferContext c) {
   final out = <AccordOffer>[];
   final tier = c.tierOf(factionId);
   List<String> sponsors(String skillId) => sponsorsOfSkill(
-        skillId,
-        data: c.data,
-        skillTrees: c.skillTrees,
-        raceId: c.raceId,
-        professionId: c.professionId,
-        skills: c.skills,
-      );
+    skillId,
+    data: c.data,
+    skillTrees: c.skillTrees,
+    raceId: c.raceId,
+    professionId: c.professionId,
+    skills: c.skills,
+  );
   for (final entry in c.skills.entries) {
     final skill = entry.value;
     if (skill is! Map<String, dynamic> ||
@@ -808,22 +808,22 @@ List<AccordOffer> _accordsFor(String factionId, OfferContext c) {
       }
       // The clan may stand behind either parent (or both): the partner is
       // whoever stands behind the other one.
-      final partners = <String>{
-        for (var i = 0; i < 2; i++)
-          if (sponsors(parents[i]).contains(factionId))
-            for (final id in sponsors(parents[1 - i]))
-              if (id != factionId &&
-                  c.data.faction(id) != null &&
-                  c.data.faction(id)!.isClan &&
-                  suitorOpen(c.data.faction(id)!, c) &&
-                  c.tierOf(id).isAtLeast(_fusionMinTier))
-                id,
-      }.toList()
-        ..sort(
-          (a, b) => c.politics
-              .standingOf(b, c.data)
-              .compareTo(c.politics.standingOf(a, c.data)),
-        );
+      final partners =
+          <String>{
+            for (var i = 0; i < 2; i++)
+              if (sponsors(parents[i]).contains(factionId))
+                for (final id in sponsors(parents[1 - i]))
+                  if (id != factionId &&
+                      c.data.faction(id) != null &&
+                      c.data.faction(id)!.isClan &&
+                      suitorOpen(c.data.faction(id)!, c) &&
+                      c.tierOf(id).isAtLeast(_fusionMinTier))
+                    id,
+          }.toList()..sort(
+            (a, b) => c.politics
+                .standingOf(b, c.data)
+                .compareTo(c.politics.standingOf(a, c.data)),
+          );
       if (partners.isNotEmpty) out.add(AccordOffer(entry.key, partners.first));
       continue;
     }
@@ -979,10 +979,10 @@ List<String> offerableObjectsFor(
 
 /// The titles [factionId] can offer: theirs from an `offer`, not held.
 List<String> offerableTitlesFor(String factionId, OfferContext c) => [
-      for (final t in c.data.titlesFor(factionId: factionId, source: 'offer'))
-        if (!c.heldTitleIds.contains(t.id) && !c.isBanned(GiftKind.title, t.id))
-          t.id,
-    ];
+  for (final t in c.data.titlesFor(factionId: factionId, source: 'offer'))
+    if (!c.heldTitleIds.contains(t.id) && !c.isBanned(GiftKind.title, t.id))
+      t.id,
+];
 
 /// The specialisations [factionId] can offer now: its own for the
 /// character's profession (specialisations.json), not held, once standing
@@ -1012,8 +1012,9 @@ List<String> offerableSpecsFor(String factionId, OfferContext c) {
     if (!held.contains(specId(v.spec)) || c.heldSpecIds.contains(v.id)) {
       continue;
     }
-    final need =
-        v.kind == SpecVariantKind.rank ? _specRankMinTier : _specVariantMinTier;
+    final need = v.kind == SpecVariantKind.rank
+        ? _specRankMinTier
+        : _specVariantMinTier;
     if (tier.isAtLeast(need)) ids.add(v.id);
   }
   if (c.bannedGifts.isNotEmpty) {
@@ -1075,8 +1076,7 @@ bool giftsLeftAfterBans(
   String factionId,
   OfferContext c, {
   bool better = false,
-}) =>
-    _giftKinds(factionId, c, better: better).isNotEmpty;
+}) => _giftKinds(factionId, c, better: better).isNotEmpty;
 
 Map<GiftKind, int> _giftKinds(
   String factionId,
@@ -1116,9 +1116,9 @@ const double heldPlaceSuitorWeight = 1.5;
 /// Minor one and epic for a Rising one, as first planned, threw Claimant
 /// Tallis off its curve in boss_balance_test.)
 SignRarity maxSignRarityFor(PowerTier tier) => switch (tier) {
-      PowerTier.minor => SignRarity.epic,
-      _ => SignRarity.heroic,
-    };
+  PowerTier.minor => SignRarity.epic,
+  _ => SignRarity.heroic,
+};
 
 /// Whether [faction] may come as a suitor at all: the story lets them
 /// (a tribe's flag, the Choir's or the Pit's alignment), this life hasn't
@@ -1142,9 +1142,9 @@ bool suitorOpen(Faction faction, OfferContext c) =>
 /// Every faction that could come now and has something to give, in the
 /// file's order.
 List<String> eligibleSuitors(OfferContext c) => [
-      for (final f in c.data.factions.values)
-        if (suitorOpen(f, c) && availableGiftKinds(f.id, c).isNotEmpty) f.id,
-    ];
+  for (final f in c.data.factions.values)
+    if (suitorOpen(f, c) && availableGiftKinds(f.id, c).isNotEmpty) f.id,
+];
 
 /// The Choir or the Pit, when a chapter's end brings them: the one the
 /// alignment leans to (at or past their own threshold), if open and with
@@ -1161,15 +1161,15 @@ String? _otherworldLeaningFor(OfferContext c) {
 /// The Wayfarer's common objects: the Common potions and scrolls of
 /// items.json.
 List<String> _wayfarerObjectsFor(OfferContext c) => [
-      for (final e in c.items.entries)
-        if (e.value is Map<String, dynamic> &&
-            (e.value as Map<String, dynamic>)['rarity'] == 'Common' &&
-            const {
-              'Potion',
-              'Scroll',
-            }.contains((e.value as Map<String, dynamic>)['itemType']))
-          e.key,
-    ]..sort();
+  for (final e in c.items.entries)
+    if (e.value is Map<String, dynamic> &&
+        (e.value as Map<String, dynamic>)['rarity'] == 'Common' &&
+        const {
+          'Potion',
+          'Scroll',
+        }.contains((e.value as Map<String, dynamic>)['itemType']))
+      e.key,
+]..sort();
 
 /// [skill]'s rarity on the signs' scale: common stays common, uncommon
 /// and rare read Rare, epic Epic, legendary Heroic.
@@ -1244,7 +1244,8 @@ OfferGift? drawGift(
   } else {
     // A weak link's gift comes half as often as a main clan's
     // specialisation (step 3c).
-    final weakOnly = kinds.containsKey(GiftKind.spec) &&
+    final weakOnly =
+        kinds.containsKey(GiftKind.spec) &&
         offerableSpecsFor(factionId, c).every(_isWeakLinkGift);
     kind = _weighted({
       for (final k in kinds.keys)
@@ -1460,15 +1461,15 @@ Suitor? drawSuitor(
   final owner = gift.kind == GiftKind.skill && giftSkill is Map<String, dynamic>
       ? giftSkill['subclanId']?.toString() ?? ''
       : gift.kind == GiftKind.spec
-          ? c.specVariants[gift.id]?.subclanId ?? ''
-          : '';
+      ? c.specVariants[gift.id]?.subclanId ?? ''
+      : '';
   return Suitor(
     factionId: factionId,
     subclanId: owner.isNotEmpty && voices.any((v) => v.id == owner)
         ? owner
         : voices.isEmpty
-            ? ''
-            : voices[random.nextInt(voices.length)].id,
+        ? ''
+        : voices[random.nextInt(voices.length)].id,
     gift: gift,
     firstMeeting: !c.patronsMet.contains(factionId),
     greetingIndex: random.nextInt(greetings),
@@ -1589,12 +1590,13 @@ ClanOffer? drawOffer(
   }
 
   List<String> pool() => [
-        for (final id in eligible)
-          if (!taken.contains(id) && !(otherworldTaken && isOtherworld(id))) id,
-      ];
+    for (final id in eligible)
+      if (!taken.contains(id) && !(otherworldTaken && isOtherworld(id))) id,
+  ];
 
   final wayfarerGift = drawWayfarerGift(c, random);
-  final wayfarerComes = wayfarerGift != null &&
+  final wayfarerComes =
+      wayfarerGift != null &&
       (pool().length + suitors.length < offerSuitorCount ||
           random.nextDouble() < _wayfarerChance);
   final factionPlaces = offerSuitorCount - (wayfarerComes ? 1 : 0);
@@ -1614,7 +1616,8 @@ ClanOffer? drawOffer(
       leaned = true;
       id = _weighted({
         for (final o in options)
-          o: _standingWeightFor(c.politics.standingOf(o, c.data)) *
+          o:
+              _standingWeightFor(c.politics.standingOf(o, c.data)) *
               tribeWeight(o),
       }, random);
     } else {
@@ -1844,7 +1847,7 @@ Map<String, double> suitorPreview(
 /// except, once the banner is raised in [flags], the Dominion's
 /// [ownHandBannerCost]: they hunt the drawers.
 ({PoliticsState politics, StandingResult standing, int alignment})
-    acceptPolitics(
+acceptPolitics(
   Suitor suitor,
   OfferTicket ticket, {
   required PoliticsState politics,
@@ -2028,14 +2031,13 @@ List<SignEffect> clanEffectsFor({
   required List<String> swornBoonIds,
   required String swornFactionId,
   required ClanData data,
-}) =>
-    [
-      for (final id in heldTitleIds)
-        if (data.titles[id] case final title?)
-          if (id == activeTitleId || title.negative) ...title.effects,
-      if (swornFactionId.isNotEmpty && swornBoonIds.contains(swornFactionId))
-        ...?data.faction(swornFactionId)?.sworn?.effects,
-    ];
+}) => [
+  for (final id in heldTitleIds)
+    if (data.titles[id] case final title?)
+      if (id == activeTitleId || title.negative) ...title.effects,
+  if (swornFactionId.isNotEmpty && swornBoonIds.contains(swornFactionId))
+    ...?data.faction(swornFactionId)?.sworn?.effects,
+];
 
 // --- The simulator's pick ---------------------------------------------------
 
@@ -2084,7 +2086,8 @@ Suitor? preferredSuitor(
     ];
     if (factions.isNotEmpty) {
       return factions.reduce(
-        (a, b) => politics.standingOf(b.factionId, data) >
+        (a, b) =>
+            politics.standingOf(b.factionId, data) >
                 politics.standingOf(a.factionId, data)
             ? b
             : a,

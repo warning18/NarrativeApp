@@ -38,56 +38,73 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _table() =>
-    towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: _data)
-        .copyWith(
-            floor: 5,
-            coins: 20,
-            status: TowerStatus.choosing,
-            offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'second_wind'),
-          TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
-          TowerReward(TowerRewardKind.skill, id: 'void_blast'),
-        ]);
+    towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: _data,
+    ).copyWith(
+      floor: 5,
+      coins: 20,
+      status: TowerStatus.choosing,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'second_wind'),
+        TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
+        TowerReward(TowerRewardKind.skill, id: 'void_blast'),
+      ],
+    );
 
 const _progress = TowerProgress(
-    marks: 1,
-    bestFloor: 2,
-    runs: 1,
-    wins: 0,
-    heatWon: 0,
-    unlocked: {},
-    perks: {},
-    worn: []);
+  marks: 1,
+  bestFloor: 2,
+  runs: 1,
+  wins: 0,
+  heatWon: 0,
+  unlocked: {},
+  perks: {},
+  worn: [],
+);
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
-  testWidgets('the drift on a paper panel stays inside its painted frame',
-      (tester) async {
+  testWidgets('the drift on a paper panel stays inside its painted frame', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     towerSkyOverride = const TowerSky(WeatherKind.snow);
     addTearDown(() => towerSkyOverride = null);
     usePhone(tester, const Size(412, 860));
-    SharedPreferences.setMockInitialValues(
-        {'app_language': 'en', 'tutorial_enabled': false});
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'en',
+      'tutorial_enabled': false,
+    });
     final c = ProviderContainer();
     addTearDown(c.dispose);
     await c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en);
     final key = GlobalKey();
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: c,
         child: MaterialApp(
-            theme: buildAppTheme(
-                c.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: RepaintBoundary(
-                key: key,
-                child: TowerEndScreen(
-                    run: _table().copyWith(status: TowerStatus.dead, floor: 2),
-                    progress: _progress,
-                    firstWinBonus: 0)))));
+          theme: buildAppTheme(
+            c.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: RepaintBoundary(
+            key: key,
+            child: TowerEndScreen(
+              run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+              progress: _progress,
+              firstWinBonus: 0,
+            ),
+          ),
+        ),
+      ),
+    );
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     // The panels whose drift rests on a painted paper frame: every one stays
@@ -103,13 +120,21 @@ void main() {
         panels++;
         final box = state.context.findRenderObject()! as RenderBox;
         final rect = MatrixUtils.transformRect(
-            box.getTransformTo(null), Offset.zero & box.size);
+          box.getTransformTo(null),
+          Offset.zero & box.size,
+        );
         // The frame's outermost painted points (its 160 px sheet at 0.5): 4 px
         // from the left edge of the sheet, 9 from the right: 2 and 4.5 dp.
-        expect(edge.$1.dx, greaterThanOrEqualTo(rect.left + 2 + 4),
-            reason: 'the drift starts a few px inside the frame');
-        expect(edge.$2.dx, lessThanOrEqualTo(rect.right - 4.5 - 4),
-            reason: 'and ends a few px inside it');
+        expect(
+          edge.$1.dx,
+          greaterThanOrEqualTo(rect.left + 2 + 4),
+          reason: 'the drift starts a few px inside the frame',
+        );
+        expect(
+          edge.$2.dx,
+          lessThanOrEqualTo(rect.right - 4.5 - 4),
+          reason: 'and ends a few px inside it',
+        );
       }
       return panels;
     }
@@ -118,8 +143,11 @@ void main() {
     expect(checkPanels(), 0, reason: 'the end screen has no paper panel');
     expect(find.text('You earn 1 Ash Mark.'), findsOneWidget);
     expect(find.textContaining('1 Ash Mark ·'), findsOneWidget);
-    expect(find.textContaining('1 Ash Marks'), findsNothing,
-        reason: 'one mark is never "1 Ash Marks"');
+    expect(
+      find.textContaining('1 Ash Marks'),
+      findsNothing,
+      reason: 'one mark is never "1 Ash Marks"',
+    );
 
     // The marks screen keeps its paper panel: the drift stays in its frame.
     SharedPreferences.setMockInitialValues({
@@ -128,15 +156,21 @@ void main() {
       towerMarksPrefsKey: jsonEncode(_progress.toJson()),
     });
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: c,
         child: MaterialApp(
-            theme: buildAppTheme(
-                c.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: const TowerMarksScreen())));
+          theme: buildAppTheme(
+            c.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerMarksScreen(),
+        ),
+      ),
+    );
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(checkPanels(), greaterThanOrEqualTo(1));
@@ -146,20 +180,21 @@ void main() {
     (
       'end',
       TowerEndScreen(
-          run: _table().copyWith(status: TowerStatus.dead, floor: 2),
-          progress: _progress,
-          firstWinBonus: 0),
-      const {}
+        run: _table().copyWith(status: TowerStatus.dead, floor: 2),
+        progress: _progress,
+        firstWinBonus: 0,
+      ),
+      const {},
     ),
     (
       'door',
       const TowerStartScreen(),
-      {towerMarksPrefsKey: jsonEncode(_progress.toJson())}
+      {towerMarksPrefsKey: jsonEncode(_progress.toJson())},
     ),
     (
       'floor',
       const TowerFloorScreen(),
-      {towerRunPrefsKey: jsonEncode(_table().toJson())}
+      {towerRunPrefsKey: jsonEncode(_table().toJson())},
     ),
   ]) {
     testWidgets('picture: $name', skip: shots == null, (tester) async {
@@ -176,15 +211,21 @@ void main() {
       addTearDown(c.dispose);
       await c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: c,
           child: MaterialApp(
-              theme: buildAppTheme(
-                  c.read(appPaletteProvider).schemeFor(Brightness.light)),
-              home: RepaintBoundary(key: key, child: screen))));
+            theme: buildAppTheme(
+              c.read(appPaletteProvider).schemeFor(Brightness.light),
+            ),
+            home: RepaintBoundary(key: key, child: screen),
+          ),
+        ),
+      );
       for (var i = 0; i < 16; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       final level = find.byType(LevelUpScreen);

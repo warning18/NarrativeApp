@@ -22,9 +22,9 @@ String? _stepOnScreen() {
     final key = w.key;
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
-    return (e.widget.key! as ValueKey<String>)
-        .value
-        .substring('practice_step_'.length);
+    return (e.widget.key! as ValueKey<String>).value.substring(
+      'practice_step_'.length,
+    );
   }
   return null;
 }
@@ -43,27 +43,33 @@ Map<String, Rect> _scene(WidgetTester tester) {
 
   add('hero', find.byKey(const Key('simple_hero')));
   add(
-      'foe',
-      find.byWidgetPredicate((w) =>
+    'foe',
+    find.byWidgetPredicate(
+      (w) =>
           w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('simple_foe_')));
+          (w.key! as ValueKey<String>).value.startsWith('simple_foe_'),
+    ),
+  );
   add('foe plate', find.byType(FightFoePlate));
   add('hero plate', find.byType(FightHeroPlate));
   // The round's line, left of the die between rounds.
   add(
-      'round line',
-      find.byWidgetPredicate((w) =>
+    'round line',
+    find.byWidgetPredicate(
+      (w) =>
           w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>)
-              .value
-              .startsWith('simple_struck_line_')));
+          (w.key! as ValueKey<String>).value.startsWith('simple_struck_line_'),
+    ),
+  );
   return out;
 }
 
 Rect? _words(WidgetTester tester) {
-  final f = find.byWidgetPredicate((w) =>
-      w.key is ValueKey<String> &&
-      (w.key! as ValueKey<String>).value.startsWith('practice_step_'));
+  final f = find.byWidgetPredicate(
+    (w) =>
+        w.key is ValueKey<String> &&
+        (w.key! as ValueKey<String>).value.startsWith('practice_step_'),
+  );
   if (f.evaluate().isEmpty) return null;
   return tester.getRect(f.first);
 }
@@ -72,12 +78,19 @@ Rect? _words(WidgetTester tester) {
 /// every step's words against the scene. With [rerollAlways], the player
 /// rerolls twice a round and never casts (QA's endless Drawer): the lesson
 /// still reaches its last step and its End practice, never a dead page.
-Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
-    {bool rerollAlways = false, double textScale = 1}) async {
+Future<void> walkPracticePage(
+  WidgetTester tester,
+  String calling,
+  Size size, {
+  bool rerollAlways = false,
+  double textScale = 1,
+}) async {
   final tag = '$calling ${size.width.toInt()}x${size.height.toInt()}';
   await tester.runAsync(loadAppFonts);
-  SharedPreferences.setMockInitialValues(
-      {'combat_dice_speed': 'quad', 'app_language': 'fr'});
+  SharedPreferences.setMockInitialValues({
+    'combat_dice_speed': 'quad',
+    'app_language': 'fr',
+  });
   practiceOfferOverride = true;
   addTearDown(() => practiceOfferOverride = null);
   usePhone(tester, size, bars: (24, 48));
@@ -88,18 +101,26 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
   await tester.pumpWidget(const ProviderScope(child: MyApp()));
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-  nav.push(MaterialPageRoute<void>(
+  nav.push(
+    MaterialPageRoute<void>(
       builder: (_) => Scaffold(
-            body: Consumer(
-                builder: (context, ref, _) => Center(
-                      child: TextButton(
-                        key: const Key('host'),
-                        onPressed: () => offerTowerPractice(context, ref,
-                            raceId: 'human', calling: calling),
-                        child: const Text('host'),
-                      ),
-                    )),
-          )));
+        body: Consumer(
+          builder: (context, ref, _) => Center(
+            child: TextButton(
+              key: const Key('host'),
+              onPressed: () => offerTowerPractice(
+                context,
+                ref,
+                raceId: 'human',
+                calling: calling,
+              ),
+              child: const Text('host'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.byKey(const Key('host')));
   await settle(tester);
@@ -121,8 +142,8 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
     final order = rerollAlways
         ? (streak < 2 ? [reroll, roll, ok] : [ok, roll, reroll])
         : confirm
-            ? [ok, roll, reroll]
-            : [roll, reroll, ok];
+        ? [ok, roll, reroll]
+        : [roll, reroll, ok];
     for (final f in order) {
       if (f.evaluate().isNotEmpty) {
         if (identical(f, reroll)) {
@@ -157,9 +178,13 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
       // A repeat is only accepted when Roll is really the only button.
       if (again) {
         expect(
-            find.text(trFor(AppLanguage.fr, 'roll_dice_button')), findsWidgets);
-        expect(find.text(trFor(AppLanguage.fr, 'confirm_roll_button')),
-            findsNothing);
+          find.text(trFor(AppLanguage.fr, 'roll_dice_button')),
+          findsWidgets,
+        );
+        expect(
+          find.text(trFor(AppLanguage.fr, 'confirm_roll_button')),
+          findsNothing,
+        );
       }
       await tester.pump(const Duration(milliseconds: 600));
       final words = _words(tester)!;
@@ -170,9 +195,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
         if (row.evaluate().isNotEmpty) {
           final side = tester.widget<FightDieRow>(row.first).dieSize;
           scene['die'] = Rect.fromCenter(
-              center: tester.getRect(row.first).center,
-              width: side,
-              height: side);
+            center: tester.getRect(row.first).center,
+            width: side,
+            height: side,
+          );
         }
       }
       for (final part in scene.entries) {
@@ -181,8 +207,10 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
         // only partly lie on it would tangle.
         if (part.key.startsWith('round line') && cut == part.value) continue;
         if (cut.width > 1 && cut.height > 1) {
-          covered.add('$key covers ${part.key} '
-              '(words $words, part ${part.value})');
+          covered.add(
+            '$key covers ${part.key} '
+            '(words $words, part ${part.value})',
+          );
         }
       }
     }
@@ -193,14 +221,19 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
     final step = steps.firstWhere((s) => s.textKey == key);
     // The endless Drawer reaches the last step: End practice is there.
     if (rerollAlways && key == 'practice_close_page') {
-      expect(find.byKey(const Key('practice_next')), findsWidgets,
-          reason: '$tag: End practice is there');
+      expect(
+        find.byKey(const Key('practice_next')),
+        findsWidgets,
+        reason: '$tag: End practice is there',
+      );
       break;
     }
     switch (step.until) {
       case null:
-        await tester.tap(find.byKey(const Key('practice_next')).first,
-            warnIfMissed: false);
+        await tester.tap(
+          find.byKey(const Key('practice_next')).first,
+          warnIfMissed: false,
+        );
         await settle(tester);
       case PracticeUntil.confirmed:
         await act(confirm: true);
@@ -212,7 +245,8 @@ Future<void> walkPracticePage(WidgetTester tester, String calling, Size size,
         await tester.tap(spells.first, warnIfMissed: false);
         await settle(tester);
         final row = find.byWidgetPredicate(
-            (w) => w.key is Key && '${w.key}'.contains('spell_row_'));
+          (w) => w.key is Key && '${w.key}'.contains('spell_row_'),
+        );
         expect(row, findsWidgets, reason: tag);
         await tester.tap(row.first, warnIfMissed: false);
         await tester.pump(const Duration(seconds: 1));

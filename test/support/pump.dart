@@ -17,7 +17,8 @@ Future<void> settleApp(WidgetTester tester) async {
   _settled[tester] = true;
   for (var i = 0; i < 3; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -26,11 +27,16 @@ Future<void> settleApp(WidgetTester tester) async {
 /// bundle loads run in real futures, which `pump` alone never waits for) and a
 /// frame of [frameMs]. The loop that 98 test files wrote out as their own
 /// `settle`.
-Future<void> settleRounds(WidgetTester tester,
-    {int rounds = 8, int realMs = 40, int frameMs = 100}) async {
+Future<void> settleRounds(
+  WidgetTester tester, {
+  int rounds = 8,
+  int realMs = 40,
+  int frameMs = 100,
+}) async {
   for (var i = 0; i < rounds; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(Duration(milliseconds: realMs)));
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: realMs)),
+    );
     await tester.pump(Duration(milliseconds: frameMs));
   }
 }
@@ -62,12 +68,18 @@ Future<void> openClan(WidgetTester tester) async {
 ///
 /// [bars]: the status bar's height and the navigation bar's, which every real
 /// phone takes from the page (the app is drawn between them, main.dart).
-void usePhone(WidgetTester tester, Size size,
-    {double pixelRatio = 1, (double, double) bars = (0, 0)}) {
+void usePhone(
+  WidgetTester tester,
+  Size size, {
+  double pixelRatio = 1,
+  (double, double) bars = (0, 0),
+}) {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = pixelRatio;
-  final inset =
-      FakeViewPadding(top: bars.$1 * pixelRatio, bottom: bars.$2 * pixelRatio);
+  final inset = FakeViewPadding(
+    top: bars.$1 * pixelRatio,
+    bottom: bars.$2 * pixelRatio,
+  );
   tester.view.padding = inset;
   tester.view.viewPadding = inset;
   addTearDown(tester.view.reset);
@@ -79,8 +91,9 @@ void usePhone(WidgetTester tester, Size size,
 /// existed, which always ran to its limit at 300 ms of real time a step.
 Future<void> pumpFor(WidgetTester tester, int steps) async {
   for (var i = 0; i < steps; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }

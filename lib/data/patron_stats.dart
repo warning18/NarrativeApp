@@ -82,14 +82,16 @@ String statPatron(PoliticsState state) {
   if (patron.isNotEmpty) {
     final mine = patronStatsOf[patron]!;
     final tier = standingTierFor(state.standings[patron] ?? 0);
-    final second = tier.isAtLeast(StandingTier.trusted) &&
+    final second =
+        tier.isAtLeast(StandingTier.trusted) &&
         (level ~/ patronGiftEvery).isEven;
     gains[mine[second ? 1 : 0]] = 1;
     if (tier == StandingTier.sworn) health = swornPatronHealth;
   }
   if (openHand && stats.isNotEmpty) {
-    final strongest =
-        stats.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+    final strongest = stats.entries
+        .reduce((a, b) => b.value > a.value ? b : a)
+        .key;
     gains[strongest] = (gains[strongest] ?? 0) + 1;
   }
   return (stats: gains, maxHealth: health);
@@ -98,13 +100,17 @@ String statPatron(PoliticsState state) {
 /// [gains] (stat points by stat, and max health) in [language]:
 /// "+1 Strength, +1 Charisma, +5 max health".
 String _patronGainsText(
-    ({Map<String, int> stats, int maxHealth}) gains, AppLanguage language) {
+  ({Map<String, int> stats, int maxHealth}) gains,
+  AppLanguage language,
+) {
   return [
     for (final MapEntry(:key, :value) in gains.stats.entries)
       '+$value ${trFor(language, '${key}_label')}',
     if (gains.maxHealth > 0)
-      trFor(language, 'patron_max_health')
-          .replaceAll('{n}', '${gains.maxHealth}'),
+      trFor(
+        language,
+        'patron_max_health',
+      ).replaceAll('{n}', '${gains.maxHealth}'),
   ].join(', ');
 }
 
@@ -120,13 +126,14 @@ PoliticsState logPatronGains(
 }) {
   if (gains.stats.isEmpty && gains.maxHealth == 0) return state;
   return withStandingLogEntry(
-      state,
-      StandingLogEntry(
-        chapter: chapter,
-        day: day,
-        cause: patron.isEmpty ? 'patron' : 'patron:$patron',
-        factionId: patron,
-        note: _patronGainsText(gains, AppLanguage.en),
-        noteFr: _patronGainsText(gains, AppLanguage.fr),
-      ));
+    state,
+    StandingLogEntry(
+      chapter: chapter,
+      day: day,
+      cause: patron.isEmpty ? 'patron' : 'patron:$patron',
+      factionId: patron,
+      note: _patronGainsText(gains, AppLanguage.en),
+      noteFr: _patronGainsText(gains, AppLanguage.fr),
+    ),
+  );
 }

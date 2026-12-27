@@ -21,6 +21,7 @@ import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_halo.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -29,20 +30,22 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      events: 0,
-      rules: 2);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    events: 0,
+    rules: 2,
+  );
   final run = start.copyWith(
-      status: TowerStatus.choosing,
-      table: TowerTableKind.levelUp,
-      offer: const [
-        TowerReward(TowerRewardKind.gear, id: 'sword_t6'),
-        TowerReward(TowerRewardKind.die, id: 'vigil_die'),
-        TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
-      ]);
+    status: TowerStatus.choosing,
+    table: TowerTableKind.levelUp,
+    offer: const [
+      TowerReward(TowerRewardKind.gear, id: 'sword_t6'),
+      TowerReward(TowerRewardKind.die, id: 'vigil_die'),
+      TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
+    ],
+  );
   final shots = Platform.environment['UX_SHOTS'];
 
   testWidgets('gear, a die and a spell wear their rarity halo', (tester) async {
@@ -63,24 +66,29 @@ void main() {
           .read(appLanguageProvider.notifier)
           .setLanguage(AppLanguage.en);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
               key: UniqueKey(),
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerFloorScreen()),
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerFloorScreen(),
+            ),
+          ),
         ),
-      ));
+      );
       Future<void> settle([int n = 30]) =>
           settleRounds(tester, rounds: n, realMs: 20);
       await settle();
-      for (var i = 0;
-          i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+        i++
+      ) {
         final level = find.byType(LevelUpScreen);
         if (level.evaluate().isNotEmpty) {
           Navigator.of(tester.element(level)).pop();

@@ -10,11 +10,17 @@ part of 'painted_fx.dart';
 /// One straight stroke: from [from] to [to] ms, between two points in units of
 /// the target's size from its centre, [width] thick (also in those units).
 class PaintedStroke {
-  const PaintedStroke(this.from, this.to, this.a, this.b, this.width,
-      {this.core = Palette.strokeCore,
-      this.edge = Palette.goldDark,
-      this.tail = 0,
-      this.hold = false});
+  const PaintedStroke(
+    this.from,
+    this.to,
+    this.a,
+    this.b,
+    this.width, {
+    this.core = Palette.strokeCore,
+    this.edge = Palette.goldDark,
+    this.tail = 0,
+    this.hold = false,
+  });
   final int from;
   final int to;
   final Offset a;
@@ -56,12 +62,21 @@ const Map<String, PaintedFx> strokeFxMap = {
   'ranger_camouflage': PaintedFx('stroke_lance', 'Earth'),
   // The rain of swords of light (v2.10.296): five bursts, four swords and a
   // big last one, each with its own small number.
-  'wrath_of_dawn':
-      PaintedFx('stroke_rain', 'Light', split: 5, gap: 80, mendAfterMs: 1050),
+  'wrath_of_dawn': PaintedFx(
+    'stroke_rain',
+    'Light',
+    split: 5,
+    gap: 80,
+    mendAfterMs: 1050,
+  ),
   // The convergence: a pillar of lightning on the foe, three in turn, then the
   // great one that joins them; the blizzard of the Winter Hush.
-  'arcane_convergence':
-      PaintedFx('stroke_pillar', 'Electricity', split: 4, gap: 190),
+  'arcane_convergence': PaintedFx(
+    'stroke_pillar',
+    'Electricity',
+    split: 4,
+    gap: 190,
+  ),
   'cleric_winter_hush': PaintedFx('stroke_blizzard', 'Ice'),
   // The rogue: small, thin and fast, one burst and one small number a hit.
   'rogue_gale_cut': PaintedFx('stroke_flick', 'Wind', split: 3),
@@ -84,14 +99,26 @@ const Offset _up = Offset(-0.5, -0.55);
 PaintedStroke _diag(int at, double w, {bool back = false, bool last = false}) {
   final a = back ? const Offset(0.5, -0.55) : _up;
   final b = back ? const Offset(-0.5, 0.55) : _down;
-  return PaintedStroke(at, at + _cutMs, a, b, w,
-      edge: last ? Palette.strokeOrange : Palette.goldDark,
-      tail: last ? 0 : 90);
+  return PaintedStroke(
+    at,
+    at + _cutMs,
+    a,
+    b,
+    w,
+    edge: last ? Palette.strokeOrange : Palette.goldDark,
+    tail: last ? 0 : 90,
+  );
 }
 
 /// The plan of the stroke effect [effect] (`stroke_` and its kind) with [hits] cuts.
-PaintedPlan strokePlanOf(String effect, int hits,
-    [int step = 0, String element = 'None', int of = 1, String? mix]) {
+PaintedPlan strokePlanOf(
+  String effect,
+  int hits, [
+  int step = 0,
+  String element = 'None',
+  int of = 1,
+  String? mix,
+]) {
   final kind = effect.substring('stroke_'.length);
   final n = hits.clamp(1, 3);
   final strokes = <PaintedStroke>[];
@@ -101,21 +128,30 @@ PaintedPlan strokePlanOf(String effect, int hits,
   switch (kind) {
     case 'cut':
       for (var i = 0; i < n; i++) {
-        strokes.add(_diag(_windUpMs + i * _chainGapMs, 0.13 + 0.02 * i,
-            back: i.isOdd, last: i == n - 1 && n > 1));
+        strokes.add(
+          _diag(
+            _windUpMs + i * _chainGapMs,
+            0.13 + 0.02 * i,
+            back: i.isOdd,
+            last: i == n - 1 && n > 1,
+          ),
+        );
       }
     case 'heavy':
       for (var i = 0; i < n; i++) {
         final last = i == n - 1;
-        strokes.add(last
-            ? PaintedStroke(
-                _windUpMs + i * _chainGapMs,
-                _windUpMs + i * _chainGapMs + _cutMs + 30,
-                const Offset(0, -1.15),
-                const Offset(0, 0.55),
-                0.3,
-                edge: n >= 2 ? Palette.pixelEmber : Palette.strokeOrange)
-            : _diag(_windUpMs + i * _chainGapMs, 0.13, back: i.isOdd));
+        strokes.add(
+          last
+              ? PaintedStroke(
+                  _windUpMs + i * _chainGapMs,
+                  _windUpMs + i * _chainGapMs + _cutMs + 30,
+                  const Offset(0, -1.15),
+                  const Offset(0, 0.55),
+                  0.3,
+                  edge: n >= 2 ? Palette.pixelEmber : Palette.strokeOrange,
+                )
+              : _diag(_windUpMs + i * _chainGapMs, 0.13, back: i.isOdd),
+        );
       }
       hard = true;
       crack = true;
@@ -123,23 +159,34 @@ PaintedPlan strokePlanOf(String effect, int hits,
     case 'blade':
       for (var i = 0; i < n; i++) {
         final last = i == n - 1;
-        strokes.add(last
-            ? PaintedStroke(
-                _windUpMs + i * _chainGapMs,
-                _windUpMs + i * _chainGapMs + _cutMs + 30,
-                const Offset(0, -0.7),
-                const Offset(0, 0.7),
-                0.28,
-                edge: Palette.pixelEmber)
-            : _diag(_windUpMs + i * _chainGapMs, 0.13, back: i.isOdd));
+        strokes.add(
+          last
+              ? PaintedStroke(
+                  _windUpMs + i * _chainGapMs,
+                  _windUpMs + i * _chainGapMs + _cutMs + 30,
+                  const Offset(0, -0.7),
+                  const Offset(0, 0.7),
+                  0.28,
+                  edge: Palette.pixelEmber,
+                )
+              : _diag(_windUpMs + i * _chainGapMs, 0.13, back: i.isOdd),
+        );
       }
       hard = true;
     case 'impact':
       for (var i = 0; i < n; i++) {
         final at = _windUpMs + i * _chainGapMs;
-        strokes.add(PaintedStroke(at, at + _cutMs, const Offset(-0.75, 0.05),
-            const Offset(0.55, 0.05), i == n - 1 ? 0.26 : 0.19,
-            edge: Palette.strokeOrange, tail: i == n - 1 ? 0 : 90));
+        strokes.add(
+          PaintedStroke(
+            at,
+            at + _cutMs,
+            const Offset(-0.75, 0.05),
+            const Offset(0.55, 0.05),
+            i == n - 1 ? 0.26 : 0.19,
+            edge: Palette.strokeOrange,
+            tail: i == n - 1 ? 0 : 90,
+          ),
+        );
       }
       hard = true;
       crack = true;
@@ -148,10 +195,17 @@ PaintedPlan strokePlanOf(String effect, int hits,
       for (var i = 0; i < n; i++) {
         final at = _windUpMs + i * _chainGapMs;
         final y = const [0.0, -0.1, 0.08][i];
-        strokes.add(PaintedStroke(at, at + _cutMs, Offset(-1.0, y),
-            Offset(0.45, y), i == n - 1 ? 0.16 : 0.11,
+        strokes.add(
+          PaintedStroke(
+            at,
+            at + _cutMs,
+            Offset(-1.0, y),
+            Offset(0.45, y),
+            i == n - 1 ? 0.16 : 0.11,
             edge: i == n - 1 ? Palette.strokeOrange : Palette.goldDark,
-            tail: i == n - 1 ? 0 : 90));
+            tail: i == n - 1 ? 0 : 90,
+          ),
+        );
       }
     case 'whirl':
       const lines = [
@@ -161,10 +215,17 @@ PaintedPlan strokePlanOf(String effect, int hits,
       ];
       for (var i = 0; i < 3; i++) {
         final at = _windUpMs + i * 150;
-        strokes.add(PaintedStroke(
-            at, at + _cutMs, lines[i].$1, lines[i].$2, i == 2 ? 0.18 : 0.13,
+        strokes.add(
+          PaintedStroke(
+            at,
+            at + _cutMs,
+            lines[i].$1,
+            lines[i].$2,
+            i == 2 ? 0.18 : 0.13,
             edge: i == 2 ? Palette.strokeOrange : Palette.goldDark,
-            tail: i == 2 ? 0 : 110));
+            tail: i == 2 ? 0 : 110,
+          ),
+        );
       }
       hard = true;
   }
@@ -183,7 +244,7 @@ PaintedPlan strokePlanOf(String effect, int hits,
         (
           strokes[i].from + _cutMs ~/ 3,
           strokes[i].from + _cutMs ~/ 3 + 70,
-          i == strokes.length - 1 ? 0.8 : 0.4
+          i == strokes.length - 1 ? 0.8 : 0.4,
         ),
     ],
     hard: hard,
@@ -201,8 +262,13 @@ PaintedPlan strokePlanOf(String effect, int hits,
 /// Draws [plan]'s strokes at [center] for a target of size [s], at [ms] into
 /// the effect. [fade] dims the lot (Reduce Motion's still).
 void paintStrokes(
-    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
-    {double fade = 1}) {
+  Canvas canvas,
+  PaintedPlan plan,
+  Offset center,
+  double s,
+  double ms, {
+  double fade = 1,
+}) {
   if (plan.strokes.isEmpty) return;
   final px = max(2.0, (s / 24).roundToDouble()); // one art pixel on screen
   double snap(double v) => (v / px).round() * px;
@@ -218,8 +284,8 @@ void paintStrokes(
     final dim = ms <= st.to
         ? 1.0
         : st.hold
-            ? (1 - ((ms - st.to) / st.tail - 0.75) * 4).clamp(0.0, 1.0)
-            : 1 - (ms - st.to) / st.tail * 0.7;
+        ? (1 - ((ms - st.to) / st.tail - 0.75) * 4).clamp(0.0, 1.0)
+        : 1 - (ms - st.to) / st.tail * 0.7;
     final a = pt(st.a);
     final b = pt(Offset.lerp(st.a, st.b, grow)!);
     final d = b - a;
@@ -270,9 +336,14 @@ void paintStrokes(
       const c = Palette.strokeCore;
       for (final (dx, w) in [(-0.45, 0.3), (-0.1, 0.25), (0.25, 0.3)]) {
         canvas.drawRect(
-            Rect.fromLTWH(snap(center.dx + dx * s), y + (dx > 0 ? px : 0),
-                w * s * (0.4 + 0.6 * k.clamp(0, 1)), px),
-            fill(c, 1 - k));
+          Rect.fromLTWH(
+            snap(center.dx + dx * s),
+            y + (dx > 0 ? px : 0),
+            w * s * (0.4 + 0.6 * k.clamp(0, 1)),
+            px,
+          ),
+          fill(c, 1 - k),
+        );
       }
     }
   }
@@ -285,8 +356,9 @@ void paintStrokes(
         for (var i = 0; i < 3; i++) {
           final x = center.dx + side * s * (0.12 + 0.5 * k) * (1 + i * 0.35);
           canvas.drawRect(
-              Rect.fromLTWH(snap(x), y - px * (1 + i + 3 * k), px * 2, px * 2),
-              fill(Palette.pixelCream, (1 - k) * 0.8));
+            Rect.fromLTWH(snap(x), y - px * (1 + i + 3 * k), px * 2, px * 2),
+            fill(Palette.pixelCream, (1 - k) * 0.8),
+          );
         }
       }
     }
@@ -298,9 +370,13 @@ void paintStrokes(
       final ang = (i + 0.5) / count * 2 * pi + at * 0.01;
       final r = s * spread * (0.3 + 0.7 * k);
       final o = Offset(
-          snap(center.dx + cos(ang) * r), snap(center.dy + sin(ang) * r * 0.8));
+        snap(center.dx + cos(ang) * r),
+        snap(center.dy + sin(ang) * r * 0.8),
+      );
       canvas.drawRect(
-          Rect.fromLTWH(o.dx, o.dy, px, px), fill(Palette.strokeCore, 1 - k));
+        Rect.fromLTWH(o.dx, o.dy, px, px),
+        fill(Palette.strokeCore, 1 - k),
+      );
     }
   }
 }
@@ -315,12 +391,23 @@ PaintedPlan _rogueHit(String kind, int step, String element) {
   final PaintedStroke st;
   if (kind == 'flick') {
     final back = step.isOdd;
-    st = PaintedStroke(40, 40 + 110, Offset(back ? 0.22 : -0.22, y - 0.25),
-        Offset(back ? -0.22 : 0.22, y + 0.25), 0.06);
+    st = PaintedStroke(
+      40,
+      40 + 110,
+      Offset(back ? 0.22 : -0.22, y - 0.25),
+      Offset(back ? -0.22 : 0.22, y + 0.25),
+      0.06,
+    );
   } else {
     // A stab comes in from the hero's side, straight.
-    st = PaintedStroke(40, 40 + 110, Offset(-0.62, y), Offset(0.1, y), 0.05,
-        edge: Palette.strokeOrange);
+    st = PaintedStroke(
+      40,
+      40 + 110,
+      Offset(-0.62, y),
+      Offset(0.1, y),
+      0.05,
+      edge: Palette.strokeOrange,
+    );
   }
   return PaintedPlan(
     element == 'None' ? 260 : 560,
@@ -340,7 +427,7 @@ List<int> splitDamage(int total, int hits) {
   final n = total < 1 ? 1 : (hits < total ? hits : total).clamp(1, 99);
   final part = total ~/ n;
   return [
-    for (var i = 0; i < n; i++) i == n - 1 ? total - part * (n - 1) : part
+    for (var i = 0; i < n; i++) i == n - 1 ? total - part * (n - 1) : part,
   ];
 }
 
@@ -352,12 +439,18 @@ List<PaintedStroke> _recolor(List<PaintedStroke> strokes, String element) {
   Color c(int rgb) => Color(0xFF000000 | rgb);
   return [
     for (final st in strokes)
-      PaintedStroke(st.from, st.to, st.a, st.b, st.width,
-          core: c(ramp[0]),
-          edge: st.edge == Palette.pixelEmber || st.edge == Palette.strokeOrange
-              ? c(ramp[2])
-              : c(ramp[1]),
-          tail: st.tail),
+      PaintedStroke(
+        st.from,
+        st.to,
+        st.a,
+        st.b,
+        st.width,
+        core: c(ramp[0]),
+        edge: st.edge == Palette.pixelEmber || st.edge == Palette.strokeOrange
+            ? c(ramp[2])
+            : c(ramp[1]),
+        tail: st.tail,
+      ),
   ];
 }
 
@@ -366,22 +459,25 @@ List<PaintedStroke> _recolor(List<PaintedStroke> strokes, String element) {
 /// flying chips, Wind's after-image and gust, Water's drops, Light's cross
 /// flare, Void's ripple pulling inward. All squares and lines, no strip.
 void _paintSignature(
-    Canvas canvas,
-    PaintedPlan plan,
-    Offset center,
-    double s,
-    double ms,
-    double px,
-    double Function(double) snap,
-    Paint Function(Color, double) fill) {
+  Canvas canvas,
+  PaintedPlan plan,
+  Offset center,
+  double s,
+  double ms,
+  double px,
+  double Function(double) snap,
+  Paint Function(Color, double) fill,
+) {
   final ramp = _ramps[plan.element];
   if (ramp == null) return;
   Color c(int i) => Color(0xFF000000 | ramp[i]);
   final t = ms - plan.impactMs; // after the last contact
   final ground = snap(center.dy + s * 0.55);
   void dot(double x, double y, Color col, double a, [double size = 1]) {
-    canvas.drawRect(Rect.fromLTWH(snap(x), snap(y), px * size, px * size),
-        fill(col, a.clamp(0.0, 1.0)));
+    canvas.drawRect(
+      Rect.fromLTWH(snap(x), snap(y), px * size, px * size),
+      fill(col, a.clamp(0.0, 1.0)),
+    );
   }
 
   // Along each stroke while it is drawn.
@@ -396,8 +492,13 @@ void _paintSignature(
         for (var i = 0; i < 6; i++) {
           final k = i / 5;
           final p = Offset.lerp(a, b, k)!;
-          dot(p.dx + (i.isOdd ? px : -px) * 2, p.dy + px * (i % 3),
-              i.isEven ? c(2) : c(1), 0.9, 2);
+          dot(
+            p.dx + (i.isOdd ? px : -px) * 2,
+            p.dy + px * (i % 3),
+            i.isEven ? c(2) : c(1),
+            0.9,
+            2,
+          );
         }
       case 'Electricity':
         final pts = <Offset>[a];
@@ -412,18 +513,20 @@ void _paintSignature(
           path.lineTo(p.dx, p.dy);
         }
         canvas.drawPath(
-            path,
-            fill(c(1), 1)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = px);
+          path,
+          fill(c(1), 1)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = px,
+        );
       case 'Wind':
         final off = Offset(-s * 0.08, s * 0.05);
         canvas.drawLine(
-            a + off,
-            b + off,
-            fill(c(2), 0.7)
-              ..strokeWidth = px
-              ..style = PaintingStyle.stroke);
+          a + off,
+          b + off,
+          fill(c(2), 0.7)
+            ..strokeWidth = px
+            ..style = PaintingStyle.stroke,
+        );
     }
   }
   if (t < 0) return;
@@ -464,14 +567,17 @@ void _paintSignature(
         for (var i = 1; i <= 5; i++) {
           final j = ((seed * 5 + i * 11) % 7 - 3) * px;
           p = Offset(
-              contact.dx + j * 1.5, contact.dy + (ground - contact.dy) * i / 5);
+            contact.dx + j * 1.5,
+            contact.dy + (ground - contact.dy) * i / 5,
+          );
           path.lineTo(p.dx, p.dy);
         }
         canvas.drawPath(
-            path,
-            fill(c(0), 1 - k * 0.5)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = px);
+          path,
+          fill(c(0), 1 - k * 0.5)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = px,
+        );
       }
     case 'Earth':
       final k = t / 500;
@@ -488,8 +594,13 @@ void _paintSignature(
       final k = t / 500;
       if (k <= 1) {
         for (var i = 0; i < 6; i++) {
-          dot(contact.dx - s * 0.2 + k * s * (0.5 + 0.12 * i),
-              ground - px * (i % 3), c(1), 1 - k, 2);
+          dot(
+            contact.dx - s * 0.2 + k * s * (0.5 + 0.12 * i),
+            ground - px * (i % 3),
+            c(1),
+            1 - k,
+            2,
+          );
         }
       }
     case 'Water':
@@ -503,8 +614,9 @@ void _paintSignature(
         }
         if (k > 0.35) {
           canvas.drawRect(
-              Rect.fromLTWH(snap(contact.dx - s * 0.3), ground, s * 0.6, px),
-              fill(c(2), 1 - k));
+            Rect.fromLTWH(snap(contact.dx - s * 0.3), ground, s * 0.6, px),
+            fill(c(2), 1 - k),
+          );
         }
       }
     case 'Light':
@@ -512,21 +624,41 @@ void _paintSignature(
       if (k <= 1) {
         final r = s * 0.34 * (1 - k * 0.3);
         canvas.drawRect(
-            Rect.fromLTWH(
-                snap(contact.dx - r), snap(contact.dy - px), r * 2, px * 2),
-            fill(c(0), 1 - k * 0.5));
+          Rect.fromLTWH(
+            snap(contact.dx - r),
+            snap(contact.dy - px),
+            r * 2,
+            px * 2,
+          ),
+          fill(c(0), 1 - k * 0.5),
+        );
         canvas.drawRect(
-            Rect.fromLTWH(
-                snap(contact.dx - px), snap(contact.dy - r), px * 2, r * 2),
-            fill(c(0), 1 - k * 0.5));
+          Rect.fromLTWH(
+            snap(contact.dx - px),
+            snap(contact.dy - r),
+            px * 2,
+            r * 2,
+          ),
+          fill(c(0), 1 - k * 0.5),
+        );
         canvas.drawRect(
-            Rect.fromLTWH(snap(contact.dx - r * 0.5), snap(contact.dy - px * 2),
-                r, px * 4),
-            fill(c(1), 1 - k));
+          Rect.fromLTWH(
+            snap(contact.dx - r * 0.5),
+            snap(contact.dy - px * 2),
+            r,
+            px * 4,
+          ),
+          fill(c(1), 1 - k),
+        );
         canvas.drawRect(
-            Rect.fromLTWH(snap(contact.dx - px * 2), snap(contact.dy - r * 0.5),
-                px * 4, r),
-            fill(c(1), 1 - k));
+          Rect.fromLTWH(
+            snap(contact.dx - px * 2),
+            snap(contact.dy - r * 0.5),
+            px * 4,
+            r,
+          ),
+          fill(c(1), 1 - k),
+        );
       }
     case 'Void':
       final k = t / 420;
@@ -534,11 +666,12 @@ void _paintSignature(
         for (var i = 0; i < 3; i++) {
           final r = s * (0.7 - 0.55 * k + i * 0.09);
           canvas.drawCircle(
-              contact,
-              max(px, r),
-              fill([c(1), c(0), c(2)][i], 1 - k * 0.5)
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = px);
+            contact,
+            max(px, r),
+            fill([c(1), c(0), c(2)][i], 1 - k * 0.5)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = px,
+          );
         }
       }
   }
@@ -575,8 +708,13 @@ PaintedPlan _rainSword(int step, int of, String element, String? mix) {
 /// straight, stabs the ground with a flash, a cross flare and a crack, stays
 /// planted, then rises as motes.
 void paintSword(
-    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
-    {double fade = 1}) {
+  Canvas canvas,
+  PaintedPlan plan,
+  Offset center,
+  double s,
+  double ms, {
+  double fade = 1,
+}) {
   final sw = plan.sword;
   if (sw == null) return;
   final (dx, big) = sw;
@@ -605,14 +743,23 @@ void paintSword(
     canvas.drawPath(blade(wd + px * 2), fill(c(2), a));
     canvas.drawPath(blade(wd), fill(c(0), a));
     canvas.drawRect(
-        Rect.fromLTRB(x - wd * 1.1, top + len * 0.1, x + wd * 1.1,
-            top + len * 0.1 + px * 2),
-        fill(c(1), a));
+      Rect.fromLTRB(
+        x - wd * 1.1,
+        top + len * 0.1,
+        x + wd * 1.1,
+        top + len * 0.1 + px * 2,
+      ),
+      fill(c(1), a),
+    );
     canvas.drawRect(
-        Rect.fromLTRB(x - px, top - px * 2, x + px, top + len * 0.1),
-        fill(c(2), a));
-    canvas.drawLine(Offset(x, top + len * 0.18), Offset(x, tip - px * 3),
-        fill(c(1), a)..strokeWidth = px);
+      Rect.fromLTRB(x - px, top - px * 2, x + px, top + len * 0.1),
+      fill(c(2), a),
+    );
+    canvas.drawLine(
+      Offset(x, top + len * 0.18),
+      Offset(x, tip - px * 3),
+      fill(c(1), a)..strokeWidth = px,
+    );
   }
 
   if (ms < hover) {
@@ -621,10 +768,14 @@ void paintSword(
     // The glint on the tip.
     final g = 1 - ((ms - 40).abs() / 60).clamp(0.0, 1.0);
     if (g > 0) {
-      canvas.drawRect(Rect.fromLTWH(x - px * 3, hoverTip - px, px * 6, px * 2),
-          fill(c(0), g));
-      canvas.drawRect(Rect.fromLTWH(x - px, hoverTip - px * 3, px * 2, px * 6),
-          fill(c(0), g));
+      canvas.drawRect(
+        Rect.fromLTWH(x - px * 3, hoverTip - px, px * 6, px * 2),
+        fill(c(0), g),
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(x - px, hoverTip - px * 3, px * 2, px * 6),
+        fill(c(0), g),
+      );
     }
   } else if (ms < land) {
     final k = ((ms - hover) / (land - hover)).clamp(0.0, 1.0);
@@ -637,15 +788,24 @@ void paintSword(
       final r = s * (big ? 0.45 : 0.22) * (1 - k * 0.3);
       final cy = ground - px * 2;
       canvas.drawRect(
-          Rect.fromLTWH(x - r, cy - px, r * 2, px * 2), fill(c(0), 1 - k));
+        Rect.fromLTWH(x - r, cy - px, r * 2, px * 2),
+        fill(c(0), 1 - k),
+      );
       canvas.drawRect(
-          Rect.fromLTWH(x - px, cy - r, px * 2, r * 2), fill(c(0), 1 - k));
+        Rect.fromLTWH(x - px, cy - r, px * 2, r * 2),
+        fill(c(0), 1 - k),
+      );
     }
     for (final side in [-1, 1]) {
       canvas.drawRect(
-          Rect.fromLTWH(
-              side < 0 ? x - s * 0.22 : x + px, ground + px, s * 0.2, px),
-          fill(c(3), 0.9));
+        Rect.fromLTWH(
+          side < 0 ? x - s * 0.22 : x + px,
+          ground + px,
+          s * 0.2,
+          px,
+        ),
+        fill(c(3), 0.9),
+      );
     }
   } else {
     // Faded up as motes.
@@ -654,8 +814,10 @@ void paintSword(
       for (var i = 0; i < 6; i++) {
         final y = ground - len * (i / 6) - k * s * 0.5;
         final off = ((i % 3) - 1) * px * 2;
-        canvas.drawRect(Rect.fromLTWH(snap(x + off), snap(y), px * 2, px * 2),
-            fill(i.isEven ? c(1) : c(0), 1 - k));
+        canvas.drawRect(
+          Rect.fromLTWH(snap(x + off), snap(y), px * 2, px * 2),
+          fill(i.isEven ? c(1) : c(0), 1 - k),
+        );
       }
     }
   }
@@ -677,8 +839,8 @@ PaintedPlan _pillar(int step, int of, String element, String? mix) {
       (
         meteor ? 650 : strike,
         (meteor ? 650 : strike) + (big ? 140 : 70),
-        big ? 0.9 : 0.4
-      )
+        big ? 0.9 : 0.4,
+      ),
     ],
     hard: big,
     element: element,
@@ -688,21 +850,26 @@ PaintedPlan _pillar(int step, int of, String element, String? mix) {
 }
 
 PaintedPlan _blizzard(String element) => PaintedPlan(
-      1600,
-      760,
-      const [],
-      flashes: const [(760, 860, 0.3)],
-      element: element,
-      blizzard: true,
-      dim: true,
-    );
+  1600,
+  760,
+  const [],
+  flashes: const [(760, 860, 0.3)],
+  element: element,
+  blizzard: true,
+  dim: true,
+);
 
 /// A pillar of lightning: a jagged column from far above to the ground, with
 /// a crackle that jumps along the floor; the great last one is wider and the
 /// arcs of the others join into it overhead.
 void paintPillar(
-    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
-    {double fade = 1}) {
+  Canvas canvas,
+  PaintedPlan plan,
+  Offset center,
+  double s,
+  double ms, {
+  double fade = 1,
+}) {
   final pl = plan.pillar;
   if (pl == null) return;
   final (dx, big) = pl;
@@ -723,8 +890,9 @@ void paintPillar(
     // A spark gathers high above.
     final a = (1 + k / 80).clamp(0.0, 1.0);
     canvas.drawRect(
-        Rect.fromLTWH(snap(x), snap(center.dy - s * 1.4), px * 3, px * 3),
-        fill(c(0), a));
+      Rect.fromLTWH(snap(x), snap(center.dy - s * 1.4), px * 3, px * 3),
+      fill(c(0), a),
+    );
     return;
   }
   final life = big ? 560.0 : 360.0;
@@ -784,8 +952,13 @@ void paintPillar(
 /// The blizzard on a target: snow streaks in on the wind, the cold takes the
 /// target (a frost haze and glints), and ice closes round it in a block.
 void paintBlizzard(
-    Canvas canvas, PaintedPlan plan, Offset center, double s, double ms,
-    {double fade = 1}) {
+  Canvas canvas,
+  PaintedPlan plan,
+  Offset center,
+  double s,
+  double ms, {
+  double fade = 1,
+}) {
   if (!plan.blizzard) return;
   final ramp = _ramps['Ice']!;
   Color c(int i) => Color(0xFF000000 | ramp[i]);
@@ -806,10 +979,10 @@ void paintBlizzard(
       final x = center.dx - s * 0.9 + (fx + drift * 0.5) % 1.0 * s * 1.8;
       final y = center.dy - s * 0.8 + (fy + drift * 0.6) % 1.0 * s * 1.5;
       canvas.drawLine(
-          Offset(snap(x), snap(y)),
-          Offset(snap(x - px * 3), snap(y + px * 3)),
-          fill(i.isEven ? c(0) : c(1), 0.9 * snowIn * snowOut)
-            ..strokeWidth = px);
+        Offset(snap(x), snap(y)),
+        Offset(snap(x - px * 3), snap(y + px * 3)),
+        fill(i.isEven ? c(0) : c(1), 0.9 * snowIn * snowOut)..strokeWidth = px,
+      );
     }
   }
   // 2. The cold takes the target: a frost haze over it.
@@ -819,31 +992,44 @@ void paintBlizzard(
     canvas.drawRect(r, fill(c(1), 0.38 * haze));
     for (var i = 0; i < 5; i++) {
       canvas.drawRect(
-          Rect.fromLTWH(snap(r.left + (i * 0.23 % 1.0) * r.width),
-              snap(r.top + (i * 0.37 % 1.0) * r.height), px * 2, px * 2),
-          fill(c(0), haze));
+        Rect.fromLTWH(
+          snap(r.left + (i * 0.23 % 1.0) * r.width),
+          snap(r.top + (i * 0.37 % 1.0) * r.height),
+          px * 2,
+          px * 2,
+        ),
+        fill(c(0), haze),
+      );
     }
   }
   // 3. Ice closes round it in a block.
   final ice = ((ms - 760) / 260).clamp(0.0, 1.0) * snowOut;
   if (ice > 0) {
     final r = Rect.fromCenter(
-        center: center + Offset(0, s * 0.05),
-        width: s * 0.78,
-        height: s * 1.12);
+      center: center + Offset(0, s * 0.05),
+      width: s * 0.78,
+      height: s * 1.12,
+    );
     canvas.drawRect(r, fill(c(1), 0.32 * ice));
     canvas.drawRect(
-        r,
-        fill(c(0), 0.9 * ice)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = px);
-    canvas.drawLine(r.topLeft + Offset(px * 2, px * 2),
-        r.topLeft + Offset(px * 8, px * 8), fill(c(0), ice)..strokeWidth = px);
+      r,
+      fill(c(0), 0.9 * ice)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = px,
+    );
     canvas.drawLine(
-        r.topRight + Offset(-px * 2, px * 2),
-        r.topRight + Offset(-px * 8, px * 8),
-        fill(c(0), ice)..strokeWidth = px);
+      r.topLeft + Offset(px * 2, px * 2),
+      r.topLeft + Offset(px * 8, px * 8),
+      fill(c(0), ice)..strokeWidth = px,
+    );
+    canvas.drawLine(
+      r.topRight + Offset(-px * 2, px * 2),
+      r.topRight + Offset(-px * 8, px * 8),
+      fill(c(0), ice)..strokeWidth = px,
+    );
     canvas.drawRect(
-        Rect.fromLTWH(r.left, ground, r.width, px), fill(c(2), 0.8 * ice));
+      Rect.fromLTWH(r.left, ground, r.width, px),
+      fill(c(2), 0.8 * ice),
+    );
   }
 }

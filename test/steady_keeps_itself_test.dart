@@ -19,6 +19,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -29,7 +30,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -37,7 +39,8 @@ Future<void> _settle(WidgetTester tester) async {
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -48,8 +51,9 @@ bool _shows(String text) =>
 /// The fight's button whose label starts with [label], or null.
 ButtonStyleButton? _button(String label) {
   final found = find.ancestor(
-      of: find.textContaining(label),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.textContaining(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return found.evaluate().isEmpty
       ? null
       : found.evaluate().first.widget as ButtonStyleButton;
@@ -61,8 +65,10 @@ Map<String, dynamic> _gamedata(String name) =>
 
 /// Plays the first roll of a fight with a one-face Guard die, Steady or
 /// not, and answers whether Reroll is still enabled.
-Future<bool> _rerollAfterFirstRoll(WidgetTester tester,
-    {required bool steady}) async {
+Future<bool> _rerollAfterFirstRoll(
+  WidgetTester tester, {
+  required bool steady,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
@@ -83,36 +89,48 @@ Future<bool> _rerollAfterFirstRoll(WidgetTester tester,
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await _settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['guard_test_die'],
-        'equippedDiceId': 'guard_test_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['guard_test_die'],
+            'equippedDiceId': 'guard_test_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ..._gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await _pumpUntil(tester, () => _shows('Enter Battle'));
   await tester.tap(find.text('Enter Battle'));
   await _settle(tester);
@@ -129,8 +147,9 @@ Future<bool> _rerollAfterFirstRoll(WidgetTester tester,
 }
 
 void main() {
-  testWidgets('a Steady face locks as it lands: no reroll with one die',
-      (tester) async {
+  testWidgets('a Steady face locks as it lands: no reroll with one die', (
+    tester,
+  ) async {
     expect(await _rerollAfterFirstRoll(tester, steady: true), isFalse);
   });
 }

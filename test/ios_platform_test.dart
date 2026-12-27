@@ -15,11 +15,12 @@ import 'package:narrative_data_app/screens/settings_screen.dart';
 List<MethodCall> _listenToTts() {
   final calls = <MethodCall>[];
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(const MethodChannel('flutter_tts'),
-          (call) async {
-    calls.add(call);
-    return 1;
-  });
+      .setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
+        call,
+      ) async {
+        calls.add(call);
+        return 1;
+      });
   return calls;
 }
 
@@ -45,20 +46,24 @@ void main() {
     expect(calls.where((c) => c.method == 'setSharedInstance'), isEmpty);
   });
 
-  testWidgets('Settings offers the updater on Android and iPhone only',
-      (tester) async {
+  testWidgets('Settings offers the updater on Android and iPhone only', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     _listenToTts();
     Future<void> openSettings(TargetPlatform platform) async {
       debugDefaultTargetPlatformOverride = platform;
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
-          const ProviderScope(child: MaterialApp(home: SettingsScreen())));
+        const ProviderScope(child: MaterialApp(home: SettingsScreen())),
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
-      await tester
-          .tap(find.byKey(const Key('settings_fold_head_updates_section')));
+      await tester.tap(
+        find.byKey(const Key('settings_fold_head_updates_section')),
+      );
       await tester.pump(const Duration(milliseconds: 400));
     }
 
@@ -66,8 +71,10 @@ void main() {
       for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
         await openSettings(platform);
         expect(
-            find.text('Check for Updates', skipOffstage: false), findsOneWidget,
-            reason: '$platform');
+          find.text('Check for Updates', skipOffstage: false),
+          findsOneWidget,
+          reason: '$platform',
+        );
         expect(find.byKey(const Key('updates_elsewhere_note')), findsNothing);
       }
       await openSettings(TargetPlatform.linux);

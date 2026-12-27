@@ -15,11 +15,11 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/city_chart_screen.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/models/story_node.dart';
+
 import 'support/pump.dart';
 
 void main() {
-  testWidgets(
-      'the hub of the wharf opens on the city; a way goes back as its '
+  testWidgets('the hub of the wharf opens on the city; a way goes back as its '
       'choice; walking moves the party', (tester) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(390, 760));
@@ -39,19 +39,22 @@ void main() {
     expect(here, isNotNull);
 
     StoryChoice? picked;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async => picked = await Navigator.of(context)
-                .push<StoryChoice>(
-                    MaterialPageRoute(builder: (_) => const CityChartScreen())),
-            child: const Text('open'),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => picked = await Navigator.of(context)
+                  .push<StoryChoice>(
+                    MaterialPageRoute(builder: (_) => const CityChartScreen()),
+                  ),
+              child: const Text('open'),
+            ),
           ),
         ),
       ),
-    ));
+    );
     Future<void> settle() async {
       for (var k = 0; k < 6; k++) {
         await tester.pump(const Duration(milliseconds: 200));
@@ -74,7 +77,9 @@ void main() {
         ? size.width / 1000
         : size.height / 1000;
     final origin = Offset(
-        (size.width - 1000 * scale) / 2, (size.height - 1000 * scale) / 2);
+      (size.width - 1000 * scale) / 2,
+      (size.height - 1000 * scale) / 2,
+    );
     Offset at(Offset plan) => topLeft + origin + plan * scale;
 
     const wharf = 'saltmouth_wharf';
@@ -85,29 +90,36 @@ void main() {
 
     // A way of the hub, pinned on its building: tapped, its card offers Go,
     // and Go hands the choice back to the Journey.
-    final chart =
-        tester.widget<CityChartView>(find.byType(CityChartView)).chart;
+    final chart = tester
+        .widget<CityChartView>(find.byType(CityChartView))
+        .chart;
     final wharfWays = chart.waysIn(wharf);
     expect(wharfWays, isNotEmpty, reason: 'the hub has ways on the wharf');
     // The pin is where the view draws it once the zoom has ended (the
     // district is framed with room for its banners, v1.853).
     await tester.pump(const Duration(seconds: 1));
-    final pin = topLeft +
-        ((tester.state(find.byType(CityChartView)) as dynamic)
-            .debugPinCentre(wharfWays.first.id) as Offset);
+    final pin =
+        topLeft +
+        ((tester.state(find.byType(CityChartView)) as dynamic).debugPinCentre(
+          wharfWays.first.id,
+        ) as Offset);
     await tester.tapAt(pin);
     await settle();
     expect(find.byKey(const Key('city_chart_way_card')), findsOneWidget);
     await tester.tap(find.byKey(const Key('city_chart_go')));
     await settle();
     expect(picked, isNotNull);
-    expect(find.byKey(const Key('city_chart')), findsNothing,
-        reason: 'the page closed on the pick');
+    expect(
+      find.byKey(const Key('city_chart')),
+      findsNothing,
+      reason: 'the page closed on the pick',
+    );
     return;
   });
 
-  testWidgets('a district found can be walked to for free; one in fog cannot',
-      (tester) async {
+  testWidgets('a district found can be walked to for free; one in fog cannot', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(390, 760));
     final container = ProviderContainer();
@@ -119,16 +131,21 @@ void main() {
           .read(gameDbProvider(geographySchema).notifier)
           .whenLoaded();
       await container.read(gameDbProvider(biomesSchema).notifier).whenLoaded();
-      await container.read(playerSessionProvider.notifier).applyChoiceEffects(
-          flagsToAdd: [districtFoundFlag('saltmouth_yard')],
-          goldIsProfit: false);
+      await container
+          .read(playerSessionProvider.notifier)
+          .applyChoiceEffects(
+            flagsToAdd: [districtFoundFlag('saltmouth_yard')],
+            goldIsProfit: false,
+          );
     });
     container.read(storyPlayProvider.notifier).jumpTo('2015');
     final record = container.read(cityPlanRecordsProvider).value!['saltmouth']!;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: CityChartScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: CityChartScreen()),
+      ),
+    );
     for (var k = 0; k < 6; k++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -138,13 +155,17 @@ void main() {
         ? size.width / 1000
         : size.height / 1000;
     final origin = Offset(
-        (size.width - 1000 * scale) / 2, (size.height - 1000 * scale) / 2);
+      (size.width - 1000 * scale) / 2,
+      (size.height - 1000 * scale) / 2,
+    );
     Offset at(String id) =>
         topLeft + origin + record.districts[id]!.label * scale;
 
     // Fog first: the Card Row has not been found.
-    expect(container.read(foundDistrictsProvider),
-        isNot(contains('saltmouth_card_row')));
+    expect(
+      container.read(foundDistrictsProvider),
+      isNot(contains('saltmouth_card_row')),
+    );
     await tester.tapAt(at('saltmouth_card_row'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const Key('city_chart_fog_card')), findsOneWidget);

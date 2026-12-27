@@ -47,8 +47,11 @@ void main() {
         for (final a in worldMapLandmarks) {
           for (final b in worldMapLandmarks) {
             if (a.id.compareTo(b.id) >= 0) continue;
-            expect((chart.of(a) - chart.of(b)).distance, greaterThan(apart),
-                reason: '${a.id} and ${b.id}');
+            expect(
+              (chart.of(a) - chart.of(b)).distance,
+              greaterThan(apart),
+              reason: '${a.id} and ${b.id}',
+            );
           }
         }
       });

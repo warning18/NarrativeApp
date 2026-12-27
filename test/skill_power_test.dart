@@ -33,9 +33,9 @@ void main() {
   });
 
   test('every rankable skill reads a number that never drops with a tier', () {
-    final skills =
-        jsonDecode(File('assets/gamedata/skills.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final skills = jsonDecode(
+      File('assets/gamedata/skills.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     var read = 0;
     for (final MapEntry(:key, :value) in skills.entries) {
       final skill = value as Map<String, dynamic>;

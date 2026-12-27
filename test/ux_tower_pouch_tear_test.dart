@@ -33,18 +33,24 @@ void main() {
     towerPouchTearOn = false;
   });
 
-  testWidgets('a pouch taken tears apart, then the offer cards come',
-      (tester) async {
+  testWidgets('a pouch taken tears apart, then the offer cards come', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -57,13 +63,17 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     await settle();
@@ -72,14 +82,23 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('tower_pouch_tear')), findsOneWidget,
-        reason: 'mid-tear the taken card is in two halves');
-    expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
-        reason: 'the table has not moved on yet');
+    expect(
+      find.byKey(const Key('tower_pouch_tear')),
+      findsOneWidget,
+      reason: 'mid-tear the taken card is in two halves',
+    );
+    expect(
+      find.byKey(const Key('tower_pouch_step')),
+      findsOneWidget,
+      reason: 'the table has not moved on yet',
+    );
     await tester.pump(const Duration(milliseconds: 700));
     await settle(10);
-    expect(find.byKey(const Key('tower_pouch_step')), findsNothing,
-        reason: 'the tear is over, the cards of the offer stand alone');
+    expect(
+      find.byKey(const Key('tower_pouch_step')),
+      findsNothing,
+      reason: 'the tear is over, the cards of the offer stand alone',
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

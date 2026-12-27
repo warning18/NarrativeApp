@@ -21,21 +21,24 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 150 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 bool _enabled(String label) {
   final button = find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return button.evaluate().isNotEmpty &&
       (button.evaluate().first.widget as ButtonStyleButton).enabled;
 }
@@ -51,7 +54,9 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 Finder _inLog(String text) => find.descendant(
-    of: find.byType(BottomSheet), matching: find.textContaining(text));
+  of: find.byType(BottomSheet),
+  matching: find.textContaining(text),
+);
 
 void main() {
   group('parry', () {
@@ -71,7 +76,9 @@ void main() {
 
     test('the parry, then the block, then the mitigation take their share', () {
       expect(
-          damageAfterParry(blow: 40, parry: 15, block: 5, mitigation: 3), 17);
+        damageAfterParry(blow: 40, parry: 15, block: 5, mitigation: 3),
+        17,
+      );
       expect(damageAfterParry(blow: 10, parry: 15, block: 5, mitigation: 3), 0);
       expect(damageAfterParry(blow: 10, parry: 0, block: 0, mitigation: 0), 10);
     });
@@ -96,8 +103,10 @@ void main() {
       expect(activeMarks(marks, 3), ['Water']);
       expect(activeMarks(marks, 4), ['Water']);
       expect(activeMarks(marks, 5), isEmpty);
-      expect(reactionOn(marks, 'Electricity', 4)?.reaction,
-          ElementReaction.conduct);
+      expect(
+        reactionOn(marks, 'Electricity', 4)?.reaction,
+        ElementReaction.conduct,
+      );
       expect(reactionOn(marks, 'Electricity', 5), isNull);
       expect(reactionOn(marks, 'Fire', 3), isNull);
       expect(reactionOn(marks, 'None', 3), isNull);
@@ -123,8 +132,9 @@ void main() {
     });
   });
 
-  testWidgets('a parry turns a blow aside; partner elements react',
-      (tester) async {
+  testWidgets('a parry turns a blow aside; partner elements react', (
+    tester,
+  ) async {
     mockTts();
     final dice = _gamedata('dice.json');
     SharedPreferences.setMockInitialValues({
@@ -158,20 +168,31 @@ void main() {
     });
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
 
-    Future<void> load(String die, {bool ally = false, int dexterity = 0}) =>
-        tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
+    Future<void> load(
+      String die, {
+      bool ally = false,
+      int dexterity = 0,
+    }) => tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
               'ownedDiceIds': [die],
@@ -187,7 +208,9 @@ void main() {
                 ],
                 'activeAllyIds': ['vess'],
               },
-            })));
+            }),
+          ),
+    );
 
     final thug = {
       ..._gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
@@ -203,14 +226,18 @@ void main() {
 
     // --- A parry -----------------------------------------------------------
     await load('defend_test_die');
-    navigator().push(MaterialPageRoute<bool>(
+    navigator().push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy: thug,
-              modifiers: const EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay),
-            )));
+          enemyId: 'slum_thug',
+          enemy: thug,
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+          ),
+        ),
+      ),
+    );
     await settleApp(tester);
     await tester.tap(find.text('Enter Battle'));
     await settleApp(tester);
@@ -221,11 +248,12 @@ void main() {
     expect(find.text('Parry…'), findsOneWidget);
     await tester.tap(chip);
     await _pumpUntil(
-        tester,
-        () => find
-            .textContaining('Thug')
-            .evaluate()
-            .any((e) => ((e.widget as Text).data ?? '').startsWith('Parry ')));
+      tester,
+      () => find
+          .textContaining('Thug')
+          .evaluate()
+          .any((e) => ((e.widget as Text).data ?? '').startsWith('Parry ')),
+    );
     // The thug may have rolled an affix, which prefixes its name.
     expect(find.text('Parry…'), findsNothing);
     await tester.tap(find.text('Confirm'));
@@ -236,8 +264,10 @@ void main() {
     // A character with no dexterity still has the 5% dodge floor, and a
     // dodged blow is not parried: the log then says the dodge instead.
     final dodged = _inLog('you dodge it!').evaluate().isNotEmpty;
-    expect(_inLog(dodged ? 'you dodge it!' : 'turned aside and answered'),
-        findsOneWidget);
+    expect(
+      _inLog(dodged ? 'you dodge it!' : 'turned aside and answered'),
+      findsOneWidget,
+    );
     await tester.tapAt(const Offset(195, 40));
     await settleApp(tester);
     navigator().pop();
@@ -247,14 +277,18 @@ void main() {
 
     // --- A reaction --------------------------------------------------------
     await load('water_test_die', ally: true, dexterity: 60);
-    navigator().push(MaterialPageRoute<bool>(
+    navigator().push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy: thug,
-              modifiers: const EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay),
-            )));
+          enemyId: 'slum_thug',
+          enemy: thug,
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+          ),
+        ),
+      ),
+    );
     await settleApp(tester);
     await tester.tap(find.text('Enter Battle'));
     await settleApp(tester);

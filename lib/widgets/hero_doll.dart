@@ -73,16 +73,20 @@ class HeroDollFigure {
 /// The figure of [people] with [calling] (null before one is chosen) facing
 /// [direction] (an index of [heroDollDirections]); [files] are the turntable
 /// files the build carries (heroDollFilesProvider).
-HeroDollFigure heroDollFigureOf(String people, String? calling, int direction,
-    {Set<String> files = const {}}) {
+HeroDollFigure heroDollFigureOf(
+  String people,
+  String? calling,
+  int direction, {
+  Set<String> files = const {},
+}) {
   final call = calling ?? '';
   if (call.isNotEmpty) {
-    final all = [
-      for (final d in heroDollDirections) '${people}_${call}_$d',
-    ];
+    final all = [for (final d in heroDollDirections) '${people}_${call}_$d'];
     if (all.every(files.contains)) {
       return HeroDollFigure(
-          asset: '$heroDollFolder${all[direction % 8]}.png', turnable: true);
+        asset: '$heroDollFolder${all[direction % 8]}.png',
+        turnable: true,
+      );
     }
   }
   final set = heroSpriteFor(people, call);
@@ -175,35 +179,45 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
   @override
   Widget build(BuildContext context) {
     final files = ref.watch(heroDollFilesProvider).value ?? const {};
-    final figure =
-        heroDollFigureOf(widget.people, widget.calling, _dir, files: files);
+    final figure = heroDollFigureOf(
+      widget.people,
+      widget.calling,
+      _dir,
+      files: files,
+    );
     final cut = MediaQuery.of(context).disableAnimations;
     Widget picture() {
       if (figure.silhouette) {
-        return Stack(alignment: Alignment.center, children: [
-          const ColorFiltered(
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            const ColorFiltered(
               colorFilter: ColorFilter.mode(inkBlack, BlendMode.srcATop),
-              child: InkFigure(roninSprite, size: 150)),
-          Opacity(opacity: 0.9, child: widget.emblem),
-        ]);
+              child: InkFigure(roninSprite, size: 150),
+            ),
+            Opacity(opacity: 0.9, child: widget.emblem),
+          ],
+        );
       }
-      return Image.asset(figure.asset!,
-          width: 192,
-          height: 192,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.none,
-          errorBuilder: (_, __, ___) =>
-              const SizedBox(width: 192, height: 192));
+      return Image.asset(
+        figure.asset!,
+        width: 192,
+        height: 192,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.none,
+        errorBuilder: (_, __, ___) => const SizedBox(width: 192, height: 192),
+      );
     }
 
     Widget arrow(int delta) => IconButton.filled(
-          key: Key(delta < 0 ? 'rp_doll_prev' : 'rp_doll_next'),
-          style: IconButton.styleFrom(
-              backgroundColor: inkBlack.withValues(alpha: 0.7),
-              foregroundColor: inkPaper),
-          icon: Icon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
-          onPressed: () => widget.onStep(delta),
-        );
+      key: Key(delta < 0 ? 'rp_doll_prev' : 'rp_doll_next'),
+      style: IconButton.styleFrom(
+        backgroundColor: inkBlack.withValues(alpha: 0.7),
+        foregroundColor: inkPaper,
+      ),
+      icon: Icon(delta < 0 ? Icons.chevron_left : Icons.chevron_right),
+      onPressed: () => widget.onStep(delta),
+    );
 
     // A swipe that starts outside the figure's box changes the choice; on the
     // figure it turns it (when it turns), else it changes the choice too.
@@ -211,135 +225,168 @@ class _HeroDollStageState extends ConsumerState<HeroDollStage> {
     final stage = SizedBox(
       width: double.infinity,
       height: 232,
-      child: Stack(alignment: Alignment.center, children: [
-        // The whole stage swipes to change the choice...
-        Positioned.fill(
-          child: GestureDetector(
-            key: const Key('rp_doll_swipe'),
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragEnd: (d) {
-              final v = d.primaryVelocity ?? 0;
-              if (v.abs() > 120) widget.onStep(v < 0 ? 1 : -1);
-            },
-            child: const SizedBox.expand(),
-          ),
-        ),
-        // Rank 4's look: a gold gleam behind the figure.
-        if (widget.accent)
-          IgnorePointer(
-            child: Container(
-              key: const Key('rp_doll_accent'),
-              width: 190,
-              height: 190,
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [
-                    Color(0x55C9A24B),
-                    Color(0x22C9A24B),
-                    Color(0x00C9A24B),
-                  ], stops: [
-                    0.0,
-                    0.55,
-                    1.0
-                  ])),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // The whole stage swipes to change the choice...
+          Positioned.fill(
+            child: GestureDetector(
+              key: const Key('rp_doll_swipe'),
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragEnd: (d) {
+                final v = d.primaryVelocity ?? 0;
+                if (v.abs() > 120) widget.onStep(v < 0 ? 1 : -1);
+              },
+              child: const SizedBox.expand(),
             ),
           ),
-        // ...except on a figure that turns: a drag on it turns it.
-        AnimatedSwitcher(
-          duration: cut ? Duration.zero : const Duration(milliseconds: 200),
-          transitionBuilder: (child, anim) => FadeTransition(
+          // Rank 4's look: a gold gleam behind the figure.
+          if (widget.accent)
+            IgnorePointer(
+              child: Container(
+                key: const Key('rp_doll_accent'),
+                width: 190,
+                height: 190,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      Color(0x55C9A24B),
+                      Color(0x22C9A24B),
+                      Color(0x00C9A24B),
+                    ],
+                    stops: [0.0, 0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          // ...except on a figure that turns: a drag on it turns it.
+          AnimatedSwitcher(
+            duration: cut ? Duration.zero : const Duration(milliseconds: 200),
+            transitionBuilder: (child, anim) => FadeTransition(
               opacity: anim,
               child: SlideTransition(
-                  position:
-                      Tween(begin: const Offset(0.25, 0), end: Offset.zero)
-                          .animate(anim),
-                  child: child)),
-          child: GestureDetector(
-            key: ValueKey('${widget.id}_${widget.calling}'),
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: turns ? (d) => _turn(d.delta.dx) : null,
-            onHorizontalDragEnd:
-                turns ? (_) => setState(() => _drag = 0) : null,
-            child: Container(
+                position: Tween(
+                  begin: const Offset(0.25, 0),
+                  end: Offset.zero,
+                ).animate(anim),
+                child: child,
+              ),
+            ),
+            child: GestureDetector(
+              key: ValueKey('${widget.id}_${widget.calling}'),
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragUpdate: turns ? (d) => _turn(d.delta.dx) : null,
+              onHorizontalDragEnd: turns
+                  ? (_) => setState(() => _drag = 0)
+                  : null,
+              child: Container(
                 key: const Key('rp_doll_figure'),
                 padding: const EdgeInsets.only(bottom: 12),
-                child: picture()),
-          ),
-        ),
-        if (turns)
-          Positioned(
-            bottom: 2,
-            child: _Ring(key: const Key('rp_doll_ring'), lit: _dir),
-          ),
-        if (_showHint && turns)
-          Positioned(
-            top: 4,
-            child: Text(tr(ref, 'tower_doll_turn_hint'),
-                key: const Key('rp_doll_turn_hint'),
-                style: const TextStyle(color: inkGrey, fontSize: 11)),
-          ),
-        if (widget.accentLabel != null)
-          Positioned(
-            right: 54,
-            bottom: 40,
-            child: Container(
-              key: const Key('rp_doll_accent_label'),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                  color: inkBlack.withValues(alpha: 0.85),
-                  border: Border.all(color: widget.accent ? inkGold : inkIron)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (!widget.accent) ...[
-                  const PixelGlyph(PixelGlyphs.lock, size: IconSize.s16),
-                  const SizedBox(width: 4),
-                ],
-                Text(widget.accentLabel!,
-                    style: TextStyle(
-                        color: widget.accent ? inkGold : inkGrey,
-                        fontSize: 11)),
-              ]),
+                child: picture(),
+              ),
             ),
           ),
-        if (widget.badge != null)
-          Positioned(
-            right: 52,
-            // Under the hint line, which runs along the top of the stage.
-            top: _showHint && turns ? 24 : 6,
-            child: Container(
-              key: const Key('rp_doll_badge'),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
+          if (turns)
+            Positioned(
+              bottom: 2,
+              child: _Ring(key: const Key('rp_doll_ring'), lit: _dir),
+            ),
+          if (_showHint && turns)
+            Positioned(
+              top: 4,
+              child: Text(
+                tr(ref, 'tower_doll_turn_hint'),
+                key: const Key('rp_doll_turn_hint'),
+                style: const TextStyle(color: inkGrey, fontSize: 11),
+              ),
+            ),
+          if (widget.accentLabel != null)
+            Positioned(
+              right: 54,
+              bottom: 40,
+              child: Container(
+                key: const Key('rp_doll_accent_label'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: inkBlack.withValues(alpha: 0.85),
+                  border: Border.all(color: widget.accent ? inkGold : inkIron),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!widget.accent) ...[
+                      const PixelGlyph(PixelGlyphs.lock, size: IconSize.s16),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      widget.accentLabel!,
+                      style: TextStyle(
+                        color: widget.accent ? inkGold : inkGrey,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (widget.badge != null)
+            Positioned(
+              right: 52,
+              // Under the hint line, which runs along the top of the stage.
+              top: _showHint && turns ? 24 : 6,
+              child: Container(
+                key: const Key('rp_doll_badge'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
                   color: inkBlack,
                   border: Border.all(color: inkGold),
-                  borderRadius: BorderRadius.circular(8)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(widget.badge!,
-                    style: const TextStyle(color: inkGold, fontSize: 11)),
-                const SizedBox(width: 3),
-                const Icon(Icons.auto_awesome,
-                    size: IconSize.inline, color: inkGold),
-              ]),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.badge!,
+                      style: const TextStyle(color: inkGold, fontSize: 11),
+                    ),
+                    const SizedBox(width: 3),
+                    const Icon(
+                      Icons.auto_awesome,
+                      size: IconSize.inline,
+                      color: inkGold,
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        Positioned(left: 0, child: arrow(-1)),
-        Positioned(right: 0, child: arrow(1)),
-      ]),
+          Positioned(left: 0, child: arrow(-1)),
+          Positioned(right: 0, child: arrow(1)),
+        ],
+      ),
     );
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      stage,
-      const SizedBox(height: 4),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        for (var i = 0; i < widget.count; i++)
-          Container(
-            width: i == widget.index ? 10 : 7,
-            height: i == widget.index ? 10 : 7,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i == widget.index ? inkGold : inkSlate),
-          ),
-      ]),
-    ]);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        stage,
+        const SizedBox(height: 4),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < widget.count; i++)
+              Container(
+                width: i == widget.index ? 10 : 7,
+                height: i == widget.index ? 10 : 7,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i == widget.index ? inkGold : inkSlate,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -364,8 +411,11 @@ class _RingPainter extends CustomPainter {
       // south (i = 0) is the front of the ring, nearest the viewer.
       final a = 2 * math.pi * i / 8;
       final p = Offset(c.dx - 54 * math.sin(a), c.dy + 9 * math.cos(a));
-      canvas.drawCircle(p, i == lit ? 4 : 2.5,
-          Paint()..color = i == lit ? inkGold : inkSlate);
+      canvas.drawCircle(
+        p,
+        i == lit ? 4 : 2.5,
+        Paint()..color = i == lit ? inkGold : inkSlate,
+      );
     }
   }
 

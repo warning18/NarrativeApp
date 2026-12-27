@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -23,13 +24,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: 1,
-      );
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: 1,
+  );
 
   /// A seed and floor whose event is [kind].
   (int, int) floorWith(TowerEventKind kind) {
@@ -42,13 +43,14 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: child)),
-        ),
-      );
+    child: MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  );
 
-  testWidgets('a setback shows Core\'s odds, its DC and where a fall lands',
-      (tester) async {
+  testWidgets('a setback shows Core\'s odds, its DC and where a fall lands', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final (seed, floor) = floorWith(TowerEventKind.test);
     final view = towerEventOf(run(seed, floor), data)!;
@@ -56,27 +58,36 @@ void main() {
     await tester.pump();
     expect(find.byKey(const Key('tower_event_test')), findsOneWidget);
     expect(
-        tester.widget<Text>(find.byKey(const Key('tower_event_chance'))).data,
-        '${(view.chance! * 100).round()}%');
+      tester.widget<Text>(find.byKey(const Key('tower_event_chance'))).data,
+      '${(view.chance! * 100).round()}%',
+    );
     expect(find.textContaining('${view.dc}', findRichText: true), findsWidgets);
-    expect(find.textContaining('floor ${view.fallTo}', findRichText: true),
-        findsOneWidget);
+    expect(
+      find.textContaining('floor ${view.fallTo}', findRichText: true),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('a full bag drinks the potion: the card says so, an open bag not',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final (seed, floor) = floorWith(TowerEventKind.test);
-    final view = towerEventOf(run(seed, floor), data)!;
-    await tester.pumpWidget(host(TowerEventCard(view)));
-    await tester.pump();
-    expect(find.textContaining('Your bag is full', findRichText: true),
-        findsNothing);
-    await tester.pumpWidget(host(TowerEventCard(view, bagFull: true)));
-    await tester.pump();
-    expect(find.textContaining('Your bag is full', findRichText: true),
-        findsOneWidget);
-  });
+  testWidgets(
+    'a full bag drinks the potion: the card says so, an open bag not',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final (seed, floor) = floorWith(TowerEventKind.test);
+      final view = towerEventOf(run(seed, floor), data)!;
+      await tester.pumpWidget(host(TowerEventCard(view)));
+      await tester.pump();
+      expect(
+        find.textContaining('Your bag is full', findRichText: true),
+        findsNothing,
+      );
+      await tester.pumpWidget(host(TowerEventCard(view, bagFull: true)));
+      await tester.pump();
+      expect(
+        find.textContaining('Your bag is full', findRichText: true),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('a rival shows its rounds and its landing', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -85,75 +96,112 @@ void main() {
     await tester.pumpWidget(host(TowerEventCard(view)));
     await tester.pump();
     expect(find.byKey(const Key('tower_event_rival')), findsOneWidget);
-    expect(find.textContaining('${view.rounds} rounds', findRichText: true),
-        findsOneWidget);
-    expect(find.textContaining('floor ${view.landsOn}', findRichText: true),
-        findsOneWidget);
+    expect(
+      find.textContaining('${view.rounds} rounds', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('floor ${view.landsOn}', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.textContaining('no skip', findRichText: true), findsOneWidget);
   });
 
   testWidgets('the result line says how the last event ended', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester.pumpWidget(host(const TowerEventResultLine(TowerEventResult(
-        kind: TowerEventKind.test,
-        roll: 6,
-        total: 9,
-        passed: false,
-        from: 14,
-        to: 12))));
+    await tester.pumpWidget(
+      host(
+        const TowerEventResultLine(
+          TowerEventResult(
+            kind: TowerEventKind.test,
+            roll: 6,
+            total: 9,
+            passed: false,
+            from: 14,
+            to: 12,
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('You fall from floor 14 to floor 12'), findsOneWidget);
     expect(find.text('You roll 6, total 9 against 12.'), findsOneWidget);
-    await tester.pumpWidget(host(const TowerEventResultLine(TowerEventResult(
-        kind: TowerEventKind.test,
-        roll: 2,
-        total: 7,
-        passed: false,
-        from: 12,
-        to: 12))));
+    await tester.pumpWidget(
+      host(
+        const TowerEventResultLine(
+          TowerEventResult(
+            kind: TowerEventKind.test,
+            roll: 2,
+            total: 7,
+            passed: false,
+            from: 12,
+            to: 12,
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.text('You slip on floor 12: climb it again'), findsOneWidget);
     expect(find.text('You roll 2, total 7 against 11.'), findsOneWidget);
     // The slip wears the fall mark, never the pass check.
     expect(find.byIcon(Icons.south), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
-    await tester.pumpWidget(host(const TowerEventResultLine(TowerEventResult(
-        kind: TowerEventKind.rival, passed: true, from: 16, to: 18))));
+    await tester.pumpWidget(
+      host(
+        const TowerEventResultLine(
+          TowerEventResult(
+            kind: TowerEventKind.rival,
+            passed: true,
+            from: 16,
+            to: 18,
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.textContaining('floor 17 is skipped'), findsOneWidget);
   });
 
-  testWidgets('the floor screen shows a rival, and nothing when events are off',
-      (tester) async {
-    final (seed, floor) = floorWith(TowerEventKind.rival);
-    for (final on in [true, false]) {
-      SharedPreferences.resetStatic();
-      SharedPreferences.setMockInitialValues({
-        'tower_run_v1':
-            jsonEncode(run(seed, floor).copyWith(events: on ? 1 : 0).toJson()),
-      });
-      usePhone(tester, const Size(400, 1400));
-      final container = ProviderContainer(overrides: [
-        towerDataProvider.overrideWith((ref) async => data),
-      ]);
-      addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: TowerFloorScreen()),
-      ));
-      for (var i = 0; i < 30; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.byKey(const Key('tower_event_rival')),
+  testWidgets(
+    'the floor screen shows a rival, and nothing when events are off',
+    (tester) async {
+      final (seed, floor) = floorWith(TowerEventKind.rival);
+      for (final on in [true, false]) {
+        SharedPreferences.resetStatic();
+        SharedPreferences.setMockInitialValues({
+          'tower_run_v1': jsonEncode(
+            run(seed, floor).copyWith(events: on ? 1 : 0).toJson(),
+          ),
+        });
+        usePhone(tester, const Size(400, 1400));
+        final container = ProviderContainer(
+          overrides: [towerDataProvider.overrideWith((ref) async => data)],
+        );
+        addTearDown(container.dispose);
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: const MaterialApp(home: TowerFloorScreen()),
+          ),
+        );
+        for (var i = 0; i < 30; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(
+          find.byKey(const Key('tower_event_rival')),
           on ? findsOneWidget : findsNothing,
-          reason: 'events ${on ? 'on' : 'off'}');
-    }
-  });
+          reason: 'events ${on ? 'on' : 'off'}',
+        );
+      }
+    },
+  );
 
-  testWidgets('a shortcut is offered before the fight and chosen once',
-      (tester) async {
+  testWidgets('a shortcut is offered before the fight and chosen once', (
+    tester,
+  ) async {
     // The card reads the preferences when it is pumped: the mock first, as
     // the file's other tests do (it was set only further down, which made
     // shard 3 fail now and then).
@@ -166,11 +214,13 @@ void main() {
     expect(find.byKey(const Key('tower_event_shortcut')), findsOneWidget);
     expect(find.byKey(const Key('tower_shortcut_take')), findsNothing);
     expect(
-        find.textContaining('land on floor ${view.landsOn}',
-            findRichText: true),
-        findsOneWidget);
-    expect(find.textContaining('The climb ends here', findRichText: true),
-        findsOneWidget);
+      find.textContaining('land on floor ${view.landsOn}', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('The climb ends here', findRichText: true),
+      findsOneWidget,
+    );
 
     for (final take in [true, false]) {
       SharedPreferences.resetStatic();
@@ -178,14 +228,16 @@ void main() {
         'tower_run_v1': jsonEncode(run(seed, floor).toJson()),
       });
       usePhone(tester, const Size(400, 1600));
-      final container = ProviderContainer(overrides: [
-        towerDataProvider.overrideWith((ref) async => data),
-      ]);
+      final container = ProviderContainer(
+        overrides: [towerDataProvider.overrideWith((ref) async => data)],
+      );
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: TowerFloorScreen()),
-      ));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: TowerFloorScreen()),
+        ),
+      );
       Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
 
       await settle();
@@ -193,13 +245,18 @@ void main() {
       // The choice comes first: no fight button until it is made.
       expect(find.byKey(const Key('tower_event_shortcut')), findsOneWidget);
       expect(find.byKey(const Key('tower_fight')), findsNothing);
-      await tester.tap(find
-          .byKey(Key(take ? 'tower_shortcut_take' : 'tower_shortcut_decline')));
+      await tester.tap(
+        find.byKey(
+          Key(take ? 'tower_shortcut_take' : 'tower_shortcut_decline'),
+        ),
+      );
       await settle();
       expect(find.byKey(const Key('tower_fight')), findsOneWidget);
       expect(find.byKey(const Key('tower_event_shortcut')), findsNothing);
-      expect(find.byKey(const Key('tower_event_shortcut_taken')),
-          take ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const Key('tower_event_shortcut_taken')),
+        take ? findsOneWidget : findsNothing,
+      );
       expect(container.read(towerProvider).value!.run!.shortcut, take);
     }
   });

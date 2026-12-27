@@ -16,24 +16,24 @@ import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/ship_cutaway.dart';
+
 import 'support/pump.dart';
 
 ShipState _eel({int level = 1}) => ShipState(
-      hull: 100,
-      maxHull: 100,
-      layers: 0,
-      rooms: {
-        for (final room in ShipRoom.values) room: RoomState(level: level),
-      },
-      weapons: const [
-        ShipWeapon(
-            id: 'ballista',
-            name: 'Ballista',
-            nameFr: 'Baliste',
-            damage: 12,
-            chargeTurns: 1),
-      ],
-    );
+  hull: 100,
+  maxHull: 100,
+  layers: 0,
+  rooms: {for (final room in ShipRoom.values) room: RoomState(level: level)},
+  weapons: const [
+    ShipWeapon(
+      id: 'ballista',
+      name: 'Ballista',
+      nameFr: 'Baliste',
+      damage: 12,
+      chargeTurns: 1,
+    ),
+  ],
+);
 
 ShipState _enemy({int maxHull = 80, int? hull}) {
   final ship = buildEnemyShip({
@@ -70,9 +70,13 @@ void main() {
     expect(ShipCutaway.forEnemy('void_barge', _enemy()).id, 'void_barge');
     expect(ShipCutaway.forEnemy(null, _enemy(maxHull: 60)).id, 'raider_skiff');
     expect(
-        ShipCutaway.forEnemy('ghost', _enemy(maxHull: 80)).id, 'corsair_brig');
-    expect(ShipCutaway.forEnemy(null, _enemy(maxHull: 95)).id,
-        'inquisition_cutter');
+      ShipCutaway.forEnemy('ghost', _enemy(maxHull: 80)).id,
+      'corsair_brig',
+    );
+    expect(
+      ShipCutaway.forEnemy(null, _enemy(maxHull: 95)).id,
+      'inquisition_cutter',
+    );
     expect(ShipCutaway.forEnemy(null, _enemy(maxHull: 200)).id, 'void_barge');
   });
 
@@ -94,40 +98,43 @@ void main() {
     }
   });
 
-  testWidgets('the panel draws both ships and puts each room on its room',
-      (tester) async {
+  testWidgets('the panel draws both ships and puts each room on its room', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 2000));
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: ShipBattlePanel(
-            player: _eel(level: 2),
-            enemy: _enemy(maxHull: 140, hull: 60),
-            shipName: 'The Rusty Eel',
-            enemyName: 'Void Barge',
-            enemyShipId: 'void_barge',
-            crew: const [
-              ShipCrew(
-                id: 'player',
-                name: 'Ada',
-                strength: 3,
-                dexterity: 3,
-                constitution: 3,
-                wisdom: 3,
-                health: 50,
-                maxHealth: 50,
-                isPlayer: true,
-              ),
-            ],
-            foresight: false,
-            random: Random(4),
-            rules: const ShipBattleRules(seaEvents: false),
-            onFinished: (_) {},
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: ShipBattlePanel(
+              player: _eel(level: 2),
+              enemy: _enemy(maxHull: 140, hull: 60),
+              shipName: 'The Rusty Eel',
+              enemyName: 'Void Barge',
+              enemyShipId: 'void_barge',
+              crew: const [
+                ShipCrew(
+                  id: 'player',
+                  name: 'Ada',
+                  strength: 3,
+                  dexterity: 3,
+                  constitution: 3,
+                  wisdom: 3,
+                  health: 50,
+                  maxHealth: 50,
+                  isPlayer: true,
+                ),
+              ],
+              foresight: false,
+              random: Random(4),
+              rules: const ShipBattleRules(seaEvents: false),
+              onFinished: (_) {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
 
     // From above: the Eel's look by her refit, the enemy's by its id,
@@ -161,8 +168,10 @@ void main() {
     }
     // The enemy above, the Eel below.
     expect(
-        tester.getRect(find.byKey(const Key('ship_hull_enemy'))).bottom,
-        lessThanOrEqualTo(
-            tester.getRect(find.byKey(const Key('ship_hull_eel'))).top));
+      tester.getRect(find.byKey(const Key('ship_hull_enemy'))).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.byKey(const Key('ship_hull_eel'))).top,
+      ),
+    );
   });
 }

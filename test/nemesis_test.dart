@@ -19,6 +19,7 @@ import 'package:narrative_data_app/data/rival_hunters.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -48,9 +49,9 @@ void main() {
       expect(nemesisCandidate(state, data), 'dominion');
       // Too weak to hunt: the Mire at 20.
       expect(
-          nemesisCandidate(
-              at({'mire': -40}).copyWith(power: {'mire': 20}), data),
-          '');
+        nemesisCandidate(at({'mire': -40}).copyWith(power: {'mire': 20}), data),
+        '',
+      );
       // Resented is not enough.
       expect(nemesisCandidate(at({'dominion': -20}), data), '');
     });
@@ -77,11 +78,12 @@ void main() {
       final roads = [
         for (var i = 0; i < 400; i++)
           maybeRivalHunter(
-              politics: state,
-              data: data,
-              enemies: enemies,
-              chapter: 3,
-              random: Random(i)),
+            politics: state,
+            data: data,
+            enemies: enemies,
+            chapter: 3,
+            random: Random(i),
+          ),
       ].whereType<List<StoryNode>>();
       expect(roads, isNotEmpty);
       for (final road in roads) {
@@ -101,32 +103,43 @@ void main() {
 
     test('at war, it takes your patron\'s places first', () {
       final geography = Geography.parse(
-          geography: _table('geography'), biomes: _table('biomes'));
+        geography: _table('geography'),
+        biomes: _table('biomes'),
+      );
       // Friendly with the Compact (the patron), the Dominion the nemesis,
       // the two Hostile (step 3), the Compact weak.
       var state = at({'compact': 30, 'dominion': -40}).copyWith(
-          power: {'compact': 30},
-          helped: ['compact', 'dominion'],
-          relationSteps: {relationKey('dominion', 'compact'): 3});
+        power: {'compact': 30},
+        helped: ['compact', 'dominion'],
+        relationSteps: {relationKey('dominion', 'compact'): 3},
+      );
       state = updateNemesis(state, data, chapter: 3);
       expect(state.nemesis, 'dominion');
-      final turn = territoryTurn(state,
-          data: data, geography: Geography.empty, chapter: 3);
+      final turn = territoryTurn(
+        state,
+        data: data,
+        geography: Geography.empty,
+        chapter: 3,
+      );
       expect(turn.changes, isEmpty); // No map, nothing to take.
-      final war =
-          territoryTurn(state, data: data, geography: geography, chapter: 3)
-              .changes
-              .where((c) => c.cause == 'war')
-              .single;
+      final war = territoryTurn(
+        state,
+        data: data,
+        geography: geography,
+        chapter: 3,
+      ).changes.where((c) => c.cause == 'war').single;
       expect(war.to, 'dominion');
       expect(war.from, 'compact');
     });
 
     test('the nemesis is saved', () {
-      final state = PoliticsState.empty
-          .copyWith(nemesis: 'mire', nemesisCooldown: {'crows': 5});
+      final state = PoliticsState.empty.copyWith(
+        nemesis: 'mire',
+        nemesisCooldown: {'crows': 5},
+      );
       final back = PoliticsState.fromJson(
-          jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>,
+      );
       expect(back.nemesis, 'mire');
       expect(back.nemesisCooldown, {'crows': 5});
     });
@@ -144,7 +157,9 @@ void main() {
         for (var i = 0; i < 400; i++) neutralHuntedSide(0, Random(i)),
       ];
       expect(
-          sides.where((s) => s == 'Good').length, inInclusiveRange(150, 250));
+        sides.where((s) => s == 'Good').length,
+        inInclusiveRange(150, 250),
+      );
       final leaning = [
         for (var i = 0; i < 400; i++) neutralHuntedSide(15, Random(i)),
       ];
@@ -158,61 +173,81 @@ void main() {
         'masked_penitent',
       ]) {
         expect((enemies[id] as Map)['hunterAlignment'], 'Evil', reason: id);
-        expect((enemies[id] as Map)['alignment'] as num, greaterThan(19),
-            reason: '$id reads Good');
+        expect(
+          (enemies[id] as Map)['alignment'] as num,
+          greaterThan(19),
+          reason: '$id reads Good',
+        );
       }
       for (final id in [
         'cultist_acolyte',
         'hollow_court_zealot',
-        'void_hound'
+        'void_hound',
       ]) {
         final enemy = enemies[id] as Map<String, dynamic>;
         expect(enemy['hunterAlignment'], 'Good', reason: id);
-        expect(enemy['alignment'] as num, inInclusiveRange(-35, -25),
-            reason: id);
+        expect(
+          enemy['alignment'] as num,
+          inInclusiveRange(-35, -25),
+          reason: id,
+        );
         expect(enemy['battleCry'], isNotEmpty, reason: id);
         expect(enemy['battleCry_fr'], isNotEmpty, reason: id);
         // Still met on the roads as ever.
         expect(isHunterEnemy(enemy), isFalse, reason: id);
       }
       // The Inquisition soldier stays a clan hunter only.
-      expect((enemies['inquisition_soldier'] as Map)['hunterAlignment'] ?? '',
-          isEmpty);
-      expect(isHunterEnemy(enemies['angel_sentinel'] as Map<String, dynamic>),
-          isTrue);
-      // Each comes from its own chapter.
-      expect(hunterPoolFor(enemies: enemies, side: 'Good', chapter: 2),
-          isNot(contains('cultist_acolyte')));
       expect(
-          hunterPoolFor(enemies: enemies, side: 'Good', chapter: 5),
-          containsAll(
-              ['cultist_acolyte', 'void_hound', 'hollow_court_zealot']));
-      expect(hunterPoolFor(enemies: enemies, side: 'Evil', chapter: 5),
-          containsAll(['vigil_spearman_halvard', 'masked_penitent']));
+        (enemies['inquisition_soldier'] as Map)['hunterAlignment'] ?? '',
+        isEmpty,
+      );
+      expect(
+        isHunterEnemy(enemies['angel_sentinel'] as Map<String, dynamic>),
+        isTrue,
+      );
+      // Each comes from its own chapter.
+      expect(
+        hunterPoolFor(enemies: enemies, side: 'Good', chapter: 2),
+        isNot(contains('cultist_acolyte')),
+      );
+      expect(
+        hunterPoolFor(enemies: enemies, side: 'Good', chapter: 5),
+        containsAll(['cultist_acolyte', 'void_hound', 'hollow_court_zealot']),
+      );
+      expect(
+        hunterPoolFor(enemies: enemies, side: 'Evil', chapter: 5),
+        containsAll(['vigil_spearman_halvard', 'masked_penitent']),
+      );
     });
 
     test('their ambush lines are Narrative\'s, with the cry', () {
       for (var i = 0; i < 40; i++) {
         final node = buildHunterAmbushNode(
-            enemies: {'cultist_acolyte': enemies['cultist_acolyte']},
-            side: 'Good',
-            chapter: 4,
-            random: Random(i))!;
+          enemies: {'cultist_acolyte': enemies['cultist_acolyte']},
+          side: 'Good',
+          chapter: 4,
+          random: Random(i),
+        )!;
         expect(node.description, contains('kept your hands clean'));
         expect(node.description, contains('The tear is kind'));
         expect(node.descriptionFr, contains('mains propres'));
       }
-      final neutral = buildHunterAmbushNode(enemies: {
-        'vigil_spearman_halvard': enemies['vigil_spearman_halvard']
-      }, side: 'Evil', chapter: 4, random: Random(1), neutral: true)!;
+      final neutral = buildHunterAmbushNode(
+        enemies: {'vigil_spearman_halvard': enemies['vigil_spearman_halvard']},
+        side: 'Evil',
+        chapter: 4,
+        random: Random(1),
+        neutral: true,
+      )!;
       expect(neutral.description, contains('You have not chosen'));
       expect(neutral.contextNote, contains('not chosen a side'));
       // The angels keep their own words.
       final angel = buildHunterAmbushNode(
-          enemies: {'angel_sentinel': enemies['angel_sentinel']},
-          side: 'Evil',
-          chapter: 4,
-          random: Random(1))!;
+        enemies: {'angel_sentinel': enemies['angel_sentinel']},
+        side: 'Evil',
+        chapter: 4,
+        random: Random(1),
+      )!;
       expect(angel.description, isNot(contains('{name}')));
       expect(angel.contextNote, contains('Choir'));
     });
@@ -221,12 +256,13 @@ void main() {
       var ambushes = 0;
       for (var i = 0; i < 2000; i++) {
         final event = maybeAlignmentEvent(
-            alignmentScore: 0,
-            activeQuestIds: const [],
-            completedQuestIds: const [],
-            enemies: enemies,
-            chapter: 4,
-            random: Random(i));
+          alignmentScore: 0,
+          activeQuestIds: const [],
+          completedQuestIds: const [],
+          enemies: enemies,
+          chapter: 4,
+          random: Random(i),
+        );
         if (event != null && isHunterAmbushChain(event)) ambushes++;
       }
       // About 2%.
@@ -237,33 +273,36 @@ void main() {
   test('in the simulator, the hunters a run', () {
     final runs = int.tryParse(Platform.environment['HUNT_RUNS'] ?? '');
     if (runs == null) return;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
-    final summaries = simulatePlaythroughs(story,
-        tables: tables,
-        gameConfig: _table('game_config'),
-        plan: [
-          for (var i = 0; i < runs; i++)
-            (
-              strategy: SimStrategy.values[i % 4],
-              raceId: null,
-              professionId: null
-            ),
-        ],
-        seed: 17);
+    final summaries = simulatePlaythroughs(
+      story,
+      tables: tables,
+      gameConfig: _table('game_config'),
+      plan: [
+        for (var i = 0; i < runs; i++)
+          (
+            strategy: SimStrategy.values[i % 4],
+            raceId: null,
+            professionId: null,
+          ),
+      ],
+      seed: 17,
+    );
     final bands = <String, List<num>>{};
     for (final r in summaries) {
       final a = r.finalAlignment.abs();
       final band = a < 20
           ? 'Neutral (under ±20)'
           : a < 50
-              ? 'Leaning (±20 to ±49)'
-              : 'Strong (±50 and past)';
+          ? 'Leaning (±20 to ±49)'
+          : 'Strong (±50 and past)';
       final b = bands.putIfAbsent(band, () => [0, 0, 0, 0, 0, 0, 0]);
       int count(String kind) => r.roads.where((x) => x.kind == kind).length;
       b[0] += 1;

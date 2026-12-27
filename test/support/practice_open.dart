@@ -25,9 +25,9 @@ String? practiceStepOnScreen() {
     final key = w.key;
     return key is ValueKey<String> && key.value.startsWith('practice_step_');
   }).evaluate()) {
-    return (e.widget.key! as ValueKey<String>)
-        .value
-        .substring('practice_step_'.length);
+    return (e.widget.key! as ValueKey<String>).value.substring(
+      'practice_step_'.length,
+    );
   }
   return null;
 }
@@ -36,28 +36,41 @@ String? practiceStepOnScreen() {
 /// fight's dice, dodges and critical blows come from a fixed seed.
 Future<void> openPractice(WidgetTester tester, String calling) async {
   await tester.runAsync(loadAppFonts);
-  SharedPreferences.setMockInitialValues(
-      {'combat_dice_speed': 'quad', 'app_language': 'en'});
+  SharedPreferences.setMockInitialValues({
+    'combat_dice_speed': 'quad',
+    'app_language': 'en',
+  });
   practiceOfferOverride = true;
   addTearDown(() => practiceOfferOverride = null);
   usePhone(tester, const Size(384, 832), bars: (24, 48));
-  await tester.pumpWidget(ProviderScope(overrides: [
-    fightRandomProvider.overrideWithValue(() => Random(7)),
-  ], child: const MyApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
   final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
-  nav.push(MaterialPageRoute<void>(
+  nav.push(
+    MaterialPageRoute<void>(
       builder: (_) => Scaffold(
-            body: Consumer(
-                builder: (context, ref, _) => Center(
-                      child: TextButton(
-                        key: const Key('host'),
-                        onPressed: () => offerTowerPractice(context, ref,
-                            raceId: 'human', calling: calling),
-                        child: const Text('host'),
-                      ),
-                    )),
-          )));
+        body: Consumer(
+          builder: (context, ref, _) => Center(
+            child: TextButton(
+              key: const Key('host'),
+              onPressed: () => offerTowerPractice(
+                context,
+                ref,
+                raceId: 'human',
+                calling: calling,
+              ),
+              child: const Text('host'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.byKey(const Key('host')));
   await settle(tester);
@@ -86,8 +99,9 @@ Future<bool> practicePress(WidgetTester tester, {bool rerolls = false}) async {
   var confirmed = false;
   for (final words in order) {
     final button = find.ancestor(
-        of: words,
-        matching: find.byWidgetPredicate((b) => b is ButtonStyleButton));
+      of: words,
+      matching: find.byWidgetPredicate((b) => b is ButtonStyleButton),
+    );
     if (button.evaluate().isEmpty) continue;
     final onPressed = tester.widget<ButtonStyleButton>(button.first).onPressed;
     if (onPressed == null) continue;

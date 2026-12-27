@@ -25,24 +25,26 @@ void main() {
   setUp(() => towerArrivalWeatherStays = true);
   tearDown(() => towerArrivalWeatherStays = false);
 
-  testWidgets('the arrival, then the event\'s card, then its choice',
-      (tester) async {
+  testWidgets('the arrival, then the event\'s card, then its choice', (
+    tester,
+  ) async {
     // The first landing of each kind that asks a choice, from the bot's climbs.
     final found = <TowerEventKind, TowerRun>{};
     for (var seed = 1; seed <= 60 && found.length < 4; seed++) {
       playTowerRun(
-          seed: seed,
-          data: data,
-          professionId: 'warrior',
-          onTable: (run, i) {
-            final next = towerPick(run, data, i);
-            final step = towerLandingStepOf(next, data);
-            if (step != TowerLandingStep.event &&
-                step != TowerLandingStep.store) {
-              return;
-            }
-            found.putIfAbsent(towerEventOf(next, data)!.kind!, () => next);
-          });
+        seed: seed,
+        data: data,
+        professionId: 'warrior',
+        onTable: (run, i) {
+          final next = towerPick(run, data, i);
+          final step = towerLandingStepOf(next, data);
+          if (step != TowerLandingStep.event &&
+              step != TowerLandingStep.store) {
+            return;
+          }
+          found.putIfAbsent(towerEventOf(next, data)!.kind!, () => next);
+        },
+      );
     }
     expect(found.keys.toSet(), {
       TowerEventKind.shortcut,
@@ -61,9 +63,12 @@ void main() {
         towerRunPrefsKey: jsonEncode(run.toJson()),
         'tutorial_enabled': false,
       });
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: ValueKey(kind),
-          child: const MaterialApp(home: TowerFloorScreen())));
+          child: const MaterialApp(home: TowerFloorScreen()),
+        ),
+      );
       // From the very first frame, never two at once.
       for (var i = 0; i < 40 && arrival.evaluate().isEmpty; i++) {
         await settleRounds(tester, rounds: 1, realMs: 20);

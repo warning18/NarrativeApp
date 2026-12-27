@@ -54,7 +54,10 @@ extension _SimFightEnemyTurn on _SimFight {
             // Only people and beasts break (foe_kind.dart).
             (!on('kinds') || canWaver(e.data)) &&
             wavers(
-                health: e.health, maxHealth: e.maxHealth, presence: presence) &&
+              health: e.health,
+              maxHealth: e.maxHealth,
+              presence: presence,
+            ) &&
             random.nextDouble() < moraleFleeChance) {
           e.health = 0;
           fled++;
@@ -170,12 +173,16 @@ extension _SimFightEnemyTurn on _SimFight {
     if (condition == BattlefieldCondition.cramped) {
       final living = [
         for (final e in ens)
-          if (e.isAlive) e
+          if (e.isAlive) e,
       ];
       if (living.length > crampedMaxActingEnemies) {
         final from = rounds % living.length;
-        heldBack.addAll([...living.skip(from), ...living.take(from)]
-            .skip(crampedMaxActingEnemies));
+        heldBack.addAll(
+          [
+            ...living.skip(from),
+            ...living.take(from),
+          ].skip(crampedMaxActingEnemies),
+        );
       }
     }
     for (final e in ens) {
@@ -188,8 +195,10 @@ extension _SimFightEnemyTurn on _SimFight {
         e.health = max(0, e.health - ePoison);
         // The Moss Choir: the Rot heals the rogue a share of what it takes.
         if (mods.rotHealShare > 0 && has(Spec.feverBlade)) {
-          c.currentHealth = min(c.maxHealth,
-              c.currentHealth + (ePoison * mods.rotHealShare).round());
+          c.currentHealth = min(
+            c.maxHealth,
+            c.currentHealth + (ePoison * mods.rotHealShare).round(),
+          );
         }
         if (!e.isAlive) continue;
         phasesEntered += e.advancePhases();
@@ -198,9 +207,11 @@ extension _SimFightEnemyTurn on _SimFight {
       e.statusEffects = rime
           ? rimeDecay(e.statusEffects, resists: e.resistsStacks)
           : decayStacks(e.statusEffects);
-      final eBurn =
-          nextTickFor(e.statusEffects, StatusEffectType.burn, sky: weather)
-              .amount;
+      final eBurn = nextTickFor(
+        e.statusEffects,
+        StatusEffectType.burn,
+        sky: weather,
+      ).amount;
       if (eBurn > 0) {
         e.health = max(0, e.health - eBurn);
         if (!e.isAlive) continue;
@@ -224,7 +235,8 @@ extension _SimFightEnemyTurn on _SimFight {
       }
       final held = e.charged;
       e.charged = null;
-      final move = held ??
+      final move =
+          held ??
           plannedMove ??
           (foeRealDice
               ? rollFoeDie(
@@ -273,8 +285,8 @@ extension _SimFightEnemyTurn on _SimFight {
           case EnemyIntent.rally:
             for (final other in ens) {
               if (!other.isAlive || other.rallies >= maxRallyStacks) continue;
-              other.damage =
-                  (other.damage * (1 + move.rallyPercent / 100)).round();
+              other.damage = (other.damage * (1 + move.rallyPercent / 100))
+                  .round();
               other.rallies++;
             }
           // A Hex, a Silence or a Curse (v1.182) on the hero's die, as the
@@ -286,8 +298,11 @@ extension _SimFightEnemyTurn on _SimFight {
               case DiceTamper.silence:
                 silencePending = true;
               case DiceTamper.curse:
-                final index =
-                    curseTargetFace(c.diceFaces.length, cursedFaces, random);
+                final index = curseTargetFace(
+                  c.diceFaces.length,
+                  cursedFaces,
+                  random,
+                );
                 if (index == null) break;
                 if (emberCharges > 0) {
                   emberCharges--;
@@ -317,16 +332,18 @@ extension _SimFightEnemyTurn on _SimFight {
         final keeper = guardian;
         if (heroGuards) {
           if (guardianTakesBlow(
-              guardianStanding: !c.isKnockedOut,
-              guardianBlock: block,
-              aimedAtGuardian: struck == null)) {
+            guardianStanding: !c.isKnockedOut,
+            guardianBlock: block,
+            aimedAtGuardian: struck == null,
+          )) {
             struck = null;
           }
         } else if (keeper != null &&
             guardianTakesBlow(
-                guardianStanding: !keeper.isKnockedOut,
-                guardianBlock: keeper.block,
-                aimedAtGuardian: identical(struck, keeper))) {
+              guardianStanding: !keeper.isKnockedOut,
+              guardianBlock: keeper.block,
+              aimedAtGuardian: identical(struck, keeper),
+            )) {
           struck = keeper;
         }
       }
@@ -401,14 +418,18 @@ extension _SimFightEnemyTurn on _SimFight {
       // affliction past their Wisdom; knocked out at 0, the fight goes on.
       if (struck != null) {
         final a = struck;
-        final dodged = random.nextDouble() * 100 <
-            dodgeChanceFor(a.dexterity,
-                perception: a.perception, professionId: a.professionId);
+        final dodged =
+            random.nextDouble() * 100 <
+            dodgeChanceFor(
+              a.dexterity,
+              perception: a.perception,
+              professionId: a.professionId,
+            );
         var taken = dodged
             ? 0
             : armourMeter
-                ? max(0, moveDamage - armourMeterFlatCut(a.armor))
-                : max(0, moveDamage - a.block - a.armor);
+            ? max(0, moveDamage - armourMeterFlatCut(a.armor))
+            : max(0, moveDamage - a.block - a.armor);
         if (armourMeter && taken > 0) {
           final soak = armourMeterSoak(taken, a.meter);
           taken = soak.damage;
@@ -417,63 +438,78 @@ extension _SimFightEnemyTurn on _SimFight {
         a.block = 0;
         a.currentHealth = max(0, a.currentHealth - taken);
         if (!dodged && !a.isKnockedOut) {
-          a.statusEffects = burnAfterFoeBlow(a.statusEffects,
-              skillId: move.skillId,
-              element: move.element,
-              skill: skills[move.skillId] as Map<String, dynamic>?,
-              foeDamage: e.damage,
-              dealt: taken);
+          a.statusEffects = burnAfterFoeBlow(
+            a.statusEffects,
+            skillId: move.skillId,
+            element: move.element,
+            skill: skills[move.skillId] as Map<String, dynamic>?,
+            foeDamage: e.damage,
+            dealt: taken,
+          );
           final hit = move.skillId.isEmpty ? 'None' : move.element;
-          final stacked = stackAfterHit(a.statusEffects, hit,
-              landed: taken,
-              power: stackPowerOf(
-                  skills[move.skillId] as Map<String, dynamic>?, hit),
-              sky: weather,
-              strikerBase: e.damage,
-              roll: random.nextDouble);
+          final stacked = stackAfterHit(
+            a.statusEffects,
+            hit,
+            landed: taken,
+            power: stackPowerOf(
+              skills[move.skillId] as Map<String, dynamic>?,
+              hit,
+            ),
+            sky: weather,
+            strikerBase: e.damage,
+            roll: random.nextDouble,
+          );
           a.statusEffects = stacked.effects;
           if (stacked.bonus > 0) {
             a.currentHealth = max(0, a.currentHealth - stacked.bonus);
           }
         }
-        final inflicted = move.inflictedStatus ??
+        final inflicted =
+            move.inflictedStatus ??
             (e.has(EnemyAffix.venomous) ? venomousPoison : null);
         if (!dodged && inflicted != null && !a.isKnockedOut) {
           a.statusEffects = applyStatusEffect(
-              a.statusEffects, applyWisdomResistance(inflicted, a.wisdom));
+            a.statusEffects,
+            applyWisdomResistance(inflicted, a.wisdom),
+          );
         }
         e.statusEffects = tickStatusEffects(e.statusEffects);
         continue;
       }
       final parry = on('parry') ? e.parryBlock : 0;
       // The Briar Guard can't dodge (the draw is made all the same).
-      final dodged = random.nextDouble() * 100 <
-              dodgeChanceFor(c.dexterity,
-                      perception: c.perception, professionId: c.professionId) +
+      final dodged =
+          random.nextDouble() * 100 <
+              dodgeChanceFor(
+                    c.dexterity,
+                    perception: c.perception,
+                    professionId: c.professionId,
+                  ) +
                   gear.dodgeChance &&
           !has(Spec.briarGuard);
       var taken = dodged
           ? 0
           : armourMeter
-              // The meter (armour_meter.dart): after the parry and the
-              // element's resist, before the Perception half-block.
-              ? max(
-                  0,
-                  moveDamage -
-                      parry -
-                      armourMeterFlatCut(
-                          c.armor(items, itemSets: itemSets) + s.armor) -
-                      c.elementalResist(items, move.element),
-                )
-              : max(
-                  0,
-                  moveDamage -
-                      parry -
-                      block -
-                      c.armor(items, itemSets: itemSets) -
-                      s.armor -
-                      c.elementalResist(items, move.element),
-                );
+          // The meter (armour_meter.dart): after the parry and the
+          // element's resist, before the Perception half-block.
+          ? max(
+              0,
+              moveDamage -
+                  parry -
+                  armourMeterFlatCut(
+                    c.armor(items, itemSets: itemSets) + s.armor,
+                  ) -
+                  c.elementalResist(items, move.element),
+            )
+          : max(
+              0,
+              moveDamage -
+                  parry -
+                  block -
+                  c.armor(items, itemSets: itemSets) -
+                  s.armor -
+                  c.elementalResist(items, move.element),
+            );
       if (armourMeter && taken > 0) {
         // The Standfast: no blow drains more than half the meter.
         final soak = has(Spec.standfast)
@@ -502,8 +538,11 @@ extension _SimFightEnemyTurn on _SimFight {
         }
       }
       // A warrior's Perception blocks half a blow now and then.
-      final blockChance =
-          blockChanceWith(c.professionId, c.perception, gear.blockChance);
+      final blockChance = blockChanceWith(
+        c.professionId,
+        c.perception,
+        gear.blockChance,
+      );
       if (taken > 0 &&
           blockChance > 0 &&
           random.nextDouble() * 100 < blockChance) {
@@ -545,13 +584,15 @@ extension _SimFightEnemyTurn on _SimFight {
         phasesEntered += e.advancePhases();
       }
       // A guard sign bites back while the Defend face's block holds.
-      final retaliation =
-          guardArmed && !dodged && block > 0 ? s.guardRetaliate : 0;
+      final retaliation = guardArmed && !dodged && block > 0
+          ? s.guardRetaliate
+          : 0;
       recap?.hit(
-          foe: ens.indexOf(e),
-          skill: move.skillId,
-          damage: min(taken, c.currentHealth),
-          round: rounds);
+        foe: ens.indexOf(e),
+        skill: move.skillId,
+        damage: min(taken, c.currentHealth),
+        round: rounds,
+      );
       c.currentHealth = max(0, c.currentHealth - taken);
       // A parry that stopped the blow outright answers it.
       if (parry > 0 && !dodged && parryStopsBlow(moveDamage, parry)) {
@@ -568,30 +609,39 @@ extension _SimFightEnemyTurn on _SimFight {
       // A Venomous foe's plain blow poisons, unless a parry stopped it
       // outright.
       if (!dodged && !c.isKnockedOut) {
-        c.statusEffects = burnAfterFoeBlow(c.statusEffects,
-            skillId: move.skillId,
-            element: move.element,
-            skill: skills[move.skillId] as Map<String, dynamic>?,
-            foeDamage: e.damage,
-            dealt: taken);
+        c.statusEffects = burnAfterFoeBlow(
+          c.statusEffects,
+          skillId: move.skillId,
+          element: move.element,
+          skill: skills[move.skillId] as Map<String, dynamic>?,
+          foeDamage: e.damage,
+          dealt: taken,
+        );
         final hit = move.skillId.isEmpty ? 'None' : move.element;
-        final stacked = stackAfterHit(c.statusEffects, hit,
-            landed: taken,
-            power: stackPowerOf(
-                skills[move.skillId] as Map<String, dynamic>?, hit),
-            sky: weather,
-            strikerBase: e.damage,
-            roll: random.nextDouble);
+        final stacked = stackAfterHit(
+          c.statusEffects,
+          hit,
+          landed: taken,
+          power: stackPowerOf(
+            skills[move.skillId] as Map<String, dynamic>?,
+            hit,
+          ),
+          sky: weather,
+          strikerBase: e.damage,
+          roll: random.nextDouble,
+        );
         c.statusEffects = stacked.effects;
         if (stacked.bonus > 0) {
-          final sigil = sigilHoldsShatter &&
+          final sigil =
+              sigilHoldsShatter &&
               stacked.bonus >= c.currentHealth &&
               (secondWind || secondWindAvailable);
           if (sigil) secondWindAvailable = false;
           c.currentHealth = sigil ? 1 : max(0, c.currentHealth - stacked.bonus);
         }
       }
-      final inflicted = move.inflictedStatus ??
+      final inflicted =
+          move.inflictedStatus ??
           (e.has(EnemyAffix.venomous) &&
                   !(parry > 0 && parryStopsBlow(moveDamage, parry))
               ? venomousPoison

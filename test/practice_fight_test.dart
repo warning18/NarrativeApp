@@ -3,6 +3,7 @@
 // ("A practice fight first?" on a calling's first climb, "Play the tutorial
 // again?" after it). Each calling's walk-through: practice_fight_*_test.
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +33,11 @@ void main() {
       expect(faces.length, greaterThanOrEqualTo(9), reason: calling);
       for (final race in ['human', 'elf', 'dwarf']) {
         final run = towerStart(
-            seed: 1, raceId: race, professionId: calling, data: data);
+          seed: 1,
+          raceId: race,
+          professionId: calling,
+          data: data,
+        );
         final die = towerHeroOf(run, data).diceFaces;
         for (final f in faces) {
           // Slot 5 is the people's own face: never fixed.
@@ -73,19 +78,24 @@ void main() {
       expect(keys, contains('practice_${calling}_meter'));
       expect(keys, contains('practice_${calling}_starters'));
       final steps = practiceStepsFor(calling);
-      expect(steps.map((s) => s.until),
-          containsAll([PracticeUntil.rolled, PracticeUntil.rerolled]));
+      expect(
+        steps.map((s) => s.until),
+        containsAll([PracticeUntil.rolled, PracticeUntil.rerolled]),
+      );
     }
-    expect(practiceStepsFor('mage').map((s) => s.until),
-        contains(PracticeUntil.spellCast));
+    expect(
+      practiceStepsFor('mage').map((s) => s.until),
+      contains(PracticeUntil.spellCast),
+    );
     for (final c in ['warrior', 'rogue', 'ranger']) {
-      expect(practiceStepsFor(c).map((s) => s.until),
-          contains(PracticeUntil.meterFull));
+      expect(
+        practiceStepsFor(c).map((s) => s.until),
+        contains(PracticeUntil.meterFull),
+      );
     }
   });
 
-  test(
-      'the fight: the Tower on floor 1, nothing kept, a dummy that cannot '
+  test('the fight: the Tower on floor 1, nothing kept, a dummy that cannot '
       'win', () {
     final m = practiceModifiers(const [0, 1]);
     expect(m.tower, isTrue);
@@ -103,8 +113,7 @@ void main() {
     expect(dummy['goldReward'], 0);
   });
 
-  testWidgets(
-      'the first climb asks "first?", the next "again?"; Skip plays '
+  testWidgets('the first climb asks "first?", the next "again?"; Skip plays '
       'nothing', (tester) async {
     SharedPreferences.setMockInitialValues({});
     practiceOfferOverride = true;
@@ -114,27 +123,38 @@ void main() {
     await settle(tester);
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     var done = 0;
-    nav.push(MaterialPageRoute<void>(
+    nav.push(
+      MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-              body: Consumer(
-                  builder: (context, ref, _) => Center(
-                        child: TextButton(
-                          key: const Key('host'),
-                          onPressed: () async {
-                            await offerTowerPractice(context, ref,
-                                raceId: 'human', calling: 'rogue');
-                            done++;
-                          },
-                          child: const Text('host'),
-                        ),
-                      )),
-            )));
+          body: Consumer(
+            builder: (context, ref, _) => Center(
+              child: TextButton(
+                key: const Key('host'),
+                onPressed: () async {
+                  await offerTowerPractice(
+                    context,
+                    ref,
+                    raceId: 'human',
+                    calling: 'rogue',
+                  );
+                  done++;
+                },
+                child: const Text('host'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await settle(tester);
     await tester.tap(find.byKey(const Key('host')));
     await settle(tester);
     expect(find.text('Practice with Vica first?'), findsOneWidget);
-    expect(find.byKey(const Key('practice_mute')), findsNothing,
-        reason: 'the first offer is always made');
+    expect(
+      find.byKey(const Key('practice_mute')),
+      findsNothing,
+      reason: 'the first offer is always made',
+    );
     await tester.tap(find.text('Skip'));
     await settle(tester);
     expect(done, 1, reason: 'Skip goes on to the climb');
@@ -163,8 +183,11 @@ void main() {
       }
     }
     for (final alignment in ['Good', 'Evil', 'Neutral']) {
-      expect(File(guidePortraitAsset(alignment)).existsSync(), isTrue,
-          reason: alignment);
+      expect(
+        File(guidePortraitAsset(alignment)).existsSync(),
+        isTrue,
+        reason: alignment,
+      );
     }
   });
 }

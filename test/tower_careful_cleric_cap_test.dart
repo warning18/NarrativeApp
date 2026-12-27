@@ -30,7 +30,15 @@ void main() {
       var top = 0, floorSum = 0;
       for (var seed = 1; seed <= _seeds; seed++) {
         final climb = sweepClimb(
-            seed, 0, policy, 'all', towerAllUnlocked, 'cleric', data, false);
+          seed,
+          0,
+          policy,
+          'all',
+          towerAllUnlocked,
+          'cleric',
+          data,
+          false,
+        );
         if (climb['status'] == 'won') top++;
         floorSum += climb['floorReached'] as int;
       }
@@ -40,9 +48,13 @@ void main() {
     final greedy = play('greedy');
     final spell = play('spell');
     final pin = greedy.top >= spell.top ? greedy : spell;
-    expect(pin.top, lessThanOrEqualTo(_seeds * _ceiling),
-        reason: 'the careful cleric wins ${pin.top} of $_seeds, over the '
-            '${(100 * _ceiling).round()} % the user allows');
+    expect(
+      pin.top,
+      lessThanOrEqualTo(_seeds * _ceiling),
+      reason:
+          'the careful cleric wins ${pin.top} of $_seeds, over the '
+          '${(100 * _ceiling).round()} % the user allows',
+    );
     // On 240 seeds, before (tower_careful_pin_test.dart):
     // v2.10.326 (proposal A, Smite ×1.15): was 10 / 1415.
     // v2.10.335 (rules 22): was 7 / 1355.

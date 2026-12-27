@@ -20,16 +20,20 @@ void main() {
   final professions = _json('professions');
 
   Future<PlayerSessionNotifier> startGame(
-      String raceId, String professionId) async {
-    SharedPreferences.setMockInitialValues(
-        {'gamedb_game_config': jsonEncode(defaults)});
+    String raceId,
+    String professionId,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'gamedb_game_config': jsonEncode(defaults),
+    });
     final notifier = PlayerSessionNotifier();
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await notifier.startNewGame(
-        raceId: raceId,
-        race: races[raceId] as Map<String, dynamic>,
-        professionId: professionId,
-        profession: professions[professionId] as Map<String, dynamic>);
+      raceId: raceId,
+      race: races[raceId] as Map<String, dynamic>,
+      professionId: professionId,
+      profession: professions[professionId] as Map<String, dynamic>,
+    );
     return notifier;
   }
 
@@ -40,49 +44,56 @@ void main() {
     expect(state.baseDamage, 2);
     expect(state.baseArmor, 1);
     expect(state.gold, 100);
-    expect([
-      state.strength,
-      state.dexterity,
-      state.constitution,
-      state.intelligence,
-      state.wisdom,
-      state.perception
-    ], [
-      6,
-      0,
-      6,
-      0,
-      0,
-      1
-    ]);
+    expect(
+      [
+        state.strength,
+        state.dexterity,
+        state.constitution,
+        state.intelligence,
+        state.wisdom,
+        state.perception,
+      ],
+      [6, 0, 6, 0, 0, 1],
+    );
   });
 
-  test('no race and profession start below 0 armour (an Orc Mage: 0, not -4)',
-      () async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    for (final raceId in races.keys) {
-      for (final professionId in professions.keys) {
-        if (races[raceId] is! Map<String, dynamic> ||
-            professions[professionId] is! Map<String, dynamic>) {
-          continue;
+  test(
+    'no race and profession start below 0 armour (an Orc Mage: 0, not -4)',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      for (final raceId in races.keys) {
+        for (final professionId in professions.keys) {
+          if (races[raceId] is! Map<String, dynamic> ||
+              professions[professionId] is! Map<String, dynamic>) {
+            continue;
+          }
+          final notifier = await startGame(raceId, professionId);
+          expect(
+            notifier.state.baseArmor,
+            greaterThanOrEqualTo(0),
+            reason: '$raceId $professionId',
+          );
         }
-        final notifier = await startGame(raceId, professionId);
-        expect(notifier.state.baseArmor, greaterThanOrEqualTo(0),
-            reason: '$raceId $professionId');
       }
-    }
-    // And the game itself starts them there.
-    expect((await startGame('orc', 'mage')).state.baseArmor, 0);
-    expect(startingArmor(-4), 0);
-    expect(startingArmor(6), 6);
-  });
+      // And the game itself starts them there.
+      expect((await startGame('orc', 'mage')).state.baseArmor, 0);
+      expect(startingArmor(-4), 0);
+      expect(startingArmor(6), 6);
+    },
+  );
 
   test('a preset lists only what it changes', () {
     final dwarf = presetBonuses(races['dwarf'] as Map<String, dynamic>);
-    expect(dwarf.map((e) => e.key),
-        ['hp_label', 'arm_abbrev', 'str_abbrev', 'con_abbrev']);
-    final mage = presetBonuses(professions['mage'] as Map<String, dynamic>,
-        withOffers: true);
+    expect(dwarf.map((e) => e.key), [
+      'hp_label',
+      'arm_abbrev',
+      'str_abbrev',
+      'con_abbrev',
+    ]);
+    final mage = presetBonuses(
+      professions['mage'] as Map<String, dynamic>,
+      withOffers: true,
+    );
     expect(mage.last.key, 'offer_bonus_label');
     // The mage starts 5 health short since v1.601 (Vica guards her best).
     expect(mage.first.key, 'hp_label');
@@ -97,13 +108,17 @@ void main() {
       for (final e in db.entries) {
         final id = (e.value as Map)['standardSkillID']?.toString() ?? '';
         if (id.isEmpty) continue;
-        expect(skillDisplayName(id, language: AppLanguage.fr),
-            isNot(skillDisplayName(id)),
-            reason: '${e.key} grants $id');
+        expect(
+          skillDisplayName(id, language: AppLanguage.fr),
+          isNot(skillDisplayName(id)),
+          reason: '${e.key} grants $id',
+        );
       }
     }
-    expect(skillDisplayName('human_resolve', language: AppLanguage.fr),
-        'Détermination');
+    expect(
+      skillDisplayName('human_resolve', language: AppLanguage.fr),
+      'Détermination',
+    );
   });
 
   test('every race and profession has a mark and a tag', () {

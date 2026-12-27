@@ -29,18 +29,24 @@ void main() {
     for (var seed = 1; seed <= 40; seed++) {
       for (final heat in const [0, 3, 5]) {
         for (final unlocks in const ['none', 'all']) {
-          final progress =
-              unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+          final progress = unlocks == 'all'
+              ? towerAllUnlocked
+              : const TowerProgress();
           final callings = progress.professions.toList()..sort();
-          final rec = jsonDecode(jsonEncode(sweepClimb(
-              seed,
-              heat,
-              'greedy',
-              unlocks,
-              progress,
-              callings[seed % callings.length],
-              data,
-              false))) as Map<String, dynamic>;
+          final rec = jsonDecode(
+            jsonEncode(
+              sweepClimb(
+                seed,
+                heat,
+                'greedy',
+                unlocks,
+                progress,
+                callings[seed % callings.length],
+                data,
+                false,
+              ),
+            ),
+          ) as Map<String, dynamic>;
           expect(rec['error'], isNull);
           for (final o in rec['offers'] as List) {
             final table = o['table'];
@@ -57,17 +63,27 @@ void main() {
     }
     final dead = {
       for (final e in dealt.entries)
-        if (e.value >= 300 && (taken[e.key] ?? 0) == 0) e.key
+        if (e.value >= 300 && (taken[e.key] ?? 0) == 0) e.key,
     };
     final summary = [
-      for (final e in dealt.entries) '${e.key} ${taken[e.key] ?? 0}/${e.value}'
+      for (final e in dealt.entries) '${e.key} ${taken[e.key] ?? 0}/${e.value}',
     ]..sort();
-    expect(dead, _knownDead,
-        reason: 'dealt and taken (240 greedy climbs): ${summary.join(', ')}');
-    expect(dealt['levelUp:spell'] ?? 0, greaterThan(300),
-        reason: 'the spell card is not dealt enough to be seen: the guard '
-            'has gone blind; $summary');
-    expect(taken['levelUp:spell'] ?? 0, greaterThan(0),
-        reason: 'the bot takes the spell card again (K4): $summary');
+    expect(
+      dead,
+      _knownDead,
+      reason: 'dealt and taken (240 greedy climbs): ${summary.join(', ')}',
+    );
+    expect(
+      dealt['levelUp:spell'] ?? 0,
+      greaterThan(300),
+      reason:
+          'the spell card is not dealt enough to be seen: the guard '
+          'has gone blind; $summary',
+    );
+    expect(
+      taken['levelUp:spell'] ?? 0,
+      greaterThan(0),
+      reason: 'the bot takes the spell card again (K4): $summary',
+    );
   });
 }

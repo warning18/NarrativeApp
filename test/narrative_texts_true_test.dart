@@ -20,8 +20,10 @@ void main() {
   });
 
   test('Smoke no longer promises "one affix more"', () {
-    expect(trFor(AppLanguage.en, 'tower_heat_smoke_line'),
-        isNot(contains('one affix')));
+    expect(
+      trFor(AppLanguage.en, 'tower_heat_smoke_line'),
+      isNot(contains('one affix')),
+    );
   });
 
   test('a Tower fight words Wavering with Charisma', () {

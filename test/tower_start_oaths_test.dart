@@ -21,22 +21,23 @@ void main() {
     for (final race in ['human', 'elf', 'dwarf', 'orc', 'voidkin']) {
       for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
         final pool = towerStartPoolFor(progress, race, calling, data);
-        expect(
-            towerStartOathsFor(progress, race, calling, data),
-            [
-              for (final c in towerClans)
-                if (pool.contains(c)) c
-            ],
-            reason: '$race $calling');
+        expect(towerStartOathsFor(progress, race, calling, data), [
+          for (final c in towerClans)
+            if (pool.contains(c)) c,
+        ], reason: '$race $calling');
         expect(pool, isNotEmpty, reason: '$race $calling');
       }
     }
   });
 
   test('no rank, no oath; the switch off, none', () {
-    expect(towerStartOathsFor(const TowerProgress(), 'elf', 'rogue', data),
-        isEmpty);
-    expect(towerStartOathsFor(progress, 'elf', 'rogue', data, ranked: false),
-        isEmpty);
+    expect(
+      towerStartOathsFor(const TowerProgress(), 'elf', 'rogue', data),
+      isEmpty,
+    );
+    expect(
+      towerStartOathsFor(progress, 'elf', 'rogue', data, ranked: false),
+      isEmpty,
+    );
   });
 }

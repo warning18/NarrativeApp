@@ -20,6 +20,7 @@ import 'package:narrative_data_app/screens/intro_screen.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/story_text.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -41,39 +42,50 @@ void main() {
     const width = 412.0, height = 732.0;
     usePhone(tester, const Size(width, height));
     Directory(dir).createSync(recursive: true);
-    final theme =
-        buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.light));
+    final theme = buildAppTheme(
+      AppPalette.stitchedInk.schemeFor(Brightness.light),
+    );
     final nav = GlobalKey<NavigatorState>();
     final key = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          navigatorKey: nav,
-          debugShowCheckedModeBanner: false,
-          theme: theme,
-          home: const Scaffold(backgroundColor: Colors.black),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            navigatorKey: nav,
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            home: const Scaffold(backgroundColor: Colors.black),
+          ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
 
     // The way the menu does it: the intro over the menu, then the game.
     var introDone = false;
-    unawaited(nav.currentState!
-        .push(PageRouteBuilder<bool>(
-          transitionDuration: Duration.zero,
-          pageBuilder: (_, __, ___) => const IntroScreen(),
-        ))
-        .then((_) => introDone = true));
+    unawaited(
+      nav.currentState!
+          .push(
+            PageRouteBuilder<bool>(
+              transitionDuration: Duration.zero,
+              pageBuilder: (_, __, ___) => const IntroScreen(),
+            ),
+          )
+          .then((_) => introDone = true),
+    );
     // Let its pictures decode before the clock is read.
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
     }
 
@@ -100,10 +112,12 @@ void main() {
 
     // Then the game: the Race and Profession screen, as the page route brings it.
     nav.currentState!.push(
-        MaterialPageRoute<void>(builder: (_) => const RaceProfessionScreen()));
+      MaterialPageRoute<void>(builder: (_) => const RaceProfessionScreen()),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(step);
     }
     for (var i = 0; i < fps * 2; i++) {

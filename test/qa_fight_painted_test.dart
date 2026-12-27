@@ -57,10 +57,13 @@ void main() {
   tearDown(() => simpleFightPage = was);
 
   Finder figure(String key) => find.descendant(
-      of: keyed((k) => k == key),
-      matching: find.byWidgetPredicate((w) =>
+    of: keyed((k) => k == key),
+    matching: find.byWidgetPredicate(
+      (w) =>
           w is CustomPaint &&
-          '${w.painter.runtimeType}' == '_SceneFigurePainter'));
+          '${w.painter.runtimeType}' == '_SceneFigurePainter',
+    ),
+  );
 
   /// How much the page looks like [key]'s own picture where it stands: 1 the
   /// very same, 0 nothing of it; null, no picture is there to paint.
@@ -69,14 +72,16 @@ void main() {
     final at = figure(key);
     if (at.evaluate().isEmpty) return null;
     final rect = tester.getRect(at.first);
-    final frame = (tester.widget<CustomPaint>(at.first).painter as dynamic)
-        .frame as dynamic;
+    final frame =
+        (tester.widget<CustomPaint>(at.first).painter as dynamic).frame
+            as dynamic;
     final sprite = frame.image as ui.Image;
     final box = frame.box as Rect;
     return tester.runAsync(() async {
-      final page = await (scene.boundary.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary)
-          .toImage();
+      final page =
+          await (scene.boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary)
+              .toImage();
       final got = (await page.toByteData())!,
           own = (await sprite.toByteData())!;
       double lum(ByteData d, int width, int x, int y) {
@@ -118,20 +123,29 @@ void main() {
     Scene? scene;
     for (final (i, (calling, foes, sky, (screen, bars))) in _fights.indexed) {
       const health = {'maxHealth': 90, 'currentHealth': 90};
-      final still = Still('painted', (_) async {},
-          calling: calling,
-          sky: sky,
-          faces: [attack()],
-          foes: [for (final id in foes) (id, foe(id, health: 90))],
-          session: health);
+      final still = Still(
+        'painted',
+        (_) async {},
+        calling: calling,
+        sky: sky,
+        faces: [attack()],
+        foes: [for (final id in foes) (id, foe(id, health: 90))],
+        session: health,
+      );
       final keys = [
         'simple_hero',
         for (final (j, _) in foes.indexed) 'simple_foe_enemy_$j',
       ];
       final blank = {for (final k in keys) k: 0};
       if (scene == null) {
-        scene = await openStill(tester, still, AppLanguage.fr, '',
-            size: screen, bars: bars);
+        scene = await openStill(
+          tester,
+          still,
+          AppLanguage.fr,
+          '',
+          size: screen,
+          bars: bars,
+        );
       } else {
         // The last fight left, the next one entered, the app never closed.
         tester
@@ -140,16 +154,21 @@ void main() {
         await scene.tick(20);
         usePhone(tester, screen, bars: bars);
         await scene.tick(4);
-        await pushStill(scene, still, onFrame: () {
-          for (final k in keys) {
-            if (keyed((x) => x == k).evaluate().isNotEmpty &&
-                figure(k).evaluate().isEmpty) {
-              blank[k] = blank[k]! + 1;
+        await pushStill(
+          scene,
+          still,
+          onFrame: () {
+            for (final k in keys) {
+              if (keyed((x) => x == k).evaluate().isNotEmpty &&
+                  figure(k).evaluate().isEmpty) {
+                blank[k] = blank[k]! + 1;
+              }
             }
-          }
-        });
+          },
+        );
       }
-      final where = 'fight ${i + 1} ($calling, ${foes.length} foes, '
+      final where =
+          'fight ${i + 1} ($calling, ${foes.length} foes, '
           '${sky.name}, ${screen.width.round()}x${screen.height.round()})';
       final said = <String>[];
       for (final k in keys) {
@@ -158,8 +177,10 @@ void main() {
         if (like == null) {
           wrong.add('$where: $k has a place and no picture');
         } else if (like < .8) {
-          wrong.add('$where: $k is not seen on the page '
-              '(${like.toStringAsFixed(2)} of 1)');
+          wrong.add(
+            '$where: $k is not seen on the page '
+            '(${like.toStringAsFixed(2)} of 1)',
+          );
         }
       }
       if (_all) debugPrint('PAINTED $where: ${said.join(', ')}');

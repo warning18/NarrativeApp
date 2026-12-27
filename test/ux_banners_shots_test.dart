@@ -46,7 +46,8 @@ void main() {
       );
       for (var i = 0; i < 5; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 200)));
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       final boundary =
@@ -54,8 +55,7 @@ void main() {
       late List<int> bytes;
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 1);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       Directory(shots!).createSync(recursive: true);

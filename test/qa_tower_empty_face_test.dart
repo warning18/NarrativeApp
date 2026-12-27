@@ -46,22 +46,24 @@ void main() {
     ('ranger', 'street_bandit', 3),
     ('ranger', 'claimant_morrow', 20),
   ]) {
-    testWidgets('$calling against $id: the Empty Face does nothing',
-        (tester) async {
+    testWidgets('$calling against $id: the Empty Face does nothing', (
+      tester,
+    ) async {
       final scene = await openStill(
-          tester,
-          Still('empty', (_) async {}, calling: calling, floor: floor, faces: [
-            towerEmptyFace,
-            towerEmptyFace
-          ], foes: [
+        tester,
+        Still(
+          'empty',
+          (_) async {},
+          calling: calling,
+          floor: floor,
+          faces: [towerEmptyFace, towerEmptyFace],
+          foes: [
             (
               id,
-              foe(id, health: 300, also: {
-                'damage': 0,
-                'phases': <dynamic>[],
-              })
-            )
-          ], session: const {
+              foe(id, health: 300, also: {'damage': 0, 'phases': <dynamic>[]}),
+            ),
+          ],
+          session: const {
             'maxHealth': 200,
             'currentHealth': 100,
             // Strong and armed: a flat bonus is not cast through it.
@@ -70,9 +72,11 @@ void main() {
             'baseDamage': 14,
             'ownedItemIds': ['sword_t10'],
             'equippedItemIds': ['sword_t10'],
-          }),
-          AppLanguage.en,
-          '');
+          },
+        ),
+        AppLanguage.en,
+        '',
+      );
       int foes() =>
           int.parse(scene.now['foes']!.split(' ').last.split('/').first);
       int health() => int.parse(scene.now['hero']!.split('/').first);
@@ -83,24 +87,34 @@ void main() {
         final before = health();
         await scene.roll();
         expect(scene.page.said(), contains(word), reason: 'the page says it');
-        expect([
-          for (final b in fightBars(tester))
-            if (b.max != 200) b.pending
-        ], everyElement(0),
-            reason: 'round $round: no loss is foretold on a foe');
+        expect(
+          [
+            for (final b in fightBars(tester))
+              if (b.max != 200) b.pending,
+          ],
+          everyElement(0),
+          reason: 'round $round: no loss is foretold on a foe',
+        );
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);
         expect(health(), lessThanOrEqualTo(before), reason: 'no heal');
       }
       expect(foes(), foeWas, reason: 'no blow');
-      expect([
-        for (final h in scene.hits)
-          if (h.target.isFoe && h.amount != 0) '${h.amount}'
-      ], isEmpty, reason: 'no hit on a foe');
+      expect(
+        [
+          for (final h in scene.hits)
+            if (h.target.isFoe && h.amount != 0) '${h.amount}',
+        ],
+        isEmpty,
+        reason: 'no hit on a foe',
+      );
       // The Tracker's Steady Breath takes any face that does not strike, once
       // a round, as its text says: nothing else moves a meter.
-      expect(meter?.call(), calling == 'ranger' ? wasMeter! + 3 : wasMeter,
-          reason: 'no meter moves');
+      expect(
+        meter?.call(),
+        calling == 'ranger' ? wasMeter! + 3 : wasMeter,
+        reason: 'no meter moves',
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });
@@ -113,38 +127,40 @@ void main() {
     ({'2': 'plague_bite'}, 0),
     ({'0': 'void_drain', '2': 'plague_bite'}, -1),
   ]) {
-    testWidgets(
-        'the Carver, skills set on ${set.keys}: the Slam is '
+    testWidgets('the Carver, skills set on ${set.keys}: the Slam is '
         '${slam < 0 ? 'nowhere' : 'on face ${slam + 1}'}, never on the empty '
         'one', (tester) async {
       carverCoreOverride = true;
       addTearDown(() => carverCoreOverride = null);
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [
-            slashFace,
-            towerEmptyFace,
-            {
-              'faceName': 'Heavy Blow',
-              'type': 'Skill',
-              'value': 0,
-              'linkedSkillID': 'heavy_attack',
-            },
-            guardFace,
-          ],
-          foes: [
-            sturdyFoe({'damage': 0})
-          ],
-          session: {
-            'diceSkillAssignments': {'dec_die': set},
-            'unlockedSkillIds': set.values.toList(),
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [
+          slashFace,
+          towerEmptyFace,
+          {
+            'faceName': 'Heavy Blow',
+            'type': 'Skill',
+            'value': 0,
+            'linkedSkillID': 'heavy_attack',
           },
-          modifiers: const EncounterModifiers(
-              tower: true,
-              calmOpening: true,
-              towerFloor: 20,
-              forcedGoal: FightGoal.slay,
-              practiceFaces: [0, 1, 2, 3]));
+          guardFace,
+        ],
+        foes: [
+          sturdyFoe({'damage': 0}),
+        ],
+        session: {
+          'diceSkillAssignments': {'dec_die': set},
+          'unlockedSkillIds': set.values.toList(),
+        },
+        modifiers: const EncounterModifiers(
+          tower: true,
+          calmOpening: true,
+          towerFloor: 20,
+          forcedGoal: FightGoal.slay,
+          practiceFaces: [0, 1, 2, 3],
+        ),
+      );
       final thrown = <String>[];
       for (var i = 0; i < 4; i++) {
         await fight.roll();

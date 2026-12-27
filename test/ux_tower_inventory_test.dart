@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -25,20 +26,24 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      rules: towerSurvivalRules);
-  final run = start.copyWith(floor: 7, taken: {
-    1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
-    2: const TowerReward(TowerRewardKind.gear, id: 'sword_t1'),
-  }, gearKept: {
-    2: true
-  });
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: towerSurvivalRules,
+  );
+  final run = start.copyWith(
+    floor: 7,
+    taken: {
+      1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
+      2: const TowerReward(TowerRewardKind.gear, id: 'sword_t1'),
+    },
+    gearKept: {2: true},
+  );
 
-  testWidgets('the Gear tab is the inventory; the ribbon switches tabs',
-      (tester) async {
+  testWidgets('the Gear tab is the inventory; the ribbon switches tabs', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -47,7 +52,8 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+    );
     Future<void> settle([int n = 10]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(30);
@@ -66,13 +72,17 @@ void main() {
     // The potions of the next fight: the flask's and the bag's (#1943).
     final fight = towerHeroOf(run, data).potions;
     expect(fight, greaterThan(run.potions), reason: 'a flask on top');
-    expect(tester.widget<Text>(find.byKey(const Key('tower_bag_line'))).data,
-        'Potions ×$fight · antidotes ×${run.antidotes}');
     expect(
-        find.descendant(
-            of: find.byKey(const Key('tower_bag_potions')),
-            matching: find.text('×$fight')),
-        findsOneWidget);
+      tester.widget<Text>(find.byKey(const Key('tower_bag_line'))).data,
+      'Potions ×$fight · antidotes ×${run.antidotes}',
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tower_bag_potions')),
+        matching: find.text('×$fight'),
+      ),
+      findsOneWidget,
+    );
 
     // A tap on the potion box tells the flask from the bag; a second hides it.
     final detail = find.byKey(const Key('tower_bag_potions_detail'));
@@ -80,9 +90,10 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_bag_potions')));
     await settle(4);
     expect(
-        tester.widget<Text>(detail).data,
-        'Flask ${fight - run.potions}, refilled each fight · '
-        'bag ${run.potions}/${towerBagCapOf(run)}');
+      tester.widget<Text>(detail).data,
+      'Flask ${fight - run.potions}, refilled each fight · '
+      'bag ${run.potions}/${towerBagCapOf(run)}',
+    );
     await tester.tap(find.byKey(const Key('tower_bag_potions')));
     await settle(4);
     expect(detail, findsNothing);

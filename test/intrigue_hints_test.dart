@@ -13,9 +13,9 @@ import 'package:narrative_data_app/data/politics_events.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 void main() {
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final parsed = <String, StoryNode>{};
   StoryNode node(String id) =>
       parsed[id] ??= StoryNode.fromJson(id, dag[id] as Map<String, dynamic>);
@@ -34,7 +34,7 @@ void main() {
       '3005_clan_vigil_1',
       'hub_3100_new_moon',
       null,
-      '6002_camp'
+      '6002_camp',
     ),
     'lanternbearers_will': (
       '6002_camp',
@@ -53,47 +53,53 @@ void main() {
   for (final MapEntry(key: id, value: (host, hideFlag, needFlag, camp))
       in hints.entries) {
     test('$id: a clue hint, then a reminder until the Hook', () {
-      final clue = node(host)
-          .flagCallbacks
-          .where((c) =>
-              c.flag == 'void_banner_bearer' &&
-              c.priority < 0 &&
-              (hideFlag == null
-                  ? c.unlessFlags.isEmpty
-                  : c.unlessFlags.contains(hideFlag)))
+      final clue = node(host).flagCallbacks
+          .where(
+            (c) =>
+                c.flag == 'void_banner_bearer' &&
+                c.priority < 0 &&
+                (hideFlag == null
+                    ? c.unlessFlags.isEmpty
+                    : c.unlessFlags.contains(hideFlag)),
+          )
           .toList();
       expect(clue, hasLength(1), reason: '$host has no hint for $id');
       expect(clue.single.line.fr, isNotEmpty);
       expect(clue.single.andFlags, needFlag == null ? isEmpty : [needFlag]);
       if (needFlag != null) {
-        expect(node(host).firedCallbacks(['void_banner_bearer']),
-            isNot(contains(clue.single)));
-        expect(node(host).firedCallbacks(['void_banner_bearer', needFlag]),
-            contains(clue.single));
+        expect(
+          node(host).firedCallbacks(['void_banner_bearer']),
+          isNot(contains(clue.single)),
+        );
+        expect(
+          node(host).firedCallbacks(['void_banner_bearer', needFlag]),
+          contains(clue.single),
+        );
       }
 
       final stage1 = intrigueStageFlag(id, 1);
       final reminders = [
         for (final n in dag.keys)
           for (final c in node(n).flagCallbacks)
-            if (c.flag == stage1) n
+            if (c.flag == stage1) n,
       ];
       if (camp == null) {
         expect(reminders, isEmpty, reason: '$id has no Hook');
         return;
       }
       expect(reminders, [camp]);
-      final reminder = node(camp)
-          .flagCallbacks
+      final reminder = node(camp).flagCallbacks
           .where((c) => c.flag == stage1 && c.priority < 0)
           .single;
       expect(reminder.line.fr, isNotEmpty);
       final shown = node(camp).firedCallbacks([stage1]);
       expect(shown, contains(reminder));
       for (var n = 2; n <= 6; n++) {
-        expect(node(camp).firedCallbacks([stage1, intrigueStageFlag(id, n)]),
-            isNot(contains(reminder)),
-            reason: 'stage $n');
+        expect(
+          node(camp).firedCallbacks([stage1, intrigueStageFlag(id, n)]),
+          isNot(contains(reminder)),
+          reason: 'stage $n',
+        );
       }
     });
   }
@@ -103,7 +109,7 @@ void main() {
     final cap = camp.callbackCap!;
     final others = [
       for (final c in camp.flagCallbacks)
-        if (c.priority >= 0) c.flag
+        if (c.priority >= 0) c.flag,
     ].take(cap).toList();
     final fired = camp.firedCallbacks([
       ...others,

@@ -9,30 +9,37 @@ import 'package:narrative_data_app/widgets/clan_offer_gifts.dart';
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('every card takes a tap at its drawn corner, topmost wins',
-      (tester) async {
+  testWidgets('every card takes a tap at its drawn corner, topmost wins', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 780));
     final taps = <int>[];
     final keys = [for (var i = 0; i < 3; i++) Key('fan_card_$i')];
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Scaffold(
-            body: Align(
-                alignment: Alignment.bottomCenter,
-                child: ClanHandFan(
-                  cards: [
-                    for (var i = 0; i < 3; i++)
-                      Container(width: 208, height: 344, color: Colors.teal),
-                  ],
-                  keys: keys,
-                  lit: -1,
-                  onTap: taps.add,
-                )))));
+          body: Align(
+            alignment: Alignment.bottomCenter,
+            child: ClanHandFan(
+              cards: [
+                for (var i = 0; i < 3; i++)
+                  Container(width: 208, height: 344, color: Colors.teal),
+              ],
+              keys: keys,
+              lit: -1,
+              onTap: taps.add,
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     // The card as drawn: a child of the rotation, whatever the tap box.
     Finder drawn(int i) => find
         .descendant(
-            of: find.byKey(ValueKey('hand_slot_$i')),
-            matching: find.byType(FittedBox))
+          of: find.byKey(ValueKey('hand_slot_$i')),
+          matching: find.byType(FittedBox),
+        )
         .first;
     // The third card's drawn top-right corner sits outside its upright box
     // (the fan's lean); the middle card's top-left is clear of the first.

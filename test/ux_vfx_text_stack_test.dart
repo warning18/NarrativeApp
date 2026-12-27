@@ -53,8 +53,11 @@ void main() {
       // The same moment of each one's own flight, and the first further on.
       final a = vfxTextOffset(first, target, text, (t + 0.4).clamp(0, 1));
       final b = vfxTextOffset(second, target, text, t);
-      expect((b.dy - a.dy).abs(), greaterThanOrEqualTo(text.height * 0.5),
-          reason: 'the numbers overlap at t=$t');
+      expect(
+        (b.dy - a.dy).abs(),
+        greaterThanOrEqualTo(text.height * 0.5),
+        reason: 'the numbers overlap at t=$t',
+      );
     }
     // Starting together they are a full row apart.
     final a0 = vfxTextOffset(first, target, text, 0);

@@ -15,7 +15,9 @@ double _contrast(Color a, Color b) {
 void main() {
   test('on its chip, whatever is behind it', () {
     expect(
-        _contrast(towerNoInkText, towerNoInkChip), greaterThanOrEqualTo(4.5));
+      _contrast(towerNoInkText, towerNoInkChip),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   test('on a card\'s paper (the die and oath panels, D7B594)', () {
@@ -25,10 +27,17 @@ void main() {
   });
 
   testWidgets('the chip is solid: no ground shows through', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: Center(child: TowerNoInkChip('No Mana face')))));
-    final box = tester.widget<DecoratedBox>(find.descendant(
-        of: find.byType(TowerNoInkChip), matching: find.byType(DecoratedBox)));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: TowerNoInkChip('No Mana face'))),
+      ),
+    );
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(TowerNoInkChip),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
     expect((box.decoration as BoxDecoration).color!.a, 1.0);
   });
 }

@@ -13,29 +13,35 @@ import 'package:narrative_data_app/utils/face_style.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/pump.dart';
 
 Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/root/fl/sdk/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/root/fl/sdk/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -44,16 +50,19 @@ Future<void> _loadFonts() async {
 }
 
 List<DieCubeFace> _faces(int n) => [
-      for (var i = 0; i < n; i++)
-        DieCubeFace(
-          glyph: Text('${i + 1}',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800)),
-          color: FaceKind.values[i % 6].color,
-        )
-    ];
+  for (var i = 0; i < n; i++)
+    DieCubeFace(
+      glyph: Text(
+        '${i + 1}',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      color: FaceKind.values[i % 6].color,
+    ),
+];
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -77,19 +86,25 @@ void main() {
       late Uint8List bytes;
       await tester.runAsync(() async {
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       File('$shots/$name.png').writeAsBytesSync(bytes);
     }
 
     //SLOWFLAG
-    double board(int n) =>
-        switch (n) { 4 => 60, 6 => 60, 8 => 70, 10 => 74, 12 => 80, _ => 87 };
+    double board(int n) => switch (n) {
+      4 => 60,
+      6 => 60,
+      8 => 70,
+      10 => 74,
+      12 => 80,
+      _ => 87,
+    };
     Widget die(String id, int n, double size, {double? roll}) {
-      final animation =
-          roll == null ? null : AlwaysStoppedAnimation<double>(roll);
+      final animation = roll == null
+          ? null
+          : AlwaysStoppedAnimation<double>(roll);
       return SizedBox(
         width: size * 1.5,
         height: size * 1.5,
@@ -109,39 +124,56 @@ void main() {
     }
 
     usePhone(tester, const Size(760, 520));
-    await tester.pumpWidget(RepaintBoundary(
-      key: key,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        home: Scaffold(
-          backgroundColor: const Color(0xFF1B1A22),
-          body: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Column(children: [
-              for (final (label, roll) in [
-                ('mid-roll', 0.35),
-                ('at rest', null)
-              ])
-                Row(children: [
-                  SizedBox(
-                      width: 56,
-                      child: Text(label,
-                          style: const TextStyle(
-                              color: Colors.white70, fontSize: 11))),
-                  for (final (id, n) in dice) die(id, n, board(n), roll: roll),
-                ]),
-              Row(children: [
-                const SizedBox(
-                    width: 56,
-                    child: Text('solid 48',
-                        style: TextStyle(color: Colors.white70, fontSize: 11))),
-                for (final (id, n) in dice) die(id, n, 48),
-              ]),
-            ]),
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          home: Scaffold(
+            backgroundColor: const Color(0xFF1B1A22),
+            body: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Column(
+                children: [
+                  for (final (label, roll) in [
+                    ('mid-roll', 0.35),
+                    ('at rest', null),
+                  ])
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 56,
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                        for (final (id, n) in dice)
+                          die(id, n, board(n), roll: roll),
+                      ],
+                    ),
+                  Row(
+                    children: [
+                      const SizedBox(
+                        width: 56,
+                        child: Text(
+                          'solid 48',
+                          style: TextStyle(color: Colors.white70, fontSize: 11),
+                        ),
+                      ),
+                      for (final (id, n) in dice) die(id, n, 48),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await shot('dice-$tag');
   });

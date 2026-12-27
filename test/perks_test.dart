@@ -35,8 +35,9 @@ PlayerSession _wayfarerOffers(PlayerSession session, String perk) =>
         ticket: const OfferTicket(source: OfferSource.level),
         suitors: [
           Suitor(
-              factionId: wayfarerId,
-              gift: OfferGift(kind: GiftKind.perk, id: perk)),
+            factionId: wayfarerId,
+            gift: OfferGift(kind: GiftKind.perk, id: perk),
+          ),
         ],
       ),
     );
@@ -69,10 +70,13 @@ void main() {
     });
 
     test('gear-like perks lay over the gear', () {
-      const gear =
-          GearEffects(attackDamage: 3, critChance: 5, thornsPercent: 20);
-      final over =
-          perkEffectsFor(const {'heavyHand': 1, 'keenEye': 1}).over(gear);
+      const gear = GearEffects(
+        attackDamage: 3,
+        critChance: 5,
+        thornsPercent: 20,
+      );
+      final over = perkEffectsFor(const {'heavyHand': 1, 'keenEye': 1})
+          .over(gear);
       expect(over.attackDamage, 4);
       expect(over.critChance, 10);
       expect(over.thornsPercent, 20);
@@ -102,8 +106,9 @@ void main() {
 
   group('the session', () {
     test('the Wayfarer\'s perk takes a rank, and moves no standing', () async {
-      final notifier =
-          await _notifierWith(_wayfarerOffers(baseSession(), 'keenEye'));
+      final notifier = await _notifierWith(
+        _wayfarerOffers(baseSession(), 'keenEye'),
+      );
       expect(await notifier.acceptSuitor('nobody', tables: _tables), isFalse);
       expect(await notifier.acceptSuitor(wayfarerId, tables: _tables), isTrue);
       expect(notifier.state.perkRanks, {'keenEye': 1});
@@ -114,8 +119,12 @@ void main() {
     });
 
     test('Vigor adds its health at once; Deep Well raises max mana', () async {
-      final notifier = await _notifierWith(_wayfarerOffers(
-          baseSession(maxHealth: 100, currentHealth: 60), 'vigor'));
+      final notifier = await _notifierWith(
+        _wayfarerOffers(
+          baseSession(maxHealth: 100, currentHealth: 60),
+          'vigor',
+        ),
+      );
       expect(await notifier.acceptSuitor(wayfarerId, tables: _tables), isTrue);
       expect(notifier.state.maxHealth, 100 + vigorHealthPerRank);
       expect(notifier.state.currentHealth, 60 + vigorHealthPerRank);
@@ -143,17 +152,22 @@ void main() {
     addTearDown(container.dispose);
     container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(baseSession().copyWith(perkRanks: {'keenEye': 2})));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(baseSession().copyWith(perkRanks: {'keenEye': 2})),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: PerkList())),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(body: SingleChildScrollView(child: PerkList())),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     expect(find.byKey(const Key('perk_owned_keenEye')), findsOneWidget);
     expect(find.text('Keen Eye'), findsOneWidget);

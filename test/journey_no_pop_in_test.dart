@@ -11,16 +11,21 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/arrival_sheet.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 /// The Journey at [scene], in English.
-Future<ProviderContainer> _journeyAt(WidgetTester tester, String scene,
-    {bool closeCards = true}) async {
+Future<ProviderContainer> _journeyAt(
+  WidgetTester tester,
+  String scene, {
+  bool closeCards = true,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues(
-      closeCards ? {'tutorial_enabled': false} : {});
+    closeCards ? {'tutorial_enabled': false} : {},
+  );
   usePhone(tester, const Size(400, 860));
   final container = await openGame(tester);
   container.read(storyPlayProvider.notifier).jumpTo(scene);
@@ -44,17 +49,19 @@ void main() {
   setUp(rootBundle.clear);
 
   testWidgets(
-      'a hub opens as its map with no text over it; Read opens the scene',
-      (tester) async {
-    await _journeyAt(tester, '2015');
-    expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
-    expect(find.byKey(const Key('scene_band')), findsNothing);
-    expect(find.byType(ArrivalSheet), findsNothing);
-    expect(find.byKey(const ValueKey('journey_read')), findsOneWidget);
-  });
+    'a hub opens as its map with no text over it; Read opens the scene',
+    (tester) async {
+      await _journeyAt(tester, '2015');
+      expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
+      expect(find.byKey(const Key('scene_band')), findsNothing);
+      expect(find.byType(ArrivalSheet), findsNothing);
+      expect(find.byKey(const ValueKey('journey_read')), findsOneWidget);
+    },
+  );
 
-  testWidgets('a scene at a doorstep is its street with no text over it',
-      (tester) async {
+  testWidgets('a scene at a doorstep is its street with no text over it', (
+    tester,
+  ) async {
     await _journeyAt(tester, '300', closeCards: false);
     expect(find.byKey(const ValueKey('journey_street_scene')), findsOneWidget);
     expect(find.byKey(const Key('scene_band')), findsNothing);

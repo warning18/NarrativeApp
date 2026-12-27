@@ -31,12 +31,15 @@ void main() {
     towerBonfireOn = false;
     towerAmbushSkipsFire = false;
   });
-  testWidgets('on a boss floor the hero\'s effects row shows in full',
-      (tester) async {
+  testWidgets('on a boss floor the hero\'s effects row shows in full', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_boss_plate', AppLanguage.en);
-    await rig.boot(runPrefs152(climb152(1, events: 0).copyWith(floor: 5)),
-        size: const Size(360, 780));
+    await rig.boot(
+      runPrefs152(climb152(1, events: 0).copyWith(floor: 5)),
+      size: const Size(360, 780),
+    );
     await rig.openTower();
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;
@@ -50,7 +53,8 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
     }
     for (var k = 0; k < 20; k++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -68,9 +72,14 @@ void main() {
     // The frame is drawn 6 px inside the panel's box, 3 px thick.
     final inner = plate.bottom - 6 - 3;
     final chips = find.descendant(
-        of: panels.at(1), matching: find.byType(FightEffectChip));
-    expect(chips, findsAtLeastNWidgets(1),
-        reason: 'the hero has an effects row');
+      of: panels.at(1),
+      matching: find.byType(FightEffectChip),
+    );
+    expect(
+      chips,
+      findsAtLeastNWidgets(1),
+      reason: 'the hero has an effects row',
+    );
     for (final e in chips.evaluate()) {
       final chip = find.byWidget(e.widget);
       var bottom = tester.getRect(chip).bottom;
@@ -79,9 +88,13 @@ void main() {
         // The badge: its text, its 0.5 px padding and its 1 px border.
         bottom = tester.getRect(badge.first).bottom + 1.5;
       }
-      expect(bottom, lessThanOrEqualTo(inner - 2),
-          reason: 'a chip (with its badge) ends at $bottom, the frame\'s '
-              'inner edge is at $inner: the frame cuts the effects row');
+      expect(
+        bottom,
+        lessThanOrEqualTo(inner - 2),
+        reason:
+            'a chip (with its badge) ends at $bottom, the frame\'s '
+            'inner edge is at $inner: the frame cuts the effects row',
+      );
     }
   });
 }

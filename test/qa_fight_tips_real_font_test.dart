@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -38,28 +39,35 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 Future<void> _shot(
-    WidgetTester tester, GlobalKey boundary, String? shots, String name) async {
+  WidgetTester tester,
+  GlobalKey boundary,
+  String? shots,
+  String name,
+) async {
   if (shots == null) return;
   final image = await tester.runAsync(() async {
     final object =
         boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     return object.toImage();
   });
-  final bytes = await tester
-      .runAsync(() => image!.toByteData(format: ui.ImageByteFormat.png));
+  final bytes = await tester.runAsync(
+    () => image!.toByteData(format: ui.ImageByteFormat.png),
+  );
   Directory(shots).createSync(recursive: true);
   File('$shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
 }
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map<String, dynamic>;
+            as Map<String, dynamic>)[id]
+        as Map<String, dynamic>;
 
 void main() {
   final shots = Platform.environment['L3_SHOTS'];
@@ -70,51 +78,68 @@ void main() {
 
   // One test for every size and language: the game data is read on the first
   // pass and a read begun inside one test never finishes for the next.
-  testWidgets('the fight tips read on a phone, 360 and 320 px, EN and FR',
-      (tester) async {
+  testWidgets('the fight tips read on a phone, 360 and 320 px, EN and FR', (
+    tester,
+  ) async {
     final overflows = captureOverflows();
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
     final boundary = GlobalKey();
     final navigatorKey = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        fightRandomProvider.overrideWithValue(() => Random(7)),
-        tutorialAutoShowProvider.overrideWithValue(true),
-      ],
-      child: RepaintBoundary(
-        key: boundary,
-        child: MaterialApp(
-          navigatorKey: navigatorKey,
-          theme: buildAppTheme(ColorScheme.fromSeed(
-              seedColor: Colors.amber, brightness: Brightness.dark)),
-          home: const SizedBox.shrink(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fightRandomProvider.overrideWithValue(() => Random(7)),
+          tutorialAutoShowProvider.overrideWithValue(true),
+        ],
+        child: RepaintBoundary(
+          key: boundary,
+          child: MaterialApp(
+            navigatorKey: navigatorKey,
+            theme: buildAppTheme(
+              ColorScheme.fromSeed(
+                seedColor: Colors.amber,
+                brightness: Brightness.dark,
+              ),
+            ),
+            home: const SizedBox.shrink(),
+          ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    Future<void> freshSave() => tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 900,
-          'currentHealth': 900,
-        })));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    Future<void> freshSave() => tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 900,
+              'currentHealth': 900,
+            }),
+          ),
+    );
     Future<void> push(
-        Map<String, dynamic> enemy, EncounterModifiers mods) async {
-      navigatorKey.currentState!.push(MaterialPageRoute<bool>(
+      Map<String, dynamic> enemy,
+      EncounterModifiers mods,
+    ) async {
+      navigatorKey.currentState!.push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'harbor_rat',
-                enemy: enemy,
-                additionalEnemyIds: const ['harbor_rat'],
-                additionalEnemies: {'harbor_rat': enemy},
-                modifiers: mods,
-              )));
+            enemyId: 'harbor_rat',
+            enemy: enemy,
+            additionalEnemyIds: const ['harbor_rat'],
+            additionalEnemies: {'harbor_rat': enemy},
+            modifiers: mods,
+          ),
+        ),
+      );
       await _settle(tester);
     }
 
@@ -122,26 +147,35 @@ void main() {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
         final label = '${size.width.toInt()}_${french ? 'fr' : 'en'}';
-        await tester.runAsync(() => container
-            .read(appLanguageProvider.notifier)
-            .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+        );
 
         // The first hold under an ambush: two tips, one after the other.
         await freshSave();
         final rat = {..._enemy('harbor_rat'), 'faction': ''};
         await push(
-            rat,
-            const EncounterModifiers(
-                forcedGoal: FightGoal(FightGoalKind.hold, rounds: 3),
-                forcedCondition: BattlefieldCondition.ambush));
-        expect(find.byKey(const Key('fight_tip_goal_hold')), findsOneWidget,
-            reason: label);
+          rat,
+          const EncounterModifiers(
+            forcedGoal: FightGoal(FightGoalKind.hold, rounds: 3),
+            forcedCondition: BattlefieldCondition.ambush,
+          ),
+        );
+        expect(
+          find.byKey(const Key('fight_tip_goal_hold')),
+          findsOneWidget,
+          reason: label,
+        );
         await _shot(tester, boundary, shots, 'tip_hold_1_$label');
         await tester.tap(find.byKey(const Key('fight_tip_next')));
         await _settle(tester);
         expect(
-            find.byKey(const Key('fight_tip_situation_ambush')), findsOneWidget,
-            reason: label);
+          find.byKey(const Key('fight_tip_situation_ambush')),
+          findsOneWidget,
+          reason: label,
+        );
         await _shot(tester, boundary, shots, 'tip_ambush_2_$label');
         expect(find.byKey(const Key('fight_tip_ok')), findsOneWidget);
         await tester.tap(find.byKey(const Key('fight_tip_ok')));

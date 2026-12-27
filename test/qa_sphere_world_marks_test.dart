@@ -53,8 +53,9 @@ void main() {
     await loadSmokeFonts();
   });
 
-  testWidgets('the Journey world tab draws the here-marker and a ruled halo',
-      (tester) async {
+  testWidgets('the Journey world tab draws the here-marker and a ruled halo', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, smokeSizes.first);
@@ -63,17 +64,27 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior'})));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await _settle(tester);
     container.read(storyPlayProvider.notifier).jumpTo('3100');
     await _settle(tester);
@@ -95,14 +106,20 @@ void main() {
       for (final e in find.byType(CustomPaint).evaluate())
         if ((e.widget as CustomPaint).painter case final ChartMapPainter p) p,
     ];
-    expect(find.byKey(const ValueKey('journey_globe_canvas')), findsOneWidget,
-        reason: 'the Journey world tab is not the sphere');
+    expect(
+      find.byKey(const ValueKey('journey_globe_canvas')),
+      findsOneWidget,
+      reason: 'the Journey world tab is not the sphere',
+    );
     expect(painters, hasLength(1), reason: 'no chart painter on the world tab');
     final p = painters.single;
 
     // Told where the party stands, and which towns are ruled.
-    expect(p.here?.id, 'emberwick',
-        reason: 'the sphere is not told where the party stands');
+    expect(
+      p.here?.id,
+      'emberwick',
+      reason: 'the sphere is not told where the party stands',
+    );
     final tint = p.townTints['emberwick'];
     expect(tint, isNotNull, reason: 'Emberwick (ruled) has no tint');
 
@@ -116,18 +133,28 @@ void main() {
         ((argb(a) >> 24) - (argb(b) >> 24)).abs() <= 1;
     // ignore: avoid_print
     expect(
-        rec.circles
-            .any((c) => same(c.$2.color, tint!.fill.withValues(alpha: 0.30))),
-        isTrue,
-        reason: 'no halo wash drawn for the ruled town Emberwick');
+      rec.circles.any(
+        (c) => same(c.$2.color, tint!.fill.withValues(alpha: 0.30)),
+      ),
+      isTrue,
+      reason: 'no halo wash drawn for the ruled town Emberwick',
+    );
     expect(
-        rec.circles
-            .any((c) => same(c.$2.color, tint!.accent.withValues(alpha: 0.9))),
-        isTrue,
-        reason: 'no halo ring drawn for the ruled town Emberwick');
-    expect(rec.paths.any((c) => same(c.color, Palette.ashDark)), isTrue,
-        reason: 'the traveller (the party) is not drawn on the sphere');
-    expect(rec.paths.any((c) => same(c.color, p.palette.mark)), isTrue,
-        reason: 'the here-pin is not drawn over the traveller');
+      rec.circles.any(
+        (c) => same(c.$2.color, tint!.accent.withValues(alpha: 0.9)),
+      ),
+      isTrue,
+      reason: 'no halo ring drawn for the ruled town Emberwick',
+    );
+    expect(
+      rec.paths.any((c) => same(c.color, Palette.ashDark)),
+      isTrue,
+      reason: 'the traveller (the party) is not drawn on the sphere',
+    );
+    expect(
+      rec.paths.any((c) => same(c.color, p.palette.mark)),
+      isTrue,
+      reason: 'the here-pin is not drawn over the traveller',
+    );
   });
 }

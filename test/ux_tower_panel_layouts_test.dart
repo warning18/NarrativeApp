@@ -49,19 +49,21 @@ void main() {
     (TowerPanelLayout.rival, 1, 412.0),
     (TowerPanelLayout.rival, 1, 360.0),
   ]) {
-    testWidgets('panel layout ${shape?.name ?? 'own'} (floor $floor, $w)',
-        (tester) async {
+    testWidgets('panel layout ${shape?.name ?? 'own'} (floor $floor, $w)', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       mockTts();
       towerPanelLayout.value = shape;
       final data = towerDataFromAssets();
       var run = towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: data,
-          events: 0,
-          rules: 1);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1,
+      );
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -69,15 +71,17 @@ void main() {
       });
       final key = GlobalKey();
       usePhone(tester, Size(w, 860));
-      await tester.pumpWidget(RepaintBoundary(
+      await tester.pumpWidget(
+        RepaintBoundary(
           key: key,
           child: ProviderScope(
-              // A seeded roll: the foe is never an Elite by chance, so the
-              // fight's own layout is the same on every run.
-              overrides: [
-                fightRandomProvider.overrideWithValue(() => Random(1))
-              ],
-              child: const MyApp())));
+            // A seeded roll: the foe is never an Elite by chance, so the
+            // fight's own layout is the same on every run.
+            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+            child: const MyApp(),
+          ),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
 
@@ -90,10 +94,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
@@ -129,11 +135,13 @@ void main() {
           final rightX = tester.getCenter(find.byType(InkSlantPanel).last).dx;
           expect(left, lessThan(rightX));
           expect(
-              find.descendant(
-                  of: find.byType(InkSlantPanel).first,
-                  matching: find.text('You')),
-              findsOneWidget,
-              reason: 'the player stands on the left in the rival layout');
+            find.descendant(
+              of: find.byType(InkSlantPanel).first,
+              matching: find.text('You'),
+            ),
+            findsOneWidget,
+            reason: 'the player stands on the left in the rival layout',
+          );
       }
       if (shots == null) return;
       Directory(shots).createSync(recursive: true);

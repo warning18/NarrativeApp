@@ -39,8 +39,10 @@ Future<void> loadFrameMargins() async {
   }
   left.sort();
   right.sort();
-  frameMargins =
-      (left[left.length ~/ 2].toDouble(), right[right.length ~/ 2].toDouble());
+  frameMargins = (
+    left[left.length ~/ 2].toDouble(),
+    right[right.length ~/ 2].toDouble(),
+  );
 }
 
 /// What a piece paints: the box of every descendant that draws a fill, a
@@ -53,7 +55,8 @@ Rect? paintedRect(RenderObject root) {
       final name = o is RenderCustomPaint
           ? '${o.painter.runtimeType} ${o.foregroundPainter.runtimeType}'
           : '';
-      final draws = '${o.runtimeType}' == '_RenderColoredBox' ||
+      final draws =
+          '${o.runtimeType}' == '_RenderColoredBox' ||
           o is RenderPhysicalShape ||
           o is RenderPhysicalModel ||
           o is RenderImage ||
@@ -71,8 +74,12 @@ Rect? paintedRect(RenderObject root) {
         if (o is RenderCustomPaint && name.contains('_WideFramePainter')) {
           // What the paper shows, not the box its ragged edge sits in.
           final scale = (o.painter as dynamic).scale as double;
-          r = Rect.fromLTRB(r.left + frameMargins.$1 * scale, r.top,
-              r.right - frameMargins.$2 * scale, r.bottom);
+          r = Rect.fromLTRB(
+            r.left + frameMargins.$1 * scale,
+            r.top,
+            r.right - frameMargins.$2 * scale,
+            r.bottom,
+          );
         }
         union = union == null ? r : union!.expandToInclude(r);
       }
@@ -110,8 +117,14 @@ List<String> sweepSnow(SnowField field, String where, void Function() seen) {
     final bottom = math.max(edge.$1.dy, edge.$2.dy);
     final clip = sight.clip;
     if (clip != null &&
-        !clip.overlaps(Rect.fromLTRB(math.min(edge.$1.dx, edge.$2.dx), top - 12,
-            math.max(edge.$1.dx, edge.$2.dx), bottom))) {
+        !clip.overlaps(
+          Rect.fromLTRB(
+            math.min(edge.$1.dx, edge.$2.dx),
+            top - 12,
+            math.max(edge.$1.dx, edge.$2.dx),
+            bottom,
+          ),
+        )) {
       continue;
     }
     seen();
@@ -119,9 +132,11 @@ List<String> sweepSnow(SnowField field, String where, void Function() seen) {
     final painted = paintedRect(state.context.findRenderObject()!);
     if (painted == null) continue;
     if ((top - painted.top).abs() > 10 || (bottom - painted.top).abs() > 14) {
-      problems.add('$where: piece ${pieceLabel(state.context as Element)}: '
-          'the cap is at y ${top.round()}, its element starts at '
-          '${painted.top.round()}');
+      problems.add(
+        '$where: piece ${pieceLabel(state.context as Element)}: '
+        'the cap is at y ${top.round()}, its element starts at '
+        '${painted.top.round()}',
+      );
     }
   }
   return problems;

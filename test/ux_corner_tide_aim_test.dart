@@ -18,68 +18,81 @@ void main() {
   for (final foes in [1, 3]) {
     for (final lang in [AppLanguage.en, AppLanguage.fr]) {
       testWidgets(
-          'Tide under a weather, $foes foes, ${lang.name}: the tag stays off '
-          'every plate', (tester) async {
-        await tester.runAsync(loadAppFonts);
-        rootBundle.clear();
-        InkSprites.reset();
-        final was = simpleFightPage;
-        simpleFightPage = true;
-        addTearDown(() => simpleFightPage = was);
-        final scene = await openStill(
+        'Tide under a weather, $foes foes, ${lang.name}: the tag stays off '
+        'every plate',
+        (tester) async {
+          await tester.runAsync(loadAppFonts);
+          rootBundle.clear();
+          InkSprites.reset();
+          final was = simpleFightPage;
+          simpleFightPage = true;
+          addTearDown(() => simpleFightPage = was);
+          final scene = await openStill(
             tester,
-            Still('tide', (_) async {},
-                calling: 'mage',
-                floor: 8,
-                descent: true,
-                sky: WeatherKind.rain,
-                skyPairs: true,
-                faces: [
-                  attack()
-                ],
-                foes: [
-                  for (final id in [
-                    'harbor_rat',
-                    'street_bandit',
-                    'white_soldier'
-                  ].take(foes))
-                    (id, foe(id, health: 900))
-                ]),
+            Still(
+              'tide',
+              (_) async {},
+              calling: 'mage',
+              floor: 8,
+              descent: true,
+              sky: WeatherKind.rain,
+              skyPairs: true,
+              faces: [attack()],
+              foes: [
+                for (final id in [
+                  'harbor_rat',
+                  'street_bandit',
+                  'white_soldier',
+                ].take(foes))
+                  (id, foe(id, health: 900)),
+              ],
+            ),
             lang,
             '',
             size: const Size(360, 640),
             bars: (24.0, 48.0),
-            dpr: 3);
-        var seen = false;
-        for (var i = 0; i < 8 && !seen; i++) {
-          await scene.round();
-          seen = keyed((k) => k == 'simple_rule_tags').evaluate().isNotEmpty;
-        }
-        expect(seen, isTrue, reason: 'the Tide never showed its tag');
-        final tag = tester.getRect(keyed((k) => k == 'simple_rule_tags').first);
-        for (var f = 0; f < foes; f++) {
-          final plate =
-              tester.getRect(keyed((k) => k == 'enemy_slot_enemy_$f').first);
-          expect(tag.overlaps(plate), isFalse,
-              reason: 'the Tide tag $tag lies on the plate of foe $f $plate');
-        }
-        // The turn word never lies on a plate either.
-        for (final name in ['simple_your_turn', 'simple_foe_turn']) {
-          final w = keyed((k) => k == name);
-          if (w.evaluate().isEmpty) continue;
-          for (var f = 0; f < foes; f++) {
-            final plate =
-                tester.getRect(keyed((k) => k == 'enemy_slot_enemy_$f').first);
-            expect(tester.getRect(w.first).overlaps(plate), isFalse,
-                reason: '$name lies on the plate of foe $f');
+            dpr: 3,
+          );
+          var seen = false;
+          for (var i = 0; i < 8 && !seen; i++) {
+            await scene.round();
+            seen = keyed((k) => k == 'simple_rule_tags').evaluate().isNotEmpty;
           }
-        }
-      });
+          expect(seen, isTrue, reason: 'the Tide never showed its tag');
+          final tag = tester.getRect(
+            keyed((k) => k == 'simple_rule_tags').first,
+          );
+          for (var f = 0; f < foes; f++) {
+            final plate = tester.getRect(
+              keyed((k) => k == 'enemy_slot_enemy_$f').first,
+            );
+            expect(
+              tag.overlaps(plate),
+              isFalse,
+              reason: 'the Tide tag $tag lies on the plate of foe $f $plate',
+            );
+          }
+          // The turn word never lies on a plate either.
+          for (final name in ['simple_your_turn', 'simple_foe_turn']) {
+            final w = keyed((k) => k == name);
+            if (w.evaluate().isEmpty) continue;
+            for (var f = 0; f < foes; f++) {
+              final plate = tester.getRect(
+                keyed((k) => k == 'enemy_slot_enemy_$f').first,
+              );
+              expect(
+                tester.getRect(w.first).overlaps(plate),
+                isFalse,
+                reason: '$name lies on the plate of foe $f',
+              );
+            }
+          }
+        },
+      );
     }
   }
 
-  testWidgets(
-      'the Tracker\'s Aim, French: the gauge keeps its size beside its '
+  testWidgets('the Tracker\'s Aim, French: the gauge keeps its size beside its '
       'note', (tester) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();
@@ -88,17 +101,21 @@ void main() {
     simpleFightPage = true;
     addTearDown(() => simpleFightPage = was);
     final scene = await openStill(
-        tester,
-        Still('aim', (_) async {},
-            calling: 'ranger',
-            floor: 4,
-            faces: [attack()],
-            foes: [('harbor_rat', foe('harbor_rat', health: 900))]),
-        AppLanguage.fr,
-        '',
-        size: const Size(360, 640),
-        bars: (24.0, 48.0),
-        dpr: 3);
+      tester,
+      Still(
+        'aim',
+        (_) async {},
+        calling: 'ranger',
+        floor: 4,
+        faces: [attack()],
+        foes: [('harbor_rat', foe('harbor_rat', health: 900))],
+      ),
+      AppLanguage.fr,
+      '',
+      size: const Size(360, 640),
+      bars: (24.0, 48.0),
+      dpr: 3,
+    );
     for (var i = 0; i < 8; i++) {
       await scene.roll();
       final note = keyed((k) => k == 'simple_gauge_note');

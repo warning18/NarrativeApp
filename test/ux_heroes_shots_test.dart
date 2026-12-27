@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 
 import 'dart:math';
@@ -22,6 +23,7 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
 
 import 'package:narrative_data_app/widgets/fight_sprites.dart';
+
 import 'support/fonts.dart';
 import 'skill_fight_harness.dart' show gamedata, settle, shows;
 import 'support/pump.dart';
@@ -29,13 +31,15 @@ import 'support/pump.dart';
 bool _dark = false;
 final _boundary = GlobalKey();
 final _rounds = <int>[];
-Future<void> _enter(WidgetTester tester,
-    {List<SideLayer>? land,
-    double w = 412,
-    String id = 'slum_thug',
-    String race = 'human',
-    String calling = 'warrior',
-    List<String> more = const []}) async {
+Future<void> _enter(
+  WidgetTester tester, {
+  List<SideLayer>? land,
+  double w = 412,
+  String id = 'slum_thug',
+  String race = 'human',
+  String calling = 'warrior',
+  List<String> more = const [],
+}) async {
   SharedPreferences.setMockInitialValues({
     // The dice thrown at 4x: the tests wait a quarter of the throw (the
     // default speed is proven by dice_speed_test).
@@ -51,31 +55,40 @@ Future<void> _enter(WidgetTester tester,
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 4,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, Size(w, 860));
-  await tester.pumpWidget(RepaintBoundary(
+  await tester.pumpWidget(
+    RepaintBoundary(
       key: _boundary,
       child: ProviderScope(
-          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp())));
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': race,
-        'professionId': calling,
-        'ownedDiceIds': ['board_die'],
-        'equippedDiceId': 'board_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': race,
+            'professionId': calling,
+            'ownedDiceIds': ['board_die'],
+            'equippedDiceId': 'board_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')[id] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -83,38 +96,44 @@ Future<void> _enter(WidgetTester tester,
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: id,
-                landLayers: land,
-                enemy: thug,
-                onRound: _rounds.add,
-                additionalEnemyIds: more,
-                additionalEnemies: {
-                  for (final m in more)
-                    m: {
-                      ...gamedata('enemies.json')[m] as Map<String, dynamic>,
-                      'maxHealth': 900,
-                      'skillMoves': <dynamic>[]
-                    }
+            enemyId: id,
+            landLayers: land,
+            enemy: thug,
+            onRound: _rounds.add,
+            additionalEnemyIds: more,
+            additionalEnemies: {
+              for (final m in more)
+                m: {
+                  ...gamedata('enemies.json')[m] as Map<String, dynamic>,
+                  'maxHealth': 900,
+                  'skillMoves': <dynamic>[],
                 },
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            },
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   Future<void> until(bool Function() f, [int n = 150]) async {
     for (var i = 0; i < n && !f(); i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
   await until(() => shows('Enter Battle'));
   for (var i = 0; i < 12; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 80)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -135,24 +154,32 @@ void main() {
   setUp(FightSpriteImages.reset);
   for (final (race, calling) in _heroes) {
     for (final dark in [false, true]) {
-      testWidgets('$race $calling dark=$dark', skip: shots == null,
-          (tester) async {
+      testWidgets('$race $calling dark=$dark', skip: shots == null, (
+        tester,
+      ) async {
         _dark = dark;
         await loadAppFonts();
-        await _enter(tester,
-            id: 'brine_jack', race: race, calling: calling, w: 412);
+        await _enter(
+          tester,
+          id: 'brine_jack',
+          race: race,
+          calling: calling,
+          w: 412,
+        );
         await tester.ensureVisible(find.text('Enter Battle'));
         await tester.pump();
         await tester.tap(find.text('Enter Battle'));
         for (var i = 0; i < 14; i++) {
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 80)));
+            () => Future<void>.delayed(const Duration(milliseconds: 80)),
+          );
           await tester.pump(const Duration(milliseconds: 100));
         }
         late List<int> bytes;
         await tester.runAsync(() async {
-          final b = _boundary.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
+          final b =
+              _boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 2);
           bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
               .buffer

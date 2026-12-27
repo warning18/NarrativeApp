@@ -42,8 +42,9 @@ void main() {
   });
 
   // One test for every case (a second one in a file leaks state).
-  testWidgets('the foes\' dice: tray, then icons, then a pop-in',
-      (tester) async {
+  testWidgets('the foes\' dice: tray, then icons, then a pop-in', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -52,10 +53,18 @@ void main() {
     final data = towerDataFromAssets();
     final key = GlobalKey();
 
-    Future<void> boot(int seed, int floor, Size size,
-        {AppLanguage lang = AppLanguage.en}) async {
+    Future<void> boot(
+      int seed,
+      int floor,
+      Size size, {
+      AppLanguage lang = AppLanguage.en,
+    }) async {
       var run = towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       if (floor > 1) run = run.copyWith(floor: floor);
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -63,11 +72,15 @@ void main() {
       });
       usePhone(tester, size);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(RepaintBoundary(
+      await tester.pumpWidget(
+        RepaintBoundary(
           key: key,
-          child: ProviderScope(overrides: [
-            fightRandomProvider.overrideWithValue(() => Random(1))
-          ], child: const MyApp())));
+          child: ProviderScope(
+            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+            child: const MyApp(),
+          ),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
       Future<void> tapKey(String k) async {
@@ -79,10 +92,12 @@ void main() {
       }
 
       await settle(12);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(lang));
+        () => c.read(appLanguageProvider.notifier).setLanguage(lang),
+      );
       await settle(4);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
@@ -99,17 +114,24 @@ void main() {
     await boot(3, 23, const Size(360, 800));
     // The phase is over by now (the round's dice have landed): one icon under
     // each living foe's bar, the tray gone.
-    final chips = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('foe_die_chip_'));
-    expect(chips.evaluate().length, greaterThanOrEqualTo(2),
-        reason: 'an icon for each foe of the pack');
+    final chips = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('foe_die_chip_'),
+    );
+    expect(
+      chips.evaluate().length,
+      greaterThanOrEqualTo(2),
+      reason: 'an icon for each foe of the pack',
+    );
     expect(find.byKey(const Key('foe_dice_tray')), findsNothing);
     await tester.tap(chips.first);
     await settleRounds(tester, rounds: 8, realMs: 40);
-    final detail = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('foe_die_detail_'));
+    final detail = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('foe_die_detail_'),
+    );
     expect(detail, findsOneWidget);
     expect(tester.takeException(), isNull);
   });

@@ -42,22 +42,23 @@ void main() {
   final byWeather = <String, TowerRun>{};
   for (var seed = 1; seed < 400; seed++) {
     final start = towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: towerRulesLive,
-        data: data,
-        events: 0);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: towerRulesLive,
+      data: data,
+      events: 0,
+    );
     TowerRun on(int floor) => TowerRun.fromJson({
-          ...start.toJson(),
-          'rules': towerRulesLive,
-          'weather': true,
-          'floor': floor,
-        });
-    String? skyOf(TowerRun run) => towerFloorEffectsOf(run, data)
-        .where((e) => e.kind == TowerFloorEffectKind.weather)
-        .firstOrNull
-        ?.nameKey;
+      ...start.toJson(),
+      'rules': towerRulesLive,
+      'weather': true,
+      'floor': floor,
+    });
+    String? skyOf(TowerRun run) => towerFloorEffectsOf(
+      run,
+      data,
+    ).where((e) => e.kind == TowerFloorEffectKind.weather).firstOrNull?.nameKey;
     for (var floor = 4; floor <= 29; floor++) {
       final run = on(floor);
       final sky = skyOf(run);
@@ -70,13 +71,17 @@ void main() {
   }
 
   test('the Tower announces several weathers, so the guard has cases', () {
-    expect(byWeather.length, greaterThanOrEqualTo(4),
-        reason: 'weathers found: ${byWeather.keys.toList()}');
+    expect(
+      byWeather.length,
+      greaterThanOrEqualTo(4),
+      reason: 'weathers found: ${byWeather.keys.toList()}',
+    );
   });
 
   for (final entry in byWeather.entries) {
-    testWidgets('${entry.key}: the pop-in stays until a tap, then is gone',
-        (tester) async {
+    testWidgets('${entry.key}: the pop-in stays until a tap, then is gone', (
+      tester,
+    ) async {
       towerArrivalWeatherStays = true;
       addTearDown(() => towerArrivalWeatherStays = false);
       await tester.runAsync(loadAppFonts);
@@ -86,22 +91,34 @@ void main() {
         'tutorial_enabled': false,
       });
       usePhone(tester, const Size(360, 780));
-      await tester.pumpWidget(const ProviderScope(
+      await tester.pumpWidget(
+        const ProviderScope(
           child: MaterialApp(
-              debugShowCheckedModeBanner: false, home: TowerFloorScreen())));
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 8, realMs: 20);
       final pop = find.byKey(const Key('tower_arrival'));
-      expect(pop, findsOneWidget,
-          reason: '${entry.key}: no pop-in on floor ${entry.value.floor}');
+      expect(
+        pop,
+        findsOneWidget,
+        reason: '${entry.key}: no pop-in on floor ${entry.value.floor}',
+      );
 
       // A minute on, in steps: no timer of any length below it closes it.
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(seconds: 5));
         await settleRounds(tester, rounds: 1, realMs: 5);
-        expect(pop, findsOneWidget,
-            reason: '${entry.key}: the pop-in closed by itself after '
-                '${(i + 1) * 5} s (the old stay was '
-                '${towerArrivalStay.inMilliseconds} ms)');
+        expect(
+          pop,
+          findsOneWidget,
+          reason:
+              '${entry.key}: the pop-in closed by itself after '
+              '${(i + 1) * 5} s (the old stay was '
+              '${towerArrivalStay.inMilliseconds} ms)',
+        );
       }
 
       // A tap right on the floor's Fight button (under the pop-in) is the
@@ -112,18 +129,27 @@ void main() {
           : const Offset(180, 700);
       await tester.tapAt(at);
       await settleRounds(tester, rounds: 8, realMs: 20);
-      expect(pop, findsNothing,
-          reason: '${entry.key}: a tap did not close the pop-in');
-      expect(find.byType(FightScreen), findsNothing,
-          reason: '${entry.key}: the tap went through to the Fight button');
+      expect(
+        pop,
+        findsNothing,
+        reason: '${entry.key}: a tap did not close the pop-in',
+      );
+      expect(
+        find.byType(FightScreen),
+        findsNothing,
+        reason: '${entry.key}: the tap went through to the Fight button',
+      );
 
       // And it does not come back by itself.
       for (var i = 0; i < 6; i++) {
         await tester.pump(const Duration(seconds: 5));
         await settleRounds(tester, rounds: 1, realMs: 5);
       }
-      expect(pop, findsNothing,
-          reason: '${entry.key}: the pop-in came back after its tap');
+      expect(
+        pop,
+        findsNothing,
+        reason: '${entry.key}: the pop-in came back after its tap',
+      );
     }, timeout: const Timeout(Duration(minutes: 2)));
   }
 }

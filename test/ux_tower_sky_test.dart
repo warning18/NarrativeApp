@@ -15,23 +15,25 @@ void main() {
     }
   });
 
-  test('a storm is rain on floors 5 and 10, a sandstorm (dust) on 15 and 20',
-      () {
-    var storms = 0;
-    for (var seed = 0; seed < 200; seed++) {
-      for (var floor = 1; floor <= 30; floor++) {
-        final sky = towerSkyOf(seed, floor);
-        if (sky.storm) {
-          storms++;
-          expect(floor % 5, 0);
-          expect(floor, lessThanOrEqualTo(20));
-          expect(sky.kind, floor <= 10 ? WeatherKind.rain : WeatherKind.dust);
-          expect(sky.sandstorm, floor > 10);
+  test(
+    'a storm is rain on floors 5 and 10, a sandstorm (dust) on 15 and 20',
+    () {
+      var storms = 0;
+      for (var seed = 0; seed < 200; seed++) {
+        for (var floor = 1; floor <= 30; floor++) {
+          final sky = towerSkyOf(seed, floor);
+          if (sky.storm) {
+            storms++;
+            expect(floor % 5, 0);
+            expect(floor, lessThanOrEqualTo(20));
+            expect(sky.kind, floor <= 10 ? WeatherKind.rain : WeatherKind.dust);
+            expect(sky.sandstorm, floor > 10);
+          }
         }
       }
-    }
-    expect(storms, greaterThan(0));
-  });
+      expect(storms, greaterThan(0));
+    },
+  );
 
   test('embers by Heat: none, 6, 14, 26', () {
     expect([0, 1, 2, 3].map(towerEmberCount), [0, 6, 14, 26]);

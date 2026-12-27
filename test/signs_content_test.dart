@@ -57,19 +57,26 @@ void main() {
     expect(patrons, hasLength(13));
     expect(signs, hasLength(80));
     // One the story gives (the Shroud's, Lysa's arc), never drawn.
-    expect(signs.values.where((s) => s.storyOnly).map((s) => s.id),
-        [shroudBloodSignId]);
+    expect(signs.values.where((s) => s.storyOnly).map((s) => s.id), [
+      shroudBloodSignId,
+    ]);
     expect(signs.values.where((s) => s.isDuo), hasLength(9));
     // The Open Hand (v1.195), the dead clan: six signs drawn by your own
     // hand, and no clan among the six.
-    expect(signs.values.where((s) => s.patronId == 'open_hand' && !s.storyOnly),
-        hasLength(6));
     expect(
-        patrons.values
-            .where((p) => p.kind == PatronKind.clan && p.id != 'open_hand'),
-        hasLength(6));
+      signs.values.where((s) => s.patronId == 'open_hand' && !s.storyOnly),
+      hasLength(6),
+    );
     expect(
-        patrons.values.where((p) => p.kind == PatronKind.tribe), hasLength(4));
+      patrons.values.where(
+        (p) => p.kind == PatronKind.clan && p.id != 'open_hand',
+      ),
+      hasLength(6),
+    );
+    expect(
+      patrons.values.where((p) => p.kind == PatronKind.tribe),
+      hasLength(4),
+    );
     expect(patrons[choirPatronId]!.minAlignment, 10);
     expect(patrons[pitPatronId]!.maxAlignment, -10);
     expect(patrons[choirPatronId]!.nameFor(AppLanguage.fr), 'Le Chœur');
@@ -84,23 +91,31 @@ void main() {
       expect(patron.intro, isNotEmpty, reason: id);
       expect(patron.introFr, isNotEmpty, reason: id);
       expect(patron.greetings.length, inInclusiveRange(3, 4), reason: id);
-      expect(patron.greetingsFr, hasLength(patron.greetings.length),
-          reason: id);
+      expect(
+        patron.greetingsFr,
+        hasLength(patron.greetings.length),
+        reason: id,
+      );
       expect(patronIconNames, contains(patron.icon), reason: id);
       expect(patron.color >> 24, 0xFF, reason: id);
       final flag = patron.unlockFlag;
       if (flag.isEmpty) continue;
       // A place found (found_<node>) or a flag the story sets.
-      final place = flag.startsWith('found_') &&
+      final place =
+          flag.startsWith('found_') &&
           nodes.contains(flag.substring('found_'.length));
-      expect(place || story.contains('"$flag"'), isTrue,
-          reason: '$id waits for $flag, which nothing sets');
+      expect(
+        place || story.contains('"$flag"'),
+        isTrue,
+        reason: '$id waits for $flag, which nothing sets',
+      );
     }
     expect(
-        patrons.values
-            .where((p) => p.kind != PatronKind.tribe && p.id != 'open_hand')
-            .every((p) => p.unlockFlag.isEmpty),
-        isTrue);
+      patrons.values
+          .where((p) => p.kind != PatronKind.tribe && p.id != 'open_hand')
+          .every((p) => p.unlockFlag.isEmpty),
+      isTrue,
+    );
     // The Open Hand offers once the blood has answered, on the Spire.
     expect(patrons['open_hand']!.unlockFlag, 'open_hand_3');
   });
@@ -119,8 +134,9 @@ void main() {
       expect(sign.effects, hasLength(raw.length), reason: id);
       for (final effect in sign.effects) {
         final own = _slotKinds[sign.slot];
-        final slotKind =
-            _slotKinds.values.any((kinds) => kinds.contains(effect.kind));
+        final slotKind = _slotKinds.values.any(
+          (kinds) => kinds.contains(effect.kind),
+        );
         if (own == null) {
           expect(slotKind, isFalse, reason: '$id: ${effect.kind} on a passive');
         } else {
@@ -130,16 +146,20 @@ void main() {
           case SignEffectKind.strikeKeyword:
             expect(signStrikeKeywords, contains(effect.keyword), reason: id);
           case SignEffectKind.strikeElement:
-            expect([
-              'Fire',
-              'Wind',
-              'Earth',
-              'Water',
-              'Electricity',
-              'Void',
-              'Ice',
-              'Light'
-            ], contains(effect.element), reason: id);
+            expect(
+              [
+                'Fire',
+                'Wind',
+                'Earth',
+                'Water',
+                'Electricity',
+                'Void',
+                'Ice',
+                'Light',
+              ],
+              contains(effect.element),
+              reason: id,
+            );
             // Since "Effects at 1" (docs/proposals/stat-scale.md) an
             // element's extra damage is a strike share of its own.
             expect(effect.value, greaterThanOrEqualTo(0), reason: id);
@@ -147,8 +167,11 @@ void main() {
           case SignEffectKind.guardStatus:
           case SignEffectKind.spellStatus:
             expect(effect.status, isNotNull, reason: id);
-            expect(effect.chance, inInclusiveRange(1, signChanceCap),
-                reason: id);
+            expect(
+              effect.chance,
+              inInclusiveRange(1, signChanceCap),
+              reason: id,
+            );
           case SignEffectKind.stat:
             expect(signStatNames, contains(effect.stat), reason: id);
             expect(effect.value, greaterThan(0), reason: id);
@@ -157,8 +180,11 @@ void main() {
           default:
             // A story-only sign may carry its cost (the Shroud's, the
             // Void's hold on you).
-            expect(effect.value, sign.storyOnly ? isNonZero : greaterThan(0),
-                reason: id);
+            expect(
+              effect.value,
+              sign.storyOnly ? isNonZero : greaterThan(0),
+              reason: id,
+            );
         }
       }
       if (sign.isDuo) {
@@ -190,27 +216,40 @@ void main() {
           for (final line in lines) {
             expect(line, isNot(contains('{')), reason: '${sign.id}: $line');
             expect(line, isNot(contains('sign_')), reason: '${sign.id}: $line');
-            expect(line, isNot(contains('_label')),
-                reason: '${sign.id}: $line');
-            expect(line, isNot(contains('keyword_')),
-                reason: '${sign.id}: $line');
+            expect(
+              line,
+              isNot(contains('_label')),
+              reason: '${sign.id}: $line',
+            );
+            expect(
+              line,
+              isNot(contains('keyword_')),
+              reason: '${sign.id}: $line',
+            );
             if (lang == AppLanguage.fr) {
               // A non-breaking space before : ; ! ? % and », as in the
               // content itself.
-              expect(nbsp.hasMatch(line), isFalse,
-                  reason: '${sign.id}: "$line"');
+              expect(
+                nbsp.hasMatch(line),
+                isFalse,
+                reason: '${sign.id}: "$line"',
+              );
             }
           }
         }
       }
     }
     for (final rarity in SignRarity.values) {
-      expect(trFor(AppLanguage.fr, signRarityKey(rarity)),
-          isNot(signRarityKey(rarity)));
+      expect(
+        trFor(AppLanguage.fr, signRarityKey(rarity)),
+        isNot(signRarityKey(rarity)),
+      );
     }
     for (final slot in SignSlot.values) {
       expect(
-          trFor(AppLanguage.fr, signSlotKey(slot)), isNot(signSlotKey(slot)));
+        trFor(AppLanguage.fr, signSlotKey(slot)),
+        isNot(signSlotKey(slot)),
+      );
     }
   });
 }

@@ -24,37 +24,46 @@ import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
+
 import 'package:narrative_data_app/widgets/ink_popup.dart';
 
 TowerRun _run(int heat, {TowerStatus status = TowerStatus.climbing}) =>
     TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: status == TowerStatus.won ? 30 : 7,
-        health: 40,
-        heat: heat,
-        status: status);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: status == TowerStatus.won ? 30 : 7,
+      health: 40,
+      heat: heat,
+      status: status,
+    );
 
 // A save with no Heat won reads its wins as won at the plain climb.
-String _progress(int heatWon) => jsonEncode(TowerProgress(
-        marks: 120,
-        bestFloor: 14,
-        runs: 9,
-        wins: heatWon < 0 ? 0 : 3,
-        heatWon: heatWon)
-    .toJson());
+String _progress(int heatWon) => jsonEncode(
+  TowerProgress(
+    marks: 120,
+    bestFloor: 14,
+    runs: 9,
+    wins: heatWon < 0 ? 0 : 3,
+    heatWon: heatWon,
+  ).toJson(),
+);
 
 /// The Heat step of a save that has won at [heatWon] (the door's picker).
 Widget _step(int heatWon) => TowerHeatStepScreen(
-    progress: TowerProgress.fromJson(
-        jsonDecode(_progress(heatWon)) as Map<String, dynamic>));
+  progress: TowerProgress.fromJson(
+    jsonDecode(_progress(heatWon)) as Map<String, dynamic>,
+  ),
+);
 
 Future<void> _settle(WidgetTester t) => settleRounds(t, rounds: 12, realMs: 30);
 
-Future<void> _open(WidgetTester t, Widget screen,
-    {Map<String, Object> prefs = const {},
-    Size size = const Size(400, 2400)}) async {
+Future<void> _open(
+  WidgetTester t,
+  Widget screen, {
+  Map<String, Object> prefs = const {},
+  Size size = const Size(400, 2400),
+}) async {
   SharedPreferences.setMockInitialValues(prefs);
   usePhone(t, size);
   await t.pumpWidget(ProviderScope(child: MaterialApp(home: screen)));
@@ -66,14 +75,17 @@ void main() {
   setUp(rootBundle.clear);
 
   testWidgets('the picker is hidden until Embers opens', (t) async {
-    await _open(t, const TowerStartScreen(), prefs: {
-      towerMarksPrefsKey: _progress(-1),
-    });
+    await _open(
+      t,
+      const TowerStartScreen(),
+      prefs: {towerMarksPrefsKey: _progress(-1)},
+    );
     expect(find.byKey(const Key('tower_heat_0')), findsNothing);
   });
 
-  testWidgets('the picker picks a level and shows the next one locked',
-      (t) async {
+  testWidgets('the picker picks a level and shows the next one locked', (
+    t,
+  ) async {
     // The picker is on the Heat step now (v2.10.138), asked on a screen of
     // its own once a level is open.
     await _open(t, _step(1), prefs: {towerMarksPrefsKey: _progress(1)});
@@ -89,9 +101,11 @@ void main() {
   });
 
   testWidgets('the chip opens the curse list, the newest tagged', (t) async {
-    await _open(t, const TowerFloorScreen(), prefs: {
-      towerRunPrefsKey: jsonEncode(_run(2).toJson()),
-    });
+    await _open(
+      t,
+      const TowerFloorScreen(),
+      prefs: {towerRunPrefsKey: jsonEncode(_run(2).toJson())},
+    );
     expect(find.byKey(const Key('tower_heat_chip')), findsOneWidget);
     await t.tap(find.byKey(const Key('tower_heat_chip')));
     await _settle(t);
@@ -105,48 +119,67 @@ void main() {
     expect(find.text('Curses in force this climb'), findsNothing);
   });
 
-  testWidgets('the end screen: the level, the level opened, Ash conquered',
-      (t) async {
+  testWidgets('the end screen: the level, the level opened, Ash conquered', (
+    t,
+  ) async {
     await _open(
-        t,
-        TowerEndScreen(
-            run: _run(3, status: TowerStatus.won),
-            progress: const TowerProgress(heatWon: 3),
-            heatBefore: 2));
+      t,
+      TowerEndScreen(
+        run: _run(3, status: TowerStatus.won),
+        progress: const TowerProgress(heatWon: 3),
+        heatBefore: 2,
+      ),
+    );
     expect(find.text('Flame · marks ×1.75'), findsOneWidget);
     expect(find.text('Pyre is open'), findsOneWidget);
     await _open(
-        t,
-        TowerEndScreen(
-            run: _run(3, status: TowerStatus.won),
-            progress: const TowerProgress(heatWon: 3),
-            heatBefore: 3));
+      t,
+      TowerEndScreen(
+        run: _run(3, status: TowerStatus.won),
+        progress: const TowerProgress(heatWon: 3),
+        heatBefore: 3,
+      ),
+    );
     expect(find.text('Pyre is open'), findsNothing);
     await _open(
-        t,
-        TowerEndScreen(
-            run: _run(5, status: TowerStatus.won),
-            progress: const TowerProgress(heatWon: 5),
-            heatBefore: 4));
+      t,
+      TowerEndScreen(
+        run: _run(5, status: TowerStatus.won),
+        progress: const TowerProgress(heatWon: 5),
+        heatBefore: 4,
+      ),
+    );
     expect(find.text('Ash conquered'), findsOneWidget);
     await _open(
-        t,
-        TowerEndScreen(
-            run: _run(0, status: TowerStatus.dead),
-            progress: const TowerProgress()));
+      t,
+      TowerEndScreen(
+        run: _run(0, status: TowerStatus.dead),
+        progress: const TowerProgress(),
+      ),
+    );
     expect(find.byKey(const Key('tower_end_heat')), findsNothing);
   });
 
-  Future<void> shot(WidgetTester t, String name, double w, Widget screen,
-      {Map<String, Object> prefs = const {}, double h = 900}) async {
+  Future<void> shot(
+    WidgetTester t,
+    String name,
+    double w,
+    Widget screen, {
+    Map<String, Object> prefs = const {},
+    double h = 900,
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final key = GlobalKey();
     t.view.physicalSize = Size(w, h);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.resetPhysicalSize);
     addTearDown(t.view.resetDevicePixelRatio);
-    await t.pumpWidget(RepaintBoundary(
-        key: key, child: ProviderScope(child: MaterialApp(home: screen))));
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: key,
+        child: ProviderScope(child: MaterialApp(home: screen)),
+      ),
+    );
     await _settle(t);
     expect(t.takeException(), isNull, reason: name);
     await t.runAsync(() async {
@@ -164,28 +197,42 @@ void main() {
     mockTts();
     for (final w in [412.0, 360.0]) {
       final n = w.toInt();
-      await shot(t, 'door-$n', w, _step(2),
-          prefs: {towerMarksPrefsKey: _progress(2)}, h: 1500);
-      await shot(t, 'floor-$n', w, const TowerFloorScreen(),
-          prefs: {towerRunPrefsKey: jsonEncode(_run(3).toJson())}, h: 900);
       await shot(
-          t,
-          'end-$n',
-          w,
-          TowerEndScreen(
-              run: _run(3, status: TowerStatus.won),
-              progress:
-                  const TowerProgress(marks: 330, bestFloor: 30, heatWon: 3),
-              heatBefore: 2));
+        t,
+        'door-$n',
+        w,
+        _step(2),
+        prefs: {towerMarksPrefsKey: _progress(2)},
+        h: 1500,
+      );
       await shot(
-          t,
-          'ash-$n',
-          w,
-          TowerEndScreen(
-              run: _run(5, status: TowerStatus.won),
-              progress:
-                  const TowerProgress(marks: 330, bestFloor: 30, heatWon: 5),
-              heatBefore: 4));
+        t,
+        'floor-$n',
+        w,
+        const TowerFloorScreen(),
+        prefs: {towerRunPrefsKey: jsonEncode(_run(3).toJson())},
+        h: 900,
+      );
+      await shot(
+        t,
+        'end-$n',
+        w,
+        TowerEndScreen(
+          run: _run(3, status: TowerStatus.won),
+          progress: const TowerProgress(marks: 330, bestFloor: 30, heatWon: 3),
+          heatBefore: 2,
+        ),
+      );
+      await shot(
+        t,
+        'ash-$n',
+        w,
+        TowerEndScreen(
+          run: _run(5, status: TowerStatus.won),
+          progress: const TowerProgress(marks: 330, bestFloor: 30, heatWon: 5),
+          heatBefore: 4,
+        ),
+      );
     }
   });
 }
@@ -194,15 +241,19 @@ void main() {
 /// it, clear of the frame's ring (consistency PR 2: no button cut by it).
 void _clearOfFrame(WidgetTester t, Finder button) {
   final dialog = find.ancestor(of: button, matching: find.byType(Material));
-  final frame = t.widgetList<Material>(dialog).firstWhere(
-      (m) => m.shape is InkPopupBorder,
-      orElse: () => throw TestFailure('no iron frame around the button'));
+  final frame = t
+      .widgetList<Material>(dialog)
+      .firstWhere(
+        (m) => m.shape is InkPopupBorder,
+        orElse: () => throw TestFailure('no iron frame around the button'),
+      );
   final box = t.getRect(find.byWidget(frame));
   final ring = (frame.shape! as InkPopupBorder).inset;
   final r = t.getRect(button);
   expect(
-      box.deflate(ring - 0.5).contains(r.topLeft) &&
-          box.deflate(ring - 0.5).contains(r.bottomRight),
-      isTrue,
-      reason: 'button $r cut by the frame $box (ring $ring)');
+    box.deflate(ring - 0.5).contains(r.topLeft) &&
+        box.deflate(ring - 0.5).contains(r.bottomRight),
+    isTrue,
+    reason: 'button $r cut by the frame $box (ring $ring)',
+  );
 }

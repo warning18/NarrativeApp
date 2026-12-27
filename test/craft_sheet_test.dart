@@ -31,8 +31,9 @@ final _shotKey = GlobalKey();
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -43,8 +44,10 @@ Future<void> _shot(WidgetTester tester, String name) async {
   });
 }
 
-Future<ProviderContainer> _open(WidgetTester tester,
-    {AppLanguage language = AppLanguage.en}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester, {
+  AppLanguage language = AppLanguage.en,
+}) async {
   SharedPreferences.setMockInitialValues({
     'app_language': language.name,
     'tutorial_enabled': false,
@@ -53,33 +56,46 @@ Future<ProviderContainer> _open(WidgetTester tester,
   addTearDown(container.dispose);
   container.read(appLanguageProvider);
   final notifier = container.read(playerSessionProvider.notifier);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-  await tester.runAsync(() => notifier.loadSession(baseSession().copyWith(
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 100)),
+  );
+  await tester.runAsync(
+    () => notifier.loadSession(
+      baseSession().copyWith(
         // Fireball and Shadow Step: ready. Cleric's Smite alone: one short.
         unlockedSkillIds: const ['fireball', 'shadow_step', 'cleric_smite'],
         builtHouseIds: const [skillwrightHouseId],
-      )));
+      ),
+    ),
+  );
   usePhone(tester, const Size(390 * 2, 844 * 2), pixelRatio: 2);
   final merges = _data('skill_merges');
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      theme: buildAppTheme(const ColorScheme.dark()),
-      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-      home: Consumer(
-        builder: (context, ref, _) => Scaffold(
-          body: Center(
-            child: TextButton(
-              onPressed: () => showMergeSkillsDialog(context, ref,
-                  skills: const {}, merges: merges, unlockedSkillIds: const []),
-              child: const Text('open'),
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(const ColorScheme.dark()),
+        builder: (context, child) =>
+            RepaintBoundary(key: _shotKey, child: child),
+        home: Consumer(
+          builder: (context, ref, _) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showMergeSkillsDialog(
+                  context,
+                  ref,
+                  skills: const {},
+                  merges: merges,
+                  unlockedSkillIds: const [],
+                ),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
   return container;
@@ -91,8 +107,9 @@ void main() {
     await loadAppFonts();
   });
 
-  testWidgets('a recipe shows its skills by name and what is missing',
-      (tester) async {
+  testWidgets('a recipe shows its skills by name and what is missing', (
+    tester,
+  ) async {
     await _open(tester);
     expect(find.text('Craft a Skill'), findsOneWidget);
     // No ids anywhere.
@@ -109,8 +126,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Merge asks first, then the card shows it crafted',
-      (tester) async {
+  testWidgets('Merge asks first, then the card shows it crafted', (
+    tester,
+  ) async {
     final container = await _open(tester);
     await tester.ensureVisible(find.byKey(const Key('merge_blazing_shadow')));
     await tester.tap(find.byKey(const Key('merge_blazing_shadow')));
@@ -119,8 +137,10 @@ void main() {
     // Backing out spends nothing.
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(container.read(playerSessionProvider).unlockedSkillIds,
-        contains('fireball'));
+    expect(
+      container.read(playerSessionProvider).unlockedSkillIds,
+      contains('fireball'),
+    );
 
     await tester.tap(find.byKey(const Key('merge_blazing_shadow')));
     await tester.pumpAndSettle();

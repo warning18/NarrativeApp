@@ -24,9 +24,9 @@ class _Face implements Random {
   bool nextBool() => false;
 }
 
-final Map<String, dynamic> _items =
-    jsonDecode(File('assets/gamedata/items.json').readAsStringSync())
-        as Map<String, dynamic>;
+final Map<String, dynamic> _items = jsonDecode(
+  File('assets/gamedata/items.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 Map<String, dynamic> get _boots =>
     _items['boots_iron_shod'] as Map<String, dynamic>;
@@ -60,22 +60,28 @@ void main() {
       expect(pieceAt[ForgeTier.fine]!.after, sound.before + 1);
       expect(pieceAt[ForgeTier.masterwork]!.after, sound.before + 2);
       expect(pieceAt[ForgeTier.flawed]!.after, max(0, sound.before - 1));
-      expect(pieceAt[ForgeTier.fine]!.resaleAfter,
-          greaterThan(sound.resaleBefore));
+      expect(
+        pieceAt[ForgeTier.fine]!.resaleAfter,
+        greaterThan(sound.resaleBefore),
+      );
       expect(roll.tier, ForgeTier.sound);
     });
 
     test('a dwarf with friends at the forge: +3, and the odds follow', () {
       final mods = forgeModifiersFor(
-          raceId: 'dwarf', holderId: 'compact', holderTier: null);
+        raceId: 'dwarf',
+        holderId: 'compact',
+        holderTier: null,
+      );
       expect(mods.map((m) => (m.source, m.value)), [('dwarf', 2)]);
       final all = [
         ...mods,
         const ForgeModifier(
-            source: 'standing',
-            labelKey: 'forge_mod_friends',
-            value: friendlyForgeBonus,
-            clanId: 'compact'),
+          source: 'standing',
+          labelKey: 'forge_mod_friends',
+          value: friendlyForgeBonus,
+          clanId: 'compact',
+        ),
       ];
       final roll = ForgeRoll(face: 13, modifiers: all);
       expect(roll.modifierTotal, 3);
@@ -91,29 +97,41 @@ void main() {
 
   group('the Bone-Caster\'s Hut on the forge', () {
     Map<String, dynamic> forger({bool hut = true, int charges = 1}) => {
-          'raceId': 'human',
-          'gold': 100,
-          'inventoryItemIds': List.filled(4, 'material_iron_ore'),
-          if (hut) 'builtHouseIds': ['bone_casters_hut'],
-          'rerollCharges': charges,
-        };
+      'raceId': 'human',
+      'gold': 100,
+      'inventoryItemIds': List.filled(4, 'material_iron_ore'),
+      if (hut) 'builtHouseIds': ['bone_casters_hut'],
+      'rerollCharges': charges,
+    };
 
-    test('a charge rolls the forge again; the piece takes the new tier',
-        () async {
-      final notifier = await _notifierWith(forger());
-      final roll = await notifier.craftItem('boots_iron_shod', _boots,
-          random: _Face(2), modifiers: const []);
-      expect(roll!.tier, ForgeTier.flawed);
-      expect(notifier.canRerollForge, isTrue);
-      final again = await notifier.rerollForge('boots_iron_shod@flawed', roll,
-          random: _Face(18));
-      expect(again!.tier, ForgeTier.fine);
-      expect(notifier.state.rerollCharges, 0);
-      expect(notifier.state.inventoryItemIds.last, 'boots_iron_shod@fine');
-      // The charge is spent: no second reroll.
-      expect(notifier.canRerollForge, isFalse);
-      expect(await notifier.rerollForge('boots_iron_shod@fine', again), isNull);
-    });
+    test(
+      'a charge rolls the forge again; the piece takes the new tier',
+      () async {
+        final notifier = await _notifierWith(forger());
+        final roll = await notifier.craftItem(
+          'boots_iron_shod',
+          _boots,
+          random: _Face(2),
+          modifiers: const [],
+        );
+        expect(roll!.tier, ForgeTier.flawed);
+        expect(notifier.canRerollForge, isTrue);
+        final again = await notifier.rerollForge(
+          'boots_iron_shod@flawed',
+          roll,
+          random: _Face(18),
+        );
+        expect(again!.tier, ForgeTier.fine);
+        expect(notifier.state.rerollCharges, 0);
+        expect(notifier.state.inventoryItemIds.last, 'boots_iron_shod@fine');
+        // The charge is spent: no second reroll.
+        expect(notifier.canRerollForge, isFalse);
+        expect(
+          await notifier.rerollForge('boots_iron_shod@fine', again),
+          isNull,
+        );
+      },
+    );
 
     test('no hut, or no such piece: nothing happens', () async {
       final noHut = await _notifierWith(forger(hut: false, charges: 2));

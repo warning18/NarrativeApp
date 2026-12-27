@@ -26,7 +26,8 @@ import 'support/mocks.dart';
 Future<void> loadApp(WidgetTester tester) async {
   for (var i = 0; i < 8; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -58,39 +59,53 @@ Future<ProviderContainer> openQa694Fight(
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(overrides: [
-    fightRandomProvider.overrideWithValue(() => Random(7)),
-    if (notifier != null)
-      playerSessionProvider.overrideWith((ref) => notifier()),
-  ], child: const MyApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        fightRandomProvider.overrideWithValue(() => Random(7)),
+        if (notifier != null)
+          playerSessionProvider.overrideWith((ref) => notifier()),
+      ],
+      child: const MyApp(),
+    ),
+  );
   await loadApp(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': professionId,
-        'ownedDiceIds': ['qa694_die'],
-        'equippedDiceId': 'qa694_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        ...session,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': professionId,
+            'ownedDiceIds': ['qa694_die'],
+            'equippedDiceId': 'qa694_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            ...session,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': enemyHealth,
     'skillMoves': <dynamic>[],
   };
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
+  navigator.push(
+    MaterialPageRoute<bool>(
       builder: (_) => FightScreen(
-            enemyId: 'slum_thug',
-            enemy: thug,
-            modifiers: const EncounterModifiers(
-                forcedCondition: BattlefieldCondition.highGround,
-                forcedGoal: FightGoal.slay),
-          )));
+        enemyId: 'slum_thug',
+        enemy: thug,
+        modifiers: const EncounterModifiers(
+          forcedCondition: BattlefieldCondition.highGround,
+          forcedGoal: FightGoal.slay,
+        ),
+      ),
+    ),
+  );
   await loadApp(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -99,8 +114,9 @@ Future<ProviderContainer> openQa694Fight(
 
 ButtonStyleButton? buttonLabelled(String label) {
   final found = find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return found.evaluate().isEmpty
       ? null
       : found.evaluate().first.widget as ButtonStyleButton;

@@ -40,7 +40,9 @@ final OfferTables _tables = OfferTables(
 const _level = OfferTicket(source: OfferSource.level);
 
 const _boon = Suitor(
-    factionId: 'crows', gift: OfferGift(kind: GiftKind.sworn, id: 'crows'));
+  factionId: 'crows',
+  gift: OfferGift(kind: GiftKind.sworn, id: 'crows'),
+);
 
 bool _isBoon(Suitor s) => s.gift.kind == GiftKind.sworn && s.gift.id == 'crows';
 
@@ -60,45 +62,57 @@ PlayerSession _swornToCrows() {
     'professionId': 'warrior',
     'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
   });
-  final politics =
-      setStandingValue(base.politics, 'crows', 70, 'edit', data: _tables.data)
-          .state;
+  final politics = setStandingValue(
+    base.politics,
+    'crows',
+    70,
+    'edit',
+    data: _tables.data,
+  ).state;
   return base.copyWith(politics: politics, pendingOffers: [_level]);
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a draw holding a Sworn boon or a specialisation deals it alone',
-      () async {
-    final notifier = await _notifierWith(_swornToCrows());
-    final c = notifier.offerContextFor(_tables);
-    var alone = 0;
-    for (var seed = 1; seed <= 60; seed++) {
-      final usual = drawOffer(_level, c, Random(seed), solo: false)!;
-      final offer = drawOffer(_level, c, Random(seed))!;
-      final expected = soloSuitorOf(usual.suitors);
-      if (expected == null) {
-        expect(offer.solo, isFalse, reason: 'seed $seed');
-        expect(offer, usual, reason: 'seed $seed: nothing alone, no change');
-        continue;
+  test(
+    'a draw holding a Sworn boon or a specialisation deals it alone',
+    () async {
+      final notifier = await _notifierWith(_swornToCrows());
+      final c = notifier.offerContextFor(_tables);
+      var alone = 0;
+      for (var seed = 1; seed <= 60; seed++) {
+        final usual = drawOffer(_level, c, Random(seed), solo: false)!;
+        final offer = drawOffer(_level, c, Random(seed))!;
+        final expected = soloSuitorOf(usual.suitors);
+        if (expected == null) {
+          expect(offer.solo, isFalse, reason: 'seed $seed');
+          expect(offer, usual, reason: 'seed $seed: nothing alone, no change');
+          continue;
+        }
+        alone++;
+        expect(offer.solo, isTrue, reason: 'seed $seed');
+        expect(offer.suitors, [expected], reason: 'seed $seed');
+        expect(offer.suitors.single.risky, isFalse);
+        // The boon before a specialisation.
+        if (usual.suitors.any((s) => s.gift.kind == GiftKind.sworn)) {
+          expect(offer.suitors.single.gift.kind, GiftKind.sworn);
+        }
       }
-      alone++;
-      expect(offer.solo, isTrue, reason: 'seed $seed');
-      expect(offer.suitors, [expected], reason: 'seed $seed');
-      expect(offer.suitors.single.risky, isFalse);
-      // The boon before a specialisation.
-      if (usual.suitors.any((s) => s.gift.kind == GiftKind.sworn)) {
-        expect(offer.suitors.single.gift.kind, GiftKind.sworn);
-      }
-    }
-    expect(alone, greaterThan(0), reason: 'the Crows\' boon never came');
-  });
+      expect(alone, greaterThan(0), reason: 'the Crows\' boon never came');
+    },
+  );
 
   test('"Not now" deals the usual three cards, without that gift', () async {
-    final notifier = await _notifierWith(_swornToCrows().copyWith(
-        clanOffer:
-            const ClanOffer(ticket: _level, suitors: [_boon], solo: true)));
+    final notifier = await _notifierWith(
+      _swornToCrows().copyWith(
+        clanOffer: const ClanOffer(
+          ticket: _level,
+          suitors: [_boon],
+          solo: true,
+        ),
+      ),
+    );
     final before = notifier.state;
     final next = await notifier.declineSoloOffer(_tables, random: Random(3));
     final offer = notifier.state.clanOffer!;
@@ -110,8 +124,10 @@ void main() {
     // Nothing else moves: the offer still waits, no boon, no standing.
     expect(notifier.state.pendingOffers, before.pendingOffers);
     expect(notifier.state.swornBoonIds, before.swornBoonIds);
-    expect(notifier.state.politics.standingOf('crows', _tables.data),
-        before.politics.standingOf('crows', _tables.data));
+    expect(
+      notifier.state.politics.standingOf('crows', _tables.data),
+      before.politics.standingOf('crows', _tables.data),
+    );
     expect(notifier.state.rollBans, before.rollBans);
 
     // Whatever the draw, the declined boon never comes back on that offer.
@@ -132,8 +148,9 @@ void main() {
 
   test('"Not now" does nothing on an offer that is not alone', () async {
     const three = ClanOffer(ticket: _level, suitors: [_boon]);
-    final notifier =
-        await _notifierWith(_swornToCrows().copyWith(clanOffer: three));
+    final notifier = await _notifierWith(
+      _swornToCrows().copyWith(clanOffer: three),
+    );
     expect(await notifier.declineSoloOffer(_tables), three);
     expect(notifier.state.clanOffer, three);
   });
@@ -146,9 +163,11 @@ void main() {
     final old = Map<String, dynamic>.from(json)..remove('solo');
     expect(ClanOffer.tryParse(old)!.solo, isFalse);
     expect(
-        const ClanOffer(ticket: _level, suitors: [_boon])
-            .toJson()
-            .containsKey('solo'),
-        isFalse);
+      const ClanOffer(
+        ticket: _level,
+        suitors: [_boon],
+      ).toJson().containsKey('solo'),
+      isFalse,
+    );
   });
 }

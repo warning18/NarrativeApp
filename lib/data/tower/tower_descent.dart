@@ -206,8 +206,11 @@ TowerRun descentStep(TowerRun run, String nodeId, {TowerData? data}) {
   // (descentStoreWaiting, v2.10.452).
   if (descentStoreWaiting(run)) return run;
   // What the stops above leave for this depth (descent_stops.dart).
-  return descentGiftsOn(run.copyWith(path: [...run.path, nodeId]), run.floor,
-      data: data);
+  return descentGiftsOn(
+    run.copyWith(path: [...run.path, nodeId]),
+    run.floor,
+    data: data,
+  );
 }
 
 /// The Tower floor a descent's [depth] fights as, until Descent PR 3: the
@@ -309,10 +312,16 @@ double descentScaleOf(int depth, {bool update = false}) =>
 /// the first stretch's pool. Ids missing from [enemies] are left out (a
 /// table without the Descent's foes keeps the stand-in's).
 List<String> descentFoesOf(
-    int seed, DescentNode node, Map<String, dynamic> enemies,
-    {required int packSize}) {
-  final random =
-      towerRandom(descentNodeSeed(seed, node), node.depth, TowerStream.foes);
+  int seed,
+  DescentNode node,
+  Map<String, dynamic> enemies, {
+  required int packSize,
+}) {
+  final random = towerRandom(
+    descentNodeSeed(seed, node),
+    node.depth,
+    TowerStream.foes,
+  );
   if (descentGuardians[node.depth] case final guardians? when node.depth > 1) {
     final known = [
       for (final id in guardians)
@@ -347,7 +356,8 @@ List<String> descentFoesOf(
 /// roll); the Descent's own foes ([descentFoesOf]) fight it.
 TowerFloor descentFloorOf(TowerRun run, TowerData data) {
   final map = descentMapOfRun(run);
-  final node = descentNodeOf(run) ??
+  final node =
+      descentNodeOf(run) ??
       (descentWaysOf(run).firstOrNull ?? map.nodes[run.path.last]!);
   final fought = _descentNodeFloor(run, node, data);
   // The calm first fight (tower_calm_first.dart) plays at the way in.
@@ -376,7 +386,10 @@ TowerFloor _eliteTold(TowerRun run, DescentNode node, TowerFloor floor) {
     forcedAffixes: floor.affixes.isNotEmpty,
     chance: eliteChance,
     random: towerRandom(
-        descentNodeSeed(run.seed, node), node.depth, TowerStream.descentElite),
+      descentNodeSeed(run.seed, node),
+      node.depth,
+      TowerStream.descentElite,
+    ),
   );
   return floor.withEliteTold(elite);
 }
@@ -390,8 +403,12 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
     rules: run.rules,
     armour: run.armourMeter,
   )[descentStandInFloor(node.depth) - 1];
-  final foes = descentFoesOf(run.seed, node, data.enemies,
-      packSize: standIn.enemyIds.length);
+  final foes = descentFoesOf(
+    run.seed,
+    node,
+    data.enemies,
+    packSize: standIn.enemyIds.length,
+  );
   final floor = foes.isEmpty
       ? standIn
       : TowerFloor(
@@ -405,7 +422,8 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           events: standIn.events,
           heat: standIn.heat,
           rules: standIn.rules,
-          foeScale: standIn.foeScale *
+          foeScale:
+              standIn.foeScale *
               descentScaleOf(node.depth, update: run.descentUpdate),
           armour: standIn.armour,
           quietEarly: run.descentGate,

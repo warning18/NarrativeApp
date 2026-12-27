@@ -31,8 +31,7 @@ void main() {
   final enemyShips = _loadJson('assets/gamedata/enemy_ships.json');
 
   group('the painted sails', () {
-    test(
-        'five powers, each sail painted in a real race\'s medium, no power '
+    test('five powers, each sail painted in a real race\'s medium, no power '
         'painted twice the same way, with French', () {
       final pairs = <String, String>{};
       final powers = <SailPower>{};
@@ -43,8 +42,11 @@ void main() {
         if (part['slotType'] == 'Sail') {
           expect(power, isNotNull, reason: entry.key);
           final pair = '${power!.name} ${sailMediumOf(part)}';
-          expect(pairs.containsKey(pair), isFalse,
-              reason: '${entry.key} repeats ${pairs[pair]} ($pair)');
+          expect(
+            pairs.containsKey(pair),
+            isFalse,
+            reason: '${entry.key} repeats ${pairs[pair]} ($pair)',
+          );
           pairs[pair] = entry.key;
           powers.add(power);
           media.add(sailMediumOf(part));
@@ -61,8 +63,7 @@ void main() {
       expect(media, races.keys.toSet());
     });
 
-    test(
-        'every power is painted by at least two peoples, so a choice of '
+    test('every power is painted by at least two peoples, so a choice of '
         'sail is a choice of version', () {
       final byPower = <SailPower, Set<String>>{};
       for (final part in parts.values) {
@@ -72,8 +73,11 @@ void main() {
         }
       }
       for (final power in SailPower.values) {
-        expect(byPower[power]!.length, greaterThanOrEqualTo(2),
-            reason: power.name);
+        expect(
+          byPower[power]!.length,
+          greaterThanOrEqualTo(2),
+          reason: power.name,
+        );
       }
     });
 
@@ -81,20 +85,24 @@ void main() {
       final eel = ships['rusty_eel'] as Map<String, dynamic>;
       expect(slotCapacity(eel, 'Sail'), 1);
       expect(
-          canInstallPart(
-              ship: eel,
-              parts: parts,
-              installedPartIds: const ['ballista'],
-              partId: 'sail_gulls_wing'),
-          isTrue);
+        canInstallPart(
+          ship: eel,
+          parts: parts,
+          installedPartIds: const ['ballista'],
+          partId: 'sail_gulls_wing',
+        ),
+        isTrue,
+      );
       expect(
-          canInstallPart(
-              ship: eel,
-              parts: parts,
-              installedPartIds: const ['ballista', 'sail_gulls_wing'],
-              partId: 'sail_hearth_mark'),
-          isFalse,
-          reason: 'the second sigil replaces the first instead (BoatScreen)');
+        canInstallPart(
+          ship: eel,
+          parts: parts,
+          installedPartIds: const ['ballista', 'sail_gulls_wing'],
+          partId: 'sail_hearth_mark',
+        ),
+        isFalse,
+        reason: 'the second sigil replaces the first instead (BoatScreen)',
+      );
       final sail = installedSail(parts, const ['ballista', 'sail_hearth_mark']);
       expect(sail?.power, SailPower.hearth);
       expect(sail?.medium, 'dwarf');
@@ -110,26 +118,31 @@ void main() {
 
   group('what the sails do', () {
     List<SeaEvent> voyage(int seed, {int length = 4}) => buildVoyage(
-        random: Random(seed),
-        length: length,
-        enemyShips: enemyShips,
-        chapter: 4);
+      random: Random(seed),
+      length: length,
+      enemyShips: enemyShips,
+      chapter: 4,
+    );
 
-    test(
-        'flight lifts the Eel over every storm and raider, never to an '
+    test('flight lifts the Eel over every storm and raider, never to an '
         'empty voyage', () {
       for (var seed = 0; seed < 40; seed++) {
         final events = voyage(seed);
         final lifted = applyFlight(events);
         expect(lifted, isNotEmpty);
         expect(
-            lifted.any((e) =>
-                e.kind == SeaEventKind.storm || e.kind == SeaEventKind.raider),
-            lifted.length == 1 &&
-                events.every((e) =>
+          lifted.any(
+            (e) =>
+                e.kind == SeaEventKind.storm || e.kind == SeaEventKind.raider,
+          ),
+          lifted.length == 1 &&
+              events.every(
+                (e) =>
                     e.kind == SeaEventKind.storm ||
-                    e.kind == SeaEventKind.raider),
-            reason: 'only an all-weather voyage keeps its last day');
+                    e.kind == SeaEventKind.raider,
+              ),
+          reason: 'only an all-weather voyage keeps its last day',
+        );
         expect(lifted.length, lessThanOrEqualTo(events.length));
       }
     });

@@ -24,28 +24,34 @@ void main() {
   });
   tearDown(() => simpleFightPage = was);
 
-  testWidgets('one foe of three falls: its figure and its plate go for good',
-      (tester) async {
+  testWidgets('one foe of three falls: its figure and its plate go for good', (
+    tester,
+  ) async {
     final scene = await openStill(
-        tester,
-        Still('fallen', (_) async {}, faces: [
-          attack('None', 6)
-        ], foes: [
+      tester,
+      Still(
+        'fallen',
+        (_) async {},
+        faces: [attack('None', 6)],
+        foes: [
           ('street_bandit', foe('street_bandit', health: 200)),
           ('white_soldier', foe('white_soldier', health: 200)),
           ('demon_imp', foe('demon_imp', health: 2)),
-        ], session: const {
-          'maxHealth': 200,
-          'currentHealth': 200
-        }),
-        AppLanguage.en,
-        '');
+        ],
+        session: const {'maxHealth': 200, 'currentHealth': 200},
+      ),
+      AppLanguage.en,
+      '',
+    );
     await scene.roll();
     await scene.page.aimAt(2);
     await scene.confirm();
     await scene.until(() => scene.page.canRoll);
-    expect(scene.now['foes']!.split(', ').last, contains(' 0/'),
-        reason: 'the third foe fell');
+    expect(
+      scene.now['foes']!.split(', ').last,
+      contains(' 0/'),
+      reason: 'the third foe fell',
+    );
 
     final seen = <String>[];
     void look(String when) {
@@ -54,8 +60,10 @@ void main() {
       }
       final figure = keyed((k) => k == 'simple_foe_enemy_2');
       if (figure.evaluate().isEmpty) return;
-      final fade =
-          find.ancestor(of: figure, matching: find.byType(AnimatedOpacity));
+      final fade = find.ancestor(
+        of: figure,
+        matching: find.byType(AnimatedOpacity),
+      );
       if (tester.widget<AnimatedOpacity>(fade.first).opacity > 0) {
         seen.add('$when: its figure');
       }

@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+
 import 'support/pump.dart';
 import 'support/old_pace.dart';
 
@@ -30,7 +31,7 @@ void main() {
           'uncommon',
           'rare',
           'epic',
-          'legendary'
+          'legendary',
         ])
           vfxPowerFor(rarity: rarity),
       ];
@@ -50,34 +51,60 @@ void main() {
     });
 
     test('upgrades, a big share of health, a critical and a boss add up', () {
-      final base =
-          vfxPowerFor(rarity: 'rare', amount: 10, targetMaxHealth: 100);
+      final base = vfxPowerFor(
+        rarity: 'rare',
+        amount: 10,
+        targetMaxHealth: 100,
+      );
       expect(vfxTierFor(base), VfxTier.normal);
       final upgraded = vfxPowerFor(
-          rarity: 'rare', tier: 3, amount: 10, targetMaxHealth: 100);
+        rarity: 'rare',
+        tier: 3,
+        amount: 10,
+        targetMaxHealth: 100,
+      );
       expect(upgraded, closeTo(base + 0.24, 1e-9));
       expect(vfxTierFor(upgraded), VfxTier.strong);
-      expect(vfxPowerFor(rarity: 'rare', amount: 35, targetMaxHealth: 100),
-          greaterThan(base));
       expect(
-          vfxPowerFor(
-              rarity: 'rare', amount: 10, targetMaxHealth: 100, critical: true),
-          closeTo(base + 0.2, 1e-9));
+        vfxPowerFor(rarity: 'rare', amount: 35, targetMaxHealth: 100),
+        greaterThan(base),
+      );
       expect(
-          vfxPowerFor(
-              rarity: 'rare', amount: 10, targetMaxHealth: 100, boss: true),
-          closeTo(base + 0.15, 1e-9));
+        vfxPowerFor(
+          rarity: 'rare',
+          amount: 10,
+          targetMaxHealth: 100,
+          critical: true,
+        ),
+        closeTo(base + 0.2, 1e-9),
+      );
+      expect(
+        vfxPowerFor(
+          rarity: 'rare',
+          amount: 10,
+          targetMaxHealth: 100,
+          boss: true,
+        ),
+        closeTo(base + 0.15, 1e-9),
+      );
     });
 
     test('a scratch on a big foe plays small', () {
-      final scratch =
-          vfxPowerFor(rarity: 'uncommon', amount: 2, targetMaxHealth: 200);
+      final scratch = vfxPowerFor(
+        rarity: 'uncommon',
+        amount: 2,
+        targetMaxHealth: 200,
+      );
       expect(vfxTierFor(scratch), VfxTier.light);
       // With no health known, the number alone decides.
-      expect(vfxPowerFor(rarity: 'uncommon', amount: 3),
-          lessThan(vfxPowerFor(rarity: 'uncommon')));
-      expect(vfxPowerFor(rarity: 'uncommon', amount: 45),
-          greaterThan(vfxPowerFor(rarity: 'uncommon')));
+      expect(
+        vfxPowerFor(rarity: 'uncommon', amount: 3),
+        lessThan(vfxPowerFor(rarity: 'uncommon')),
+      );
+      expect(
+        vfxPowerFor(rarity: 'uncommon', amount: 45),
+        greaterThan(vfxPowerFor(rarity: 'uncommon')),
+      );
     });
 
     test('never falls as the blow grows, and stays in range', () {
@@ -86,19 +113,22 @@ void main() {
         // From 1: an amount of 0 is no number at all (a status, a cleanse).
         for (var amount = 1; amount <= 120; amount++) {
           final power = vfxPowerFor(
-              rarity: rarity,
-              tier: 5,
-              amount: amount,
-              targetMaxHealth: 100,
-              critical: true,
-              boss: true);
+            rarity: rarity,
+            tier: 5,
+            amount: amount,
+            targetMaxHealth: 100,
+            critical: true,
+            boss: true,
+          );
           expect(power, greaterThanOrEqualTo(last));
           expect(power, inInclusiveRange(minVfxPower, maxVfxPower));
           last = power;
         }
       }
-      expect(vfxPowerFor(rarity: 'common', amount: 1, targetMaxHealth: 500),
-          greaterThanOrEqualTo(minVfxPower));
+      expect(
+        vfxPowerFor(rarity: 'common', amount: 1, targetMaxHealth: 500),
+        greaterThanOrEqualTo(minVfxPower),
+      );
     });
 
     test('tiers: boundaries, and each tier\'s own power maps back to it', () {
@@ -122,8 +152,10 @@ void main() {
 
   test('numbers grow with the tier', () {
     for (var i = 1; i < VfxTier.values.length; i++) {
-      expect(vfxTextSize(VfxTier.values[i]),
-          greaterThan(vfxTextSize(VfxTier.values[i - 1])));
+      expect(
+        vfxTextSize(VfxTier.values[i]),
+        greaterThan(vfxTextSize(VfxTier.values[i - 1])),
+      );
     }
   });
 
@@ -131,18 +163,21 @@ void main() {
     test('a mighty burst plays longer than a light one', () {
       for (final style in VfxStyle.values) {
         VfxBurst burst(double power) => VfxBurst(
-              style: style,
-              palette: paletteFor(style, 'Fire'),
-              target: GlobalKey(),
-              power: power,
-              seed: 1,
-            );
+          style: style,
+          palette: paletteFor(style, 'Fire'),
+          target: GlobalKey(),
+          power: power,
+          seed: 1,
+        );
         final light = burst(0.7);
         final mighty = burst(1.7);
         expect(light.tier, VfxTier.light);
         expect(mighty.tier, VfxTier.mighty);
-        expect(mighty.durationMs, greaterThan(light.durationMs),
-            reason: style.name);
+        expect(
+          mighty.durationMs,
+          greaterThan(light.durationMs),
+          reason: style.name,
+        );
       }
     });
 
@@ -150,21 +185,25 @@ void main() {
       final controller = CombatVfxController();
       final key = GlobalKey();
       controller.play(
-          style: VfxStyle.slash,
-          target: key,
-          text: '-4',
-          textKind: VfxTextKind.damage);
+        style: VfxStyle.slash,
+        target: key,
+        text: '-4',
+        textKind: VfxTextKind.damage,
+      );
       controller.play(
-          style: VfxStyle.frost,
-          target: key,
-          text: '+4',
-          textKind: VfxTextKind.heal);
+        style: VfxStyle.frost,
+        target: key,
+        text: '+4',
+        textKind: VfxTextKind.heal,
+      );
       controller.play(style: VfxStyle.shield, target: key);
       controller.play(style: VfxStyle.quake, target: key);
       controller.play(style: VfxStyle.heal, target: key, big: true);
       final bursts = controller.takeQueued();
       expect(
-          [for (final b in bursts) b.hit], [true, false, false, true, false]);
+        [for (final b in bursts) b.hit],
+        [true, false, false, true, false],
+      );
       // No power given: a big one plays at 1.35, the rest at 1.
       expect(bursts.first.power, 1.0);
       expect(bursts.last.power, 1.35);
@@ -173,34 +212,39 @@ void main() {
   });
 
   group('layer', () {
-    testWidgets('plays every style at every tier, then goes quiet',
-        (tester) async {
+    testWidgets('plays every style at every tier, then goes quiet', (
+      tester,
+    ) async {
       final controller = CombatVfxController();
       final hero = GlobalKey();
       final foe = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        home: Stack(
-          children: [
-            Positioned(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            children: [
+              Positioned(
                 left: 20,
                 top: 300,
                 width: 160,
                 height: 70,
-                child: SizedBox(key: hero)),
-            Positioned(
+                child: SizedBox(key: hero),
+              ),
+              Positioned(
                 left: 220,
                 top: 200,
                 width: 160,
                 height: 140,
-                child: SizedBox(key: foe)),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CombatVfxLayer(controller: controller),
+                child: SizedBox(key: foe),
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CombatVfxLayer(controller: controller),
+                ),
+              ),
+            ],
+          ),
         ),
-      ));
+      );
       var i = 0;
       for (final tier in VfxTier.values) {
         for (final style in VfxStyle.values) {
@@ -228,8 +272,9 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('a mighty blow covers more of the screen than a light one',
-        (tester) async {
+    testWidgets('a mighty blow covers more of the screen than a light one', (
+      tester,
+    ) async {
       usePhone(tester, const Size(400, 500));
 
       /// How many pixels [style] paints at [tier], halfway through.
@@ -238,48 +283,58 @@ void main() {
         final boundary = GlobalKey();
         final hero = GlobalKey();
         final foe = GlobalKey();
-        await tester.pumpWidget(MaterialApp(
-          home: RepaintBoundary(
-            key: boundary,
-            child: Stack(
-              children: [
-                Positioned(
+        await tester.pumpWidget(
+          MaterialApp(
+            home: RepaintBoundary(
+              key: boundary,
+              child: Stack(
+                children: [
+                  Positioned(
                     left: 20,
                     top: 360,
                     width: 140,
                     height: 70,
-                    child: SizedBox(key: hero)),
-                Positioned(
+                    child: SizedBox(key: hero),
+                  ),
+                  Positioned(
                     left: 150,
                     top: 150,
                     width: 110,
                     height: 110,
-                    child: SizedBox(key: foe)),
-                Positioned.fill(
+                    child: SizedBox(key: foe),
+                  ),
+                  Positioned.fill(
                     child: CombatVfxLayer(
-                        key: ValueKey('$style$tier'), controller: controller)),
-              ],
+                      key: ValueKey('$style$tier'),
+                      controller: controller,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ));
+        );
         controller.play(
-            style: style,
-            target: foe,
-            source: hero,
-            element: 'Fire',
-            textKind: VfxTextKind.damage,
-            power: vfxPowerOfTier(tier));
+          style: style,
+          target: foe,
+          source: hero,
+          element: 'Fire',
+          textKind: VfxTextKind.damage,
+          power: vfxPowerOfTier(tier),
+        );
         await tester.pump();
-        final duration =
-            (vfxDurationMs(style) * vfxDurationFactor(tier)).round();
+        final duration = (vfxDurationMs(style) * vfxDurationFactor(tier))
+            .round();
         final at = (duration * (vfxImpactAt(style) + 0.15)).round();
         await tester.pump(Duration(milliseconds: at));
-        final render = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
+        final render =
+            boundary.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
         final count = await tester.runAsync(() async {
           final image = await render.toImage();
-          final bytes =
-              await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          final bytes = await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          );
           image.dispose();
           var painted = 0;
           for (var p = 3; p < bytes!.lengthInBytes; p += 4) {
@@ -305,48 +360,56 @@ void main() {
       }
     });
 
-    testWidgets('a strong blow lands: its card recoils, a light one is still',
-        (tester) async {
+    testWidgets('a strong blow lands: its card recoils, a light one is still', (
+      tester,
+    ) async {
       final controller = CombatVfxController();
       final hero = GlobalKey();
       final foe = GlobalKey();
       final impacts = <VfxImpact>[];
       controller.addImpactListener(impacts.add);
-      await tester.pumpWidget(MaterialApp(
-        home: Stack(
-          children: [
-            Positioned(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            children: [
+              Positioned(
                 left: 20,
                 top: 300,
                 width: 160,
                 height: 70,
-                child: SizedBox(key: hero)),
-            Positioned(
-              left: 220,
-              top: 200,
-              width: 160,
-              height: 140,
-              child: KeyedSubtree(
-                key: foe,
-                child: VfxRecoil(
-                  controller: controller,
-                  anchor: foe,
-                  child: const SizedBox.expand(),
+                child: SizedBox(key: hero),
+              ),
+              Positioned(
+                left: 220,
+                top: 200,
+                width: 160,
+                height: 140,
+                child: KeyedSubtree(
+                  key: foe,
+                  child: VfxRecoil(
+                    controller: controller,
+                    anchor: foe,
+                    child: const SizedBox.expand(),
+                  ),
                 ),
               ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CombatVfxLayer(controller: controller),
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CombatVfxLayer(controller: controller),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ));
+      );
       Offset shove() {
         final moved = tester
-            .widget<Transform>(find.descendant(
-                of: find.byType(VfxRecoil), matching: find.byType(Transform)))
+            .widget<Transform>(
+              find.descendant(
+                of: find.byType(VfxRecoil),
+                matching: find.byType(Transform),
+              ),
+            )
             .transform
             .getTranslation();
         return Offset(moved.x, moved.y);
@@ -355,11 +418,12 @@ void main() {
       // A light slash lands with the slash's own moves (v2.10.263): reported
       // with its push and its shake, the way the caster is facing.
       controller.play(
-          style: VfxStyle.slash,
-          target: foe,
-          source: hero,
-          textKind: VfxTextKind.damage,
-          power: vfxPowerOfTier(VfxTier.light));
+        style: VfxStyle.slash,
+        target: foe,
+        source: hero,
+        textKind: VfxTextKind.damage,
+        power: vfxPowerOfTier(VfxTier.light),
+      );
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
       }
@@ -372,12 +436,13 @@ void main() {
 
       // A mighty one: reported as it lands, and the foe's card is shoved.
       controller.play(
-          style: VfxStyle.slash,
-          target: foe,
-          source: hero,
-          element: 'Fire',
-          textKind: VfxTextKind.damage,
-          power: vfxPowerOfTier(VfxTier.mighty));
+        style: VfxStyle.slash,
+        target: foe,
+        source: hero,
+        element: 'Fire',
+        textKind: VfxTextKind.damage,
+        power: vfxPowerOfTier(VfxTier.mighty),
+      );
       var moved = false;
       for (var i = 0; i < 12; i++) {
         await tester.pump(const Duration(milliseconds: 30));

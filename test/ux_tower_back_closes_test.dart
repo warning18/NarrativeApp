@@ -22,12 +22,13 @@ void main() {
   freshBundlePerTest();
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 3,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: 4,
-      data: data,
-      events: 0);
+    seed: 3,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: 4,
+    data: data,
+    events: 0,
+  );
   // Heat 2 curses the floor: its arrival pop-in shows.
   final run = TowerRun.fromJson({...start.toJson(), 'heat': 2});
 
@@ -39,18 +40,28 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: Builder(
-                builder: (context) => Scaffold(
-                    body: Center(
-                        child: TextButton(
-                            key: const Key('back_test_open'),
-                            onPressed: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                    builder: (_) => const TowerFloorScreen())),
-                            child: const Text('open'))))))));
+          debugShowCheckedModeBanner: false,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  key: const Key('back_test_open'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const TowerFloorScreen(),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.tap(find.byKey(const Key('back_test_open')));
     await settleRounds(tester, rounds: 8, realMs: 20);
   }
@@ -60,21 +71,29 @@ void main() {
     await settleRounds(tester, rounds: 6, realMs: 20);
   }
 
-  testWidgets('Back closes the arrival pop-in, then leaves the floor',
-      (tester) async {
+  testWidgets('Back closes the arrival pop-in, then leaves the floor', (
+    tester,
+  ) async {
     await open(tester);
     expect(find.byKey(const Key('tower_arrival')), findsOneWidget);
     await back(tester);
     expect(find.byKey(const Key('tower_arrival')), findsNothing);
-    expect(find.byType(TowerFloorScreen), findsOneWidget,
-        reason: 'the first Back only closed the pop-in');
+    expect(
+      find.byType(TowerFloorScreen),
+      findsOneWidget,
+      reason: 'the first Back only closed the pop-in',
+    );
     await back(tester);
-    expect(find.byType(TowerFloorScreen), findsNothing,
-        reason: 'the second Back leaves the floor');
+    expect(
+      find.byType(TowerFloorScreen),
+      findsNothing,
+      reason: 'the second Back leaves the floor',
+    );
   });
 
-  testWidgets('Back closes an open tab before the arrival and the floor',
-      (tester) async {
+  testWidgets('Back closes an open tab before the arrival and the floor', (
+    tester,
+  ) async {
     await open(tester);
     await tester.tapAt(const Offset(180, 700));
     await settleRounds(tester, rounds: 6, realMs: 20);

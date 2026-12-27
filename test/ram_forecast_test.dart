@@ -14,33 +14,33 @@ import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 import 'support/fight_bars.dart';
 
 void main() {
-  testWidgets('Ram paid: the forecast is what the blow really takes',
-      (tester) async {
+  testWidgets('Ram paid: the forecast is what the blow really takes', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     carverBastionOverride = true;
     addTearDown(() {
       carverCoreOverride = null;
       carverBastionOverride = null;
     });
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay,
-            tower: true,
-            armourMeter: true,
-            towerFloor: 20,
-            foeDiceRead: 99),
-        items: const [
-          'shield_t10'
-        ],
-        foe: const {
-          'damage': 8
-        },
-        faces: const [
-          {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-          {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-          {'faceName': 'Guard', 'type': 'Defend', 'value': 6},
-        ]);
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+        tower: true,
+        armourMeter: true,
+        towerFloor: 20,
+        foeDiceRead: 99,
+      ),
+      items: const ['shield_t10'],
+      foe: const {'damage': 8},
+      faces: const [
+        {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+        {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+        {'faceName': 'Guard', 'type': 'Defend', 'value': 6},
+      ],
+    );
     final api = carverFuryApi!;
     // The hero's health on the page, and what the read blow would leave.
     (int, int) health() {
@@ -77,8 +77,11 @@ void main() {
       // Wait for a Ram round with armour in the meter to halve (more gets
       // through once paid) whose blow lands (a dodge takes nothing).
       if (!ram || forecast == unpaid || lost == 0) continue;
-      expect(before - forecast, lost,
-          reason: 'the forecast is what the blow really takes');
+      expect(
+        before - forecast,
+        lost,
+        reason: 'the forecast is what the blow really takes',
+      );
       checked = true;
     }
     expect(checked, isTrue, reason: 'a Ram round whose blow lands');

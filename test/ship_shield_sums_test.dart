@@ -11,10 +11,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+
 import 'support/pump.dart';
 
 ShipWeapon _ballista(String id) => ShipWeapon(
-    id: id, name: 'Ballista', nameFr: 'Baliste', damage: 12, chargeTurns: 1);
+  id: id,
+  name: 'Ballista',
+  nameFr: 'Baliste',
+  damage: 12,
+  chargeTurns: 1,
+);
 
 Future<void> _pump(WidgetTester tester, List<ShipWeapon> guns) async {
   SharedPreferences.setMockInitialValues({});
@@ -36,45 +42,50 @@ Future<void> _pump(WidgetTester tester, List<ShipWeapon> guns) async {
     ],
   });
   expect(enemy.layers, 2);
-  await tester.pumpWidget(ProviderScope(
-    child: MaterialApp(
-      home: Scaffold(
-        body: ShipBattlePanel(
-          player: player,
-          enemy: enemy,
-          shipName: 'The Rusty Eel',
-          enemyName: 'Raider',
-          crew: const [
-            ShipCrew(
-              id: 'player',
-              name: 'Ada',
-              strength: 3,
-              dexterity: 3,
-              constitution: 3,
-              wisdom: 3,
-              health: 50,
-              maxHealth: 50,
-              isPlayer: true,
-            ),
-          ],
-          foresight: false,
-          random: Random(4),
-          rules: const ShipBattleRules(seaEvents: false, range: false),
-          onFinished: (_) {},
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        home: Scaffold(
+          body: ShipBattlePanel(
+            player: player,
+            enemy: enemy,
+            shipName: 'The Rusty Eel',
+            enemyName: 'Raider',
+            crew: const [
+              ShipCrew(
+                id: 'player',
+                name: 'Ada',
+                strength: 3,
+                dexterity: 3,
+                constitution: 3,
+                wisdom: 3,
+                health: 50,
+                maxHealth: 50,
+                isPlayer: true,
+              ),
+            ],
+            foresight: false,
+            random: Random(4),
+            rules: const ShipBattleRules(seaEvents: false, range: false),
+            onFinished: (_) {},
+          ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pump();
 }
 
 void main() {
-  testWidgets('one gun: the layers and the shots to get through, no salvo',
-      (tester) async {
+  testWidgets('one gun: the layers and the shots to get through, no salvo', (
+    tester,
+  ) async {
     await _pump(tester, [_ballista('b1')]);
     final sums = tester.widget<Text>(find.byKey(const Key('ship_shield_sums')));
-    expect(sums.data,
-        '2 shield layers: 3 shots to get through (2 at the bulwark)');
+    expect(
+      sums.data,
+      '2 shield layers: 3 shots to get through (2 at the bulwark)',
+    );
     expect(find.byKey(const Key('ship_salvo_ready')), findsNothing);
   });
 

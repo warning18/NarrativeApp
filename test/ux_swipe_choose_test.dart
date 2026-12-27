@@ -19,34 +19,44 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/screens/tower/tower_swipe_card.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
   Widget card(void Function() onTap) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-            key: const Key('c'), width: 100, height: 200, color: Colors.red),
-      );
+    onTap: onTap,
+    child: Container(
+      key: const Key('c'),
+      width: 100,
+      height: 200,
+      color: Colors.red,
+    ),
+  );
 
   Future<void> host(WidgetTester t, Widget w, {bool reduce = false}) async {
-    await t.pumpWidget(MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Scaffold(body: Center(child: w)),
+    await t.pumpWidget(
+      MaterialApp(
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: reduce),
+          child: Scaffold(body: Center(child: w)),
+        ),
       ),
-    ));
+    );
   }
 
-  testWidgets('a drag past a third of the card chooses it, and it flies off',
-      (t) async {
+  testWidgets('a drag past a third of the card chooses it, and it flies off', (
+    t,
+  ) async {
     var chosen = 0, lifted = 0;
     await host(
-        t,
-        TowerSwipeToChoose(
-            onLift: () => lifted++,
-            onChosen: () => chosen++,
-            child: card(() {})));
+      t,
+      TowerSwipeToChoose(
+        onLift: () => lifted++,
+        onChosen: () => chosen++,
+        child: card(() {}),
+      ),
+    );
     final start = t.getCenter(find.byKey(const Key('c')));
     final g = await t.startGesture(start);
     await g.moveBy(const Offset(0, -80));
@@ -56,8 +66,11 @@ void main() {
     expect(chosen, 0, reason: 'not before the finger lifts');
     await g.up();
     await t.pump(const Duration(milliseconds: 100));
-    expect(t.getCenter(find.byKey(const Key('c'))).dy, lessThan(start.dy - 70),
-        reason: 'it is flying up');
+    expect(
+      t.getCenter(find.byKey(const Key('c'))).dy,
+      lessThan(start.dy - 70),
+      reason: 'it is flying up',
+    );
     await t.pump(const Duration(milliseconds: 400));
     expect(chosen, 1);
   });
@@ -65,7 +78,9 @@ void main() {
   testWidgets('a short drag springs back, a fling chooses', (t) async {
     var chosen = 0;
     await host(
-        t, TowerSwipeToChoose(onChosen: () => chosen++, child: card(() {})));
+      t,
+      TowerSwipeToChoose(onChosen: () => chosen++, child: card(() {})),
+    );
     final start = t.getCenter(find.byKey(const Key('c')));
     final g = await t.startGesture(start);
     await g.moveBy(const Offset(0, -25));
@@ -74,8 +89,11 @@ void main() {
     expect(chosen, 0);
     expect(t.getCenter(find.byKey(const Key('c'))), start);
     // A fling.
-    await t.timedDrag(find.byKey(const Key('c')), const Offset(0, -50),
-        const Duration(milliseconds: 50));
+    await t.timedDrag(
+      find.byKey(const Key('c')),
+      const Offset(0, -50),
+      const Duration(milliseconds: 50),
+    );
     await t.pump(const Duration(milliseconds: 500));
     expect(chosen, 1);
   });
@@ -83,9 +101,9 @@ void main() {
   testWidgets('a tap reaches the card; downward is ignored', (t) async {
     var taps = 0, chosen = 0;
     await host(
-        t,
-        TowerSwipeToChoose(
-            onChosen: () => chosen++, child: card(() => taps++)));
+      t,
+      TowerSwipeToChoose(onChosen: () => chosen++, child: card(() => taps++)),
+    );
     await t.tap(find.byKey(const Key('c')));
     expect(taps, 1);
     await t.drag(find.byKey(const Key('c')), const Offset(0, 120));
@@ -96,8 +114,10 @@ void main() {
   testWidgets('reduced motion: no fly-off, a quick fade', (t) async {
     var chosen = 0;
     await host(
-        t, TowerSwipeToChoose(onChosen: () => chosen++, child: card(() {})),
-        reduce: true);
+      t,
+      TowerSwipeToChoose(onChosen: () => chosen++, child: card(() {})),
+      reduce: true,
+    );
     final start = t.getCenter(find.byKey(const Key('c')));
     final g = await t.startGesture(start);
     await g.moveBy(const Offset(0, -80));
@@ -107,8 +127,11 @@ void main() {
     final left = t.getCenter(find.byKey(const Key('c'))).dy;
     expect(left, lessThan(start.dy - 70));
     await t.pump(const Duration(milliseconds: 100));
-    expect(t.getCenter(find.byKey(const Key('c'))).dy, left,
-        reason: 'no fly-off: it stays where the finger left it');
+    expect(
+      t.getCenter(find.byKey(const Key('c'))).dy,
+      left,
+      reason: 'no fly-off: it stays where the finger left it',
+    );
     await t.pump(const Duration(milliseconds: 300));
     expect(chosen, 1);
   });
@@ -116,21 +139,23 @@ void main() {
   group('the Tower offer', () {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: data,
-        events: 0,
-        rules: 2);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      events: 0,
+      rules: 2,
+    );
     final run = start.copyWith(
-        floor: 6,
-        status: TowerStatus.choosing,
-        table: TowerTableKind.levelUp,
-        offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'fireball'),
-          TowerReward(TowerRewardKind.die, id: 'flame_die'),
-          TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
-        ]);
+      floor: 6,
+      status: TowerStatus.choosing,
+      table: TowerTableKind.levelUp,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'fireball'),
+        TowerReward(TowerRewardKind.die, id: 'flame_die'),
+        TowerReward(TowerRewardKind.spell, id: 'spell_ember_wave'),
+      ],
+    );
 
     Future<ProviderContainer> open(WidgetTester t) async {
       SharedPreferences.setMockInitialValues({
@@ -142,13 +167,18 @@ void main() {
       final c = ProviderContainer();
       addTearDown(c.dispose);
       await c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en);
-      await t.pumpWidget(UncontrolledProviderScope(
+      await t.pumpWidget(
+        UncontrolledProviderScope(
           container: c,
           child: MaterialApp(
-              key: UniqueKey(),
-              theme: buildAppTheme(
-                  c.read(appPaletteProvider).schemeFor(Brightness.light)),
-              home: const TowerFloorScreen())));
+            key: UniqueKey(),
+            theme: buildAppTheme(
+              c.read(appPaletteProvider).schemeFor(Brightness.light),
+            ),
+            home: const TowerFloorScreen(),
+          ),
+        ),
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(t, rounds: n, realMs: 80);
 
@@ -162,9 +192,11 @@ void main() {
         if (take.evaluate().isNotEmpty) await t.tap(take);
         await settle(5);
       }
-      for (var i = 0;
-          i < 12 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 12 && find.byKey(const Key('tower_card_1')).evaluate().isEmpty;
+        i++
+      ) {
         final take = find.byKey(const Key('loot_sheet_take'));
         if (take.evaluate().isNotEmpty) await t.tap(take);
         await settle(5);
@@ -172,31 +204,39 @@ void main() {
       return c;
     }
 
-    testWidgets('none in hand, Take off, a tap holds, a swipe takes',
-        (t) async {
+    testWidgets('none in hand, Take off, a tap holds, a swipe takes', (
+      t,
+    ) async {
       final c = await open(t);
       expect(find.byKey(const Key('tower_card_hint')), findsOneWidget);
       expect(
-          t.widget<FilledButton>(find.byKey(const Key('tower_take'))).onPressed,
-          isNull);
+        t.widget<FilledButton>(find.byKey(const Key('tower_take'))).onPressed,
+        isNull,
+      );
       await t.tap(find.byKey(const Key('tower_card_1')));
       await t.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('tower_card_hint')), findsNothing);
       expect(find.byKey(const Key('tower_card_detail')), findsOneWidget);
       expect(
-          t.widget<FilledButton>(find.byKey(const Key('tower_take'))).onPressed,
-          isNotNull);
+        t.widget<FilledButton>(find.byKey(const Key('tower_take'))).onPressed,
+        isNotNull,
+      );
 
       // And a swipe up takes a card at once, held or not.
 
       expect(
-          c.read(towerProvider).value?.run?.levelUps.containsKey(6), isFalse);
+        c.read(towerProvider).value?.run?.levelUps.containsKey(6),
+        isFalse,
+      );
       await t.drag(
-          find.byKey(const Key('tower_card_0')), const Offset(0, -260));
+        find.byKey(const Key('tower_card_0')),
+        const Offset(0, -260),
+      );
       await t.pump(const Duration(milliseconds: 600));
       for (var i = 0; i < 10; i++) {
         await t.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
         await t.pump(const Duration(milliseconds: 100));
       }
       // A Level Up: the swipe takes the card, no second confirmation (the
@@ -204,8 +244,11 @@ void main() {
       expect(find.byKey(const Key('tower_pick_confirm')), findsNothing);
       // On rules 2 a skill is a Level Up card (TowerRun.levelUps).
       final taken = c.read(towerProvider).value?.run?.levelUps[6];
-      expect(taken?.map((r) => r?.id), contains('fireball'),
-          reason: 'the swiped card was taken');
+      expect(
+        taken?.map((r) => r?.id),
+        contains('fireball'),
+        reason: 'the swiped card was taken',
+      );
     });
   });
 }

@@ -11,50 +11,68 @@ import 'package:narrative_data_app/providers/chapter_loop_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/player_stats_bar.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('the day shows once, red while the chapter\'s enemies gather',
-      (tester) async {
+  testWidgets('the day shows once, red while the chapter\'s enemies gather', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 640));
 
     final container = ProviderContainer(
-        overrides: [reachedChapterProvider.overrideWithValue(3)]);
+      overrides: [reachedChapterProvider.overrideWithValue(3)],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
-        home: const Scaffold(body: SafeArea(child: PlayerStatsBar())),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
+          home: const Scaffold(body: SafeArea(child: PlayerStatsBar())),
+        ),
       ),
-    ));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     Future<void> day(int day, {required int from}) async {
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'day': day,
-            'clockChapter': 3,
-            'chapterStartDay': from,
-          })));
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'day': day,
+                'clockChapter': 3,
+                'chapterStartDay': from,
+              }),
+            ),
+      );
       await settleApp(tester);
     }
 
-    final scheme =
-        Theme.of(tester.element(find.byType(PlayerStatsBar))).colorScheme;
-    Text clock() => tester.widget<Text>(find.descendant(
-        of: find.byKey(const Key('stats_clock')), matching: find.byType(Text)));
+    final scheme = Theme.of(tester.element(find.byType(PlayerStatsBar)))
+        .colorScheme;
+    Text clock() => tester.widget<Text>(
+      find.descendant(
+        of: find.byKey(const Key('stats_clock')),
+        matching: find.byType(Text),
+      ),
+    );
     String clockTip() => tester
-        .widget<Tooltip>(find.descendant(
+        .widget<Tooltip>(
+          find.descendant(
             of: find.byKey(const Key('stats_clock')),
-            matching: find.byType(Tooltip)))
+            matching: find.byType(Tooltip),
+          ),
+        )
         .message!;
 
     // Eleven days into chapter 3, three past its grace of eight: +9%.

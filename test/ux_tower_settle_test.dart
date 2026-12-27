@@ -15,31 +15,36 @@ import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 import 'package:narrative_data_app/screens/tower/tower_sky.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 
-Widget _app(TowerSeason season,
-        {bool reduce = false, WeatherKind kind = WeatherKind.clear}) =>
-    MaterialApp(
-      theme: ThemeData(fontFamily: InkFonts.prose),
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Scaffold(
-            body: Center(
-                child: WeatherScope(
-                    id: 'settle',
-                    kind: kind,
-                    fall: 0.7,
-                    season: season,
-                    child: InkButton(label: 'Fight', onPressed: () {})))),
+Widget _app(
+  TowerSeason season, {
+  bool reduce = false,
+  WeatherKind kind = WeatherKind.clear,
+}) => MaterialApp(
+  theme: ThemeData(fontFamily: InkFonts.prose),
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduce),
+    child: Scaffold(
+      body: Center(
+        child: WeatherScope(
+          id: 'settle',
+          kind: kind,
+          fall: 0.7,
+          season: season,
+          child: InkButton(label: 'Fight', onPressed: () {}),
+        ),
       ),
-    );
+    ),
+  ),
+);
 
 InkSeasonSettleState _settle(WidgetTester t) =>
     t.state<InkSeasonSettleState>(find.byType(InkSeasonSettle).first);
 
 Future<void> _load(WidgetTester t) => t.runAsync(() async {
-      for (final s in [TowerSeason.autumn, TowerSeason.spring]) {
-        await InkSeasonLayer.preload(s);
-      }
-    });
+  for (final s in [TowerSeason.autumn, TowerSeason.spring]) {
+    await InkSeasonLayer.preload(s);
+  }
+});
 
 void main() {
   // The leaves are off in the game since v2.10.391; this file judges them,
@@ -67,14 +72,18 @@ void main() {
       }
       // The floors next to them are as before: no storm of any kind.
       for (final f in [11, 12, 13, 14, 16, 17, 18, 19]) {
-        expect(towerSkyOf(seed, f, rules: 17).storm, isFalse,
-            reason: 'floor $f');
+        expect(
+          towerSkyOf(seed, f, rules: 17).storm,
+          isFalse,
+          reason: 'floor $f',
+        );
       }
     }
   });
 
-  testWidgets('autumn rests three leaves at most, a tap knocks them off',
-      (t) async {
+  testWidgets('autumn rests three leaves at most, a tap knocks them off', (
+    t,
+  ) async {
     await _load(t);
     await t.pumpWidget(_app(TowerSeason.autumn));
     final most = inkSettleMost(_settle(t).widget.seed, 3);
@@ -104,8 +113,9 @@ void main() {
     expect(_settle(t).resting, inInclusiveRange(1, 2));
   });
 
-  testWidgets('summer rests nothing; winter frosts and takes no knock',
-      (t) async {
+  testWidgets('summer rests nothing; winter frosts and takes no knock', (
+    t,
+  ) async {
     await t.pumpWidget(_app(TowerSeason.summer));
     await t.pump(const Duration(seconds: 60));
     expect(find.byType(InkSeasonSettle), findsNothing);
@@ -128,12 +138,16 @@ void main() {
   });
 
   testWidgets('the sandstorm has no lightning and gusts the pieces', (t) async {
-    await t.pumpWidget(const MaterialApp(
+    await t.pumpWidget(
+      const MaterialApp(
         home: WeatherScope(
-            id: 'sand',
-            kind: WeatherKind.dust,
-            fall: 1,
-            child: InkStormLayer(seed: 8, sand: true))));
+          id: 'sand',
+          kind: WeatherKind.dust,
+          fall: 1,
+          child: InkStormLayer(seed: 8, sand: true),
+        ),
+      ),
+    );
     var gusted = false;
     for (var i = 0; i < 400; i++) {
       await t.pump(const Duration(milliseconds: 100));

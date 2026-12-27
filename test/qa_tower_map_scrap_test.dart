@@ -76,10 +76,16 @@ void main() {
       // Read from the start, before the climb's own turns (a shortcut that
       // skips floors, a door taken, the setbacks left) move some: 80% came
       // since v2.10.341, 36% before.
-      expect(came / shown, greaterThan(0.7),
-          reason: 'the scrap lists events that never come: $wrong');
-      expect(metShown / met, greaterThan(0.7),
-          reason: 'the climbs met events the scrap did not list');
+      expect(
+        came / shown,
+        greaterThan(0.7),
+        reason: 'the scrap lists events that never come: $wrong',
+      );
+      expect(
+        metShown / met,
+        greaterThan(0.7),
+        reason: 'the climbs met events the scrap did not list',
+      );
     },
   );
 
@@ -87,21 +93,25 @@ void main() {
     var checked = 0;
     for (var seed = 1; seed <= 200; seed++) {
       final base = towerStart(
-              seed: seed,
-              raceId: 'human',
-              professionId: 'warrior',
-              events: towerEventsLive,
-              rules: towerRulesLive,
-              data: data)
-          .copyWith(mapUntil: towerTop);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        rules: towerRulesLive,
+        data: data,
+      ).copyWith(mapUntil: towerTop);
       for (final line in towerMapScrapOf(base, data)) {
         if (line.floor >= towerTop) continue;
         final landing = towerEventKindOf(base.copyWith(floor: line.floor));
         if (landing == null) continue;
         checked++;
-        expect(line.event, landing,
-            reason: 'seed $seed floor ${line.floor}: the landing holds '
-                '$landing, the scrap shows ${line.event}');
+        expect(
+          line.event,
+          landing,
+          reason:
+              'seed $seed floor ${line.floor}: the landing holds '
+              '$landing, the scrap shows ${line.event}',
+        );
       }
     }
     expect(checked, greaterThan(300), reason: 'too few landings checked');

@@ -12,29 +12,37 @@ void main() {
   Future<List<String>> texts(WidgetTester tester, {bool french = false}) async {
     SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
     final out = <String>[];
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Consumer(builder: (context, ref, _) {
-          out
-            ..clear()
-            ..addAll([
-              for (final n in [0, 1, 2]) statPointsText(ref, n)
-            ]);
-          return const SizedBox();
-        }),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) {
+              out
+                ..clear()
+                ..addAll([
+                  for (final n in [0, 1, 2]) statPointsText(ref, n),
+                ]);
+              return const SizedBox();
+            },
+          ),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 4; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
     }
     return out;
   }
 
   testWidgets('English: one point, then points', (tester) async {
-    expect(await texts(tester),
-        ['0 Stat Points', '1 Stat Point', '2 Stat Points']);
+    expect(await texts(tester), [
+      '0 Stat Points',
+      '1 Stat Point',
+      '2 Stat Points',
+    ]);
   });
 
   testWidgets('French: the singular for none and one', (tester) async {

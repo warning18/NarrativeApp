@@ -15,13 +15,15 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/widgets/timed_choice_bar.dart';
 
 void main() {
-  final raw =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final nodes = {
     for (final entry in raw.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   };
 
   test('a timed scene keeps its clock and its fallback through a save', () {
@@ -45,11 +47,16 @@ void main() {
 
   test('every timed scene falls back on a way it offers', () {
     final timed = nodes.values.where((n) => n.isTimed).toList();
-    expect(timed.map((n) => n.id),
-        containsAll(['5006_chase', '6002_siege', '6002_siege_2']));
+    expect(
+      timed.map((n) => n.id),
+      containsAll(['5006_chase', '6002_siege', '6002_siege_2']),
+    );
     for (final node in timed) {
-      expect(node.timeoutChoice, inInclusiveRange(0, node.choices.length - 1),
-          reason: node.id);
+      expect(
+        node.timeoutChoice,
+        inInclusiveRange(0, node.choices.length - 1),
+        reason: node.id,
+      );
       final fallback = node.timeoutChoiceOrNull!;
       expect(fallback.showIfFlags, isEmpty, reason: node.id);
       expect(passThroughChoiceOf(node, const []), isNull, reason: node.id);
@@ -62,8 +69,11 @@ void main() {
     }
     final chase = nodes['5006_chase']!;
     expect(chase.choices, hasLength(3));
-    expect(chase.timeoutChoiceOrNull!.triggersCombat, isTrue,
-        reason: 'dithering lets them catch up');
+    expect(
+      chase.timeoutChoiceOrNull!.triggersCombat,
+      isTrue,
+      reason: 'dithering lets them catch up',
+    );
     for (final choice in chase.choices) {
       expect(choice.nextId, '6001');
       if (choice.hasAbilityCheck) expect(choice.failNextId, '5006_cornered');
@@ -112,15 +122,16 @@ void main() {
   });
 
   test('the Anchorage offers a sea battle with the Crusade’s last cutter', () {
-    final cutter =
-        nodes['7100']!.choices.singleWhere((c) => c.triggersShipBattle);
+    final cutter = nodes['7100']!.choices.singleWhere(
+      (c) => c.triggersShipBattle,
+    );
     expect(journeyStepKindOf(cutter), JourneyStepKind.fight);
     expect(cutter.nextId, '7100_cutter');
     expect(cutter.loseNextId, '7100_cutter_lost');
     expect(cutter.hideIfFlags, ['hub_7100_cutter']);
-    final ships =
-        jsonDecode(File('assets/gamedata/enemy_ships.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final ships = jsonDecode(
+      File('assets/gamedata/enemy_ships.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     for (final node in nodes.values) {
       for (final choice in node.choices) {
         if (!choice.triggersShipBattle) continue;
@@ -135,25 +146,26 @@ void main() {
     }
   });
 
-  testWidgets('the clock runs out once, and only while it is on screen',
-      (tester) async {
+  testWidgets('the clock runs out once, and only while it is on screen', (
+    tester,
+  ) async {
     var outs = 0;
     // Two bars for one scene, as the Story and Journey tabs have: [shown]
     // is the one on screen, the other is taken down.
     Widget bar({required bool active, String shown = 'story'}) => ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: TimedChoiceBar(
-                key: ValueKey(shown),
-                scene: timedSceneKey('6002_siege', 40),
-                seconds: 4,
-                active: active,
-                label: 'Choose',
-                onTimeout: () => outs++,
-              ),
-            ),
+      child: MaterialApp(
+        home: Scaffold(
+          body: TimedChoiceBar(
+            key: ValueKey(shown),
+            scene: timedSceneKey('6002_siege', 40),
+            seconds: 4,
+            active: active,
+            label: 'Choose',
+            onTimeout: () => outs++,
           ),
-        );
+        ),
+      ),
+    );
 
     await tester.pumpWidget(bar(active: false));
     await tester.pump(const Duration(seconds: 10));

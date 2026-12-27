@@ -38,7 +38,10 @@ void main() {
     test('a Hone, a Temper, an inscription and a Recast', () {
       final faces = smithedFaces(_die, {
         '0': const FaceUpgrade(
-            hones: 2, element: 'Fire', keyword: FaceKeyword.cleave),
+          hones: 2,
+          element: 'Fire',
+          keyword: FaceKeyword.cleave,
+        ),
         '1': const FaceUpgrade(recastType: 'Heal', hones: 1),
         '2': const FaceUpgrade(keyword: FaceKeyword.pain),
       });
@@ -65,19 +68,27 @@ void main() {
 
     test('what each face can take', () {
       expect(canSmith(SmithingWork.hone, _die[0]), isTrue);
-      expect(canSmith(SmithingWork.hone, _die[0], const FaceUpgrade(hones: 3)),
-          isFalse);
+      expect(
+        canSmith(SmithingWork.hone, _die[0], const FaceUpgrade(hones: 3)),
+        isFalse,
+      );
       expect(canSmith(SmithingWork.temper, _die[1]), isFalse);
       expect(
-          canSmith(SmithingWork.temper, _die[1],
-              const FaceUpgrade(recastType: 'Attack')),
-          isTrue);
+        canSmith(
+          SmithingWork.temper,
+          _die[1],
+          const FaceUpgrade(recastType: 'Attack'),
+        ),
+        isTrue,
+      );
       expect(canSmith(SmithingWork.hone, _die[2]), isFalse);
       expect(canSmith(SmithingWork.recast, _die[2]), isFalse);
       expect(canSmith(SmithingWork.inscribe, _die[2]), isTrue);
       expect(inscribableKeywords(_die[5]), isNot(contains(FaceKeyword.pierce)));
-      expect(inscribableKeywords(_die[1]),
-          containsAll([FaceKeyword.steady, FaceKeyword.growth]));
+      expect(
+        inscribableKeywords(_die[1]),
+        containsAll([FaceKeyword.steady, FaceKeyword.growth]),
+      );
       expect(inscribableKeywords(_die[1]), isNot(contains(FaceKeyword.cleave)));
     });
 
@@ -90,8 +101,10 @@ void main() {
       const fire = {'type': 'Attack', 'value': 6, 'element': 'Fire'};
       expect(temperableElements(fire), isNot(contains('Fire')));
       expect(temperableElements(fire), hasLength(temperElements.length - 1));
-      expect(temperableElements(_die[0], const FaceUpgrade(element: 'Ice')),
-          isNot(contains('Ice')));
+      expect(
+        temperableElements(_die[0], const FaceUpgrade(element: 'Ice')),
+        isNot(contains('Ice')),
+      );
       expect(temperableElements(_die[0]), temperElements);
     });
 
@@ -114,15 +127,19 @@ void main() {
       });
       expect(faces[1]['type'], 'Attack');
       expect(faces[1]['value'], 10, reason: 'no Attack 13');
-      expect(faces[2]['value'], 10 + honeStep,
-          reason: 'an Attack 10, honed once');
+      expect(
+        faces[2]['value'],
+        10 + honeStep,
+        reason: 'an Attack 10, honed once',
+      );
       expect(faces[0]['value'], 10, reason: 'below the best heal, kept');
       // A die with no face of the new type keeps the number.
       expect(
-          recastValue(7, 'Heal', const [
-            {'type': 'Attack', 'value': 7},
-          ]),
-          7);
+        recastValue(7, 'Heal', const [
+          {'type': 'Attack', 'value': 7},
+        ]),
+        7,
+      );
     });
 
     test('a Hone costs more each time', () {
@@ -130,7 +147,9 @@ void main() {
       expect(honeCost(1).gold, 160);
       expect(honeCost(2).iron, 3);
       expect(
-          smithingCostFor(SmithingWork.inscribe, FaceUpgrade.none).trophies, 1);
+        smithingCostFor(SmithingWork.inscribe, FaceUpgrade.none).trophies,
+        1,
+      );
     });
 
     test('kept in a save', () {
@@ -143,12 +162,13 @@ void main() {
       expect(parseDiceUpgrades(diceUpgradesToJson(upgrades)), upgrades);
       expect(parseDiceUpgrades(null), isEmpty);
       expect(
-          parseDiceUpgrades({
-            'x': {
-              '0': {'hones': 9, 'element': 'Plasma'}
-            }
-          })['x']!['0'],
-          const FaceUpgrade(hones: maxHones));
+        parseDiceUpgrades({
+          'x': {
+            '0': {'hones': 9, 'element': 'Plasma'},
+          },
+        })['x']!['0'],
+        const FaceUpgrade(hones: maxHones),
+      );
     });
   });
 
@@ -164,113 +184,148 @@ void main() {
         });
 
     test('a Hone takes gold and iron, and stays on the die', () async {
-      final notifier = await _notifier(session(
-          pack: ['material_iron_ore', 'material_iron_ore', 'elite_trophy']));
+      final notifier = await _notifier(
+        session(
+          pack: ['material_iron_ore', 'material_iron_ore', 'elite_trophy'],
+        ),
+      );
       final done = await notifier.smithFace(
-          dieId: 'iron_die',
-          faceIndex: 0,
-          faces: _die,
-          work: SmithingWork.hone);
+        dieId: 'iron_die',
+        faceIndex: 0,
+        faces: _die,
+        work: SmithingWork.hone,
+      );
       expect(done, isTrue);
       expect(notifier.state.gold, 920);
-      expect(notifier.state.inventoryItemIds,
-          ['material_iron_ore', 'elite_trophy']);
-      expect(notifier.state.diceUpgrades['iron_die']!['0'],
-          const FaceUpgrade(hones: 1));
+      expect(notifier.state.inventoryItemIds, [
+        'material_iron_ore',
+        'elite_trophy',
+      ]);
+      expect(
+        notifier.state.diceUpgrades['iron_die']!['0'],
+        const FaceUpgrade(hones: 1),
+      );
       final saved = PlayerSession.fromJson(notifier.state.toJson());
       expect(saved.diceUpgrades['iron_die']!['0']!.hones, 1);
     });
 
     test('an inscription takes a trophy, an Elite Mark first', () async {
-      final notifier =
-          await _notifier(session(pack: ['boss_trophy', 'elite_trophy']));
+      final notifier = await _notifier(
+        session(pack: ['boss_trophy', 'elite_trophy']),
+      );
       expect(
-          await notifier.smithFace(
-              dieId: 'iron_die',
-              faceIndex: 1,
-              faces: _die,
-              work: SmithingWork.inscribe,
-              keyword: FaceKeyword.steady),
-          isTrue);
+        await notifier.smithFace(
+          dieId: 'iron_die',
+          faceIndex: 1,
+          faces: _die,
+          work: SmithingWork.inscribe,
+          keyword: FaceKeyword.steady,
+        ),
+        isTrue,
+      );
       expect(notifier.state.inventoryItemIds, ['boss_trophy']);
       expect(notifier.state.gold, 750);
       // Cleave doesn't fit a guard.
       expect(
-          await notifier.smithFace(
-              dieId: 'iron_die',
-              faceIndex: 1,
-              faces: _die,
-              work: SmithingWork.inscribe,
-              keyword: FaceKeyword.cleave),
-          isFalse);
+        await notifier.smithFace(
+          dieId: 'iron_die',
+          faceIndex: 1,
+          faces: _die,
+          work: SmithingWork.inscribe,
+          keyword: FaceKeyword.cleave,
+        ),
+        isFalse,
+      );
     });
 
-    test('a Temper to the face\'s own element is neither offered nor paid',
-        () async {
-      final notifier = await _notifier(session(pack: [
-        'material_iron_ore',
-        'material_iron_ore',
-        'material_iron_ore'
-      ]));
-      const faces = [
-        {'type': 'Attack', 'value': 6, 'element': 'Fire'},
-      ];
-      expect(
+    test(
+      'a Temper to the face\'s own element is neither offered nor paid',
+      () async {
+        final notifier = await _notifier(
+          session(
+            pack: [
+              'material_iron_ore',
+              'material_iron_ore',
+              'material_iron_ore',
+            ],
+          ),
+        );
+        const faces = [
+          {'type': 'Attack', 'value': 6, 'element': 'Fire'},
+        ];
+        expect(
           await notifier.smithFace(
-              dieId: 'iron_die',
-              faceIndex: 0,
-              faces: faces,
-              work: SmithingWork.temper,
-              element: 'Fire'),
-          isFalse);
-      expect(notifier.state.gold, 1000);
-      expect(
+            dieId: 'iron_die',
+            faceIndex: 0,
+            faces: faces,
+            work: SmithingWork.temper,
+            element: 'Fire',
+          ),
+          isFalse,
+        );
+        expect(notifier.state.gold, 1000);
+        expect(
           await notifier.smithFace(
-              dieId: 'iron_die',
-              faceIndex: 0,
-              faces: faces,
-              work: SmithingWork.temper,
-              element: 'Electricity'),
-          isTrue);
-      expect(notifier.state.upgradesOfDie('iron_die')!['0']!.element,
-          'Electricity');
-    });
+            dieId: 'iron_die',
+            faceIndex: 0,
+            faces: faces,
+            work: SmithingWork.temper,
+            element: 'Electricity',
+          ),
+          isTrue,
+        );
+        expect(
+          notifier.state.upgradesOfDie('iron_die')!['0']!.element,
+          'Electricity',
+        );
+      },
+    );
 
-    test('a companion\'s copy of a die is worked apart from the player\'s',
-        () async {
-      // The player owns an Iron Die, and so does Kelda.
-      final notifier = await _notifier(session(pack: ['material_iron_ore']));
-      expect(
+    test(
+      'a companion\'s copy of a die is worked apart from the player\'s',
+      () async {
+        // The player owns an Iron Die, and so does Kelda.
+        final notifier = await _notifier(session(pack: ['material_iron_ore']));
+        expect(
           await notifier.smithFace(
-              dieId: 'iron_die',
-              companionId: 'kelda',
-              faceIndex: 0,
-              faces: _die,
-              work: SmithingWork.hone),
-          isTrue);
-      expect(notifier.state.gold, 920);
-      expect(notifier.state.upgradesOfDie('iron_die'), isNull);
-      expect(
+            dieId: 'iron_die',
+            companionId: 'kelda',
+            faceIndex: 0,
+            faces: _die,
+            work: SmithingWork.hone,
+          ),
+          isTrue,
+        );
+        expect(notifier.state.gold, 920);
+        expect(notifier.state.upgradesOfDie('iron_die'), isNull);
+        expect(
           notifier.state.upgradesOfDie('iron_die', companionId: 'kelda')!['0'],
-          const FaceUpgrade(hones: 1));
-      final saved = PlayerSession.fromJson(notifier.state.toJson());
-      expect(saved.upgradesOfDie('iron_die', companionId: 'kelda')!['0'],
-          const FaceUpgrade(hones: 1));
-      expect(saved.upgradesOfDie('iron_die'), isNull);
+          const FaceUpgrade(hones: 1),
+        );
+        final saved = PlayerSession.fromJson(notifier.state.toJson());
+        expect(
+          saved.upgradesOfDie('iron_die', companionId: 'kelda')!['0'],
+          const FaceUpgrade(hones: 1),
+        );
+        expect(saved.upgradesOfDie('iron_die'), isNull);
 
-      // New Game+ carries the player's own work, not Kelda's.
-      await notifier.smithFace(
+        // New Game+ carries the player's own work, not Kelda's.
+        await notifier.smithFace(
           dieId: 'iron_die',
           faceIndex: 1,
           faces: _die,
           work: SmithingWork.recast,
-          recastType: 'Attack');
-      await notifier.beginNewGamePlus();
-      await notifier.resetSession();
-      expect(notifier.state.diceUpgrades.keys, ['iron_die']);
-      expect(
-          notifier.state.upgradesOfDie('iron_die')!['1']!.recastType, 'Attack');
-    });
+          recastType: 'Attack',
+        );
+        await notifier.beginNewGamePlus();
+        await notifier.resetSession();
+        expect(notifier.state.diceUpgrades.keys, ['iron_die']);
+        expect(
+          notifier.state.upgradesOfDie('iron_die')!['1']!.recastType,
+          'Attack',
+        );
+      },
+    );
 
     test('an older save\'s work stays on the player\'s own die', () async {
       // Before, a companion's work was kept under the die's id alone.
@@ -289,17 +344,21 @@ void main() {
       expect(old.upgradesOfDie('iron_die', companionId: 'kelda'), isNull);
       // A die the player doesn't own was the companion's...
       expect(
-          old.upgradesOfDie('grosh_die', companionId: 'grosh')!['1']!.hones, 2);
+        old.upgradesOfDie('grosh_die', companionId: 'grosh')!['1']!.hones,
+        2,
+      );
       // ...and the next work on it moves it under their key.
       final notifier = await _notifier(old);
       expect(
-          await notifier.smithFace(
-              dieId: 'grosh_die',
-              companionId: 'grosh',
-              faceIndex: 0,
-              faces: _die,
-              work: SmithingWork.hone),
-          isTrue);
+        await notifier.smithFace(
+          dieId: 'grosh_die',
+          companionId: 'grosh',
+          faceIndex: 0,
+          faces: _die,
+          work: SmithingWork.hone,
+        ),
+        isTrue,
+      );
       expect(notifier.state.diceUpgrades, isNot(contains('grosh_die')));
       expect(notifier.state.upgradesOfDie('grosh_die', companionId: 'grosh'), {
         '0': const FaceUpgrade(hones: 1),
@@ -311,12 +370,14 @@ void main() {
     test('nothing is done without the means', () async {
       final notifier = await _notifier(session(gold: 50));
       expect(
-          await notifier.smithFace(
-              dieId: 'iron_die',
-              faceIndex: 0,
-              faces: _die,
-              work: SmithingWork.hone),
-          isFalse);
+        await notifier.smithFace(
+          dieId: 'iron_die',
+          faceIndex: 0,
+          faces: _die,
+          work: SmithingWork.hone,
+        ),
+        isFalse,
+      );
       expect(notifier.state.diceUpgrades, isEmpty);
       expect(notifier.state.gold, 50);
     });
@@ -324,26 +385,29 @@ void main() {
     test('a Recast back to the die\'s own type clears it', () async {
       final notifier = await _notifier(session());
       await notifier.smithFace(
-          dieId: 'iron_die',
-          faceIndex: 0,
-          faces: _die,
-          work: SmithingWork.temper,
-          element: 'Fire');
+        dieId: 'iron_die',
+        faceIndex: 0,
+        faces: _die,
+        work: SmithingWork.temper,
+        element: 'Fire',
+      );
       await notifier.smithFace(
-          dieId: 'iron_die',
-          faceIndex: 0,
-          faces: _die,
-          work: SmithingWork.recast,
-          recastType: 'Defend');
+        dieId: 'iron_die',
+        faceIndex: 0,
+        faces: _die,
+        work: SmithingWork.recast,
+        recastType: 'Defend',
+      );
       var upgrade = notifier.state.diceUpgrades['iron_die']!['0']!;
       expect(upgrade.recastType, 'Defend');
       expect(upgrade.element, isNull, reason: 'a Temper stays on an Attack');
       await notifier.smithFace(
-          dieId: 'iron_die',
-          faceIndex: 0,
-          faces: _die,
-          work: SmithingWork.recast,
-          recastType: 'Attack');
+        dieId: 'iron_die',
+        faceIndex: 0,
+        faces: _die,
+        work: SmithingWork.recast,
+        recastType: 'Attack',
+      );
       upgrade = notifier.state.diceUpgrades['iron_die']!['0']!;
       expect(upgrade.recastType, isNull);
     });

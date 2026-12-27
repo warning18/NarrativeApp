@@ -28,8 +28,9 @@ Map<String, dynamic> _json(String path) =>
 
 void main() {
   final geo = Geography.parse(
-      geography: _json('assets/gamedata/geography.json'),
-      biomes: _json('assets/gamedata/biomes.json'));
+    geography: _json('assets/gamedata/geography.json'),
+    biomes: _json('assets/gamedata/biomes.json'),
+  );
   final raw = _json(StoryRepository.assetPath);
   final story = StoryData({
     for (final e in raw.entries)
@@ -39,8 +40,9 @@ void main() {
   // Narrative's seats for the towns it gave districts to (v1.426): by the
   // place a scene stands in now, the district it stands in on the plan.
   final seats = <String, Map<String, String>>{
-    for (final MapEntry(key: from, value: districts)
-        in _json('tool/city_plans/district_seats.json').entries)
+    for (final MapEntry(key: from, value: districts) in _json(
+      'tool/city_plans/district_seats.json',
+    ).entries)
       from: {
         for (final MapEntry(key: d, value: list) in (districts as Map).entries)
           for (final s in list as List) s as String: d as String,
@@ -50,8 +52,7 @@ void main() {
   final salt = plans['saltmouth']!;
   final districts = districtsOfCity(geo, 'saltmouth');
 
-  test(
-      'every city, town and village has a stored plan: the Journey draws '
+  test('every city, town and village has a stored plan: the Journey draws '
       'no other (N11, v1.794)', () {
     final settlements = [
       for (final place in geo.places.values)
@@ -84,8 +85,11 @@ void main() {
     for (final d in salt.districts.values) {
       expect(d.shape.length, greaterThanOrEqualTo(3), reason: d.id);
       expect(salt.districtAt(d.label), d.id, reason: '${d.id} label');
-      expect(pointInPolygonOffsets(d.entry, d.shape), isTrue,
-          reason: '${d.id} entry');
+      expect(
+        pointInPolygonOffsets(d.entry, d.shape),
+        isTrue,
+        reason: '${d.id} entry',
+      );
     }
     expect(salt.gates, isNotEmpty);
     expect(salt.rivers, isNotEmpty);
@@ -107,26 +111,32 @@ void main() {
     }
   });
 
-  test('every scene in Saltmouth has its way on a building of its district',
-      () {
-    var scenes = 0;
-    for (final node in story.nodes.values) {
-      final district = districtOfNode(geo, node);
-      if (district == null || geo.locationOf(district.id)?.id != 'saltmouth') {
-        continue;
+  test(
+    'every scene in Saltmouth has its way on a building of its district',
+    () {
+      var scenes = 0;
+      for (final node in story.nodes.values) {
+        final district = districtOfNode(geo, node);
+        if (district == null ||
+            geo.locationOf(district.id)?.id != 'saltmouth') {
+          continue;
+        }
+        scenes++;
+        expect(salt.anchors[node.id], isNotNull, reason: node.id);
+        expect(
+          salt.buildingOfWay(node.id, district.id)!.district,
+          district.id,
+          reason: node.id,
+        );
       }
-      scenes++;
-      expect(salt.anchors[node.id], isNotNull, reason: node.id);
-      expect(salt.buildingOfWay(node.id, district.id)!.district, district.id,
-          reason: node.id);
-    }
-    expect(scenes, greaterThan(50));
-    // Re-tagged into another district, a scene's way finds a building
-    // there, the same one every time.
-    final moved = salt.buildingOfWay('2016', 'saltmouth_card_row')!;
-    expect(moved.district, 'saltmouth_card_row');
-    expect(salt.buildingOfWay('2016', 'saltmouth_card_row')!.id, moved.id);
-  });
+      expect(scenes, greaterThan(50));
+      // Re-tagged into another district, a scene's way finds a building
+      // there, the same one every time.
+      final moved = salt.buildingOfWay('2016', 'saltmouth_card_row')!;
+      expect(moved.district, 'saltmouth_card_row');
+      expect(salt.buildingOfWay('2016', 'saltmouth_card_row')!.id, moved.id);
+    },
+  );
 
   // Every city on file: the same checks as Saltmouth's above.
   for (final MapEntry(key: city, value: plan) in plans.entries) {
@@ -139,8 +149,11 @@ void main() {
         for (final d in plan.districts.values) {
           expect(d.shape.length, greaterThanOrEqualTo(3), reason: d.id);
           expect(plan.districtAt(d.label), d.id, reason: '${d.id} label');
-          expect(pointInPolygonOffsets(d.entry, d.shape), isTrue,
-              reason: '${d.id} entry');
+          expect(
+            pointInPolygonOffsets(d.entry, d.shape),
+            isTrue,
+            reason: '${d.id} entry',
+          );
         }
         expect(plan.squares.map((s) => s.kind), contains('market'));
       });
@@ -169,12 +182,17 @@ void main() {
           if (at == null || geo.locationOf(at)?.id != city) continue;
           scenes++;
           expect(plan.anchors[node.id], isNotNull, reason: node.id);
-          expect(plan.building(plan.anchors[node.id]!)!.district, at,
-              reason: node.id);
+          expect(
+            plan.building(plan.anchors[node.id]!)!.district,
+            at,
+            reason: node.id,
+          );
           if (district != null) {
             expect(
-                plan.buildingOfWay(node.id, district.id)!.district, district.id,
-                reason: node.id);
+              plan.buildingOfWay(node.id, district.id)!.district,
+              district.id,
+              reason: node.id,
+            );
           }
         }
         expect(scenes, greaterThan(0));
@@ -241,7 +259,9 @@ void main() {
     expect(candlehold.anchors['7510_seen'], 'candlehold_b003');
     expect(candlehold.anchors['7515_rest'], 'candlehold_b003');
     expect(
-        candlehold.building('candlehold_b003')!.district, 'candlehold_gates');
+      candlehold.building('candlehold_b003')!.district,
+      'candlehold_gates',
+    );
     expect(candlehold.districts.keys, hasLength(3));
   });
 
@@ -250,8 +270,9 @@ void main() {
       for (final c in ['saltmouth', 'alster', 'ashen_quarter', 'candlehold'])
         plans[c]!,
     ];
-    final fewest =
-        towns.map((t) => t.buildings.length).reduce((a, b) => a < b ? a : b);
+    final fewest = towns
+        .map((t) => t.buildings.length)
+        .reduce((a, b) => a < b ? a : b);
     for (final village in [
       'rimewell',
       'greyhithe',
@@ -267,10 +288,16 @@ void main() {
       expect(plan.buildings.length, lessThan(fewest), reason: village);
       expect(plan.districts.length, inInclusiveRange(2, 4), reason: village);
       expect(plan.rivers, isEmpty, reason: village);
-      expect(plan.squares.map((s) => s.kind), isNot(contains('arena')),
-          reason: village);
-      expect(plan.squares.map((s) => s.kind), isNot(contains('plaza')),
-          reason: village);
+      expect(
+        plan.squares.map((s) => s.kind),
+        isNot(contains('arena')),
+        reason: village,
+      );
+      expect(
+        plan.squares.map((s) => s.kind),
+        isNot(contains('plaza')),
+        reason: village,
+      );
     }
     // The coast's on the sea; the halt on the frost road is inland, open.
     for (final c in ['greyhithe', 'wracks_end', 'cove_camp']) {
@@ -306,10 +333,11 @@ void main() {
     expect(anchorage.sea, isNotEmpty);
     expect(anchorage.wallRuns, isEmpty);
     expect(
-        anchorage.buildings
-            .where((b) => b.district == 'white_anchorage_hulls')
-            .every((b) => b.kind == 'shed'),
-        isTrue);
+      anchorage.buildings
+          .where((b) => b.district == 'white_anchorage_hulls')
+          .every((b) => b.kind == 'shed'),
+      isTrue,
+    );
     // Candlehold: walled above the sea, no river.
     final candlehold = plans['candlehold']!;
     expect(candlehold.sea, isNotEmpty);
@@ -317,27 +345,31 @@ void main() {
     expect(candlehold.rivers, isEmpty);
   });
 
-  test('Narrative\'s seating: each way on a named building of its district',
-      () {
-    final seated = {
-      '2015_bazaar': 'saltmouth_lantern_alleys',
-      '2015_cards': 'saltmouth_card_row',
-      '2015_kelda': 'saltmouth_landward_gate',
-      '2015_survivor': 'saltmouth_tern_row',
-      '2015_hound': 'saltmouth_yard',
-      '2015_smuggler': 'saltmouth_wharf',
-    };
-    for (final MapEntry(key: scene, value: district) in seated.entries) {
-      final b = salt.buildingOfWay(scene, district)!;
-      expect(b.id, salt.anchors[scene], reason: scene);
-      expect(salt.nameOf(b.id, french: false), isNotEmpty, reason: scene);
-      expect(salt.nameOf(b.id, french: true), isNotEmpty, reason: scene);
-    }
-    expect(salt.nameOf(salt.anchors['2015_bazaar']!, french: false),
-        'The Arcane Bazaar');
-    // A way's follow-up stands at its building.
-    expect(salt.anchors['2015_sable_caught'], salt.anchors['2015_sable']);
-  });
+  test(
+    'Narrative\'s seating: each way on a named building of its district',
+    () {
+      final seated = {
+        '2015_bazaar': 'saltmouth_lantern_alleys',
+        '2015_cards': 'saltmouth_card_row',
+        '2015_kelda': 'saltmouth_landward_gate',
+        '2015_survivor': 'saltmouth_tern_row',
+        '2015_hound': 'saltmouth_yard',
+        '2015_smuggler': 'saltmouth_wharf',
+      };
+      for (final MapEntry(key: scene, value: district) in seated.entries) {
+        final b = salt.buildingOfWay(scene, district)!;
+        expect(b.id, salt.anchors[scene], reason: scene);
+        expect(salt.nameOf(b.id, french: false), isNotEmpty, reason: scene);
+        expect(salt.nameOf(b.id, french: true), isNotEmpty, reason: scene);
+      }
+      expect(
+        salt.nameOf(salt.anchors['2015_bazaar']!, french: false),
+        'The Arcane Bazaar',
+      );
+      // A way's follow-up stands at its building.
+      expect(salt.anchors['2015_sable_caught'], salt.anchors['2015_sable']);
+    },
+  );
 
   test('a walk between two districts follows the streets', () {
     final from = salt.anchorOf('saltmouth_landward_gate');
@@ -351,47 +383,54 @@ void main() {
 
   test('the generator lays the same city out from the same seed', () {
     CityPlanSpec spec() => const CityPlanSpec(
-          cityId: 'test',
-          seed: 5,
-          districts: [
-            DistrictSeed('a', P(400, 300)),
-            DistrictSeed('b', P(650, 450)),
-            DistrictSeed('c', P(150, 700), outside: true),
-          ],
-          scenesByDistrict: {
-            'a': ['s1', 's2'],
-            'b': ['s3'],
-          },
-        );
+      cityId: 'test',
+      seed: 5,
+      districts: [
+        DistrictSeed('a', P(400, 300)),
+        DistrictSeed('b', P(650, 450)),
+        DistrictSeed('c', P(150, 700), outside: true),
+      ],
+      scenesByDistrict: {
+        'a': ['s1', 's2'],
+        'b': ['s3'],
+      },
+    );
     final one = jsonEncode(generateCityPlan(spec()));
     expect(jsonEncode(generateCityPlan(spec())), one);
     final record = CityPlanRecord.fromJson(
-        'test', jsonDecode(one) as Map<String, dynamic>);
+      'test',
+      jsonDecode(one) as Map<String, dynamic>,
+    );
     expect(record.districts.keys, containsAll(['a', 'b', 'c']));
     expect(record.building(record.anchors['s3']!)!.district, 'b');
   });
 
   test('the generator lays a village out: three roads, small, loose', () {
-    Map<String, dynamic> lay({required bool village}) =>
-        jsonDecode(jsonEncode(generateCityPlan(CityPlanSpec(
-          cityId: 'test',
-          seed: 11,
-          districts: const [
-            DistrictSeed('a', P(450, 420)),
-            DistrictSeed('b', P(600, 540)),
-          ],
-          scenesByDistrict: const {
-            'a': ['s1'],
-            'b': ['s2'],
-          },
-          shoreY: null,
-          riverX: null,
-          walled: false,
-          arena: false,
-          wallRadius: 220,
-          lotSpacing: 42,
-          village: village,
-        )))) as Map<String, dynamic>;
+    Map<String, dynamic> lay({required bool village}) => jsonDecode(
+      jsonEncode(
+        generateCityPlan(
+          CityPlanSpec(
+            cityId: 'test',
+            seed: 11,
+            districts: const [
+              DistrictSeed('a', P(450, 420)),
+              DistrictSeed('b', P(600, 540)),
+            ],
+            scenesByDistrict: const {
+              'a': ['s1'],
+              'b': ['s2'],
+            },
+            shoreY: null,
+            riverX: null,
+            walled: false,
+            arena: false,
+            wallRadius: 220,
+            lotSpacing: 42,
+            village: village,
+          ),
+        ),
+      ),
+    ) as Map<String, dynamic>;
     final town = CityPlanRecord.fromJson('test', lay(village: false));
     final village = CityPlanRecord.fromJson('test', lay(village: true));
     expect(village.avenues, hasLength(3));
@@ -411,24 +450,31 @@ void main() {
 
   test('the generator lays a town out with no sea, river or wall', () {
     final record = CityPlanRecord.fromJson(
-        'test',
-        jsonDecode(jsonEncode(generateCityPlan(const CityPlanSpec(
-          cityId: 'test',
-          seed: 9,
-          districts: [
-            DistrictSeed('a', P(400, 400)),
-            DistrictSeed('b', P(650, 500)),
-          ],
-          scenesByDistrict: {
-            'a': ['s1'],
-            'b': ['s2', 's2_fight'],
-          },
-          followUps: {'s2_fight': 's2'},
-          shoreY: null,
-          riverX: null,
-          walled: false,
-          arena: false,
-        )))) as Map<String, dynamic>);
+      'test',
+      jsonDecode(
+        jsonEncode(
+          generateCityPlan(
+            const CityPlanSpec(
+              cityId: 'test',
+              seed: 9,
+              districts: [
+                DistrictSeed('a', P(400, 400)),
+                DistrictSeed('b', P(650, 500)),
+              ],
+              scenesByDistrict: {
+                'a': ['s1'],
+                'b': ['s2', 's2_fight'],
+              },
+              followUps: {'s2_fight': 's2'},
+              shoreY: null,
+              riverX: null,
+              walled: false,
+              arena: false,
+            ),
+          ),
+        ),
+      ) as Map<String, dynamic>,
+    );
     expect(record.sea, isEmpty);
     expect(record.rivers, isEmpty);
     expect(record.islands, isEmpty);
@@ -452,30 +498,38 @@ void main() {
   });
 
   test('the fog lifts where a scene was played or the party walked in', () {
-    Set<String> found(List<String> flags) => foundDistricts(geo, story,
-        cityId: 'saltmouth',
-        visitedNodeIds: const ['2015'],
-        currentNodeId: '2015',
-        flags: flags);
+    Set<String> found(List<String> flags) => foundDistricts(
+      geo,
+      story,
+      cityId: 'saltmouth',
+      visitedNodeIds: const ['2015'],
+      currentNodeId: '2015',
+      flags: flags,
+    );
     expect(found(const []), {'saltmouth_wharf'});
-    expect(found([districtFoundFlag('saltmouth_card_row')]),
-        {'saltmouth_wharf', 'saltmouth_card_row'});
+    expect(found([districtFoundFlag('saltmouth_card_row')]), {
+      'saltmouth_wharf',
+      'saltmouth_card_row',
+    });
   });
 
-  testWidgets('walking to another district is free and finds it',
-      (tester) async {
+  testWidgets('walking to another district is free and finds it', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     late WidgetRef ref;
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        storyDataProvider.overrideWith((ref) async => story),
-      ],
-      child: Consumer(builder: (context, r, _) {
-        ref = r;
-        r.watch(partyDistrictProvider);
-        return const SizedBox.shrink();
-      }),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [storyDataProvider.overrideWith((ref) async => story)],
+        child: Consumer(
+          builder: (context, r, _) {
+            ref = r;
+            r.watch(partyDistrictProvider);
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
     await tester.runAsync(() async {
       ref.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -491,11 +545,15 @@ void main() {
     await tester.runAsync(() => walkToDistrict(ref, 'saltmouth_yard'));
     await tester.pump();
     expect(ref.read(partyDistrictProvider), 'saltmouth_yard');
-    expect(ref.read(foundDistrictsProvider),
-        containsAll(['saltmouth_wharf', 'saltmouth_yard']));
+    expect(
+      ref.read(foundDistrictsProvider),
+      containsAll(['saltmouth_wharf', 'saltmouth_yard']),
+    );
     expect(ref.read(playerSessionProvider).gold, gold);
-    expect(ref.read(partyDistrictWaysProvider),
-        waysInDistrict(geo, story, story.nodeFor('2015')!, 'saltmouth_yard'));
+    expect(
+      ref.read(partyDistrictWaysProvider),
+      waysInDistrict(geo, story, story.nodeFor('2015')!, 'saltmouth_yard'),
+    );
     // Another city's district: no walk.
     await tester.runAsync(() => walkToDistrict(ref, 'alster_lower_town'));
     expect(ref.read(partyDistrictProvider), 'saltmouth_yard');

@@ -17,28 +17,28 @@ import 'fight_plates.dart' show FightPlateImages;
 
 /// The board's base colour for [stage] (also the colour of its edge glow).
 Color _fightBoardBase(FightStage stage) => switch (stage) {
-      FightStage.fields => const Color(0xFF3D5233),
-      FightStage.dunes => const Color(0xFFC9A96A),
-      FightStage.saltFlats => const Color(0xFFD8D9D2),
-      FightStage.waves => const Color(0xFF2D5F78),
-      FightStage.ash => const Color(0xFF26242A),
-      FightStage.terraces => const Color(0xFF6C6A5E),
-      FightStage.cliffs => const Color(0xFF58565C),
-      FightStage.reeds => const Color(0xFF3F4A36),
-      FightStage.snow => const Color(0xFFDFE8EF),
-      FightStage.glass => const Color(0xFF1C2B3A),
-      FightStage.hall => const Color(0xFF4A4036),
-      FightStage.cityRoad => const Color(0xFF2F2E33),
-      FightStage.shipDeck => const Color(0xFF7A5836),
-      FightStage.ruins => const Color(0xFF5A5854),
-      FightStage.woods => const Color(0xFF2E3B28),
-      FightStage.ford => const Color(0xFF3A6A7C),
-      FightStage.burntFields => Palette.night15,
-      FightStage.oasis => const Color(0xFFD2B676),
-      FightStage.caravanRoad => const Color(0xFF9A7C52),
-      FightStage.quay => const Color(0xFF55606A),
-      FightStage.pass => const Color(0xFF6E6A70),
-    };
+  FightStage.fields => const Color(0xFF3D5233),
+  FightStage.dunes => const Color(0xFFC9A96A),
+  FightStage.saltFlats => const Color(0xFFD8D9D2),
+  FightStage.waves => const Color(0xFF2D5F78),
+  FightStage.ash => const Color(0xFF26242A),
+  FightStage.terraces => const Color(0xFF6C6A5E),
+  FightStage.cliffs => const Color(0xFF58565C),
+  FightStage.reeds => const Color(0xFF3F4A36),
+  FightStage.snow => const Color(0xFFDFE8EF),
+  FightStage.glass => const Color(0xFF1C2B3A),
+  FightStage.hall => const Color(0xFF4A4036),
+  FightStage.cityRoad => const Color(0xFF2F2E33),
+  FightStage.shipDeck => const Color(0xFF7A5836),
+  FightStage.ruins => const Color(0xFF5A5854),
+  FightStage.woods => const Color(0xFF2E3B28),
+  FightStage.ford => const Color(0xFF3A6A7C),
+  FightStage.burntFields => Palette.night15,
+  FightStage.oasis => const Color(0xFFD2B676),
+  FightStage.caravanRoad => const Color(0xFF9A7C52),
+  FightStage.quay => const Color(0xFF55606A),
+  FightStage.pass => const Color(0xFF6E6A70),
+};
 
 /// Paints the board's surface for [stage]: the same picture every time (a
 /// fixed seed), never animated.
@@ -60,7 +60,9 @@ class _FightBoardPainter extends CustomPainter {
     final h = size.height;
     final r = math.Random(stage.index * 97 + 13);
     canvas.drawRect(
-        Rect.fromLTWH(0, 0, w, h), Paint()..color = _fightBoardBase(stage));
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = _fightBoardBase(stage),
+    );
     Paint stroke(Color c, double width, [double alpha = 1]) => Paint()
       ..color = c.withValues(alpha: alpha)
       ..style = PaintingStyle.stroke
@@ -74,11 +76,13 @@ class _FightBoardPainter extends CustomPainter {
       case FightStage.fields:
         for (var i = 0; i < 8; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(28, 72),
-                  height: rx(10, 20)),
-              fill(const Color(0xFF4A3D2A), 0.35));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(28, 72),
+              height: rx(10, 20),
+            ),
+            fill(const Color(0xFF4A3D2A), 0.35),
+          );
         }
         for (var i = 0; i < 150; i++) {
           final x = rx(5, w - 5);
@@ -131,7 +135,7 @@ class _FightBoardPainter extends CustomPainter {
           final c = [
             Palette.orange52,
             const Color(0xFFF2A24A),
-            const Color(0xFF5B5860)
+            const Color(0xFF5B5860),
           ][r.nextInt(3)];
           canvas.drawCircle(Offset(rx(0, w), rx(0, h)), rx(1, 2), fill(c, 0.7));
         }
@@ -139,12 +143,15 @@ class _FightBoardPainter extends CustomPainter {
         for (var i = 0; i < 5; i++) {
           final rect = Rect.fromLTWH(0, i * h / 5, w, h / 5);
           canvas.drawRect(
-              rect,
-              fill([
+            rect,
+            fill(
+              [
                 const Color(0xFF7A776A),
                 const Color(0xFF6C6A5E),
-                const Color(0xFF827F70)
-              ][i % 3]));
+                const Color(0xFF827F70),
+              ][i % 3],
+            ),
+          );
           canvas.drawRect(rect, stroke(const Color(0xFF3C3B34), 2));
         }
       case FightStage.cliffs:
@@ -162,11 +169,13 @@ class _FightBoardPainter extends CustomPainter {
       case FightStage.reeds:
         for (var i = 0; i < 7; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(40, 100),
-                  height: rx(16, 36)),
-              fill(const Color(0xFF2C4A52), 0.7));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(40, 100),
+              height: rx(16, 36),
+            ),
+            fill(const Color(0xFF2C4A52), 0.7),
+          );
         }
         for (var i = 0; i < 60; i++) {
           final x = rx(5, w - 5);
@@ -184,9 +193,9 @@ class _FightBoardPainter extends CustomPainter {
         for (var i = 0; i < 14; i++) {
           final c = Offset(rx(0, w), rx(0, h));
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: c, width: rx(60, 140), height: rx(12, 28)),
-              fill(Colors.white, 0.7));
+            Rect.fromCenter(center: c, width: rx(60, 140), height: rx(12, 28)),
+            fill(Colors.white, 0.7),
+          );
           final p = Path()
             ..moveTo(c.dx, c.dy)
             ..relativeLineTo(rx(20, 50), 6);
@@ -200,14 +209,16 @@ class _FightBoardPainter extends CustomPainter {
             ..lineTo(rx(0, w), rx(0, h))
             ..close();
           canvas.drawPath(
-              p,
-              fill(
-                  [
-                    const Color(0xFF2B5A6A),
-                    const Color(0xFF3A2F5E),
-                    const Color(0xFF1F7A78)
-                  ][r.nextInt(3)],
-                  0.35));
+            p,
+            fill(
+              [
+                const Color(0xFF2B5A6A),
+                const Color(0xFF3A2F5E),
+                const Color(0xFF1F7A78),
+              ][r.nextInt(3)],
+              0.35,
+            ),
+          );
           canvas.drawPath(p, stroke(const Color(0xFF9FE0E8), 1));
         }
       case FightStage.hall:
@@ -215,15 +226,22 @@ class _FightBoardPainter extends CustomPainter {
         for (var row = 0; row < 5; row++) {
           for (var col = -1; col < 7; col++) {
             final x = col * cell.width + (row.isOdd ? cell.width / 2 : 0);
-            final rect =
-                Rect.fromLTWH(x, row * cell.height, cell.width, cell.height);
+            final rect = Rect.fromLTWH(
+              x,
+              row * cell.height,
+              cell.width,
+              cell.height,
+            );
             canvas.drawRect(
-                rect,
-                fill([
+              rect,
+              fill(
+                [
                   const Color(0xFF5A4F42),
                   const Color(0xFF4F453A),
-                  const Color(0xFF625648)
-                ][r.nextInt(3)]));
+                  const Color(0xFF625648),
+                ][r.nextInt(3)],
+              ),
+            );
             canvas.drawRect(rect, stroke(Palette.night14, 2));
           }
         }
@@ -232,15 +250,19 @@ class _FightBoardPainter extends CustomPainter {
         for (var row = 0; row * 24.0 < h; row++) {
           for (var x = row.isOdd ? -20.0 : 0.0; x < w; x += 40) {
             final stone = RRect.fromRectAndRadius(
-                Rect.fromLTWH(x + 1, row * 24.0 + 1, 38, 22),
-                const Radius.circular(7));
+              Rect.fromLTWH(x + 1, row * 24.0 + 1, 38, 22),
+              const Radius.circular(7),
+            );
             canvas.drawRRect(
-                stone,
-                fill([
+              stone,
+              fill(
+                [
                   const Color(0xFF6D6B70),
                   const Color(0xFF5F5D63),
-                  const Color(0xFF77747A)
-                ][r.nextInt(3)]));
+                  const Color(0xFF77747A),
+                ][r.nextInt(3)],
+              ),
+            );
             canvas.drawRRect(stone, stroke(const Color(0xFF2F2E33), 2));
           }
         }
@@ -259,22 +281,29 @@ class _FightBoardPainter extends CustomPainter {
         for (var i = 0; i < 9; i++) {
           final rect = Rect.fromLTWH(0, i * plank, w, plank);
           canvas.drawRect(
-              rect,
-              fill([
+            rect,
+            fill(
+              [
                 const Color(0xFF86623C),
                 const Color(0xFF795733),
-                const Color(0xFF8D6A42)
-              ][i % 3]));
+                const Color(0xFF8D6A42),
+              ][i % 3],
+            ),
+          );
           canvas.drawRect(rect, stroke(const Color(0xFF3A2814), 2));
           for (final x in [14.0, w - 14]) {
-            canvas.drawCircle(Offset(x, i * plank + plank / 2), 2.2,
-                fill(const Color(0xFF2A1D0E)));
+            canvas.drawCircle(
+              Offset(x, i * plank + plank / 2),
+              2.2,
+              fill(const Color(0xFF2A1D0E)),
+            );
           }
           final joint = rx(60, w - 60);
           canvas.drawLine(
-              Offset(joint, i * plank),
-              Offset(joint, (i + 1) * plank),
-              stroke(const Color(0xFF3A2814), 2));
+            Offset(joint, i * plank),
+            Offset(joint, (i + 1) * plank),
+            stroke(const Color(0xFF3A2814), 2),
+          );
         }
       case FightStage.ruins:
         // Broken flagstones, cracks between them, moss in the joints.
@@ -282,46 +311,62 @@ class _FightBoardPainter extends CustomPainter {
           for (var col = -1; col < 6; col++) {
             final x = col * w / 5 + (row.isOdd ? w / 10 : 0);
             final rect = Rect.fromLTWH(
-                x + rx(-2, 2), row * h / 5, w / 5, h / 5 + rx(-3, 3));
+              x + rx(-2, 2),
+              row * h / 5,
+              w / 5,
+              h / 5 + rx(-3, 3),
+            );
             canvas.drawRect(
-                rect,
-                fill([
+              rect,
+              fill(
+                [
                   const Color(0xFF65635E),
                   const Color(0xFF55534F),
-                  const Color(0xFF6E6C66)
-                ][r.nextInt(3)]));
+                  const Color(0xFF6E6C66),
+                ][r.nextInt(3)],
+              ),
+            );
             canvas.drawRect(rect, stroke(Palette.night16, 2));
           }
         }
         for (var i = 0; i < 18; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(16, 40),
-                  height: rx(6, 12)),
-              fill(const Color(0xFF4A6B3A), 0.55));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(16, 40),
+              height: rx(6, 12),
+            ),
+            fill(const Color(0xFF4A6B3A), 0.55),
+          );
         }
       case FightStage.woods:
         // A floor of leaves and roots under the trees.
         for (var i = 0; i < 120; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(6, 14),
-                  height: 4),
-              fill(
-                  [
-                    const Color(0xFF6B4A22),
-                    const Color(0xFF8A5B24),
-                    const Color(0xFF4A5C2A)
-                  ][r.nextInt(3)],
-                  0.7));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(6, 14),
+              height: 4,
+            ),
+            fill(
+              [
+                const Color(0xFF6B4A22),
+                const Color(0xFF8A5B24),
+                const Color(0xFF4A5C2A),
+              ][r.nextInt(3)],
+              0.7,
+            ),
+          );
         }
         for (var i = 0; i < 9; i++) {
           final p = Path()
             ..moveTo(rx(0, w), rx(0, h))
             ..relativeQuadraticBezierTo(
-                rx(-30, 30), rx(10, 40), rx(-50, 50), rx(20, 60));
+              rx(-30, 30),
+              rx(10, 40),
+              rx(-50, 50),
+              rx(20, 60),
+            );
           canvas.drawPath(p, stroke(Palette.night8b, 4));
         }
       case FightStage.ford:
@@ -335,31 +380,41 @@ class _FightBoardPainter extends CustomPainter {
         }
         for (var i = 0; i < 26; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(18, 40),
-                  height: rx(10, 20)),
-              fill(const Color(0xFF6E7A78), 0.8));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(18, 40),
+              height: rx(10, 20),
+            ),
+            fill(const Color(0xFF6E7A78), 0.8),
+          );
         }
       case FightStage.burntFields:
         // Charred earth, burnt stubble, a few embers still red.
         for (var i = 0; i < 9; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(40, 100),
-                  height: rx(10, 26)),
-              fill(const Color(0xFF14100E), 0.6));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(40, 100),
+              height: rx(10, 26),
+            ),
+            fill(const Color(0xFF14100E), 0.6),
+          );
         }
         for (var i = 0; i < 130; i++) {
           final x = rx(5, w - 5);
           final y = rx(10, h);
-          canvas.drawLine(Offset(x, y), Offset(x + rx(-3, 3), y - rx(5, 11)),
-              stroke(const Color(0xFF0E0B0A), 1.6));
+          canvas.drawLine(
+            Offset(x, y),
+            Offset(x + rx(-3, 3), y - rx(5, 11)),
+            stroke(const Color(0xFF0E0B0A), 1.6),
+          );
         }
         for (var i = 0; i < 40; i++) {
-          canvas.drawCircle(Offset(rx(0, w), rx(0, h)), rx(1, 2),
-              fill(Palette.orange52, 0.8));
+          canvas.drawCircle(
+            Offset(rx(0, w), rx(0, h)),
+            rx(1, 2),
+            fill(Palette.orange52, 0.8),
+          );
         }
       case FightStage.oasis:
         // Sand ripples around a pool, a few palms' shade.
@@ -371,20 +426,27 @@ class _FightBoardPainter extends CustomPainter {
           canvas.drawPath(p, stroke(const Color(0xFFB09858), 2, 0.5));
         }
         canvas.drawOval(
-            Rect.fromCenter(
-                center: Offset(w * 0.5, h * 0.52),
-                width: w * 0.55,
-                height: h * 0.3),
-            fill(const Color(0xFF3F8FA0), 0.85));
+          Rect.fromCenter(
+            center: Offset(w * 0.5, h * 0.52),
+            width: w * 0.55,
+            height: h * 0.3,
+          ),
+          fill(const Color(0xFF3F8FA0), 0.85),
+        );
         canvas.drawOval(
-            Rect.fromCenter(
-                center: Offset(w * 0.5, h * 0.52),
-                width: w * 0.55,
-                height: h * 0.3),
-            stroke(const Color(0xFF4F7A3A), 5));
+          Rect.fromCenter(
+            center: Offset(w * 0.5, h * 0.52),
+            width: w * 0.55,
+            height: h * 0.3,
+          ),
+          stroke(const Color(0xFF4F7A3A), 5),
+        );
         for (var i = 0; i < 6; i++) {
-          canvas.drawCircle(Offset(rx(0, w), rx(0, h)), rx(8, 18),
-              fill(const Color(0xFF4F7A3A), 0.5));
+          canvas.drawCircle(
+            Offset(rx(0, w), rx(0, h)),
+            rx(8, 18),
+            fill(const Color(0xFF4F7A3A), 0.5),
+          );
         }
       case FightStage.caravanRoad:
         // A packed dirt road with two wheel ruts and stones at its edge.
@@ -397,8 +459,11 @@ class _FightBoardPainter extends CustomPainter {
           canvas.drawPath(p, stroke(const Color(0xFFB59A70), 2, 0.7));
         }
         for (var i = 0; i < 50; i++) {
-          canvas.drawCircle(Offset(rx(0, w), rx(0, h)), rx(1.5, 4),
-              fill(const Color(0xFF6E5A40), 0.8));
+          canvas.drawCircle(
+            Offset(rx(0, w), rx(0, h)),
+            rx(1.5, 4),
+            fill(const Color(0xFF6E5A40), 0.8),
+          );
         }
       case FightStage.quay:
         // Dressed stone blocks of a harbour, an iron ring, a wet edge.
@@ -407,19 +472,27 @@ class _FightBoardPainter extends CustomPainter {
             final x = col * w / 4 + (row.isOdd ? w / 8 : 0);
             final rect = Rect.fromLTWH(x, row * h / 6, w / 4, h / 6);
             canvas.drawRect(
-                rect,
-                fill([
+              rect,
+              fill(
+                [
                   const Color(0xFF5C6770),
                   const Color(0xFF4F5A63),
-                  const Color(0xFF66727B)
-                ][r.nextInt(3)]));
+                  const Color(0xFF66727B),
+                ][r.nextInt(3)],
+              ),
+            );
             canvas.drawRect(rect, stroke(const Color(0xFF2A3036), 2));
           }
         }
         canvas.drawCircle(
-            Offset(w * 0.12, h * 0.2), 9, stroke(const Color(0xFF1B1F23), 4));
-        canvas.drawRect(Rect.fromLTWH(0, h * 0.86, w, h * 0.14),
-            fill(const Color(0xFF2D5F78), 0.7));
+          Offset(w * 0.12, h * 0.2),
+          9,
+          stroke(const Color(0xFF1B1F23), 4),
+        );
+        canvas.drawRect(
+          Rect.fromLTWH(0, h * 0.86, w, h * 0.14),
+          fill(const Color(0xFF2D5F78), 0.7),
+        );
       case FightStage.pass:
         // Bare rock of a mountain pass, snow in its hollows.
         for (var i = 0; i < 20; i++) {
@@ -430,17 +503,21 @@ class _FightBoardPainter extends CustomPainter {
         }
         for (var i = 0; i < 9; i++) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: Offset(rx(0, w), rx(0, h)),
-                  width: rx(30, 80),
-                  height: rx(10, 20)),
-              fill(Colors.white, 0.75));
+            Rect.fromCenter(
+              center: Offset(rx(0, w), rx(0, h)),
+              width: rx(30, 80),
+              height: rx(10, 20),
+            ),
+            fill(Colors.white, 0.75),
+          );
         }
     }
     final toward = tint;
     if (toward != null) {
-      canvas.drawRect(Rect.fromLTWH(0, 0, w, h),
-          Paint()..color = toward.withValues(alpha: lean));
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, w, h),
+        Paint()..color = toward.withValues(alpha: lean),
+      );
     }
     // The edge falls into shadow, so the dice stand out in the middle.
     canvas.drawRect(
@@ -464,12 +541,13 @@ class _FightBoardPainter extends CustomPainter {
 /// clipped, so what plays on the board (a later event layer) never draws
 /// outside it.
 class FightBoardSurface extends StatelessWidget {
-  const FightBoardSurface(
-      {super.key,
-      required this.stage,
-      required this.child,
-      this.event,
-      this.plate});
+  const FightBoardSurface({
+    super.key,
+    required this.stage,
+    required this.child,
+    this.event,
+    this.plate,
+  });
 
   final FightStage stage;
 
@@ -490,7 +568,9 @@ class FightBoardSurface extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(inked ? 0 : 18),
         border: Border.all(
-            color: inked ? inkPaper : const Color(0xFF4D5B4A), width: 2),
+          color: inked ? inkPaper : const Color(0xFF4D5B4A),
+          width: 2,
+        ),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(inked ? 0 : 16),
@@ -502,38 +582,42 @@ class FightBoardSurface extends StatelessWidget {
               // veil that keeps the dice and the hint readable (v1.1008).
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: Stack(fit: StackFit.expand, children: [
-                    // The plate's top is a dark archway between two pillars:
-                    // behind a die it read as a black ball. The picture is
-                    // drawn a third larger from its foot, so the archway is cut
-                    // off and only the stone floor is left.
-                    Transform.scale(
-                      scale: 1.4,
-                      alignment: Alignment.bottomCenter,
-                      child: Image.asset(
-                        key: const Key('fight_board_skin'),
-                        towerFightDicePlate(
-                            FightPlateOverride.maybeOf(context)?.floor ?? 1),
-                        fit: BoxFit.cover,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // The plate's top is a dark archway between two pillars:
+                      // behind a die it read as a black ball. The picture is
+                      // drawn a third larger from its foot, so the archway is cut
+                      // off and only the stone floor is left.
+                      Transform.scale(
+                        scale: 1.4,
                         alignment: Alignment.bottomCenter,
-                        filterQuality: FilterQuality.none,
-                        errorBuilder: (c, e, s) =>
-                            const ColoredBox(color: inkDeep),
-                      ),
-                    ),
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            inkBlack.withValues(alpha: 0.1),
-                            inkBlack.withValues(alpha: 0.55),
-                          ],
+                        child: Image.asset(
+                          key: const Key('fight_board_skin'),
+                          towerFightDicePlate(
+                            FightPlateOverride.maybeOf(context)?.floor ?? 1,
+                          ),
+                          fit: BoxFit.cover,
+                          alignment: Alignment.bottomCenter,
+                          filterQuality: FilterQuality.none,
+                          errorBuilder: (c, e, s) =>
+                              const ColoredBox(color: inkDeep),
                         ),
                       ),
-                    ),
-                  ]),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              inkBlack.withValues(alpha: 0.1),
+                              inkBlack.withValues(alpha: 0.55),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               )
             else
@@ -543,9 +627,10 @@ class FightBoardSurface extends StatelessWidget {
                   builder: (context, _, __) => CustomPaint(
                     key: const Key('fight_board_skin'),
                     painter: _FightBoardPainter(
-                        stage,
-                        plate == null ? null : FightPlateImages.tintOf(plate!),
-                        plate == null ? 0.38 : FightPlateImages.leanOf(plate!)),
+                      stage,
+                      plate == null ? null : FightPlateImages.tintOf(plate!),
+                      plate == null ? 0.38 : FightPlateImages.leanOf(plate!),
+                    ),
                   ),
                 ),
               ),
@@ -618,9 +703,13 @@ class _FightAimLineState extends State<FightAimLine>
       // Through the whole transform, so a box drawn scaled down (a figure in
       // a FittedBox) gives the rectangle it covers on screen.
       final onScreen = MatrixUtils.transformRect(
-          box.getTransformTo(null), Offset.zero & box.size);
-      return Rect.fromPoints(root.globalToLocal(onScreen.topLeft),
-          root.globalToLocal(onScreen.bottomRight));
+        box.getTransformTo(null),
+        Offset.zero & box.size,
+      );
+      return Rect.fromPoints(
+        root.globalToLocal(onScreen.topLeft),
+        root.globalToLocal(onScreen.bottomRight),
+      );
     }
 
     final from = local(widget.from, widget.space);
@@ -656,8 +745,14 @@ class _FightAimLineState extends State<FightAimLine>
         children: [
           Positioned.fill(
             child: CustomPaint(
-                painter: _AimPainter(a, b, widget.color,
-                    threat: widget.threat, dashed: widget.dashed)),
+              painter: _AimPainter(
+                a,
+                b,
+                widget.color,
+                threat: widget.threat,
+                dashed: widget.dashed,
+              ),
+            ),
           ),
           if (widget.label.isNotEmpty)
             Positioned(
@@ -672,8 +767,10 @@ class _FightAimLineState extends State<FightAimLine>
                     border: Border.all(color: widget.color),
                   ),
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
                     child: _label(widget.label),
                   ),
                 ),
@@ -689,23 +786,42 @@ class _FightAimLineState extends State<FightAimLine>
 /// ("⛨3" in the label): the glyph is not in every font and showed as an empty
 /// box.
 Widget _label(String label) {
-  const style =
-      TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w600);
+  const style = TextStyle(
+    fontSize: 11,
+    color: Colors.white,
+    fontWeight: FontWeight.w600,
+  );
   if (label.startsWith('⛨')) {
-    return Row(mainAxisSize: MainAxisSize.min, children: [
-      const Icon(Icons.shield, size: 12, color: Colors.white),
-      const SizedBox(width: 3),
-      Text(label.substring(1),
-          maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
-    ]);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.shield, size: 12, color: Colors.white),
+        const SizedBox(width: 3),
+        Text(
+          label.substring(1),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: style,
+        ),
+      ],
+    );
   }
-  return Text(label,
-      maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+  return Text(
+    label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: style,
+  );
 }
 
 class _AimPainter extends CustomPainter {
-  const _AimPainter(this.a, this.b, this.color,
-      {this.threat = false, this.dashed = false});
+  const _AimPainter(
+    this.a,
+    this.b,
+    this.color, {
+    this.threat = false,
+    this.dashed = false,
+  });
 
   final Offset a;
   final Offset b;
@@ -744,14 +860,19 @@ class _AimPainter extends CustomPainter {
       final n = dir / dir.distance;
       final side = Offset(-n.dy, n.dx);
       canvas.drawPath(
-          Path()
-            ..moveTo(end.position.dx, end.position.dy)
-            ..lineTo((end.position - n * 12 + side * 7).dx,
-                (end.position - n * 12 + side * 7).dy)
-            ..lineTo((end.position - n * 12 - side * 7).dx,
-                (end.position - n * 12 - side * 7).dy)
-            ..close(),
-          Paint()..color = color);
+        Path()
+          ..moveTo(end.position.dx, end.position.dy)
+          ..lineTo(
+            (end.position - n * 12 + side * 7).dx,
+            (end.position - n * 12 + side * 7).dy,
+          )
+          ..lineTo(
+            (end.position - n * 12 - side * 7).dx,
+            (end.position - n * 12 - side * 7).dy,
+          )
+          ..close(),
+        Paint()..color = color,
+      );
       return;
     }
     canvas.drawCircle(a, 4, Paint()..color = color);

@@ -13,30 +13,32 @@ const _skills = <String, dynamic>{
 };
 
 Map<String, dynamic> _enemy(String skill) => {
-      'maxHealth': 100,
-      'damage': 20,
-      'skillMoves': [
-        {'skillID': skill, 'condition': 'Always', 'priority': 1},
-      ],
-    };
+  'maxHealth': 100,
+  'damage': 20,
+  'skillMoves': [
+    {'skillID': skill, 'condition': 'Always', 'priority': 1},
+  ],
+};
 
-({int playerHealth, int enemyHealth}) _duel(String skill,
-        {required int hit, required int turns}) =>
-    autoplayDuel(
-      diceFaces: [
-        {'faceName': 'Jab', 'type': 'Attack', 'value': hit, 'weight': 1.0},
-      ],
-      assignments: const {},
-      skills: _skills,
-      playerDamage: 0,
-      playerArmor: 0,
-      playerHealth: 200,
-      playerMaxHealth: 200,
-      enemy: _enemy(skill),
-      enemyMaxHealth: 100,
-      random: Random(1),
-      maxTurns: turns,
-    );
+({int playerHealth, int enemyHealth}) _duel(
+  String skill, {
+  required int hit,
+  required int turns,
+}) => autoplayDuel(
+  diceFaces: [
+    {'faceName': 'Jab', 'type': 'Attack', 'value': hit, 'weight': 1.0},
+  ],
+  assignments: const {},
+  skills: _skills,
+  playerDamage: 0,
+  playerArmor: 0,
+  playerHealth: 200,
+  playerMaxHealth: 200,
+  enemy: _enemy(skill),
+  enemyMaxHealth: 100,
+  random: Random(1),
+  maxTurns: turns,
+);
 
 void main() {
   test('a wind-up swings nothing, then lands the next turn', () {

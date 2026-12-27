@@ -29,22 +29,30 @@ import 'support/fonts.dart';
 import 'support/tower_screens_152.dart' show data152;
 
 /// The seconds of a plain round against [foes] foes: your blow, their turn.
-Future<String> _round(WidgetTester tester, int foes,
-    {bool taps = false}) async {
+Future<String> _round(
+  WidgetTester tester,
+  int foes, {
+  bool taps = false,
+}) async {
   final s = await openStill(
-      tester,
-      Still('pace', (_) async {}, faces: [
-        attack()
-      ], foes: [
-        for (final id
-            in ['street_bandit', 'white_soldier', 'demon_imp'].take(foes))
+    tester,
+    Still(
+      'pace',
+      (_) async {},
+      faces: [attack()],
+      foes: [
+        for (final id in [
+          'street_bandit',
+          'white_soldier',
+          'demon_imp',
+        ].take(foes))
           (id, foe(id, health: 300)),
-      ], session: const {
-        'maxHealth': 300,
-        'currentHealth': 300
-      }),
-      AppLanguage.en,
-      '');
+      ],
+      session: const {'maxHealth': 300, 'currentHealth': 300},
+    ),
+    AppLanguage.en,
+    '',
+  );
   final blow = <int>[], turn = <int>[];
   for (var round = 0; round < 3; round++) {
     await s.roll();
@@ -56,7 +64,8 @@ Future<String> _round(WidgetTester tester, int foes,
       ms += 16;
       if (ms % 160 == 0) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 1)));
+          () => Future<void>.delayed(const Duration(milliseconds: 1)),
+        );
       }
       if (mine < 0 && s.page.foesTurn) mine = ms;
     }
@@ -73,8 +82,9 @@ Future<String> _round(WidgetTester tester, int foes,
 
 void main() {
   if (Platform.environment['QA_PACE_ROUND'] == '1') {
-    testWidgets('a plain round against one, two and three foes',
-        (tester) async {
+    testWidgets('a plain round against one, two and three foes', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       rootBundle.clear();
       InkSprites.reset();
@@ -84,11 +94,13 @@ void main() {
           (1, false),
           (2, false),
           (3, false),
-          (3, true)
+          (3, true),
         ]) {
           // ignore: avoid_print
-          print('${page ? 'NEW  ' : 'TODAY'} '
-              '${await _round(tester, foes, taps: taps)}');
+          print(
+            '${page ? 'NEW  ' : 'TODAY'} '
+            '${await _round(tester, foes, taps: taps)}',
+          );
         }
       }
     }, timeout: const Timeout(Duration(minutes: 20)));
@@ -98,8 +110,9 @@ void main() {
     test('the pace is measured only with QA_PACE=1', () {});
     return;
   }
-  testWidgets('a round of three foes under the snow, both pages',
-      (tester) async {
+  testWidgets('a round of three foes under the snow, both pages', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();
     InkSprites.reset();
@@ -107,11 +120,12 @@ void main() {
     // qa_tower_make_saves_test), so the hero lives through the round; its
     // first floor 21 (snow in all seasons) that holds three foes.
     final prefs = jsonDecode(
-            File(Platform.environment['QA_PACE_RUN']!).readAsStringSync())
-        as Map<String, dynamic>;
-    final saved = jsonDecode(prefs.entries
-        .firstWhere((e) => e.key.endsWith('tower_run_v1'))
-        .value as String) as Map<String, dynamic>;
+      File(Platform.environment['QA_PACE_RUN']!).readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final saved = jsonDecode(
+      prefs.entries.firstWhere((e) => e.key.endsWith('tower_run_v1')).value
+          as String,
+    ) as Map<String, dynamic>;
     late TowerRun run;
     for (var seed = 1; seed < 400; seed++) {
       run = TowerRun.fromJson({...saved, 'seed': seed, 'floor': 21});
@@ -144,8 +158,9 @@ void main() {
           ms += 16;
           if (ms % 160 == 0) {
             await tester.runAsync(() async {
-              final object = s.boundary.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+              final object =
+                  s.boundary.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
               final watch = Stopwatch()..start();
               final ui.Image image = await object.toImage(pixelRatio: 2);
               await image.toByteData();
@@ -164,9 +179,10 @@ void main() {
       final toRoll = await steps(() => s.page.canRoll || s.won != null);
       // ignore: avoid_print
       print(
-          '$page (${towerHeroOf(run, data152).maxHealth} health) Roll to Confirm ${toConfirm / 1000} s, Confirm to Roll '
-          '${toRoll / 1000} s (won ${s.won}) | ${line('work', work)} | '
-          '${line('drawing', draw)}');
+        '$page (${towerHeroOf(run, data152).maxHealth} health) Roll to Confirm ${toConfirm / 1000} s, Confirm to Roll '
+        '${toRoll / 1000} s (won ${s.won}) | ${line('work', work)} | '
+        '${line('drawing', draw)}',
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     }

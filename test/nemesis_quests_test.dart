@@ -66,18 +66,20 @@ void main() {
 
   test('the trail, then the champion, while its quest is under way', () {
     final politics = PoliticsState.empty.copyWith(nemesis: 'crows');
-    List<StoryNode>? roll(int seed,
-            {List<String> active = const ['q_nemesis_crows'],
-            int chapter = 5,
-            List<String> flags = const []}) =>
-        maybeChampionRoad(
-            politics: politics,
-            activeQuestIds: active,
-            enemies: enemies,
-            chapter: chapter,
-            random: Random(seed),
-            flags: flags,
-            quests: quests);
+    List<StoryNode>? roll(
+      int seed, {
+      List<String> active = const ['q_nemesis_crows'],
+      int chapter = 5,
+      List<String> flags = const [],
+    }) => maybeChampionRoad(
+      politics: politics,
+      activeQuestIds: active,
+      enemies: enemies,
+      chapter: chapter,
+      random: Random(seed),
+      flags: flags,
+      quests: quests,
+    );
     final met = [for (var i = 0; i < 400; i++) roll(i)].whereType<List>();
     expect(met.length, inInclusiveRange(100, 180));
     // The trail first: no fight, its flag.
@@ -88,7 +90,7 @@ void main() {
     expect(trail.descriptionFr, isNot(contains('{')));
     // The trail followed: the champion, by three ways in.
     final node = [
-      for (var i = 0; i < 100; i++) roll(i, flags: [trailFlagOf('crows')])
+      for (var i = 0; i < 100; i++) roll(i, flags: [trailFlagOf('crows')]),
     ].nonNulls.first.single;
     expect(node.choices, hasLength(3));
     for (final (i, way) in championWays.indexed) {
@@ -97,9 +99,10 @@ void main() {
       expect(choice.roadEvent, 'nemesis_$way');
       expect(choice.flagsToAdd, [wayFlagOf('crows', way)]);
       expect(
-          choice.text,
-          (enemies['champion_crows']
-              as Map)['way${way[0].toUpperCase()}${way.substring(1)}']);
+        choice.text,
+        (enemies['champion_crows']
+            as Map)['way${way[0].toUpperCase()}${way.substring(1)}'],
+      );
       // Each way an edge, none too much.
       final edge = EncounterModifiers.fromChoice(choice);
       final eased = edge.healthMultiplier * edge.difficultyMultiplier;
@@ -110,10 +113,14 @@ void main() {
     expect(node.choices.last.politics!.standing, {'crows': mercyStanding});
     expect(node.choices.first.politics, isNull);
     // No quest, too early, or no nemesis: never.
-    expect([for (var i = 0; i < 100; i++) roll(i, active: const [])].nonNulls,
-        isEmpty);
     expect(
-        [for (var i = 0; i < 100; i++) roll(i, chapter: 3)].nonNulls, isEmpty);
+      [for (var i = 0; i < 100; i++) roll(i, active: const [])].nonNulls,
+      isEmpty,
+    );
+    expect(
+      [for (var i = 0; i < 100; i++) roll(i, chapter: 3)].nonNulls,
+      isEmpty,
+    );
   });
 
   test('the quest\'s turn-in breaks the nemesis', () {
@@ -122,19 +129,24 @@ void main() {
         ((quests['q_nemesis_dominion'] as Map)['turnInChoices'] as List).first
             as Map<String, dynamic>;
     final change = applyStoryPolitics(
-        StoryPolitics.tryParse(turnIn['politics'])!,
-        cause: 'quest:q_nemesis_dominion',
-        politics: state,
-        flags: const [],
-        world: CoastWorld(data: data, chapter: 5));
+      StoryPolitics.tryParse(turnIn['politics'])!,
+      cause: 'quest:q_nemesis_dominion',
+      politics: state,
+      flags: const [],
+      world: CoastWorld(data: data, chapter: 5),
+    );
     expect(change.politics.nemesis, '');
     expect(powerOf(change.politics, 'dominion', data), 60 - risingPower);
     expect(
-        change.politics.nemesisCooldown['dominion'], 5 + nemesisBreakChapters);
+      change.politics.nemesisCooldown['dominion'],
+      5 + nemesisBreakChapters,
+    );
     expect(change.politics.news.last.eventId, 'nemesis_broken:dominion');
     // The clan's own words.
     expect(
-        change.politics.news.last.text, data.faction('dominion')!.brokenNews);
+      change.politics.news.last.text,
+      data.faction('dominion')!.brokenNews,
+    );
   });
 
   // The champions' curve is measured in boss_balance_test.dart, on the boss

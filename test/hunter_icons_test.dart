@@ -30,8 +30,11 @@ void main() {
   test('each hunter and champion has an icon of its own, 32x32', () {
     for (final id in hunters) {
       expect(EnemyIcons.allIds, contains(id), reason: id);
-      expect(EnemyIcons.pathFor(id), 'assets/icons/enemies/$id.png',
-          reason: '$id is not borrowed');
+      expect(
+        EnemyIcons.pathFor(id),
+        'assets/icons/enemies/$id.png',
+        reason: '$id is not borrowed',
+      );
       final bytes = File(EnemyIcons.pathFor(id)).readAsBytesSync();
       final header = ByteData.sublistView(Uint8List.fromList(bytes));
       expect(header.getUint32(16), 32, reason: '$id width');

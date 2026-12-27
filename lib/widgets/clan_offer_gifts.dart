@@ -28,21 +28,21 @@ enum CardTier { common, uncommon, rare, epic, legendary }
 
 /// The tier of a skill's own rarity.
 CardTier tierOfSkill(SkillRarity r) => switch (r) {
-      SkillRarity.common => CardTier.common,
-      SkillRarity.uncommon => CardTier.uncommon,
-      SkillRarity.rare => CardTier.rare,
-      SkillRarity.epic => CardTier.epic,
-      SkillRarity.legendary => CardTier.legendary,
-    };
+  SkillRarity.common => CardTier.common,
+  SkillRarity.uncommon => CardTier.uncommon,
+  SkillRarity.rare => CardTier.rare,
+  SkillRarity.epic => CardTier.epic,
+  SkillRarity.legendary => CardTier.legendary,
+};
 
 /// The tier of any other gift, from the rarity the offer gave it (signs'
 /// scale: common, rare, epic, heroic).
 CardTier tierOfGiftRarity(SignRarity r) => switch (r) {
-      SignRarity.common => CardTier.common,
-      SignRarity.rare => CardTier.rare,
-      SignRarity.epic => CardTier.epic,
-      SignRarity.heroic => CardTier.legendary,
-    };
+  SignRarity.common => CardTier.common,
+  SignRarity.rare => CardTier.rare,
+  SignRarity.epic => CardTier.epic,
+  SignRarity.heroic => CardTier.legendary,
+};
 
 /// Whether [gift] raises something the hero already has (a row under the hand)
 /// rather than being new (a card in it): an ascension, a perk rank, a
@@ -86,14 +86,14 @@ const double _clanCardWidth = 210;
 const double _clanCardHeight = 346;
 
 Widget _art(String path, {double? width, double? height}) => Image.asset(
-      path,
-      width: width,
-      height: height,
-      fit: BoxFit.fill,
-      filterQuality: FilterQuality.none,
-      gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-    );
+  path,
+  width: width,
+  height: height,
+  fit: BoxFit.fill,
+  filterQuality: FilterQuality.none,
+  gaplessPlayback: true,
+  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+);
 
 /// One gift as a card: the tier's backdrop under the clan's banner and the
 /// gift's plate, the name band in the clan's colour, the tags, the first
@@ -159,8 +159,9 @@ class ClanCardView extends StatelessWidget {
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-                color: glow.withValues(alpha: lit ? 0.6 : 0.22),
-                blurRadius: lit ? 18 : 8),
+              color: glow.withValues(alpha: lit ? 0.6 : 0.22),
+              blurRadius: lit ? 18 : 8,
+            ),
           ],
         ),
         child: Stack(
@@ -179,11 +180,12 @@ class ClanCardView extends StatelessWidget {
               child: _ClanBackdrop(tier: tier, color: color, id: backdropId),
             ),
             Positioned(
-                left: 18,
-                top: 12,
-                width: 64,
-                height: 128,
-                child: FittedBox(fit: BoxFit.contain, child: flag)),
+              left: 18,
+              top: 12,
+              width: 64,
+              height: 128,
+              child: FittedBox(fit: BoxFit.contain, child: flag),
+            ),
             Positioned(
               right: 16,
               top: 36,
@@ -212,10 +214,11 @@ class ClanCardView extends StatelessWidget {
                     name,
                     maxLines: 1,
                     style: const TextStyle(
-                        fontFamily: InkFonts.display,
-                        fontSize: 18,
-                        height: 1,
-                        color: _outline),
+                      fontFamily: InkFonts.display,
+                      fontSize: 18,
+                      height: 1,
+                      color: _outline,
+                    ),
                   ),
                 ),
               ),
@@ -248,10 +251,11 @@ class ClanCardView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                          fontFamily: InkFonts.system,
-                          fontSize: 12,
-                          height: 1.2,
-                          color: _gold),
+                        fontFamily: InkFonts.system,
+                        fontSize: 12,
+                        height: 1.2,
+                        color: _gold,
+                      ),
                     ),
                   ],
                   if (standing != null) ...[
@@ -261,10 +265,11 @@ class ClanCardView extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontFamily: InkFonts.system,
-                          fontSize: 12,
-                          height: 1.2,
-                          color: standingGood ? _core : scheme.error),
+                        fontFamily: InkFonts.system,
+                        fontSize: 12,
+                        height: 1.2,
+                        color: standingGood ? _core : scheme.error,
+                      ),
                     ),
                   ],
                   const Spacer(),
@@ -276,11 +281,12 @@ class ClanCardView extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontFamily: InkFonts.prose,
-                        fontStyle: FontStyle.italic,
-                        fontSize: 11.5,
-                        height: 1.25,
-                        color: _cream),
+                      fontFamily: InkFonts.prose,
+                      fontStyle: FontStyle.italic,
+                      fontSize: 11.5,
+                      height: 1.25,
+                      color: _cream,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -288,18 +294,20 @@ class ClanCardView extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontFamily: InkFonts.system,
-                        fontSize: 9.5,
-                        color: Color.lerp(color, _cream, 0.45)),
+                      fontFamily: InkFonts.system,
+                      fontSize: 9.5,
+                      color: Color.lerp(color, _cream, 0.45),
+                    ),
                   ),
                 ],
               ),
             ),
             // The tier's frame over it all (its centre is transparent).
             Positioned(
-                left: 1,
-                top: 1,
-                child: _art(_asset('frame', tier), width: 208, height: 344)),
+              left: 1,
+              top: 1,
+              child: _art(_asset('frame', tier), width: 208, height: 344),
+            ),
           ],
         ),
       ),
@@ -322,7 +330,10 @@ class _ClanBackdrop extends StatelessWidget {
       children: [
         _art(_asset('backdrop', tier), width: 208, height: 152),
         Container(
-            width: 208, height: 152, color: color.withValues(alpha: 0.18)),
+          width: 208,
+          height: 152,
+          color: color.withValues(alpha: 0.18),
+        ),
       ],
     );
     if (id == null) return fallback;
@@ -440,15 +451,18 @@ class ClanHandFan extends StatelessWidget {
     if (spread) return LayoutBuilder(builder: _spreadHand);
     final n = cards.length;
     return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: LayoutBuilder(builder: (context, box) {
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: LayoutBuilder(
+        builder: (context, box) {
           final width = box.maxWidth;
           // On a narrow hand the resting cards draw a little smaller, so each
           // side card keeps a strip of its own to be told apart and tapped
           // (56 dp of step, 48 dp seen at 320 wide, French, 1.3x).
           final rest = apart && n > 1
-              ? math.min(this.rest,
-                  math.max(0.42, (width - (n - 1) * 60 - 52) / _clanCardWidth))
+              ? math.min(
+                  this.rest,
+                  math.max(0.42, (width - (n - 1) * 60 - 52) / _clanCardWidth),
+                )
               : this.rest;
           final restW = _clanCardWidth * rest;
           final upW = _clanCardWidth * up;
@@ -473,7 +487,7 @@ class ClanHandFan extends StatelessWidget {
           double at(int i) => i <= 0
               ? 0
               : even * (i - (i >= roomy && roomy > 0 ? 1 : 0)) +
-                  (i >= roomy && roomy > 0 ? wide : 0);
+                    (i >= roomy && roomy > 0 ? wide : 0);
           final total = restW + at(n - 1);
           final left0 = (width - total) / 2;
           // A card in hand: the others lean half as much and step aside, each
@@ -492,15 +506,20 @@ class ClanHandFan extends StatelessWidget {
                   upW,
                   width -
                       (before > 0 ? heldLean + strip * before : 0) -
-                      (after > 0 ? heldLean + strip * after : 0));
+                      (after > 0 ? heldLean + strip * after : 0),
+                );
           final heldK = heldW / _clanCardWidth;
           final heldMin = before > 0 ? heldLean + strip * before : 0.0;
-          final heldMax = math.max(heldMin,
-              width - heldW - (after > 0 ? heldLean + strip * after : 0.0));
+          final heldMax = math.max(
+            heldMin,
+            width - heldW - (after > 0 ? heldLean + strip * after : 0.0),
+          );
           final heldLeft = !held
               ? 0.0
-              : math.min(heldMax,
-                  math.max(heldMin, left0 + at(lit) - (heldW - restW) / 2));
+              : math.min(
+                  heldMax,
+                  math.max(heldMin, left0 + at(lit) - (heldW - restW) / 2),
+                );
           double heldSide(int i) {
             if (i < lit) {
               final s = (heldLeft - heldLean) / before;
@@ -521,10 +540,14 @@ class ClanHandFan extends StatelessWidget {
             final left = held
                 ? (isUp ? heldLeft : heldSide(i))
                 : apart
-                    ? (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
-                        isUp ? 0.0 : lean, width - (isUp ? upW : restW + lean))
-                    : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0))
-                        .clamp(0.0, width - upW);
+                ? (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                    isUp ? 0.0 : lean,
+                    width - (isUp ? upW : restW + lean),
+                  )
+                : (left0 + at(i) - (isUp ? (upW - restW) / 2 : 0)).clamp(
+                    0.0,
+                    width - upW,
+                  );
             return AnimatedPositioned(
               key: ValueKey('hand_slot_$i'),
               duration: Motion.fast,
@@ -541,22 +564,23 @@ class ClanHandFan extends StatelessWidget {
                   duration: Motion.fast,
                   opacity: dim ? 0.72 : 1,
                   child: _swipable(
-                      i,
-                      Semantics(
-                        button: true,
-                        selected: isUp,
-                        label: i < names.length ? names[i] : null,
-                        child: GestureDetector(
-                          key: keys[i],
-                          behavior: HitTestBehavior.opaque,
-                          onTap: onTap == null ? null : () => onTap!(i),
-                          child: SizedBox(
-                            width: _clanCardWidth * k,
-                            height: _clanCardHeight * k,
-                            child: FittedBox(child: cards[i]),
-                          ),
+                    i,
+                    Semantics(
+                      button: true,
+                      selected: isUp,
+                      label: i < names.length ? names[i] : null,
+                      child: GestureDetector(
+                        key: keys[i],
+                        behavior: HitTestBehavior.opaque,
+                        onTap: onTap == null ? null : () => onTap!(i),
+                        child: SizedBox(
+                          width: _clanCardWidth * k,
+                          height: _clanCardHeight * k,
+                          child: FittedBox(child: cards[i]),
                         ),
-                      )),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             );
@@ -586,42 +610,51 @@ class ClanHandFan extends StatelessWidget {
             ),
           );
           return hand;
-        }));
+        },
+      ),
+    );
   }
 
   /// One card of the hand, at [w] wide, its taps and swipe on the card as
   /// drawn, [cover] what lies over its edges.
-  Widget _spreadCard(int i, double w, double angle, HandCardCover cover,
-          {required bool isUp, required bool dim}) =>
-      Transform.rotate(
-        angle: angle,
-        alignment: Alignment.bottomCenter,
-        child: AnimatedOpacity(
-          duration: Motion.fast,
-          opacity: dim ? 0.72 : 1,
-          child: _swipable(
-              i,
-              Semantics(
-                button: true,
-                selected: isUp,
-                label: i < names.length ? names[i] : null,
-                child: GestureDetector(
-                  key: keys[i],
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onTap == null ? null : () => onTap!(i),
-                  child: SizedBox(
-                    width: w,
-                    height: w * _clanCardHeight / _clanCardWidth,
-                    child: HandCardCover(
-                        left: cover.left,
-                        right: cover.right,
-                        rest: !isUp,
-                        child: FittedBox(child: cards[i])),
-                  ),
-                ),
-              )),
+  Widget _spreadCard(
+    int i,
+    double w,
+    double angle,
+    HandCardCover cover, {
+    required bool isUp,
+    required bool dim,
+  }) => Transform.rotate(
+    angle: angle,
+    alignment: Alignment.bottomCenter,
+    child: AnimatedOpacity(
+      duration: Motion.fast,
+      opacity: dim ? 0.72 : 1,
+      child: _swipable(
+        i,
+        Semantics(
+          button: true,
+          selected: isUp,
+          label: i < names.length ? names[i] : null,
+          child: GestureDetector(
+            key: keys[i],
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap == null ? null : () => onTap!(i),
+            child: SizedBox(
+              width: w,
+              height: w * _clanCardHeight / _clanCardWidth,
+              child: HandCardCover(
+                left: cover.left,
+                right: cover.right,
+                rest: !isUp,
+                child: FittedBox(child: cards[i]),
+              ),
+            ),
+          ),
         ),
-      );
+      ),
+    ),
+  );
 
   Widget _spreadHand(BuildContext context, BoxConstraints box) {
     final n = cards.length;
@@ -639,7 +672,9 @@ class ClanHandFan extends StatelessWidget {
     // gives cards more than a tenth larger (a short room).
     final cols0 = (n + 1) ~/ 2;
     final gridW = math.min(
-        (width - (cols0 - 1) * gap) / cols0, ((room - gap) / 2) / ratio);
+      (width - (cols0 - 1) * gap) / cols0,
+      ((room - gap) / 2) / ratio,
+    );
     final rowW = math.min((width - 8) / (n - (n - 1) * 0.3), upW * 0.86);
     final rows = n >= 4 && gridW >= rowW * 0.9;
     final List<Rect> slots;
@@ -667,25 +702,32 @@ class ClanHandFan extends StatelessWidget {
       slots = [
         for (var i = 0; i < n; i++)
           Rect.fromLTWH(
-              left0 + i * (step + gapW), (handH - restH) / 2, restW, restH),
+            left0 + i * (step + gapW),
+            (handH - restH) / 2,
+            restW,
+            restH,
+          ),
       ];
     } else {
       final cols = (n + 1) ~/ 2;
       final cellW = math.min(
-          (width - (cols - 1) * gap) / cols, ((room - gap) / 2) / ratio);
+        (width - (cols - 1) * gap) / cols,
+        ((room - gap) / 2) / ratio,
+      );
       final cellH = cellW * ratio;
       handH = cellH * 2 + gap;
       final left0 = (width - (cols * cellW + (cols - 1) * gap)) / 2;
       slots = [
         for (var i = 0; i < n; i++)
           Rect.fromLTWH(
-              // The second row's cards centred under the first's.
-              left0 +
-                  (i < cols ? i : (i - cols) + (cols - (n - cols)) / 2) *
-                      (cellW + gap),
-              i < cols ? 0 : cellH + gap,
-              cellW,
-              cellH),
+            // The second row's cards centred under the first's.
+            left0 +
+                (i < cols ? i : (i - cols) + (cols - (n - cols)) / 2) *
+                    (cellW + gap),
+            i < cols ? 0 : cellH + gap,
+            cellW,
+            cellH,
+          ),
       ];
     }
     // The card in hand: larger in its place, inside the hand; in one row
@@ -749,22 +791,25 @@ class ClanHandFan extends StatelessWidget {
         }
       }
       return HandCardCover(
-          left: (l / me.width).clamp(0.0, 0.7),
-          right: (r / me.width).clamp(0.0, 0.7),
-          child: const SizedBox.shrink());
+        left: (l / me.width).clamp(0.0, 0.7),
+        right: (r / me.width).clamp(0.0, 0.7),
+        child: const SizedBox.shrink(),
+      );
     }
 
     return SizedBox(
       height: handH,
-      child: Stack(clipBehavior: Clip.none, children: [
-        for (final i in order)
-          AnimatedPositioned(
-            key: ValueKey('hand_slot_$i'),
-            duration: Motion.fast,
-            curve: Curves.easeOut,
-            left: rects[i].left,
-            top: rects[i].top,
-            child: _spreadCard(
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final i in order)
+            AnimatedPositioned(
+              key: ValueKey('hand_slot_$i'),
+              duration: Motion.fast,
+              curve: Curves.easeOut,
+              left: rects[i].left,
+              top: rects[i].top,
+              child: _spreadCard(
                 i,
                 rects[i].width,
                 rows || n <= 1
@@ -772,9 +817,11 @@ class ClanHandFan extends StatelessWidget {
                     : (i - (n - 1) / 2) * 0.035 * (i == lit ? 0.25 : 1),
                 coverOf(i),
                 isUp: i == lit,
-                dim: dimOthers && held && i != lit),
-          ),
-      ]),
+                dim: dimOthers && held && i != lit,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -827,9 +874,10 @@ class ClanRaiseRow extends StatelessWidget {
         decoration: ShapeDecoration(
           color: selected ? Color.lerp(_navy, _core, 0.1) : _navy,
           shape: PixelChipBorder(
-              side: BorderSide(color: frame, width: selected ? 2.5 : 1.5),
-              step: 2,
-              steps: 2),
+            side: BorderSide(color: frame, width: selected ? 2.5 : 1.5),
+            step: 2,
+            steps: 2,
+          ),
           shadows: [
             if (selected)
               BoxShadow(color: _core.withValues(alpha: 0.4), blurRadius: 10),
@@ -854,8 +902,9 @@ class ClanRaiseRow extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: SizedBox(
-                    height: 84,
-                    child: FittedBox(fit: BoxFit.contain, child: flag)),
+                  height: 84,
+                  child: FittedBox(fit: BoxFit.contain, child: flag),
+                ),
               ),
               Expanded(
                 child: Padding(
@@ -871,8 +920,11 @@ class ClanRaiseRow extends StatelessWidget {
                             child: Stack(
                               alignment: Alignment.center,
                               children: [
-                                _art(_asset('plate', tier),
-                                    width: 44, height: 44),
+                                _art(
+                                  _asset('plate', tier),
+                                  width: 44,
+                                  height: 44,
+                                ),
                                 FittedBox(child: icon),
                               ],
                             ),
@@ -882,53 +934,59 @@ class ClanRaiseRow extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(name,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontFamily: InkFonts.display,
-                                        fontSize: 16,
-                                        height: 1.1,
-                                        color: _cream)),
-                                const SizedBox(height: 3),
-                                Wrap(
-                                  spacing: 4,
-                                  runSpacing: 3,
-                                  children: tags,
+                                Text(
+                                  name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: InkFonts.display,
+                                    fontSize: 16,
+                                    height: 1.1,
+                                    color: _cream,
+                                  ),
                                 ),
+                                const SizedBox(height: 3),
+                                Wrap(spacing: 4, runSpacing: 3, children: tags),
                               ],
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(raises,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontFamily: InkFonts.system,
-                              fontSize: 11,
-                              height: 1.2,
-                              color: _gold)),
+                      Text(
+                        raises,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: InkFonts.system,
+                          fontSize: 11,
+                          height: 1.2,
+                          color: _gold,
+                        ),
+                      ),
                       if (standing != null)
-                        Text(standing!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                                fontFamily: InkFonts.system,
-                                fontSize: 11,
-                                height: 1.2,
-                                color: standingGood ? _core : scheme.error)),
+                        Text(
+                          standing!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: InkFonts.system,
+                            fontSize: 11,
+                            height: 1.2,
+                            color: standingGood ? _core : scheme.error,
+                          ),
+                        ),
                       const SizedBox(height: 4),
                       Text(
                         '${clanName.toUpperCase()}  ·  “$greeting”',
                         maxLines: selected ? 4 : 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontFamily: InkFonts.prose,
-                            fontSize: 11,
-                            height: 1.25,
-                            color: scheme.onSurfaceVariant),
+                          fontFamily: InkFonts.prose,
+                          fontSize: 11,
+                          height: 1.25,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -946,22 +1004,23 @@ class ClanRaiseRow extends StatelessWidget {
 /// (the Wayfarer's pennant) when it has none.
 Widget clanCardFlag(String? bannerId, {required Widget plain}) =>
     bannerId == null
-        ? plain
-        : SizedBox(
-            width: pixelBannerSize.width,
-            height: pixelBannerSize.height,
-            child: PixelBanner(id: bannerId, scale: 1),
-          );
+    ? plain
+    : SizedBox(
+        width: pixelBannerSize.width,
+        height: pixelBannerSize.height,
+        child: PixelBanner(id: bannerId, scale: 1),
+      );
 
 /// What lies over a card's edges in a hand, as a share of its width: the
 /// card's name plate keeps to what shows (ClanHandFan.spread, 2.10.519).
 class HandCardCover extends InheritedWidget {
-  const HandCardCover(
-      {super.key,
-      required this.left,
-      required this.right,
-      this.rest = false,
-      required super.child});
+  const HandCardCover({
+    super.key,
+    required this.left,
+    required this.right,
+    this.rest = false,
+    required super.child,
+  });
 
   final double left, right;
 

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -16,8 +17,9 @@ import 'support/mocks.dart';
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('the High Quay lists its places, and a place opens its ways',
-      (tester) async {
+  testWidgets('the High Quay lists its places, and a place opens its ways', (
+    tester,
+  ) async {
     usePhone(tester, const Size(412, 860));
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -27,16 +29,19 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
     }
     await tester.tap(find.text('Journey').last);
-    for (var i = 0;
-        i < 60 &&
-            (i < 8 ||
-                find
-                    .byKey(const ValueKey('journey_city_list'))
-                    .evaluate()
-                    .isEmpty);
-        i++) {
+    for (
+      var i = 0;
+      i < 60 &&
+          (i < 8 ||
+              find
+                  .byKey(const ValueKey('journey_city_list'))
+                  .evaluate()
+                  .isEmpty);
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump(const Duration(milliseconds: 500));
     }
     final district = find.text('District');
@@ -44,7 +49,8 @@ void main() {
       await tester.tap(district.first, warnIfMissed: false);
       for (var i = 0; i < 10; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await tester.pump(const Duration(milliseconds: 500));
       }
     }
@@ -61,21 +67,28 @@ void main() {
     expect(inList(find.text('Talk to the mate at the gangway')), findsNothing);
     expect(inList(find.byIcon(Icons.expand_more)), findsNothing);
     expect(
-        find.byWidgetPredicate((w) =>
+      find.byWidgetPredicate(
+        (w) =>
             w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>)
-                .value
-                .startsWith('journey_city_pin_count_')),
-        findsNothing);
+            (w.key! as ValueKey<String>).value.startsWith(
+              'journey_city_pin_count_',
+            ),
+      ),
+      findsNothing,
+    );
     // A place with several ways opens a sheet that names them.
     await tester.tap(inList(find.text('The looted armoury')));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(
-        find.byKey(const ValueKey('journey_pin_sheet_title')), findsOneWidget);
-    final ways = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('journey_pin_way_'));
+      find.byKey(const ValueKey('journey_pin_sheet_title')),
+      findsOneWidget,
+    );
+    final ways = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('journey_pin_way_'),
+    );
     expect(ways, findsAtLeastNWidgets(2));
     expect(find.text('Bind your wounds with sailcloth'), findsOneWidget);
     // A tap on a way opens it with its Go.

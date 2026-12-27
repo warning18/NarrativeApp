@@ -18,22 +18,24 @@ import 'package:narrative_data_app/widgets/foe_die.dart';
 import 'support/pump.dart';
 
 FoeDieView _view(TelegraphTier tier) => foeDieViewOf(
-    enemyKey: 'e0',
-    enemyId: 'rat',
-    tier: tier,
-    faces: const [
-      FoeDieFace(
-          skillId: '',
-          intent: EnemyIntent.attack,
-          category: MoveCategory.attack,
-          damage: 4,
-          element: ''),
-    ],
-    landed: 0,
-    targetId: 'hero',
-    locked: false,
-    live: false,
-    broken: false);
+  enemyKey: 'e0',
+  enemyId: 'rat',
+  tier: tier,
+  faces: const [
+    FoeDieFace(
+      skillId: '',
+      intent: EnemyIntent.attack,
+      category: MoveCategory.attack,
+      damage: 4,
+      element: '',
+    ),
+  ],
+  landed: 0,
+  targetId: 'hero',
+  locked: false,
+  live: false,
+  broken: false,
+);
 
 void main() {
   testWidgets('the Perks tab says why a tap is shut', (tester) async {
@@ -42,7 +44,8 @@ void main() {
     });
     usePhone(tester, const Size(400, 2800));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerMarksScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerMarksScreen())),
+    );
     await settleRounds(tester, rounds: 12, realMs: 20);
     await tester.tap(find.byKey(const Key('tower_marks_tab_1')));
     await settleRounds(tester, rounds: 8, realMs: 20);
@@ -60,9 +63,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 800));
     Future<void> show(Widget w) async {
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: ProviderContainer(),
-          child: MaterialApp(home: Scaffold(body: Center(child: w)))));
+          child: MaterialApp(
+            home: Scaffold(body: Center(child: w)),
+          ),
+        ),
+      );
       await tester.pump();
     }
 
@@ -71,14 +79,21 @@ void main() {
     await show(FoeDieTray(views: [_view(TelegraphTier.full)]));
     expect(find.byKey(const Key('foe_perception_hint')), findsNothing);
 
-    await show(Consumer(
+    await show(
+      Consumer(
         builder: (context, ref, _) => TextButton(
-            key: const Key('open'),
-            onPressed: () => showFoeDieDetail(context, ref,
-                view: _view(TelegraphTier.none),
-                foeName: 'Brine Jack',
-                targetName: (id) => 'You'),
-            child: const Text('open'))));
+          key: const Key('open'),
+          onPressed: () => showFoeDieDetail(
+            context,
+            ref,
+            view: _view(TelegraphTier.none),
+            foeName: 'Brine Jack',
+            targetName: (id) => 'You',
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('foe_die_perception_hint_e0')), findsOneWidget);
@@ -88,17 +103,25 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 780));
     for (final hint in [true, false]) {
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           child: MaterialApp(
-              home: Scaffold(
-                  body: TowerArrival(
-                      floor: 2,
-                      effects: const [],
-                      dicePerceptionHint: hint,
-                      onClose: () {})))));
+            home: Scaffold(
+              body: TowerArrival(
+                floor: 2,
+                effects: const [],
+                dicePerceptionHint: hint,
+                onClose: () {},
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 600));
-      expect(find.byKey(const Key('tower_arrival_perception_hint')),
-          hint ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const Key('tower_arrival_perception_hint')),
+        hint ? findsOneWidget : findsNothing,
+      );
     }
   });
 }

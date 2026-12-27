@@ -31,14 +31,17 @@ Future<void> loadAppFonts() async {
     final loader = FontLoader(family.key);
     for (final path in family.value) {
       loader.addFont(
-          Future.value(ByteData.view(File(path).readAsBytesSync().buffer)));
+        Future.value(ByteData.view(File(path).readAsBytesSync().buffer)),
+      );
     }
     await loader.load();
   }
-  final root = Platform.environment['FLUTTER_ROOT'] ??
+  final root =
+      Platform.environment['FLUTTER_ROOT'] ??
       '${Platform.environment['HOME']}/flutter';
   final icons = File(
-      '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.view(icons.readAsBytesSync().buffer)));
@@ -50,12 +53,14 @@ Future<void> loadAppFonts() async {
 /// app's prose font in its place, for the tools whose pictures are read.
 Future<void> loadPhoneSerif() async {
   final prose = bundledFonts().entries.firstWhere(
-      (f) => f.key.contains('Crimson') || f.key.contains('Prose'),
-      orElse: () => bundledFonts().entries.first);
+    (f) => f.key.contains('Crimson') || f.key.contains('Prose'),
+    orElse: () => bundledFonts().entries.first,
+  );
   final loader = FontLoader('serif');
   for (final path in prose.value) {
     loader.addFont(
-        Future.value(ByteData.view(File(path).readAsBytesSync().buffer)));
+      Future.value(ByteData.view(File(path).readAsBytesSync().buffer)),
+    );
   }
   await loader.load();
 }

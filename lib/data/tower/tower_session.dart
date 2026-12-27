@@ -17,8 +17,11 @@ const double _towerClanStanding = 22;
 /// dice (the one in play and its skills on its faces), skills, spells,
 /// worn and carried gear, the potions it carries into a fight, and its
 /// clan at Friend. Nothing of the story: no gold, quests, allies or flags.
-PlayerSession towerSessionOf(TowerRun run, TowerData data,
-    {SimCharacter? hero}) {
+PlayerSession towerSessionOf(
+  TowerRun run,
+  TowerData data, {
+  SimCharacter? hero,
+}) {
   hero ??= towerHeroOf(run, data);
   return PlayerSession(
     level: hero.level,
@@ -77,7 +80,9 @@ PlayerSession towerSessionOf(TowerRun run, TowerData data,
 /// point above, so it is the patron and its die the one that resonates
 /// (one main clan, the story's rule: the others' dice roll plain). The
 /// bot's fights read the same (tower_bot.dart).
-PoliticsState towerPoliticsOf(TowerRun run) => PoliticsState(standings: {
-      for (final c in run.clanIds)
-        c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
-    });
+PoliticsState towerPoliticsOf(TowerRun run) => PoliticsState(
+  standings: {
+    for (final c in run.clanIds)
+      c: c == run.mainClanId ? _towerClanStanding + 1 : _towerClanStanding,
+  },
+);

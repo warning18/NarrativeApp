@@ -42,8 +42,14 @@ void main() {
   Future<void> settle(WidgetTester tester) =>
       settleRounds(tester, rounds: 12, realMs: 40);
 
-  Future<void> show(WidgetTester tester, String name, double width, Widget app,
-      {Map<String, Object> prefs = const {}, double height = 780}) async {
+  Future<void> show(
+    WidgetTester tester,
+    String name,
+    double width,
+    Widget app, {
+    Map<String, Object> prefs = const {},
+    double height = 780,
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     final key = GlobalKey();
     tester.view.physicalSize = Size(width, height);
@@ -51,80 +57,115 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
-        RepaintBoundary(key: key, child: ProviderScope(child: app)));
+      RepaintBoundary(
+        key: key,
+        child: ProviderScope(child: app),
+      ),
+    );
     await settle(tester);
     expect(tester.takeException(), isNull, reason: name);
     await shoot(tester, key, name);
     await tester.pumpWidget(const SizedBox());
   }
 
-  testWidgets('the Tower in ink: the first screens', skip: shots == null,
-      (tester) async {
+  testWidgets('the Tower in ink: the first screens', skip: shots == null, (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     Directory(shots!).createSync(recursive: true);
     mockTts();
     const run = TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: 7,
-        health: 41,
-        status: TowerStatus.climbing);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: 7,
+      health: 41,
+      status: TowerStatus.climbing,
+    );
     const lost = TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: 7,
-        health: 0,
-        status: TowerStatus.dead);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: 7,
+      health: 0,
+      status: TowerStatus.dead,
+    );
     const won = TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: 30,
-        health: 20,
-        status: TowerStatus.won);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      floor: 30,
+      health: 20,
+      status: TowerStatus.won,
+    );
     final progress = {
       towerMarksPrefsKey: jsonEncode(
-          const TowerProgress(marks: 120, bestFloor: 14, runs: 9, wins: 3)
-              .toJson()),
+        const TowerProgress(
+          marks: 120,
+          bestFloor: 14,
+          runs: 9,
+          wins: 3,
+        ).toJson(),
+      ),
     };
     for (final width in [360.0, 320.0]) {
       final w = width.toInt();
-      await show(tester, 'start-run-$w', width,
-          const MaterialApp(home: TowerStartScreen()),
-          prefs: {...progress, towerRunPrefsKey: jsonEncode(run.toJson())},
-          height: 900);
-      await show(tester, 'start-new-$w', width,
-          const MaterialApp(home: TowerStartScreen()),
-          prefs: progress, height: 900);
-      await show(tester, 'marks-$w', width,
-          const MaterialApp(home: TowerMarksScreen()),
-          prefs: {
-            towerMarksPrefsKey: jsonEncode(const TowerProgress(
-                marks: 134,
-                bestFloor: 14,
-                runs: 9,
-                wins: 3,
-                unlocked: {'flame_die'}).toJson())
-          },
-          height: 1500);
       await show(
-          tester,
-          'end-lost-$w',
-          width,
-          const MaterialApp(
-              home: TowerEndScreen(
-                  run: lost,
-                  progress: TowerProgress(marks: 134, bestFloor: 14))));
+        tester,
+        'start-run-$w',
+        width,
+        const MaterialApp(home: TowerStartScreen()),
+        prefs: {...progress, towerRunPrefsKey: jsonEncode(run.toJson())},
+        height: 900,
+      );
       await show(
-          tester,
-          'end-won-$w',
-          width,
-          const MaterialApp(
-              home: TowerEndScreen(
-                  run: won,
-                  progress: TowerProgress(marks: 330, bestFloor: 30))));
+        tester,
+        'start-new-$w',
+        width,
+        const MaterialApp(home: TowerStartScreen()),
+        prefs: progress,
+        height: 900,
+      );
+      await show(
+        tester,
+        'marks-$w',
+        width,
+        const MaterialApp(home: TowerMarksScreen()),
+        prefs: {
+          towerMarksPrefsKey: jsonEncode(
+            const TowerProgress(
+              marks: 134,
+              bestFloor: 14,
+              runs: 9,
+              wins: 3,
+              unlocked: {'flame_die'},
+            ).toJson(),
+          ),
+        },
+        height: 1500,
+      );
+      await show(
+        tester,
+        'end-lost-$w',
+        width,
+        const MaterialApp(
+          home: TowerEndScreen(
+            run: lost,
+            progress: TowerProgress(marks: 134, bestFloor: 14),
+          ),
+        ),
+      );
+      await show(
+        tester,
+        'end-won-$w',
+        width,
+        const MaterialApp(
+          home: TowerEndScreen(
+            run: won,
+            progress: TowerProgress(marks: 330, bestFloor: 30),
+          ),
+        ),
+      );
     }
     await show(tester, 'menu-360', 360, const MyApp(), height: 900);
   });

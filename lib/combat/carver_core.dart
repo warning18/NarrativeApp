@@ -167,6 +167,9 @@ int carverPriceCost(int maxHealth) =>
 
 /// Whether Blood Price can carve the last notch: Fury one short of the top,
 /// not paid yet this round, and the health to pay it without falling.
-bool carverPriceCovers(int fury, int health, int maxHealth,
-        {required bool used}) =>
-    !used && fury == furyMax - 1 && health > carverPriceCost(maxHealth);
+bool carverPriceCovers(
+  int fury,
+  int health,
+  int maxHealth, {
+  required bool used,
+}) => !used && fury == furyMax - 1 && health > carverPriceCost(maxHealth);

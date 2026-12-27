@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_ink_tabs.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -25,20 +26,26 @@ void main() {
   towerPinRulesOff();
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      rules: towerSurvivalRules);
-  final run = start.copyWith(floor: 7, taken: {
-    1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
-    5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
-  }, levelUps: {
-    2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
-  });
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: towerSurvivalRules,
+  );
+  final run = start.copyWith(
+    floor: 7,
+    taken: {
+      1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
+      5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+    },
+    levelUps: {
+      2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
+    },
+  );
 
-  testWidgets('the bookmarks open the stats, the gear and the dice',
-      (tester) async {
+  testWidgets('the bookmarks open the stats, the gear and the dice', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -47,7 +54,8 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+    );
     Future<void> settle([int n = 10]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
@@ -62,9 +70,11 @@ void main() {
     await settle();
     expect(find.byKey(const Key('tower_bookmark_panel_stats')), findsOneWidget);
     expect(
-        find.text(
-            'Level Up nudges: +1 of +${towerNudgeClimbCapOf(run.rules)} this climb'),
-        findsOneWidget);
+      find.text(
+        'Level Up nudges: +1 of +${towerNudgeClimbCapOf(run.rules)} this climb',
+      ),
+      findsOneWidget,
+    );
 
     // Armour and Damage beside HP and level.
     expect(find.byKey(const Key('tower_bm_hp')), findsOneWidget);

@@ -84,8 +84,11 @@ const Map<String, String> towerCardStandIn = {
 
 /// The vignette of a card of [kind] ('skill', 'die', 'spell' or 'oath') and,
 /// when it has one, its [variant]: a skill's element, a spell's family.
-String towerCardVignette(String kind,
-    {String? variant, Map<String, String> art = towerCardArt}) {
+String towerCardVignette(
+  String kind, {
+  String? variant,
+  Map<String, String> art = towerCardArt,
+}) {
   if (variant != null && variant.isNotEmpty) {
     final own = art['$kind:$variant'];
     if (own != null) return own;
@@ -98,8 +101,8 @@ String towerCardVignette(String kind,
 /// d4, d6, d8, d10, d12 and d20.
 String? towerCutPaperDie(int faces) =>
     const {4, 6, 8, 10, 12, 20}.contains(faces)
-        ? 'assets/visuals/dice/die_d${faces}_cutpaper_44.png'
-        : null;
+    ? 'assets/visuals/dice/die_d${faces}_cutpaper_44.png'
+    : null;
 
 /// The small picture of a skill or a spell: its icon when it has one.
 String? towerCardIcon(String kind, String id, {int? faces}) {
@@ -122,9 +125,9 @@ int? towerRarityIndex(String? rarity) {
 /// A spell's family for the vignette: its `effect` in Art's words (Damage,
 /// Ward, Heal, Hex).
 String towerSpellFamily(String? effect) => switch (effect) {
-      'Block' => 'Ward',
-      'Status' => 'Hex',
-      'Cleanse' => 'Heal',
-      final e? when e.isNotEmpty => e,
-      _ => 'Damage',
-    };
+  'Block' => 'Ward',
+  'Status' => 'Hex',
+  'Cleanse' => 'Heal',
+  final e? when e.isNotEmpty => e,
+  _ => 'Damage',
+};

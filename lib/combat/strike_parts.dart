@@ -53,16 +53,17 @@ class StrikeParts {
   int get total => face + rank + gear + bonuses + calling + foe;
 
   int operator [](StrikePart part) => switch (part) {
-        StrikePart.face => face,
-        StrikePart.rank => rank,
-        StrikePart.gear => gear,
-        StrikePart.bonuses => bonuses,
-        StrikePart.calling => calling,
-        StrikePart.foe => foe,
-      };
+    StrikePart.face => face,
+    StrikePart.rank => rank,
+    StrikePart.gear => gear,
+    StrikePart.bonuses => bonuses,
+    StrikePart.calling => calling,
+    StrikePart.foe => foe,
+  };
 
   @override
-  String toString() => '$total = face $face + rank $rank + gear $gear + '
+  String toString() =>
+      '$total = face $face + rank $rank + gear $gear + '
       'bonuses $bonuses + calling $calling + foe $foe';
 }
 
@@ -87,12 +88,12 @@ class StrikeLedger {
   void reach(StrikePart part, int total) => add(part, total - _total);
 
   StrikeParts get parts => StrikeParts(
-        face: _parts[StrikePart.face] ?? 0,
-        rank: _parts[StrikePart.rank] ?? 0,
-        gear: _parts[StrikePart.gear] ?? 0,
-        bonuses: _parts[StrikePart.bonuses] ?? 0,
-        calling: _parts[StrikePart.calling] ?? 0,
-        foe: _parts[StrikePart.foe] ?? 0,
-        skillFace: skillFace,
-      );
+    face: _parts[StrikePart.face] ?? 0,
+    rank: _parts[StrikePart.rank] ?? 0,
+    gear: _parts[StrikePart.gear] ?? 0,
+    bonuses: _parts[StrikePart.bonuses] ?? 0,
+    calling: _parts[StrikePart.calling] ?? 0,
+    foe: _parts[StrikePart.foe] ?? 0,
+    skillFace: skillFace,
+  );
 }

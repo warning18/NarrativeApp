@@ -14,7 +14,9 @@ void main() {
       for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
         final asset = heroDollNorthAsset(people, calling);
         expect(
-            asset, 'assets/visuals/heroes/doll/${people}_${calling}_north.png');
+          asset,
+          'assets/visuals/heroes/doll/${people}_${calling}_north.png',
+        );
         expect(File(asset!).existsSync(), isTrue, reason: asset);
       }
     }
@@ -26,29 +28,41 @@ void main() {
     expect(heroDollNorthAsset('goblin', 'warrior'), isNull);
   });
 
-  test('the hero plate starts after the widest figure of each people',
-      () async {
-    for (final people in ['human', 'elf', 'dwarf', 'orc', 'voidkin']) {
-      for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
-        final asset = heroDollNorthAsset(people, calling)!;
-        final codec =
-            await ui.instantiateImageCodec(File(asset).readAsBytesSync());
-        final image = (await codec.getNextFrame()).image;
-        final bytes = (await image.toByteData())!.buffer.asUint8List();
-        var minX = image.width, maxX = -1;
-        for (var y = 0; y < image.height; y++) {
-          for (var x = 0; x < image.width; x++) {
-            if (bytes[(y * image.width + x) * 4 + 3] > 8) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
+  test(
+    'the hero plate starts after the widest figure of each people',
+    () async {
+      for (final people in ['human', 'elf', 'dwarf', 'orc', 'voidkin']) {
+        for (final calling in [
+          'warrior',
+          'mage',
+          'rogue',
+          'cleric',
+          'ranger',
+        ]) {
+          final asset = heroDollNorthAsset(people, calling)!;
+          final codec = await ui.instantiateImageCodec(
+            File(asset).readAsBytesSync(),
+          );
+          final image = (await codec.getNextFrame()).image;
+          final bytes = (await image.toByteData())!.buffer.asUint8List();
+          var minX = image.width, maxX = -1;
+          for (var y = 0; y < image.height; y++) {
+            for (var x = 0; x < image.width; x++) {
+              if (bytes[(y * image.width + x) * 4 + 3] > 8) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+              }
             }
           }
+          // The figure is centred on its box: its half width, one pixel of rim.
+          final half = (maxX + 1 - minX) / 2 + 1;
+          expect(
+            heroHalfWidthPx(people, calling),
+            greaterThanOrEqualTo(half),
+            reason: asset,
+          );
         }
-        // The figure is centred on its box: its half width, one pixel of rim.
-        final half = (maxX + 1 - minX) / 2 + 1;
-        expect(heroHalfWidthPx(people, calling), greaterThanOrEqualTo(half),
-            reason: asset);
       }
-    }
-  });
+    },
+  );
 }

@@ -12,6 +12,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/intro_screen.dart';
 import 'package:narrative_data_app/screens/settings_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -79,8 +80,9 @@ void main() {
     expect(await introSeen(), isTrue);
   });
 
-  testWidgets('the lines come in order, then it ends and is marked seen',
-      (tester) async {
+  testWidgets('the lines come in order, then it ends and is marked seen', (
+    tester,
+  ) async {
     bool? result;
     await tester.pumpWidget(_host(onResult: (r) => result = r));
     await _open(tester);
@@ -110,8 +112,9 @@ void main() {
     expect(await introSeen(), isTrue);
   });
 
-  testWidgets('a tap goes to the last beat, a second tap ends it',
-      (tester) async {
+  testWidgets('a tap goes to the last beat, a second tap ends it', (
+    tester,
+  ) async {
     bool? result;
     await tester.pumpWidget(_host(onResult: (r) => result = r));
     await _open(tester);
@@ -133,8 +136,9 @@ void main() {
     expect(await introSeen(), isTrue);
   });
 
-  testWidgets('with reduced motion: the title over the die, then line 4',
-      (tester) async {
+  testWidgets('with reduced motion: the title over the die, then line 4', (
+    tester,
+  ) async {
     bool? result;
     await tester.pumpWidget(_host(reduced: true, onResult: (r) => result = r));
     await _open(tester);
@@ -154,20 +158,29 @@ void main() {
   testWidgets('Settings has a row that plays the intro again', (tester) async {
     mockTts();
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: SettingsScreen())));
+      const ProviderScope(child: MaterialApp(home: SettingsScreen())),
+    );
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump();
-    final head =
-        find.byKey(const Key('settings_fold_head_app_mode_section_title'));
+    final head = find.byKey(
+      const Key('settings_fold_head_app_mode_section_title'),
+    );
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.scrollUntilVisible(head, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      head,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(head);
     await tester.pump(const Duration(milliseconds: 400));
     final row = find.byKey(const Key('intro_replay'), skipOffstage: false);
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(row);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -181,33 +194,39 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
       for (var i = 0; i < 6; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 150)));
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
         await tester.pump(const Duration(milliseconds: 150));
       }
       await tester.tap(find.byKey(const Key('menu_new_game')));
       await tester.pump();
       for (var i = 0; i < 4; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
 
-    testWidgets('the intro plays once, then is not shown again',
-        (tester) async {
+    testWidgets('the intro plays once, then is not shown again', (
+      tester,
+    ) async {
       introOnNewGame = true;
       addTearDown(() => introOnNewGame = false);
       await openMenuAndStart(tester);
       expect(find.byKey(const Key('intro')), findsOneWidget);
       // Tap through it (the first tap goes to the last beat, the second
       // ends it): the game's first page follows.
-      for (var i = 0;
-          i < 8 && find.byKey(const Key('intro')).evaluate().isNotEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 8 && find.byKey(const Key('intro')).evaluate().isNotEmpty;
+        i++
+      ) {
         await tester.tap(find.byKey(const Key('intro_tap')));
         await tester.pump(const Duration(milliseconds: 500));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await tester.pump(const Duration(milliseconds: 500));
       }
       expect(find.byKey(const Key('intro')), findsNothing);

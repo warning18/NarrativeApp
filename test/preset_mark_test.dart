@@ -13,15 +13,17 @@ Future<void> _pump(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(MaterialApp(home: Scaffold(body: child)));
   // The asset loads (or fails) off the frame.
   for (var i = 0; i < 4; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pump();
   }
 }
 
 void main() {
-  testWidgets('a preset with no picture shows the generic mark',
-      (tester) async {
+  testWidgets('a preset with no picture shows the generic mark', (
+    tester,
+  ) async {
     await _pump(tester, const PresetMark(folder: 'races', preset: {}));
     expect(find.byIcon(raceIcon), findsOneWidget);
     expect(find.byType(PixelIcon), findsNothing);
@@ -29,20 +31,26 @@ void main() {
     expect(find.byIcon(professionIcon), findsOneWidget);
   });
 
-  testWidgets('a preset whose picture is missing falls back to the mark',
-      (tester) async {
+  testWidgets('a preset whose picture is missing falls back to the mark', (
+    tester,
+  ) async {
     await _pump(
-        tester,
-        const PresetMark(
-            folder: 'races', preset: {'visualAsset': 'no_such_race.png'}));
+      tester,
+      const PresetMark(
+        folder: 'races',
+        preset: {'visualAsset': 'no_such_race.png'},
+      ),
+    );
     expect(tester.takeException(), isNull);
     expect(find.byType(PixelIcon), findsOneWidget);
     expect(find.byIcon(raceIcon), findsOneWidget);
   });
 
   testWidgets('a preset whose picture exists shows it', (tester) async {
-    await _pump(tester,
-        const PresetMark(folder: 'races', preset: {'visualAsset': 'elf.png'}));
+    await _pump(
+      tester,
+      const PresetMark(folder: 'races', preset: {'visualAsset': 'elf.png'}),
+    );
     expect(tester.takeException(), isNull);
     expect(find.byType(PixelIcon), findsOneWidget);
     expect(find.byIcon(raceIcon), findsNothing);

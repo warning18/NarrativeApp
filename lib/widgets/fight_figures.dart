@@ -25,8 +25,8 @@ import 'hero_sprite.dart';
 double fightFigureHeight(double width) => width < 340
     ? 46
     : width < 380
-        ? 54
-        : 62;
+    ? 54
+    : 62;
 
 /// Whether foe [id] has a fight sprite (the figure that stands on the floor).
 bool foeHasFightFigure(String id) => _fightFigureSet(id, ally: false) != null;
@@ -63,9 +63,18 @@ class FoeFigureThumb extends StatelessWidget {
                       image: snap.data!,
                       phase: 0,
                       src: Rect.fromLTWH(
-                          0, 0, use.frameWidth + 2.0, use.frameHeight + 2.0),
+                        0,
+                        0,
+                        use.frameWidth + 2.0,
+                        use.frameHeight + 2.0,
+                      ),
                       dst: (s) => Rect.fromLTWH(
-                          -k, -k, s.width + 2 * k, s.height + 2 * k)),
+                        -k,
+                        -k,
+                        s.width + 2 * k,
+                        s.height + 2 * k,
+                      ),
+                    ),
             ),
           );
         }
@@ -74,11 +83,16 @@ class FoeFigureThumb extends StatelessWidget {
           width: w,
           height: h,
           child: FoeBreath(
-              image: image,
-              phase: 0,
-              src: Rect.fromLTWH(
-                  0, 0, use.frameWidth.toDouble(), use.frameHeight.toDouble()),
-              dst: (s) => Offset.zero & s),
+            image: image,
+            phase: 0,
+            src: Rect.fromLTWH(
+              0,
+              0,
+              use.frameWidth.toDouble(),
+              use.frameHeight.toDouble(),
+            ),
+            dst: (s) => Offset.zero & s,
+          ),
         );
       },
     );
@@ -88,13 +102,15 @@ class FoeFigureThumb extends StatelessWidget {
 /// The sprite of a fighter: `hero` is the player's hero ([hero], the ronin
 /// by default); [ally] fighters are companions (drawn mirrored, their art
 /// faces west), the rest enemies.
-FightSpriteSet? _fightFigureSet(String id,
-        {required bool ally, FightSpriteSet? hero}) =>
-    id == 'hero'
-        ? hero ?? roninSprite
-        : ally
-            ? companionFightSprite(id)
-            : enemyFightSprite(id);
+FightSpriteSet? _fightFigureSet(
+  String id, {
+  required bool ally,
+  FightSpriteSet? hero,
+}) => id == 'hero'
+    ? hero ?? roninSprite
+    : ally
+    ? companionFightSprite(id)
+    : enemyFightSprite(id);
 
 class FightFigures extends StatefulWidget {
   const FightFigures({
@@ -204,7 +220,8 @@ class _FightFiguresState extends State<FightFigures> {
         final h = use.frameHeight * k;
         final ids = heroIdsOf(context);
         if (!ally && inked && widget.felled.contains(index)) {
-          final stillFrame = widget.heroFast ||
+          final stillFrame =
+              widget.heroFast ||
               (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
           return SizedBox(
             key: Key('fight_figure_$id'),
@@ -214,14 +231,25 @@ class _FightFiguresState extends State<FightFigures> {
               future: InkSprites.of(use.idleAsset),
               builder: (context, snap) => snap.data == null
                   ? const SizedBox.shrink()
-                  : _stand(w, h, use, ally, null,
+                  : _stand(
+                      w,
+                      h,
+                      use,
+                      ally,
+                      null,
                       index: index,
                       child: FoeCrumble(
-                          image: snap.data!,
-                          src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
-                              use.frameHeight.toDouble()),
-                          size: Size(w, h),
-                          still: stillFrame)),
+                        image: snap.data!,
+                        src: Rect.fromLTWH(
+                          0,
+                          0,
+                          use.frameWidth.toDouble(),
+                          use.frameHeight.toDouble(),
+                        ),
+                        size: Size(w, h),
+                        still: stillFrame,
+                      ),
+                    ),
             ),
           );
         }
@@ -232,41 +260,71 @@ class _FightFiguresState extends State<FightFigures> {
                 builder: (context, snap) => snap.data == null
                     ? const SizedBox.shrink()
                     : ally
-                        ? _stand(w, h, use, ally,
-                            _InkFigurePainter(snap.data!, use, k), index: index)
-                        // A foe breathes (foe_breath.dart).
-                        : _stand(w, h, use, ally, null,
-                            index: index,
-                            child: FoeBreath(
-                                image: snap.data!,
-                                phase: index,
-                                painted:
-                                    paintedIdleSheetOf(use.idleAsset) == null
-                                        ? null
-                                        : InkSprites.of(
-                                            paintedIdleSheetOf(use.idleAsset)!),
-                                src: Rect.fromLTWH(0, 0, use.frameWidth + 2.0,
-                                    use.frameHeight + 2.0),
-                                dst: (s) => Rect.fromLTWH(-k, -k,
-                                    s.width + 2 * k, s.height + 2 * k))),
-              )
-            : image == null
-                ? null
-                : ally
-                    ? _stand(w, h, use, ally, _FigurePainter(image, use),
-                        index: index)
-                    : _stand(w, h, use, ally, null,
+                    ? _stand(
+                        w,
+                        h,
+                        use,
+                        ally,
+                        _InkFigurePainter(snap.data!, use, k),
+                        index: index,
+                      )
+                    // A foe breathes (foe_breath.dart).
+                    : _stand(
+                        w,
+                        h,
+                        use,
+                        ally,
+                        null,
                         index: index,
                         child: FoeBreath(
-                            image: image,
-                            phase: index,
-                            painted: paintedIdleSheetOf(use.idleAsset) == null
-                                ? null
-                                : loadPaintedIdle(
-                                    paintedIdleSheetOf(use.idleAsset)!),
-                            src: Rect.fromLTWH(0, 0, use.frameWidth.toDouble(),
-                                use.frameHeight.toDouble()),
-                            dst: (s) => Offset.zero & s));
+                          image: snap.data!,
+                          phase: index,
+                          painted: paintedIdleSheetOf(use.idleAsset) == null
+                              ? null
+                              : InkSprites.of(
+                                  paintedIdleSheetOf(use.idleAsset)!,
+                                ),
+                          src: Rect.fromLTWH(
+                            0,
+                            0,
+                            use.frameWidth + 2.0,
+                            use.frameHeight + 2.0,
+                          ),
+                          dst: (s) => Rect.fromLTWH(
+                            -k,
+                            -k,
+                            s.width + 2 * k,
+                            s.height + 2 * k,
+                          ),
+                        ),
+                      ),
+              )
+            : image == null
+            ? null
+            : ally
+            ? _stand(w, h, use, ally, _FigurePainter(image, use), index: index)
+            : _stand(
+                w,
+                h,
+                use,
+                ally,
+                null,
+                index: index,
+                child: FoeBreath(
+                  image: image,
+                  phase: index,
+                  painted: paintedIdleSheetOf(use.idleAsset) == null
+                      ? null
+                      : loadPaintedIdle(paintedIdleSheetOf(use.idleAsset)!),
+                  src: Rect.fromLTWH(
+                    0,
+                    0,
+                    use.frameWidth.toDouble(),
+                    use.frameHeight.toDouble(),
+                  ),
+                  dst: (s) => Offset.zero & s,
+                ),
+              );
         return SizedBox(
           key: Key('fight_figure_$id'),
           width: w,
@@ -274,18 +332,25 @@ class _FightFiguresState extends State<FightFigures> {
           // The hero breathes, and walks in once (hero_anim.dart); the still
           // is what shows with no strips, Reduce Motion or the setting off.
           child: id == 'hero' && ids.race.isNotEmpty
-              ? _stand(w, h, use, ally, null,
+              ? _stand(
+                  w,
+                  h,
+                  use,
+                  ally,
+                  null,
                   index: index,
                   child: HeroAnim(
-                      key: const Key('fight_hero_anim'),
-                      raceId: ids.race,
-                      professionId: ids.calling,
-                      size: h,
-                      ink: inked,
-                      walkIn: true,
-                      walkInMs: 600,
-                      fast: widget.heroFast,
-                      still: still ?? const SizedBox.shrink()))
+                    key: const Key('fight_hero_anim'),
+                    raceId: ids.race,
+                    professionId: ids.calling,
+                    size: h,
+                    ink: inked,
+                    walkIn: true,
+                    walkInMs: 600,
+                    fast: widget.heroFast,
+                    still: still ?? const SizedBox.shrink(),
+                  ),
+                )
               : still,
         );
       },
@@ -293,27 +358,32 @@ class _FightFiguresState extends State<FightFigures> {
   }
 
   Widget _stand(
-          double w, double h, FightSpriteSet use, bool ally, CustomPainter? p,
-          {Widget? child, int index = 0}) =>
-      OverflowBox(
-        alignment: Alignment.bottomCenter,
-        minWidth: w,
-        maxWidth: w,
-        minHeight: h,
-        maxHeight: h,
-        child: Transform.translate(
-          offset: Offset(0, use.footInset * (h / use.frameHeight)),
-          // The anchors (figure_anchors.dart) read this box: the drawn sprite.
-          child: FigureAnchorMark(
-            figure: _keyOf(ally, index),
-            ally: ally,
-            child: Transform.scale(
-              scaleX: (ally && !use.facesEast) ? -1 : 1,
-              child: child ?? CustomPaint(size: Size(w, h), painter: p),
-            ),
-          ),
+    double w,
+    double h,
+    FightSpriteSet use,
+    bool ally,
+    CustomPainter? p, {
+    Widget? child,
+    int index = 0,
+  }) => OverflowBox(
+    alignment: Alignment.bottomCenter,
+    minWidth: w,
+    maxWidth: w,
+    minHeight: h,
+    maxHeight: h,
+    child: Transform.translate(
+      offset: Offset(0, use.footInset * (h / use.frameHeight)),
+      // The anchors (figure_anchors.dart) read this box: the drawn sprite.
+      child: FigureAnchorMark(
+        figure: _keyOf(ally, index),
+        ally: ally,
+        child: Transform.scale(
+          scaleX: (ally && !use.facesEast) ? -1 : 1,
+          child: child ?? CustomPaint(size: Size(w, h), painter: p),
         ),
-      );
+      ),
+    ),
+  );
 
   /// [child] (the figure at [index] of its side) marked as the targeting
   /// asks: tinted red under a blow, gold brackets and a glow when aimed at, a
@@ -333,10 +403,10 @@ class _FightFiguresState extends State<FightFigures> {
       final mark = over
           ? 'over'
           : takes
-              ? 'takes'
-              : (aimed && !widget.dragging)
-                  ? 'aimed'
-                  : null;
+          ? 'takes'
+          : (aimed && !widget.dragging)
+          ? 'aimed'
+          : null;
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -347,7 +417,9 @@ class _FightFiguresState extends State<FightFigures> {
               child: ColorFiltered(
                 colorFilter: hit
                     ? ColorFilter.mode(
-                        inkRed.withValues(alpha: 0.45), BlendMode.srcATop)
+                        inkRed.withValues(alpha: 0.45),
+                        BlendMode.srcATop,
+                      )
                     : const ColorFilter.mode(Colors.transparent, BlendMode.dst),
                 child: child,
               ),
@@ -355,17 +427,19 @@ class _FightFiguresState extends State<FightFigures> {
           ),
           if (hit)
             Positioned(
-                left: 0,
-                top: 0,
-                child: SizedBox.shrink(key: Key('figure_hit_$index'))),
+              left: 0,
+              top: 0,
+              child: SizedBox.shrink(key: Key('figure_hit_$index')),
+            ),
           if (mark != null)
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
                   key: Key('figure_${mark}_${side}_$index'),
                   painter: _AimBracketsPainter(
-                      color: mark == 'takes' ? inkPaper : inkGold,
-                      chevron: mark != 'takes'),
+                    color: mark == 'takes' ? inkPaper : inkGold,
+                    chevron: mark != 'takes',
+                  ),
                 ),
               ),
             ),
@@ -399,36 +473,35 @@ class _FightFiguresState extends State<FightFigures> {
   }
 
   Widget _side(List<String> ids, {required bool ally}) => Expanded(
-        flex: ally ? widget.allyFlex : widget.foeFlex,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            for (var i = 0; i < ids.length; i++)
-              Flexible(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.bottomCenter,
-                  child:
-                      _marked(_figure(ids[i], ally: ally, index: i), ally, i),
-                ),
-              ),
-          ],
-        ),
-      );
+    flex: ally ? widget.allyFlex : widget.foeFlex,
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (var i = 0; i < ids.length; i++)
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.bottomCenter,
+              child: _marked(_figure(ids[i], ally: ally, index: i), ally, i),
+            ),
+          ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        key: const Key('fight_figures'),
-        height: widget.height,
-        child: Row(
-          children: [
-            _side(widget.allies, ally: true),
-            const SizedBox(width: 8),
-            _side(widget.foes, ally: false),
-          ],
-        ),
-      );
+    key: const Key('fight_figures'),
+    height: widget.height,
+    child: Row(
+      children: [
+        _side(widget.allies, ally: true),
+        const SizedBox(width: 8),
+        _side(widget.foes, ally: false),
+      ],
+    ),
+  );
 }
 
 class _FigurePainter extends CustomPainter {
@@ -439,14 +512,13 @@ class _FigurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-        image,
-        Rect.fromLTWH(
-            0, 0, set.frameWidth.toDouble(), set.frameHeight.toDouble()),
-        Offset.zero & size,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false,
-      );
+    image,
+    Rect.fromLTWH(0, 0, set.frameWidth.toDouble(), set.frameHeight.toDouble()),
+    Offset.zero & size,
+    Paint()
+      ..filterQuality = FilterQuality.none
+      ..isAntiAlias = false,
+  );
 
   @override
   bool shouldRepaint(_FigurePainter old) =>
@@ -464,13 +536,13 @@ class _InkFigurePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-        image,
-        Rect.fromLTWH(0, 0, set.frameWidth + 2.0, set.frameHeight + 2.0),
-        Rect.fromLTWH(-k, -k, size.width + 2 * k, size.height + 2 * k),
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false,
-      );
+    image,
+    Rect.fromLTWH(0, 0, set.frameWidth + 2.0, set.frameHeight + 2.0),
+    Rect.fromLTWH(-k, -k, size.width + 2 * k, size.height + 2 * k),
+    Paint()
+      ..filterQuality = FilterQuality.none
+      ..isAntiAlias = false,
+  );
 
   @override
   bool shouldRepaint(_InkFigurePainter old) =>
@@ -491,14 +563,16 @@ class _AimBracketsPainter extends CustomPainter {
     // A sprite's frame is wider than the fighter in it: the brackets stand
     // round a figure about as wide as it is tall by a half.
     final box = Rect.fromCenter(
-        center: size.center(Offset.zero),
-        width: math.min(size.width, size.height * 0.62),
-        height: size.height - 4);
+      center: size.center(Offset.zero),
+      width: math.min(size.width, size.height * 0.62),
+      height: size.height - 4,
+    );
     canvas.drawOval(
-        box.inflate(4),
-        Paint()
-          ..color = inkPaper.withValues(alpha: 0.18)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+      box.inflate(4),
+      Paint()
+        ..color = inkPaper.withValues(alpha: 0.18)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -511,20 +585,22 @@ class _AimBracketsPainter extends CustomPainter {
       (box.right, box.bottom, -1.0, -1.0),
     ]) {
       canvas.drawPath(
-          Path()
-            ..moveTo(x + sx * l, y)
-            ..lineTo(x, y)
-            ..lineTo(x, y + sy * l),
-          line);
+        Path()
+          ..moveTo(x + sx * l, y)
+          ..lineTo(x, y)
+          ..lineTo(x, y + sy * l),
+        line,
+      );
     }
     if (!chevron) return;
     canvas.drawPath(
-        Path()
-          ..moveTo(box.center.dx - 5, box.top - 9)
-          ..lineTo(box.center.dx + 5, box.top - 9)
-          ..lineTo(box.center.dx, box.top - 2)
-          ..close(),
-        Paint()..color = color);
+      Path()
+        ..moveTo(box.center.dx - 5, box.top - 9)
+        ..lineTo(box.center.dx + 5, box.top - 9)
+        ..lineTo(box.center.dx, box.top - 2)
+        ..close(),
+      Paint()..color = color,
+    );
   }
 
   @override

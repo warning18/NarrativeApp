@@ -11,20 +11,24 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart'
     show debugJourneyIdleGlyphs;
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 /// The breathing glyphs drawn: the builders on the 12-second clock.
-final _breathing = find.byWidgetPredicate((w) =>
-    w is AnimatedBuilder &&
-    w.listenable is AnimationController &&
-    (w.listenable as AnimationController).duration ==
-        const Duration(seconds: 12));
+final _breathing = find.byWidgetPredicate(
+  (w) =>
+      w is AnimatedBuilder &&
+      w.listenable is AnimationController &&
+      (w.listenable as AnimationController).duration ==
+          const Duration(seconds: 12),
+);
 
 void main() {
-  testWidgets('the glyph clock runs only while a breathing mark is drawn',
-      (tester) async {
+  testWidgets('the glyph clock runs only while a breathing mark is drawn', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -39,22 +43,27 @@ void main() {
       '2000',
       '2011',
       '2020',
-      '1102'
+      '1102',
     ]) {
       play.jumpTo(scene);
       await settleApp(tester);
       final drawn = _breathing.evaluate().isNotEmpty;
       seen.add(drawn);
-      expect(debugJourneyIdleGlyphs.value, drawn ? 1 : 0,
-          reason: 'scene $scene: glyphs drawn $drawn');
+      expect(
+        debugJourneyIdleGlyphs.value,
+        drawn ? 1 : 0,
+        reason: 'scene $scene: glyphs drawn $drawn',
+      );
       if (drawn) {
         // Each breathing glyph sits on its own layer.
         for (final e in _breathing.evaluate()) {
           expect(
-              find.ancestor(
-                  of: find.byWidget(e.widget),
-                  matching: find.byType(RepaintBoundary)),
-              findsWidgets);
+            find.ancestor(
+              of: find.byWidget(e.widget),
+              matching: find.byType(RepaintBoundary),
+            ),
+            findsWidgets,
+          );
         }
       }
     }

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/party_look.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+
 import 'support/pump.dart';
 
 Map<String, dynamic> _companions() =>
@@ -42,15 +43,18 @@ void main() {
     }
   });
 
-  test('a companion the table does not know has a face, the same each time',
-      () {
-    final a = partyLookFor('someone_new');
-    expect(partyLookFor('someone_new'), a);
-    expect(partyLookFor('someone_else'), isNotNull);
-  });
+  test(
+    'a companion the table does not know has a face, the same each time',
+    () {
+      final a = partyLookFor('someone_new');
+      expect(partyLookFor('someone_new'), a);
+      expect(partyLookFor('someone_else'), isNotNull);
+    },
+  );
 
-  testWidgets('the land walk and the deck paint every companion',
-      (tester) async {
+  testWidgets('the land walk and the deck paint every companion', (
+    tester,
+  ) async {
     final ids = _companions().keys.toList();
     final party = [
       const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
@@ -63,22 +67,26 @@ void main() {
         for (final id in ids.skip(from).take(2))
           WalkingPartyMember(id: id, spriteKey: 'companion_$id'),
       ];
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: Column(children: [
-            SideViewScene(
-              layers: desertLayers(progress: 0.5),
-              actors: desertActors(party: group, moving: false),
-              moving: false,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [
+                SideViewScene(
+                  layers: desertLayers(progress: 0.5),
+                  actors: desertActors(party: group, moving: false),
+                  moving: false,
+                ),
+                SeaSideScene(
+                  waters: SeaWaters.open,
+                  crew: deckCrewOf(group),
+                  moving: false,
+                ),
+              ],
             ),
-            SeaSideScene(
-              waters: SeaWaters.open,
-              crew: deckCrewOf(group),
-              moving: false,
-            ),
-          ]),
+          ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 200));
       expect(tester.takeException(), isNull);
     }
@@ -92,45 +100,56 @@ void main() {
     usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     List<WalkingPartyMember> group(int from) => [
-          const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
-          for (final id in ids.skip(from).take(2))
-            WalkingPartyMember(id: id, spriteKey: 'companion_$id'),
-        ];
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Row(children: [
-            Expanded(
-              child: Column(children: [
-                for (var i = 0; i < 4; i++)
-                  Expanded(
-                    child: SideViewScene(
-                      layers: desertLayers(progress: 0.5),
-                      actors: desertActors(party: group(i * 2), moving: false),
-                      moving: false,
-                      height: 240,
-                    ),
+      const WalkingPartyMember(id: heroWalkerId, spriteKey: heroWalkerId),
+      for (final id in ids.skip(from).take(2))
+        WalkingPartyMember(id: id, spriteKey: 'companion_$id'),
+    ];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < 4; i++)
+                        Expanded(
+                          child: SideViewScene(
+                            layers: desertLayers(progress: 0.5),
+                            actors: desertActors(
+                              party: group(i * 2),
+                              moving: false,
+                            ),
+                            moving: false,
+                            height: 240,
+                          ),
+                        ),
+                    ],
                   ),
-              ]),
-            ),
-            Expanded(
-              child: Column(children: [
-                for (var i = 0; i < 4; i++)
-                  Expanded(
-                    child: SeaSideScene(
-                      waters: SeaWaters.open,
-                      crew: deckCrewOf(group(i * 2)),
-                      moving: false,
-                      height: 240,
-                    ),
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < 4; i++)
+                        Expanded(
+                          child: SeaSideScene(
+                            waters: SeaWaters.open,
+                            crew: deckCrewOf(group(i * 2)),
+                            moving: false,
+                            height: 240,
+                          ),
+                        ),
+                    ],
                   ),
-              ]),
+                ),
+              ],
             ),
-          ]),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() async {
       final boundary =

@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/road_random_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/camp_screen.dart';
 import 'package:narrative_data_app/screens/story_player_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -26,24 +27,33 @@ Future<void> _settle(WidgetTester tester) =>
     settleRounds(tester, rounds: 6, realMs: 30);
 
 void main() {
-  testWidgets('a main quest by sea lands; an offering waits for the purse',
-      (tester) async {
+  testWidgets('a main quest by sea lands; an offering waits for the purse', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
 
     // The landing rolls as a road would (v1.361): a quiet one here.
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [roadRandomProvider.overrideWithValue(_QuietRoad.new)],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     final notifier = container.read(playerSessionProvider.notifier);
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'characterName': 'Maren',
           'raceId': 'human',
           'professionId': 'warrior',
@@ -62,7 +72,9 @@ void main() {
             'cooldown': 1,
             'met': ['bell_without_rope'],
           },
-        })));
+        }),
+      ),
+    );
     final play = container.read(storyPlayProvider.notifier);
     play.jumpTo('6002_camp');
     await _settle(tester);
@@ -85,8 +97,12 @@ void main() {
         .single;
     expect(sail.travels, isTrue);
     final before = clock();
-    final taking =
-        takeStoryChoice(camp, camp as WidgetRef, sail, travelled: true);
+    final taking = takeStoryChoice(
+      camp,
+      camp as WidgetRef,
+      sail,
+      travelled: true,
+    );
     await _settle(tester);
     await tester.runAsync(() => taking);
     await _settle(tester);
@@ -102,30 +118,43 @@ void main() {
     // The reader is no tab of the game (v1.201): it is read off stage.
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     play.startExcursion(
-        roadEventChain(RoadEventKind.shrine,
-            chapter: 5, enemyPool: const [], seed: 3),
-        '6010_thread',
-        origin: 'The road to the chapel');
+      roadEventChain(
+        RoadEventKind.shrine,
+        chapter: 5,
+        enemyPool: const [],
+        seed: 3,
+      ),
+      '6010_thread',
+      origin: 'The road to the chapel',
+    );
     await _settle(tester);
     expect(find.byType(StoryPlayerScreen, skipOffstage: false), findsOneWidget);
     final shut = find.descendant(
-        of: find.byType(StoryPlayerScreen, skipOffstage: false),
-        matching: find.textContaining('not enough gold (0 in the purse)',
-            skipOffstage: false),
-        skipOffstage: false);
+      of: find.byType(StoryPlayerScreen, skipOffstage: false),
+      matching: find.textContaining(
+        'not enough gold (0 in the purse)',
+        skipOffstage: false,
+      ),
+      skipOffstage: false,
+    );
     expect(shut, findsOneWidget);
-    ElevatedButton button(Finder label) =>
-        tester.widget<ElevatedButton>(find.ancestor(
-            of: label,
-            matching: find.byType(ElevatedButton, skipOffstage: false)));
+    ElevatedButton button(Finder label) => tester.widget<ElevatedButton>(
+      find.ancestor(
+        of: label,
+        matching: find.byType(ElevatedButton, skipOffstage: false),
+      ),
+    );
     expect(button(shut).onPressed, isNull);
     expect(
-        button(find.descendant(
-                of: find.byType(StoryPlayerScreen, skipOffstage: false),
-                matching: find.text('Kneel a while', skipOffstage: false),
-                skipOffstage: false))
-            .onPressed,
-        isNotNull);
+      button(
+        find.descendant(
+          of: find.byType(StoryPlayerScreen, skipOffstage: false),
+          matching: find.text('Kneel a while', skipOffstage: false),
+          skipOffstage: false,
+        ),
+      ).onPressed,
+      isNotNull,
+    );
 
     // Taken from anywhere else (the Journey's step), it still waits: no
     // double heal and no alignment for nothing.
@@ -134,8 +163,9 @@ void main() {
         .activeExcursionNode!
         .choices
         .firstWhere((c) => c.goldMod < 0);
-    final story =
-        tester.element(find.byType(StoryPlayerScreen, skipOffstage: false));
+    final story = tester.element(
+      find.byType(StoryPlayerScreen, skipOffstage: false),
+    );
     final paying = takeStoryChoice(story, story as WidgetRef, offering);
     await _settle(tester);
     await tester.runAsync(() => paying);
@@ -146,19 +176,29 @@ void main() {
     await _settle(tester);
 
     // With the gold, the offering opens.
-    await tester.runAsync(() =>
-        notifier.loadSession(session().copyWith(gold: offering.goldMod.abs())));
+    await tester.runAsync(
+      () => notifier.loadSession(
+        session().copyWith(gold: offering.goldMod.abs()),
+      ),
+    );
     await _settle(tester);
-    expect(find.textContaining('not enough gold', skipOffstage: false),
-        findsNothing);
     expect(
-        button(find.descendant(
-                of: find.byType(StoryPlayerScreen, skipOffstage: false),
-                matching: find.textContaining('Leave an offering',
-                    skipOffstage: false),
-                skipOffstage: false))
-            .onPressed,
-        isNotNull);
+      find.textContaining('not enough gold', skipOffstage: false),
+      findsNothing,
+    );
+    expect(
+      button(
+        find.descendant(
+          of: find.byType(StoryPlayerScreen, skipOffstage: false),
+          matching: find.textContaining(
+            'Leave an offering',
+            skipOffstage: false,
+          ),
+          skipOffstage: false,
+        ),
+      ).onPressed,
+      isNotNull,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 5));
   });

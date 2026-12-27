@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/story_calling_check.dart';
 
 void main() {
-  testWidgets('a story fight with the cleric plays as before',
-      (tester) => storyFightUnchanged(tester, 'cleric'));
+  testWidgets(
+    'a story fight with the cleric plays as before',
+    (tester) => storyFightUnchanged(tester, 'cleric'),
+  );
 }

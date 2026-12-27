@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -25,7 +26,11 @@ void main() {
   /// A descent standing on [depth], by the first way down each time.
   TowerRun at(int depth) {
     final run = descentStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     final map = descentMapOfRun(run);
     final path = [map.entry.id];
     while (path.length < depth) {
@@ -47,17 +52,24 @@ void main() {
       });
       usePhone(tester, const Size(412, 860));
       final container = ProviderContainer();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
             key: UniqueKey(),
             theme: buildAppTheme(
-                container.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: const TowerFloorScreen()),
-      ));
+              container.read(appPaletteProvider).schemeFor(Brightness.light),
+            ),
+            home: const TowerFloorScreen(),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 12, realMs: 20);
-      expect(find.byKey(const Key('tower_floor_label')), findsOneWidget,
-          reason: 'depth $depth');
+      expect(
+        find.byKey(const Key('tower_floor_label')),
+        findsOneWidget,
+        reason: 'depth $depth',
+      );
       for (final t in tester.widgetList<Text>(find.byType(Text))) {
         final words = t.data ?? t.textSpan?.toPlainText() ?? '';
         if (RegExp(r'^[a-z]+(_[a-z0-9]+)+$').hasMatch(words)) {

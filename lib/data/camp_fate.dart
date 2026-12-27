@@ -64,17 +64,17 @@ class FateContext {
 /// Whether [face] can happen at the camp as [context] finds it: a rumor
 /// needs a place left to find, a quarrel two companions.
 bool _fateFaceAvailable(FateFace face, FateContext context) => switch (face) {
-      FateFace.rumor => context.rumorPlaceIds.isNotEmpty,
-      FateFace.quarrel => context.companionIds.length >= 2,
-      _ => true,
-    };
+  FateFace.rumor => context.rumorPlaceIds.isNotEmpty,
+  FateFace.quarrel => context.companionIds.length >= 2,
+  _ => true,
+};
 
 /// Tonight's die: [fateDieFaces] with each face that can't happen shown
 /// as a quiet night instead, so the die never promises what it can't give.
 List<FateFace> fateDieFor(FateContext context) => [
-      for (final face in fateDieFaces)
-        _fateFaceAvailable(face, context) ? face : FateFace.quiet,
-    ];
+  for (final face in fateDieFaces)
+    _fateFaceAvailable(face, context) ? face : FateFace.quiet,
+];
 
 /// The random draw for the night of [day] in the run of [seed]: the same
 /// night always rolls the same, so reloading a save doesn't roll again.
@@ -230,27 +230,21 @@ enum FateChoice {
 
 /// The choices [roll] offers, in order.
 List<FateChoice> fateChoicesFor(FateRoll roll) => switch (roll.face) {
-      FateFace.visitor => switch (roll.visitor!) {
-          FateVisitor.pilgrims => const [
-              FateChoice.shareRations,
-              FateChoice.sendOn,
-            ],
-          FateVisitor.deserter => const [
-              FateChoice.hideDeserter,
-              FateChoice.handOver,
-            ],
-          FateVisitor.storyteller => const [
-              FateChoice.listen,
-              FateChoice.sendAway,
-            ],
-        },
-      FateFace.quarrel => const [
-          FateChoice.sideWithFirst,
-          FateChoice.sideWithSecond,
-          FateChoice.makePeace,
-        ],
-      _ => const [],
-    };
+  FateFace.visitor => switch (roll.visitor!) {
+    FateVisitor.pilgrims => const [FateChoice.shareRations, FateChoice.sendOn],
+    FateVisitor.deserter => const [
+      FateChoice.hideDeserter,
+      FateChoice.handOver,
+    ],
+    FateVisitor.storyteller => const [FateChoice.listen, FateChoice.sendAway],
+  },
+  FateFace.quarrel => const [
+    FateChoice.sideWithFirst,
+    FateChoice.sideWithSecond,
+    FateChoice.makePeace,
+  ],
+  _ => const [],
+};
 
 /// Whether [choice] can be taken with [context]: sharing takes the
 /// rations.
@@ -309,8 +303,11 @@ FateOutcome fateOutcome(
     case FateFace.windfall:
       if (context.provisions * 2 <= context.provisionsMax) {
         return FateOutcome(
-            provisions: min(
-                windfallRations, context.provisionsMax - context.provisions));
+          provisions: min(
+            windfallRations,
+            context.provisionsMax - context.provisions,
+          ),
+        );
       }
       return FateOutcome(gold: windfallGold(chapter));
     case FateFace.rumor:
@@ -327,23 +324,31 @@ FateOutcome fateOutcome(
         return FateOutcome(gold: -taken, checkRoll: total, checkPassed: false);
       }
       return FateOutcome(
-          provisions: -min(theftRations, context.provisions),
-          checkRoll: total,
-          checkPassed: false);
+        provisions: -min(theftRations, context.provisions),
+        checkRoll: total,
+        checkPassed: false,
+      );
     case FateFace.visitor:
       return switch (choice) {
         FateChoice.shareRations => const FateOutcome(
-            provisions: -pilgrimRations, alignment: pilgrimShareAlignment),
-        FateChoice.sendOn =>
-          const FateOutcome(alignment: pilgrimRefuseAlignment),
-        FateChoice.hideDeserter =>
-          const FateOutcome(alignment: _deserterHideAlignment),
+          provisions: -pilgrimRations,
+          alignment: pilgrimShareAlignment,
+        ),
+        FateChoice.sendOn => const FateOutcome(
+          alignment: pilgrimRefuseAlignment,
+        ),
+        FateChoice.hideDeserter => const FateOutcome(
+          alignment: _deserterHideAlignment,
+        ),
         FateChoice.handOver => FateOutcome(
-            gold: deserterBounty(chapter),
-            alignment: deserterHandOverAlignment),
-        FateChoice.listen => FateOutcome(approval: {
+          gold: deserterBounty(chapter),
+          alignment: deserterHandOverAlignment,
+        ),
+        FateChoice.listen => FateOutcome(
+          approval: {
             for (final id in context.companionIds) id: storytellerApproval,
-          }),
+          },
+        ),
         _ => const FateOutcome(),
       };
     case FateFace.quarrel:
@@ -351,15 +356,19 @@ FateOutcome fateOutcome(
       final second = roll.quarrelers.last;
       switch (choice) {
         case FateChoice.sideWithFirst:
-          return FateOutcome(approval: {
-            first: quarrelSideApproval,
-            second: -quarrelSideApproval,
-          });
+          return FateOutcome(
+            approval: {
+              first: quarrelSideApproval,
+              second: -quarrelSideApproval,
+            },
+          );
         case FateChoice.sideWithSecond:
-          return FateOutcome(approval: {
-            first: -quarrelSideApproval,
-            second: quarrelSideApproval,
-          });
+          return FateOutcome(
+            approval: {
+              first: -quarrelSideApproval,
+              second: quarrelSideApproval,
+            },
+          );
         case FateChoice.makePeace:
           final total = checkTotal ?? 0;
           final peace = passed(total);

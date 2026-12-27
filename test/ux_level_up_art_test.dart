@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/widgets/level_up_art.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -36,8 +37,9 @@ void main() {
   });
 
   {
-    testWidgets('the stats area draws as a radar, the pick over it',
-        (tester) async {
+    testWidgets('the stats area draws as a radar, the pick over it', (
+      tester,
+    ) async {
       const before = {
         'strength': 1,
         'dexterity': 10,
@@ -48,61 +50,70 @@ void main() {
         'luck': 2,
         'charisma': 0,
       };
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: LevelUpStatsArea(
-              before: before,
-              after: Map.of(before)..['dexterity'] = 11,
-              label: (k) => k.substring(0, 3).toUpperCase(),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: LevelUpStatsArea(
+                before: before,
+                after: Map.of(before)..['dexterity'] = 11,
+                label: (k) => k.substring(0, 3).toUpperCase(),
+              ),
             ),
           ),
         ),
-      ));
+      );
       expect(find.byKey(const Key('stat_pick_radar')), findsOneWidget);
       // A negative reads with a real minus sign, the pick as before -> after.
       expect(find.text('−2'), findsWidgets);
       expect(
-          find.textContaining('10 → 11').evaluate().isNotEmpty ||
-              find.textContaining('10→11').evaluate().isNotEmpty,
-          isTrue);
+        find.textContaining('10 → 11').evaluate().isNotEmpty ||
+            find.textContaining('10→11').evaluate().isNotEmpty,
+        isTrue,
+      );
       expect(tester.takeException(), isNull);
     });
   }
 
-  testWidgets(
-      'the Tower\'s Level Up: numbers from the preview, plainly no '
+  testWidgets('the Tower\'s Level Up: numbers from the preview, plainly no '
       'effect, offers not dimmed, Take at the foot', (tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 900));
     final data = towerDataFromAssets();
-    final paths = trainingPathsFrom(jsonDecode(
-            File('assets/gamedata/training_paths.json').readAsStringSync())
-        as Map<String, dynamic>);
+    final paths = trainingPathsFrom(
+      jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
     final run = towerAfterFight(
-        towerStart(
-            seed: 5,
-            raceId: 'human',
-            professionId: 'warrior',
-            data: data,
-            events: 0,
-            rules: 1),
-        data,
-        won: true,
-        healthLeft: 30);
+      towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1,
+      ),
+      data,
+      won: true,
+      healthLeft: 30,
+    );
     final offer = towerStatPickOffer(run, data);
     final hero = towerSessionOf(run, data);
     final levelUp = TowerLevelUpSession(run, data);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
-      child: MaterialApp(
-        home: levelUp.wrap(
-            const LevelUpScreen(doneLabelKey: 'tower_continue', tower: true)),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
+        child: MaterialApp(
+          home: levelUp.wrap(
+            const LevelUpScreen(doneLabelKey: 'tower_continue', tower: true),
+          ),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 12; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(find.byKey(const Key('level_up_plate')), findsOneWidget);
@@ -116,23 +127,30 @@ void main() {
       final card = find.byKey(Key('stat_pick_offer_$i'));
       expect(card, findsOneWidget);
       // Never dimmed, picked or not.
-      expect(find.descendant(of: card, matching: find.byType(Opacity)),
-          findsNothing);
+      expect(
+        find.descendant(of: card, matching: find.byType(Opacity)),
+        findsNothing,
+      );
       final preview = statPickPreviewOf(hero, offer[i].gains, tower: true);
       if (preview.rows.isNotEmpty) {
         for (final r in preview.rows) {
           expect(
-              find.descendant(
-                  of: card,
-                  matching: find.byKey(Key('stat_pick_row_${r.labelKey}'))),
-              findsOneWidget,
-              reason: '${offer[i].gains} ${r.labelKey}');
+            find.descendant(
+              of: card,
+              matching: find.byKey(Key('stat_pick_row_${r.labelKey}')),
+            ),
+            findsOneWidget,
+            reason: '${offer[i].gains} ${r.labelKey}',
+          );
         }
       } else if (preview.noTowerEffect) {
         expect(
-            find.descendant(
-                of: card, matching: find.text('No effect in the Tower')),
-            findsOneWidget);
+          find.descendant(
+            of: card,
+            matching: find.text('No effect in the Tower'),
+          ),
+          findsOneWidget,
+        );
       }
     }
     await tester.tap(find.byKey(const Key('stat_pick_offer_0')));

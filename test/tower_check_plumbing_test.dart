@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -30,19 +31,22 @@ void main() {
   TowerRun at(int seed, int floor, {int events = 1, String clanId = ''}) {
     final picks = (towerLevelAfter(floor - 1) - 1) * levelStatPicks;
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            clanId: clanId,
-            events: events,
-            data: data,
-            rules: 1)
-        .copyWith(floor: floor, statPicks: List.filled(picks, 0));
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      clanId: clanId,
+      events: events,
+      data: data,
+      rules: 1,
+    ).copyWith(floor: floor, statPicks: List.filled(picks, 0));
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }
 
-  List<(int, int)> floorsOf(TowerEventKind kind,
-      {int count = 60, int events = 1}) {
+  List<(int, int)> floorsOf(
+    TowerEventKind kind, {
+    int count = 60,
+    int events = 1,
+  }) {
     final found = <(int, int)>[];
     for (var seed = 1; found.length < count && seed < 3000; seed++) {
       for (var floor = 1; floor < towerTop; floor++) {
@@ -55,8 +59,11 @@ void main() {
   }
 
   final setbacks = floorsOf(TowerEventKind.test, count: 200);
-  final parleys =
-      floorsOf(TowerEventKind.parley, count: 200, events: towerPeacefulEvents);
+  final parleys = floorsOf(
+    TowerEventKind.parley,
+    count: 200,
+    events: towerPeacefulEvents,
+  );
 
   /// [run] won with full health, its Level Up picks taken (the first offer
   /// each): choosing its card.
@@ -78,12 +85,18 @@ void main() {
       expect(result.ability, towerSetbackAbilityOf(floor));
       expect(result.dc, towerSetbackDcOf(floor));
       final hero = towerHeroOf(
-          won.copyWith(status: TowerStatus.climbing, floor: floor + 1), data);
-      expect(result.modifier,
-          towerCheckModifierOf(hero, towerSetbackAbilityOf(floor)));
+        won.copyWith(status: TowerStatus.climbing, floor: floor + 1),
+        data,
+      );
+      expect(
+        result.modifier,
+        towerCheckModifierOf(hero, towerSetbackAbilityOf(floor)),
+      );
       expect(result.total, result.roll! + result.modifier!);
-      expect(result.passed,
-          checkPasses(result.roll!, result.modifier!, result.dc!));
+      expect(
+        result.passed,
+        checkPasses(result.roll!, result.modifier!, result.dc!),
+      );
     }
   });
 
@@ -103,8 +116,12 @@ void main() {
     // Sworn to the guardian's clan: no roll, nothing to show.
     final (seed, floor) = parleys.first;
     final run = at(seed, floor, events: towerPeacefulEvents);
-    final sworn = at(seed, floor,
-        events: towerPeacefulEvents, clanId: towerEventOf(run, data)!.clanId!);
+    final sworn = at(
+      seed,
+      floor,
+      events: towerPeacefulEvents,
+      clanId: towerEventOf(run, data)!.clanId!,
+    );
     final passed = towerChooseParley(sworn, data, true).lastEvent!;
     expect(passed.roll, isNull);
     expect(passed.ability, isNull);
@@ -115,15 +132,16 @@ void main() {
 
   test('the new keys round-trip; a result saved before reads them as null', () {
     const stored = TowerEventResult(
-        kind: TowerEventKind.test,
-        roll: 7,
-        total: 13,
-        ability: 'wisdom',
-        modifier: 6,
-        dc: 11,
-        passed: true,
-        from: 3,
-        to: 4);
+      kind: TowerEventKind.test,
+      roll: 7,
+      total: 13,
+      ability: 'wisdom',
+      modifier: 6,
+      dc: 11,
+      passed: true,
+      from: 3,
+      to: 4,
+    );
     final json =
         jsonDecode(jsonEncode(stored.toJson())) as Map<String, dynamic>;
     expect(json['ability'], 'wisdom');
@@ -152,7 +170,8 @@ void main() {
     // A whole run saved before.
     final run = at(1, 3).copyWith(lastEvent: loaded);
     final reloaded = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(reloaded.lastEvent, loaded);
 
     // A kind without a roll.
@@ -160,12 +179,14 @@ void main() {
       TowerEventKind.rival,
       TowerEventKind.shortcut,
       TowerEventKind.merchant,
-      TowerEventKind.bargain
+      TowerEventKind.bargain,
     ]) {
       expect(
-          towerCheckResultOf(
-              TowerEventResult(kind: kind, passed: true, from: 2, to: 4)),
-          isNull);
+        towerCheckResultOf(
+          TowerEventResult(kind: kind, passed: true, from: 2, to: 4),
+        ),
+        isNull,
+      );
     }
   });
 
@@ -181,15 +202,18 @@ void main() {
       expect(c.success, result.passed);
       // The old save's rebuild gives the same check.
       final old = TowerEventResult(
-          kind: result.kind,
-          roll: result.roll,
-          total: result.total,
-          passed: result.passed,
-          from: result.from,
-          to: result.to);
+        kind: result.kind,
+        roll: result.roll,
+        total: result.total,
+        passed: result.passed,
+        from: result.from,
+        to: result.to,
+      );
       final o = towerCheckResultOf(old)!;
-      expect((o.ability, o.roll, o.modifier, o.dc, o.success),
-          (c.ability, c.roll, c.modifier, c.dc, c.success));
+      expect(
+        (o.ability, o.roll, o.modifier, o.dc, o.success),
+        (c.ability, c.roll, c.modifier, c.dc, c.success),
+      );
       if (c.roll == 1) {
         nat1++;
         expect(c.success, isFalse);
@@ -205,73 +229,87 @@ void main() {
       check(towerPick(wonAndLevelled(at(seed, floor)), data, null).lastEvent!);
     }
     for (final (seed, floor) in parleys) {
-      check(towerChooseParley(
-              at(seed, floor, events: towerPeacefulEvents), data, true)
-          .lastEvent!);
+      check(
+        towerChooseParley(
+          at(seed, floor, events: towerPeacefulEvents),
+          data,
+          true,
+        ).lastEvent!,
+      );
     }
     expect(checked, setbacks.length + parleys.length);
     expect(nat1, greaterThan(0));
     expect(nat20, greaterThan(0));
     // The natural rules on a made-up check too: a 1 that would reach the DC
     // fails, a 20 that would not passes.
-    final one = towerCheckResultOf(const TowerEventResult(
+    final one = towerCheckResultOf(
+      const TowerEventResult(
         kind: TowerEventKind.test,
         roll: 1,
         total: 31,
         passed: false,
         from: 5,
-        to: 3))!;
+        to: 3,
+      ),
+    )!;
     expect(one.success, isFalse);
-    final twenty = towerCheckResultOf(const TowerEventResult(
+    final twenty = towerCheckResultOf(
+      const TowerEventResult(
         kind: TowerEventKind.parley,
         roll: 20,
         total: 18,
         passed: true,
         from: 25,
-        to: 26))!;
+        to: 26,
+      ),
+    )!;
     expect(twenty.success, isTrue);
   });
 
-  test('the preview\'s modifier is the roll\'s when no pick waits before it',
-      () {
-    var same = 0, differ = 0, waiting = 0;
-    for (final (seed, floor) in setbacks) {
-      final run = at(seed, floor);
-      final before = towerEventOf(run, data)!;
-      final won = wonAndLevelled(run);
-      // Choosing, the Level Up done: no pick waits, the preview is exact
-      // (a card never moves an ability).
-      final choosing = towerEventOf(won, data)!;
-      expect(choosing.kind, TowerEventKind.test);
-      expect(choosing.picksBeforeCheck, 0);
-      for (final index in [null, 0]) {
-        final result = towerPick(won, data, index).lastEvent!;
-        expect(result.modifier, choosing.modifier);
-        expect(result.total, result.roll! + choosing.modifier!);
-      }
-      final result = towerPick(won, data, null).lastEvent!;
-      // Before the fight: exact when no Level Up pick comes on the win.
-      if (before.picksBeforeCheck == 0) {
-        expect(result.modifier, before.modifier);
-        same++;
-      } else {
-        waiting++;
-        expect(
+  test(
+    'the preview\'s modifier is the roll\'s when no pick waits before it',
+    () {
+      var same = 0, differ = 0, waiting = 0;
+      for (final (seed, floor) in setbacks) {
+        final run = at(seed, floor);
+        final before = towerEventOf(run, data)!;
+        final won = wonAndLevelled(run);
+        // Choosing, the Level Up done: no pick waits, the preview is exact
+        // (a card never moves an ability).
+        final choosing = towerEventOf(won, data)!;
+        expect(choosing.kind, TowerEventKind.test);
+        expect(choosing.picksBeforeCheck, 0);
+        for (final index in [null, 0]) {
+          final result = towerPick(won, data, index).lastEvent!;
+          expect(result.modifier, choosing.modifier);
+          expect(result.total, result.roll! + choosing.modifier!);
+        }
+        final result = towerPick(won, data, null).lastEvent!;
+        // Before the fight: exact when no Level Up pick comes on the win.
+        if (before.picksBeforeCheck == 0) {
+          expect(result.modifier, before.modifier);
+          same++;
+        } else {
+          waiting++;
+          expect(
             before.picksBeforeCheck,
             towerPendingPicks(
-                towerAfterFight(run, data, won: true, healthLeft: run.health)));
-        if (result.modifier != before.modifier) {
-          // The documented case: the floor's Level Up pick raised the
-          // checked ability between the preview and the roll.
-          expect(result.modifier, greaterThan(before.modifier!));
-          differ++;
+              towerAfterFight(run, data, won: true, healthLeft: run.health),
+            ),
+          );
+          if (result.modifier != before.modifier) {
+            // The documented case: the floor's Level Up pick raised the
+            // checked ability between the preview and the roll.
+            expect(result.modifier, greaterThan(before.modifier!));
+            differ++;
+          }
         }
       }
-    }
-    expect(same, greaterThan(0));
-    expect(waiting, greaterThan(0));
-    expect(differ, greaterThan(0));
-  });
+      expect(same, greaterThan(0));
+      expect(waiting, greaterThan(0));
+      expect(differ, greaterThan(0));
+    },
+  );
 
   group('towerChoiceOutcomesOf', () {
     test('a setback: a potion, or the fall', () {
@@ -279,9 +317,15 @@ void main() {
         final view = towerEventOf(at(seed, floor), data)!;
         expect(towerChoiceOutcomesOf(view), [
           TowerChoiceOutcome(
-              choiceKey: 'tower_event_pass', kind: 'potion', amount: view.gain),
+            choiceKey: 'tower_event_pass',
+            kind: 'potion',
+            amount: view.gain,
+          ),
           TowerChoiceOutcome(
-              choiceKey: 'tower_event_fail', kind: 'fall', floor: view.fallTo),
+            choiceKey: 'tower_event_fail',
+            kind: 'fall',
+            floor: view.fallTo,
+          ),
         ]);
         expect(view.gain, 1);
       }
@@ -293,21 +337,36 @@ void main() {
       final view = towerEventOf(run, data)!;
       expect(towerChoiceOutcomesOf(view), [
         TowerChoiceOutcome(
-            choiceKey: 'tower_parley_pass', kind: 'land', floor: floor + 1),
+          choiceKey: 'tower_parley_pass',
+          kind: 'land',
+          floor: floor + 1,
+        ),
         for (final what in towerParleyForgoes)
           TowerChoiceOutcome(
-              choiceKey: 'tower_parley_pass', kind: 'forgo', id: what),
+            choiceKey: 'tower_parley_pass',
+            kind: 'forgo',
+            id: what,
+          ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_parley_fail', kind: 'fight', floor: floor),
+          choiceKey: 'tower_parley_fail',
+          kind: 'fight',
+          floor: floor,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_parley_fight', kind: 'fight', floor: floor),
+          choiceKey: 'tower_parley_fight',
+          kind: 'fight',
+          floor: floor,
+        ),
       ]);
       final sworn = towerEventOf(
-          at(seed, floor, events: towerPeacefulEvents, clanId: view.clanId!),
-          data)!;
+        at(seed, floor, events: towerPeacefulEvents, clanId: view.clanId!),
+        data,
+      )!;
       expect(sworn.oathPass, isTrue);
-      expect(towerChoiceOutcomesOf(sworn).map((o) => o.choiceKey),
-          isNot(contains('tower_parley_fail')));
+      expect(
+        towerChoiceOutcomesOf(sworn).map((o) => o.choiceKey),
+        isNot(contains('tower_parley_fail')),
+      );
     });
 
     test('a rival and a shortcut: the landing', () {
@@ -315,25 +374,35 @@ void main() {
       final rival = towerEventOf(at(rs, rf), data)!;
       expect(towerChoiceOutcomesOf(rival), [
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_rival_win',
-            kind: 'land',
-            amount: towerRivalRounds,
-            floor: rf + 2),
+          choiceKey: 'tower_event_rival_win',
+          kind: 'land',
+          amount: towerRivalRounds,
+          floor: rf + 2,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_rival_slow', kind: 'land', floor: rf + 1),
+          choiceKey: 'tower_event_rival_slow',
+          kind: 'land',
+          floor: rf + 1,
+        ),
       ]);
       final (ss, sf) = floorsOf(TowerEventKind.shortcut, count: 1).first;
       final shortcut = towerEventOf(at(ss, sf), data)!;
       expect(towerChoiceOutcomesOf(shortcut), [
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_shortcut_win',
-            kind: 'land',
-            amount: shortcut.skip,
-            floor: shortcut.landsOn),
+          choiceKey: 'tower_event_shortcut_win',
+          kind: 'land',
+          amount: shortcut.skip,
+          floor: shortcut.landsOn,
+        ),
         const TowerChoiceOutcome(
-            choiceKey: 'tower_event_shortcut_lose', kind: 'endRun'),
+          choiceKey: 'tower_event_shortcut_lose',
+          kind: 'endRun',
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_shortcut_decline', kind: 'fight', floor: sf),
+          choiceKey: 'tower_shortcut_decline',
+          kind: 'fight',
+          floor: sf,
+        ),
       ]);
     });
 
@@ -341,15 +410,22 @@ void main() {
       TowerEventView? merchant, bargain;
       for (final (seed, floor) in [
         for (var s = 1; s < 400; s++)
-          for (var f = 1; f < towerTop - 1; f++) (s, f)
+          for (var f = 1; f < towerTop - 1; f++) (s, f),
       ]) {
         if (merchant != null && bargain != null) break;
-        final run = at(seed, floor, events: towerPeacefulEvents)
-            .copyWith(status: TowerStatus.choosing);
+        final run = at(
+          seed,
+          floor,
+          events: towerPeacefulEvents,
+        ).copyWith(status: TowerStatus.choosing);
         final landed = towerOpenStore(
-            run,
-            run.copyWith(
-                status: TowerStatus.climbing, floor: floor + 1, offer: []));
+          run,
+          run.copyWith(
+            status: TowerStatus.climbing,
+            floor: floor + 1,
+            offer: [],
+          ),
+        );
         if (landed.store == null) continue;
         final view = towerEventOf(landed, data)!;
         if (view.kind == TowerEventKind.merchant) merchant ??= view;
@@ -362,12 +438,14 @@ void main() {
       expect(outcomes, hasLength(items.length * 2));
       for (final (i, item) in items.indexed) {
         expect(
-            outcomes[2 * i],
-            TowerChoiceOutcome(
-                choiceKey: 'tower_stall_buy_${item.id}',
-                kind: 'buy',
-                amount: item.price,
-                id: item.id));
+          outcomes[2 * i],
+          TowerChoiceOutcome(
+            choiceKey: 'tower_stall_buy_${item.id}',
+            kind: 'buy',
+            amount: item.price,
+            id: item.id,
+          ),
+        );
         expect(outcomes[2 * i + 1].choiceKey, 'tower_stall_buy_${item.id}');
         expect(outcomes[2 * i + 1].amount, item.amount);
       }
@@ -376,24 +454,35 @@ void main() {
       expect(outcomes[5].kind, 'boon');
       expect(towerChoiceOutcomesOf(bargain!), [
         TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_accept',
-            kind: 'maxHealth',
-            amount: bargain.maxHealthCost),
+          choiceKey: 'tower_bargain_accept',
+          kind: 'maxHealth',
+          amount: bargain.maxHealthCost,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_accept',
-            kind: 'stat',
-            amount: towerBargainPoints,
-            id: bargain.stat),
+          choiceKey: 'tower_bargain_accept',
+          kind: 'stat',
+          amount: towerBargainPoints,
+          id: bargain.stat,
+        ),
         const TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_refuse', kind: 'none'),
+          choiceKey: 'tower_bargain_refuse',
+          kind: 'none',
+        ),
       ]);
     });
 
     test('no event, no choice', () {
       expect(
-          towerChoiceOutcomesOf(const TowerEventView(
-              kind: null, floor: 4, revisit: true, setbacksLeft: 1)),
-          isEmpty);
+        towerChoiceOutcomesOf(
+          const TowerEventView(
+            kind: null,
+            floor: 4,
+            revisit: true,
+            setbacksLeft: 1,
+          ),
+        ),
+        isEmpty,
+      );
     });
   });
 }

@@ -18,8 +18,9 @@ void main() {
   };
 
   for (final MapEntry(key: id, value: size) in frames.entries) {
-    testWidgets('$id has its figure, $size px, feet on the inset row',
-        (tester) async {
+    testWidgets('$id has its figure, $size px, feet on the inset row', (
+      tester,
+    ) async {
       final set = enemyFightSprite(id);
       expect(set, isNotNull, reason: '$id has no figure');
       expect(set!.frameWidth, size);

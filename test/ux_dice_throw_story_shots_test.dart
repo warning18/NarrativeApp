@@ -23,7 +23,9 @@ import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/fonts.dart';
 import 'support/pump.dart';
+
 import 'package:narrative_data_app/models/ally_state.dart';
+
 import 'support/mocks.dart';
 
 final _key = GlobalKey();
@@ -43,39 +45,48 @@ Future<void> _enter(WidgetTester tester) async {
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 4,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, const Size(360, 780));
-  await tester.pumpWidget(RepaintBoundary(
+  await tester.pumpWidget(
+    RepaintBoundary(
       key: _key,
       child: ProviderScope(
-          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp())));
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['board_die'],
-        'equippedDiceId': 'board_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'recruitedAllies': [
-          for (final id in ['sable', 'liora'])
-            AllyState(
-                    companionId: id,
-                    currentHealth: AllyState.fullHealthSentinel)
-                .toJson(),
-        ],
-        'activeAllyIds': ['sable', 'liora'],
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['board_die'],
+            'equippedDiceId': 'board_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'recruitedAllies': [
+              for (final id in ['sable', 'liora'])
+                AllyState(
+                  companionId: id,
+                  currentHealth: AllyState.fullHealthSentinel,
+                ).toJson(),
+            ],
+            'activeAllyIds': ['sable', 'liora'],
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -83,14 +94,18 @@ Future<void> _enter(WidgetTester tester) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -99,8 +114,9 @@ Future<void> _enter(WidgetTester tester) async {
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
-  testWidgets('the story fight, three dice thrown', skip: shots == null,
-      (tester) async {
+  testWidgets('the story fight, three dice thrown', skip: shots == null, (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final dir = Directory('$shots/story')..createSync(recursive: true);
@@ -136,13 +152,16 @@ void main() {
         .writeAsStringSync(times.map((t) => t.toStringAsFixed(1)).join(' '));
     times.sort();
     File('${dir.path}/frame_ms.txt').writeAsStringSync(
-        'median ${times[times.length ~/ 2].toStringAsFixed(2)} ms, '
-        'p95 ${times[(times.length * 0.95).floor()].toStringAsFixed(2)} ms, '
-        'max ${times.last.toStringAsFixed(2)} ms over ${times.length} frames '
-        '(build+layout+paint of the whole screen, no raster, this machine)\n');
-    final dice = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('die_tile_'));
+      'median ${times[times.length ~/ 2].toStringAsFixed(2)} ms, '
+      'p95 ${times[(times.length * 0.95).floor()].toStringAsFixed(2)} ms, '
+      'max ${times.last.toStringAsFixed(2)} ms over ${times.length} frames '
+      '(build+layout+paint of the whole screen, no raster, this machine)\n',
+    );
+    final dice = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+    );
     File('${dir.path}/dice_count.txt')
         .writeAsStringSync('${dice.evaluate().length}\n');
   });

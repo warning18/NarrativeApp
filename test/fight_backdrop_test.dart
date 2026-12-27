@@ -14,21 +14,33 @@ import 'package:narrative_data_app/screens/fight_screen.dart'
     show anomalyEffectText, anomalyIcon, anomalyVfxStyle;
 import 'package:narrative_data_app/widgets/fight_backdrop.dart';
 
-void _paint(FightStage stage, WeatherKind? sky, String? anomaly, double t,
-    double level) {
+void _paint(
+  FightStage stage,
+  WeatherKind? sky,
+  String? anomaly,
+  double t,
+  double level,
+) {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder);
-  paintFightBackdrop(canvas, const ui.Size(360, 640),
-      stage: stage, sky: sky, anomalyId: anomaly, t: t, level: level);
+  paintFightBackdrop(
+    canvas,
+    const ui.Size(360, 640),
+    stage: stage,
+    sky: sky,
+    anomalyId: anomaly,
+    t: t,
+    level: level,
+  );
   recorder.endRecording().dispose();
 }
 
 Widget _host(Widget child, {bool still = false}) => MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: still),
-        child: Scaffold(body: SizedBox(width: 360, height: 640, child: child)),
-      ),
-    );
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: still),
+    child: Scaffold(body: SizedBox(width: 360, height: 640, child: child)),
+  ),
+);
 
 void main() {
   group('painting', () {
@@ -58,12 +70,15 @@ void main() {
 
     test('an empty canvas paints nothing and does not fail', () {
       final recorder = ui.PictureRecorder();
-      paintFightBackdrop(ui.Canvas(recorder), ui.Size.zero,
-          stage: FightStage.hall,
-          sky: null,
-          anomalyId: 'blaze',
-          t: 1,
-          level: 1);
+      paintFightBackdrop(
+        ui.Canvas(recorder),
+        ui.Size.zero,
+        stage: FightStage.hall,
+        sky: null,
+        anomalyId: 'blaze',
+        t: 1,
+        level: 1,
+      );
       recorder.endRecording().dispose();
     });
 
@@ -83,106 +98,148 @@ void main() {
   });
 
   group('the widget', () {
-    testWidgets('draws a stage and swells an anomaly in over the omen',
-        (tester) async {
+    testWidgets('draws a stage and swells an anomaly in over the omen', (
+      tester,
+    ) async {
       final sandstorm = fieldAnomalyById('sandstorm')!;
-      await tester.pumpWidget(_host(FightBackdrop(
-        stage: FightStage.dunes,
-        sky: WeatherKind.dust,
-        anomaly: sandstorm,
-        phase: AnomalyPhase.omen,
-      )));
+      await tester.pumpWidget(
+        _host(
+          FightBackdrop(
+            stage: FightStage.dunes,
+            sky: WeatherKind.dust,
+            anomaly: sandstorm,
+            phase: AnomalyPhase.omen,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.pumpWidget(_host(FightBackdrop(
-        stage: FightStage.dunes,
-        sky: WeatherKind.dust,
-        anomaly: sandstorm,
-        phase: AnomalyPhase.active,
-      )));
+      await tester.pumpWidget(
+        _host(
+          FightBackdrop(
+            stage: FightStage.dunes,
+            sky: WeatherKind.dust,
+            anomaly: sandstorm,
+            phase: AnomalyPhase.active,
+          ),
+        ),
+      );
       await tester.pump(const Duration(seconds: 2));
       // It is the one thing on screen to touch nothing: a painted layer.
       expect(find.byType(FightBackdrop), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('changing the stage, the sky and the anomaly redraws',
-        (tester) async {
-      await tester.pumpWidget(_host(const FightBackdrop(
-        stage: FightStage.fields,
-      )));
+    testWidgets('changing the stage, the sky and the anomaly redraws', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(const FightBackdrop(stage: FightStage.fields)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpWidget(_host(FightBackdrop(
-        stage: FightStage.hall,
-        sky: WeatherKind.snow,
-        anomaly: fieldAnomalyById('blaze'),
-        phase: AnomalyPhase.active,
-      )));
+      await tester.pumpWidget(
+        _host(
+          FightBackdrop(
+            stage: FightStage.hall,
+            sky: WeatherKind.snow,
+            anomaly: fieldAnomalyById('blaze'),
+            phase: AnomalyPhase.active,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('the ground alone is painted once, it does not tick',
-        (tester) async {
-      await tester.pumpWidget(_host(
-        const FightBackdrop(
-            stage: FightStage.fields, weather: false, events: false),
-      ));
+    testWidgets('the ground alone is painted once, it does not tick', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          const FightBackdrop(
+            stage: FightStage.fields,
+            weather: false,
+            events: false,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
-      expect(tester.binding.transientCallbackCount, 0,
-          reason: 'nothing moves on the ground layer');
+      expect(
+        tester.binding.transientCallbackCount,
+        0,
+        reason: 'nothing moves on the ground layer',
+      );
       // A layer with weather ticks; without it, again not.
-      await tester.pumpWidget(_host(
-        const FightBackdrop(
+      await tester.pumpWidget(
+        _host(
+          const FightBackdrop(
             stage: FightStage.fields,
             sky: WeatherKind.rain,
             ground: false,
-            events: false),
-      ));
+            events: false,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, greaterThan(0));
-      await tester.pumpWidget(_host(
-        const FightBackdrop(
-            stage: FightStage.fields, ground: false, events: false),
-      ));
+      await tester.pumpWidget(
+        _host(
+          const FightBackdrop(
+            stage: FightStage.fields,
+            ground: false,
+            events: false,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    testWidgets('an anomaly eases in and out, then the ticker stops',
-        (tester) async {
-      await tester.pumpWidget(_host(
-        FightBackdrop(
-          stage: FightStage.fields,
-          anomaly: fieldAnomalyById('whiteout'),
-          phase: AnomalyPhase.active,
-          ground: false,
-          weather: false,
+    testWidgets('an anomaly eases in and out, then the ticker stops', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          FightBackdrop(
+            stage: FightStage.fields,
+            anomaly: fieldAnomalyById('whiteout'),
+            phase: AnomalyPhase.active,
+            ground: false,
+            weather: false,
+          ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, greaterThan(0));
       // Over: it eases out, and the ticker stops once it is gone.
-      await tester.pumpWidget(_host(
-        const FightBackdrop(
-            stage: FightStage.fields, ground: false, weather: false),
-      ));
+      await tester.pumpWidget(
+        _host(
+          const FightBackdrop(
+            stage: FightStage.fields,
+            ground: false,
+            weather: false,
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(seconds: 3));
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.binding.transientCallbackCount, 0);
     });
 
-    testWidgets('holds still with animations off, the anomaly in at once',
-        (tester) async {
-      await tester.pumpWidget(_host(
-        FightBackdrop(
-          stage: FightStage.snow,
-          sky: WeatherKind.snow,
-          anomaly: fieldAnomalyById('whiteout'),
-          phase: AnomalyPhase.active,
+    testWidgets('holds still with animations off, the anomaly in at once', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          FightBackdrop(
+            stage: FightStage.snow,
+            sky: WeatherKind.snow,
+            anomaly: fieldAnomalyById('whiteout'),
+            phase: AnomalyPhase.active,
+          ),
+          still: true,
         ),
-        still: true,
-      ));
+      );
       // No ticker is running to draw the next frame.
       expect(tester.binding.transientCallbackCount, 0);
       expect(tester.takeException(), isNull);
@@ -195,10 +252,17 @@ void main() {
         for (final side in [
           if (anomaly.shared)
             AnomalySide.both
-          else ...[AnomalySide.party, AnomalySide.enemies],
+          else ...[
+            AnomalySide.party,
+            AnomalySide.enemies,
+          ],
         ]) {
           final plan = FieldAnomalyPlan(
-              anomaly: anomaly, side: side, onset: 2, rounds: 2);
+            anomaly: anomaly,
+            side: side,
+            onset: 2,
+            rounds: 2,
+          );
           for (final lang in AppLanguage.values) {
             final lines = anomalyEffectText(plan, lang);
             expect(lines, isNotEmpty, reason: '${anomaly.id} ${lang.name}');
@@ -216,10 +280,11 @@ void main() {
     test('French keeps its non-breaking space before % and :', () {
       for (final anomaly in fieldAnomalies) {
         final plan = FieldAnomalyPlan(
-            anomaly: anomaly,
-            side: anomaly.shared ? AnomalySide.both : AnomalySide.party,
-            onset: 2,
-            rounds: 2);
+          anomaly: anomaly,
+          side: anomaly.shared ? AnomalySide.both : AnomalySide.party,
+          onset: 2,
+          rounds: 2,
+        );
         for (final line in anomalyEffectText(plan, AppLanguage.fr)) {
           expect(line, isNot(contains(' %')), reason: line);
           expect(line, isNot(contains(' :')), reason: line);
@@ -229,10 +294,11 @@ void main() {
 
     test('a sandstorm reads as its numbers', () {
       final plan = FieldAnomalyPlan(
-          anomaly: fieldAnomalyById('sandstorm')!,
-          side: AnomalySide.both,
-          onset: 2,
-          rounds: 2);
+        anomaly: fieldAnomalyById('sandstorm')!,
+        side: AnomalySide.both,
+        onset: 2,
+        rounds: 2,
+      );
       final lines = anomalyEffectText(plan, AppLanguage.en);
       expect(lines, contains('Wind +25%, Fire +10%, Water −15%'));
       expect(lines, contains('Perception −4'));
@@ -244,7 +310,9 @@ void main() {
       for (final lang in AppLanguage.values) {
         for (final family in AnomalyFamily.values) {
           expect(
-              trFor(lang, 'anomaly_omen_${family.name}'), contains('{name}'));
+            trFor(lang, 'anomaly_omen_${family.name}'),
+            contains('{name}'),
+          );
         }
         expect(trFor(lang, 'anomaly_hurts_line'), contains('{who}'));
         expect(trFor(lang, 'anomaly_hurts_line'), contains('{n}'));

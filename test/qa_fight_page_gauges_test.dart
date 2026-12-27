@@ -31,43 +31,56 @@ void main() {
     ('cleric', 'simple_gauge_tap'),
     ('ranger', 'simple_gauge_tap'),
   ]) {
-    testWidgets('$calling: the gauge stands whole and says its rule',
-        (tester) async {
+    testWidgets('$calling: the gauge stands whole and says its rule', (
+      tester,
+    ) async {
       for (final (size, lang) in [
         (const Size(360, 640), AppLanguage.fr),
         (const Size(412, 860), AppLanguage.en),
       ]) {
         final scene = await openStill(
-            tester,
-            Still('gauge', (_) async {},
-                calling: calling,
-                faces: [attack()],
-                foes: [('street_bandit', foe('street_bandit', health: 300))]),
-            lang,
-            '',
-            size: size);
+          tester,
+          Still(
+            'gauge',
+            (_) async {},
+            calling: calling,
+            faces: [attack()],
+            foes: [('street_bandit', foe('street_bandit', health: 300))],
+          ),
+          lang,
+          '',
+          size: size,
+        );
         await scene.roll();
         final gauge = keyed((k) => k == key);
         expect(gauge, findsOneWidget, reason: '$calling at $size');
         final at = tester.getRect(gauge);
         final page = Offset.zero & size;
         expect(
-            page.contains(at.topLeft) && page.contains(at.bottomRight), isTrue,
-            reason: '$calling at $size: $at');
+          page.contains(at.topLeft) && page.contains(at.bottomRight),
+          isTrue,
+          reason: '$calling at $size: $at',
+        );
         for (final k in [
           'colossus_reroll',
           'colossus_keep',
-          'die_tile_player'
+          'die_tile_player',
         ]) {
-          expect(tester.getRect(keyed((x) => x == k)).overlaps(at), isFalse,
-              reason: '$calling at $size: it lies on $k');
+          expect(
+            tester.getRect(keyed((x) => x == k)).overlaps(at),
+            isFalse,
+            reason: '$calling at $size: it lies on $k',
+          );
         }
         expect(tester.takeException(), isNull);
         final before = scene.page.said();
         await tester.tapAt(Offset(at.left + 12, at.center.dy));
         await scene.tick(8);
-        expect(scene.page.said().difference(before), isNotEmpty,
-            reason: '$calling: a tap says nothing');
+        expect(
+          scene.page.said().difference(before),
+          isNotEmpty,
+          reason: '$calling: a tap says nothing',
+        );
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 5));
       }

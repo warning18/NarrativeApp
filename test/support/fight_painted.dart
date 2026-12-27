@@ -12,21 +12,28 @@ import 'package:flutter_test/flutter_test.dart';
 /// The painter of the figure under [key], once its sprite is loaded.
 CustomPaint? _figureOf(WidgetTester tester, String key) {
   final f = find.descendant(
-      of: find.byKey(Key(key)),
-      matching: find.byWidgetPredicate((w) =>
+    of: find.byKey(Key(key)),
+    matching: find.byWidgetPredicate(
+      (w) =>
           w is CustomPaint &&
-          w.painter.runtimeType.toString() == '_SceneFigurePainter'));
+          w.painter.runtimeType.toString() == '_SceneFigurePainter',
+    ),
+  );
   return f.evaluate().isEmpty ? null : tester.widget<CustomPaint>(f.first);
 }
 
 /// Waits until every figure of [keys] has its sprite; false when one never
 /// gets it.
-Future<bool> figuresLoaded(WidgetTester tester, List<String> keys,
-    {int rounds = 60}) async {
+Future<bool> figuresLoaded(
+  WidgetTester tester,
+  List<String> keys, {
+  int rounds = 60,
+}) async {
   bool all() => keys.every((k) => _figureOf(tester, k) != null);
   for (var i = 0; i < rounds && !all(); i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
   return all();
@@ -35,7 +42,10 @@ Future<bool> figuresLoaded(WidgetTester tester, List<String> keys,
 /// The share (0 to 1) of each figure's own pixels that the page shows, by key;
 /// 0 for a figure whose sprite is not loaded.
 Future<Map<String, double>> figuresPainted(
-    WidgetTester tester, GlobalKey boundary, List<String> keys) async {
+  WidgetTester tester,
+  GlobalKey boundary,
+  List<String> keys,
+) async {
   final object =
       boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
   final origin = object.localToGlobal(Offset.zero);

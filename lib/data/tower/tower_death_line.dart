@@ -82,14 +82,14 @@ List<String> towerDeathGroupsOf(TowerKiller killer, {bool descent = false}) {
 /// The groups of the killing blow's facts: the status that ticked it, the
 /// hex, its element and its foe's kind.
 List<String> _blowGroupsOf(TowerKiller killer) => [
-      if (killer.tick == 'poison') 'poison',
-      if (killer.tick == 'burn') 'fire',
-      if (killer.hexed) 'hex',
-      if (killer.tick.isEmpty && killer.foeKind.isNotEmpty) ...[
-        towerDeathElementGroups[killer.element] ?? 'physical',
-        if (towerDeathLineCounts.containsKey(killer.foeKind)) killer.foeKind,
-      ],
-    ];
+  if (killer.tick == 'poison') 'poison',
+  if (killer.tick == 'burn') 'fire',
+  if (killer.hexed) 'hex',
+  if (killer.tick.isEmpty && killer.foeKind.isNotEmpty) ...[
+    towerDeathElementGroups[killer.element] ?? 'physical',
+    if (towerDeathLineCounts.containsKey(killer.foeKind)) killer.foeKind,
+  ],
+];
 
 /// The Green Descent's gate kept by wardens (descentGuardians).
 const int _descentWardenDepth = 6;
@@ -106,8 +106,11 @@ const Set<String> _towerOnlyLines = {
 
 /// The line's key for [killer]'s death, the same each time for the same
 /// [seed] (the run's seed) and floor.
-String towerDeathLineKeyOf(TowerKiller killer, int seed,
-    {bool descent = false}) {
+String towerDeathLineKeyOf(
+  TowerKiller killer,
+  int seed, {
+  bool descent = false,
+}) {
   final groups = towerDeathGroupsOf(killer, descent: descent);
   final rng = Random(seed * 1000 + killer.floor);
   final group = groups[rng.nextInt(groups.length)];

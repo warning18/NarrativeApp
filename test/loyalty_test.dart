@@ -34,8 +34,11 @@ void main() {
   test('each specialisation\'s clan is the one specialisations.json names', () {
     final infos = specInfosFrom(_table('specialisations'));
     for (final spec in Spec.values) {
-      expect(clanOfSpec(spec), infos[specId(spec)]!.factionId,
-          reason: specId(spec));
+      expect(
+        clanOfSpec(spec),
+        infos[specId(spec)]!.factionId,
+        reason: specId(spec),
+      );
     }
     // Every gift and rank names its specialisation.
     for (final v in specVariantsFrom(_table('spec_variants')).values) {
@@ -43,38 +46,42 @@ void main() {
     }
   });
 
-  test('a cold clan halves its specialisation, a hunting one puts it to sleep',
-      () {
-    const held = [
-      'berserker',
-      'tar_hands_berserker',
-      'berserker_ii',
-      'fever_blade',
-      'barkbleeders_fever_blade',
-    ];
-    num standing(Map<String, num> s, String id) => s[id] ?? 0;
-    // Friendly with both: all of it plays.
-    var by = specsByStanding(held, (id) => standing({'crows': 15}, id));
-    expect(by.ids, held);
-    expect(by.halved, isEmpty);
-    // Resented with the Crows: the Berserker alone, every other round.
-    by = specsByStanding(held, (id) => standing({'crows': -20}, id));
-    expect(by.ids, ['berserker', 'fever_blade', 'barkbleeders_fever_blade']);
-    expect(by.halved, {Spec.berserker});
-    // Hostile: the same.
-    by = specsByStanding(held, (id) => standing({'crows': -40}, id));
-    expect(by.halved, {Spec.berserker});
-    // Hunted by the Crows, Hostile with the Mire.
-    by = specsByStanding(
-        held, (id) => standing({'crows': -70, 'mire': -30}, id));
-    expect(by.ids, ['fever_blade']);
-    expect(by.halved, {Spec.feverBlade});
-    // Wary and Unfriendly change nothing.
-    by = specsByStanding(held, (id) => standing({'crows': -15}, id));
-    expect(by.ids, held);
-    expect(halvedPlaysIn(1), isTrue);
-    expect(halvedPlaysIn(2), isFalse);
-  });
+  test(
+    'a cold clan halves its specialisation, a hunting one puts it to sleep',
+    () {
+      const held = [
+        'berserker',
+        'tar_hands_berserker',
+        'berserker_ii',
+        'fever_blade',
+        'barkbleeders_fever_blade',
+      ];
+      num standing(Map<String, num> s, String id) => s[id] ?? 0;
+      // Friendly with both: all of it plays.
+      var by = specsByStanding(held, (id) => standing({'crows': 15}, id));
+      expect(by.ids, held);
+      expect(by.halved, isEmpty);
+      // Resented with the Crows: the Berserker alone, every other round.
+      by = specsByStanding(held, (id) => standing({'crows': -20}, id));
+      expect(by.ids, ['berserker', 'fever_blade', 'barkbleeders_fever_blade']);
+      expect(by.halved, {Spec.berserker});
+      // Hostile: the same.
+      by = specsByStanding(held, (id) => standing({'crows': -40}, id));
+      expect(by.halved, {Spec.berserker});
+      // Hunted by the Crows, Hostile with the Mire.
+      by = specsByStanding(
+        held,
+        (id) => standing({'crows': -70, 'mire': -30}, id),
+      );
+      expect(by.ids, ['fever_blade']);
+      expect(by.halved, {Spec.feverBlade});
+      // Wary and Unfriendly change nothing.
+      by = specsByStanding(held, (id) => standing({'crows': -15}, id));
+      expect(by.ids, held);
+      expect(halvedPlaysIn(1), isTrue);
+      expect(halvedPlaysIn(2), isFalse);
+    },
+  );
 
   test('the patron: the sworn clan, else the highest at Trusted', () {
     expect(loyaltyPatron(at({'crows': 20}), data), '');
@@ -124,31 +131,41 @@ void main() {
         final target = chapter >= 5
             ? 70
             : chapter >= 3
-                ? 40
-                : 15;
+            ? 40
+            : 15;
         final gap = target - state.standingOf(patron, data);
         if (gap > 0) {
-          state = applyStandingChange(state, patron, gap, 'quest',
-                  data: data, chapter: chapter)
-              .state;
+          state = applyStandingChange(
+            state,
+            patron,
+            gap,
+            'quest',
+            data: data,
+            chapter: chapter,
+          ).state;
         }
         state = applyLoyaltyDrift(state, data: data, chapter: chapter).state;
       }
       for (final clan in data.clans) {
         if (clan.id == patron) continue;
         final value = state.standingOf(clan.id, data);
-        costs.add('${clan.id} ${value.round()} '
-            '(${standingTierFor(value).name})');
+        costs.add(
+          '${clan.id} ${value.round()} '
+          '(${standingTierFor(value).name})',
+        );
       }
       lines.add('| $patron | ${costs.join(', ')} |');
       // Sworn, it costs at least one clan its trade.
       expect(
-          data.clans.any((c) =>
+        data.clans.any(
+          (c) =>
               c.id != patron &&
               standingTierFor(state.standingOf(c.id, data)).index <=
-                  StandingTier.hostile.index),
-          isTrue,
-          reason: patron);
+                  StandingTier.hostile.index,
+        ),
+        isTrue,
+        reason: patron,
+      );
     }
     if (Platform.environment['LOYALTY_REPORT'] != null) {
       // ignore: avoid_print

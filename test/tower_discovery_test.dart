@@ -10,6 +10,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart'
     show TowerRewardKind;
 import 'package:narrative_data_app/data/tower/tower_run.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -47,8 +48,9 @@ void main() {
 
   test('a save already past these points counts as unlocked', () {
     final old = TowerProgress.fromJson(
-        jsonDecode('{"marks":40,"bestFloor":24,"runs":9,"wins":2}')
-            as Map<String, dynamic>);
+      jsonDecode('{"marks":40,"bestFloor":24,"runs":9,"wins":2}')
+          as Map<String, dynamic>,
+    );
     for (final f in TowerFeature.values) {
       expect(open(f, old), isTrue, reason: f.name);
     }
@@ -56,39 +58,48 @@ void main() {
 
   test('the first climb: the oaths open once floor 10 is won', () {
     final run = towerStart(
-        seed: 4,
-        raceId: 'human',
-        professionId: 'warrior',
-        clanId: 'vigil',
-        oathsLate: true,
-        data: data);
+      seed: 4,
+      raceId: 'human',
+      professionId: 'warrior',
+      clanId: 'vigil',
+      oathsLate: true,
+      data: data,
+    );
     expect(run.oathsLate, isTrue);
     // No oath sworn at the start while they wait.
-    expect(run.taken.values.where((r) => r.kind == TowerRewardKind.clanOath),
-        isEmpty);
+    expect(
+      run.taken.values.where((r) => r.kind == TowerRewardKind.clanOath),
+      isEmpty,
+    );
     expect(towerOathsOpenIn(run.copyWith(floor: 9)), isFalse);
     expect(towerOathsOpenIn(run.copyWith(floor: 10)), isTrue);
     expect(
-        open(TowerFeature.oaths, const TowerProgress(),
-            run: run.copyWith(floor: 10)),
-        isTrue);
+      open(
+        TowerFeature.oaths,
+        const TowerProgress(),
+        run: run.copyWith(floor: 10),
+      ),
+      isTrue,
+    );
     // Saved with the climb; a climb saved before it reads false.
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.oathsLate, isTrue);
     final before = Map<String, dynamic>.from(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>)
-      ..remove('oathsLate');
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    )..remove('oathsLate');
     expect(TowerRun.fromJson(before).oathsLate, isFalse);
   });
 
   test('a climb not held back keeps its start oath and every floor', () {
     final run = towerStart(
-        seed: 4,
-        raceId: 'human',
-        professionId: 'warrior',
-        clanId: 'vigil',
-        data: data);
+      seed: 4,
+      raceId: 'human',
+      professionId: 'warrior',
+      clanId: 'vigil',
+      data: data,
+    );
     expect(run.oathsLate, isFalse);
     expect(towerOathsOpenIn(run.copyWith(floor: 1)), isTrue);
   });

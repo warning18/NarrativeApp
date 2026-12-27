@@ -56,7 +56,7 @@ void main() {
 
   test('the three pouches of the hand are three different pouches', () {
     final kinds = [
-      for (var i = 0; i < 3; i++) towerOpenPouch(base, guardData, i).pouch
+      for (var i = 0; i < 3; i++) towerOpenPouch(base, guardData, i).pouch,
     ];
     expect(kinds.toSet().length, 3, reason: 'pouches: $kinds');
   });
@@ -64,33 +64,46 @@ void main() {
   for (var i = 0; i < 3; i++) {
     final want = towerOpenPouch(base, guardData, i).pouch;
 
-    testWidgets('a swipe up opens the pouch $i, and that one ($want)',
-        (tester) async {
+    testWidgets('a swipe up opens the pouch $i, and that one ($want)', (
+      tester,
+    ) async {
       final rig = await open(tester);
       await tester.fling(pouch(i), const Offset(0, -300), 1500);
       await rig.settle(40);
-      expect(rig.has('tower_pouch_step'), isFalse,
-          reason: 'the swipe did not open pouch $i');
-      expect((await saved(tester)).pouch, want,
-          reason: 'a swipe on pouch $i opened another pouch');
+      expect(
+        rig.has('tower_pouch_step'),
+        isFalse,
+        reason: 'the swipe did not open pouch $i',
+      );
+      expect(
+        (await saved(tester)).pouch,
+        want,
+        reason: 'a swipe on pouch $i opened another pouch',
+      );
     });
 
-    testWidgets('a double tap opens the pouch $i, and that one ($want)',
-        (tester) async {
+    testWidgets('a double tap opens the pouch $i, and that one ($want)', (
+      tester,
+    ) async {
       final rig = await open(tester);
       await tester.tap(pouch(i));
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(pouch(i));
       await rig.settle(40);
-      expect(rig.has('tower_pouch_step'), isFalse,
-          reason: 'the double tap did not open pouch $i');
-      expect((await saved(tester)).pouch, want,
-          reason: 'a double tap on pouch $i opened another pouch');
+      expect(
+        rig.has('tower_pouch_step'),
+        isFalse,
+        reason: 'the double tap did not open pouch $i',
+      );
+      expect(
+        (await saved(tester)).pouch,
+        want,
+        reason: 'a double tap on pouch $i opened another pouch',
+      );
     });
   }
 
-  testWidgets(
-      'one tap only lifts a pouch, however long it waits, and Take '
+  testWidgets('one tap only lifts a pouch, however long it waits, and Take '
       'opens it', (tester) async {
     final rig = await open(tester);
     await tester.tap(pouch(1));
@@ -98,21 +111,30 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await rig.settle(2);
     }
-    expect(rig.has('tower_pouch_step'), isTrue,
-        reason: 'one tap opened the pouch');
-    expect(rig.has('tower_pouch_take'), isTrue,
-        reason: 'one tap did not lift it (no Take button)');
+    expect(
+      rig.has('tower_pouch_step'),
+      isTrue,
+      reason: 'one tap opened the pouch',
+    );
+    expect(
+      rig.has('tower_pouch_take'),
+      isTrue,
+      reason: 'one tap did not lift it (no Take button)',
+    );
     expect((await saved(tester)).pouch, isNull, reason: 'one tap opened it');
     expect(await rig.tapKey('tower_pouch_take'), isTrue);
     await rig.settle(30);
     expect(rig.has('tower_pouch_step'), isFalse, reason: 'Take did not open');
     expect(
-        (await saved(tester)).pouch, towerOpenPouch(base, guardData, 1).pouch,
-        reason: 'Take opened another pouch than the lifted one');
+      (await saved(tester)).pouch,
+      towerOpenPouch(base, guardData, 1).pouch,
+      reason: 'Take opened another pouch than the lifted one',
+    );
   });
 
-  testWidgets('what is not a swipe up or a double tap opens nothing',
-      (tester) async {
+  testWidgets('what is not a swipe up or a double tap opens nothing', (
+    tester,
+  ) async {
     final rig = await open(tester);
     Future<void> stillClosed(String what) async {
       await rig.settle(30);

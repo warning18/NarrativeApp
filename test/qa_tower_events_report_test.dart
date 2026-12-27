@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_events.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -27,7 +28,8 @@ void main() {
     final seeds =
         int.tryParse(Platform.environment['TOWER_SEEDS'] ?? '') ?? 2000;
     final first = int.tryParse(Platform.environment['TOWER_FIRST'] ?? '') ?? 1;
-    final events = int.tryParse(Platform.environment['TOWER_EVENTS'] ?? '') ??
+    final events =
+        int.tryParse(Platform.environment['TOWER_EVENTS'] ?? '') ??
         towerEventsLive;
     final data = towerDataFromAssets();
     final report = <String, dynamic>{
@@ -80,11 +82,12 @@ void main() {
         // The floors that held a parley, a merchant or a bargain, counted
         // from the draw (the floors the run reached), and the stores' use.
         final base = towerStart(
-            seed: seed,
-            raceId: run.raceId,
-            professionId: run.professionId,
-            events: events,
-            data: data);
+          seed: seed,
+          raceId: run.raceId,
+          professionId: run.professionId,
+          events: events,
+          data: data,
+        );
         for (var f = 1; f <= run.floorReached && f < towerTop; f++) {
           final kind = towerEventKindOf(base.copyWith(floor: f));
           if (kind == TowerEventKind.parley) add('parley_floors');

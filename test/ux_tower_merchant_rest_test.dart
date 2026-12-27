@@ -34,14 +34,16 @@ void main() {
   TowerRun merchant() {
     for (var seed = 1; seed < 80; seed++) {
       final fork = towerDealDoors(
-          guardClimb(seed).copyWith(
-              floor: towerForkFloors[2] + 1,
-              crest: towerForkFloors[2],
-              doors: const ['rest', 'parley'],
-              doorOffer: const ['merchant', 'cache', 'shrine'],
-              health: 15,
-              coins: 60),
-          data: guardData);
+        guardClimb(seed).copyWith(
+          floor: towerForkFloors[2] + 1,
+          crest: towerForkFloors[2],
+          doors: const ['rest', 'parley'],
+          doorOffer: const ['merchant', 'cache', 'shrine'],
+          health: 15,
+          coins: 60,
+        ),
+        data: guardData,
+      );
       final run = towerTakeDoor(fork, guardData, 0);
       final event = towerEventOf(run, guardData);
       if (event?.kind == TowerEventKind.merchant &&
@@ -52,8 +54,9 @@ void main() {
     throw StateError('no merchant landing');
   }
 
-  testWidgets('a tap opens his panel, Back closes it, the flag fights',
-      (tester) async {
+  testWidgets('a tap opens his panel, Back closes it, the flag fights', (
+    tester,
+  ) async {
     mockTts();
     towerKeeperWalksInOverride = false;
     final run = merchant();
@@ -64,18 +67,24 @@ void main() {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(412, 892));
-    final container = ProviderContainer(overrides: [
-      towerFightLauncherProvider.overrideWithValue((context, r, d) async {
-        fought = r;
-        return null;
-      }),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        towerFightLauncherProvider.overrideWithValue((context, r, d) async {
+          fought = r;
+          return null;
+        }),
+      ],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: const MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: MaterialApp(home: TowerFloorScreen()))));
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(home: TowerFloorScreen()),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
 
     // Arrival: a rest by the fire, the panel closed, the plate on him.
@@ -105,8 +114,11 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await settleRounds(tester, rounds: 12, realMs: 20);
     expect(fought, isNotNull, reason: 'the flag fights');
-    expect(towerEventOf(fought!, guardData)?.storeOpen ?? false, isFalse,
-        reason: 'the store is left first');
+    expect(
+      towerEventOf(fought!, guardData)?.storeOpen ?? false,
+      isFalse,
+      reason: 'the store is left first',
+    );
     expect(fought!.floor, run.floor);
   });
 }

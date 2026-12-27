@@ -34,22 +34,31 @@ void main() {
 
   test('the counterpart is the item worn in the same slot', () {
     expect(
-        equippedCounterpart(
-            'new_sword', items['new_sword'], ['old_sword', 'helm'], items),
-        'old_sword');
+      equippedCounterpart('new_sword', items['new_sword'], [
+        'old_sword',
+        'helm',
+      ], items),
+      'old_sword',
+    );
     expect(
-        equippedCounterpart('new_sword', items['new_sword'], ['helm'], items),
-        isNull);
+      equippedCounterpart('new_sword', items['new_sword'], ['helm'], items),
+      isNull,
+    );
     expect(
-        equippedCounterpart(
-            'potion_minor', items['potion_minor'], ['old_sword'], items),
-        isNull,
-        reason: 'a potion is not worn');
+      equippedCounterpart('potion_minor', items['potion_minor'], [
+        'old_sword',
+      ], items),
+      isNull,
+      reason: 'a potion is not worn',
+    );
   });
 
   test('stat lines cover both items and give the difference', () {
-    final lines =
-        gearStatLines(items['new_sword'], items['old_sword'], AppLanguage.en);
+    final lines = gearStatLines(
+      items['new_sword'],
+      items['old_sword'],
+      AppLanguage.en,
+    );
     final byLabel = {for (final l in lines) l.label: l};
     expect(byLabel['ATK']!.delta, 3);
     expect(byLabel['Ice Dmg']!.delta, 3);
@@ -59,14 +68,20 @@ void main() {
 
   test('consumables say what they do', () {
     expect(
-        consumableNote('potion_minor', items['potion_minor'], AppLanguage.en),
-        contains('$potionHealAmount HP'));
-    expect(consumableNote('antidote', {'itemType': 'Potion'}, AppLanguage.en),
-        contains('poison'));
+      consumableNote('potion_minor', items['potion_minor'], AppLanguage.en),
+      contains('$potionHealAmount HP'),
+    );
     expect(
-        consumableNote('tome_of_mastery', {'itemType': 'Tome'}, AppLanguage.en),
-        contains('an offer'));
-    expect(consumableNote('new_sword', items['new_sword'], AppLanguage.en),
-        isNull);
+      consumableNote('antidote', {'itemType': 'Potion'}, AppLanguage.en),
+      contains('poison'),
+    );
+    expect(
+      consumableNote('tome_of_mastery', {'itemType': 'Tome'}, AppLanguage.en),
+      contains('an offer'),
+    );
+    expect(
+      consumableNote('new_sword', items['new_sword'], AppLanguage.en),
+      isNull,
+    );
   });
 }

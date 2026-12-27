@@ -24,8 +24,10 @@ void main() {
   final shops = _table('shops');
 
   test('chapters fall in tiers of two', () {
-    expect([for (var c = 1; c <= 8; c++) materialTierForChapter(c)],
-        [1, 1, 2, 2, 3, 3, 4, 4]);
+    expect(
+      [for (var c = 1; c <= 8; c++) materialTierForChapter(c)],
+      [1, 1, 2, 2, 3, 3, 4, 4],
+    );
     expect(salvageMaterialFor(1), 'material_timber');
     expect(shipBattleMaterialFor(2), isNull);
     expect(shipBattleMaterialFor(5), 'material_shroud_thread');
@@ -44,48 +46,61 @@ void main() {
     }
   });
 
-  test('what houses cost and zones pay is a Material item, rares never sold',
-      () {
-    for (final (table, key) in [
-      (houses, 'materialCost'),
-      (zones, 'rewardMaterials'),
-    ]) {
-      for (final MapEntry(key: id, value: record) in table.entries) {
-        for (final material
-            in materialCountsOf(record as Map<String, dynamic>, key).keys) {
-          expect((items[material] as Map?)?['itemType'], 'Material',
-              reason: '$id: $material');
+  test(
+    'what houses cost and zones pay is a Material item, rares never sold',
+    () {
+      for (final (table, key) in [
+        (houses, 'materialCost'),
+        (zones, 'rewardMaterials'),
+      ]) {
+        for (final MapEntry(key: id, value: record) in table.entries) {
+          for (final material in materialCountsOf(
+            record as Map<String, dynamic>,
+            key,
+          ).keys) {
+            expect(
+              (items[material] as Map?)?['itemType'],
+              'Material',
+              reason: '$id: $material',
+            );
+          }
         }
       }
-    }
-    final rares = {
-      for (final t in materialTiers.values)
-        if (t.rare != null) t.rare!,
-    };
-    for (final MapEntry(key: id, value: shop) in shops.entries) {
-      expect(
+      final rares = {
+        for (final t in materialTiers.values)
+          if (t.rare != null) t.rare!,
+      };
+      for (final MapEntry(key: id, value: shop) in shops.entries) {
+        expect(
           allShopStock(shop as Map<String, dynamic>)
               .toSet()
               .intersection(rares),
           isEmpty,
-          reason: id);
-    }
-    // Every house asks for materials now, every tier's rare gates one.
-    expect([
-      for (final h in houses.values)
-        if (materialCountsOf(h as Map<String, dynamic>, 'materialCost').isEmpty)
-          h
-    ], isEmpty);
-  });
+          reason: id,
+        );
+      }
+      // Every house asks for materials now, every tier's rare gates one.
+      expect([
+        for (final h in houses.values)
+          if (materialCountsOf(
+            h as Map<String, dynamic>,
+            'materialCost',
+          ).isEmpty)
+            h,
+      ], isEmpty);
+    },
+  );
 
   test('missing and spent materials count copies', () {
     const pack = ['material_timber', 'material_timber', 'material_cut_stone'];
     expect(missingMaterials(pack, {'material_timber': 2}), isEmpty);
     expect(
-        missingMaterials(pack, {'material_timber': 3, 'material_cut_stone': 1}),
-        {'material_timber': 1});
-    expect(
-        withoutMaterials(pack, {'material_timber': 2}), ['material_cut_stone']);
+      missingMaterials(pack, {'material_timber': 3, 'material_cut_stone': 1}),
+      {'material_timber': 1},
+    );
+    expect(withoutMaterials(pack, {'material_timber': 2}), [
+      'material_cut_stone',
+    ]);
   });
 
   test('a save from before materials gets one rare a passed tier, once', () {
@@ -95,56 +110,74 @@ void main() {
       'clockChapter': 7,
       'inventoryItemIds': ['potion'],
     });
-    expect(old.inventoryItemIds,
-        ['potion', 'material_ash_steel', 'material_shroud_thread']);
+    expect(old.inventoryItemIds, [
+      'potion',
+      'material_ash_steel',
+      'material_shroud_thread',
+    ]);
     // Saved again it carries the new version, and loading it adds nothing.
     final again = PlayerSession.fromJson(
-        jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>,
+    );
     expect(again.inventoryItemIds, old.inventoryItemIds);
     // An early save, or one already on the new version, gets nothing.
     expect(
-        PlayerSession.fromJson({'saveVersion': 3, 'clockChapter': 3})
-            .inventoryItemIds,
-        isEmpty);
+      PlayerSession.fromJson({'saveVersion': 3, 'clockChapter': 3})
+          .inventoryItemIds,
+      isEmpty,
+    );
     expect(
-        PlayerSession.fromJson(
-                {'saveVersion': materialsSaveVersion, 'clockChapter': 8})
-            .inventoryItemIds,
-        isEmpty);
+      PlayerSession.fromJson({
+        'saveVersion': materialsSaveVersion,
+        'clockChapter': 8,
+      }).inventoryItemIds,
+      isEmpty,
+    );
   });
 
-  testWidgets('a house waits on its materials and spends them; a zone pays',
-      (tester) async {
+  testWidgets('a house waits on its materials and spends them; a zone pays', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     late WidgetRef ref;
-    await tester.pumpWidget(ProviderScope(
-      child: Consumer(builder: (context, r, _) {
-        ref = r;
-        return const SizedBox.shrink();
-      }),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Consumer(
+          builder: (context, r, _) {
+            ref = r;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
     await tester.runAsync(() async {
       final notifier = ref.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
-      await notifier.loadSession(PlayerSession.fromJson({
-        'saveVersion': materialsSaveVersion,
-        'gold': 500,
-        'inventoryItemIds': ['material_timber'],
-      }));
+      await notifier.loadSession(
+        PlayerSession.fromJson({
+          'saveVersion': materialsSaveVersion,
+          'gold': 500,
+          'inventoryItemIds': ['material_timber'],
+        }),
+      );
       const cost = {'material_timber': 2};
       await notifier.buildHouse('keldas_hall', 100, materialCost: cost);
       expect(ref.read(playerSessionProvider).builtHouseIds, isEmpty);
 
-      await notifier.completeZone('z_fishermans_row',
-          rewardMaterials: materialCountsOf(
-              zones['z_fishermans_row'] as Map<String, dynamic>,
-              'rewardMaterials'));
+      await notifier.completeZone(
+        'z_fishermans_row',
+        rewardMaterials: materialCountsOf(
+          zones['z_fishermans_row'] as Map<String, dynamic>,
+          'rewardMaterials',
+        ),
+      );
       expect(
-          ref
-              .read(playerSessionProvider)
-              .inventoryItemIds
-              .where((id) => id == 'material_timber'),
-          hasLength(4));
+        ref
+            .read(playerSessionProvider)
+            .inventoryItemIds
+            .where((id) => id == 'material_timber'),
+        hasLength(4),
+      );
 
       await notifier.buildHouse('keldas_hall', 100, materialCost: cost);
       final after = ref.read(playerSessionProvider);

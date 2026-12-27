@@ -8,11 +8,12 @@ import '../theme/stitched_ink.dart' show inkDisplay;
 /// VAINCU"): it unrolls once and stays. Reduced motion or [still]: already
 /// there.
 class BossRibbon extends StatelessWidget {
-  const BossRibbon(
-      {super.key,
-      required this.word,
-      this.still = false,
-      this.delay = Duration.zero});
+  const BossRibbon({
+    super.key,
+    required this.word,
+    this.still = false,
+    this.delay = Duration.zero,
+  });
 
   final String word;
   final bool still;
@@ -29,14 +30,17 @@ class BossRibbon extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
       decoration: const BoxDecoration(
         color: inkRed,
-        border:
-            Border.symmetric(horizontal: BorderSide(color: inkGold, width: 2)),
+        border: Border.symmetric(
+          horizontal: BorderSide(color: inkGold, width: 2),
+        ),
       ),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Text(word,
-            maxLines: 1,
-            style: inkDisplay(14, inkGold).copyWith(letterSpacing: 1.5)),
+        child: Text(
+          word,
+          maxLines: 1,
+          style: inkDisplay(14, inkGold).copyWith(letterSpacing: 1.5),
+        ),
       ),
     );
     if (reduced) return ribbon;
@@ -44,8 +48,11 @@ class BossRibbon extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: total,
-      curve: Interval(delay.inMilliseconds / total.inMilliseconds, 1,
-          curve: Curves.easeOut),
+      curve: Interval(
+        delay.inMilliseconds / total.inMilliseconds,
+        1,
+        curve: Curves.easeOut,
+      ),
       builder: (context, v, child) => Opacity(
         opacity: v,
         child: ClipRect(

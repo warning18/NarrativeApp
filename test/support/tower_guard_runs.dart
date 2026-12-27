@@ -17,15 +17,18 @@ import 'tower_data.dart';
 
 final TowerData guardData = towerDataFromAssets();
 
-TowerRun guardClimb(int seed,
-        {int events = towerEventsLive, int rules = towerRulesLive}) =>
-    towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        events: events,
-        rules: rules,
-        data: guardData);
+TowerRun guardClimb(
+  int seed, {
+  int events = towerEventsLive,
+  int rules = towerRulesLive,
+}) => towerStart(
+  seed: seed,
+  raceId: 'human',
+  professionId: 'warrior',
+  events: events,
+  rules: rules,
+  data: guardData,
+);
 
 /// [base] having just won [floor], its hand still to be picked.
 TowerRun guardWon(TowerRun base, int floor) {
@@ -47,17 +50,21 @@ TowerRun guardFogLanding() {
 }
 
 /// The landing of fork [k] with [doors] dealt.
-TowerRun guardFork(int k, List<String> doors,
-        {List<String> taken = const []}) =>
-    towerDealDoors(
-        guardClimb(5).copyWith(
-            floor: towerForkFloors[k] + 1,
-            crest: towerForkFloors[k],
-            doors: taken,
-            doorOffer: doors,
-            health: 15,
-            coins: 60),
-        data: guardData);
+TowerRun guardFork(
+  int k,
+  List<String> doors, {
+  List<String> taken = const [],
+}) => towerDealDoors(
+  guardClimb(5).copyWith(
+    floor: towerForkFloors[k] + 1,
+    crest: towerForkFloors[k],
+    doors: taken,
+    doorOffer: doors,
+    health: 15,
+    coins: 60,
+  ),
+  data: guardData,
+);
 
 /// A floor won and its choices made as the engine plays them (the first
 /// pouch opened, its first card taken, the gear put on), or null when the
@@ -112,8 +119,10 @@ TowerRun guardRareHand() {
     }
   }
   if (pick == null) throw StateError('no rare piece of gear in the tables');
-  return run.copyWith(offer: [
-    TowerReward(TowerRewardKind.gear, id: pick),
-    ...run.offer.skip(1),
-  ]);
+  return run.copyWith(
+    offer: [
+      TowerReward(TowerRewardKind.gear, id: pick),
+      ...run.offer.skip(1),
+    ],
+  );
 }

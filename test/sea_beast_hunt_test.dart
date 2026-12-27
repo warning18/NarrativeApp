@@ -18,6 +18,7 @@ import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -25,7 +26,8 @@ import 'support/pump.dart';
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -45,8 +47,9 @@ const _shape = SeaEvent(
 );
 
 void main() {
-  testWidgets('the signs are spent on meeting the beast, on its own waters',
-      (tester) async {
+  testWidgets('the signs are spent on meeting the beast, on its own waters', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     await tester.runAsync(loadAppFonts);
@@ -60,9 +63,12 @@ void main() {
     final notifier = container.read(playerSessionProvider.notifier);
     final language = container.read(appLanguageProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() => language.setLanguage(AppLanguage.fr));
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 100,
@@ -70,30 +76,34 @@ void main() {
           'seaBeasts': {
             'pale_leviathan': {'seen': true, 'clues': 2, 'encounters': 1},
           },
-        })));
+        }),
+      ),
+    );
     int clues() => container
         .read(playerSessionProvider)
         .seaBeasts['pale_leviathan']!
         .clues;
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.dark()),
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_ashen_landing',
-          toPort: ports['port_ashen_landing'] as Map<String, dynamic>,
-          huntBeastId: 'pale_leviathan',
-          // A natural 1 or 20 settles a check: seeded, so no run differs.
-          debugRandom: Random(1),
-          debugEvents: [
-            _shape,
-            beastDayFor('pale_leviathan', leviathan, hunt: true),
-          ],
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildAppTheme(const ColorScheme.dark()),
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_ashen_landing',
+            toPort: ports['port_ashen_landing'] as Map<String, dynamic>,
+            huntBeastId: 'pale_leviathan',
+            // A natural 1 or 20 settles a check: seeded, so no run differs.
+            debugRandom: Random(1),
+            debugEvents: [
+              _shape,
+              beastDayFor('pale_leviathan', leviathan, hunt: true),
+            ],
+          ),
         ),
       ),
-    ));
+    );
     final sailOn = find.byKey(const Key('sea_choice_sailOn'));
     await _pumpUntil(tester, () => sailOn.evaluate().isNotEmpty);
 

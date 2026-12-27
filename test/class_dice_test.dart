@@ -56,50 +56,61 @@ void main() {
       'mage',
       'rogue',
       'cleric',
-      'ranger'
+      'ranger',
     ]) {
-      test('a new $professionId owns one die, theirs, and only their skills',
-          () async {
-        final notifier = await notifierWith(baseSession());
-        const raceId = 'human';
-        await notifier.startNewGame(
-          raceId: raceId,
-          race: races[raceId] as Map<String, dynamic>,
-          professionId: professionId,
-          profession: professions[professionId] as Map<String, dynamic>,
-        );
-        final s = notifier.state;
-        expect(s.ownedDiceIds, hasLength(1));
-        final die = dice[s.equippedDiceId] as Map<String, dynamic>;
-        expect(dieUsableBy(die, professionId: professionId, raceId: raceId),
-            isTrue);
-        for (final id in s.unlockedSkillIds) {
+      test(
+        'a new $professionId owns one die, theirs, and only their skills',
+        () async {
+          final notifier = await notifierWith(baseSession());
+          const raceId = 'human';
+          await notifier.startNewGame(
+            raceId: raceId,
+            race: races[raceId] as Map<String, dynamic>,
+            professionId: professionId,
+            profession: professions[professionId] as Map<String, dynamic>,
+          );
+          final s = notifier.state;
+          expect(s.ownedDiceIds, hasLength(1));
+          final die = dice[s.equippedDiceId] as Map<String, dynamic>;
           expect(
-              skillFitsCharacter(skills[id] as Map<String, dynamic>,
-                  raceId: raceId, professionId: professionId),
+            dieUsableBy(die, professionId: professionId, raceId: raceId),
+            isTrue,
+          );
+          for (final id in s.unlockedSkillIds) {
+            expect(
+              skillFitsCharacter(
+                skills[id] as Map<String, dynamic>,
+                raceId: raceId,
+                professionId: professionId,
+              ),
               isTrue,
-              reason: '$professionId starts with $id');
-        }
-        expect(s.unlockedSkillIds, isNot(contains('fireball')));
-        // Every skill set on the die is one the character knows.
-        final assigned = s.diceSkillAssignments[s.equippedDiceId]!.values;
-        expect(s.unlockedSkillIds, containsAll(assigned));
-        if (professionId == 'mage') {
-          expect(s.unlockedSkillIds, contains('mage_channel'));
-        }
-      });
+              reason: '$professionId starts with $id',
+            );
+          }
+          expect(s.unlockedSkillIds, isNot(contains('fireball')));
+          // Every skill set on the die is one the character knows.
+          final assigned = s.diceSkillAssignments[s.equippedDiceId]!.values;
+          expect(s.unlockedSkillIds, containsAll(assigned));
+          if (professionId == 'mage') {
+            expect(s.unlockedSkillIds, contains('mage_channel'));
+          }
+        },
+      );
     }
   });
 
   group('skill lists', () {
     test('a warrior never fits a mage\'s skills, and the other way round', () {
       List<String> fitting(String profession) => [
-            for (final e in skills.entries)
-              if ((e.value as Map<String, dynamic>)['enemyOnly'] != true &&
-                  skillFitsCharacter(e.value as Map<String, dynamic>,
-                      raceId: 'human', professionId: profession))
-                e.key,
-          ];
+        for (final e in skills.entries)
+          if ((e.value as Map<String, dynamic>)['enemyOnly'] != true &&
+              skillFitsCharacter(
+                e.value as Map<String, dynamic>,
+                raceId: 'human',
+                professionId: profession,
+              ))
+            e.key,
+      ];
       final warrior = fitting('warrior');
       final mage = fitting('mage');
       expect(warrior, isNot(contains('fireball')));
@@ -127,8 +138,11 @@ void main() {
 
     test('who may roll which die', () {
       bool usable(String die, String profession, [String race = 'human']) =>
-          dieUsableBy(dice[die] as Map<String, dynamic>,
-              professionId: profession, raceId: race);
+          dieUsableBy(
+            dice[die] as Map<String, dynamic>,
+            professionId: profession,
+            raceId: race,
+          );
       expect(usable('apprentice_die', 'mage'), isTrue);
       expect(usable('apprentice_die', 'cleric'), isTrue);
       expect(usable('apprentice_die', 'warrior'), isFalse);
@@ -144,11 +158,14 @@ void main() {
       for (final entry in companions.entries) {
         final c = entry.value as Map<String, dynamic>;
         expect(
-            dieUsableBy(dice[c['signatureDiceId']] as Map<String, dynamic>,
-                professionId: c['professionId'] as String,
-                raceId: c['raceId'] as String),
-            isTrue,
-            reason: entry.key);
+          dieUsableBy(
+            dice[c['signatureDiceId']] as Map<String, dynamic>,
+            professionId: c['professionId'] as String,
+            raceId: c['raceId'] as String,
+          ),
+          isTrue,
+          reason: entry.key,
+        );
       }
     });
   });
@@ -164,23 +181,25 @@ void main() {
 
     test('a Mana face and a mana skill both add the Wisdom bonus', () {
       const manaFace = DiceFaceResult(
-          faceIndex: 0,
-          faceName: 'Focus',
-          type: 'Mana',
-          value: 1,
-          linkedSkillID: '',
-          element: 'None');
+        faceIndex: 0,
+        faceName: 'Focus',
+        type: 'Mana',
+        value: 1,
+        linkedSkillID: '',
+        element: 'None',
+      );
       expect(
-          resolvePlayerFace(manaFace, skills, 10, wisdomManaBonus: 2)
-              .manaGained,
-          3);
+        resolvePlayerFace(manaFace, skills, 10, wisdomManaBonus: 2).manaGained,
+        3,
+      );
       const channel = DiceFaceResult(
-          faceIndex: 1,
-          faceName: 'Channeling',
-          type: 'Skill',
-          value: 0,
-          linkedSkillID: 'mage_channel',
-          element: 'None');
+        faceIndex: 1,
+        faceName: 'Channeling',
+        type: 'Skill',
+        value: 0,
+        linkedSkillID: 'mage_channel',
+        element: 'None',
+      );
       final result = resolvePlayerFace(channel, skills, 10, wisdomManaBonus: 1);
       expect(result.manaGained, 3);
       expect(result.damageDealt, 0);

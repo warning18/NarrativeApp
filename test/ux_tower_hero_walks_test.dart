@@ -9,13 +9,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/screens/tower/tower_bonfire.dart';
 
 Future<dynamic> _painter(WidgetTester tester, String race) async {
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(
+    MaterialApp(
       home: Scaffold(
-          body: TowerBonfireStage(
-              key: ValueKey(race),
-              band: 1,
-              raceId: race,
-              professionId: 'warrior'))));
+        body: TowerBonfireStage(
+          key: ValueKey(race),
+          band: 1,
+          raceId: race,
+          professionId: 'warrior',
+        ),
+      ),
+    ),
+  );
   await tester.runAsync(() async {
     for (var i = 0; i < 40; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 25));
@@ -34,13 +39,17 @@ void main() {
   tearDown(() => towerBonfireOn = false);
 
   for (final race in ['human', 'elf']) {
-    testWidgets('a $race is drawn while he walks in, not only his shadow',
-        (tester) async {
+    testWidgets('a $race is drawn while he walks in, not only his shadow', (
+      tester,
+    ) async {
       final painter = await _painter(tester, race);
       // ignore: avoid_dynamic_calls
-      expect(painter.hero, isNotNull,
-          reason:
-              'the hero sheet is drawn (the walk sheet or his standing frame)');
+      expect(
+        painter.hero,
+        isNotNull,
+        reason:
+            'the hero sheet is drawn (the walk sheet or his standing frame)',
+      );
       await tester.pumpWidget(const SizedBox());
     });
   }

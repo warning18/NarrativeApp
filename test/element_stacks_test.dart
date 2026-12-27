@@ -11,11 +11,19 @@ void main() {
     foeCritOverride = null;
   });
 
-  List<StatusEffect> ice(List<StatusEffect> e,
-          {int power = 1, bool resists = false, WeatherEffects? sky}) =>
-      stackAfterHit(e, 'Ice',
-              landed: 5, power: power, resists: resists, sky: sky)
-          .effects;
+  List<StatusEffect> ice(
+    List<StatusEffect> e, {
+    int power = 1,
+    bool resists = false,
+    WeatherEffects? sky,
+  }) => stackAfterHit(
+    e,
+    'Ice',
+    landed: 5,
+    power: power,
+    resists: resists,
+    sky: sky,
+  ).effects;
 
   test('all off: no hit stacks, no foe crits', () {
     // Chill and Shock live since v2.10.326; foe crits off (the user's
@@ -27,11 +35,12 @@ void main() {
     expect(stackAfterHit(const [], 'Electricity', landed: 5).events, isEmpty);
     var asked = false;
     expect(
-        foeCritBlow(10, () {
-          asked = true;
-          return 0;
-        }).crit,
-        isFalse);
+      foeCritBlow(10, () {
+        asked = true;
+        return 0;
+      }).crit,
+      isFalse,
+    );
     expect(asked, isFalse, reason: 'no die drawn while off');
   });
 
@@ -50,9 +59,14 @@ void main() {
     expect(stacksOf(ice(const [], power: 2), StatusEffectType.chill), 2);
     // Under snow, 2 freezes.
     expect(
-        isFrozen(ice(ice(const [], sky: WeatherEffects.of(WeatherKind.snow)),
-            sky: WeatherEffects.of(WeatherKind.snow))),
-        isTrue);
+      isFrozen(
+        ice(
+          ice(const [], sky: WeatherEffects.of(WeatherKind.snow)),
+          sky: WeatherEffects.of(WeatherKind.snow),
+        ),
+      ),
+      isTrue,
+    );
   });
 
   test('a boss resists the freeze: it stays at the cap', () {
@@ -110,10 +124,19 @@ void main() {
     expect(stacksOf(e, StatusEffectType.shock), 0);
     final rain = WeatherEffects.of(WeatherKind.rain);
     expect(isStunned(bolt(bolt(const [], sky: rain), sky: rain)), isTrue);
-    final boss = stackAfterHit([
-      const StatusEffect(
-          type: StatusEffectType.shock, remainingTurns: 99, magnitude: 2)
-    ], 'Electricity', landed: 5, resists: true, strikerBase: 30);
+    final boss = stackAfterHit(
+      [
+        const StatusEffect(
+          type: StatusEffectType.shock,
+          remainingTurns: 99,
+          magnitude: 2,
+        ),
+      ],
+      'Electricity',
+      landed: 5,
+      resists: true,
+      strikerBase: 30,
+    );
     expect(isStunned(boss.effects), isFalse);
     expect(boss.bonus, 6);
   });
@@ -133,15 +156,30 @@ void main() {
     shockOverride = true;
     final snowstorm = WeatherEffects.of(WeatherKind.snow, storm: true);
     expect(snowstorm.storm, isTrue);
-    final instant = stackAfterHit(const [], 'Ice',
-        landed: 5, sky: snowstorm, roll: () => 0);
+    final instant = stackAfterHit(
+      const [],
+      'Ice',
+      landed: 5,
+      sky: snowstorm,
+      roll: () => 0,
+    );
     expect(isFrozen(instant.effects), isTrue);
-    final calm = stackAfterHit(const [], 'Ice',
-        landed: 5, sky: snowstorm, roll: () => 0.5);
+    final calm = stackAfterHit(
+      const [],
+      'Ice',
+      landed: 5,
+      sky: snowstorm,
+      roll: () => 0.5,
+    );
     expect(isFrozen(calm.effects), isFalse);
     final rainstorm = WeatherEffects.of(WeatherKind.rain, storm: true);
-    final crit = stackAfterHit(const [], 'Electricity',
-        landed: 10, sky: rainstorm, roll: () => 0);
+    final crit = stackAfterHit(
+      const [],
+      'Electricity',
+      landed: 10,
+      sky: rainstorm,
+      roll: () => 0,
+    );
     expect([crit.crit, crit.bonus], [true, 5]);
   });
 

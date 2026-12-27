@@ -12,14 +12,18 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/politics_provider.dart'
     show choiceHiddenFor, coastGateWorldProvider;
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
   /// The game open on the Journey at scene [nodeId].
-  Future<ProviderContainer> openAt(WidgetTester tester, String nodeId,
-      {bool motion = true}) async {
+  Future<ProviderContainer> openAt(
+    WidgetTester tester,
+    String nodeId, {
+    bool motion = true,
+  }) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
@@ -27,7 +31,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
     }
     final container = await openGame(tester);
     container.read(storyPlayProvider.notifier).jumpTo(nodeId);
@@ -47,32 +52,36 @@ void main() {
   }
 
   testWidgets(
-      'a room with choices to make keeps its spots: the casino\'s tables are '
-      'marks on the room plan, not cards (reduced motion)', (tester) async {
-    final container = await openAt(tester, '110', motion: false);
-    await closeOverlays(tester);
-    final back = find.byKey(const ValueKey('journey_continue'));
-    if (back.evaluate().isNotEmpty) {
-      await tester.tap(back);
-      await tester.pump(const Duration(milliseconds: 600));
-    }
-    final story = container.read(storyDataProvider).value!;
-    final session = container.read(playerSessionProvider);
-    final gate = container.read(coastGateWorldProvider);
-    final shown = story
-        .nodeFor('110')!
-        .choices
-        .where((c) => !choiceHiddenFor(c, session, gate))
-        .length;
-    expect(shown, greaterThan(1));
-    final spots = [
-      for (var i = 0; i < shown; i++)
-        if (find.byKey(ValueKey('journey_step_$i')).evaluate().isNotEmpty) i,
-    ];
-    expect(spots.length, shown,
-        reason:
-            'every way of the room is a spot on its plan, as before v1.809');
-    expect(find.byKey(const ValueKey('journey_continue')), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+    'a room with choices to make keeps its spots: the casino\'s tables are '
+    'marks on the room plan, not cards (reduced motion)',
+    (tester) async {
+      final container = await openAt(tester, '110', motion: false);
+      await closeOverlays(tester);
+      final back = find.byKey(const ValueKey('journey_continue'));
+      if (back.evaluate().isNotEmpty) {
+        await tester.tap(back);
+        await tester.pump(const Duration(milliseconds: 600));
+      }
+      final story = container.read(storyDataProvider).value!;
+      final session = container.read(playerSessionProvider);
+      final gate = container.read(coastGateWorldProvider);
+      final shown = story
+          .nodeFor('110')!
+          .choices
+          .where((c) => !choiceHiddenFor(c, session, gate))
+          .length;
+      expect(shown, greaterThan(1));
+      final spots = [
+        for (var i = 0; i < shown; i++)
+          if (find.byKey(ValueKey('journey_step_$i')).evaluate().isNotEmpty) i,
+      ];
+      expect(
+        spots.length,
+        shown,
+        reason: 'every way of the room is a spot on its plan, as before v1.809',
+      );
+      expect(find.byKey(const ValueKey('journey_continue')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

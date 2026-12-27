@@ -18,21 +18,24 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 150 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 bool _enabled(String label) {
   final button = find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return button.evaluate().isNotEmpty &&
       (button.evaluate().first.widget as ButtonStyleButton).enabled;
 }
@@ -52,7 +55,11 @@ void main() {
     test('a lone enemy never has a role', () {
       for (var seed = 0; seed < 50; seed++) {
         final roles = rollSquadRoles(
-            packSize: 1, eligible: [true], random: Random(seed), chance: 1);
+          packSize: 1,
+          eligible: [true],
+          random: Random(seed),
+          chance: 1,
+        );
         expect(roles, [null]);
       }
     });
@@ -60,10 +67,11 @@ void main() {
     test('a pack keeps at least one plain enemy, one healer, one guard', () {
       for (var seed = 0; seed < 200; seed++) {
         final roles = rollSquadRoles(
-            packSize: 3,
-            eligible: [true, true, true],
-            random: Random(seed),
-            chance: 1);
+          packSize: 3,
+          eligible: [true, true, true],
+          random: Random(seed),
+          chance: 1,
+        );
         expect(roles.where((r) => r == null).length, greaterThanOrEqualTo(1));
         expect(roles.where((r) => r == SquadRole.healer).length, lessThan(2));
         expect(roles.where((r) => r == SquadRole.guard).length, lessThan(2));
@@ -73,10 +81,11 @@ void main() {
     test('ineligible enemies (bosses) never get a role', () {
       for (var seed = 0; seed < 100; seed++) {
         final roles = rollSquadRoles(
-            packSize: 3,
-            eligible: [false, true, false],
-            random: Random(seed),
-            chance: 1);
+          packSize: 3,
+          eligible: [false, true, false],
+          random: Random(seed),
+          chance: 1,
+        );
         expect(roles[0], isNull);
         expect(roles[2], isNull);
       }
@@ -87,26 +96,39 @@ void main() {
       const runs = 2000;
       final random = Random(7);
       for (var i = 0; i < runs; i++) {
-        final roles =
-            rollSquadRoles(packSize: 2, eligible: [true, true], random: random);
+        final roles = rollSquadRoles(
+          packSize: 2,
+          eligible: [true, true],
+          random: random,
+        );
         if (roles.any((r) => r != null)) squads++;
       }
       expect(squads / runs, closeTo(squadChance, 0.05));
     });
 
-    test('a healer mends the most wounded friend, never itself or the dead',
-        () {
-      expect(
+    test(
+      'a healer mends the most wounded friend, never itself or the dead',
+      () {
+        expect(
           squadHealTarget(
-              health: [10, 4, 0, 9], maxHealth: [10, 10, 10, 10], self: 3),
-          1);
-      expect(squadHealTarget(health: [5, 10], maxHealth: [10, 10], self: 0),
-          isNull);
-      expect(squadHealTarget(health: [10, 10], maxHealth: [10, 10], self: 0),
-          isNull);
-      expect(squadHealAmount(100), 12);
-      expect(squadHealAmount(3), 1);
-    });
+            health: [10, 4, 0, 9],
+            maxHealth: [10, 10, 10, 10],
+            self: 3,
+          ),
+          1,
+        );
+        expect(
+          squadHealTarget(health: [5, 10], maxHealth: [10, 10], self: 0),
+          isNull,
+        );
+        expect(
+          squadHealTarget(health: [10, 10], maxHealth: [10, 10], self: 0),
+          isNull,
+        );
+        expect(squadHealAmount(100), 12);
+        expect(squadHealAmount(3), 1);
+      },
+    );
   });
 
   group('enemy responses', () {
@@ -123,30 +145,38 @@ void main() {
 
     test('provoked beats pressing, neither is 1.0', () {
       expect(responseDamageMultiplier(provoked: false, pressing: false), 1.0);
-      expect(responseDamageMultiplier(provoked: false, pressing: true),
-          pressDamageMultiplier);
-      expect(responseDamageMultiplier(provoked: true, pressing: true),
-          counterDamageMultiplier);
+      expect(
+        responseDamageMultiplier(provoked: false, pressing: true),
+        pressDamageMultiplier,
+      );
+      expect(
+        responseDamageMultiplier(provoked: true, pressing: true),
+        counterDamageMultiplier,
+      );
     });
 
     test('enemies.json names only known reactions', () {
-      final enemies =
-          jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-              as Map<String, dynamic>;
+      final enemies = jsonDecode(
+        File('assets/gamedata/enemies.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       var withReaction = 0;
       for (final entry in enemies.entries) {
         final raw = (entry.value as Map)['reaction']?.toString() ?? '';
         if (raw.isEmpty) continue;
         withReaction++;
-        expect(enemyResponseFromName(raw), isNot(EnemyResponse.none),
-            reason: '${entry.key}: unknown reaction "$raw"');
+        expect(
+          enemyResponseFromName(raw),
+          isNot(EnemyResponse.none),
+          reason: '${entry.key}: unknown reaction "$raw"',
+        );
       }
       expect(withReaction, greaterThan(5));
     });
   });
 
-  testWidgets('a squad\'s healer is marked and mends its wounded friend',
-      (tester) async {
+  testWidgets('a squad\'s healer is marked and mends its wounded friend', (
+    tester,
+  ) async {
     mockTts();
     final dice = _gamedata('dice.json');
     SharedPreferences.setMockInitialValues({
@@ -165,25 +195,35 @@ void main() {
     });
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['strike_test_die'],
-          'equippedDiceId': 'strike_test_die',
-          'maxHealth': 900,
-          'currentHealth': 900,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['strike_test_die'],
+              'equippedDiceId': 'strike_test_die',
+              'maxHealth': 900,
+              'currentHealth': 900,
+            }),
+          ),
+    );
 
     final rat = {
       ..._gamedata('enemies.json')['harbor_rat'] as Map<String, dynamic>,
@@ -195,17 +235,21 @@ void main() {
     };
     NavigatorState navigator() =>
         tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator().push(MaterialPageRoute<bool>(
+    navigator().push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'harbor_rat',
-              enemy: rat,
-              additionalEnemyIds: const ['harbor_rat'],
-              additionalEnemies: {'harbor_rat': rat},
-              modifiers: const EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay,
-                  forcedSquad: [null, SquadRole.healer]),
-            )));
+          enemyId: 'harbor_rat',
+          enemy: rat,
+          additionalEnemyIds: const ['harbor_rat'],
+          additionalEnemies: {'harbor_rat': rat},
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+            forcedSquad: [null, SquadRole.healer],
+          ),
+        ),
+      ),
+    );
     await settleApp(tester);
     await tester.ensureVisible(find.text('Enter Battle'));
     await tester.tap(find.text('Enter Battle'));
@@ -219,10 +263,12 @@ void main() {
     await tester.tap(find.byIcon(Icons.unfold_more));
     await settleApp(tester);
     expect(
-        find.descendant(
-            of: find.byType(BottomSheet),
-            matching: find.textContaining('mends')),
-        findsWidgets);
+      find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining('mends'),
+      ),
+      findsWidgets,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 5));
   });

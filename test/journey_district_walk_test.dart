@@ -12,14 +12,18 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart'
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart'
     show CityChartView;
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
   /// The game open on the Journey at scene [nodeId].
-  Future<ProviderContainer> openAt(WidgetTester tester, String nodeId,
-      {bool motion = true}) async {
+  Future<ProviderContainer> openAt(
+    WidgetTester tester,
+    String nodeId, {
+    bool motion = true,
+  }) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
@@ -27,7 +31,8 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
     }
     final container = await openGame(tester);
     container.read(storyPlayProvider.notifier).jumpTo(nodeId);
@@ -46,8 +51,9 @@ void main() {
     }
   }
 
-  testWidgets('a way to another district is walked on the city chart',
-      (tester) async {
+  testWidgets('a way to another district is walked on the city chart', (
+    tester,
+  ) async {
     final container = await openAt(tester, '250');
     await closeOverlays(tester);
     // The Lower Town's one way on, to the Stone Bridge, is a mark on the
@@ -59,7 +65,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
     }
     final view = tester.widget<CityChartView>(
-        find.byKey(const ValueKey('journey_city_chart')));
+      find.byKey(const ValueKey('journey_city_chart')),
+    );
     expect(view.chart.ways, hasLength(1));
     view.onPick!(view.chart.ways.single);
     await tester.pump(const Duration(milliseconds: 400));

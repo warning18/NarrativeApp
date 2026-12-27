@@ -13,18 +13,18 @@ import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 void main() {
-  final raw =
-      jsonDecode(File('assets/gamedata/geography.json').readAsStringSync())
-          as Map<String, dynamic>;
-  final dag = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File('assets/gamedata/geography.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in dag.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
 
-  test(
-      'every city and town with scenes has districts, and its scenes '
+  test('every city and town with scenes has districts, and its scenes '
       'stand in them', () {
     final locations = {
       for (final MapEntry(:key, :value) in raw.entries)
@@ -32,8 +32,10 @@ void main() {
             const {'city', 'town'}.contains(value['kind']))
           key,
     };
-    expect(locations,
-        containsAll(['ashen_quarter', 'drowned_cloister', 'white_anchorage']));
+    expect(
+      locations,
+      containsAll(['ashen_quarter', 'drowned_cloister', 'white_anchorage']),
+    );
     final districts = {
       for (final MapEntry(:key, :value) in raw.entries)
         if ((value as Map)['level'] == 'district') key: value['parent'],
@@ -88,24 +90,27 @@ void main() {
     }
     // The villages, halts and camps have theirs too (v1.426).
     expect(
-        villages,
-        containsAll([
-          'rimewell',
-          'greyhithe',
-          'wracks_end',
-          'cove_camp',
-          'kindly_hill',
-          'highhearth',
-          'emberwick',
-          'akagiri',
-          'white_wells',
-        ]));
+      villages,
+      containsAll([
+        'rimewell',
+        'greyhithe',
+        'wracks_end',
+        'cove_camp',
+        'kindly_hill',
+        'highhearth',
+        'emberwick',
+        'akagiri',
+        'white_wells',
+      ]),
+    );
   });
 
   test('the Ashen Quarter\'s opening scene stands at its gate', () {
     final geo = Geography.parse(geography: raw);
     expect(
-        districtOfNode(geo, story.nodeFor('3005'))?.id, 'ashen_quarter_gate');
+      districtOfNode(geo, story.nodeFor('3005'))?.id,
+      'ashen_quarter_gate',
+    );
     expect(districtsOfCity(geo, 'ashen_quarter'), hasLength(5));
     expect(geo.locationOfNode(story.nodeFor('3005_wall'))?.id, 'ashen_quarter');
   });

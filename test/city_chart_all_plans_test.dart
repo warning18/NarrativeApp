@@ -21,6 +21,7 @@ import 'package:narrative_data_app/data/geography.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -60,55 +61,63 @@ void main() {
     });
     final geography = container.read(geographyProvider);
     expect(
-        records.keys.toSet(),
-        containsAll({
-          'saltmouth',
-          'alster',
-          'ashen_quarter',
-          'drowned_cloister',
-          'black_reliquary',
-          'white_anchorage',
-          'candlehold',
-        }));
+      records.keys.toSet(),
+      containsAll({
+        'saltmouth',
+        'alster',
+        'ashen_quarter',
+        'drowned_cloister',
+        'black_reliquary',
+        'white_anchorage',
+        'candlehold',
+      }),
+    );
     for (final entry in records.entries) {
       final id = entry.key;
       final names = {
         for (final d in geography.childrenOf(id))
           if (d.level == GeoLevel.district) d.id: d.name,
       };
-      final chart = CityChart.fromRecord(entry.value,
-          districtNames: names, name: geography.place(id)?.name ?? id);
-      await tester.pumpWidget(RepaintBoundary(
-        key: _shotKey,
-        child: MaterialApp(
-          theme: buildAppTheme(const ColorScheme.dark()),
-          home: Scaffold(
-            body: CityChartView(
-              key: Key('chart_$id'),
-              chart: chart,
-              look: MapLook.parchment,
-              animate: false,
+      final chart = CityChart.fromRecord(
+        entry.value,
+        districtNames: names,
+        name: geography.place(id)?.name ?? id,
+      );
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: _shotKey,
+          child: MaterialApp(
+            theme: buildAppTheme(const ColorScheme.dark()),
+            home: Scaffold(
+              body: CityChartView(
+                key: Key('chart_$id'),
+                chart: chart,
+                look: MapLook.parchment,
+                animate: false,
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull, reason: '$id whole');
       await _shot(tester, 'city-$id');
       // Each district framed in turn.
       for (final d in entry.value.districts.keys) {
-        await tester.pumpWidget(MaterialApp(
-          theme: buildAppTheme(const ColorScheme.dark()),
-          home: Scaffold(
-            body: CityChartView(
-              key: Key('chart_${id}_$d'),
-              chart: chart,
-              look: MapLook.parchment,
-              animate: false,
-              focus: d,
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: buildAppTheme(const ColorScheme.dark()),
+            home: Scaffold(
+              body: CityChartView(
+                key: Key('chart_${id}_$d'),
+                chart: chart,
+                look: MapLook.parchment,
+                animate: false,
+                focus: d,
+              ),
             ),
           ),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 500));
         expect(tester.takeException(), isNull, reason: '$id in $d');
       }

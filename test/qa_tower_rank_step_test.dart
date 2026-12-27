@@ -19,8 +19,13 @@ import 'support/tower_screens_152.dart';
 /// skill face of its die, whatever skill of [dealt] the card would have been.
 /// A basic skill has no skill face: [besideFace] is the face of its kind,
 /// and the die's one skill is any of [dealt].
-bool _offered(TowerRun run, SimCharacter hero, String id, List<String> dealt,
-    {String? besideFace}) {
+bool _offered(
+  TowerRun run,
+  SimCharacter hero,
+  String id,
+  List<String> dealt, {
+  String? besideFace,
+}) {
   hero
     ..diceFaces = [
       {'faceName': 'Skill', 'type': 'Skill', 'value': 2},
@@ -29,9 +34,11 @@ bool _offered(TowerRun run, SimCharacter hero, String id, List<String> dealt,
     ]
     ..diceSkillAssignments = {'0': besideFace == null ? id : dealt.first};
   final view = towerHeroView(run, hero);
-  return dealt.any((other) =>
-      other != id &&
-      (towerRankUpsFor(other, view, data152.skills)?.contains(id) ?? false));
+  return dealt.any(
+    (other) =>
+        other != id &&
+        (towerRankUpsFor(other, view, data152.skills)?.contains(id) ?? false),
+  );
 }
 
 void main() {
@@ -42,8 +49,10 @@ void main() {
     var seenOffer = false;
     for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
       // Begun as the game begins one (TowerNotifier's start).
-      final run = climb152(3, calling: calling)
-          .copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
+      final run = climb152(
+        3,
+        calling: calling,
+      ).copyWith(decFixes: towerDecFixesOn, wardRanks: towerWardRanksOn);
       final hero = towerHeroOf(run, data152);
       final dealt = [
         for (final MapEntry(key: id, value: skill) in skills.entries)
@@ -76,33 +85,48 @@ void main() {
         }
       }
       // The basic faces: a number each.
-      for (final MapEntry(key: type, value: id)
-          in basicSkillsOf(skills).entries) {
-        int worth(int rank) => towerBasicFaces(
-            [
-              {'type': type, 'value': 2},
-            ],
-            skills,
-            {id: rank}).single['value'] as int;
+      for (final MapEntry(key: type, value: id) in basicSkillsOf(
+        skills,
+      ).entries) {
+        int worth(int rank) =>
+            towerBasicFaces(
+                  [
+                    {'type': type, 'value': 2},
+                  ],
+                  skills,
+                  {id: rank},
+                ).single['value']
+                as int;
         for (var rank = 0; rank < maxSkillTier; rank++) {
-          expect(worth(rank + 1), greaterThan(worth(rank)),
-              reason: '$type, rank $rank');
+          expect(
+            worth(rank + 1),
+            greaterThan(worth(rank)),
+            reason: '$type, rank $rank',
+          );
           // And its rank does come on a card (the filter of the empty ranks
           // once dropped the basic skills' too).
           hero.baseDamage = 4;
           hero.skillTiers
             ..clear()
             ..[id] = rank;
-          expect(_offered(run, hero, id, dealt, besideFace: type), isTrue,
-              reason: '$calling, $id, rank ${rank + 1} to ${rank + 2}: '
-                  'never offered');
+          expect(
+            _offered(run, hero, id, dealt, besideFace: type),
+            isTrue,
+            reason:
+                '$calling, $id, rank ${rank + 1} to ${rank + 2}: '
+                'never offered',
+          );
         }
       }
     }
     expect(steps, greaterThan(5000));
     expect(seenOffer, isTrue, reason: 'no rank at all was seen offered');
-    expect(empty, isEmpty,
-        reason: '${empty.length} ranks give nothing (at base damage):\n'
-            '${empty.entries.map((e) => '${e.key}: ${e.value.join(' ')}').join('\n')}');
+    expect(
+      empty,
+      isEmpty,
+      reason:
+          '${empty.length} ranks give nothing (at base damage):\n'
+          '${empty.entries.map((e) => '${e.key}: ${e.value.join(' ')}').join('\n')}',
+    );
   });
 }

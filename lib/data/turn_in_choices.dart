@@ -21,18 +21,18 @@ class TurnInChoice {
   });
 
   factory TurnInChoice.fromJson(Map<String, dynamic> json) => TurnInChoice(
-        text: json['choiceText']?.toString() ?? '',
-        resultText: json['resultText']?.toString() ?? '',
-        rewardGold: (json['rewardGold'] as num?)?.toInt(),
-        alignmentChange: (json['alignmentChange'] as num?)?.toInt(),
-        flag: json['flag']?.toString() ?? '',
-        approvalMods: (json['approvalMods'] as Map?)?.map(
-              (id, delta) =>
-                  MapEntry(id.toString(), (delta as num?)?.toInt() ?? 0),
-            ) ??
-            const {},
-        politics: StoryPolitics.tryParse(json['politics']),
-      );
+    text: json['choiceText']?.toString() ?? '',
+    resultText: json['resultText']?.toString() ?? '',
+    rewardGold: (json['rewardGold'] as num?)?.toInt(),
+    alignmentChange: (json['alignmentChange'] as num?)?.toInt(),
+    flag: json['flag']?.toString() ?? '',
+    approvalMods:
+        (json['approvalMods'] as Map?)?.map(
+          (id, delta) => MapEntry(id.toString(), (delta as num?)?.toInt() ?? 0),
+        ) ??
+        const {},
+    politics: StoryPolitics.tryParse(json['politics']),
+  );
 
   final String text;
 
@@ -61,6 +61,6 @@ class TurnInChoice {
 
 /// [quest]'s turn-in choices, in order; empty for a quest that simply pays.
 List<TurnInChoice> turnInChoicesOf(Map<String, dynamic>? quest) => [
-      for (final raw in (quest?['turnInChoices'] as List?) ?? const [])
-        if (raw is Map<String, dynamic>) TurnInChoice.fromJson(raw),
-    ];
+  for (final raw in (quest?['turnInChoices'] as List?) ?? const [])
+    if (raw is Map<String, dynamic>) TurnInChoice.fromJson(raw),
+];

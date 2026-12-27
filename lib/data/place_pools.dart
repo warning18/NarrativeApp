@@ -88,10 +88,10 @@ class PlacePools {
   });
 
   factory PlacePools.fromJson(Map<String, dynamic> raw) => PlacePools(
-        places: _poolsFrom(raw['places']),
-        biomes: _poolsFrom(raw['biomes']),
-        themes: _poolsFrom(raw['themes']),
-      );
+    places: _poolsFrom(raw['places']),
+    biomes: _poolsFrom(raw['biomes']),
+    themes: _poolsFrom(raw['themes']),
+  );
 
   static const PlacePools empty = PlacePools();
 
@@ -143,13 +143,18 @@ class PlacePools {
     final fallback = flavorFor(theme);
     if (isEmpty) return fallback;
     (List<String>, List<String>) kind(
-        String kind, List<String> en, List<String> fr) {
-      final lines = linesFor(kind,
-          chain: chain,
-          biomeId: biomeId,
-          theme: theme,
-          chapter: chapter,
-          mood: mood);
+      String kind,
+      List<String> en,
+      List<String> fr,
+    ) {
+      final lines = linesFor(
+        kind,
+        chain: chain,
+        biomeId: biomeId,
+        theme: theme,
+        chapter: chapter,
+        mood: mood,
+      );
       if (lines.isEmpty) return (en, fr);
       return (
         [for (final line in lines) line.en],

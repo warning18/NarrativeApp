@@ -18,7 +18,9 @@ void main() {
   test('the same chart gives the same climate, kept once', () {
     expect(identical(ChartClimate.of(chart), climate), isTrue);
     expect(
-        ChartClimate.of(chartOf(MapShape.continental)), isNot(same(climate)));
+      ChartClimate.of(chartOf(MapShape.continental)),
+      isNot(same(climate)),
+    );
   });
 
   test('the sea lies at nought and the land above it', () {
@@ -36,8 +38,11 @@ void main() {
     for (final range in chart.ranges) {
       final crest = range.line[1];
       if (!climate.isLand(crest)) continue;
-      expect(climate.elevationAt(crest), greaterThan(0.5),
-          reason: range.nameEn);
+      expect(
+        climate.elevationAt(crest),
+        greaterThan(0.5),
+        reason: range.nameEn,
+      );
     }
     var sum = 0.0, n = 0;
     for (var y = 1.0; y < worldMapHeight; y += 3) {
@@ -73,7 +78,9 @@ void main() {
     final foot = Offset(crest.dx, crest.dy + 20);
     if (climate.isLand(foot)) {
       expect(
-          climate.temperatureAt(crest), lessThan(climate.temperatureAt(foot)));
+        climate.temperatureAt(crest),
+        lessThan(climate.temperatureAt(foot)),
+      );
     }
   });
 
@@ -82,8 +89,10 @@ void main() {
     final spring = climate.temperatureAt(p, day: 22);
     final autumn = climate.temperatureAt(p, day: 67);
     expect(spring, greaterThan(autumn + 5));
-    expect(climate.temperatureAt(p, day: 3),
-        isNot(closeTo(climate.temperatureAt(p, day: 4), 0.001)));
+    expect(
+      climate.temperatureAt(p, day: 3),
+      isNot(closeTo(climate.temperatureAt(p, day: 4), 0.001)),
+    );
   });
 
   test('weather is the same for the same place and time, and moves', () {
@@ -128,8 +137,10 @@ void main() {
     }
     // The frost snows far more than it rains (a mild day may bring sleet);
     // the vale never sees snow.
-    expect(count['rimewell']![WeatherKind.snow] ?? 0,
-        greaterThan((count['rimewell']![WeatherKind.rain] ?? 0) * 3));
+    expect(
+      count['rimewell']![WeatherKind.snow] ?? 0,
+      greaterThan((count['rimewell']![WeatherKind.rain] ?? 0) * 3),
+    );
     expect(count['alster']![WeatherKind.rain] ?? 0, greaterThan(0));
     expect(count['alster']!.containsKey(WeatherKind.snow), isFalse);
   });
@@ -151,12 +162,13 @@ void main() {
       (1.5708, 'N'),
     ]) {
       final sample = WeatherSample(
-          kind: WeatherKind.clear,
-          cloud: 0,
-          fall: 0,
-          windAngle: angle,
-          windSpeed: 1,
-          climate: climate.sample(const Offset(2, 2)));
+        kind: WeatherKind.clear,
+        cloud: 0,
+        fall: 0,
+        windAngle: angle,
+        windSpeed: 1,
+        climate: climate.sample(const Offset(2, 2)),
+      );
       expect(sample.windFrom, from, reason: 'blowing to $angle');
     }
   });
@@ -202,8 +214,9 @@ void main() {
   test('the story chart\'s jungle is hot and wet', () {
     final story = chartOf(MapShape.story);
     final jungle = story.zones.firstWhere((z) => z.biome == 'jungle');
-    final temperate =
-        story.zones.firstWhere((z) => z.nameEn == 'The Alster Marches');
+    final temperate = story.zones.firstWhere(
+      (z) => z.nameEn == 'The Alster Marches',
+    );
     final storyClimate = ChartClimate.of(story);
     final hot = storyClimate.sample(jungle.labelAt);
     final mild = storyClimate.sample(temperate.labelAt);

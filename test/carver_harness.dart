@@ -22,18 +22,21 @@ import 'support/pump.dart';
 
 /// A warrior with a die of [faces] (a one-face Slash die) in a fight under
 /// [modifiers] (a Tower fight: the Carver plays in the Tower).
-Future<void> enterCarverFight(WidgetTester tester,
-    {List<Map<String, dynamic>> faces = const [
-      {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-    ],
-    EncounterModifiers modifiers = const EncounterModifiers(
-        forcedCondition: BattlefieldCondition.highGround,
-        forcedGoal: FightGoal.slay,
-        tower: true),
-    String professionId = 'warrior',
-    List<String> items = const [],
-    Map<String, dynamic> foe = const {},
-    Size size = const Size(600, 1600)}) async {
+Future<void> enterCarverFight(
+  WidgetTester tester, {
+  List<Map<String, dynamic>> faces = const [
+    {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+  ],
+  EncounterModifiers modifiers = const EncounterModifiers(
+    forcedCondition: BattlefieldCondition.highGround,
+    forcedGoal: FightGoal.slay,
+    tower: true,
+  ),
+  String professionId = 'warrior',
+  List<String> items = const [],
+  Map<String, dynamic> foe = const {},
+  Size size = const Size(600, 1600),
+}) async {
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
     'gamedb_dice': jsonEncode({
@@ -48,26 +51,34 @@ Future<void> enterCarverFight(WidgetTester tester,
   usePhone(tester, size);
   // The test font is far wider: a health of three figures leaves its line.
   await tester.runAsync(loadAppFonts);
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': professionId,
-        'ownedDiceIds': ['slash_die'],
-        'equippedDiceId': 'slash_die',
-        if (items.isNotEmpty) ...{
-          'inventoryItemIds': items,
-          'equippedItemIds': items,
-        },
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': professionId,
+            'ownedDiceIds': ['slash_die'],
+            'equippedDiceId': 'slash_die',
+            if (items.isNotEmpty) ...{
+              'inventoryItemIds': items,
+              'equippedItemIds': items,
+            },
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -76,12 +87,15 @@ Future<void> enterCarverFight(WidgetTester tester,
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: modifiers,
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: modifiers,
+          ),
+        ),
+      );
   await settle(tester);
   // The page before the fight, while there is one (gone in v2.10.522).
   final enter = find.text('Enter Battle');

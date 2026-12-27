@@ -23,18 +23,27 @@ void main() {
 
   for (final kind in WeatherKind.values) {
     for (final storm in [false, true]) {
-      testWidgets('${kind.name}${storm ? ' storm' : ''}: not in the bars',
-          (tester) async {
+      testWidgets('${kind.name}${storm ? ' storm' : ''}: not in the bars', (
+        tester,
+      ) async {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         towerSkyOverride = TowerSky(kind, storm: storm);
-        await tester.pumpWidget(const ProviderScope(
+        await tester.pumpWidget(
+          const ProviderScope(
             child: MaterialApp(
-                home: MediaQuery(
-                    data: MediaQueryData(size: size, padding: bars),
-                    child: TowerNight(
-                        sky: true, drift: false, child: SizedBox.expand())))));
+              home: MediaQuery(
+                data: MediaQueryData(size: size, padding: bars),
+                child: TowerNight(
+                  sky: true,
+                  drift: false,
+                  child: SizedBox.expand(),
+                ),
+              ),
+            ),
+          ),
+        );
         await tester.pump(const Duration(milliseconds: 100));
         for (final layer in [
           find.byType(InkMist),
@@ -42,10 +51,16 @@ void main() {
         ]) {
           for (final e in layer.evaluate()) {
             final r = tester.getRect(find.byWidget(e.widget));
-            expect(r.top, greaterThanOrEqualTo(bars.top),
-                reason: '${e.widget.runtimeType} under the status bar');
-            expect(r.bottom, lessThanOrEqualTo(size.height - bars.bottom),
-                reason: '${e.widget.runtimeType} over the navigation bar');
+            expect(
+              r.top,
+              greaterThanOrEqualTo(bars.top),
+              reason: '${e.widget.runtimeType} under the status bar',
+            );
+            expect(
+              r.bottom,
+              lessThanOrEqualTo(size.height - bars.bottom),
+              reason: '${e.widget.runtimeType} over the navigation bar',
+            );
           }
         }
       });

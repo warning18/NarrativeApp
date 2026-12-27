@@ -37,9 +37,9 @@ void main() {
     await loadSmokeFonts();
   });
 
-  final factions =
-      jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final factions = jsonDecode(
+    File('assets/gamedata/factions.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final ruled = [
     for (final e in factions.entries)
       if (e.value is Map && (e.value as Map)['ruling_fr'] != null) e.key,
@@ -54,8 +54,9 @@ void main() {
     }
   });
 
-  testWidgets('the card shows how each clan is ruled, EN and FR at 320 px',
-      (tester) async {
+  testWidgets('the card shows how each clan is ruled, EN and FR at 320 px', (
+    tester,
+  ) async {
     final seen = <String>[];
     await runSmoke(
       tester,
@@ -64,27 +65,36 @@ void main() {
           SmokeCase(
             'clan_ruling_$id',
             ClanDetailsCard(factionId: id),
-            session: PlayerSession.fromJson(
-                {'raceId': 'human', 'professionId': 'warrior'}),
+            session: PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
             prepare: _load,
             after: (tester) async {
               final container = ProviderScope.containerOf(
-                  tester.element(find.byType(ClanDetailsCard)));
+                tester.element(find.byType(ClanDetailsCard)),
+              );
               final french =
                   container.read(appLanguageProvider) == AppLanguage.fr;
               final f = factions[id] as Map<String, dynamic>;
-              final block =
-                  find.byKey(Key('clan_peek_ruling_$id'), skipOffstage: false);
+              final block = find.byKey(
+                Key('clan_peek_ruling_$id'),
+                skipOffstage: false,
+              );
               expect(block, findsOneWidget, reason: id);
-              expect(tester.widget<Text>(block).data,
-                  (french ? f['ruling_fr'] : f['ruling']) as String,
-                  reason: id);
               expect(
-                  find.text(
-                      french ? 'COMMENT IL EST GOUVERNÉ' : 'HOW IT IS RULED',
-                      skipOffstage: false),
-                  findsOneWidget,
-                  reason: id);
+                tester.widget<Text>(block).data,
+                (french ? f['ruling_fr'] : f['ruling']) as String,
+                reason: id,
+              );
+              expect(
+                find.text(
+                  french ? 'COMMENT IL EST GOUVERNÉ' : 'HOW IT IS RULED',
+                  skipOffstage: false,
+                ),
+                findsOneWidget,
+                reason: id,
+              );
               seen.add('$id/${french ? 'fr' : 'en'}');
             },
           ),

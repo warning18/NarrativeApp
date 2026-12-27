@@ -59,19 +59,23 @@ void main() {
     final spells = parseSpells(_table('spells'));
 
     double rate(
-        String profession, (String, int, int, String) fight, String dieId,
-        {bool stripped = false}) {
+      String profession,
+      (String, int, int, String) fight,
+      String dieId, {
+      bool stripped = false,
+    }) {
       final (foe, chapter, level, _) = fight;
       var won = 0;
       for (var seed = 0; seed < _tries; seed++) {
         final hero = SimCharacter.create(
-            raceId: 'human',
-            race: races['human'] as Map<String, dynamic>,
-            professionId: profession,
-            profession: professions[profession] as Map<String, dynamic>,
-            gameConfig: config,
-            dice: dice,
-            spells: spells);
+          raceId: 'human',
+          race: races['human'] as Map<String, dynamic>,
+          professionId: profession,
+          profession: professions[profession] as Map<String, dynamic>,
+          gameConfig: config,
+          dice: dice,
+          spells: spells,
+        );
         var xp = 0;
         for (var l = 1; l < level; l++) {
           xp += l * 100;
@@ -82,32 +86,34 @@ void main() {
             .cast<Map<String, dynamic>>();
         if (stripped) {
           faces = [
-            for (final f in faces) {...f, 'element': 'None'}
+            for (final f in faces) {...f, 'element': 'None'},
           ];
         }
         hero.diceFaces = faces;
         hero.diceSkillAssignments = simSkillAssignments(
-            faces: faces,
-            current: const {},
-            unlocked: hero.unlockedSkillIds,
-            skills: skills);
+          faces: faces,
+          current: const {},
+          unlocked: hero.unlockedSkillIds,
+          skills: skills,
+        );
         final party = SimParty(
-            companions: companions,
-            races: races,
-            professions: professions,
-            gameConfig: config,
-            dice: dice,
-            skills: skills)
-          ..levelIs(level);
+          companions: companions,
+          races: races,
+          professions: professions,
+          gameConfig: config,
+          dice: dice,
+          skills: skills,
+        )..levelIs(level);
         party.recruit('vica', chapter: chapter, cause: 'the story');
         final outcome = simulateSimFight(
-            character: hero,
-            enemies: [MapEntry(foe, enemies[foe] as Map<String, dynamic>)],
-            chapter: chapter,
-            skills: skills,
-            items: items,
-            random: Random(seed),
-            allies: party.fightAllies());
+          character: hero,
+          enemies: [MapEntry(foe, enemies[foe] as Map<String, dynamic>)],
+          chapter: chapter,
+          skills: skills,
+          items: items,
+          random: Random(seed),
+          allies: party.fightAllies(),
+        );
         if (outcome.won) won++;
       }
       return won / _tries;
@@ -122,7 +128,8 @@ void main() {
         stripped += rate(profession, fight, fight.$4, stripped: true) / cells;
       }
     }
-    final summary = 'starter ${starter.toStringAsFixed(2)}, matching '
+    final summary =
+        'starter ${starter.toStringAsFixed(2)}, matching '
         '${matching.toStringAsFixed(2)}, matching without its element '
         '${stripped.toStringAsFixed(2)}';
     // v1.615: about 0.23, 0.34 and 0.08.

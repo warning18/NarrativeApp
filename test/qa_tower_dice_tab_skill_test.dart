@@ -100,11 +100,10 @@ class _Disc {
   /// The skills drawn other than [skill] (by SkillPixelIcon, or by a
   /// picture that is not [skill]'s).
   Set<String> othersThan(String? skill) => {
-        ...skills.where((id) => id != skill),
-        if (skills.isEmpty)
-          ...assets
-              .where((a) => skill == null || a != SkillIcons.pathFor(skill)),
-      };
+    ...skills.where((id) => id != skill),
+    if (skills.isEmpty)
+      ...assets.where((a) => skill == null || a != SkillIcons.pathFor(skill)),
+  };
 
   String get signature =>
       '${skills.toList()..sort()} ${assets.toList()..sort()} '
@@ -139,23 +138,24 @@ void main() {
     _Table? found;
     try {
       playTowerRun(
-          seed: seed,
-          data: data,
-          raceId: 'human',
-          professionId: calling,
-          onTable: (run, _) {
-            if (run.table != TowerTableKind.levelUp) return;
-            final hero = towerHeroOf(run, data);
-            if (twoDice && hero.ownedDice.length < 2) return;
-            for (var i = 0; i < run.offer.length; i++) {
-              if (run.offer[i].kind != TowerRewardKind.skill) continue;
-              final taken = towerPick(run, data, i);
-              if (towerPendingSkillOf(taken, data) != run.offer[i].id) continue;
-              if (!towerSkillFacesOf(taken, data).any(isTarget)) continue;
-              found = _Table(run, i);
-              throw _Stop();
-            }
-          });
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: calling,
+        onTable: (run, _) {
+          if (run.table != TowerTableKind.levelUp) return;
+          final hero = towerHeroOf(run, data);
+          if (twoDice && hero.ownedDice.length < 2) return;
+          for (var i = 0; i < run.offer.length; i++) {
+            if (run.offer[i].kind != TowerRewardKind.skill) continue;
+            final taken = towerPick(run, data, i);
+            if (towerPendingSkillOf(taken, data) != run.offer[i].id) continue;
+            if (!towerSkillFacesOf(taken, data).any(isTarget)) continue;
+            found = _Table(run, i);
+            throw _Stop();
+          }
+        },
+      );
     } on _Stop {
       // The table is found: the rest of the climb is not played.
     }
@@ -170,8 +170,10 @@ void main() {
       final found = tableOfSeed(calling, seed, twoDice: twoDice);
       if (found != null) return found;
     }
-    fail('no $calling of seeds 1 to 60 drew a skill card it could place at a '
-        'Level Up table');
+    fail(
+      'no $calling of seeds 1 to 60 drew a skill card it could place at a '
+      'Level Up table',
+    );
   }
 
   // The faces of the die in play as the fight builds them (fight_setup.dart:
@@ -196,10 +198,15 @@ void main() {
   Future<void> pumpFloor(WidgetTester tester) async {
     // A fresh scope each time: the run is read again from the save.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         key: UniqueKey(),
         child: const MaterialApp(
-            debugShowCheckedModeBanner: false, home: TowerFloorScreen())));
+          debugShowCheckedModeBanner: false,
+          home: TowerFloorScreen(),
+        ),
+      ),
+    );
     await settle(tester, 30);
   }
 
@@ -244,7 +251,7 @@ void main() {
       [
         for (final (n, w) in all<Text>().indexed)
           if (!(n == 0 && w.data == '${i + 1}'))
-            w.data ?? w.textSpan?.toPlainText() ?? ''
+            w.data ?? w.textSpan?.toPlainText() ?? '',
       ],
       [
         for (final w in all<Tooltip>()) w.message ?? '',
@@ -252,12 +259,14 @@ void main() {
           if (w.properties.label case final label?) label,
       ],
       [
-        for (final e in find
-            .descendant(
-                of: disc,
-                matching: find.byWidgetPredicate((w) => w.key is ValueKey),
-                matchRoot: true)
-            .evaluate())
+        for (final e
+            in find
+                .descendant(
+                  of: disc,
+                  matching: find.byWidgetPredicate((w) => w.key is ValueKey),
+                  matchRoot: true,
+                )
+                .evaluate())
           '${(e.widget.key! as ValueKey).value}',
       ],
     );
@@ -273,40 +282,73 @@ void main() {
       if (want.skill == towerBlankSkillId) {
         // Rules 28's Empty Face: nothing is cast there; the disc says so
         // and shows no skill (lib/widgets/empty_face.dart).
-        expect(disc.texts, contains(trFor(AppLanguage.en, 'die_face_empty')),
-            reason: '$face is the Empty Face; its disc: $disc');
-        expect(disc.othersThan(null), isEmpty,
-            reason: '$face is the Empty Face and shows a skill: $disc');
+        expect(
+          disc.texts,
+          contains(trFor(AppLanguage.en, 'die_face_empty')),
+          reason: '$face is the Empty Face; its disc: $disc',
+        );
+        expect(
+          disc.othersThan(null),
+          isEmpty,
+          reason: '$face is the Empty Face and shows a skill: $disc',
+        );
       } else if (want.skill case final skill?) {
-        expect(disc.texts,
-            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
-            reason: '$face rolls $skill but its disc says empty: $disc');
-        expect(disc.names(skill), isTrue,
-            reason: '$face: the fight rolls ${skillDisplayName(skill)} '
-                '($skill) there, the Dice tab does not show it; its disc: '
-                '$disc');
-        expect(disc.othersThan(skill), isEmpty,
-            reason: '$face shows another skill than the one the fight '
-                'rolls ($skill); its disc: $disc');
+        expect(
+          disc.texts,
+          isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+          reason: '$face rolls $skill but its disc says empty: $disc',
+        );
+        expect(
+          disc.names(skill),
+          isTrue,
+          reason:
+              '$face: the fight rolls ${skillDisplayName(skill)} '
+              '($skill) there, the Dice tab does not show it; its disc: '
+              '$disc',
+        );
+        expect(
+          disc.othersThan(skill),
+          isEmpty,
+          reason:
+              '$face shows another skill than the one the fight '
+              'rolls ($skill); its disc: $disc',
+        );
       } else {
-        expect(disc.texts,
-            isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
-            reason: '$face is a plain ${want.type} but its disc says empty: '
-                '$disc');
-        expect(disc.texts, contains(want.value),
-            reason: '$face is a plain ${want.type} ${want.value} in the '
-                'fight; its disc: $disc');
-        expect(disc.othersThan(null), isEmpty,
-            reason: '$face is a plain ${want.type} ${want.value} in the '
-                'fight, the Dice tab shows a skill on it; its disc: $disc');
+        expect(
+          disc.texts,
+          isNot(contains(trFor(AppLanguage.en, 'die_face_empty'))),
+          reason:
+              '$face is a plain ${want.type} but its disc says empty: '
+              '$disc',
+        );
+        expect(
+          disc.texts,
+          contains(want.value),
+          reason:
+              '$face is a plain ${want.type} ${want.value} in the '
+              'fight; its disc: $disc',
+        );
+        expect(
+          disc.othersThan(null),
+          isEmpty,
+          reason:
+              '$face is a plain ${want.type} ${want.value} in the '
+              'fight, the Dice tab shows a skill on it; its disc: $disc',
+        );
       }
     }
-    expect(find.byKey(Key('tower_die_face_${rolled.length}')), findsNothing,
-        reason: 'the Dice tab shows as many faces as the die of the fight');
+    expect(
+      find.byKey(Key('tower_die_face_${rolled.length}')),
+      findsNothing,
+      reason: 'the Dice tab shows as many faces as the die of the fight',
+    );
   }
 
-  Future<void> guard(WidgetTester tester, String calling,
-      {bool twoDice = false}) async {
+  Future<void> guard(
+    WidgetTester tester,
+    String calling, {
+    bool twoDice = false,
+  }) async {
     final table = tableOf(calling, twoDice: twoDice);
     final skill = table.skill;
 
@@ -337,10 +379,15 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget,
-        reason: 'the skill card taken waits for its face');
-    expect(tester.widget<Text>(find.byKey(const Key('tower_place_skill'))).data,
-        name);
+    expect(
+      find.byKey(const Key('tower_place_title')),
+      findsOneWidget,
+      reason: 'the skill card taken waits for its face',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('tower_place_skill'))).data,
+      name,
+    );
     final waiting = await savedRun(tester);
     expect(towerPendingSkillOf(waiting, data), skill);
 
@@ -351,9 +398,13 @@ void main() {
             .index;
     final old = before[target];
     expect(old.skill, isNull);
-    expect(discsBefore[target].drawsNumber(old.type, old.value), isTrue,
-        reason: 'before the card, face ${target + 1} is drawn as its '
-            'number: ${discsBefore[target]}');
+    expect(
+      discsBefore[target].drawsNumber(old.type, old.value),
+      isTrue,
+      reason:
+          'before the card, face ${target + 1} is drawn as its '
+          'number: ${discsBefore[target]}',
+    );
 
     // Placed through the real step: the face tapped, then "Place it here".
     await tester.tap(find.byKey(Key('tower_place_face_$target')));
@@ -364,43 +415,63 @@ void main() {
     final placed = await savedRun(tester);
     // The save is what the rule writes for that face (towerPlaceSkill).
     expect(
-        placed.skillPlaced, towerPlaceSkill(waiting, data, target).skillPlaced);
+      placed.skillPlaced,
+      towerPlaceSkill(waiting, data, target).skillPlaced,
+    );
     expect(placed.skillPlaced.last, startsWith('$die|$target|$skill|'));
     final rolled = fightFaces(placed);
-    expect(rolled[target].skill, skill,
-        reason: 'the fight rolls $skill on face ${target + 1}');
-    expect([
-      for (var i = 0; i < rolled.length; i++)
-        if (rolled[i].skill == skill) i,
-    ], [
-      target
-    ], reason: 'the fight rolls $skill on that face only');
+    expect(
+      rolled[target].skill,
+      skill,
+      reason: 'the fight rolls $skill on face ${target + 1}',
+    );
+    expect(
+      [
+        for (var i = 0; i < rolled.length; i++)
+          if (rolled[i].skill == skill) i,
+      ],
+      [target],
+      reason: 'the fight rolls $skill on that face only',
+    );
 
     // The Dice tab: the disc of that face shows the skill, the old number
     // is gone, and no other disc took it.
     Future<void> expectTab(String when) async {
       await openDice(tester);
       final disc = discOf(target);
-      expect(disc.names(skill), isTrue,
-          reason: 'the $calling placed $name ($skill) on face ${target + 1} '
-              'of $die ($when): its disc in the Dice tab does not show it '
-              '(the face was ${old.type} ${old.value}); the disc: $disc');
-      expect(disc.drawsNumber(old.type, old.value), isFalse,
-          reason: 'face ${target + 1} of $die carries $name ($when), its '
-              'disc still draws the old ${old.type} ${old.value}: $disc');
-      expect([
-        for (var i = 0; i < rolled.length; i++)
-          if (discOf(i).names(skill)) i,
-      ], [
-        target
-      ], reason: '$name is on face ${target + 1} only ($when)');
+      expect(
+        disc.names(skill),
+        isTrue,
+        reason:
+            'the $calling placed $name ($skill) on face ${target + 1} '
+            'of $die ($when): its disc in the Dice tab does not show it '
+            '(the face was ${old.type} ${old.value}); the disc: $disc',
+      );
+      expect(
+        disc.drawsNumber(old.type, old.value),
+        isFalse,
+        reason:
+            'face ${target + 1} of $die carries $name ($when), its '
+            'disc still draws the old ${old.type} ${old.value}: $disc',
+      );
+      expect(
+        [
+          for (var i = 0; i < rolled.length; i++)
+            if (discOf(i).names(skill)) i,
+        ],
+        [target],
+        reason: '$name is on face ${target + 1} only ($when)',
+      );
       // Every face as the fight rolls it.
       expectDiscs(die, rolled, when);
       // The faces the placement left alone are drawn as before it.
       for (var i = 0; i < rolled.length; i++) {
         if (i == target || rolled[i] != before[i]) continue;
-        expect(discOf(i).signature, discsBefore[i].signature,
-            reason: 'face ${i + 1} of $die did not change ($when)');
+        expect(
+          discOf(i).signature,
+          discsBefore[i].signature,
+          reason: 'face ${i + 1} of $die did not change ($when)',
+        );
       }
     }
 
@@ -427,9 +498,13 @@ void main() {
     for (var i = 0; i < raw.length; i++) {
       final own = {faceSkillId(raw[i], null), rolledOther[i].skill}
         ..remove(null);
-      expect(discOf(i).skills.difference(own), isEmpty,
-          reason: 'face ${i + 1} of $other (in the bag) shows a skill of '
-              'the die in play: ${discOf(i)}');
+      expect(
+        discOf(i).skills.difference(own),
+        isEmpty,
+        reason:
+            'face ${i + 1} of $other (in the bag) shows a skill of '
+            'the die in play: ${discOf(i)}',
+      );
     }
     expect(find.byKey(Key('tower_die_face_${raw.length}')), findsNothing);
     // Played ("Play this die"): its discs are what the fight rolls with it.
@@ -452,12 +527,14 @@ void main() {
   }
 
   testWidgets(
-      'a mage (a second die in the bag) places a skill on a numbered face: '
-      'the Dice tab shows it, as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'mage', twoDice: true));
+    'a mage (a second die in the bag) places a skill on a numbered face: '
+    'the Dice tab shows it, as the fight rolls it, after a reload too',
+    (tester) => guard(tester, 'mage', twoDice: true),
+  );
 
   testWidgets(
-      'a warrior places a skill on a numbered face: the Dice tab shows it, '
-      'as the fight rolls it, after a reload too',
-      (tester) => guard(tester, 'warrior'));
+    'a warrior places a skill on a numbered face: the Dice tab shows it, '
+    'as the fight rolls it, after a reload too',
+    (tester) => guard(tester, 'warrior'),
+  );
 }

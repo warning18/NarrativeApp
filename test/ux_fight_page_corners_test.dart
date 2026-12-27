@@ -20,8 +20,7 @@ void main() {
   const ids = ['catacomb_ghoul', 'harbor_rat', 'cultist_acolyte'];
   for (final floor in [13, 23]) {
     for (final count in [1, 2, 3]) {
-      testWidgets(
-          'floor $floor, $count foes, 360x640 with bars, French: '
+      testWidgets('floor $floor, $count foes, 360x640 with bars, French: '
           'nothing stands on a plate', (tester) async {
         await tester.runAsync(loadAppFonts);
         rootBundle.clear();
@@ -30,27 +29,25 @@ void main() {
         simpleFightPage = true;
         addTearDown(() => simpleFightPage = was);
         final scene = await openStill(
-            tester,
-            Still('corners', (_) async {},
-                floor: floor,
-                // A tag and an affix line make a plate taller: its top is what
-                // meets the corners.
-                elite: true,
-                affixes: const [
-                  EnemyAffix.armored,
-                  EnemyAffix.frenzied
-                ],
-                faces: [
-                  attack()
-                ],
-                foes: [
-                  for (var i = 0; i < count; i++)
-                    (ids[i], foe(ids[i], health: 90)),
-                ]),
-            AppLanguage.fr,
-            '',
-            size: const Size(360, 640),
-            bars: (24.0, 48.0));
+          tester,
+          Still(
+            'corners',
+            (_) async {},
+            floor: floor,
+            // A tag and an affix line make a plate taller: its top is what
+            // meets the corners.
+            elite: true,
+            affixes: const [EnemyAffix.armored, EnemyAffix.frenzied],
+            faces: [attack()],
+            foes: [
+              for (var i = 0; i < count; i++) (ids[i], foe(ids[i], health: 90)),
+            ],
+          ),
+          AppLanguage.fr,
+          '',
+          size: const Size(360, 640),
+          bars: (24.0, 48.0),
+        );
         Future<void> check(String when) async {
           final plates = [
             for (var i = 0; i < count; i++)
@@ -69,8 +66,11 @@ void main() {
             final r = tester.getRect(f.first);
             for (final (i, p) in plates.indexed) {
               final over = r.intersect(p);
-              expect(over.width > 1 && over.height > 1, isFalse,
-                  reason: '$when: $name $r lies on the plate of foe $i $p');
+              expect(
+                over.width > 1 && over.height > 1,
+                isFalse,
+                reason: '$when: $name $r lies on the plate of foe $i $p',
+              );
             }
           }
         }

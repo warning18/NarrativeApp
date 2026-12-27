@@ -18,15 +18,18 @@ import 'support/mocks.dart';
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
 
 /// The scene that faces someone: the vignette, or the stage when the foe has
 /// art (the Slum Thug has stood as a figure since v1.969).
-final Finder _scene = find.byWidgetPredicate((w) =>
-    w.key == const Key('scene_vignette') || w.key == const Key('scene_stage'));
+final Finder _scene = find.byWidgetPredicate(
+  (w) =>
+      w.key == const Key('scene_vignette') || w.key == const Key('scene_stage'),
+);
 
 Finder _inVignette(String text) =>
     find.descendant(of: _scene, matching: find.textContaining(text));
@@ -34,19 +37,23 @@ Finder _inVignette(String text) =>
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('the Stone Bridge: its question and the one it faces',
-      (tester) async {
+  testWidgets('the Stone Bridge: its question and the one it faces', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     mockTts();
     usePhone(tester, const Size(420, 900));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.tap(find.byKey(const Key('menu_new_game')));
     await settleApp(tester);
     final confirm = find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+      of: find.byType(AlertDialog),
+      matching: find.byType(FilledButton),
+    );
     if (confirm.evaluate().isNotEmpty) {
       await tester.tap(confirm);
       await settleApp(tester);
@@ -59,12 +66,16 @@ void main() {
     expect(find.text('Pay the toll, or fight?'), findsOneWidget);
     expect(_inVignette('Slum Thug'), findsOneWidget);
 
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await settleApp(tester);
     expect(
-        find.textContaining('Payer le péage, ou vous battre'), findsOneWidget);
+      find.textContaining('Payer le péage, ou vous battre'),
+      findsOneWidget,
+    );
     expect(_inVignette('Voyou des bas-quartiers'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 10));

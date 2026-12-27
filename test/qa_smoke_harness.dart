@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -30,8 +31,15 @@ Future<void> loadSmokeFonts() => loadAppFonts();
 
 /// One thing to show.
 class SmokeCase {
-  const SmokeCase(this.name, this.widget,
-      {this.session, this.prepare, this.act, this.after, this.bare = false});
+  const SmokeCase(
+    this.name,
+    this.widget, {
+    this.session,
+    this.prepare,
+    this.act,
+    this.after,
+    this.bare = false,
+  });
 
   /// A short name, for the failure message and the picture's file.
   final String name;
@@ -64,17 +72,18 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 PlayerSession smokeSession() => PlayerSession.fromJson({
-      'raceId': 'human',
-      'professionId': 'warrior',
-      'ownedDiceIds': ['starter_die'],
-      'equippedDiceId': 'starter_die',
-    });
+  'raceId': 'human',
+  'professionId': 'warrior',
+  'ownedDiceIds': ['starter_die'],
+  'equippedDiceId': 'starter_die',
+});
 
 /// Runs [cases] on every size, in both languages. [overrides] go to the
 /// provider scope (a table or a record the widgets read).
@@ -104,45 +113,59 @@ Future<void> runSmoke(
 
   final holder = ValueNotifier<Widget>(const SizedBox.shrink());
   final boundary = GlobalKey();
-  await tester.pumpWidget(ProviderScope(
-    overrides: overrides,
-    child: RepaintBoundary(
-      key: boundary,
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: ValueListenableBuilder<Widget>(
-          valueListenable: holder,
-          builder: (_, widget, __) => widget,
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: overrides,
+      child: RepaintBoundary(
+        key: boundary,
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: ValueListenableBuilder<Widget>(
+            valueListenable: holder,
+            builder: (_, widget, __) => widget,
+          ),
         ),
       ),
     ),
-  ));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   container.read(playerSessionProvider);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
 
   for (final c in cases) {
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(c.session ?? smokeSession()));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(c.session ?? smokeSession()),
+    );
     if (c.prepare != null) await tester.runAsync(() => c.prepare!(container));
     for (final size in sizes) {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
         // A case that acts (builds, buys) starts every pass from its save.
         if (c.act != null) {
-          await tester.runAsync(() => container
-              .read(playerSessionProvider.notifier)
-              .loadSession(c.session ?? smokeSession()));
+          await tester.runAsync(
+            () => container
+                .read(playerSessionProvider.notifier)
+                .loadSession(c.session ?? smokeSession()),
+          );
         }
         final label =
             '${c.name} at ${size.width.toInt()} px ${french ? 'French' : 'English'}';
-        await tester.runAsync(() => container
-            .read(appLanguageProvider.notifier)
-            .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+        );
         // A sheet or dialog a case opened is closed before the next one.
         tester
             .state<NavigatorState>(find.byType(Navigator).first)
@@ -174,15 +197,18 @@ Future<void> runSmoke(
         }
         if (shots != null) {
           final image = await tester.runAsync(() async {
-            final object = boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final object =
+                boundary.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             return object.toImage();
           });
           final bytes = await tester.runAsync(
-              () => image!.toByteData(format: ui.ImageByteFormat.png));
+            () => image!.toByteData(format: ui.ImageByteFormat.png),
+          );
           Directory(shots).createSync(recursive: true);
-          File('$shots/${c.name}_${size.width.toInt()}_${french ? 'fr' : 'en'}.png')
-              .writeAsBytesSync(bytes!.buffer.asUint8List());
+          File(
+            '$shots/${c.name}_${size.width.toInt()}_${french ? 'fr' : 'en'}.png',
+          ).writeAsBytesSync(bytes!.buffer.asUint8List());
         }
         if (c.after != null) await c.after!(tester);
       }

@@ -7,6 +7,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/combat_settings_provider.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 import 'support/todays_fight_page.dart';
@@ -16,12 +17,19 @@ void main() {
   // The first tap on a die shows one line about its face (v2.10.269), once.
   testWidgets('the first tap on a die says what its face does', (tester) async {
     await tester.runAsync(loadAppFonts);
-    final run = climb152(7, race: 'voidkin', calling: 'rogue', events: 0)
-        .copyWith(floor: 2);
+    final run = climb152(
+      7,
+      race: 'voidkin',
+      calling: 'rogue',
+      events: 0,
+    ).copyWith(floor: 2);
     final rig = Rig152(tester, '/tmp/facetip', AppLanguage.en);
     rig.listen();
-    await rig
-        .boot({...runPrefs152(run)}, size: const Size(384, 832), fightSeed: 7);
+    await rig.boot(
+      {...runPrefs152(run)},
+      size: const Size(384, 832),
+      fightSeed: 7,
+    );
     await rig.openTower();
     await rig.tapKey('tower_fight', rounds: 14);
     await rig.settle(70);
@@ -30,11 +38,18 @@ void main() {
     await tester.tap(find.byType(Die3D).first);
     await rig.settle(20);
     expect(find.byKey(const Key('fight_face_tip')), findsOneWidget);
-    expect(find.textContaining('Deals'), findsOneWidget,
-        reason: 'what it does, from its numbers');
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(Die3D).first));
-    expect(container.read(faceTipSeenProvider), isTrue,
-        reason: 'shown once: never again');
+    expect(
+      find.textContaining('Deals'),
+      findsOneWidget,
+      reason: 'what it does, from its numbers',
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(Die3D).first),
+    );
+    expect(
+      container.read(faceTipSeenProvider),
+      isTrue,
+      reason: 'shown once: never again',
+    );
   });
 }

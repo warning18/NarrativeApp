@@ -13,84 +13,84 @@ import '../theme/icon_sizes.dart';
 /// A faction's icon (factions.json `icon`, see patronIconNames): a
 /// Material icon, since factions have no image of their own.
 IconData _patronIconFor(String name) => switch (name) {
-      'flag' => Icons.flag,
-      'brush' => Icons.brush,
-      'palette' => Icons.palette,
-      'landscape' => Icons.landscape,
-      'terrain' => Icons.terrain,
-      'hexagon' => Icons.hexagon,
-      'local_fire_department' => Icons.local_fire_department,
-      'whatshot' => Icons.whatshot,
-      'water_drop' => Icons.water_drop,
-      'menu_book' => Icons.menu_book,
-      'history_edu' => Icons.history_edu,
-      'auto_stories' => Icons.auto_stories,
-      'edit' => Icons.edit,
-      'fitness_center' => Icons.fitness_center,
-      'hardware' => Icons.hardware,
-      'waves' => Icons.waves,
-      'sailing' => Icons.sailing,
-      'anchor' => Icons.anchor,
-      'eco' => Icons.eco,
-      'spa' => Icons.spa,
-      'park' => Icons.park,
-      'local_florist' => Icons.local_florist,
-      'wb_sunny' => Icons.wb_sunny,
-      'light_mode' => Icons.light_mode,
-      'brightness_7' => Icons.brightness_7,
-      'dark_mode' => Icons.dark_mode,
-      'nightlight' => Icons.nightlight,
-      'bedtime' => Icons.bedtime,
-      'dangerous' => Icons.dangerous,
-      'shield' => Icons.shield,
-      'bolt' => Icons.bolt,
-      'star' => Icons.star,
-      'auto_awesome' => Icons.auto_awesome,
-      'pets' => Icons.pets,
-      'visibility' => Icons.visibility,
-      'diamond' => Icons.diamond,
-      'church' => Icons.church,
-      'castle' => Icons.castle,
-      'music_note' => Icons.music_note,
-      'notifications' => Icons.notifications,
-      'flare' => Icons.flare,
-      'key' => Icons.key,
-      'vpn_key' => Icons.vpn_key,
-      'lock' => Icons.lock,
-      'gavel' => Icons.gavel,
-      'balance' => Icons.balance,
-      'lightbulb' => Icons.lightbulb,
-      'emoji_objects' => Icons.emoji_objects,
-      'forest' => Icons.forest,
-      'grass' => Icons.grass,
-      'water' => Icons.water,
-      'construction' => Icons.construction,
-      'handyman' => Icons.handyman,
-      'healing' => Icons.healing,
-      'favorite' => Icons.favorite,
-      'handshake' => Icons.handshake,
-      'paid' => Icons.paid,
-      'remove_red_eye' => Icons.remove_red_eye,
-      'psychology' => Icons.psychology,
-      'flag_circle' => Icons.flag_circle,
-      'local_police' => Icons.local_police,
-      'security' => Icons.security,
-      'nights_stay' => Icons.nights_stay,
-      'cloud' => Icons.cloud,
-      'ac_unit' => Icons.ac_unit,
-      'back_hand' => Icons.back_hand,
-      'front_hand' => Icons.front_hand,
-      'pan_tool' => Icons.pan_tool,
-      _ => Icons.draw_outlined,
-    };
+  'flag' => Icons.flag,
+  'brush' => Icons.brush,
+  'palette' => Icons.palette,
+  'landscape' => Icons.landscape,
+  'terrain' => Icons.terrain,
+  'hexagon' => Icons.hexagon,
+  'local_fire_department' => Icons.local_fire_department,
+  'whatshot' => Icons.whatshot,
+  'water_drop' => Icons.water_drop,
+  'menu_book' => Icons.menu_book,
+  'history_edu' => Icons.history_edu,
+  'auto_stories' => Icons.auto_stories,
+  'edit' => Icons.edit,
+  'fitness_center' => Icons.fitness_center,
+  'hardware' => Icons.hardware,
+  'waves' => Icons.waves,
+  'sailing' => Icons.sailing,
+  'anchor' => Icons.anchor,
+  'eco' => Icons.eco,
+  'spa' => Icons.spa,
+  'park' => Icons.park,
+  'local_florist' => Icons.local_florist,
+  'wb_sunny' => Icons.wb_sunny,
+  'light_mode' => Icons.light_mode,
+  'brightness_7' => Icons.brightness_7,
+  'dark_mode' => Icons.dark_mode,
+  'nightlight' => Icons.nightlight,
+  'bedtime' => Icons.bedtime,
+  'dangerous' => Icons.dangerous,
+  'shield' => Icons.shield,
+  'bolt' => Icons.bolt,
+  'star' => Icons.star,
+  'auto_awesome' => Icons.auto_awesome,
+  'pets' => Icons.pets,
+  'visibility' => Icons.visibility,
+  'diamond' => Icons.diamond,
+  'church' => Icons.church,
+  'castle' => Icons.castle,
+  'music_note' => Icons.music_note,
+  'notifications' => Icons.notifications,
+  'flare' => Icons.flare,
+  'key' => Icons.key,
+  'vpn_key' => Icons.vpn_key,
+  'lock' => Icons.lock,
+  'gavel' => Icons.gavel,
+  'balance' => Icons.balance,
+  'lightbulb' => Icons.lightbulb,
+  'emoji_objects' => Icons.emoji_objects,
+  'forest' => Icons.forest,
+  'grass' => Icons.grass,
+  'water' => Icons.water,
+  'construction' => Icons.construction,
+  'handyman' => Icons.handyman,
+  'healing' => Icons.healing,
+  'favorite' => Icons.favorite,
+  'handshake' => Icons.handshake,
+  'paid' => Icons.paid,
+  'remove_red_eye' => Icons.remove_red_eye,
+  'psychology' => Icons.psychology,
+  'flag_circle' => Icons.flag_circle,
+  'local_police' => Icons.local_police,
+  'security' => Icons.security,
+  'nights_stay' => Icons.nights_stay,
+  'cloud' => Icons.cloud,
+  'ac_unit' => Icons.ac_unit,
+  'back_hand' => Icons.back_hand,
+  'front_hand' => Icons.front_hand,
+  'pan_tool' => Icons.pan_tool,
+  _ => Icons.draw_outlined,
+};
 
 /// The color a rarity is shown in, readable on light and dark alike.
 Color signRarityColor(SignRarity rarity) => switch (rarity) {
-      SignRarity.common => Palette.stone57,
-      SignRarity.rare => const Color(0xFF3A7BD5),
-      SignRarity.epic => const Color(0xFF9B51E0),
-      SignRarity.heroic => const Color(0xFFE08A1E),
-    };
+  SignRarity.common => Palette.stone57,
+  SignRarity.rare => const Color(0xFF3A7BD5),
+  SignRarity.epic => const Color(0xFF9B51E0),
+  SignRarity.heroic => const Color(0xFFE08A1E),
+};
 
 /// A patron's mark: the sign off the top of their pixel banner (the same
 /// cloth the Clans screen and the throne room hang), on a dark tile edged in
@@ -123,28 +123,33 @@ class PatronEmblem extends StatelessWidget {
         child: SizedBox(
           width: size - 3,
           height: size - 3,
-          child: Stack(children: [
-            Positioned(
-              left: -_sign.left * k,
-              top: -_sign.top * k,
-              width: pixelBannerSize.width * k,
-              height: pixelBannerSize.height * k,
-              child: Image.asset(
-                'assets/visuals/banners/$banner.png',
-                fit: BoxFit.fill,
-                filterQuality:
-                    k >= 1 ? FilterQuality.none : FilterQuality.medium,
-                isAntiAlias: false,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          child: Stack(
+            children: [
+              Positioned(
+                left: -_sign.left * k,
+                top: -_sign.top * k,
+                width: pixelBannerSize.width * k,
+                height: pixelBannerSize.height * k,
+                child: Image.asset(
+                  'assets/visuals/banners/$banner.png',
+                  fit: BoxFit.fill,
+                  filterQuality: k >= 1
+                      ? FilterQuality.none
+                      : FilterQuality.medium,
+                  isAntiAlias: false,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       );
       if (dimmed) {
         cloth = ColorFiltered(
-          colorFilter:
-              const ColorFilter.mode(Palette.neutral, BlendMode.saturation),
+          colorFilter: const ColorFilter.mode(
+            Palette.neutral,
+            BlendMode.saturation,
+          ),
           child: cloth,
         );
       }
@@ -171,8 +176,11 @@ class PatronEmblem extends StatelessWidget {
         ),
         border: Border.all(color: color.withValues(alpha: 0.9), width: 1.5),
       ),
-      child: Icon(_patronIconFor(patron?.icon ?? ''),
-          size: size * 0.55, color: Colors.white),
+      child: Icon(
+        _patronIconFor(patron?.icon ?? ''),
+        size: size * 0.55,
+        color: Colors.white,
+      ),
     );
   }
 }
@@ -209,8 +217,11 @@ class SignRarityChip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style:
-            TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: color),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
+        ),
       ),
     );
   }
@@ -249,7 +260,8 @@ class SignEffectText extends StatelessWidget {
           Text(
             line,
             style: theme.textTheme.bodySmall?.copyWith(
-                color: muted ? theme.colorScheme.onSurfaceVariant : null),
+              color: muted ? theme.colorScheme.onSurfaceVariant : null,
+            ),
           ),
         if (showPact)
           Padding(
@@ -257,7 +269,9 @@ class SignEffectText extends StatelessWidget {
             child: Text(
               pactCurseText(pact, language, fights: pactFightsLeft),
               style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error, fontWeight: FontWeight.w600),
+                color: theme.colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
       ],
@@ -277,23 +291,36 @@ class SignsSection extends ConsumerWidget {
   final bool header;
 
   Future<void> _raise(
-      BuildContext context, WidgetRef ref, HeldSign held, SignDef sign) async {
+    BuildContext context,
+    WidgetRef ref,
+    HeldSign held,
+    SignDef sign,
+  ) async {
     final lang = ref.read(appLanguageProvider);
     final name = sign.nameFor(lang);
     if (held.level >= maxSignLevel) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content:
-              Text(trFor(lang, 'titan_blood_max').replaceAll('{name}', name))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            trFor(lang, 'titan_blood_max').replaceAll('{name}', name),
+          ),
+        ),
+      );
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.water_drop, color: Palette.red41),
-        title: Text(trFor(lang, 'titan_blood_confirm_title')
-            .replaceAll('{name}', name)),
-        content: Text(trFor(lang, 'titan_blood_confirm_body')
-            .replaceAll('{n}', '${held.level + 1}')),
+        title: Text(
+          trFor(lang, 'titan_blood_confirm_title').replaceAll('{name}', name),
+        ),
+        content: Text(
+          trFor(
+            lang,
+            'titan_blood_confirm_body',
+          ).replaceAll('{n}', '${held.level + 1}'),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -338,7 +365,10 @@ class SignsSection extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               PatronEmblem(
-                  patron: patrons[sign.patronId], size: 32, dimmed: silent),
+                patron: patrons[sign.patronId],
+                size: 32,
+                dimmed: silent,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -352,12 +382,16 @@ class SignsSection extends ConsumerWidget {
                         Text(
                           sign.nameFor(lang),
                           style: theme.textTheme.titleSmall?.copyWith(
-                              color: silent
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : null),
+                            color: silent
+                                ? theme.colorScheme.onSurfaceVariant
+                                : null,
+                          ),
                         ),
                         SignRarityChip(
-                            rarity: h.rarity, level: h.level, language: lang),
+                          rarity: h.rarity,
+                          level: h.level,
+                          language: lang,
+                        ),
                       ],
                     ),
                     SignEffectText(
@@ -371,8 +405,9 @@ class SignsSection extends ConsumerWidget {
                     if (silent)
                       Text(
                         trFor(lang, 'sign_vow_silent'),
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: theme.colorScheme.error),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.error,
+                        ),
                       ),
                   ],
                 ),
@@ -384,13 +419,15 @@ class SignsSection extends ConsumerWidget {
     }
 
     Widget label(String text) => Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 2),
-          child: Text(
-            text.toUpperCase(),
-            style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant, letterSpacing: 1),
-          ),
-        );
+      padding: const EdgeInsets.only(top: 8, bottom: 2),
+      child: Text(
+        text.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+          letterSpacing: 1,
+        ),
+      ),
+    );
 
     final bySlot = <SignSlot, List<HeldSign>>{};
     for (final h in held) {
@@ -404,20 +441,27 @@ class SignsSection extends ConsumerWidget {
           children: [
             Expanded(
               child: header
-                  ? Text(tr(ref, 'signs_section'),
-                      style: theme.textTheme.titleSmall)
+                  ? Text(
+                      tr(ref, 'signs_section'),
+                      style: theme.textTheme.titleSmall,
+                    )
                   : const SizedBox.shrink(),
             ),
             if (session.titanBlood > 0)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.water_drop,
-                      size: IconSize.s16, color: Palette.red41),
+                  const Icon(
+                    Icons.water_drop,
+                    size: IconSize.s16,
+                    color: Palette.red41,
+                  ),
                   const SizedBox(width: 2),
                   Text(
-                    tr(ref, 'titan_blood_label')
-                        .replaceAll('{n}', '${session.titanBlood}'),
+                    tr(
+                      ref,
+                      'titan_blood_label',
+                    ).replaceAll('{n}', '${session.titanBlood}'),
                     key: const Key('titan_blood_count'),
                     style: theme.textTheme.labelMedium,
                   ),
@@ -428,14 +472,18 @@ class SignsSection extends ConsumerWidget {
         if (session.titanBlood > 0)
           Text(
             tr(ref, held.isEmpty ? 'titan_blood_no_sign' : 'titan_blood_hint'),
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         const SizedBox(height: 4),
         if (held.isEmpty)
-          Text(tr(ref, 'signs_none'),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            tr(ref, 'signs_none'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         for (final slot in [
           SignSlot.strike,
           SignSlot.guard,

@@ -10,6 +10,7 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -85,8 +86,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('ROAD'), findsOneWidget);
-    final taken =
-        node.choices.firstWhere((c) => find.text(c.text).evaluate().isNotEmpty);
+    final taken = node.choices.firstWhere(
+      (c) => find.text(c.text).evaluate().isNotEmpty,
+    );
     await tester.ensureVisible(find.byKey(const ValueKey('journey_go')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('journey_go')));
@@ -100,10 +102,12 @@ void main() {
     final cityWalk = find.byKey(const ValueKey('journey_city_walk_skip'));
     final skip = find.byKey(const ValueKey('journey_road_skip'));
     expect(cityWalk, findsOneWidget, reason: 'the party walks there first');
-    for (var i = 0;
-        i < 120 &&
-            find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 120 &&
+          find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
+      i++
+    ) {
       if (cityWalk.evaluate().isNotEmpty) {
         await tester.tap(cityWalk);
       } else if (skip.evaluate().isNotEmpty) {
@@ -124,17 +128,21 @@ void main() {
       // A written scene plays over its own band (v1.437); today's chain
       // keeps the map, with "Detour" on it.
       expect(
-          find.text('Detour').evaluate().length +
-              find.byKey(const Key('journey_detour_scene')).evaluate().length,
-          1);
+        find.text('Detour').evaluate().length +
+            find.byKey(const Key('journey_detour_scene')).evaluate().length,
+        1,
+      );
       for (final choice in after.activeExcursionNode!.choices) {
         if (choice.isHiddenFor(container.read(playerSessionProvider).flags)) {
           continue;
         }
         // A payment the purse can't make shows locked, its text followed
         // by why (v1.189).
-        expect(find.textContaining(choice.text), findsWidgets,
-            reason: choice.text);
+        expect(
+          find.textContaining(choice.text),
+          findsWidgets,
+          reason: choice.text,
+        );
       }
     } else {
       expect(after.currentNodeId, taken.nextId);

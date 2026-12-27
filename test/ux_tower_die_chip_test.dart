@@ -13,41 +13,53 @@ import 'support/fonts.dart';
 import 'support/tower_screens_152.dart';
 
 void main() {
-  testWidgets('no die chip under the hero; a tap on a face reads it',
-      (tester) async {
+  testWidgets('no die chip under the hero; a tap on a face reads it', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     final rig = Rig152(tester, '/tmp/ux_die_chip', AppLanguage.en);
     rig.listen();
-    await rig.boot(runPrefs152(climb152(5)),
-        size: const Size(412, 892), fightSeed: 7);
+    await rig.boot(
+      runPrefs152(climb152(5)),
+      size: const Size(412, 892),
+      fightSeed: 7,
+    );
     await rig.openTower();
     await rig.settle(30);
     await tester.tap(find.byKey(const Key('tower_fight')));
     await rig.settle(40);
     await rig.settle(40);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 1500)));
+      () => Future<void>.delayed(const Duration(milliseconds: 1500)),
+    );
     await rig.settle(30);
-    expect(find.byKey(const Key('tower_die_chip_player')), findsNothing,
-        reason: 'the hero panel carries no die chip');
+    expect(
+      find.byKey(const Key('tower_die_chip_player')),
+      findsNothing,
+      reason: 'the hero panel carries no die chip',
+    );
     expect(find.text('Lucky Die · d6'), findsNothing);
     await tester.tap(find.text('Roll Dice'));
     await rig.settle(40);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 2500)));
+      () => Future<void>.delayed(const Duration(milliseconds: 2500)),
+    );
     await rig.settle(40);
     await tester.longPress(find.byKey(const Key('die_tile_player')));
     await rig.settle(30);
     expect(anySheet, findsWidgets);
     expect(find.text('Every face of this die'), findsOneWidget);
-    final faces = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('die_sheet_face_'));
+    final faces = find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('die_sheet_face_'),
+    );
     expect(faces, findsWidgets);
     // Tap another face: the header turns to it.
     String header() => tester
         .widgetList<Text>(
-            find.descendant(of: anySheet, matching: find.byType(Text)))
+          find.descendant(of: anySheet, matching: find.byType(Text)),
+        )
         .map((t) => t.data ?? '')
         .join('|');
     final before = header();
@@ -55,8 +67,11 @@ void main() {
     await tester.ensureVisible(other);
     await tester.tap(other);
     await rig.settle(10);
-    expect(header(), isNot(before),
-        reason: 'the sheet now reads the face that was tapped');
+    expect(
+      header(),
+      isNot(before),
+      reason: 'the sheet now reads the face that was tapped',
+    );
     // A legend chip opens the glossary pop-in: the effect's general rule.
     await tester.ensureVisible(find.byKey(const Key('face_legend_poison')));
     await tester.pump();

@@ -9,11 +9,15 @@ void main() {
     final long = journeyWalkDuration(400, place: true);
     expect(short, const Duration(milliseconds: 1500));
     expect(long, greaterThan(short));
-    expect(journeyWalkDuration(5000, place: true),
-        const Duration(milliseconds: 4200));
+    expect(
+      journeyWalkDuration(5000, place: true),
+      const Duration(milliseconds: 4200),
+    );
     // Not in a place: the short walk it was.
-    expect(journeyWalkDuration(400, place: false),
-        const Duration(milliseconds: 950));
+    expect(
+      journeyWalkDuration(400, place: false),
+      const Duration(milliseconds: 950),
+    );
   });
 
   test('the city zooms in on the walk, holds, and is back at the end', () {

@@ -46,9 +46,10 @@ bool rollFightElite({
   ];
   final doctrine = lesson || noDoctrine
       ? null
-      : doctrineForFight(factions: factions, isBoss: [
-          for (final e in enemies) isBossEnemy(e.key, e.value),
-        ]);
+      : doctrineForFight(
+          factions: factions,
+          isBoss: [for (final e in enemies) isBossEnemy(e.key, e.value)],
+        );
   final affixes = lesson
       ? [for (final _ in enemies) <EnemyAffix>[]]
       : rollEncounterAffixes(

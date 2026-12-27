@@ -89,22 +89,27 @@ void main() {
         ],
       });
 
-  FaceSkillOption option(String id, String name, FaceChange change,
-          {bool allowed = true, String limit = ''}) =>
-      FaceSkillOption(
-        id: id,
-        name: name,
-        icon: Icons.bolt,
-        iconColour: Colors.red,
-        rarityLabel: 'Rare',
-        rarityColour: Colors.blue,
-        change: change,
-        limitLine: limit,
-        allowed: allowed,
-      );
+  FaceSkillOption option(
+    String id,
+    String name,
+    FaceChange change, {
+    bool allowed = true,
+    String limit = '',
+  }) => FaceSkillOption(
+    id: id,
+    name: name,
+    icon: Icons.bolt,
+    iconColour: Colors.red,
+    rarityLabel: 'Rare',
+    rarityColour: Colors.blue,
+    change: change,
+    limitLine: limit,
+    allowed: allowed,
+  );
 
-  testWidgets('the character widgets read on a phone, EN and FR',
-      (tester) async {
+  testWidgets('the character widgets read on a phone, EN and FR', (
+    tester,
+  ) async {
     await runSmoke(
       tester,
       [
@@ -117,10 +122,12 @@ void main() {
         SmokeCase(
           'clan_card_dominion_nemesis',
           const ClanDetailsCard(
-              factionId: 'dominion',
-              greeting: 'You walk a long way for a coin.'),
-          session: withPolitics(const PoliticsState(
-              nemesis: 'dominion', power: {'dominion': 80})),
+            factionId: 'dominion',
+            greeting: 'You walk a long way for a coin.',
+          ),
+          session: withPolitics(
+            const PoliticsState(nemesis: 'dominion', power: {'dominion': 80}),
+          ),
           prepare: _loadClans,
         ),
         SmokeCase(
@@ -140,12 +147,21 @@ void main() {
           ClanRadarChart(factionId: 'vigil', color: Colors.indigo),
           prepare: _loadClans,
         ),
-        const SmokeCase('clan_compass_card', ClanCompassCard(),
-            prepare: _loadClans),
-        SmokeCase('stat_pick_rare', const StatPickPicker(),
-            session: pickOffer(SignRarity.rare, 2)),
-        SmokeCase('stat_pick_heroic', const StatPickPicker(),
-            session: pickOffer(SignRarity.heroic, 4)),
+        const SmokeCase(
+          'clan_compass_card',
+          ClanCompassCard(),
+          prepare: _loadClans,
+        ),
+        SmokeCase(
+          'stat_pick_rare',
+          const StatPickPicker(),
+          session: pickOffer(SignRarity.rare, 2),
+        ),
+        SmokeCase(
+          'stat_pick_heroic',
+          const StatPickPicker(),
+          session: pickOffer(SignRarity.heroic, 4),
+        ),
         SmokeCase(
           'level_signpost',
           Consumer(
@@ -163,30 +179,36 @@ void main() {
             currentId: 'b',
             options: [
               option(
-                  'a',
-                  'Frappe du bouclier de la garde du port',
-                  const FaceChange(
-                      before: 'Attack 5',
-                      after: 'Attack 7 · Water',
-                      kind: FaceChangeKind.gain,
-                      delta: 2)),
+                'a',
+                'Frappe du bouclier de la garde du port',
+                const FaceChange(
+                  before: 'Attack 5',
+                  after: 'Attack 7 · Water',
+                  kind: FaceChangeKind.gain,
+                  delta: 2,
+                ),
+              ),
               option(
-                  'b',
-                  'Skill b',
-                  const FaceChange(
-                      before: 'Attack 5',
-                      after: 'Mana +2 · Light',
-                      kind: FaceChangeKind.kind)),
+                'b',
+                'Skill b',
+                const FaceChange(
+                  before: 'Attack 5',
+                  after: 'Mana +2 · Light',
+                  kind: FaceChangeKind.kind,
+                ),
+              ),
               option(
-                  'c',
-                  'Skill c',
-                  const FaceChange(
-                      before: 'Attack 5',
-                      after: 'Attack 12 · Fire',
-                      kind: FaceChangeKind.gain,
-                      delta: 7),
-                  allowed: false,
-                  limit: 'already on 1 faces of this die'),
+                'c',
+                'Skill c',
+                const FaceChange(
+                  before: 'Attack 5',
+                  after: 'Attack 12 · Fire',
+                  kind: FaceChangeKind.gain,
+                  delta: 7,
+                ),
+                allowed: false,
+                limit: 'already on 1 faces of this die',
+              ),
             ],
             onSet: (_) {},
             onClear: () {},
@@ -239,11 +261,13 @@ void main() {
       overrides: [
         trainingPathsProvider.overrideWith((ref) async => paths),
         nextChapterLevelAdviceProvider.overrideWithValue(
-            const ChapterLevelAdvice(
-                chapter: 4,
-                recommendedLevel: 9,
-                playerLevel: 6,
-                note: 'The Shroud Road is no place for a party of six.')),
+          const ChapterLevelAdvice(
+            chapter: 4,
+            recommendedLevel: 9,
+            playerLevel: 6,
+            note: 'The Shroud Road is no place for a party of six.',
+          ),
+        ),
       ],
     );
   }, timeout: const Timeout(Duration(minutes: 10)));

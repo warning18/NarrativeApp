@@ -16,6 +16,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/forge_sheet.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -63,30 +64,40 @@ Future<ProviderContainer> _open(
   mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(400, 800));
-  await tester.pumpWidget(ProviderScope(
-    child: MaterialApp(
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
-        child: child!,
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+          child: child!,
+        ),
+        home: const Scaffold(body: ForgeSheetView(shopId: 'hammersmith_forge')),
       ),
-      home: const Scaffold(body: ForgeSheetView(shopId: 'hammersmith_forge')),
     ),
-  ));
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  );
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   container.read(playerSessionProvider);
   await _settle(tester);
   await tester.runAsync(
-      () => container.read(appLanguageProvider.notifier).setLanguage(language));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': race,
-        'professionId': 'warrior',
-        'gold': gold,
-        'inventoryItemIds': [for (var i = 0; i < ore; i++) 'material_iron_ore'],
-        ...extra,
-      })));
+    () => container.read(appLanguageProvider.notifier).setLanguage(language),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': race,
+            'professionId': 'warrior',
+            'gold': gold,
+            'inventoryItemIds': [
+              for (var i = 0; i < ore; i++) 'material_iron_ore',
+            ],
+            ...extra,
+          }),
+        ),
+  );
   await _settle(tester);
   return container;
 }
@@ -98,12 +109,16 @@ void main() {
   });
   tearDown(() => forgeRandomForTest = null);
 
-  testWidgets('a tab for each slot, a dot where something can be forged',
-      (tester) async {
+  testWidgets('a tab for each slot, a dot where something can be forged', (
+    tester,
+  ) async {
     await _open(tester);
     for (final slot in ['Head', 'Top', 'Bottom', 'Foot']) {
-      expect(find.byKey(ValueKey('forge_tab_$slot')), findsOneWidget,
-          reason: slot);
+      expect(
+        find.byKey(ValueKey('forge_tab_$slot')),
+        findsOneWidget,
+        reason: slot,
+      );
     }
     // Three ore and 112 gold: the cap (2 ore) and the boots (3) can be
     // forged, the coat (5) and the greaves (4) cannot.
@@ -113,34 +128,46 @@ void main() {
     expect(find.byKey(const ValueKey('forge_tab_dot_Bottom')), findsNothing);
     // The sheet opens on the first tab with something to forge.
     expect(
-        find.byKey(const ValueKey('forge_card_helm_iron_cap')), findsOneWidget);
+      find.byKey(const ValueKey('forge_card_helm_iron_cap')),
+      findsOneWidget,
+    );
     expect(
-        find.byKey(const ValueKey('forge_card_boots_iron_shod')), findsNothing);
+      find.byKey(const ValueKey('forge_card_boots_iron_shod')),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const ValueKey('forge_tab_Foot')));
     await tester.pump();
-    expect(find.byKey(const ValueKey('forge_card_boots_iron_shod')),
-        findsOneWidget);
     expect(
-        find.byKey(const ValueKey('forge_card_helm_iron_cap')), findsNothing);
+      find.byKey(const ValueKey('forge_card_boots_iron_shod')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('forge_card_helm_iron_cap')),
+      findsNothing,
+    );
   });
 
-  testWidgets('a piece that cannot be forged says what it lacks on its button',
-      (tester) async {
-    await _open(tester);
-    await tester.tap(find.byKey(const ValueKey('forge_tab_Bottom')));
-    await tester.pump();
-    final button = find.byKey(const ValueKey('forge_go_greaves_iron'));
-    expect(button, findsOneWidget);
-    expect(
+  testWidgets(
+    'a piece that cannot be forged says what it lacks on its button',
+    (tester) async {
+      await _open(tester);
+      await tester.tap(find.byKey(const ValueKey('forge_tab_Bottom')));
+      await tester.pump();
+      final button = find.byKey(const ValueKey('forge_go_greaves_iron'));
+      expect(button, findsOneWidget);
+      expect(
         find.descendant(of: button, matching: find.text('Short of 1 iron ore')),
-        findsOneWidget);
-    expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
-    // What it has and needs, said plainly.
-    expect(find.textContaining('Iron Ore have 3 · need 4'), findsOneWidget);
-  });
+        findsOneWidget,
+      );
+      expect(tester.widget<ButtonStyleButton>(button).onPressed, isNull);
+      // What it has and needs, said plainly.
+      expect(find.textContaining('Iron Ore have 3 · need 4'), findsOneWidget);
+    },
+  );
 
-  testWidgets('the roll is one line; its odds and modifiers are behind a tap',
-      (tester) async {
+  testWidgets('the roll is one line; its odds and modifiers are behind a tap', (
+    tester,
+  ) async {
     await _open(tester);
     expect(find.text('Roll d20 + 2'), findsOneWidget);
     expect(find.byKey(const Key('forge_odds')), findsNothing);
@@ -171,15 +198,17 @@ void main() {
 
   testWidgets('Dagny speaks first, in one line', (tester) async {
     await _open(tester);
-    final line =
-        tester.widget<Text>(find.byKey(const Key('forge_keeper_line'))).data!;
+    final line = tester
+        .widget<Text>(find.byKey(const Key('forge_keeper_line')))
+        .data!;
     expect(line, contains('Too heavy for the Weaponsmith, so it came to me.'));
     expect(line, contains('Dagny'));
     expect(line, isNot(contains('Lift it')));
   });
 
-  testWidgets('forging plays the four beats and the piece is in the pack',
-      (tester) async {
+  testWidgets('forging plays the four beats and the piece is in the pack', (
+    tester,
+  ) async {
     // 13 + the dwarf's 2 = 15: Fine.
     forgeRandomForTest = () => _Face(13);
     final container = await _open(tester);
@@ -188,7 +217,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('forge_go_boots_iron_shod')));
     await tester.pump();
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     // Beat 1: the strike, the d20 cast.
     expect(find.byKey(const Key('forge_moment')), findsOneWidget);
@@ -202,15 +232,19 @@ void main() {
     // Beat 3: the tier is read.
     await tester.pump(const Duration(milliseconds: 1500));
     expect(find.byKey(const ValueKey('forge_beat_tier')), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('forge_tier_word'))).data,
-        'FINE');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('forge_tier_word'))).data,
+      'FINE',
+    );
     expect(find.text('15–19 · +1 to the main number'), findsOneWidget);
     // Beat 4: the piece, before and after.
     await tester.pump(const Duration(milliseconds: 1600));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('forge_beat_piece')), findsOneWidget);
-    expect(tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
-        'Fine Iron-Shod Boots');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
+      'Fine Iron-Shod Boots',
+    );
     expect(find.textContaining('Spent: 3 iron ore · 60 gold'), findsOneWidget);
     await _takeIt(tester);
     expect(find.byKey(const Key('forge_moment')), findsNothing);
@@ -228,39 +262,47 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('forge_go_boots_iron_shod')));
     await tester.pump();
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const ValueKey('forge_beat_piece')), findsNothing);
     await tester.tap(find.byKey(const Key('forge_moment')));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('forge_beat_piece')), findsOneWidget);
     // 3 + 2 = 5: Sound, the piece as listed.
-    expect(tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
-        'Iron-Shod Boots');
-    await _takeIt(tester);
-  });
-
-  testWidgets('with reduced motion only the last beat shows, the roll written',
-      (tester) async {
-    forgeRandomForTest = () => _Face(13);
-    await _open(tester, reduced: true);
-    await tester.tap(find.byKey(const ValueKey('forge_tab_Foot')));
-    await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('forge_go_boots_iron_shod')));
-    await tester.pump();
-    await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const ValueKey('forge_beat_landing')), findsNothing);
-    expect(find.byKey(const ValueKey('forge_beat_piece')), findsOneWidget);
     expect(
-        tester.widget<Text>(find.byKey(const Key('forge_roll_written'))).data,
-        '13 + 2 = 15, Fine');
+      tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
+      'Iron-Shod Boots',
+    );
     await _takeIt(tester);
   });
 
-  testWidgets('Forge another forges again while the pack allows it',
-      (tester) async {
+  testWidgets(
+    'with reduced motion only the last beat shows, the roll written',
+    (tester) async {
+      forgeRandomForTest = () => _Face(13);
+      await _open(tester, reduced: true);
+      await tester.tap(find.byKey(const ValueKey('forge_tab_Foot')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('forge_go_boots_iron_shod')));
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const ValueKey('forge_beat_landing')), findsNothing);
+      expect(find.byKey(const ValueKey('forge_beat_piece')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('forge_roll_written'))).data,
+        '13 + 2 = 15, Fine',
+      );
+      await _takeIt(tester);
+    },
+  );
+
+  testWidgets('Forge another forges again while the pack allows it', (
+    tester,
+  ) async {
     forgeRandomForTest = () => _Face(10);
     final container = await _open(tester, ore: 4, gold: 200, reduced: true);
     await tester.tap(find.byKey(const ValueKey('forge_tab_Head')));
@@ -268,30 +310,34 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('forge_go_helm_iron_cap')));
     await tester.pump();
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('forge_another')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     // Four ore, two caps of 2 each: both forged, and then no more.
     expect(find.byKey(const Key('forge_moment')), findsOneWidget);
     expect(
-        tester
-            .widget<OutlinedButton>(find.byKey(const Key('forge_another')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<OutlinedButton>(find.byKey(const Key('forge_another')))
+          .onPressed,
+      isNull,
+    );
     await _takeIt(tester);
     expect(
-        container
-            .read(playerSessionProvider)
-            .inventoryItemIds
-            .where((i) => i == 'helm_iron_cap')
-            .length,
-        2);
+      container
+          .read(playerSessionProvider)
+          .inventoryItemIds
+          .where((i) => i == 'helm_iron_cap')
+          .length,
+      2,
+    );
   });
 
   test('the new strings exist in both languages', () {
@@ -346,12 +392,14 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('forge_go_boots_iron_shod')));
       await tester.pump();
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    testWidgets('it offers a reroll; a charge rolls the forge again',
-        (tester) async {
+    testWidgets('it offers a reroll; a charge rolls the forge again', (
+      tester,
+    ) async {
       // 1 + 2 = 3: Flawed; the hut's roll, 18 + 2 = 20: Masterwork.
       forgeRandomForTest = () => _Faces([1, 18]);
       final container = await _open(tester, extra: hut);
@@ -363,16 +411,18 @@ void main() {
       await tester.tap(find.byKey(const Key('forge_moment')));
       await tester.pump(const Duration(milliseconds: 300));
       expect(
-          tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
-          'Masterwork Iron-Shod Boots');
+        tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
+        'Masterwork Iron-Shod Boots',
+      );
       await _takeIt(tester);
       final session = container.read(playerSessionProvider);
       expect(session.rerollCharges, 0);
       expect(session.inventoryItemIds, contains('boots_iron_shod@masterwork'));
     });
 
-    testWidgets('letting it stand keeps the flawed piece and the charge',
-        (tester) async {
+    testWidgets('letting it stand keeps the flawed piece and the charge', (
+      tester,
+    ) async {
       forgeRandomForTest = () => _Faces([1, 18]);
       final container = await _open(tester, extra: hut);
       await forgeBoots(tester);
@@ -382,8 +432,9 @@ void main() {
       await tester.tap(find.byKey(const Key('forge_moment')));
       await tester.pump(const Duration(milliseconds: 300));
       expect(
-          tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
-          'Flawed Iron-Shod Boots');
+        tester.widget<Text>(find.byKey(const Key('forge_piece_name'))).data,
+        'Flawed Iron-Shod Boots',
+      );
       await _takeIt(tester);
       final session = container.read(playerSessionProvider);
       expect(session.rerollCharges, 1);

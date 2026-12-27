@@ -45,11 +45,12 @@ void main() {
   final shotKey = GlobalKey();
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-      seed: seed,
-      data: data,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: towerStretchWeatherRules);
+    seed: seed,
+    data: data,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: towerStretchWeatherRules,
+  );
   TowerRun at(TowerRun r, int f) =>
       r.copyWith(floor: f, status: TowerStatus.climbing);
 
@@ -61,7 +62,7 @@ void main() {
           when sp.isNotEmpty &&
               sp.first.storm != null &&
               towerEventKindOf(at(start(s), 2)) == null)
-        s
+        s,
   ].first;
   final inNext = [
     for (var s = 1; s < 600; s++)
@@ -70,7 +71,7 @@ void main() {
               sp.first.storm == null &&
               sp[1].storm != null &&
               towerEventKindOf(at(start(s), 2)) == null)
-        s
+        s,
   ].first;
   final guardian = towerSkiesAhead(at(start(inThis), 2)).first.storm!.floor;
 
@@ -90,20 +91,27 @@ void main() {
       usePhone(tester, const Size(360, 640));
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: c,
           child: RepaintBoundary(
-              key: shotKey,
-              child: const MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  home: TowerFloorScreen()))));
+            key: shotKey,
+            child: const MaterialApp(
+              debugShowCheckedModeBanner: false,
+              home: TowerFloorScreen(),
+            ),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 30, realMs: 30);
       // The floor's sheet up (its intro done): its main button or its box.
-      for (var i = 0;
-          i < 120 &&
-              find.byKey(const Key('tower_fight')).evaluate().isEmpty &&
-              find.byKey(const Key('tower_sky_box')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 120 &&
+            find.byKey(const Key('tower_fight')).evaluate().isEmpty &&
+            find.byKey(const Key('tower_sky_box')).evaluate().isEmpty;
+        i++
+      ) {
         await settleRounds(tester, rounds: 2, realMs: 30);
       }
       if (find.text('Compris').evaluate().isNotEmpty) {
@@ -112,8 +120,9 @@ void main() {
       }
       if (shots != null) {
         await tester.runAsync(() async {
-          final b = shotKey.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
+          final b =
+              shotKey.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/storm-$name.png')
@@ -122,13 +131,18 @@ void main() {
         });
       }
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('tower_sky_storm')),
-          line ? findsOneWidget : findsNothing);
-      expect(find.byKey(const Key('tower_ladder_sky_storm')),
-          mark ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const Key('tower_sky_storm')),
+        line ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const Key('tower_ladder_sky_storm')),
+        mark ? findsOneWidget : findsNothing,
+      );
       if (line) {
-        final words =
-            tester.widget<Text>(find.byKey(const Key('tower_sky_storm'))).data!;
+        final words = tester
+            .widget<Text>(find.byKey(const Key('tower_sky_storm')))
+            .data!;
         expect(words, contains('${towerSkiesAhead(run).first.storm!.floor}'));
         expect(words, isNot(contains('{')));
       }
@@ -142,9 +156,13 @@ void main() {
       }
       final nextSky = find.byKey(const Key('tower_ladder_sky_next'));
       if (storm.evaluate().isNotEmpty && nextSky.evaluate().isNotEmpty) {
-        expect(tester.getRect(storm).overlaps(tester.getRect(nextSky)), isFalse,
-            reason: 'storm ${tester.getRect(storm)} next '
-                '${tester.getRect(nextSky)}');
+        expect(
+          tester.getRect(storm).overlaps(tester.getRect(nextSky)),
+          isFalse,
+          reason:
+              'storm ${tester.getRect(storm)} next '
+              '${tester.getRect(nextSky)}',
+        );
       }
       // The floor's main button is still on screen.
       final fight = find.byKey(const Key('tower_fight'));
@@ -162,19 +180,27 @@ void main() {
     expect(towerStormSignFloor(at(run, guardian)), isNull);
   });
 
-  testWidgets('the box says the storm on the guardian\'s own floor too',
-      (tester) async {
+  testWidgets('the box says the storm on the guardian\'s own floor too', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
     usePhone(tester, const Size(360, 640));
     for (final f in [2, guardian]) {
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: ValueKey(f),
           child: MaterialApp(
-              home: Scaffold(body: TowerSkyBox(run: at(start(inThis), f))))));
+            home: Scaffold(body: TowerSkyBox(run: at(start(inThis), f))),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 6, realMs: 30);
-      expect(find.byKey(const Key('tower_sky_storm')), findsOneWidget,
-          reason: 'floor $f');
+      expect(
+        find.byKey(const Key('tower_sky_storm')),
+        findsOneWidget,
+        reason: 'floor $f',
+      );
     }
   });
 
@@ -187,20 +213,28 @@ void main() {
         (6, 6),
         (10, 12),
         (20, 20),
-        (29, 30)
+        (29, 30),
       ]) {
-        await tester.pumpWidget(MaterialApp(
+        await tester.pumpWidget(
+          MaterialApp(
             home: Scaffold(
-                body: Align(
-                    alignment: Alignment.topLeft,
-                    child: SizedBox(
-                        height: h,
-                        child: ClipRect(
-                            child: TowerLadder(
-                                key: ValueKey('$h $storm $sky'),
-                                floor: 2,
-                                skies: [(WeatherKind.clear, sky, false)],
-                                storm: storm)))))));
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  height: h,
+                  child: ClipRect(
+                    child: TowerLadder(
+                      key: ValueKey('$h $storm $sky'),
+                      floor: 2,
+                      skies: [(WeatherKind.clear, sky, false)],
+                      storm: storm,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
         await tester.pump();
         final why = 'height $h storm $storm sky $sky';
         final mark = find.byKey(const Key('tower_ladder_sky_storm'));
@@ -211,15 +245,19 @@ void main() {
         // Rows under 18 px leave no room beside a neighbouring sign: the
         // storm rides its corner, towards the storm's floor.
         final rides = storm == sky || (storm - sky).abs() == 1 && h / 30 < 18;
-        final next =
-            tester.getRect(find.byKey(const Key('tower_ladder_sky_next')));
+        final next = tester.getRect(
+          find.byKey(const Key('tower_ladder_sky_next')),
+        );
         if (rides) {
           expect(
-              storm < sky ? r.bottom > next.bottom : r.top < next.top, isTrue,
-              reason: '$why: $r on the wrong side of $next');
+            storm < sky ? r.bottom > next.bottom : r.top < next.top,
+            isTrue,
+            reason: '$why: $r on the wrong side of $next',
+          );
         } else {
-          final next =
-              tester.getRect(find.byKey(const Key('tower_ladder_sky_next')));
+          final next = tester.getRect(
+            find.byKey(const Key('tower_ladder_sky_next')),
+          );
           expect(r.overlaps(next), isFalse, reason: '$why: on the sign $next');
         }
       }

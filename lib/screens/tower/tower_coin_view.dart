@@ -4,6 +4,7 @@
 // them. Coins are the fate coin's picture, marks the ash scrap, so the two
 // never read alike; numbers are in the prose face (the pixel face reads a 5 like an S).
 import 'descent_words.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -51,23 +52,27 @@ class TowerCoinChip extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Container(
-        key: const Key('tower_coin_chip'),
-        margin: const EdgeInsets.only(top: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(towerSeamRadius),
-            color: inkBlack,
-            border: Border.all(color: inkGrey, width: 1.5)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const TowerCoinDisc(),
-          const SizedBox(width: 6),
-          Text(tr(ref, 'tower_coins_chip').replaceAll('{n}', '$coins'),
-              style: Theme.of(context)
-                  .textTheme
-                  .labelLarge
-                  ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
-        ]),
-      );
+    key: const Key('tower_coin_chip'),
+    margin: const EdgeInsets.only(top: 6),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(towerSeamRadius),
+      color: inkBlack,
+      border: Border.all(color: inkGrey, width: 1.5),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const TowerCoinDisc(),
+        const SizedBox(width: 6),
+        Text(
+          tr(ref, 'tower_coins_chip').replaceAll('{n}', '$coins'),
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
+        ),
+      ],
+    ),
+  );
 }
 
 /// "Next loot: floor 4" on the floors between the loot tables (the loot comes
@@ -87,16 +92,18 @@ class TowerNextLootChip extends ConsumerWidget {
       margin: const EdgeInsets.only(top: 6),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(towerSeamRadius),
-          color: inkBlack,
-          border: Border.all(color: inkGold, width: 1.5)),
+        borderRadius: BorderRadius.circular(towerSeamRadius),
+        color: inkBlack,
+        border: Border.all(color: inkGold, width: 1.5),
+      ),
       child: Text(
-          tr(ref, towerKeyFor('tower_next_loot', descent: run.isDescent))
-              .replaceAll('{n}', '$next'),
-          style: Theme.of(context)
-              .textTheme
-              .labelLarge
-              ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
+        tr(
+          ref,
+          towerKeyFor('tower_next_loot', descent: run.isDescent),
+        ).replaceAll('{n}', '$next'),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
+      ),
     );
   }
 }
@@ -104,14 +111,15 @@ class TowerNextLootChip extends ConsumerWidget {
 /// The table's Reroll button with its price (grey when the coins fall short),
 /// and Banish for the card in hand (asks first).
 class TowerTableCoinRow extends ConsumerWidget {
-  const TowerTableCoinRow(
-      {super.key,
-      required this.run,
-      required this.held,
-      required this.onReroll,
-      required this.onBanish,
-      this.onSkip,
-      this.gap = 12});
+  const TowerTableCoinRow({
+    super.key,
+    required this.run,
+    required this.held,
+    required this.onReroll,
+    required this.onBanish,
+    this.onSkip,
+    this.gap = 12,
+  });
 
   /// The space above the button (none in the offer's fixed foot).
   final double gap;
@@ -132,20 +140,23 @@ class TowerTableCoinRow extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         backgroundColor: inkPopupFill,
         shape: InkPopupBorder(pixel: inkPopupPixel(ctx)),
-        content: Text(tr(ref, 'tower_banish_confirm'),
-            style:
-                Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper)),
+        content: Text(
+          tr(ref, 'tower_banish_confirm'),
+          style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(color: inkPaper),
+        ),
         actions: [
           // Cancel in gold, Banish flat red beside it, right-aligned in the
           // frame like the fight's Retreat (consistency PR 2).
           TextButton(
-              key: const Key('tower_banish_no'),
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(tr(ref, 'cancel'))),
+            key: const Key('tower_banish_no'),
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(tr(ref, 'cancel')),
+          ),
           FilledButton(
-              key: const Key('tower_banish_yes'),
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(tr(ref, 'tower_banish'))),
+            key: const Key('tower_banish_yes'),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(tr(ref, 'tower_banish')),
+          ),
         ],
       ),
     );
@@ -168,24 +179,27 @@ class TowerTableCoinRow extends ConsumerWidget {
       choices: [
         if (canReroll)
           InkChoice(
-              value: 'reroll',
-              key: const Key('tower_reroll'),
-              enabled: price <= run.coins,
-              label: price == 0
-                  ? tr(ref, 'tower_reroll')
-                  : tr(ref, 'tower_reroll_price').replaceAll('{n}', '$price')),
+            value: 'reroll',
+            key: const Key('tower_reroll'),
+            enabled: price <= run.coins,
+            label: price == 0
+                ? tr(ref, 'tower_reroll')
+                : tr(ref, 'tower_reroll_price').replaceAll('{n}', '$price'),
+          ),
         if (towerBanishesPerRun - run.banished.length > 0)
           InkChoice(
-              value: 'banish',
-              key: const Key('tower_banish'),
-              enabled: canBanish,
-              label: '${tr(ref, 'tower_banish')} · $towerBanishPrice',
-              sub: held < 0 ? tr(ref, 'tower_hand_banish_first') : null),
+            value: 'banish',
+            key: const Key('tower_banish'),
+            enabled: canBanish,
+            label: '${tr(ref, 'tower_banish')} · $towerBanishPrice',
+            sub: held < 0 ? tr(ref, 'tower_hand_banish_first') : null,
+          ),
         if (onSkip != null)
           InkChoice(
-              value: 'skip',
-              key: const Key('tower_hand_skip'),
-              label: tr(ref, 'tower_hand_skip')),
+            value: 'skip',
+            key: const Key('tower_hand_skip'),
+            label: tr(ref, 'tower_hand_skip'),
+          ),
       ],
     );
     if (!context.mounted) return;

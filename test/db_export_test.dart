@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/gamedata/db_export.dart';
 import 'package:narrative_data_app/gamedata/db_schema.dart';
 import 'package:narrative_data_app/screens/game_data_home_screen.dart';
+
 import 'support/pump.dart';
 
 Map<String, dynamic> _data(String name) =>
@@ -98,8 +99,11 @@ void main() {
         },
       };
       final rows = _parseCsv(recordsCsv(enemyShipsSchema, records));
-      expect(
-          rows[1], ['a', 'Say "hi", then go', 'Dites « salut »,\npuis partez']);
+      expect(rows[1], [
+        'a',
+        'Say "hi", then go',
+        'Dites « salut »,\npuis partez',
+      ]);
     });
   });
 
@@ -147,14 +151,18 @@ void main() {
         'lockedText': '',
       });
       expect(
-          [for (final t in texts) t.path], ['diceName', 'faces[0].faceName']);
+        [for (final t in texts) t.path],
+        ['diceName', 'faces[0].faceName'],
+      );
       expect(texts.last.english, 'Shield Wall');
       expect(texts.last.french, '');
     });
 
     test('a text whose French is not written yet still shows', () {
-      final texts = recordTexts({'description': 'English only'},
-          schemaKeys: {'description', 'description_fr'});
+      final texts = recordTexts(
+        {'description': 'English only'},
+        schemaKeys: {'description', 'description_fr'},
+      );
       expect(texts.single.english, 'English only');
       expect(texts.single.french, '');
     });
@@ -172,21 +180,29 @@ void main() {
       }
       // A top-level text, a nested one, and a list line.
       expect(
-          body.any((r) =>
+        body.any(
+          (r) =>
               r[0] == 'enemy_ships' &&
               r[1] == 'raider_skiff' &&
               r[2] == 'displayName' &&
               r[3] == 'Raider Skiff' &&
-              r[4] == 'Esquif de pillards'),
-          isTrue);
+              r[4] == 'Esquif de pillards',
+        ),
+        isTrue,
+      );
       expect(
-          body.any((r) =>
+        body.any(
+          (r) =>
               r[0] == 'enemy_ships' &&
               r[2] == 'weapons[0].weaponName' &&
-              r[4] == 'Canon de chasse'),
-          isTrue);
-      expect(body.any((r) => r[0] == 'enemies' && r[2] == 'encounterText[0]'),
-          isTrue);
+              r[4] == 'Canon de chasse',
+        ),
+        isTrue,
+      );
+      expect(
+        body.any((r) => r[0] == 'enemies' && r[2] == 'encounterText[0]'),
+        isTrue,
+      );
       // Every collection with texts shows up; ids and flags never do.
       final collectionsWithTexts = {for (final r in body) r[0]};
       expect(collectionsWithTexts, containsAll(['items', 'quests', 'npcs']));
@@ -200,39 +216,51 @@ void main() {
     test('the whole database as one long table', () {
       final all = {
         'enemy_ships': _data('enemy_ships'),
-        'ships': _data('ships')
+        'ships': _data('ships'),
       };
       final rows = _parseCsv(allRecordsCsv(all));
       expect(rows.first, ['collection', 'id', 'field', 'value']);
       expect(
-          rows.any((r) =>
+        rows.any(
+          (r) =>
               r[0] == 'ships' &&
               r[1] == 'rusty_eel' &&
               r[2] == 'baseMaxHull' &&
-              r[3] == '100'),
-          isTrue);
+              r[3] == '100',
+        ),
+        isTrue,
+      );
       expect(jsonDecode(allRecordsJson(all)), all);
     });
   });
 
-  testWidgets('the Data tab downloads every collection and every text',
-      (tester) async {
+  testWidgets('the Data tab downloads every collection and every text', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
     String? copied;
-    tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') {
-        copied = (call.arguments as Map)['text'] as String?;
-      }
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, null));
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
 
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: GameDataHomeScreen())),
-    ));
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: Scaffold(body: GameDataHomeScreen())),
+      ),
+    );
     await tester.tap(find.byKey(const Key('data_download_all')));
     await tester.pumpAndSettle();
     expect(find.text('All records (JSON)'), findsOneWidget);
@@ -241,12 +269,14 @@ void main() {
 
     // Copy the texts: every collection loads, then the CSV is built.
     final copyTexts = find.descendant(
-        of: find.byKey(const Key('data_export_game_texts.csv')),
-        matching: find.byIcon(Icons.copy_outlined));
+      of: find.byKey(const Key('data_export_game_texts.csv')),
+      matching: find.byIcon(Icons.copy_outlined),
+    );
     await tester.tap(copyTexts);
     for (var i = 0; i < 20 && copied == null; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump();
     }
     expect(copied, isNotNull);

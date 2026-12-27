@@ -27,6 +27,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
+
 import 'dart:math';
 
 import 'support/pump.dart';
@@ -47,23 +48,28 @@ void main() {
     final found = <TowerRun>[];
     for (var seed = 1; seed <= 120 && found.length < count; seed++) {
       playTowerRun(
-          seed: seed,
-          data: data,
-          progress: towerAllUnlocked,
-          events: towerEventsLive,
-          rules: towerRulesLive,
-          choice: (run) {
-            final index = towerBotChoice(run, clans: data.clans);
-            final post =
-                towerPick(run, data, index, hero: towerHeroOf(run, data));
-            if (found.length < count &&
-                post.status == TowerStatus.climbing &&
-                post.lastEvent?.kind == kind &&
-                post.lastEvent?.from == run.floor) {
-              found.add(post);
-            }
-            return index;
-          });
+        seed: seed,
+        data: data,
+        progress: towerAllUnlocked,
+        events: towerEventsLive,
+        rules: towerRulesLive,
+        choice: (run) {
+          final index = towerBotChoice(run, clans: data.clans);
+          final post = towerPick(
+            run,
+            data,
+            index,
+            hero: towerHeroOf(run, data),
+          );
+          if (found.length < count &&
+              post.status == TowerStatus.climbing &&
+              post.lastEvent?.kind == kind &&
+              post.lastEvent?.from == run.floor) {
+            found.add(post);
+          }
+          return index;
+        },
+      );
     }
     return found;
   }
@@ -84,14 +90,20 @@ void main() {
         var read = run;
         for (var i = 0; i < 5; i++) {
           read = reload(read);
-          expect(jsonEncode(read.toJson()), before,
-              reason:
-                  'seed ${run.seed} floor ${run.floor} ($kind), load ${i + 1}');
+          expect(
+            jsonEncode(read.toJson()),
+            before,
+            reason:
+                'seed ${run.seed} floor ${run.floor} ($kind), load ${i + 1}',
+          );
           // Reading the run as its card does moves nothing.
           towerEventOf(read, data);
-          expect(jsonEncode(read.toJson()), before,
-              reason:
-                  'seed ${run.seed} floor ${run.floor} ($kind), card ${i + 1}');
+          expect(
+            jsonEncode(read.toJson()),
+            before,
+            reason:
+                'seed ${run.seed} floor ${run.floor} ($kind), card ${i + 1}',
+          );
         }
         checked++;
       }
@@ -102,8 +114,9 @@ void main() {
     expect(checked, greaterThan(10));
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  testWidgets('Continue climb after a check shows the same roll, every time',
-      (tester) async {
+  testWidgets('Continue climb after a check shows the same roll, every time', (
+    tester,
+  ) async {
     mockTts();
     // A run that has just failed or passed a check.
     final checks = afterEvent(TowerEventKind.test, 1);
@@ -124,7 +137,8 @@ void main() {
       final f = find.byKey(Key(key));
       for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
         final lists = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         if (lists.evaluate().isEmpty) break;
         await tester.drag(lists.first, const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 100));
@@ -143,16 +157,18 @@ void main() {
     }
 
     String rollText() => [
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t
-                when t.contains('You roll') ||
-                    t.contains(' + ') && t.contains('='))
-              t
-        ].join(' | ');
+      for (final e in find.byType(Text).evaluate())
+        if ((e.widget as Text).data case final String t
+            when t.contains('You roll') || t.contains(' + ') && t.contains('='))
+          t,
+    ].join(' | ');
 
-    await tester.pumpWidget(ProviderScope(overrides: [
-      fightRandomProvider.overrideWithValue(() => Random(7)),
-    ], child: const MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    );
     await settle(10);
     String? firstRoll;
     for (var i = 0; i < 5; i++) {
@@ -167,29 +183,40 @@ void main() {
       final shown = <String>[];
       for (var f = 0; f < 60; f++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)));
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
         await tester.pump(const Duration(milliseconds: 40));
         final die = find.byKey(const Key('tower_event_d20'));
         if (die.evaluate().isNotEmpty) {
-          shown.add([
-            for (final e in find
-                .descendant(of: die, matching: find.byType(Text))
-                .evaluate())
-              (e.widget as Text).data ?? ''
-          ].join());
+          shown.add(
+            [
+              for (final e
+                  in find
+                      .descendant(of: die, matching: find.byType(Text))
+                      .evaluate())
+                (e.widget as Text).data ?? '',
+            ].join(),
+          );
         }
       }
       expect(shown, isNotEmpty, reason: 'resume ${i + 1}: no d20 on the card');
-      expect(shown.toSet(), {'${run.lastEvent!.roll}'},
-          reason: 'resume ${i + 1}: the die tumbled through ${shown.toSet()} '
-              'before landing on ${run.lastEvent!.roll}: the roll looks made '
-              'again');
+      expect(
+        shown.toSet(),
+        {'${run.lastEvent!.roll}'},
+        reason:
+            'resume ${i + 1}: the die tumbled through ${shown.toSet()} '
+            'before landing on ${run.lastEvent!.roll}: the roll looks made '
+            'again',
+      );
       final text = rollText();
       firstRoll ??= text;
       expect(text, isNotEmpty, reason: 'resume ${i + 1}: no roll on the card');
       expect(text, firstRoll, reason: 'resume ${i + 1} shows another roll');
-      expect(await saved(), before,
-          reason: 'resume ${i + 1} changed the saved run');
+      expect(
+        await saved(),
+        before,
+        reason: 'resume ${i + 1} changed the saved run',
+      );
       // Back to the menu.
       await tester.tap(find.byIcon(Icons.arrow_back).first);
       await settle();

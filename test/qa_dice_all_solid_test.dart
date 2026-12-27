@@ -27,6 +27,7 @@ import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/die_tile.dart';
 import 'package:narrative_data_app/widgets/rolling_die.dart';
+
 import 'support/tower_data.dart';
 
 /// The sizes a die is drawn at: the rail's and the loadout ring's small tiles,
@@ -34,26 +35,27 @@ import 'support/tower_data.dart';
 const _sizes = [16.0, 24.0, 32.0, 40.0, 46.0, 48.0, 56.0, 96.0];
 
 List<DieCubeFace> _faces(int n) => [
-      for (var i = 0; i < n; i++)
-        DieCubeFace(
-            glyph: Text('f$i'),
-            color: FaceKind.values[i % FaceKind.values.length].color)
-    ];
+  for (var i = 0; i < n; i++)
+    DieCubeFace(
+      glyph: Text('f$i'),
+      color: FaceKind.values[i % FaceKind.values.length].color,
+    ),
+];
 
 Widget _host(Widget child) => Directionality(
-      textDirection: TextDirection.ltr,
-      child: MediaQuery(
-        data: const MediaQueryData(),
-        child: Center(child: child),
-      ),
-    );
+  textDirection: TextDirection.ltr,
+  child: MediaQuery(
+    data: const MediaQueryData(),
+    child: Center(child: child),
+  ),
+);
 
 /// Every die id the game can put in a hand, with its face count: dice.json's,
 /// and the Tower's own table's (the same ids, as the Tower rolls them).
 Map<String, int> _allDice() {
-  final fromJson =
-      jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final fromJson = jsonDecode(
+    File('assets/gamedata/dice.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final dice = <String, int>{
     for (final e in fromJson.entries)
       'dice.json:${e.key}': ((e.value as Map)['faces'] as List).length,
@@ -74,13 +76,22 @@ void main() {
   /// names the die and the drawing for the failure.
   void expectSolid(WidgetTester tester, String what, DieShape shape) {
     if (shape == DieShape.d6) {
-      expect(find.byType(DieFaceTile), findsWidgets,
-          reason: '$what (a d6) draws no cube');
-      expect(find.byType(PolyDie3D), findsNothing,
-          reason: '$what (a d6) draws a polyhedron instead of the cube');
+      expect(
+        find.byType(DieFaceTile),
+        findsWidgets,
+        reason: '$what (a d6) draws no cube',
+      );
+      expect(
+        find.byType(PolyDie3D),
+        findsNothing,
+        reason: '$what (a d6) draws a polyhedron instead of the cube',
+      );
     } else {
-      expect(find.byType(PolyDie3D), findsOneWidget,
-          reason: '$what ($shape) draws no solid');
+      expect(
+        find.byType(PolyDie3D),
+        findsOneWidget,
+        reason: '$what ($shape) draws no solid',
+      );
     }
   }
 
@@ -91,43 +102,50 @@ void main() {
 
   for (final cheap in [false, true]) {
     testWidgets(
-        'every die is a solid in Die3D, at every size, resting and mid-roll'
-        '${cheap ? ', the cheap-solid flag on' : ''}', (tester) async {
-      dieCheapSolids = cheap;
-      final controller = AnimationController(
-          vsync: tester, duration: const Duration(milliseconds: 800))
-        ..value = 0.4;
-      addTearDown(controller.dispose);
-      for (final e in dice.entries) {
-        final id = e.key.split(':').last;
-        final shape = dieShapeOf(e.value);
-        for (final size in _sizes) {
-          for (final rolling in [false, true]) {
-            await tester.pumpWidget(_host(Die3D(
-              faces: _faces(6),
-              facets: shape == DieShape.d6 ? null : _faces(e.value),
-              accent: Colors.orange,
-              size: size,
-              shape: shape,
-              roll: rolling ? controller : null,
-              rolling: rolling,
-              skin: dieSkinOf(id),
-              artId: id,
-            )));
-            await tester.pump(const Duration(milliseconds: 50));
-            expectSolid(
+      'every die is a solid in Die3D, at every size, resting and mid-roll'
+      '${cheap ? ', the cheap-solid flag on' : ''}',
+      (tester) async {
+        dieCheapSolids = cheap;
+        final controller = AnimationController(
+          vsync: tester,
+          duration: const Duration(milliseconds: 800),
+        )..value = 0.4;
+        addTearDown(controller.dispose);
+        for (final e in dice.entries) {
+          final id = e.key.split(':').last;
+          final shape = dieShapeOf(e.value);
+          for (final size in _sizes) {
+            for (final rolling in [false, true]) {
+              await tester.pumpWidget(
+                _host(
+                  Die3D(
+                    faces: _faces(6),
+                    facets: shape == DieShape.d6 ? null : _faces(e.value),
+                    accent: Colors.orange,
+                    size: size,
+                    shape: shape,
+                    roll: rolling ? controller : null,
+                    rolling: rolling,
+                    skin: dieSkinOf(id),
+                    artId: id,
+                  ),
+                ),
+              );
+              await tester.pump(const Duration(milliseconds: 50));
+              expectSolid(
                 tester,
                 '${e.key} at $size px ${rolling ? 'rolling' : 'resting'}',
-                shape);
+                shape,
+              );
+            }
           }
         }
-      }
-    });
+      },
+    );
   }
 
   for (final cheap in [false, true]) {
-    testWidgets(
-        'every die is a solid as a tile and in the loadout ring'
+    testWidgets('every die is a solid as a tile and in the loadout ring'
         '${cheap ? ', the cheap-solid flag on' : ''}', (tester) async {
       dieCheapSolids = cheap;
       for (final e in dice.entries) {
@@ -135,20 +153,29 @@ void main() {
         final shape = dieShapeOf(e.value);
         for (final size in _sizes) {
           await tester.pumpWidget(
-              _host(DieTile(dieId: id, faces: e.value, size: size)));
+            _host(DieTile(dieId: id, faces: e.value, size: size)),
+          );
           await tester.pump(const Duration(milliseconds: 50));
           expectSolid(tester, '${e.key} as a DieTile at $size px', shape);
         }
         for (final size in [32.0, 56.0, 96.0]) {
-          await tester.pumpWidget(_host(RollingDie(
-              faceCount: e.value,
-              face: 0,
-              size: size,
-              dieId: id,
-              skin: dieSkinOf(id))));
+          await tester.pumpWidget(
+            _host(
+              RollingDie(
+                faceCount: e.value,
+                face: 0,
+                size: size,
+                dieId: id,
+                skin: dieSkinOf(id),
+              ),
+            ),
+          );
           await tester.pump(const Duration(milliseconds: 50));
           expectSolid(
-              tester, '${e.key} in the loadout ring at $size px', shape);
+            tester,
+            '${e.key} in the loadout ring at $size px',
+            shape,
+          );
         }
       }
     });

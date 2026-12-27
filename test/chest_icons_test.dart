@@ -9,8 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   (int, int, int) header(String path) {
-    final data =
-        ByteData.sublistView(Uint8List.fromList(File(path).readAsBytesSync()));
+    final data = ByteData.sublistView(
+      Uint8List.fromList(File(path).readAsBytesSync()),
+    );
     return (data.getUint32(16), data.getUint32(20), data.getUint8(25));
   }
 

@@ -29,6 +29,7 @@ import 'package:narrative_data_app/providers/combat_active_provider.dart';
 import 'package:narrative_data_app/providers/expedition_active_provider.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/overflow.dart';
@@ -47,7 +48,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < 3; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -65,9 +67,9 @@ void main() {
     }
   });
 
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in dag.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -98,7 +100,8 @@ void main() {
   // a ringed place, and not where it stands.
   List<String> townThenElsewhere() {
     for (final place in knownPlaces(story, chapter: 8, flags: const [])) {
-      final town = landmarkOfScene(place.id) ??
+      final town =
+          landmarkOfScene(place.id) ??
           landmarkOfScene(place.settlement?.arrivalNodeId ?? '');
       if (town == null) continue;
       for (final node in story.nodes.values) {
@@ -112,11 +115,11 @@ void main() {
   }
 
   TravelHistory historyOf(List<String> path) => travelHistoryOf(
-        history: path.sublist(0, path.length - 1),
-        currentNodeId: path.last,
-        visitedNodeIds: path,
-        knownPlaces: knownPlaces(story, chapter: 8, flags: const []),
-      );
+    history: path.sublist(0, path.length - 1),
+    currentNodeId: path.last,
+    visitedNodeIds: path,
+    knownPlaces: knownPlaces(story, chapter: 8, flags: const []),
+  );
 
   Future<ProviderContainer> open(
     WidgetTester tester,
@@ -132,23 +135,30 @@ void main() {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        travelHistoryProvider.overrideWithValue(historyOf(path)),
-        // Places heard of have their own tests (full_map_screen_test.dart).
-        heardOfPlacesProvider.overrideWithValue(const {}),
-        if (fighting) combatActiveProvider.overrideWith((ref) => true),
-        if (expedition) expeditionActiveProvider.overrideWith((ref) => true),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: home ?? const FullMapScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          travelHistoryProvider.overrideWithValue(historyOf(path)),
+          // Places heard of have their own tests (full_map_screen_test.dart).
+          heardOfPlacesProvider.overrideWithValue(const {}),
+          if (fighting) combatActiveProvider.overrideWith((ref) => true),
+          if (expedition) expeditionActiveProvider.overrideWith((ref) => true),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: home ?? const FullMapScreen(),
+        ),
       ),
-    ));
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     container
         .read(storyPlayProvider.notifier)
         .loadState(path.last, path.sublist(0, path.length - 1));
@@ -177,7 +187,8 @@ void main() {
   for (final fixture in fixtures.entries) {
     for (final size in const [Size(360, 740), Size(320, 568)]) {
       for (final french in [false, true]) {
-        final label = '${fixture.key}, ${size.width.toInt()} px, '
+        final label =
+            '${fixture.key}, ${size.width.toInt()} px, '
             '${french ? 'French' : 'English'}';
         testWidgets('the full map: $label', (tester) async {
           final overflows = _collectOverflows(tester);
@@ -224,27 +235,34 @@ void main() {
     testWidgets('Travel here is disabled during a $busy', (tester) async {
       final path = townThenElsewhere();
       final history = historyOf(path);
-      final target = history.travelTargets.keys
-          .firstWhere((id) => id != history.currentId);
-      await open(tester, path,
-          size: const Size(360, 740),
-          fighting: busy == 'fight',
-          expedition: busy == 'expedition');
+      final target = history.travelTargets.keys.firstWhere(
+        (id) => id != history.currentId,
+      );
+      await open(
+        tester,
+        path,
+        size: const Size(360, 740),
+        fighting: busy == 'fight',
+        expedition: busy == 'expedition',
+      );
       tapPlace(tester, target);
       await sheetUp(tester);
       expect(find.byKey(const Key('map_busy')), findsOneWidget);
-      final go =
-          tester.widget<FilledButton>(find.byKey(const Key('travel_go')));
+      final go = tester.widget<FilledButton>(
+        find.byKey(const Key('travel_go')),
+      );
       expect(go.onPressed, isNull);
     });
   }
 
-  testWidgets('Travel here is enabled when nothing is going on',
-      (tester) async {
+  testWidgets('Travel here is enabled when nothing is going on', (
+    tester,
+  ) async {
     final path = townThenElsewhere();
     final history = historyOf(path);
-    final target =
-        history.travelTargets.keys.firstWhere((id) => id != history.currentId);
+    final target = history.travelTargets.keys.firstWhere(
+      (id) => id != history.currentId,
+    );
     await open(tester, path, size: const Size(360, 740));
     tapPlace(tester, target);
     await sheetUp(tester);
@@ -255,44 +273,52 @@ void main() {
 
   // Go: the story moves and the map's own page closes, whatever shows over it.
   for (var attempt = 0; attempt < 3; attempt++) {
-    testWidgets('Go from the full map travels and closes it ($attempt)',
-        (tester) async {
+    testWidgets('Go from the full map travels and closes it ($attempt)', (
+      tester,
+    ) async {
       final path = townThenElsewhere();
       final history = historyOf(path);
-      final target = history.travelTargets.keys
-          .firstWhere((id) => id != history.currentId);
-      final container = await open(tester, path,
-          size: const Size(360, 740),
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: ElevatedButton(
-                  key: const Key('open_map'),
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const FullMapScreen()),
-                  ),
-                  child: const Text('map'),
+      final target = history.travelTargets.keys.firstWhere(
+        (id) => id != history.currentId,
+      );
+      final container = await open(
+        tester,
+        path,
+        size: const Size(360, 740),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                key: const Key('open_map'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const FullMapScreen()),
                 ),
+                child: const Text('map'),
               ),
             ),
-          ));
+          ),
+        ),
+      );
       await tester.tap(find.byKey(const Key('open_map')));
       await _settle(tester);
       final before = container.read(storyPlayProvider);
       Object? thrown;
       tapPlaceZoned() => runZonedGuarded(
-          () => tester
-              .widget<JourneyWorldMap>(
-                  find.byKey(const ValueKey('full_world_map')))
-              .onSelect!(landmarkById(target)!),
-          (error, stack) => thrown = error);
+        () => tester
+            .widget<JourneyWorldMap>(
+              find.byKey(const ValueKey('full_world_map')),
+            )
+            .onSelect!(landmarkById(target)!),
+        (error, stack) => thrown = error,
+      );
       tapPlaceZoned();
       await sheetUp(tester);
       await tester.tap(find.byKey(const Key('travel_go')));
       // The walk takes a while; stop as soon as the map's page is gone.
       for (var i = 0; i < 40; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
         await tester.pump(const Duration(milliseconds: 300));
         if (find.byKey(const ValueKey('full_world_map')).evaluate().isEmpty) {
           break;
@@ -300,12 +326,17 @@ void main() {
       }
       await tester.pump(const Duration(seconds: 6));
       final after = container.read(storyPlayProvider);
-      expect(after.currentNodeId != before.currentNodeId || after.isInExcursion,
-          isTrue,
-          reason: 'the story did not move');
+      expect(
+        after.currentNodeId != before.currentNodeId || after.isInExcursion,
+        isTrue,
+        reason: 'the story did not move',
+      );
       expect(thrown, isNull);
-      expect(find.byKey(const ValueKey('full_world_map')), findsNothing,
-          reason: 'the map is still open');
+      expect(
+        find.byKey(const ValueKey('full_world_map')),
+        findsNothing,
+        reason: 'the map is still open',
+      );
     });
   }
 }

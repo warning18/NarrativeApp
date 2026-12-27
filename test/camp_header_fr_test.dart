@@ -11,31 +11,40 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('the camp\'s chapter card fits a small phone in French',
-      (tester) async {
+  testWidgets('the camp\'s chapter card fits a small phone in French', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 640));
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'characterName': 'Maren',
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'flags': [campFoundedFlag],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'characterName': 'Maren',
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'flags': [campFoundedFlag],
+            }),
+          ),
+    );
     container.read(storyPlayProvider.notifier).jumpTo('3001_camp');
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_continue')));

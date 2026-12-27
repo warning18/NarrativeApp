@@ -19,17 +19,20 @@ Future<PlayerSessionNotifier> _notifierWith(PlayerSession session) async {
   return notifier;
 }
 
-Contract _contract(ContractKind kind,
-        {int required = 2, int progress = 0, String target = ''}) =>
-    Contract(
-      id: 'c_${kind.name}',
-      kind: kind,
-      targetEnemyId: target,
-      required: required,
-      progress: progress,
-      rewardGold: 80,
-      rewardEssence: 200,
-    );
+Contract _contract(
+  ContractKind kind, {
+  int required = 2,
+  int progress = 0,
+  String target = '',
+}) => Contract(
+  id: 'c_${kind.name}',
+  kind: kind,
+  targetEnemyId: target,
+  required: required,
+  progress: progress,
+  rewardGold: 80,
+  rewardEssence: 200,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -46,8 +49,10 @@ void main() {
         expect(board, hasLength(3));
         expect(board.map((c) => c.kind).toSet(), hasLength(3));
         expect(board.first.kind, ContractKind.hunt);
-        expect(
-            ['harbor_rat', 'dock_thug'], contains(board.first.targetEnemyId));
+        expect([
+          'harbor_rat',
+          'dock_thug',
+        ], contains(board.first.targetEnemyId));
         expect(board.map((c) => c.id), ['board3_0', 'board3_1', 'board3_2']);
         for (final c in board) {
           expect(c.progress, 0);
@@ -89,24 +94,35 @@ void main() {
 
     test('each kind counts its own part of the fight', () {
       expect(
-          progressContract(
-                  _contract(ContractKind.hunt,
-                      required: 4, target: 'harbor_rat'),
-                  tally)
-              .progress,
-          2);
+        progressContract(
+          _contract(ContractKind.hunt, required: 4, target: 'harbor_rat'),
+          tally,
+        ).progress,
+        2,
+      );
       expect(
-          progressContract(_contract(ContractKind.packs), tally).progress, 1);
-      expect(progressContract(_contract(ContractKind.flawless), tally).progress,
-          1);
+        progressContract(_contract(ContractKind.packs), tally).progress,
+        1,
+      );
       expect(
-          progressContract(_contract(ContractKind.breaker), tally).progress, 1);
+        progressContract(_contract(ContractKind.flawless), tally).progress,
+        1,
+      );
       expect(
-          progressContract(_contract(ContractKind.weakness, required: 4), tally)
-              .progress,
-          3);
+        progressContract(_contract(ContractKind.breaker), tally).progress,
+        1,
+      );
       expect(
-          progressContract(_contract(ContractKind.marked), tally).progress, 1);
+        progressContract(
+          _contract(ContractKind.weakness, required: 4),
+          tally,
+        ).progress,
+        3,
+      );
+      expect(
+        progressContract(_contract(ContractKind.marked), tally).progress,
+        1,
+      );
     });
 
     test('a fight that did not help leaves the contract alone', () {
@@ -114,7 +130,9 @@ void main() {
       final hunt = _contract(ContractKind.hunt, target: 'harbor_rat');
       expect(identical(progressContract(hunt, nothing), hunt), isTrue);
       expect(
-          progressContract(_contract(ContractKind.packs), nothing).progress, 0);
+        progressContract(_contract(ContractKind.packs), nothing).progress,
+        0,
+      );
     });
 
     test('progress stops at the goal, and a met contract stays met', () {
@@ -127,8 +145,12 @@ void main() {
   });
 
   test('a contract survives the save file', () {
-    final contract = _contract(ContractKind.hunt,
-        required: 3, progress: 1, target: 'harbor_rat');
+    final contract = _contract(
+      ContractKind.hunt,
+      required: 3,
+      progress: 1,
+      target: 'harbor_rat',
+    );
     final back = Contract.fromJson(contract.toJson());
     expect(back.id, contract.id);
     expect(back.kind, ContractKind.hunt);
@@ -137,23 +159,34 @@ void main() {
     expect(back.progress, 1);
     expect(back.rewardGold, 80);
     expect(back.rewardEssence, 200);
-    expect(_contract(ContractKind.packs).toJson(),
-        isNot(contains('targetEnemyId')));
+    expect(
+      _contract(ContractKind.packs).toJson(),
+      isNot(contains('targetEnemyId')),
+    );
   });
 
   test('a board needs posting when empty or when the chapter turns', () {
     final board = [_contract(ContractKind.packs)];
-    expect(boardNeedsPosting(contracts: const [], postedChapter: 2, chapter: 2),
-        isTrue);
-    expect(boardNeedsPosting(contracts: board, postedChapter: 2, chapter: 2),
-        isFalse);
-    expect(boardNeedsPosting(contracts: board, postedChapter: 2, chapter: 3),
-        isTrue);
+    expect(
+      boardNeedsPosting(contracts: const [], postedChapter: 2, chapter: 2),
+      isTrue,
+    );
+    expect(
+      boardNeedsPosting(contracts: board, postedChapter: 2, chapter: 2),
+      isFalse,
+    );
+    expect(
+      boardNeedsPosting(contracts: board, postedChapter: 2, chapter: 3),
+      isTrue,
+    );
   });
 
   test('a new chapter keeps the contracts already met, unclaimed', () {
-    final earned =
-        _contract(ContractKind.hunt, target: 'harbor_rat', progress: 3);
+    final earned = _contract(
+      ContractKind.hunt,
+      target: 'harbor_rat',
+      progress: 3,
+    );
     final halfway = _contract(ContractKind.packs, progress: 1);
     final fresh = rollContracts(
       chapter: 4,
@@ -180,8 +213,10 @@ void main() {
       contractBoards: 5,
     );
     final back = PlayerSession.fromJson(session.toJson());
-    expect(back.contracts.map((c) => c.kind),
-        [ContractKind.marked, ContractKind.hunt]);
+    expect(back.contracts.map((c) => c.kind), [
+      ContractKind.marked,
+      ContractKind.hunt,
+    ]);
     expect(back.contracts.first.progress, 1);
     expect(back.contracts.last.targetEnemyId, 'harbor_rat');
     expect(back.contractsChapter, 4);
@@ -236,11 +271,13 @@ void main() {
 
     test('a fight without a tally leaves the board as it was', () async {
       final notifier = await _notifierWith(baseSession());
-      await notifier.postContractBoard(
-          [_contract(ContractKind.packs, required: 1)],
-          chapter: 1);
-      await notifier
-          .applyCombatResult(hpAfter: 100, enemyIds: const ['harbor_rat']);
+      await notifier.postContractBoard([
+        _contract(ContractKind.packs, required: 1),
+      ], chapter: 1);
+      await notifier.applyCombatResult(
+        hpAfter: 100,
+        enemyIds: const ['harbor_rat'],
+      );
       expect(notifier.state.contracts.single.progress, 0);
     });
   });
@@ -258,78 +295,108 @@ void main() {
     };
     const lifetime = {
       'objectives': [
-        {
-          'type': 'Kill',
-          'targetEnemyID': 'bone_warden',
-          'requiredAmount': 2,
-        },
+        {'type': 'Kill', 'targetEnemyID': 'bone_warden', 'requiredAmount': 2},
       ],
     };
 
     test('kills made before accepting do not count toward a bounty', () async {
       final notifier = await _notifierWith(
-          baseSession().copyWith(enemyKillCounts: {'bone_warden': 3}));
+        baseSession().copyWith(enemyKillCounts: {'bone_warden': 3}),
+      );
       await notifier.acceptQuest('q_bounty');
       await notifier.acceptQuest('q_lifetime');
       expect(notifier.state.questKillBaselines['q_bounty'], {'bone_warden': 3});
 
-      var bountyStatus =
-          objectiveStatusesFor('q_bounty', bounty, notifier.state).single;
+      var bountyStatus = objectiveStatusesFor(
+        'q_bounty',
+        bounty,
+        notifier.state,
+      ).single;
       expect(bountyStatus.current, 0);
       expect(bountyStatus.met, isFalse);
       expect(allObjectivesMet('q_lifetime', lifetime, notifier.state), isTrue);
 
       await notifier.applyCombatResult(
-          hpAfter: 100, enemyIds: const ['bone_warden', 'bone_warden']);
-      bountyStatus =
-          objectiveStatusesFor('q_bounty', bounty, notifier.state).single;
+        hpAfter: 100,
+        enemyIds: const ['bone_warden', 'bone_warden'],
+      );
+      bountyStatus = objectiveStatusesFor(
+        'q_bounty',
+        bounty,
+        notifier.state,
+      ).single;
       expect(bountyStatus.current, 2);
       expect(bountyStatus.met, isTrue);
     });
 
-    test('only a bounty keeps a baseline, only for its foes, until done',
-        () async {
-      final notifier = await _notifierWith(baseSession()
-          .copyWith(enemyKillCounts: {'bone_warden': 3, 'harbor_rat': 40}));
-      await notifier.acceptQuest('q_bounty', quest: bounty);
-      await notifier.acceptQuest('q_lifetime', quest: lifetime);
-      expect(notifier.state.questKillBaselines, {
-        'q_bounty': {'bone_warden': 3},
-      });
-      await notifier.completeQuest('q_bounty');
-      expect(notifier.state.questKillBaselines, isEmpty);
-    });
+    test(
+      'only a bounty keeps a baseline, only for its foes, until done',
+      () async {
+        final notifier = await _notifierWith(
+          baseSession().copyWith(
+            enemyKillCounts: {'bone_warden': 3, 'harbor_rat': 40},
+          ),
+        );
+        await notifier.acceptQuest('q_bounty', quest: bounty);
+        await notifier.acceptQuest('q_lifetime', quest: lifetime);
+        expect(notifier.state.questKillBaselines, {
+          'q_bounty': {'bone_warden': 3},
+        });
+        await notifier.completeQuest('q_bounty');
+        expect(notifier.state.questKillBaselines, isEmpty);
+      },
+    );
 
-    test('a quest offered by the choice that fights counts that fight',
-        () async {
-      final notifier = await _notifierWith(
-          baseSession().copyWith(enemyKillCounts: {'bone_warden': 3}));
-      // The fight is won first (the offer comes after it), the baseline
-      // taken from before it.
-      await notifier
-          .applyCombatResult(hpAfter: 100, enemyIds: const ['bone_warden']);
-      await notifier.noteQuestOfferedBeforeFight('q_bounty', {'bone_warden': 3},
-          quest: bounty);
-      expect(notifier.state.questKillBaselines['q_bounty'], {'bone_warden': 3});
-      // Taking the quest keeps that baseline rather than the later count.
-      await notifier.acceptQuest('q_bounty', quest: bounty);
-      expect(notifier.state.questKillBaselines['q_bounty'], {'bone_warden': 3});
-      final status =
-          objectiveStatusesFor('q_bounty', bounty, notifier.state).single;
-      expect(status.current, 1);
-      // A lifetime quest, or one already taken, stores nothing.
-      await notifier.noteQuestOfferedBeforeFight('q_lifetime', {},
-          quest: lifetime);
-      expect(
-          notifier.state.questKillBaselines.containsKey('q_lifetime'), isFalse);
-    });
+    test(
+      'a quest offered by the choice that fights counts that fight',
+      () async {
+        final notifier = await _notifierWith(
+          baseSession().copyWith(enemyKillCounts: {'bone_warden': 3}),
+        );
+        // The fight is won first (the offer comes after it), the baseline
+        // taken from before it.
+        await notifier.applyCombatResult(
+          hpAfter: 100,
+          enemyIds: const ['bone_warden'],
+        );
+        await notifier.noteQuestOfferedBeforeFight('q_bounty', {
+          'bone_warden': 3,
+        }, quest: bounty);
+        expect(notifier.state.questKillBaselines['q_bounty'], {
+          'bone_warden': 3,
+        });
+        // Taking the quest keeps that baseline rather than the later count.
+        await notifier.acceptQuest('q_bounty', quest: bounty);
+        expect(notifier.state.questKillBaselines['q_bounty'], {
+          'bone_warden': 3,
+        });
+        final status = objectiveStatusesFor(
+          'q_bounty',
+          bounty,
+          notifier.state,
+        ).single;
+        expect(status.current, 1);
+        // A lifetime quest, or one already taken, stores nothing.
+        await notifier.noteQuestOfferedBeforeFight(
+          'q_lifetime',
+          {},
+          quest: lifetime,
+        );
+        expect(
+          notifier.state.questKillBaselines.containsKey('q_lifetime'),
+          isFalse,
+        );
+      },
+    );
 
     test('the baseline survives the save file', () {
-      final session = baseSession().copyWith(questKillBaselines: {
-        'q_bounty': {'bone_warden': 3},
-      });
+      final session = baseSession().copyWith(
+        questKillBaselines: {
+          'q_bounty': {'bone_warden': 3},
+        },
+      );
       expect(PlayerSession.fromJson(session.toJson()).questKillBaselines, {
-        'q_bounty': {'bone_warden': 3}
+        'q_bounty': {'bone_warden': 3},
       });
     });
   });
@@ -345,57 +412,75 @@ void main() {
           sea: true,
         );
         expect(board, hasLength(contractBoardSize));
-        expect(board.where((c) => seaContractKinds.contains(c.kind)),
-            hasLength(1));
+        expect(
+          board.where((c) => seaContractKinds.contains(c.kind)),
+          hasLength(1),
+        );
         expect(board.first.kind, ContractKind.hunt);
         for (final c in board) {
           // A fight at sea comes along on every crossing: the sea's
           // contracts pay less than the land's, and take three ships.
           final sea = seaContractKinds.contains(c.kind);
           expect(
-              c.rewardGold,
-              sea
-                  ? (contractGoldFor(4) * seaContractPay).round()
-                  : contractGoldFor(4),
-              reason: c.kind.name);
+            c.rewardGold,
+            sea
+                ? (contractGoldFor(4) * seaContractPay).round()
+                : contractGoldFor(4),
+            reason: c.kind.name,
+          );
           if (c.kind == ContractKind.sinkShips) expect(c.required, 3);
         }
       }
       final land = rollContracts(
-          chapter: 4,
-          huntPool: const ['harbor_rat'],
-          random: Random(1),
-          boardNumber: 1);
+        chapter: 4,
+        huntPool: const ['harbor_rat'],
+        random: Random(1),
+        boardNumber: 1,
+      );
       expect(land.where((c) => seaContractKinds.contains(c.kind)), isEmpty);
     });
 
     test('a won sea fight counts', () {
       const sink = Contract(
-          id: 's',
-          kind: ContractKind.sinkShips,
-          required: 2,
-          rewardGold: 1,
-          rewardEssence: 1);
+        id: 's',
+        kind: ContractKind.sinkShips,
+        required: 2,
+        rewardGold: 1,
+        rewardEssence: 1,
+      );
       const take = Contract(
-          id: 't',
-          kind: ContractKind.takeShip,
-          required: 1,
-          rewardGold: 1,
-          rewardEssence: 1);
+        id: 't',
+        kind: ContractKind.takeShip,
+        required: 1,
+        rewardGold: 1,
+        rewardEssence: 1,
+      );
       const intact = Contract(
-          id: 'i',
-          kind: ContractKind.keelIntact,
-          required: 1,
-          rewardGold: 1,
-          rewardEssence: 1);
+        id: 'i',
+        kind: ContractKind.keelIntact,
+        required: 1,
+        rewardGold: 1,
+        rewardEssence: 1,
+      );
       final sunk = ContractTally.sea(
-          boarded: false, hullBefore: 100, hullAfter: 60, maxHull: 100);
+        boarded: false,
+        hullBefore: 100,
+        hullAfter: 60,
+        maxHull: 100,
+      );
       expect(progressContract(sink, sunk).progress, 1);
       expect(progressContract(take, sunk).progress, 0);
-      expect(progressContract(intact, sunk).progress, 0,
-          reason: 'lost more than a quarter');
+      expect(
+        progressContract(intact, sunk).progress,
+        0,
+        reason: 'lost more than a quarter',
+      );
       final taken = ContractTally.sea(
-          boarded: true, hullBefore: 100, hullAfter: 80, maxHull: 100);
+        boarded: true,
+        hullBefore: 100,
+        hullAfter: 80,
+        maxHull: 100,
+      );
       expect(progressContract(take, taken).done, isTrue);
       expect(progressContract(intact, taken).done, isTrue);
     });

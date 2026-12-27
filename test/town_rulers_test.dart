@@ -18,14 +18,16 @@ Map<String, dynamic> _table(String name) =>
 
 void main() {
   final factions = parseFactions(_table('factions'));
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final planIds = _table('city_plans').keys.toList();
   const mains = ['dominion', 'vigil', 'compact', 'mire', 'crows', 'penitents'];
 
-  Map<String, TownRuler> rulers(
-          [PoliticsState politics = PoliticsState.empty]) =>
-      townRulers(geography, politics, factions, planIds: planIds);
+  Map<String, TownRuler> rulers([
+    PoliticsState politics = PoliticsState.empty,
+  ]) => townRulers(geography, politics, factions, planIds: planIds);
 
   test('every town with a city plan gets a ruler or neutral', () {
     final now = rulers();
@@ -65,8 +67,9 @@ void main() {
 
   test('a place taken via control changes ruler', () {
     expect(rulers()['greyhithe']!.isNeutral, isTrue);
-    final taken = PoliticsState.empty
-        .copyWith(control: {'greyhithe': 'penitents', 'candlehold': 'crows'});
+    final taken = PoliticsState.empty.copyWith(
+      control: {'greyhithe': 'penitents', 'candlehold': 'crows'},
+    );
     final now = rulers(taken);
     expect(now['greyhithe']!.clanId, 'penitents');
     expect(now['greyhithe']!.source, TownRulerSource.own);
@@ -86,21 +89,27 @@ void main() {
     expect(cinder.source, TownRulerSource.own);
     expect(now['ashen_quarter_spire_stair']!.clanId, 'dominion');
     // The Spire Stair changes hands; the Compact leads the more.
-    final moved = rulers(PoliticsState.empty
-        .copyWith(control: {'ashen_quarter_spire_stair': 'compact'}));
+    final moved = rulers(
+      PoliticsState.empty.copyWith(
+        control: {'ashen_quarter_spire_stair': 'compact'},
+      ),
+    );
     expect(moved['ashen_quarter_spire_stair']!.clanId, 'compact');
     expect(moved['ashen_quarter']!.clanId, 'compact');
     expect(moved['ashen_quarter']!.mixed, isTrue); // the Gate is the Vigil's
     // A town held outright: its unheld district (the Reliquary's Dead
     // Heart) takes its ruler.
     final held = rulers(
-        PoliticsState.empty.copyWith(control: {'black_reliquary': 'vigil'}));
+      PoliticsState.empty.copyWith(control: {'black_reliquary': 'vigil'}),
+    );
     expect(held['black_reliquary']!.clanId, 'vigil');
     expect(held['reliquary_chapels']!.clanId, 'compact');
-    final unheld = held.values.firstWhere((r) =>
-        r.cityId == 'black_reliquary' &&
-        r.isDistrict &&
-        r.source.name == 'above');
+    final unheld = held.values.firstWhere(
+      (r) =>
+          r.cityId == 'black_reliquary' &&
+          r.isDistrict &&
+          r.source.name == 'above',
+    );
     expect(unheld.placeId, 'dead_heart');
     expect(unheld.clanId, 'vigil');
   });
@@ -120,8 +129,11 @@ void main() {
       expect(color! >> 24, 0xFF, reason: '$id is opaque');
       expect(color, isNot(townNeutralColor), reason: id);
       // Written in factions.json, not the parser's fallback.
-      expect((_table('factions')[id] as Map)['color'], isA<String>(),
-          reason: id);
+      expect(
+        (_table('factions')[id] as Map)['color'],
+        isA<String>(),
+        reason: id,
+      );
     }
   });
 
@@ -139,11 +151,17 @@ void main() {
     final colors = [for (final id in mains) factions[id]!.color];
     for (var i = 0; i < colors.length; i++) {
       for (var j = i + 1; j < colors.length; j++) {
-        expect(dist(colors[i], colors[j]), greaterThan(50 * 50),
-            reason: '${mains[i]} / ${mains[j]}');
+        expect(
+          dist(colors[i], colors[j]),
+          greaterThan(50 * 50),
+          reason: '${mains[i]} / ${mains[j]}',
+        );
       }
-      expect(dist(colors[i], townNeutralColor), greaterThan(20 * 20),
-          reason: '${mains[i]} / neutral');
+      expect(
+        dist(colors[i], townNeutralColor),
+        greaterThan(20 * 20),
+        reason: '${mains[i]} / neutral',
+      );
     }
   });
 }

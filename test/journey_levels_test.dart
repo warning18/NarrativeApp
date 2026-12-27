@@ -13,13 +13,15 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journal_screen.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('the Journey reads, looks out at the world and keeps the story',
-      (tester) async {
+  testWidgets('the Journey reads, looks out at the world and keeps the story', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
@@ -70,10 +72,12 @@ void main() {
     // skips each.
     final cityWalk = find.byKey(const ValueKey('journey_city_walk_skip'));
     final skip = find.byKey(const ValueKey('journey_road_skip'));
-    for (var i = 0;
-        i < 120 &&
-            find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 120 &&
+          find.byKey(const ValueKey('journey_continue')).evaluate().isEmpty;
+      i++
+    ) {
       if (cityWalk.evaluate().isNotEmpty) {
         await tester.tap(cityWalk);
       } else if (skip.evaluate().isNotEmpty) {
@@ -87,22 +91,22 @@ void main() {
     expect(find.byKey(const ValueKey('journey_continue')), findsOneWidget);
     expect(find.byKey(chart), findsNothing);
     // Continue brings the map back (a scene that goes on has its own).
-    for (var i = 0;
-        i < 4 &&
-            find
-                .byKey(const ValueKey('journey_continue'))
-                .evaluate()
-                .isNotEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 4 &&
+          find.byKey(const ValueKey('journey_continue')).evaluate().isNotEmpty;
+      i++
+    ) {
       await tester.tap(find.byKey(const ValueKey('journey_continue')));
       await tester.pump(const Duration(milliseconds: 600));
     }
     // The map is back with its tabs, or, when the road held a written
     // detour (v1.439), its scene, whose ways are cards.
     expect(
-        find.byKey(const Key('journey_level_tabs')).evaluate().length +
-            find.byKey(const Key('journey_detour_scene')).evaluate().length,
-        1);
+      find.byKey(const Key('journey_level_tabs')).evaluate().length +
+          find.byKey(const Key('journey_detour_scene')).evaluate().length,
+      1,
+    );
     play.jumpTo('2001');
     await settleApp(tester);
     play.jumpTo('2005');
@@ -141,9 +145,11 @@ void main() {
     // The − button on the whole town looks out at the land under the fog
     // (v1.201: the levels are zoomed between); the steps wait behind.
     // (A scene inside a building steps out into its streets first.)
-    for (var i = 0;
-        i < 2 && find.byType(JourneyWorldMap).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 2 && find.byType(JourneyWorldMap).evaluate().isEmpty;
+      i++
+    ) {
       await tester.tap(find.byKey(const Key('journey_place_zoom_out')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
@@ -156,8 +162,10 @@ void main() {
     final map = find.byType(JourneyWorldMap);
     GlobeView globeNow() => journeyGlobeOf(tester.element(map))!;
     final box = tester.getSize(map);
-    final k =
-        (box.shortestSide * 0.9 / (2 * GlobeView.baseRadius)).clamp(0.0, 3.6);
+    final k = (box.shortestSide * 0.9 / (2 * GlobeView.baseRadius)).clamp(
+      0.0,
+      3.6,
+    );
     final fill = JourneyWorldMapZoom.fillFor(box, 2 * GlobeView.baseRadius * k);
     expect(fill, greaterThan(1));
     await tester.pump(const Duration(milliseconds: 20));
@@ -171,8 +179,10 @@ void main() {
     // The ball covers its box, corners included, and is turned to the
     // party: its place is at the middle of the map.
     final pxRadius = globeNow().radius * k;
-    expect(pxRadius * 2,
-        greaterThanOrEqualTo(Offset(box.width, box.height).distance - 0.5));
+    expect(
+      pxRadius * 2,
+      greaterThanOrEqualTo(Offset(box.width, box.height).distance - 0.5),
+    );
     final story = chartOf(MapShape.story);
     final party = tester.widget<JourneyWorldMap>(map).here!;
     final at = globeNow().clamp(story.of(party));
@@ -190,9 +200,11 @@ void main() {
     expect(globeNow().zoom, closeTo(fill, 0.01));
     // Zoomed in as far as the chart goes, on the party's place, the
     // streets come back; − looks out again.
-    for (var i = 0;
-        i < 8 && find.byKey(const Key('journey_zoom_in')).evaluate().isNotEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 8 && find.byKey(const Key('journey_zoom_in')).evaluate().isNotEmpty;
+      i++
+    ) {
       await tester.tap(find.byKey(const Key('journey_zoom_in')));
       await tester.pump(const Duration(milliseconds: 400));
     }
@@ -243,14 +255,18 @@ void main() {
     expect(find.byKey(const ValueKey('journey_world_canvas')), findsNothing);
     await tester.drag(globe, const Offset(-120, 40));
     await tester.pump();
-    expect((globeNow().clamp(story.of(party)) - globeNow().centre).distance,
-        greaterThan(10));
+    expect(
+      (globeNow().clamp(story.of(party)) - globeNow().centre).distance,
+      greaterThan(10),
+    );
     await tester.tap(find.byKey(const Key('journey_zoom_in')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(globeNow().zoom, closeTo(JourneyWorldMapZoom.district, 0.01));
-    expect((globeNow().clamp(story.of(party)) - globeNow().centre).distance,
-        lessThan(1));
+    expect(
+      (globeNow().clamp(story.of(party)) - globeNow().centre).distance,
+      lessThan(1),
+    );
     // A tap on the party's own place is the streets again (v1.201).
     // The ball closes in on it first (the dive), then hands over.
     await tester.tap(globe);
@@ -265,7 +281,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(globe, findsOneWidget);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

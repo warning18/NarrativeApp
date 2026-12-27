@@ -19,26 +19,30 @@ Map<String, dynamic> _load(String name) =>
     jsonDecode(File('assets/gamedata/$name').readAsStringSync())
         as Map<String, dynamic>;
 
-DiceFaceResult _face(String type, int value,
-        {String skill = '', Set<FaceKeyword> keywords = const {}}) =>
-    DiceFaceResult(
-      faceIndex: 0,
-      faceName: type,
-      type: type,
-      value: value,
-      linkedSkillID: skill,
-      element: 'None',
-      keywords: keywords,
-    );
+DiceFaceResult _face(
+  String type,
+  int value, {
+  String skill = '',
+  Set<FaceKeyword> keywords = const {},
+}) => DiceFaceResult(
+  faceIndex: 0,
+  faceName: type,
+  type: type,
+  value: value,
+  linkedSkillID: skill,
+  element: 'None',
+  keywords: keywords,
+);
 
 void main() {
   group('face keywords', () {
     test('read from a face record, unknown names skipped', () {
       expect(
-          faceKeywordsOf({
-            'keywords': ['Cleave', 'pain', 'nonsense']
-          }),
-          {FaceKeyword.cleave, FaceKeyword.pain});
+        faceKeywordsOf({
+          'keywords': ['Cleave', 'pain', 'nonsense'],
+        }),
+        {FaceKeyword.cleave, FaceKeyword.pain},
+      );
       expect(faceKeywordsOf({'type': 'Attack'}), isEmpty);
       final face = faceFromJson({
         'type': 'Attack',
@@ -81,8 +85,10 @@ void main() {
             final keyword = faceKeywordNamed(name.toString());
             expect(keyword, isNotNull, reason: '${die.key}: $name');
             expect(
-                keywordFitsFaceType(keyword!, face['type'].toString()), isTrue,
-                reason: '${die.key}: $name on ${face['type']}');
+              keywordFitsFaceType(keyword!, face['type'].toString()),
+              isTrue,
+              reason: '${die.key}: $name on ${face['type']}',
+            );
             keyworded++;
           }
         }
@@ -101,10 +107,12 @@ void main() {
       final shops = _load('shops.json');
       for (final id in ['headsman_die', 'greenwood_die', 'chorus_die']) {
         expect(
-            shops.values.any((s) =>
-                ((s as Map)['diceStock'] as List? ?? const []).contains(id)),
-            isTrue,
-            reason: id);
+          shops.values.any(
+            (s) => ((s as Map)['diceStock'] as List? ?? const []).contains(id),
+          ),
+          isTrue,
+          reason: id,
+        );
         expect(diceNamesFr[id], isNotNull, reason: id);
       }
     });
@@ -113,14 +121,18 @@ void main() {
       for (final k in FaceKeyword.values) {
         for (final lang in AppLanguage.values) {
           expect(trFor(lang, keywordLabelKey(k)), isNot(keywordLabelKey(k)));
-          expect(trFor(lang, keywordDescriptionKey(k)),
-              isNot(keywordDescriptionKey(k)));
+          expect(
+            trFor(lang, keywordDescriptionKey(k)),
+            isNot(keywordDescriptionKey(k)),
+          );
         }
       }
       // Pierce names the Armored affix as an enemy's card does.
       for (final lang in AppLanguage.values) {
-        expect(trFor(lang, keywordDescriptionKey(FaceKeyword.pierce)),
-            contains(trFor(lang, 'affix_armored')));
+        expect(
+          trFor(lang, keywordDescriptionKey(FaceKeyword.pierce)),
+          contains(trFor(lang, 'affix_armored')),
+        );
       }
     });
   });
@@ -145,8 +157,10 @@ void main() {
     test('guards and heals, mana', () {
       expect(partyCombosFor([d, h]), {PartyCombo.shelter});
       expect(partyCombosFor([d, d]), {PartyCombo.shieldWall});
-      expect(partyCombosFor([d, d, h]),
-          {PartyCombo.shieldWall, PartyCombo.shelter});
+      expect(partyCombosFor([d, d, h]), {
+        PartyCombo.shieldWall,
+        PartyCombo.shelter,
+      });
       expect(partyCombosFor([m, m, s]), {PartyCombo.wellspring});
       expect(partyCombosFor([FaceRole.none, FaceRole.none]), isEmpty);
     });
@@ -172,9 +186,13 @@ void main() {
       for (final combo in PartyCombo.values) {
         for (final lang in AppLanguage.values) {
           expect(
-              trFor(lang, comboLabelKey(combo)), isNot(comboLabelKey(combo)));
-          expect(trFor(lang, comboDescriptionKey(combo)),
-              isNot(comboDescriptionKey(combo)));
+            trFor(lang, comboLabelKey(combo)),
+            isNot(comboLabelKey(combo)),
+          );
+          expect(
+            trFor(lang, comboDescriptionKey(combo)),
+            isNot(comboDescriptionKey(combo)),
+          );
         }
       }
     });
@@ -184,40 +202,53 @@ void main() {
     final companions = _load('companions.json');
     final dice = _load('dice.json');
 
-    test('every duo pairs two real companions, and every companion has one',
-        () {
-      for (final duo in duoTechniques) {
-        expect(companions, contains(duo.first), reason: duo.id);
-        expect(companions, contains(duo.second), reason: duo.id);
-        expect(duo.first, isNot(duo.second));
-        expect(duo.nameEn.trim(), isNotEmpty);
-        expect(duo.nameFr.trim(), isNotEmpty);
-      }
-      for (final id in companions.keys) {
-        expect(duoTechniques.where((d) => d.involves(id)), isNotEmpty,
-            reason: id);
-      }
-      expect(duoTechniques.map((d) => d.id).toSet(), hasLength(11));
-      // v1.980: the two commonest pairs have their duo, after the older ones.
-      expect(duoTechniques.singleWhere((d) => d.pairs('maren', 'kelda')).id,
-          'hold_and_hallow');
-      expect(duoTechniques.singleWhere((d) => d.pairs('sable', 'maren')).id,
-          'gap_in_the_glare');
-    });
+    test(
+      'every duo pairs two real companions, and every companion has one',
+      () {
+        for (final duo in duoTechniques) {
+          expect(companions, contains(duo.first), reason: duo.id);
+          expect(companions, contains(duo.second), reason: duo.id);
+          expect(duo.first, isNot(duo.second));
+          expect(duo.nameEn.trim(), isNotEmpty);
+          expect(duo.nameFr.trim(), isNotEmpty);
+        }
+        for (final id in companions.keys) {
+          expect(
+            duoTechniques.where((d) => d.involves(id)),
+            isNotEmpty,
+            reason: id,
+          );
+        }
+        expect(duoTechniques.map((d) => d.id).toSet(), hasLength(11));
+        // v1.980: the two commonest pairs have their duo, after the older ones.
+        expect(
+          duoTechniques.singleWhere((d) => d.pairs('maren', 'kelda')).id,
+          'hold_and_hallow',
+        );
+        expect(
+          duoTechniques.singleWhere((d) => d.pairs('sable', 'maren')).id,
+          'gap_in_the_glare',
+        );
+      },
+    );
 
     test('Tobin and Malrik, who never share a party, share no duo', () {
       expect(duoTechniques.where((d) => d.pairs('tobin', 'malrik')), isEmpty);
-      expect(duoTechniques.singleWhere((d) => d.pairs('kelda', 'grosh')).id,
-          'anvil_and_hammer');
+      expect(
+        duoTechniques.singleWhere((d) => d.pairs('kelda', 'grosh')).id,
+        'anvil_and_hammer',
+      );
     });
 
     test('every companion die has a signature face to fire one with', () {
       for (final companion in companions.values) {
         final die = dice[(companion as Map)['signatureDiceId']] as Map;
-        final signature = (die['faces'] as List).cast<Map>().where((f) =>
-            f['type'] == 'Skill' &&
-            (f['linkedSkillID'] ?? '') != '' &&
-            f['linkedSkillID'] != 'heavy_attack');
+        final signature = (die['faces'] as List).cast<Map>().where(
+          (f) =>
+              f['type'] == 'Skill' &&
+              (f['linkedSkillID'] ?? '') != '' &&
+              f['linkedSkillID'] != 'heavy_attack',
+        );
         expect(signature, isNotEmpty, reason: companion['companionID']);
       }
     });
@@ -225,9 +256,14 @@ void main() {
     test('both need the friendly tier and a signature face', () {
       DuoCandidate c(String id, {int approval = 8, bool sig = true}) =>
           DuoCandidate(
-              companionId: id, approval: approval, onSignatureFace: sig);
+            companionId: id,
+            approval: approval,
+            onSignatureFace: sig,
+          );
       expect(
-          duosFiring([c('grosh'), c('kelda')]).single.id, 'anvil_and_hammer');
+        duosFiring([c('grosh'), c('kelda')]).single.id,
+        'anvil_and_hammer',
+      );
       expect(duosFiring([c('grosh'), c('kelda', approval: 4)]), isEmpty);
       expect(duosFiring([c('grosh'), c('kelda', sig: false)]), isEmpty);
       expect(duosFiring([c('grosh')]), isEmpty);
@@ -236,11 +272,20 @@ void main() {
     test('a companion takes part in one duo a round', () {
       final firing = duosFiring([
         const DuoCandidate(
-            companionId: 'grosh', approval: 12, onSignatureFace: true),
+          companionId: 'grosh',
+          approval: 12,
+          onSignatureFace: true,
+        ),
         const DuoCandidate(
-            companionId: 'kelda', approval: 12, onSignatureFace: true),
+          companionId: 'kelda',
+          approval: 12,
+          onSignatureFace: true,
+        ),
         const DuoCandidate(
-            companionId: 'malrik', approval: 12, onSignatureFace: true),
+          companionId: 'malrik',
+          approval: 12,
+          onSignatureFace: true,
+        ),
       ]);
       expect(firing, hasLength(1));
       expect(firing.single.id, 'anvil_and_hammer');
@@ -252,10 +297,14 @@ void main() {
           DuoCandidate(companionId: id, approval: 12, onSignatureFace: true);
       expect(duosFiring([c('kelda'), c('maren')]).single.id, 'hold_and_hallow');
       expect(
-          duosFiring([c('sable'), c('maren')]).single.id, 'gap_in_the_glare');
+        duosFiring([c('sable'), c('maren')]).single.id,
+        'gap_in_the_glare',
+      );
       // Maren with Tobin too: their Twin Litany comes first, Kelda waits.
-      expect(duosFiring([c('kelda'), c('maren'), c('tobin')]).map((d) => d.id),
-          ['twin_litany']);
+      expect(
+        duosFiring([c('kelda'), c('maren'), c('tobin')]).map((d) => d.id),
+        ['twin_litany'],
+      );
     });
   });
 
@@ -280,16 +329,26 @@ void main() {
       expect(silencedFace(_face('Heal', 5)).type, 'Heal');
       // A blank keeps none of the skill's keywords: a Steady blank would be
       // kept through the rerolls, an Echo one would still echo.
-      final steady = silencedFace(_face('Skill', 0,
+      final steady = silencedFace(
+        _face(
+          'Skill',
+          0,
           skill: 'warrior_shield_bash',
-          keywords: {FaceKeyword.steady, FaceKeyword.echo}));
+          keywords: {FaceKeyword.steady, FaceKeyword.echo},
+        ),
+      );
       expect(steady.type, 'Empty');
       expect(steady.keywords, isEmpty);
       expect(
-          silencedFace(_face('Attack', 7, keywords: {FaceKeyword.steady})
-                  .channeling('fireball'))
-              .keywords,
-          {FaceKeyword.steady});
+        silencedFace(
+          _face(
+            'Attack',
+            7,
+            keywords: {FaceKeyword.steady},
+          ).channeling('fireball'),
+        ).keywords,
+        {FaceKeyword.steady},
+      );
     });
 
     test('a Mirror sends back the best blow, within bounds', () {
@@ -311,8 +370,9 @@ void main() {
       final enemies = _load('enemies.json');
       final used = <DiceTamper>{};
       for (final enemy in enemies.values) {
-        for (final move in ((enemy as Map)['skillMoves'] as List? ?? const [])
-            .cast<Map>()) {
+        for (final move
+            in ((enemy as Map)['skillMoves'] as List? ?? const [])
+                .cast<Map>()) {
           final skill = skills[move['skillID']] as Map<String, dynamic>?;
           final tamper = diceTamperNamed(skill?['tamper']?.toString());
           if (tamper != null) used.add(tamper);
@@ -321,18 +381,18 @@ void main() {
       expect(used, DiceTamper.values.toSet());
 
       EnemyMoveResult moveWith(String skillId) => resolveEnemyMove(
-            enemy: {
-              'enemyName': 'Test',
-              'damage': 20,
-              'skillMoves': [
-                {'skillID': skillId, 'condition': 'Always', 'priority': 1},
-              ],
-            },
-            skills: skills,
-            enemyCurrentHealth: 100,
-            enemyMaxHealth: 100,
-            random: Random(1),
-          );
+        enemy: {
+          'enemyName': 'Test',
+          'damage': 20,
+          'skillMoves': [
+            {'skillID': skillId, 'condition': 'Always', 'priority': 1},
+          ],
+        },
+        skills: skills,
+        enemyCurrentHealth: 100,
+        enemyMaxHealth: 100,
+        random: Random(1),
+      );
       final hex = moveWith('hex_of_ill_luck');
       expect(hex.intent, EnemyIntent.tamper);
       expect(hex.tamper, DiceTamper.hex);
@@ -378,9 +438,11 @@ void main() {
             .cast<Map>()
             .any((m) => (skills[m['skillID']] as Map?)?['tamper'] != null);
         if (!tampers) continue;
-        expect((enemy['minChapter'] as num?)?.toInt() ?? 1,
-            greaterThanOrEqualTo(3),
-            reason: entry.key);
+        expect(
+          (enemy['minChapter'] as num?)?.toInt() ?? 1,
+          greaterThanOrEqualTo(3),
+          reason: entry.key,
+        );
       }
     });
   });
@@ -405,10 +467,14 @@ void main() {
     });
 
     test('Luck says what it does in a fight', () {
-      expect(trFor(AppLanguage.en, 'luck_desc'),
-          allOf(contains('critical'), contains('nudge'), contains('3')));
-      expect(trFor(AppLanguage.fr, 'luck_desc'),
-          allOf(contains('critique'), contains('coup de pouce')));
+      expect(
+        trFor(AppLanguage.en, 'luck_desc'),
+        allOf(contains('critical'), contains('nudge'), contains('3')),
+      );
+      expect(
+        trFor(AppLanguage.fr, 'luck_desc'),
+        allOf(contains('critique'), contains('coup de pouce')),
+      );
     });
 
     test('the middle face of an odd die has nowhere to turn', () {

@@ -12,15 +12,13 @@ AllyState _ally(String id) =>
 PlayerSession _session({
   List<String> active = const ['sable', 'liora'],
   List<String> built = const [],
-}) =>
-    PlayerSession.fromJson({
-      'recruitedAllies': [
-        for (final id in ['sable', 'liora', 'kelda', 'vess'])
-          _ally(id).toJson(),
-      ],
-      'activeAllyIds': active,
-      'builtHouseIds': built,
-    });
+}) => PlayerSession.fromJson({
+  'recruitedAllies': [
+    for (final id in ['sable', 'liora', 'kelda', 'vess']) _ally(id).toJson(),
+  ],
+  'activeAllyIds': active,
+  'builtHouseIds': built,
+});
 
 void main() {
   test('the seated ones by default', () {
@@ -29,9 +27,12 @@ void main() {
 
   test('a pick fields its own, two at most, each once and recruited', () {
     expect(
-        fightLineup(_session(),
-            pick: ['vess', 'vess', 'nobody', 'sable', 'liora']),
-        ['vess', 'sable']);
+      fightLineup(
+        _session(),
+        pick: ['vess', 'vess', 'nobody', 'sable', 'liora'],
+      ),
+      ['vess', 'sable'],
+    );
     // An empty pick goes alone.
     expect(fightLineup(_session(), pick: const []), isEmpty);
   });
@@ -41,12 +42,16 @@ void main() {
       'kelda': {'requiredHouseId': 'keldas_hall'},
     };
     expect(
-        fightLineup(_session(),
-            pick: ['kelda', 'vess'], companions: companions),
-        ['vess']);
+      fightLineup(_session(), pick: ['kelda', 'vess'], companions: companions),
+      ['vess'],
+    );
     expect(
-        fightLineup(_session(built: ['keldas_hall']),
-            pick: ['kelda', 'vess'], companions: companions),
-        ['kelda', 'vess']);
+      fightLineup(
+        _session(built: ['keldas_hall']),
+        pick: ['kelda', 'vess'],
+        companions: companions,
+      ),
+      ['kelda', 'vess'],
+    );
   });
 }

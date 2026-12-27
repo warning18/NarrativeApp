@@ -25,31 +25,43 @@ void main() {
     expect(towerStatCardOffDamageStatPace, {'cleric', 'ranger'});
     expect(towerStatCardGives('mage', 'intelligence', 'intelligence'), isFalse);
     expect(
-        towerStatCardGives('mage', 'intelligence', 'intelligence', pace: true),
-        isTrue);
+      towerStatCardGives('mage', 'intelligence', 'intelligence', pace: true),
+      isTrue,
+    );
     expect(
-        towerStatCardGives('cleric', 'wisdom', 'wisdom', pace: true), isFalse);
+      towerStatCardGives('cleric', 'wisdom', 'wisdom', pace: true),
+      isFalse,
+    );
     // Only the Dominion's card holds Intelligence.
-    expect([
-      for (final MapEntry(:key, :value) in towerClanPouchSpecs.entries)
-        if (value.stats.contains('intelligence')) key,
-    ], [
-      'dominion'
-    ]);
+    expect(
+      [
+        for (final MapEntry(:key, :value) in towerClanPouchSpecs.entries)
+          if (value.stats.contains('intelligence')) key,
+      ],
+      ['dominion'],
+    );
   });
 
   test("a clan card's choices: the clan's stats the calling may take", () {
     expect(
-        towerClanStatChoices('dominion', 'strength', 'mage', 'intelligence',
-            pace: true),
-        ['strength', 'intelligence']);
+      towerClanStatChoices(
+        'dominion',
+        'strength',
+        'mage',
+        'intelligence',
+        pace: true,
+      ),
+      ['strength', 'intelligence'],
+    );
     expect(
-        towerClanStatChoices('mire', 'dexterity', 'cleric', 'wisdom',
-            pace: true),
-        ['dexterity']);
+      towerClanStatChoices('mire', 'dexterity', 'cleric', 'wisdom', pace: true),
+      ['dexterity'],
+    );
     // Before v2.10.450: the card's own stat alone.
-    expect(towerClanStatChoices('dominion', 'strength', 'mage', 'intelligence'),
-        ['strength']);
+    expect(
+      towerClanStatChoices('dominion', 'strength', 'mage', 'intelligence'),
+      ['strength'],
+    );
   });
 
   /// The first Level Up table of a mage's seeded climb (the bot's play).
@@ -57,15 +69,16 @@ void main() {
     TowerRun? found;
     try {
       playTowerRun(
-          seed: 4,
-          data: data,
-          raceId: 'human',
-          professionId: 'mage',
-          onTable: (run, _) {
-            if (run.table != TowerTableKind.levelUp) return;
-            found = run;
-            throw _Stop();
-          });
+        seed: 4,
+        data: data,
+        raceId: 'human',
+        professionId: 'mage',
+        onTable: (run, _) {
+          if (run.table != TowerTableKind.levelUp) return;
+          found = run;
+          throw _Stop();
+        },
+      );
     } on _Stop {
       // The table is found.
     }
@@ -75,13 +88,18 @@ void main() {
   test('the chosen stat is honoured on a paced climb, not before', () {
     final at = table();
     expect(at.clanOathPace, isTrue);
-    const card =
-        TowerReward(TowerRewardKind.statPick, id: 'strength', clan: 'dominion');
+    const card = TowerReward(
+      TowerRewardKind.statPick,
+      id: 'strength',
+      clan: 'dominion',
+    );
     final run = at.copyWith(offer: [...at.offer]..[0] = card);
     final before = towerHeroOf(run, data);
     expect(towerStatChoicesOf(run, data, 0), ['strength', 'intelligence']);
-    final after =
-        towerHeroOf(towerPick(run, data, 0, stat: 'intelligence'), data);
+    final after = towerHeroOf(
+      towerPick(run, data, 0, stat: 'intelligence'),
+      data,
+    );
     expect(after.intelligence, greaterThan(before.intelligence));
     expect(after.strength, before.strength);
     // A stat the clan does not give: the card's own.
@@ -90,8 +108,10 @@ void main() {
     // A climb begun before: the card's stat, whatever is chosen.
     final old = run.copyWith(clanOathPace: false);
     expect(towerStatChoicesOf(old, data, 0), ['strength']);
-    final oldAfter =
-        towerHeroOf(towerPick(old, data, 0, stat: 'intelligence'), data);
+    final oldAfter = towerHeroOf(
+      towerPick(old, data, 0, stat: 'intelligence'),
+      data,
+    );
     expect(oldAfter.intelligence, before.intelligence);
     expect(oldAfter.strength, greaterThan(before.strength));
   });

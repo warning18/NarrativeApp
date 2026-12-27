@@ -57,10 +57,15 @@ void main() {
 
   test('the outcome says what the hero healed, by source', () {
     final outcome = fight();
-    expect(outcome.spellHealed, greaterThan(0),
-        reason: 'the cleric under half health casts Mending Light');
     expect(
-        outcome.healed, outcome.healedBy.values.fold<int>(0, (a, b) => a + b));
+      outcome.spellHealed,
+      greaterThan(0),
+      reason: 'the cleric under half health casts Mending Light',
+    );
+    expect(
+      outcome.healed,
+      outcome.healedBy.values.fold<int>(0, (a, b) => a + b),
+    );
     expect(outcome.healed, greaterThanOrEqualTo(outcome.spellHealed));
     expect(outcome.healedBy.keys, everyElement(isA<HealSource>()));
   });
@@ -74,13 +79,14 @@ void main() {
 
   test('a fight with no heal reports none', () {
     expect(
-        const SimFightOutcome(
-                won: true,
-                rounds: 1,
-                spellsCast: {},
-                manaGained: 0,
-                potionsUsed: 0)
-            .healed,
-        0);
+      const SimFightOutcome(
+        won: true,
+        rounds: 1,
+        spellsCast: {},
+        manaGained: 0,
+        potionsUsed: 0,
+      ).healed,
+      0,
+    );
   });
 }

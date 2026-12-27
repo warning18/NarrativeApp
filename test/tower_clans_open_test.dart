@@ -37,30 +37,49 @@ void main() {
     expect(towerClansOpenOn, isFalse);
     const progress = TowerProgress();
     expect(
-        towerStartPoolFor(progress, 'orc', 'ranger', data), towerStartClanPool);
+      towerStartPoolFor(progress, 'orc', 'ranger', data),
+      towerStartClanPool,
+    );
     for (final u in towerUnlocks) {
       expect(towerUnlockOffered(u), isTrue, reason: u.id);
     }
   });
 
   test('the story\'s first courtiers: the clans behind people or calling', () {
-    expect(towerClanPoolOf('human', 'warrior', data),
-        ['dominion', 'vigil', 'compact', 'penitents']);
-    expect(towerClanPoolOf('elf', 'rogue', data, fourth: false),
-        ['mire', 'crows', 'penitents']);
+    expect(towerClanPoolOf('human', 'warrior', data), [
+      'dominion',
+      'vigil',
+      'compact',
+      'penitents',
+    ]);
+    expect(towerClanPoolOf('elf', 'rogue', data, fourth: false), [
+      'mire',
+      'crows',
+      'penitents',
+    ]);
     // v2.10.447: a fourth clan for the four heroes the story backs with
     // three (towerFourthClans), new climbs only.
-    expect(towerClanPoolOf('elf', 'rogue', data),
-        ['vigil', 'mire', 'crows', 'penitents']);
-    expect(towerClanPoolOf('human', 'ranger', data),
-        ['dominion', 'compact', 'mire', 'crows', 'penitents']);
+    expect(towerClanPoolOf('elf', 'rogue', data), [
+      'vigil',
+      'mire',
+      'crows',
+      'penitents',
+    ]);
+    expect(towerClanPoolOf('human', 'ranger', data), [
+      'dominion',
+      'compact',
+      'mire',
+      'crows',
+      'penitents',
+    ]);
     // Every hero: 3 to 5 clans, the union of the story's matrix, every
     // clan reachable by some hero.
     final matrix = buildAffinityMatrix(
-        data: data.clanData,
-        skillTrees: data.skillTrees,
-        raceIds: data.races.keys.toList(),
-        professionIds: data.professions.keys.toList());
+      data: data.clanData,
+      skillTrees: data.skillTrees,
+      raceIds: data.races.keys.toList(),
+      professionIds: data.professions.keys.toList(),
+    );
     final reached = <String>{};
     for (final race in data.races.keys) {
       for (final calling in data.professions.keys) {
@@ -96,10 +115,15 @@ void main() {
   test('a climb begun with the clans open keeps its pool when saved', () {
     towerClansOpenOverride = true;
     final run = playTowerRun(
-        seed: 4, data: data, raceId: 'dwarf', professionId: 'rogue');
+      seed: 4,
+      data: data,
+      raceId: 'dwarf',
+      professionId: 'rogue',
+    );
     expect(run.clanPool, towerClanPoolOf('dwarf', 'rogue', data));
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.clanPool, run.clanPool);
     // The trial turned off later: the climb plays on with its pool.
     towerClansOpenOverride = false;
@@ -118,8 +142,11 @@ void main() {
     expect(c.state.value!.progress.unlocked, isNot(contains('crows')));
     await c.buy('flame_die');
     expect(c.state.value!.progress.unlocked, contains('flame_die'));
-    final run =
-        await c.start(data: data, raceId: 'voidkin', professionId: 'mage');
+    final run = await c.start(
+      data: data,
+      raceId: 'voidkin',
+      professionId: 'mage',
+    );
     expect(run.clanPool, ['dominion', 'vigil', 'crows', 'penitents']);
     c.dispose();
   });
@@ -132,8 +159,13 @@ void main() {
     final all = data.professions.keys;
     expect(towerOpenCallingsFor(progress, all), towerStartProfessions);
     towerCallingsOpenOverride = null;
-    expect(towerOpenCallingsFor(progress, all),
-        {'warrior', 'mage', 'rogue', 'cleric', 'ranger'});
+    expect(towerOpenCallingsFor(progress, all), {
+      'warrior',
+      'mage',
+      'rogue',
+      'cleric',
+      'ranger',
+    });
     // The shop sells no calling; nothing left depends on one.
     final offered = [
       for (final u in towerUnlocks)
@@ -149,27 +181,34 @@ void main() {
     // The bot draws every calling with no unlock.
     final drawn = {
       for (var seed = 1; seed <= 40; seed++)
-        playTowerRun(seed: seed, data: data, rules: towerRulesLive)
-            .professionId,
+        playTowerRun(
+          seed: seed,
+          data: data,
+          rules: towerRulesLive,
+        ).professionId,
     };
     expect(drawn, containsAll(['cleric', 'ranger']));
   });
 
-  test('the controller refuses a calling\'s unlock with the callings open',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      towerMarksPrefsKey: jsonEncode(const TowerProgress(marks: 100).toJson()),
-    });
-    final c = TowerController(callingsOpen: () => true);
-    for (var i = 0; i < 50 && c.state.value == null; i++) {
-      await Future<void>.delayed(Duration.zero);
-    }
-    await c.buy('cleric');
-    expect(c.state.value!.progress.unlocked, isNot(contains('cleric')));
-    await c.buy('crows');
-    expect(c.state.value!.progress.unlocked, contains('crows'));
-    c.dispose();
-  });
+  test(
+    'the controller refuses a calling\'s unlock with the callings open',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        towerMarksPrefsKey: jsonEncode(
+          const TowerProgress(marks: 100).toJson(),
+        ),
+      });
+      final c = TowerController(callingsOpen: () => true);
+      for (var i = 0; i < 50 && c.state.value == null; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await c.buy('cleric');
+      expect(c.state.value!.progress.unlocked, isNot(contains('cleric')));
+      await c.buy('crows');
+      expect(c.state.value!.progress.unlocked, contains('crows'));
+      c.dispose();
+    },
+  );
 
   test('the words', () {
     for (final key in [
@@ -180,12 +219,14 @@ void main() {
     }
   });
 
-  testWidgets('the callings\' Settings row is gone (a rule since v2.10.236)',
-      (tester) async {
+  testWidgets('the callings\' Settings row is gone (a rule since v2.10.236)', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: SettingsScreen())));
+      const ProviderScope(child: MaterialApp(home: SettingsScreen())),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_callings_open_setting')), findsNothing);
   });

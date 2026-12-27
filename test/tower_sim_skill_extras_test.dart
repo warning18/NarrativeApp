@@ -20,10 +20,11 @@ void main() {
     debugSimExtras.clear();
     for (var seed = 1; seed <= seeds; seed++) {
       playTowerRun(
-          seed: seed,
-          data: data,
-          professionId: calling,
-          progress: towerAllUnlocked);
+        seed: seed,
+        data: data,
+        professionId: calling,
+        progress: towerAllUnlocked,
+      );
     }
     return Map.of(debugSimExtras);
   }
@@ -32,12 +33,21 @@ void main() {
 
   test('on: the cleric pierces, the mage and the ranger splash', () {
     expect(simSkillExtras, isTrue);
-    expect(played('cleric', 40)['pierce'] ?? 0, greaterThan(0),
-        reason: 'Dawn Lance goes through guard and armour');
-    expect(played('mage', 60)['splash'] ?? 0, greaterThan(0),
-        reason: 'Chain Lightning and Stormcaller reach the pack');
-    expect(played('ranger', 60)['splash'] ?? 0, greaterThan(0),
-        reason: 'Rain of Arrows falls on every foe');
+    expect(
+      played('cleric', 40)['pierce'] ?? 0,
+      greaterThan(0),
+      reason: 'Dawn Lance goes through guard and armour',
+    );
+    expect(
+      played('mage', 60)['splash'] ?? 0,
+      greaterThan(0),
+      reason: 'Chain Lightning and Stormcaller reach the pack',
+    );
+    expect(
+      played('ranger', 60)['splash'] ?? 0,
+      greaterThan(0),
+      reason: 'Rain of Arrows falls on every foe',
+    );
   });
 
   test('off: none is played, as before', () {

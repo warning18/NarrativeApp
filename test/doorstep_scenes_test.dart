@@ -21,6 +21,7 @@ import 'package:narrative_data_app/gamedata/field_schema.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -51,13 +52,16 @@ void main() {
 
   test('the doorstep list round-trips through the loader and the schema', () {
     final place = GeoPlace.fromJson(
-        'house',
-        jsonDecode(jsonEncode({
+      'house',
+      jsonDecode(
+        jsonEncode({
           'level': 'building',
           'parent': 'x',
           'kind': 'house',
           'doorstep': ['300', ' ', '400'],
-        })) as Map)!;
+        }),
+      ) as Map,
+    )!;
     expect(place.doorstep, ['300', '400']);
     // Only a building has a doorstep.
     final district = GeoPlace.fromJson('d', {
@@ -71,8 +75,9 @@ void main() {
       expect(geo.place(key)!.doorstep, value, reason: key);
     }
     // The database editor knows the field.
-    final field =
-        geographySchema.fields.where((f) => f.key == 'doorstep').single;
+    final field = geographySchema.fields
+        .where((f) => f.key == 'doorstep')
+        .single;
     expect(field.type, FieldType.stringList);
   });
 
@@ -113,8 +118,12 @@ void main() {
 
   test('the doorstep stands on the district plan, the ways round it', () {
     final alster = records['alster']!;
-    final door = sceneDoorstep(geo, alster, story.nodeFor('300'),
-        waysHere: const [0, 1, 2])!;
+    final door = sceneDoorstep(
+      geo,
+      alster,
+      story.nodeFor('300'),
+      waysHere: const [0, 1, 2],
+    )!;
     // The family house on Alster's plan, in the Lower Town.
     expect(door.buildingId, 'alster_b005');
     expect(door.districtId, 'alster_lower_town');
@@ -134,25 +143,35 @@ void main() {
     }
     // The same every time.
     expect(
-        sceneDoorstep(geo, alster, story.nodeFor('300'),
-                waysHere: const [0, 1, 2])!
-            .spotOfWay,
-        door.spotOfWay);
+      sceneDoorstep(
+        geo,
+        alster,
+        story.nodeFor('300'),
+        waysHere: const [0, 1, 2],
+      )!.spotOfWay,
+      door.spotOfWay,
+    );
     // The Blind Beggar's alley, and Saltmouth's warehouse.
-    expect(sceneDoorstep(geo, alster, story.nodeFor('125'))!.buildingId,
-        'alster_b000');
     expect(
-        sceneDoorstep(geo, records['saltmouth']!,
-                story.nodeFor('2015_informant_trap'))!
-            .buildingId,
-        'saltmouth_b006');
+      sceneDoorstep(geo, alster, story.nodeFor('125'))!.buildingId,
+      'alster_b000',
+    );
+    expect(
+      sceneDoorstep(
+        geo,
+        records['saltmouth']!,
+        story.nodeFor('2015_informant_trap'),
+      )!.buildingId,
+      'saltmouth_b006',
+    );
     // A scene inside has none.
     expect(sceneDoorstep(geo, alster, story.nodeFor('470')), isNull);
     expect(sceneDoorstep(geo, alster, story.nodeFor('100')), isNull);
   });
 
-  testWidgets('the Journey opens the family house scene on the street',
-      (tester) async {
+  testWidgets('the Journey opens the family house scene on the street', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
@@ -184,8 +203,11 @@ void main() {
     final chart = tester
         .widget<CityChartView>(find.byKey(const ValueKey('journey_city_chart')))
         .chart;
-    final alster = await tester.runAsync(() async => cityPlanRecordsFrom(
-        _json('assets/gamedata/city_plans.json'))['alster']!);
+    final alster = await tester.runAsync(
+      () async => cityPlanRecordsFrom(
+        _json('assets/gamedata/city_plans.json'),
+      )['alster']!,
+    );
     // The party at the house's door; the three ways in the street round it.
     expect(chart.here, alster!.doorstepOf('alster_b005'));
     expect(chart.ways, hasLength(3));
@@ -195,7 +217,9 @@ void main() {
     }
     expect({for (final w in chart.ways) w.at}, hasLength(3));
     expect(
-        chart.buildings.firstWhere((b) => b.key == 'alster_b005').story, true);
+      chart.buildings.firstWhere((b) => b.key == 'alster_b005').story,
+      true,
+    );
 
     // The list under the street names each way by its own words, as its
     // pin is, not by the house all three stand before (v1.982: the market
@@ -208,8 +232,9 @@ void main() {
           ValueKey('journey_city_pin_$i'),
           ValueKey('journey_city_row_$i'),
         ])
-          for (final t in tester.widgetList<Text>(find.descendant(
-              of: find.byKey(key), matching: find.byType(Text))))
+          for (final t in tester.widgetList<Text>(
+            find.descendant(of: find.byKey(key), matching: find.byType(Text)),
+          ))
             if ((t.data ?? '').isNotEmpty) t.data!,
     ];
     expect(rowTexts, hasLength(3), reason: '$rowTexts');

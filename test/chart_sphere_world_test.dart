@@ -17,8 +17,11 @@ void main() {
   final chart = chartOf(MapShape.story);
   double deg(double r) => r * 180 / math.pi;
   (double, double) lonLat(Offset p) {
-    final (lon, lat) =
-        GlobeView.lonLatOf(p, lonSpan: chart.lonSpan, latSpan: chart.latSpan);
+    final (lon, lat) = GlobeView.lonLatOf(
+      p,
+      lonSpan: chart.lonSpan,
+      latSpan: chart.latSpan,
+    );
     return (deg(lon), deg(lat));
   }
 
@@ -51,8 +54,10 @@ void main() {
   });
 
   test('ten lands, a polar land over each pole, twelve archipelagos', () {
-    expect(storyEmptyLands.keys,
-        containsAll(['polar_north', 'polar_south', 'east', 'west']));
+    expect(
+      storyEmptyLands.keys,
+      containsAll(['polar_north', 'polar_south', 'east', 'west']),
+    );
     expect(3 + storyEmptyLands.length, 10);
     expect(storyArchipelagoLands, hasLength(12));
     for (final MapEntry(:key, :value) in storyArchipelagoLands.entries) {
@@ -60,8 +65,12 @@ void main() {
     }
     for (var lon = -175.0; lon < 180; lon += 10) {
       for (final lat in [88.0, -88.0]) {
-        final p = GlobeView.chartOf(lon * math.pi / 180, lat * math.pi / 180,
-            lonSpan: chart.lonSpan, latSpan: chart.latSpan);
+        final p = GlobeView.chartOf(
+          lon * math.pi / 180,
+          lat * math.pi / 180,
+          lonSpan: chart.lonSpan,
+          latSpan: chart.latSpan,
+        );
         expect(onLand(p), isTrue, reason: '$lon, $lat');
       }
     }
@@ -70,7 +79,9 @@ void main() {
   test('every new land, archipelago, island and ocean has its names', () {
     expect(storyLandNames.keys.toSet(), storyEmptyLands.keys.toSet());
     expect(
-        storyArchipelagoNames.keys.toSet(), storyArchipelagoLands.keys.toSet());
+      storyArchipelagoNames.keys.toSet(),
+      storyArchipelagoLands.keys.toSet(),
+    );
     final islands = {for (final ix in storyArchipelagoLands.values) ...ix};
     expect(storyIslandNames.keys.toSet(), islands);
     for (final n in [
@@ -89,32 +100,40 @@ void main() {
     }
   });
 
-  test('every 30 degrees of longitude holds land and sea; about a third land',
-      () {
-    var land = 0.0, all = 0.0;
-    for (var band = 0; band < 12; band++) {
-      var bandLand = 0, bandSea = 0;
-      for (var lon = -180.0 + band * 30 + 1;
+  test(
+    'every 30 degrees of longitude holds land and sea; about a third land',
+    () {
+      var land = 0.0, all = 0.0;
+      for (var band = 0; band < 12; band++) {
+        var bandLand = 0, bandSea = 0;
+        for (
+          var lon = -180.0 + band * 30 + 1;
           lon < -180 + (band + 1) * 30;
-          lon += 2) {
-        for (var lat = -80.0; lat <= 80; lat += 2) {
-          final p = GlobeView.chartOf(lon * math.pi / 180, lat * math.pi / 180,
-              lonSpan: chart.lonSpan, latSpan: chart.latSpan);
-          final w = math.cos(lat * math.pi / 180);
-          all += w;
-          if (onLand(p)) {
-            bandLand++;
-            land += w;
-          } else {
-            bandSea++;
+          lon += 2
+        ) {
+          for (var lat = -80.0; lat <= 80; lat += 2) {
+            final p = GlobeView.chartOf(
+              lon * math.pi / 180,
+              lat * math.pi / 180,
+              lonSpan: chart.lonSpan,
+              latSpan: chart.latSpan,
+            );
+            final w = math.cos(lat * math.pi / 180);
+            all += w;
+            if (onLand(p)) {
+              bandLand++;
+              land += w;
+            } else {
+              bandSea++;
+            }
           }
         }
+        expect(bandLand, greaterThan(0), reason: 'band $band');
+        expect(bandSea, greaterThan(0), reason: 'band $band');
       }
-      expect(bandLand, greaterThan(0), reason: 'band $band');
-      expect(bandSea, greaterThan(0), reason: 'band $band');
-    }
-    expect(land / all, inInclusiveRange(0.25, 0.5));
-  });
+      expect(land / all, inInclusiveRange(0.25, 0.5));
+    },
+  );
 
   test('the globe turns right over either pole, and round past the seam', () {
     final view = chart.globeAt(chart.places['camp']!, 1, const Offset(128, 88));
@@ -127,8 +146,12 @@ void main() {
         .globeAt(const Offset(128, 88), 1, const Offset(128, 88));
     expect(band.toPole(north: true).lat0, lessThan(1.5));
     // Past the seam a longitude comes round to the chart's other edge.
-    final p = GlobeView.chartOf(math.pi + 0.1, 0,
-        lonSpan: chart.lonSpan, latSpan: chart.latSpan);
+    final p = GlobeView.chartOf(
+      math.pi + 0.1,
+      0,
+      lonSpan: chart.lonSpan,
+      latSpan: chart.latSpan,
+    );
     expect(p.dx, lessThan(worldMapWidth * 0.1));
     expect(view.chartAt(view.centre), isNotNull);
   });
@@ -136,15 +159,25 @@ void main() {
   test('the climate: the ice caps the coldest, the story places as before', () {
     final climate = ChartClimate.of(chart);
     double t(Offset p) => climate.sample(p).temperature;
-    final northPole = GlobeView.chartOf(0, 85 * math.pi / 180,
-        lonSpan: chart.lonSpan, latSpan: chart.latSpan);
-    final southPole = GlobeView.chartOf(0, -85 * math.pi / 180,
-        lonSpan: chart.lonSpan, latSpan: chart.latSpan);
+    final northPole = GlobeView.chartOf(
+      0,
+      85 * math.pi / 180,
+      lonSpan: chart.lonSpan,
+      latSpan: chart.latSpan,
+    );
+    final southPole = GlobeView.chartOf(
+      0,
+      -85 * math.pi / 180,
+      lonSpan: chart.lonSpan,
+      latSpan: chart.latSpan,
+    );
     expect(t(northPole), lessThan(-5));
     expect(t(southPole), lessThan(-5));
     expect(t(chart.places['reliquary']!), lessThan(t(chart.places['camp']!)));
     expect(t(chart.places['saltmouth']!), greaterThan(20));
     expect(
-        t(chart.places['sleeper']!), greaterThan(t(chart.places['alster']!)));
+      t(chart.places['sleeper']!),
+      greaterThan(t(chart.places['alster']!)),
+    );
   });
 }

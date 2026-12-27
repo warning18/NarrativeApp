@@ -21,14 +21,12 @@ void main() {
     test('pays whole points and keeps the rest', () {
       final bank = FractionBank();
       // 10% of three blows of 3, then one of 4: 0.3, 0.6, 0.9, 1.3.
-      expect([
-        for (final blow in [3, 3, 3, 4]) bank.share(blow, 10)
-      ], [
-        0,
-        0,
-        0,
-        1
-      ]);
+      expect(
+        [
+          for (final blow in [3, 3, 3, 4]) bank.share(blow, 10),
+        ],
+        [0, 0, 0, 1],
+      );
       expect(bank.owed, closeTo(0.3, 1e-9));
     });
 
@@ -59,8 +57,10 @@ void main() {
       expect(gear.thornsPercent, 30);
       final thorns = ThornsBank();
       // 0.9, 1.8, 2.7, 3.6 owed over four blows of 3: 0, 1, 1, 1.
-      expect([for (var i = 0; i < 4; i++) thorns.answer(3, gear.thornsPercent)],
-          [0, 1, 1, 1]);
+      expect(
+        [for (var i = 0; i < 4; i++) thorns.answer(3, gear.thornsPercent)],
+        [0, 1, 1, 1],
+      );
       expect(thorns.answer(0, gear.thornsPercent), 0, reason: 'a dodge');
     });
 
@@ -68,8 +68,10 @@ void main() {
       final signs = parseSigns(_table('signs'));
       final mark = signs['stonemarked_passive_thorn_mark']!;
       final effects = signEffectsFor(
-          [const HeldSign(signId: 'stonemarked_passive_thorn_mark')], signs,
-          alignment: 0);
+        [const HeldSign(signId: 'stonemarked_passive_thorn_mark')],
+        signs,
+        alignment: 0,
+      );
       expect(mark.effects.single.kind, SignEffectKind.thornsPercent);
       expect(effects.over(GearEffects.none).thornsPercent, 10);
     });
@@ -85,7 +87,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         extra +=
             signs.strikeBase(4, 1, attackFace: true, percent: 8, bank: bank) -
-                4;
+            4;
       }
       expect(extra, 2, reason: '5 x 0.4');
     });
@@ -94,7 +96,7 @@ void main() {
       const signs = SignEffects(guardBlockPercent: 12);
       final bank = FractionBank();
       final blocks = [
-        for (var i = 0; i < 9; i++) signs.guardValue(1, bank: bank)
+        for (var i = 0; i < 9; i++) signs.guardValue(1, bank: bank),
       ];
       expect(blocks.where((b) => b == 2), hasLength(1));
       expect(blocks.where((b) => b == 1), hasLength(8));
@@ -105,13 +107,16 @@ void main() {
     test('an element sign names its element; its damage is a share', () {
       final signs = parseSigns(_table('signs'));
       final gale = signs['painted_strike_gale']!;
-      final element = gale.effects
-          .firstWhere((e) => e.kind == SignEffectKind.strikeElement);
+      final element = gale.effects.firstWhere(
+        (e) => e.kind == SignEffectKind.strikeElement,
+      );
       expect(element.value, 0);
       expect(
-          gale.effects.any((e) =>
-              e.kind == SignEffectKind.strikeDamagePercent && e.value > 0),
-          isTrue);
+        gale.effects.any(
+          (e) => e.kind == SignEffectKind.strikeDamagePercent && e.value > 0,
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -148,11 +153,15 @@ void main() {
       expect(maxHonesFor(5), maxHones);
       final one = {'type': 'Attack', 'value': 1};
       expect(canSmith(SmithingWork.hone, one), isTrue);
-      expect(canSmith(SmithingWork.hone, one, const FaceUpgrade(hones: 1)),
-          isFalse);
+      expect(
+        canSmith(SmithingWork.hone, one, const FaceUpgrade(hones: 1)),
+        isFalse,
+      );
       final two = {'type': 'Defend', 'value': 2};
-      expect(canSmith(SmithingWork.hone, two, const FaceUpgrade(hones: 1)),
-          isTrue);
+      expect(
+        canSmith(SmithingWork.hone, two, const FaceUpgrade(hones: 1)),
+        isTrue,
+      );
     });
 
     test('a save\'s extra Hones are kept but add nothing', () {
@@ -172,10 +181,10 @@ void main() {
   test('the dice: the starting dice stay at 1, the others keep a spread', () {
     final dice = _table('dice');
     List<int> numbers(String id) => [
-          for (final face in (dice[id] as Map)['faces'] as List)
-            if (['Attack', 'Defend', 'Heal'].contains(face['type']))
-              (face['value'] as num).toInt(),
-        ];
+      for (final face in (dice[id] as Map)['faces'] as List)
+        if (['Attack', 'Defend', 'Heal'].contains(face['type']))
+          (face['value'] as num).toInt(),
+    ];
     expect(numbers('starter_die'), everyElement(1));
     expect(numbers('apprentice_die'), everyElement(1));
     // The Stone Die (7, 7, 9 before the small scale) is no longer the

@@ -12,10 +12,9 @@ import 'package:narrative_data_app/widgets/screen_pictures.dart';
 import 'package:narrative_data_app/widgets/street_view/street_view.dart';
 
 Set<String> _stems(String dir) => {
-      for (final f in Directory(dir).listSync())
-        if (f.path.endsWith('.png'))
-          f.uri.pathSegments.last.replaceAll('.png', ''),
-    };
+  for (final f in Directory(dir).listSync())
+    if (f.path.endsWith('.png')) f.uri.pathSegments.last.replaceAll('.png', ''),
+};
 
 void main() {
   test('each id set is the files of its folder', () {
@@ -37,10 +36,14 @@ void main() {
     expect(lifeBandStemOf('sparrow'), 'sparrow');
     expect(characterPlateAsset(0), 'assets/visuals/character/race.png');
     expect(characterPlateAsset(1), 'assets/visuals/character/calling.png');
-    expect(expeditionBandAsset('z_lantern_docks'),
-        'assets/visuals/expeditions/z_lantern_docks.png');
-    expect(expeditionBandAsset('z_salt_road'),
-        'assets/visuals/expeditions/z_salt_road.png');
+    expect(
+      expeditionBandAsset('z_lantern_docks'),
+      'assets/visuals/expeditions/z_lantern_docks.png',
+    );
+    expect(
+      expeditionBandAsset('z_salt_road'),
+      'assets/visuals/expeditions/z_salt_road.png',
+    );
     expect(expeditionBandAsset('z_unknown'), isNull);
     for (final id in lifeBandIds) {
       expect(File(lifeBandAsset(id)!).existsSync(), isTrue, reason: id);
@@ -48,16 +51,20 @@ void main() {
   });
 
   test('every zone has a band', () {
-    final zones =
-        jsonDecode(File('assets/gamedata/zones.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final zones = jsonDecode(
+      File('assets/gamedata/zones.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(expeditionBandIds, zones.keys.toSet());
   });
 
-  testWidgets('every drawn memory has a band; a new one keeps the code scene',
-      (tester) async {
-    Future<void> show(String memoryId) => tester.pumpWidget(MaterialApp(
-        home: Scaffold(body: OriginSceneBackdrop(memoryId: memoryId))));
+  testWidgets('every drawn memory has a band; a new one keeps the code scene', (
+    tester,
+  ) async {
+    Future<void> show(String memoryId) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: OriginSceneBackdrop(memoryId: memoryId)),
+      ),
+    );
     await show('sparrow');
     expect(find.byType(LifeBand), findsOneWidget);
     expect(find.byType(StreetViewScene), findsNothing);

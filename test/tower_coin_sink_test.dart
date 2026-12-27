@@ -26,21 +26,22 @@ void main() {
   tearDown(() => towerCoinSinkOverride = false);
 
   TowerRun start(int seed, {String clan = '', bool sink = true}) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          clanId: clan,
-          events: towerEventsLive,
-          data: data,
-          rules: 1)
-      .copyWith(coinSink: sink);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    clanId: clan,
+    events: towerEventsLive,
+    data: data,
+    rules: 1,
+  ).copyWith(coinSink: sink);
 
   TowerRun table(TowerRun run, int floor) {
     final on = run.copyWith(
-        floor: floor,
-        status: TowerStatus.climbing,
-        offer: const [],
-        health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth);
+      floor: floor,
+      status: TowerStatus.climbing,
+      offer: const [],
+      health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth,
+    );
     return towerAfterFight(on, data, won: true, healthLeft: on.health);
   }
 
@@ -78,7 +79,11 @@ void main() {
   test('off when pinned: nothing more to buy', () {
     expect(towerCoinSinkLive, isTrue);
     final off = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(off.coinSink, isFalse);
     expect(off.toJson().containsKey('coinSink'), isFalse);
     final run = findMerchant([5, 10, 15, 20, 25]).copyWith(coinSink: false);
@@ -112,7 +117,8 @@ void main() {
     expect(ids.toSet(), hasLength(3));
     // Saved and read back; the hero holds them.
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(three.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(three.toJson())) as Map<String, dynamic>,
+    );
     expect(back.stallExtra[floor], three.stallExtra[floor]);
     expect(back.coinSink, isTrue);
     final taken = towerHeroView(three, towerHeroOf(three, data)).takenIds;
@@ -173,7 +179,8 @@ void main() {
     }
     // Saved and read back.
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(honed.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(honed.toJson())) as Map<String, dynamic>,
+    );
     expect(back.smithed, honed.smithed);
     expect(back.smithAt, honed.smithAt);
   });

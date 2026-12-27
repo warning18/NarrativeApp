@@ -29,12 +29,13 @@ void main() {
   TowerRun rest() {
     for (var seed = 1; seed < 60; seed++) {
       final start = towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: 0,
-          rules: 2,
-          data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: 0,
+        rules: 2,
+        data: data,
+      );
       final r = start
           .copyWith(statPicks: List.filled(8, 0))
           .copyWith(floor: 2, status: TowerStatus.choosing, offer: const []);
@@ -50,8 +51,9 @@ void main() {
     throw StateError('no resting floor');
   }
 
-  testWidgets('no Continue; one tap on the flag climbs on to fight',
-      (tester) async {
+  testWidgets('no Continue; one tap on the flag climbs on to fight', (
+    tester,
+  ) async {
     mockTts();
     final run = rest();
     TowerRun? fought;
@@ -61,27 +63,39 @@ void main() {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, const Size(384, 832));
-    final container = ProviderContainer(overrides: [
-      towerFightLauncherProvider.overrideWithValue((context, r, d) async {
-        fought = r;
-        return null;
-      }),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        towerFightLauncherProvider.overrideWithValue((context, r, d) async {
+          fought = r;
+          return null;
+        }),
+      ],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
         child: const MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: MaterialApp(home: TowerFloorScreen()))));
+          data: MediaQueryData(disableAnimations: true),
+          child: MaterialApp(home: TowerFloorScreen()),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
 
     // By the fire the page says nothing more (QA's fire guard: no title).
     expect(find.byKey(const Key('tower_cleared')), findsNothing);
     expect(find.byKey(const Key('tower_bonfire')), findsOneWidget);
-    expect(find.byKey(const Key('tower_refuse')), findsNothing,
-        reason: 'no Continue: the flag goes on');
-    expect(find.byKey(const Key('tower_foe_banner_caption')), findsNothing,
-        reason: 'the plate is away on arrival');
+    expect(
+      find.byKey(const Key('tower_refuse')),
+      findsNothing,
+      reason: 'no Continue: the flag goes on',
+    );
+    expect(
+      find.byKey(const Key('tower_foe_banner_caption')),
+      findsNothing,
+      reason: 'the plate is away on arrival',
+    );
 
     await tester.tap(find.byKey(const Key('tower_foe_banner')));
     await settleRounds(tester, rounds: 12, realMs: 20);

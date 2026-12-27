@@ -16,17 +16,17 @@ import 'ink/ink_palette.dart';
 /// vignette (the book, with an arrow for a rank-up).
 Widget? towerSkillPictureOf(TowerReward reward, String? element) =>
     (reward.kind == TowerRewardKind.skill ||
-                reward.kind == TowerRewardKind.rankUp) &&
-            SkillIcons.hasOwn(reward.id)
-        ? TowerSkillPicture(reward.id, element: element ?? '')
-        : null;
+            reward.kind == TowerRewardKind.rankUp) &&
+        SkillIcons.hasOwn(reward.id)
+    ? TowerSkillPicture(reward.id, element: element ?? '')
+    : null;
 
 /// The edge and wash of [skillId]'s picture: green for a poison, else its
 /// [element]'s in the fight, slate without one.
 Color towerSkillColor(String skillId, String element) =>
     skillFxMap[skillId]?.effect == 'poison'
-        ? inkPoison
-        : paintedElementColor(element) ?? Color(ApolloTones.smoke[1]);
+    ? inkPoison
+    : paintedElementColor(element) ?? Color(ApolloTones.smoke[1]);
 
 class TowerSkillPicture extends StatelessWidget {
   const TowerSkillPicture(this.skillId, {super.key, required this.element});
@@ -38,25 +38,29 @@ class TowerSkillPicture extends StatelessWidget {
   static double sideFor(double height) => height >= 64
       ? 64
       : height >= 32
-          ? 32
-          : 16;
+      ? 32
+      : 16;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-        key: Key('tower_skill_picture_$skillId'),
-        painter: _GroundPainter(towerSkillColor(skillId, element)),
-        child: LayoutBuilder(builder: (context, box) {
-          final side = sideFor(box.maxHeight);
-          return Center(
-            child: Image.asset(SkillIcons.pathFor(skillId),
-                width: side,
-                height: side,
-                fit: BoxFit.fill,
-                filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-          );
-        }),
-      );
+    key: Key('tower_skill_picture_$skillId'),
+    painter: _GroundPainter(towerSkillColor(skillId, element)),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final side = sideFor(box.maxHeight);
+        return Center(
+          child: Image.asset(
+            SkillIcons.pathFor(skillId),
+            width: side,
+            height: side,
+            fit: BoxFit.fill,
+            filterQuality: FilterQuality.none,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        );
+      },
+    ),
+  );
 }
 
 class _GroundPainter extends CustomPainter {
@@ -72,18 +76,21 @@ class _GroundPainter extends CustomPainter {
     for (var y = top; y < size.height; y += 2) {
       final h = y + 2 > size.height ? size.height - y : 2.0;
       canvas.drawRect(
-          Rect.fromLTWH(0, y, size.width, h),
-          Paint()
-            ..isAntiAlias = false
-            ..color = color.withValues(
-                alpha: 95 / 255 * (y - top) / (size.height - top)));
+        Rect.fromLTWH(0, y, size.width, h),
+        Paint()
+          ..isAntiAlias = false
+          ..color = color.withValues(
+            alpha: 95 / 255 * (y - top) / (size.height - top),
+          ),
+      );
     }
     canvas.drawRect(
-        (Offset.zero & size).deflate(0.75),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = color);
+      (Offset.zero & size).deflate(0.75),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5
+        ..color = color,
+    );
   }
 
   @override

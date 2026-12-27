@@ -23,14 +23,20 @@ void main() {
     await tester.tapAt(const Offset(5, 500));
     await rig.settle(10);
     expect(rig.has('tower_bonfire'), isTrue);
-    expect(rig.has('tower_inventory_hint'), isTrue,
-        reason: 'the first-run hint names the gesture');
+    expect(
+      rig.has('tower_inventory_hint'),
+      isTrue,
+      reason: 'the first-run hint names the gesture',
+    );
     final hero = find.byKey(const Key('tower_hero_tap'));
     expect(hero, findsOneWidget);
     await tester.tap(hero);
     await rig.settle(6);
-    expect(rig.has('tower_bookmark_panel_gear'), isFalse,
-        reason: 'one tap does not open it');
+    expect(
+      rig.has('tower_bookmark_panel_gear'),
+      isFalse,
+      reason: 'one tap does not open it',
+    );
     await tester.tap(hero);
     await tester.pump(const Duration(milliseconds: 80));
     await tester.tap(hero);

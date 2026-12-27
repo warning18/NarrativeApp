@@ -9,18 +9,20 @@ import 'package:narrative_data_app/screens/tower/ink/ink_seed.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 
 Widget _app(Widget child, {bool reduce = false}) => MaterialApp(
-      theme: ThemeData(fontFamily: InkFonts.prose),
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduce),
-        child: Scaffold(body: Center(child: child)),
-      ),
-    );
+  theme: ThemeData(fontFamily: InkFonts.prose),
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduce),
+    child: Scaffold(body: Center(child: child)),
+  ),
+);
 
 // The caps are the weathers' other than snow (snow is a field, see
 // ux_snowfall_test.dart).
-Widget _scope(Widget child,
-        {WeatherKind kind = WeatherKind.ash, double fall = 1}) =>
-    WeatherScope(id: 't', kind: kind, fall: fall, child: child);
+Widget _scope(
+  Widget child, {
+  WeatherKind kind = WeatherKind.ash,
+  double fall = 1,
+}) => WeatherScope(id: 't', kind: kind, fall: fall, child: child);
 
 InkWeatherPieceState _piece(WidgetTester t) =>
     t.state<InkWeatherPieceState>(find.byType(InkWeatherPiece).first);
@@ -31,8 +33,10 @@ void main() {
   test('the same seed gives the same look, others differ', () {
     final a = InkSeed.of('fight'), b = InkSeed.of('fight');
     expect(a, b);
-    expect([a.red, a.paper, a.tilt, a.fold, a.burn, a.pin, a.chip],
-        [b.red, b.paper, b.tilt, b.fold, b.burn, b.pin, b.chip]);
+    expect(
+      [a.red, a.paper, a.tilt, a.fold, a.burn, a.pin, a.chip],
+      [b.red, b.paper, b.tilt, b.fold, b.burn, b.pin, b.chip],
+    );
     final looks = {for (var i = 0; i < 40; i++) InkSeed.of('b$i').red};
     expect(looks.length, greaterThan(2));
     for (var i = 0; i < 200; i++) {
@@ -46,8 +50,11 @@ void main() {
       expect(inkContrast(inkPaper, r), greaterThanOrEqualTo(4.5), reason: '$r');
     }
     for (final p in inkPapers) {
-      expect(inkContrast(inkOnPaper, p), greaterThanOrEqualTo(4.5),
-          reason: '$p');
+      expect(
+        inkContrast(inkOnPaper, p),
+        greaterThanOrEqualTo(4.5),
+        reason: '$p',
+      );
     }
   });
 
@@ -57,8 +64,9 @@ void main() {
       expect(r.bottom, lessThanOrEqualTo(2));
       expect(r.top, greaterThanOrEqualTo(-inkCapMaxHeight - 6));
     }
-    await t.pumpWidget(_app(
-        _scope(InkButton(label: 'Fight', onPressed: () {}, primary: true))));
+    await t.pumpWidget(
+      _app(_scope(InkButton(label: 'Fight', onPressed: () {}, primary: true))),
+    );
     await t.pump(const Duration(seconds: 40));
     final box = t.getRect(find.byType(FilledButton));
     final label = t.getRect(find.text('Fight'));
@@ -70,8 +78,9 @@ void main() {
 
   testWidgets('reduce motion: a static medium cap, no clock', (t) async {
     final live = InkWeatherClock.live;
-    await t.pumpWidget(_app(_scope(InkButton(label: 'Fight', onPressed: () {})),
-        reduce: true));
+    await t.pumpWidget(
+      _app(_scope(InkButton(label: 'Fight', onPressed: () {})), reduce: true),
+    );
     expect(_piece(t).level, inkMediumLevel);
     await t.pump(const Duration(seconds: 30));
     expect(_piece(t).level, inkMediumLevel);
@@ -82,7 +91,8 @@ void main() {
   testWidgets('a tap clears the level, and it builds again', (t) async {
     var taps = 0;
     await t.pumpWidget(
-        _app(_scope(InkButton(label: 'Fight', onPressed: () => taps++))));
+      _app(_scope(InkButton(label: 'Fight', onPressed: () => taps++))),
+    );
     await t.pump(const Duration(seconds: 20));
     final before = _piece(t).level;
     expect(before, greaterThan(0.5));
@@ -99,30 +109,47 @@ void main() {
 
   testWidgets('one clock per screen, however many pieces', (t) async {
     final live = InkWeatherClock.live;
-    await t.pumpWidget(_app(_scope(Column(children: [
-      for (var i = 0; i < 5; i++) InkButton(label: 'B$i', onPressed: () {}),
-      const InkTab('Tab'),
-    ]))));
+    await t.pumpWidget(
+      _app(
+        _scope(
+          Column(
+            children: [
+              for (var i = 0; i < 5; i++)
+                InkButton(label: 'B$i', onPressed: () {}),
+              const InkTab('Tab'),
+            ],
+          ),
+        ),
+      ),
+    );
     expect(InkWeatherClock.live, live + 1);
     await t.pumpWidget(_app(const SizedBox()));
     expect(InkWeatherClock.live, live);
   });
 
   testWidgets('the level survives a rebuild and leaving', (t) async {
-    await t
-        .pumpWidget(_app(_scope(InkButton(label: 'Fight', onPressed: () {}))));
+    await t.pumpWidget(
+      _app(_scope(InkButton(label: 'Fight', onPressed: () {}))),
+    );
     await t.pump(const Duration(seconds: 15));
     await t.pumpWidget(_app(const SizedBox()));
     final kept = InkWeatherStore.restore('t', 1);
     expect(kept, greaterThan(10));
-    await t
-        .pumpWidget(_app(_scope(InkButton(label: 'Fight', onPressed: () {}))));
+    await t.pumpWidget(
+      _app(_scope(InkButton(label: 'Fight', onPressed: () {}))),
+    );
     expect(_piece(t).level, greaterThan(0.3));
   });
 
   testWidgets('clear weather and no scope draw nothing', (t) async {
-    await t.pumpWidget(_app(_scope(InkButton(label: 'Fight', onPressed: () {}),
-        kind: WeatherKind.clear)));
+    await t.pumpWidget(
+      _app(
+        _scope(
+          InkButton(label: 'Fight', onPressed: () {}),
+          kind: WeatherKind.clear,
+        ),
+      ),
+    );
     expect(find.byType(InkWeatherPiece), findsOneWidget);
     expect(_piece(t).level, 0);
     await t.pumpWidget(_app(InkButton(label: 'Fight', onPressed: () {})));

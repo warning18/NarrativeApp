@@ -24,44 +24,65 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun dead() =>
-      towerStart(seed: 3, raceId: 'human', professionId: 'mage', data: data)
-          .copyWith(
-              floor: 12,
-              status: TowerStatus.dead,
-              killer: const TowerKiller(
-                  floor: 12,
-                  foeId: 'tower_slum_thug',
-                  round: 4,
-                  cause: TowerDeathCause.attrition));
+      towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+      ).copyWith(
+        floor: 12,
+        status: TowerStatus.dead,
+        killer: const TowerKiller(
+          floor: 12,
+          foeId: 'tower_slum_thug',
+          round: 4,
+          cause: TowerDeathCause.attrition,
+        ),
+      );
 
-  Future<void> open(WidgetTester tester, Size size, TowerRun run,
-      TowerProgress progress) async {
+  Future<void> open(
+    WidgetTester tester,
+    Size size,
+    TowerRun run,
+    TowerProgress progress,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, size);
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            debugShowCheckedModeBanner: false,
-            home: TowerEndScreen(run: run, progress: progress))));
+          debugShowCheckedModeBanner: false,
+          home: TowerEndScreen(run: run, progress: progress),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 14, realMs: 20);
   }
 
   for (final size in const [Size(384, 832), Size(360, 640)]) {
-    testWidgets(
-        'a death at ${size.width.toInt()}x${size.height.toInt()}: the '
-        'plate, the bank, the recap and every button on one screen',
-        (tester) async {
+    testWidgets('a death at ${size.width.toInt()}x${size.height.toInt()}: the '
+        'plate, the bank, the recap and every button on one screen', (
+      tester,
+    ) async {
       await open(
-          tester, size, dead(), const TowerProgress(marks: 140, bestFloor: 12));
+        tester,
+        size,
+        dead(),
+        const TowerProgress(marks: 140, bestFloor: 12),
+      );
       Finder key(String k) => find.byKey(Key(k));
       // The total after the gain, on its own line under the plate.
       expect(key('tower_end_bank'), findsOneWidget);
       expect(
-          find.descendant(
-              of: key('tower_end_bank'), matching: find.textContaining('140')),
-          findsNothing,
-          reason: 'the key is on the Text itself');
+        find.descendant(
+          of: key('tower_end_bank'),
+          matching: find.textContaining('140'),
+        ),
+        findsNothing,
+        reason: 'the key is on the Text itself',
+      );
       expect(tester.widget<Text>(key('tower_end_bank')).data, contains('140'));
       // Everything the player acts on is on the screen, none below it.
       for (final k in const [
@@ -76,8 +97,11 @@ void main() {
         'tower_end_back',
       ]) {
         final r = tester.getRect(key(k));
-        expect(r.bottom, lessThanOrEqualTo(size.height),
-            reason: '$k ends at ${r.bottom} on a ${size.height} dp screen');
+        expect(
+          r.bottom,
+          lessThanOrEqualTo(size.height),
+          reason: '$k ends at ${r.bottom} on a ${size.height} dp screen',
+        );
         expect(r.top, greaterThanOrEqualTo(0), reason: k);
       }
       // The way on: the two lower buttons share one width, the main one is
@@ -85,8 +109,10 @@ void main() {
       final a = tester.getSize(key('tower_end_again')).width;
       final m = tester.getSize(key('tower_end_marks')).width;
       expect(a, closeTo(m, 1));
-      expect(tester.getSize(key('tower_end_again_same')).width,
-          greaterThan(a * 1.8));
+      expect(
+        tester.getSize(key('tower_end_again_same')).width,
+        greaterThan(a * 1.8),
+      );
       // Nothing happened that moves the player: no sign, no lit number (140
       // marks buy a perk or an unlock, so the number is lit).
       expect(key('tower_end_news_rank'), findsNothing);
@@ -98,19 +124,26 @@ void main() {
     });
   }
 
-  testWidgets(
-      'a rank gained is a line outside Details; the Marks number is '
+  testWidgets('a rank gained is a line outside Details; the Marks number is '
       'lit only when something can be bought', (tester) async {
     final run = dead();
-    await open(tester, const Size(384, 832), run,
-        const TowerProgress(marks: 0, bestFloor: 12));
+    await open(
+      tester,
+      const Size(384, 832),
+      run,
+      const TowerProgress(marks: 0, bestFloor: 12),
+    );
     expect(find.byKey(const Key('tower_end_marks_lit')), findsNothing);
     expect(find.byKey(const Key('tower_end_news_rank')), findsNothing);
     expect(find.byKey(const Key('tower_end_news_clan_dominion')), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
-    await open(tester, const Size(384, 832), run,
-        const TowerProgress(marks: 500, bestFloor: 12, mastery: {'mage': 78}));
+    await open(
+      tester,
+      const Size(384, 832),
+      run,
+      const TowerProgress(marks: 500, bestFloor: 12, mastery: {'mage': 78}),
+    );
     expect(find.byKey(const Key('tower_end_marks_lit')), findsOneWidget);
     expect(find.byKey(const Key('tower_end_news_rank')), findsOneWidget);
   });

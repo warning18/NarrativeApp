@@ -14,11 +14,12 @@ import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 
 /// The widgets whose key is a string that passes [test].
-Finder keyed(bool Function(String key) test) =>
-    find.byWidgetPredicate((w) => switch (w.key) {
-          ValueKey<String>(:final value) => test(value),
-          _ => false,
-        });
+Finder keyed(bool Function(String key) test) => find.byWidgetPredicate(
+  (w) => switch (w.key) {
+    ValueKey<String>(:final value) => test(value),
+    _ => false,
+  },
+);
 
 /// The control keyed [key] when a tap on it would do something.
 Finder? _live(String key) {
@@ -34,17 +35,21 @@ bool get _swipePage =>
 /// The Tower's page has its buttons written; the giants' has only signs.
 bool get _written => find
     .descendant(
-        of: keyed((k) => k == 'colossus_dice_zone'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton))
+      of: keyed((k) => k == 'colossus_dice_zone'),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    )
     .evaluate()
     .isNotEmpty;
 
 bool get _swipeTaken => find
     .ancestor(
-        of: keyed((k) => k == 'colossus_dice_zone'),
-        matching: find.byWidgetPredicate((w) =>
+      of: keyed((k) => k == 'colossus_dice_zone'),
+      matching: find.byWidgetPredicate(
+        (w) =>
             w is Semantics &&
-            (w.properties.customSemanticsActions?.isNotEmpty ?? false)))
+            (w.properties.customSemanticsActions?.isNotEmpty ?? false),
+      ),
+    )
     .evaluate()
     .isNotEmpty;
 
@@ -57,8 +62,9 @@ bool? fightPageOffers(String words, {bool now = true}) {
   if (_written) {
     // Reroll and Confirm stand there greyed while the die tumbles.
     final button = find.ancestor(
-        of: find.textContaining(words),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: find.textContaining(words),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     if (button.evaluate().isEmpty) {
       return words == 'Confirm' ||
               words.startsWith('Reroll') ||
@@ -77,9 +83,11 @@ bool? fightPageOffers(String words, {bool now = true}) {
   if (now && _live(key) == null) return false;
   return find
       .ancestor(
-          of: keyed((k) => k == key),
-          matching: find.byWidgetPredicate((w) =>
-              w is Semantics && (w.properties.label ?? '').startsWith(words)))
+        of: keyed((k) => k == key),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && (w.properties.label ?? '').startsWith(words),
+        ),
+      )
       .evaluate()
       .isNotEmpty;
 }
@@ -88,10 +96,8 @@ bool? fightPageOffers(String words, {bool now = true}) {
 class FightEnd {
   FightEnd(this.tester) {
     final sub = ProviderScope.containerOf(
-            tester.element(find.byType(MaterialApp).first))
-        .read(fightEventsProvider)
-        .ended
-        .listen((e) => won = e.won);
+      tester.element(find.byType(MaterialApp).first),
+    ).read(fightEventsProvider).ended.listen((e) => won = e.won);
     addTearDown(sub.cancel);
   }
   final WidgetTester tester;
@@ -106,8 +112,9 @@ class FightEnd {
     for (var i = 0; i < 240; i++) {
       if (find.byType(FightScreen).evaluate().isEmpty) return true;
       final button = find.ancestor(
-          of: find.textContaining('Victory! Return'),
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+        of: find.textContaining('Victory! Return'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      );
       if (button.evaluate().isNotEmpty &&
           tester.widget<ButtonStyleButton>(button.first).enabled) {
         await tester.tap(button.first);
@@ -116,7 +123,8 @@ class FightEnd {
       }
       await meanwhile?.call();
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 60)));
+        () => Future<void>.delayed(const Duration(milliseconds: 60)),
+      );
       await tester.pump(const Duration(milliseconds: 250));
     }
     return false;
@@ -130,13 +138,14 @@ abstract class FightPageDriver {
 
   /// The hands for whatever page is on the screen, asked again at each use:
   /// the page before the fight is the same for both.
-  static FightPageDriver of(WidgetTester tester,
-          [AppLanguage lang = AppLanguage.en]) =>
-      _swipePage
-          ? _written
-              ? SceneFightPage(tester, lang)
-              : SwipeFightPage(tester, lang)
-          : TodayFightPage(tester, lang);
+  static FightPageDriver of(
+    WidgetTester tester, [
+    AppLanguage lang = AppLanguage.en,
+  ]) => _swipePage
+      ? _written
+            ? SceneFightPage(tester, lang)
+            : SwipeFightPage(tester, lang)
+      : TodayFightPage(tester, lang);
 
   bool get canRoll;
   bool get canReroll;
@@ -162,11 +171,14 @@ abstract class FightPageDriver {
   /// Whether [ready] comes true within a foes' turn (20 s of the fight): the
   /// page itself may change while it waits, so it is asked for at each step.
   static Future<bool> wait(
-      WidgetTester tester, bool Function(FightPageDriver page) ready) async {
+    WidgetTester tester,
+    bool Function(FightPageDriver page) ready,
+  ) async {
     for (var i = 0; i < 200; i++) {
       if (ready(of(tester))) return true;
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     return false;
@@ -174,11 +186,11 @@ abstract class FightPageDriver {
 
   /// Presses what today's button [words] does.
   Future<bool> say(String words) => switch (words) {
-        'Confirm' => confirm(),
-        final w when w.startsWith('Roll') => roll(),
-        final w when w.startsWith('Reroll') => reroll(),
-        _ => throw ArgumentError(words),
-      };
+    'Confirm' => confirm(),
+    final w when w.startsWith('Roll') => roll(),
+    final w when w.startsWith('Reroll') => reroll(),
+    _ => throw ArgumentError(words),
+  };
 
   Future<bool> press(Finder? f) async {
     if (f == null || f.evaluate().isEmpty) return false;
@@ -190,14 +202,17 @@ abstract class FightPageDriver {
   /// [f] when a tap on it, or on the control inside it, does something now.
   Finder? live(Finder f) {
     if (f.evaluate().isEmpty) return null;
-    for (final e in find
-        .descendant(
-            of: f.first,
-            matching: find
-                .byWidgetPredicate((w) => w is InkWell || w is GestureDetector),
-            matchRoot: true)
-        .hitTestable()
-        .evaluate()) {
+    for (final e
+        in find
+            .descendant(
+              of: f.first,
+              matching: find.byWidgetPredicate(
+                (w) => w is InkWell || w is GestureDetector,
+              ),
+              matchRoot: true,
+            )
+            .hitTestable()
+            .evaluate()) {
       final w = e.widget;
       if (w is InkWell && w.onTap != null) return f;
       if (w is GestureDetector && w.onTap != null) return f;
@@ -206,11 +221,13 @@ abstract class FightPageDriver {
   }
 
   /// The foes' turn is on: they throw, or one of them acts.
-  bool get foesTurn => keyed((k) =>
-      k == 'foe_dice_tray' ||
-      k == 'foe_turn_banner' ||
-      k == 'simple_foe_turn' ||
-      k.startsWith('foe_die_acting_')).evaluate().isNotEmpty;
+  bool get foesTurn => keyed(
+    (k) =>
+        k == 'foe_dice_tray' ||
+        k == 'foe_turn_banner' ||
+        k == 'simple_foe_turn' ||
+        k.startsWith('foe_die_acting_'),
+  ).evaluate().isNotEmpty;
 
   /// Every "n / max" health line, in order: written, or spoken where the page
   /// draws a bar with one figure.
@@ -257,10 +274,14 @@ abstract class FightPageDriver {
     // Its target, when it asks: the first foe named.
     final sheet = find.textContaining(trFor(lang, 'choose_target_title'));
     if (sheet.evaluate().isNotEmpty) {
-      await press(find
-          .descendant(
-              of: find.byType(BottomSheet), matching: find.byType(ListTile))
-          .hitTestable());
+      await press(
+        find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(ListTile),
+            )
+            .hitTestable(),
+      );
       await tester.pump(const Duration(milliseconds: 400));
     }
     return true;
@@ -268,12 +289,15 @@ abstract class FightPageDriver {
 
   /// The Carver's first art.
   Future<bool> art() => press(
-      live(keyed((k) => k.startsWith('fury_chip_') && k != 'fury_chip_sheet')));
+    live(keyed((k) => k.startsWith('fury_chip_') && k != 'fury_chip_sheet')),
+  );
 
   /// Closes a sheet or a dialog left open over the fight.
   Future<void> closeSheet() async {
-    final open = find.byWidgetPredicate((w) =>
-        w is Dialog || w is BottomSheet || w.key == const Key('strip_sheet'));
+    final open = find.byWidgetPredicate(
+      (w) =>
+          w is Dialog || w is BottomSheet || w.key == const Key('strip_sheet'),
+    );
     for (var i = 0; i < 3 && open.evaluate().isNotEmpty; i++) {
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pump(const Duration(milliseconds: 600));
@@ -282,28 +306,35 @@ abstract class FightPageDriver {
 
   /// A tap on the scene while something plays: hurries it. Only on the layer
   /// that takes it (both pages have the same): elsewhere it opens a sheet.
-  Future<bool> hurry() => press(keyed((k) =>
-      k == 'tower_tap_skip' ||
-      k == 'foe_turn_skip' ||
-      k == 'foe_dice_tray' ||
-      k == 'colossus_foe_tap').hitTestable());
+  Future<bool> hurry() => press(
+    keyed(
+      (k) =>
+          k == 'tower_tap_skip' ||
+          k == 'foe_turn_skip' ||
+          k == 'foe_dice_tray' ||
+          k == 'colossus_foe_tap',
+    ).hitTestable(),
+  );
 
   /// Everything the page says now: its words, tooltips and spoken labels.
   Set<String> said() => {
-        for (final w in tester.widgetList(find.byWidgetPredicate(
-            (w) => w is Text || w is Tooltip || w is Semantics)))
-          ...switch (w) {
-            Text(:final data, :final textSpan) => [
-                data ?? textSpan?.toPlainText() ?? ''
-              ],
-            Tooltip(:final message) => [message ?? ''],
-            Semantics(:final properties) => [
-                properties.label ?? '',
-                properties.value ?? ''
-              ],
-            _ => const <String>[],
-          }
-      }..remove('');
+    for (final w in tester.widgetList(
+      find.byWidgetPredicate(
+        (w) => w is Text || w is Tooltip || w is Semantics,
+      ),
+    ))
+      ...switch (w) {
+        Text(:final data, :final textSpan) => [
+          data ?? textSpan?.toPlainText() ?? '',
+        ],
+        Tooltip(:final message) => [message ?? ''],
+        Semantics(:final properties) => [
+          properties.label ?? '',
+          properties.value ?? '',
+        ],
+        _ => const <String>[],
+      },
+  }..remove('');
 }
 
 /// The page of 2026: buttons with words under the board.
@@ -318,8 +349,9 @@ class TodayFightPage extends FightPageDriver {
       if (said != words && !said.startsWith('$words (')) continue;
       final text = find.byWidget(e.widget);
       final button = find.ancestor(
-          of: text,
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+        of: text,
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      );
       if (button.evaluate().isEmpty) continue;
       if (tester.widget<ButtonStyleButton>(button.first).enabled) return text;
     }
@@ -372,8 +404,13 @@ class TodayFightPage extends FightPageDriver {
   @override
   Future<bool> potion() {
     final words = trFor(lang, 'potion_button_prefix');
-    return press(live(find.byWidgetPredicate(
-        (w) => w is Tooltip && (w.message ?? '').startsWith(words))));
+    return press(
+      live(
+        find.byWidgetPredicate(
+          (w) => w is Tooltip && (w.message ?? '').startsWith(words),
+        ),
+      ),
+    );
   }
 }
 
@@ -411,7 +448,10 @@ class SwipeFightPage extends FightPageDriver {
     // to UX-2 on 24 December 2026; the check has a case for it).
     final at = tester.getRect(zone);
     await tester.flingFrom(
-        Offset(at.left + 24, at.center.dy), const Offset(0, -120), 1200);
+      Offset(at.left + 24, at.center.dy),
+      const Offset(0, -120),
+      1200,
+    );
     await tester.pump();
     return true;
   }
@@ -421,10 +461,12 @@ class SwipeFightPage extends FightPageDriver {
 
   @override
   Future<bool> aimAt(int foe) async {
-    final foes = keyed((k) =>
-        k.startsWith('simple_foe_') &&
-        !k.startsWith('simple_foe_sheet_') &&
-        k != 'simple_foe_turn');
+    final foes = keyed(
+      (k) =>
+          k.startsWith('simple_foe_') &&
+          !k.startsWith('simple_foe_sheet_') &&
+          k != 'simple_foe_turn',
+    );
     if (foes.evaluate().length <= foe) return false;
     // A die is picked first, then the foe.
     await press(keyed((k) => k == 'die_tile_player'));
@@ -473,9 +515,8 @@ class SceneFightPage extends TodayFightPage {
   /// its way.
   @override
   List<String> healthLines() => [
-        for (final e in keyed((k) => k == 'fight_plate_hp').evaluate())
-          _line(e),
-      ];
+    for (final e in keyed((k) => k == 'fight_plate_hp').evaluate()) _line(e),
+  ];
 
   String _line(Element number) {
     Row? around;

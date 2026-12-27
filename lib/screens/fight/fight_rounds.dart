@@ -9,8 +9,9 @@ extension _FightRounds on _FightScreenState {
   String _skyNote(PlayerActionResult result, AppLanguage lang) {
     final strikes = result.damageDealt > 0;
     final plain = strikes ? result.damageDealt : result.healingDone;
-    final said =
-        strikes ? _sky.strike(plain) : (plain * _sky.healFactor).round();
+    final said = strikes
+        ? _sky.strike(plain)
+        : (plain * _sky.healFactor).round();
     return said == plain ? '' : ' (${_skyName(lang)}$said)';
   }
 
@@ -23,30 +24,42 @@ extension _FightRounds on _FightScreenState {
   /// What [raw] healing from [actor]'s [face] heals this round: the heal
   /// rule (heal_rules.dart), the same as the simulator's. [count] false:
   /// the round's preview, which counts no heal (fight_dice_rules.dart).
-  int _healDealt(_PartyMember actor, DiceFaceResult face, int raw,
-          {bool count = true}) =>
-      _healOf(actor, HealSource.face, raw,
-          count: count,
-          noHealFaces: actor.isPlayer &&
-              face.type == 'Heal' &&
-              _core.has(Spec.briarGuard) &&
-              _core.mods.noHealFaces);
+  int _healDealt(
+    _PartyMember actor,
+    DiceFaceResult face,
+    int raw, {
+    bool count = true,
+  }) => _healOf(
+    actor,
+    HealSource.face,
+    raw,
+    count: count,
+    noHealFaces:
+        actor.isPlayer &&
+        face.type == 'Heal' &&
+        _core.has(Spec.briarGuard) &&
+        _core.mods.noHealFaces,
+  );
 
   /// What [raw] healing from [source], given by [actor], heals this round
   /// (heal_rules.dart): the shrine, the ground's rule, and the fatigue
   /// ([count] false: not counted), never the cleric's.
-  int _healOf(_PartyMember actor, HealSource source, int raw,
-          {bool count = true, bool noHealFaces = false}) =>
-      healDealt(
-        source: source,
-        raw: raw,
-        noHealFaces: noHealFaces,
-        sky: _sky.healFactor,
-        shrine: _condition == BattlefieldCondition.shrine,
-        watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
-        roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
-        fatigue: (amount) => _length.tire(actor.id, amount, count: count),
-      );
+  int _healOf(
+    _PartyMember actor,
+    HealSource source,
+    int raw, {
+    bool count = true,
+    bool noHealFaces = false,
+  }) => healDealt(
+    source: source,
+    raw: raw,
+    noHealFaces: noHealFaces,
+    sky: _sky.healFactor,
+    shrine: _condition == BattlefieldCondition.shrine,
+    watchfire: actor.isPlayer && _core.core == ProfessionCore.watchfire,
+    roundRule: (amount) => _length.rule.heal(amount, _roundsStarted),
+    fatigue: (amount) => _length.tire(actor.id, amount, count: count),
+  );
 
   /// Milliseconds between one party member's effect and the next, so a
   /// round of dice reads as a sequence rather than one flash. The Tower plays
@@ -69,7 +82,9 @@ extension _FightRounds on _FightScreenState {
     // As the face will resolve, the wisdom's bonus with it (no critical
     // yet: that is rolled at confirm, and adds then).
     final mana = drawerPourOf(
-        _signedValue(actor, face).value, wisdomManaBonusFor(actor.wisdom));
+      _signedValue(actor, face).value,
+      wisdomManaBonusFor(actor.wisdom),
+    );
     _drawerPoured = mana;
     final pour = drawerPour(_mana, mana, _maxMana);
     _mana = pour.pool;
@@ -94,8 +109,9 @@ extension _FightRounds on _FightScreenState {
   void _carverCarveFace(DiceFaceResult face, Map<String, dynamic> skills) {
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-            ? 'heavy_attack'
-            : face.linkedSkillID] as Map<String, dynamic>?
+                  ? 'heavy_attack'
+                  : face.linkedSkillID]
+              as Map<String, dynamic>?
         : null;
     if (!carverFaceStrikes(face.type, skill)) return;
     final cut = carverCarve(_core.fury);
@@ -104,8 +120,12 @@ extension _FightRounds on _FightScreenState {
     if (cut.fury == _core.fury) return;
     _core.fury = cut.fury;
     if (_core.fury == furyMax) {
-      _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
-          _LogKind.info));
+      _log.add(
+        _LogEntry(
+          trFor(ref.read(appLanguageProvider), 'fury_full_log'),
+          _LogKind.info,
+        ),
+      );
     }
   }
 
@@ -118,13 +138,17 @@ extension _FightRounds on _FightScreenState {
   /// die, kindles the Watchfire if it is a kindling face; Ember Ward: once a
   /// round, a Defend face [rolledAway] kindles too.
   void _kindlerOnFace(
-      _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills,
-      {bool rolledAway = false}) {
+    _PartyMember actor,
+    DiceFaceResult face,
+    Map<String, dynamic> skills, {
+    bool rolledAway = false,
+  }) {
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID] as Map<String, dynamic>?
         : null;
     final kindles = !rolledAway && kindlerFaceKindles(face.type, skill);
-    final ward = rolledAway &&
+    final ward =
+        rolledAway &&
         face.type == 'Defend' &&
         !_kindlerWardUsed &&
         kindlerStarter('ward');
@@ -149,8 +173,9 @@ extension _FightRounds on _FightScreenState {
         ref.read(localizedDbProvider(skillsSchema)).value ?? const {};
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-            ? 'heavy_attack'
-            : face.linkedSkillID] as Map<String, dynamic>?
+                  ? 'heavy_attack'
+                  : face.linkedSkillID]
+              as Map<String, dynamic>?
         : null;
     return carverFaceStrikes(face.type, skill);
   }
@@ -175,9 +200,10 @@ extension _FightRounds on _FightScreenState {
     final hero = _actingParty.where((m) => m.isPlayer).firstOrNull;
     if (hero == null || !_currentFaces.containsKey(hero.id)) return false;
     final preview = _previewRoll(
-        ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
-        ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
-        ref.read(appLanguageProvider))[hero.id];
+      ref.read(localizedDbProvider(skillsSchema)).value ?? const {},
+      ref.read(localizedDbProvider(itemsSchema)).value ?? const {},
+      ref.read(appLanguageProvider),
+    )[hero.id];
     return (preview?.result.damageDealt ?? 0) > 0;
   }
 
@@ -188,8 +214,9 @@ extension _FightRounds on _FightScreenState {
     if (face.type == 'Empty') return;
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-            ? 'heavy_attack'
-            : face.linkedSkillID] as Map<String, dynamic>?
+                  ? 'heavy_attack'
+                  : face.linkedSkillID]
+              as Map<String, dynamic>?
         : null;
     if (carverFaceStrikes(face.type, skill)) {
       final patience = trackerStarter('patience') && !_trackerPatienceUsed;
@@ -210,12 +237,16 @@ extension _FightRounds on _FightScreenState {
   /// The Inker (inker_core.dart): [face], just landed on the player's
   /// die, carves 1 Edge if it strikes; Quick Hands: once a round, a face
   /// [rolledAway] that does not strike carves 1 too.
-  void _inkerOnFace(DiceFaceResult face, Map<String, dynamic> skills,
-      {bool rolledAway = false}) {
+  void _inkerOnFace(
+    DiceFaceResult face,
+    Map<String, dynamic> skills, {
+    bool rolledAway = false,
+  }) {
     final skill = face.type == 'Skill'
         ? skills[face.linkedSkillID.isEmpty
-            ? 'heavy_attack'
-            : face.linkedSkillID] as Map<String, dynamic>?
+                  ? 'heavy_attack'
+                  : face.linkedSkillID]
+              as Map<String, dynamic>?
         : null;
     final strikes = carverFaceStrikes(face.type, skill);
     if (strikes && !rolledAway) {
@@ -237,7 +268,10 @@ extension _FightRounds on _FightScreenState {
   /// (its mana, fire, Aim, Edge or Fury), whether a roll, a nudge or a Hex
   /// put it there.
   void _faceLanded(
-      _PartyMember actor, DiceFaceResult face, Map<String, dynamic> skills) {
+    _PartyMember actor,
+    DiceFaceResult face,
+    Map<String, dynamic> skills,
+  ) {
     if (!actor.isPlayer) return;
     face = _meterFace(actor, face);
     if (_drawer) _drawerPourFace(actor, face);
@@ -261,8 +295,11 @@ extension _FightRounds on _FightScreenState {
     if (block <= 0) return;
     _carverFeetUsed = true;
     actor.armourMeter = armourMeterRaised(
-        actor.armourMeter, block, actor.maxHealth,
-        cap: _meterCapOf(actor));
+      actor.armourMeter,
+      block,
+      actor.maxHealth,
+      cap: _meterCapOf(actor),
+    );
   }
 
   /// Whether Blood Price can carve the last notch now (carver_core.dart).
@@ -271,8 +308,12 @@ extension _FightRounds on _FightScreenState {
       return false;
     }
     final player = _party.firstWhere((m) => m.isPlayer);
-    return carverPriceCovers(_core.fury, player.currentHealth, player.maxHealth,
-        used: _carverPriceUsed);
+    return carverPriceCovers(
+      _core.fury,
+      player.currentHealth,
+      player.maxHealth,
+      used: _carverPriceUsed,
+    );
   }
 
   /// Blood Price: Pain's cost in health for the last notch, once a round.
@@ -283,25 +324,29 @@ extension _FightRounds on _FightScreenState {
       _carverPriceUsed = true;
       player.currentHealth -= carverPriceCost(player.maxHealth);
       _core.fury = furyMax;
-      _log.add(_LogEntry(trFor(ref.read(appLanguageProvider), 'fury_full_log'),
-          _LogKind.info));
+      _log.add(
+        _LogEntry(
+          trFor(ref.read(appLanguageProvider), 'fury_full_log'),
+          _LogKind.info,
+        ),
+      );
     });
     _carverChanged();
   }
 
   /// Bastion's art named [art] (carver_bastion.dart), if it is one.
   BastionSkill? _bastionArt(String art) => switch (art) {
-        'brace' => BastionSkill.brace,
-        'shoulderIn' => BastionSkill.shoulderIn,
-        'ram' => BastionSkill.ram,
-        _ => null,
-      };
+    'brace' => BastionSkill.brace,
+    'shoulderIn' => BastionSkill.shoulderIn,
+    'ram' => BastionSkill.ram,
+    _ => null,
+  };
 
   int _bastionArtCost(BastionSkill art) => switch (art) {
-        BastionSkill.brace => bastionBraceCost,
-        BastionSkill.shoulderIn => bastionShoulderCost,
-        _ => bastionRamCost,
-      };
+    BastionSkill.brace => bastionBraceCost,
+    BastionSkill.shoulderIn => bastionShoulderCost,
+    _ => bastionRamCost,
+  };
 
   /// Whether the player may use Bastion's [art] now: in the kit, not used
   /// this round, the Fury to pay it, between rolls.
@@ -328,10 +373,12 @@ extension _FightRounds on _FightScreenState {
     final skill = _bastionArt(art);
     final player = _party.where((m) => m.isPlayer).firstOrNull;
     if (skill == null || player == null) return null;
-    return bastionArtDud(skill,
-        meter: player.armourMeter,
-        cap: _meterCapOf(player),
-        rolled: _awaitingDecision || _landing);
+    return bastionArtDud(
+      skill,
+      meter: player.armourMeter,
+      cap: _meterCapOf(player),
+      rolled: _awaitingDecision || _landing,
+    );
   }
 
   /// Uses Bastion's [art]: Brace raises the meter now; Shoulder In and Ram
@@ -401,8 +448,8 @@ extension _FightRounds on _FightScreenState {
       final face = actor.isPlayer && _core.core == ProfessionCore.trail
           ? _trailFace(faces)
           : actor.isPlayer && _practiceLeft.isNotEmpty
-              ? _practiceFace(faces)
-              : rollDie(faces, _random);
+          ? _practiceFace(faces)
+          : rollDie(faces, _random);
       rolled[actor.id] = _landedFace(actor, face);
     }
     if (rolled.isEmpty) return;
@@ -420,7 +467,8 @@ extension _FightRounds on _FightScreenState {
       _rollController.duration = _still
           ? const Duration(milliseconds: diceDropReducedMs)
           : PaceNow.animTime(
-              diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider)));
+              diceTimeFor(diceThrowBase, ref.read(diceSpeedProvider)),
+            );
       // A tap on the board lands them at once (_landDiceNow): the throw's
       // future is then left to be forgotten, the dice already at rest.
       final landNow = _landNow = Completer<void>();
@@ -434,7 +482,8 @@ extension _FightRounds on _FightScreenState {
 
     final rollNumber = _rollCount + 1;
     final forced = rollNumber >= _rollCap;
-    final hexed = widget.modifiers.towerDecFixes &&
+    final hexed =
+        widget.modifiers.towerDecFixes &&
         _hexPending &&
         rollNumber == 1 &&
         !forced;
@@ -449,8 +498,12 @@ extension _FightRounds on _FightScreenState {
           final before = _currentFaces[actor.id];
           if (!actor.isPlayer || before == null) continue;
           if (_lockedActorIds.contains(actor.id)) continue;
-          _kindlerOnFace(actor, _meterFace(actor, before), skills,
-              rolledAway: true);
+          _kindlerOnFace(
+            actor,
+            _meterFace(actor, before),
+            skills,
+            rolledAway: true,
+          );
         }
       }
       // Quick Hands (the Inker): a face rolled away that does not strike.
@@ -486,21 +539,28 @@ extension _FightRounds on _FightScreenState {
       }
       if (_core.broadsideFired) {
         _core.broadsideFired = false;
-        _log.add(_LogEntry(
+        _log.add(
+          _LogEntry(
             trFor(ref.read(appLanguageProvider), 'spec_broadside_log'),
-            _LogKind.info));
+            _LogKind.info,
+          ),
+        );
       }
       // A Steady face that just landed stays put (see face_keywords.dart).
       _noteSteadyFaces(
-          rolled.keys.where((id) => !_lockedActorIds.contains(id)).toList());
+        rolled.keys.where((id) => !_lockedActorIds.contains(id)).toList(),
+      );
       _awaitingDecision = false;
     });
     // The dice rest with their faces up for a beat before they can be
     // tapped (scaled by the dice speed; none with reduced motion or a
     // quick resolve).
     if (!_quick && !_still) {
-      await Future.delayed(PaceNow.actionTime(
-          diceTimeFor(diceLandBase, ref.read(diceSpeedProvider))));
+      await Future.delayed(
+        PaceNow.actionTime(
+          diceTimeFor(diceLandBase, ref.read(diceSpeedProvider)),
+        ),
+      );
       if (!mounted) return;
     }
     _update(() {
@@ -524,8 +584,14 @@ extension _FightRounds on _FightScreenState {
     if (forced && !widget.modifiers.tower) {
       // No choice left — give the player a beat to see the 3rd faces land
       // before they resolve on their own.
-      await Future.delayed(PaceNow.actionTime(diceTimeFor(
-          const Duration(milliseconds: 700), ref.read(diceSpeedProvider))));
+      await Future.delayed(
+        PaceNow.actionTime(
+          diceTimeFor(
+            const Duration(milliseconds: 700),
+            ref.read(diceSpeedProvider),
+          ),
+        ),
+      );
       if (!mounted) return;
       await _confirmRoll(skills, items);
     }
@@ -571,8 +637,8 @@ extension _FightRounds on _FightScreenState {
       _selectedActorId = _selectedTargets.containsKey('player')
           ? 'player'
           : _companionsAutoAim || _selectedTargets.isEmpty
-              ? null
-              : _selectedTargets.keys.first;
+          ? null
+          : _selectedTargets.keys.first;
     }
   }
 
@@ -608,7 +674,9 @@ extension _FightRounds on _FightScreenState {
   /// the turn straight to them (there's no more per-member turn order to
   /// advance through).
   Future<void> _confirmRoll(
-      Map<String, dynamic> skills, Map<String, dynamic> items) async {
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) async {
     if (_currentFaces.isEmpty || _over) return;
     practiceNote(PracticeUntil.confirmed);
     final lang = ref.read(appLanguageProvider);
@@ -656,8 +724,15 @@ extension _FightRounds on _FightScreenState {
       final face = played[actor.id];
       if (face == null) continue;
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
-      results[actor.id] = _resolveFor(actor, face, skills, items, lang,
-          surge: isStrike && actor.id == surgeTo, rollCritical: true);
+      results[actor.id] = _resolveFor(
+        actor,
+        face,
+        skills,
+        items,
+        lang,
+        surge: isStrike && actor.id == surgeTo,
+        rollCritical: true,
+      );
     }
     _applyHeroCore(played, results, skills, items, lang, newEntries);
     final combos = partyCombosFor([for (final r in results.values) _roleOf(r)]);
@@ -670,18 +745,20 @@ extension _FightRounds on _FightScreenState {
       // The Lantern Vanguard's heavy blow is Fire (specialisations.dart).
       final element =
           actor.isPlayer && _core.heavy && _core.has(Spec.lanternVanguard)
-              ? vanguardElement
-              : _elementFor(face, availableSkills);
+          ? vanguardElement
+          : _elementFor(face, availableSkills);
       final isStrike = face.type == 'Attack' || face.type == 'Skill';
       // A Water or Ice skill puts its player's own burn out.
       if (face.type == 'Skill') {
         actor.statusEffects = selfDouse(actor.statusEffects, element);
       }
       final extras = result.extras;
-      final pierce = face.hasKeyword(FaceKeyword.pierce) ||
+      final pierce =
+          face.hasKeyword(FaceKeyword.pierce) ||
           extras.pierces ||
           (actor.isPlayer && _core.piercing);
-      final fxDelay = fxIndex++ * _fxStagger +
+      final fxDelay =
+          fxIndex++ * _fxStagger +
           (_hpLag ? _foeTime(playerActGlowMs).inMilliseconds : 0);
       var dealt = 0;
       var drainedFx = 0;
@@ -708,12 +785,12 @@ extension _FightRounds on _FightScreenState {
       final kind = result.damageDealt > 0
           ? _LogKind.playerDamage
           : healing > 0
-              ? _LogKind.playerHeal
-              : result.blockAmount > 0
-                  ? _LogKind.playerBlock
-                  : result.manaGained > 0
-                      ? _LogKind.mana
-                      : _LogKind.info;
+          ? _LogKind.playerHeal
+          : result.blockAmount > 0
+          ? _LogKind.playerBlock
+          : result.manaGained > 0
+          ? _LogKind.mana
+          : _LogKind.info;
 
       if (result.isCritical) lastCritActorId = actor.id;
       // Any member's Mana face feeds the one shared pool.
@@ -733,32 +810,51 @@ extension _FightRounds on _FightScreenState {
           ? _signs.shieldFromOverheal(
               healing: healing,
               currentHealth: healed.currentHealth,
-              maxHealth: healed.maxHealth)
+              maxHealth: healed.maxHealth,
+            )
           : 0;
       // The Stitch-Thrust: healing past full strikes the foe (step 3c).
       if (actor.isPlayer && healing > 0) {
-        _stitchThrust(overheal(healing, healed.currentHealth, healed.maxHealth),
-            newEntries, lang);
+        _stitchThrust(
+          overheal(healing, healed.currentHealth, healed.maxHealth),
+          newEntries,
+          lang,
+        );
       }
-      healed.currentHealth =
-          min(healed.maxHealth, healed.currentHealth + healing);
+      healed.currentHealth = min(
+        healed.maxHealth,
+        healed.currentHealth + healing,
+      );
       // The armour meter: a share of each heal raises it too.
       if (_armourMeterOn) {
         _addArmourMeter(healed, armourMeterFromHeal(healing));
       }
       if (healed != actor) {
-        _fx(VfxStyle.heal, _memberAimKey(healed.id),
-            delayMs: fxDelay, text: '+$healing', textKind: VfxTextKind.heal);
-        newEntries.add(_LogEntry(
+        _fx(
+          VfxStyle.heal,
+          _memberAimKey(healed.id),
+          delayMs: fxDelay,
+          text: '+$healing',
+          textKind: VfxTextKind.heal,
+        );
+        newEntries.add(
+          _LogEntry(
             trFor(lang, 'heal_target_log')
                 .replaceAll('{name}', actor.displayName)
                 .replaceAll('{target}', healed.displayName)
                 .replaceAll('{n}', '$healing'),
-            _LogKind.playerHeal));
+            _LogKind.playerHeal,
+          ),
+        );
       }
       if (!extras.isNone) {
-        bonusRollsNext +=
-            _applySkillExtrasOnCaster(actor, healing, extras, newEntries, lang);
+        bonusRollsNext += _applySkillExtrasOnCaster(
+          actor,
+          healing,
+          extras,
+          newEntries,
+          lang,
+        );
       }
       // A Shelter passes part of every Heal to the rest of the party.
       if (combos.contains(PartyCombo.shelter) &&
@@ -792,7 +888,8 @@ extension _FightRounds on _FightScreenState {
               (actor.isPlayer && _core.verdict && face.type == 'Defend'))) {
         block *= 2;
       }
-      actor.block = (parryEnemy != null ? 0 : block) +
+      actor.block =
+          (parryEnemy != null ? 0 : block) +
           (_spellBlock[actor.id] ?? 0) +
           signShield;
       // The weak links' Fury (step 3c): the Vigil's Defend face, the
@@ -810,41 +907,62 @@ extension _FightRounds on _FightScreenState {
           _core.has(Spec.longVigil) &&
           _core.mods.defendFeedsFire) {
         _core.fire = min(
-            (actor.maxHealth * watchfireCapShare).round(), _core.fire + block);
+          (actor.maxHealth * watchfireCapShare).round(),
+          _core.fire + block,
+        );
       }
       // A ward (Glacial Ward, Thornwall) wounds whoever strikes it.
       actor.reflect = result.blockAmount > 0 ? extras.reflect : null;
       if (parryEnemy != null) {
         final amount = parryAmount(block);
         parryEnemy.parryBlock += amount;
-        newEntries.add(_LogEntry(
+        newEntries.add(
+          _LogEntry(
             trFor(lang, 'parry_set_log')
                 .replaceAll('{name}', actor.displayName)
                 .replaceAll('{enemy}', parryEnemy.displayName)
                 .replaceAll('{n}', '$amount'),
-            _LogKind.playerBlock));
+            _LogKind.playerBlock,
+          ),
+        );
       }
       if (result.blockAmount > 0 && actor.block > guardianBlock) {
         guardianId = actor.id;
         guardianBlock = actor.block;
       }
-      newEntries.add(_LogEntry(
+      newEntries.add(
+        _LogEntry(
           '${_actorPrefix(actor)}${result.message}'
           '${_skyNote(result, lang)}',
-          kind));
+          kind,
+        ),
+      );
       if (actor.isPlayer) {
         _applySignFaceExtras(
-            actor, face, result, healing, signShield, newEntries, lang);
+          actor,
+          face,
+          result,
+          healing,
+          signShield,
+          newEntries,
+          lang,
+        );
       }
       if (surge) {
-        newEntries.add(_LogEntry(
-            trFor(lang, 'momentum_surge_message'), _LogKind.playerDamage));
+        newEntries.add(
+          _LogEntry(
+            trFor(lang, 'momentum_surge_message'),
+            _LogKind.playerDamage,
+          ),
+        );
       }
       if (braced) {
-        newEntries.add(_LogEntry(
-          '${actor.displayName} ${trFor(lang, 'braced_suffix')} (${actor.block})',
-          _LogKind.playerBlock,
-        ));
+        newEntries.add(
+          _LogEntry(
+            '${actor.displayName} ${trFor(lang, 'braced_suffix')} (${actor.block})',
+            _LogKind.playerBlock,
+          ),
+        );
       }
 
       _EnemyMember? target;
@@ -856,17 +974,20 @@ extension _FightRounds on _FightScreenState {
         // vanishing into a corpse while the log claims a hit.
         final key = _selectedTargets[actor.id];
         final picked = key == null ? null : _enemyByKey(key);
-        redirected = _enemies.length > 1 &&
+        redirected =
+            _enemies.length > 1 &&
             target != null &&
             picked != null &&
             !picked.isAlive;
       }
 
       if (redirected && target != null) {
-        newEntries.add(_LogEntry(
-          '${trFor(lang, 'redirected_hit_prefix')} ${target.displayName}',
-          _LogKind.info,
-        ));
+        newEntries.add(
+          _LogEntry(
+            '${trFor(lang, 'redirected_hit_prefix')} ${target.displayName}',
+            _LogKind.info,
+          ),
+        );
       }
 
       if (target != null) {
@@ -880,10 +1001,12 @@ extension _FightRounds on _FightScreenState {
             face.type == 'Attack' &&
             armored &&
             !pierce) {
-          newEntries.add(_LogEntry(
-            '${target.displayName} ${trFor(lang, 'armored_absorbs_suffix')}',
-            _LogKind.info,
-          ));
+          newEntries.add(
+            _LogEntry(
+              '${target.displayName} ${trFor(lang, 'armored_absorbs_suffix')}',
+              _LogKind.info,
+            ),
+          );
         }
         final wasAlive = target.isAlive;
         // A skill of several blows (Gale Cut) lands them one by one: a
@@ -894,31 +1017,42 @@ extension _FightRounds on _FightScreenState {
         for (var blow = 1; blow <= blows; blow++) {
           if (blow > 1 && !target.isAlive) break;
           final share = blows > 1 ? (damage / blows).round() : damage;
-          final one = _landHitOnEnemy(target, share, element, newEntries, lang,
-              pierce: pierce, edge: actor.isPlayer);
+          final one = _landHitOnEnemy(
+            target,
+            share,
+            element,
+            newEntries,
+            lang,
+            pierce: pierce,
+            edge: actor.isPlayer,
+          );
           target.currentHealth = max(0, target.currentHealth - one);
           landed += one;
           if (one > 0) blowsLanded++;
           if (blows > 1 && one > 0) {
-            newEntries.add(_LogEntry(
-              trFor(lang, 'skill_blow_lands')
-                  .replaceAll('{i}', '$blow')
-                  .replaceAll('{n}', '$one'),
-              _LogKind.playerDamage,
-            ));
+            newEntries.add(
+              _LogEntry(
+                trFor(
+                  lang,
+                  'skill_blow_lands',
+                ).replaceAll('{i}', '$blow').replaceAll('{n}', '$one'),
+                _LogKind.playerDamage,
+              ),
+            );
           }
         }
         dealt = landed;
         _publishStrike(
-            kind: FightHitKind.strike,
-            actor: actor,
-            face: face,
-            skills: availableSkills,
-            target: target,
-            amount: landed,
-            crit: result.isCritical,
-            element: element,
-            blows: blows);
+          kind: FightHitKind.strike,
+          actor: actor,
+          face: face,
+          skills: availableSkills,
+          target: target,
+          amount: landed,
+          crit: result.isCritical,
+          element: element,
+          blows: blows,
+        );
         _bestHitThisRound = max(_bestHitThisRound, landed);
         if (landed > target.topHitDamage) {
           target.topHitDamage = landed;
@@ -935,13 +1069,17 @@ extension _FightRounds on _FightScreenState {
           final drained = actor.gear.lifestealFor(landed);
           if (drained > 0 && actor.currentHealth < actor.maxHealth) {
             drainedFx = drained;
-            actor.currentHealth =
-                min(actor.maxHealth, actor.currentHealth + drained);
-            newEntries.add(_LogEntry(
-              '${actor.displayName} ${trFor(lang, 'lifesteal_suffix')} '
-              '$drained ${trFor(lang, 'hp_label')}.',
-              _LogKind.playerHeal,
-            ));
+            actor.currentHealth = min(
+              actor.maxHealth,
+              actor.currentHealth + drained,
+            );
+            newEntries.add(
+              _LogEntry(
+                '${actor.displayName} ${trFor(lang, 'lifesteal_suffix')} '
+                '$drained ${trFor(lang, 'hp_label')}.',
+                _LogKind.playerHeal,
+              ),
+            );
           }
           if (actor.gear.manaOnHit > 0) manaGained += actor.gear.manaOnHit;
         }
@@ -958,55 +1096,74 @@ extension _FightRounds on _FightScreenState {
         // A Fire strike sets its Burn (status_effect.dart), a skill that
         // traded its hit for one included.
         _setBurn(
-            target,
-            burnForStrike(
-                faceType: face.type,
-                element: element,
-                skill: face.type == 'Skill'
-                    ? availableSkills[_effectiveSkillId(face)]
-                        as Map<String, dynamic>?
-                    : null,
-                baseDamage: actor.baseDamage,
-                dealt: landed),
-            newEntries,
-            lang);
+          target,
+          burnForStrike(
+            faceType: face.type,
+            element: element,
+            skill: face.type == 'Skill'
+                ? availableSkills[_effectiveSkillId(face)]
+                      as Map<String, dynamic>?
+                : null,
+            baseDamage: actor.baseDamage,
+            dealt: landed,
+          ),
+          newEntries,
+          lang,
+        );
         // An Ice or Electricity strike stacks, a physical one shatters
         // (element_stacks.dart).
-        _stacksOnHit(target, element, landed, newEntries, lang,
-            power: stackPowerOf(
-                face.type == 'Skill'
-                    ? availableSkills[_effectiveSkillId(face)]
-                        as Map<String, dynamic>?
-                    : null,
-                element),
-            strikerBase: actor.baseDamage);
+        _stacksOnHit(
+          target,
+          element,
+          landed,
+          newEntries,
+          lang,
+          power: stackPowerOf(
+            face.type == 'Skill'
+                ? availableSkills[_effectiveSkillId(face)]
+                      as Map<String, dynamic>?
+                : null,
+            element,
+          ),
+          strikerBase: actor.baseDamage,
+        );
         // A Cleave, or any strike of a Volley, catches the rest of the pack
         // (a Cleave for more).
         final cleave = face.hasKeyword(FaceKeyword.cleave);
         if (damage > 0 && extras.splashShare > 0) {
           // A chain or a volley skill (Chain Lightning, Rain of Arrows).
-          _splashFrom(actor, target, damage, extras.splashShare, element,
-              pierce, newEntries, lang,
-              limit: extras.splashTargets,
-              logKey:
-                  extras.splashTargets > 0 ? 'skill_chain_hits' : 'splash_hits',
-              face: face,
-              skills: availableSkills,
-              crit: result.isCritical);
+          _splashFrom(
+            actor,
+            target,
+            damage,
+            extras.splashShare,
+            element,
+            pierce,
+            newEntries,
+            lang,
+            limit: extras.splashTargets,
+            logKey: extras.splashTargets > 0
+                ? 'skill_chain_hits'
+                : 'splash_hits',
+            face: face,
+            skills: availableSkills,
+            crit: result.isCritical,
+          );
         } else if (damage > 0 &&
             (cleave || combos.contains(PartyCombo.volley))) {
           _splashFrom(
-              actor,
-              target,
-              damage,
-              cleave ? cleaveSplashShare : volleySplashShare,
-              element,
-              pierce,
-              newEntries,
-              lang,
-              face: face,
-              skills: availableSkills,
-              crit: result.isCritical);
+            actor,
+            target,
+            damage,
+            cleave ? cleaveSplashShare : volleySplashShare,
+            element,
+            pierce,
+            newEntries,
+            lang,
+            face: face,
+            skills: availableSkills,
+            crit: result.isCritical,
+          );
         }
         final rawInflicted = result.inflictedStatus;
         // The Fen's Terms: a poison the player inflicts runs longer.
@@ -1020,16 +1177,21 @@ extension _FightRounds on _FightScreenState {
           if (extras.secondStatus != null) extras.secondStatus!,
         ];
         if (laid.isNotEmpty) {
-          for (final enemy in extras.statusAll
-              ? _enemies.where((e) => e.isAlive).toList()
-              : [target]) {
+          for (final enemy
+              in extras.statusAll
+                  ? _enemies.where((e) => e.isAlive).toList()
+                  : [target]) {
             for (final status in laid) {
-              enemy.statusEffects =
-                  applyStatusEffect(enemy.statusEffects, status);
-              newEntries.add(_LogEntry(
-                _statusInflictedMessage(status, enemy.displayName, lang),
-                _LogKind.info,
-              ));
+              enemy.statusEffects = applyStatusEffect(
+                enemy.statusEffects,
+                status,
+              );
+              newEntries.add(
+                _LogEntry(
+                  _statusInflictedMessage(status, enemy.displayName, lang),
+                  _LogKind.info,
+                ),
+              );
             }
           }
         }
@@ -1045,12 +1207,16 @@ extension _FightRounds on _FightScreenState {
           _core.has(Spec.lanternVanguard) &&
           result.damageDealt > 0) {
         _addArmourMeter(
-            actor, (result.damageDealt * vanguardMeterShare).floor());
+          actor,
+          (result.damageDealt * vanguardMeterShare).floor(),
+        );
       }
       // Pain: the strike hurt its roller too.
       if (face.hasKeyword(FaceKeyword.pain) && result.damageDealt > 0) {
         final cost = painCost(
-            maxHealth: actor.maxHealth, currentHealth: actor.currentHealth);
+          maxHealth: actor.maxHealth,
+          currentHealth: actor.currentHealth,
+        );
         if (cost > 0) {
           // The Berserker with the armour meter pays from the meter first.
           if (_armourMeterOn && actor.isPlayer && _core.has(Spec.berserker)) {
@@ -1070,16 +1236,21 @@ extension _FightRounds on _FightScreenState {
               target.currentHealth = max(0, target.currentHealth - cost);
             }
           }
-          _fx(VfxStyle.drain, _memberAimKey(actor.id),
-              delayMs: fxDelay + 250,
-              text: '-$cost',
-              textKind: VfxTextKind.hurt);
-          newEntries.add(_LogEntry(
-            trFor(lang, 'pain_costs')
-                .replaceAll('{name}', actor.displayName)
-                .replaceAll('{n}', '$cost'),
-            _LogKind.enemyDamage,
-          ));
+          _fx(
+            VfxStyle.drain,
+            _memberAimKey(actor.id),
+            delayMs: fxDelay + 250,
+            text: '-$cost',
+            textKind: VfxTextKind.hurt,
+          );
+          newEntries.add(
+            _LogEntry(
+              trFor(lang, 'pain_costs')
+                  .replaceAll('{name}', actor.displayName)
+                  .replaceAll('{n}', '$cost'),
+              _LogKind.enemyDamage,
+            ),
+          );
         }
       }
       _playFaceEffects(
@@ -1099,7 +1270,8 @@ extension _FightRounds on _FightScreenState {
       // This action's own bars drop after its number (the Tower).
       if (_hpLag) {
         hpSteps.add((
-          atMs: (fxIndex - 1) * playerActMs +
+          atMs:
+              (fxIndex - 1) * playerActMs +
               playerActGlowMs +
               playerFlightMs +
               playerNumberMs,
@@ -1122,31 +1294,38 @@ extension _FightRounds on _FightScreenState {
     _applyDuos(newEntries, lang);
     _feedSignKills(newEntries, lang);
 
-    _guardianId =
-        _party.where((m) => !m.isKnockedOut).length > 1 ? guardianId : null;
+    _guardianId = _party.where((m) => !m.isKnockedOut).length > 1
+        ? guardianId
+        : null;
     _checkChargeBreaks(newEntries, lang);
     _applyEnemyResponses(played, results, newEntries, lang);
     // A phase the round's blows crossed is said once the last has landed, as
     // the giant's bar takes the phase's heal (_holdHpSteps' last step): the
     // name and its "+4" come together, after the blow's number.
-    _advanceBossPhases(newEntries, lang, skills,
-        afterMs: !_effectsOn || _quick || fxIndex == 0
-            ? 0
-            : _hpLag
-                ? _foeTime((fxIndex - 1) * playerActMs +
-                        playerActGlowMs +
-                        playerFlightMs +
-                        playerNumberMs +
-                        playerBarMs)
-                    .inMilliseconds
-                : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round());
+    _advanceBossPhases(
+      newEntries,
+      lang,
+      skills,
+      afterMs: !_effectsOn || _quick || fxIndex == 0
+          ? 0
+          : _hpLag
+          ? _foeTime(
+              (fxIndex - 1) * playerActMs +
+                  playerActGlowMs +
+                  playerFlightMs +
+                  playerNumberMs +
+                  playerBarMs,
+            ).inMilliseconds
+          : (fxIndex - 1) * _fxStagger + (450 * PaceNow.action).round(),
+    );
 
     if (hitsLanded > 0) {
       final before = _momentum;
       _momentum = min(_momentumNeeded, _momentum + hitsLanded);
       if (before < _momentumNeeded && _momentum >= _momentumNeeded) {
         newEntries.add(
-            _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info));
+          _LogEntry(trFor(lang, 'momentum_ready_message'), _LogKind.info),
+        );
       }
     }
 
@@ -1159,8 +1338,10 @@ extension _FightRounds on _FightScreenState {
     }
 
     if (lastCritActorId != null) {
-      final banter =
-          _rollBanter(kind: _BanterKind.crit, excludeId: lastCritActorId);
+      final banter = _rollBanter(
+        kind: _BanterKind.crit,
+        excludeId: lastCritActorId,
+      );
       if (banter != null) newEntries.add(banter);
     }
 
@@ -1178,8 +1359,11 @@ extension _FightRounds on _FightScreenState {
     _noteSkittishFlights(newEntries, lang);
 
     if (_hpLag) {
-      _holdHpSteps(hpBefore, hpSteps,
-          (fxIndex - 1) * playerActMs + playerActMs - playerBeatMs);
+      _holdHpSteps(
+        hpBefore,
+        hpSteps,
+        (fxIndex - 1) * playerActMs + playerActMs - playerBeatMs,
+      );
     }
     _update(() {
       _awaitingDecision = false;
@@ -1217,17 +1401,21 @@ extension _FightRounds on _FightScreenState {
     });
 
     // Give the round's effects time to land before the enemy answers.
-    await _settleBeat(Duration(
+    await _settleBeat(
+      Duration(
         milliseconds: _quick
             ? 60
             : _effectsOn
-                ? (_hpLag
-                    ? fxIndex * _fxStagger
-                    : max(
-                        (400 * PaceNow.action).round(),
-                        (fxIndex - 1) * _fxStagger +
-                            (450 * PaceNow.action).round()))
-                : (400 * PaceNow.action).round()));
+            ? (_hpLag
+                  ? fxIndex * _fxStagger
+                  : max(
+                      (400 * PaceNow.action).round(),
+                      (fxIndex - 1) * _fxStagger +
+                          (450 * PaceNow.action).round(),
+                    ))
+            : (400 * PaceNow.action).round(),
+      ),
+    );
     if (!mounted) return;
     // Every word and number of the party's turn has played before the foes
     // answer or the fight ends (in the Tower the first foe starts while the
@@ -1261,10 +1449,12 @@ extension _FightRounds on _FightScreenState {
       if (enemy.currentHealth < enemy.maxHealth * skittishFleeThreshold) {
         enemy.fled = true;
         enemy.currentHealth = 0;
-        entries.add(_LogEntry(
-          '${enemy.displayName} ${trFor(lang, 'flees_suffix')}',
-          _LogKind.info,
-        ));
+        entries.add(
+          _LogEntry(
+            '${enemy.displayName} ${trFor(lang, 'flees_suffix')}',
+            _LogKind.info,
+          ),
+        );
       }
     }
   }
@@ -1279,7 +1469,9 @@ extension _FightRounds on _FightScreenState {
   /// skipped straight through to the enemies' next turn rather than
   /// stalling on a roll nobody can make.
   void _startPartyRound(
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
     final lang = ref.read(appLanguageProvider);
     final newEntries = <_LogEntry>[];
     var playerDied = false;
@@ -1329,11 +1521,14 @@ extension _FightRounds on _FightScreenState {
     // The Tide, risen this round (fight_length.dart).
     final tide = _tideNow;
     if (tide > 0) {
-      newEntries.add(_LogEntry(
+      newEntries.add(
+        _LogEntry(
           trFor(lang, tide == 1 ? 'tide_turns_log' : 'tide_rises_log')
               .replaceAll('{party}', '${(tidePartyStep * tide * 100).round()}')
               .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
-          _LogKind.info));
+          _LogKind.info,
+        ),
+      );
     }
     // The place's rule (context_rules.dart): its omen, its rise, its toll,
     // the watch.
@@ -1341,9 +1536,12 @@ extension _FightRounds on _FightScreenState {
     // The ranger sees the next face of the Trail.
     _noteTrailAhead(newEntries, lang);
     if (_silenced) {
-      newEntries.add(_LogEntry(
+      newEntries.add(
+        _LogEntry(
           trFor(lang, writ ? 'writ_log' : 'silence_round_note'),
-          _LogKind.enemyDamage));
+          _LogKind.enemyDamage,
+        ),
+      );
     }
 
     for (final member in _party) {
@@ -1355,7 +1553,7 @@ extension _FightRounds on _FightScreenState {
       // party as the party's burns a foe), each its own tick.
       for (final type in const [
         StatusEffectType.poison,
-        StatusEffectType.burn
+        StatusEffectType.burn,
       ]) {
         if (member.isKnockedOut) break;
         final poison = type == StatusEffectType.poison
@@ -1366,38 +1564,46 @@ extension _FightRounds on _FightScreenState {
             : 'from_burn_suffix';
         if (poison > 0) {
           _fx(
-              type == StatusEffectType.poison
-                  ? VfxStyle.poison
-                  : VfxStyle.flame,
-              _memberAimKey(member.id),
-              text: '-$poison',
-              textKind: VfxTextKind.hurt);
+            type == StatusEffectType.poison ? VfxStyle.poison : VfxStyle.flame,
+            _memberAimKey(member.id),
+            text: '-$poison',
+            textKind: VfxTextKind.hurt,
+          );
           member.currentHealth = max(0, member.currentHealth - poison);
-          _events.tick(FightStatusTickEvent(
+          _events.tick(
+            FightStatusTickEvent(
               target: _memberTarget(member),
               amount: poison,
               status: type,
-              round: _roundsStarted));
-          newEntries.add(_LogEntry(
-            member.isPlayer
-                ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
-                    '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
-                : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
-                    '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
-            _LogKind.enemyDamage,
-          ));
+              round: _roundsStarted,
+            ),
+          );
+          newEntries.add(
+            _LogEntry(
+              member.isPlayer
+                  ? '${trFor(lang, 'you_take_damage_prefix')} $poison '
+                        '${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.'
+                  : '${member.displayName} ${trFor(lang, 'takes_damage_word')} '
+                        '$poison ${trFor(lang, 'damage_word')} ${trFor(lang, fromKey)}.',
+              _LogKind.enemyDamage,
+            ),
+          );
           if (member.isKnockedOut) {
             if (member.isPlayer) {
               playerDied = true;
             } else {
               _anyKnockedOut = true;
               _lastKnockedOutAllyName = member.displayName;
-              newEntries.add(_LogEntry(
-                '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
-                _LogKind.defeat,
-              ));
-              final banter =
-                  _rollBanter(kind: _BanterKind.ko, excludeId: member.id);
+              newEntries.add(
+                _LogEntry(
+                  '${member.displayName} ${trFor(lang, 'is_knocked_out_suffix')}',
+                  _LogKind.defeat,
+                ),
+              );
+              final banter = _rollBanter(
+                kind: _BanterKind.ko,
+                excludeId: member.id,
+              );
               if (banter != null) newEntries.add(banter);
             }
           }
@@ -1405,10 +1611,12 @@ extension _FightRounds on _FightScreenState {
       }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
         _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
-        newEntries.add(_LogEntry(
-          '${member.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
-          _LogKind.info,
-        ));
+        newEntries.add(
+          _LogEntry(
+            '${member.displayName} ${trFor(lang, 'stunned_skip_turn_suffix')}',
+            _LogKind.info,
+          ),
+        );
       }
     }
 
@@ -1458,12 +1666,14 @@ extension _FightRounds on _FightScreenState {
     _spellBlock.clear();
     // An ambush's first party round (the enemies struck first): the spare
     // die opens it here, else in [_startFight].
-    final spareWon = !playerDied &&
+    final spareWon =
+        !playerDied &&
         !sellswordWon &&
         _roundsStarted == 1 &&
         _spareDieOpens(newEntries, lang, skills, items);
     // What is left of the Watchfire burns as the round turns.
-    final fireWon = !playerDied &&
+    final fireWon =
+        !playerDied &&
         !sellswordWon &&
         !spareWon &&
         _burnWatchfire(newEntries, lang);
@@ -1544,8 +1754,12 @@ extension _FightRounds on _FightScreenState {
   /// joins the pool. Nothing when the fight has no opening die or the
   /// player cannot act. Returns true when it ends the fight. From
   /// [_startFight], or [_startPartyRound] after an ambush.
-  bool _spareDieOpens(List<_LogEntry> entries, AppLanguage lang,
-      Map<String, dynamic> skills, Map<String, dynamic> items) {
+  bool _spareDieOpens(
+    List<_LogEntry> entries,
+    AppLanguage lang,
+    Map<String, dynamic> skills,
+    Map<String, dynamic> items,
+  ) {
     final faces = widget.modifiers.openingDieFaces;
     if (faces.isEmpty) return false;
     final player = _party.where((m) => m.isPlayer).firstOrNull;
@@ -1562,14 +1776,23 @@ extension _FightRounds on _FightScreenState {
     player.diceSkillAssignments = widget.modifiers.openingDieAssignments;
     try {
       final face = _landedFace(player, rollDie(faces, _random));
-      final result = _resolveFor(player, face, skills, items, lang,
-          surge: false, rollCritical: true);
+      final result = _resolveFor(
+        player,
+        face,
+        skills,
+        items,
+        lang,
+        surge: false,
+        rollCritical: true,
+      );
       final available = _skillsForFace(player, face, skills);
       final element = _elementFor(face, available);
       final healing = _healDealt(player, face, result.healingDone);
       if (healing > 0) {
-        player.currentHealth =
-            min(player.maxHealth, player.currentHealth + healing);
+        player.currentHealth = min(
+          player.maxHealth,
+          player.currentHealth + healing,
+        );
       }
       if (result.blockAmount > 0) {
         _spellBlock[player.id] =
@@ -1578,41 +1801,55 @@ extension _FightRounds on _FightScreenState {
       if (result.manaGained > 0) {
         _mana = min(_maxMana, _mana + result.manaGained);
       }
-      entries.add(_LogEntry(
+      entries.add(
+        _LogEntry(
           '${_actorPrefix(player)}'
           '${trFor(lang, 'tower_spare_die_log').replaceAll('{text}', result.message)}',
           result.damageDealt > 0
               ? _LogKind.playerDamage
               : healing > 0
-                  ? _LogKind.playerHeal
-                  : result.blockAmount > 0
-                      ? _LogKind.playerBlock
-                      : result.manaGained > 0
-                          ? _LogKind.mana
-                          : _LogKind.info));
+              ? _LogKind.playerHeal
+              : result.blockAmount > 0
+              ? _LogKind.playerBlock
+              : result.manaGained > 0
+              ? _LogKind.mana
+              : _LogKind.info,
+        ),
+      );
       final strike = face.type == 'Attack' || face.type == 'Skill';
       final target = strike ? _strikeTargetFor(player) : null;
       if (target != null && result.damageDealt > 0) {
-        final pierce = face.hasKeyword(FaceKeyword.pierce) ||
+        final pierce =
+            face.hasKeyword(FaceKeyword.pierce) ||
             result.extras.pierces ||
             _core.piercing;
         final damage = pierce
             ? _sky.strike(result.damageDealt)
             : strikeDamageAfterAffixes(
-                _sky.strike(result.damageDealt), face.type,
-                armored: target.hasAffix(EnemyAffix.armored));
-        final landed = _landHitOnEnemy(target, damage, element, entries, lang,
-            pierce: pierce, edge: true);
+                _sky.strike(result.damageDealt),
+                face.type,
+                armored: target.hasAffix(EnemyAffix.armored),
+              );
+        final landed = _landHitOnEnemy(
+          target,
+          damage,
+          element,
+          entries,
+          lang,
+          pierce: pierce,
+          edge: true,
+        );
         target.currentHealth = max(0, target.currentHealth - landed);
         _publishStrike(
-            kind: FightHitKind.strike,
-            actor: player,
-            face: face,
-            skills: available,
-            target: target,
-            amount: landed,
-            crit: result.isCritical,
-            element: element);
+          kind: FightHitKind.strike,
+          actor: player,
+          face: face,
+          skills: available,
+          target: target,
+          amount: landed,
+          crit: result.isCritical,
+          element: element,
+        );
         if (landed > 0) {
           _lastDamagedEnemyKey = target.key;
           _lastEnemyDamageTaken = landed;
@@ -1621,9 +1858,12 @@ extension _FightRounds on _FightScreenState {
         if (status != null && target.isAlive) {
           final laid = _signs.playerInflicted(status);
           target.statusEffects = applyStatusEffect(target.statusEffects, laid);
-          entries.add(_LogEntry(
+          entries.add(
+            _LogEntry(
               _statusInflictedMessage(laid, target.displayName, lang),
-              _LogKind.info));
+              _LogKind.info,
+            ),
+          );
         }
       }
     } finally {
@@ -1646,14 +1886,21 @@ extension _FightRounds on _FightScreenState {
     final target = standing.first;
     final dealt = min(_sellswordStrike, target.currentHealth);
     target.currentHealth -= dealt;
-    _fx(VfxStyle.slash, _enemyAimKey(target.key),
-        text: '-$dealt', textKind: VfxTextKind.hurt);
-    entries.add(_LogEntry(
-      trFor(lang, 'sellsword_strikes')
-          .replaceAll('{name}', target.displayName)
-          .replaceAll('{n}', '$dealt'),
-      _LogKind.playerDamage,
-    ));
+    _fx(
+      VfxStyle.slash,
+      _enemyAimKey(target.key),
+      text: '-$dealt',
+      textKind: VfxTextKind.hurt,
+    );
+    entries.add(
+      _LogEntry(
+        trFor(
+          lang,
+          'sellsword_strikes',
+        ).replaceAll('{name}', target.displayName).replaceAll('{n}', '$dealt'),
+        _LogKind.playerDamage,
+      ),
+    );
     return _enemies.every((e) => !e.isAlive);
   }
 }

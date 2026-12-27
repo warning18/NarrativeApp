@@ -49,14 +49,18 @@ void main() {
 
     test('two pieces reach the first tier, three reach both', () {
       final two = gearEffectsFor(
-          ['harborwatch_cutlass', 'harborwatch_coat'], items, sets);
+        ['harborwatch_cutlass', 'harborwatch_coat'],
+        items,
+        sets,
+      );
       expect(two.armor, 1);
       expect(two.dodgeChance, 5);
       expect(two.attackDamage, 0);
       final three = gearEffectsFor(
-          ['harborwatch_cutlass', 'harborwatch_coat', 'harborwatch_lantern'],
-          items,
-          sets);
+        ['harborwatch_cutlass', 'harborwatch_coat', 'harborwatch_lantern'],
+        items,
+        sets,
+      );
       expect(three.armor, 1);
       expect(three.dodgeChance, 5);
       expect(three.attackDamage, 1);
@@ -65,9 +69,10 @@ void main() {
 
     test('the Hollow Court set stacks thorns and lifesteal', () {
       final full = gearEffectsFor(
-          ['hollow_court_blade', 'hollow_court_mantle', 'hollow_court_seal'],
-          items,
-          sets);
+        ['hollow_court_blade', 'hollow_court_mantle', 'hollow_court_seal'],
+        items,
+        sets,
+      );
       expect(full.thornsPercent, 20);
       expect(full.lifestealPercent, 10);
       expect(full.attackDamage, 2);
@@ -76,9 +81,10 @@ void main() {
 
     test('unique effects read off the worn items', () {
       final effects = gearEffectsFor(
-          ['bloodthorn_blade', 'thornmail_hauberk', 'phoenix_sigil'],
-          items,
-          sets);
+        ['bloodthorn_blade', 'thornmail_hauberk', 'phoenix_sigil'],
+        items,
+        sets,
+      );
       expect(effects.lifestealPercent, 20);
       expect(effects.thornsPercent, 30);
       expect(effects.secondWind, isTrue);
@@ -89,9 +95,10 @@ void main() {
 
     test('a unique and a set tier add up', () {
       final effects = gearEffectsFor(
-          ['thornmail_hauberk', 'hollow_court_blade', 'hollow_court_seal'],
-          items,
-          sets);
+        ['thornmail_hauberk', 'hollow_court_blade', 'hollow_court_seal'],
+        items,
+        sets,
+      );
       expect(effects.thornsPercent, 50);
       expect(effects.armor, 1);
     });
@@ -100,8 +107,9 @@ void main() {
   group('setForItem / uniqueEffectOf', () {
     test('finds a set by the item field or by membership', () {
       expect(
-          setForItem('hollow_court_seal', items['hollow_court_seal'], sets)?.id,
-          'hollow_court');
+        setForItem('hollow_court_seal', items['hollow_court_seal'], sets)?.id,
+        'hollow_court',
+      );
       expect(setForItem('sword_t3', items['sword_t3'], sets), isNull);
       expect(setForItem('harborwatch_coat', null, sets)?.id, 'harborwatch');
     });
@@ -110,8 +118,10 @@ void main() {
       expect(uniqueEffectOf(items['bloodthorn_blade']), UniqueEffect.lifesteal);
       expect(uniqueEffectOf(items['sword_t3']), isNull);
       expect(uniqueEffectFromName('nonsense'), isNull);
-      expect(uniqueEffectDescriptionKey(UniqueEffect.secondWind),
-          'unique_second_wind_desc');
+      expect(
+        uniqueEffectDescriptionKey(UniqueEffect.secondWind),
+        'unique_second_wind_desc',
+      );
     });
   });
 

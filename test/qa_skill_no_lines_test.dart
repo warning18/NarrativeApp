@@ -123,11 +123,11 @@ _Draw _classOf(String name, List<dynamic> args) {
     case 'drawPoints' || 'drawRawPoints':
       return args.first == ui.PointMode.points ? _Draw.shape : _Draw.line;
     case 'drawPath' ||
-          'drawArc' ||
-          'drawCircle' ||
-          'drawOval' ||
-          'drawRRect' ||
-          'drawDRRect':
+        'drawArc' ||
+        'drawCircle' ||
+        'drawOval' ||
+        'drawRRect' ||
+        'drawDRRect':
       return stroked ? _Draw.line : _Draw.shape;
     case 'drawVertices' || 'drawShadow':
       return _Draw.shape;
@@ -136,26 +136,26 @@ _Draw _classOf(String name, List<dynamic> args) {
     case 'drawColor' || 'drawPaint':
       return _Draw.fill;
     case 'drawImage' ||
-          'drawImageRect' ||
-          'drawImageNine' ||
-          'drawAtlas' ||
-          'drawRawAtlas' ||
-          'drawPicture':
+        'drawImageRect' ||
+        'drawImageNine' ||
+        'drawAtlas' ||
+        'drawRawAtlas' ||
+        'drawPicture':
       return _Draw.image;
     case 'drawParagraph':
       return _Draw.text;
     case 'save' ||
-          'restore' ||
-          'saveLayer' ||
-          'restoreToCount' ||
-          'translate' ||
-          'rotate' ||
-          'scale' ||
-          'skew' ||
-          'transform' ||
-          'clipRect' ||
-          'clipRRect' ||
-          'clipPath':
+        'restore' ||
+        'saveLayer' ||
+        'restoreToCount' ||
+        'translate' ||
+        'rotate' ||
+        'scale' ||
+        'skew' ||
+        'transform' ||
+        'clipRect' ||
+        'clipRRect' ||
+        'clipPath':
       return _Draw.move;
   }
   return _Draw.unknown;
@@ -219,11 +219,10 @@ _Rec _paint(CustomPainter painter, Size size) {
 /// Where in lib/ a canvas call was made, from its stack: the function and
 /// its file and line, then its callers.
 String _framesOf(StackTrace stack) {
-  final frames = RegExp(r'#\d+\s+(.+?) \(package:narrative_data_app/'
-          r'(\S+?\.dart):(\d+)')
-      .allMatches('$stack')
-      .take(3)
-      .map((m) => '${m[1]} (lib/${m[2]}:${m[3]})');
+  final frames = RegExp(
+    r'#\d+\s+(.+?) \(package:narrative_data_app/'
+    r'(\S+?\.dart):(\d+)',
+  ).allMatches('$stack').take(3).map((m) => '${m[1]} (lib/${m[2]}:${m[3]})');
   return frames.isEmpty ? 'outside lib/' : frames.join(' < ');
 }
 
@@ -294,13 +293,16 @@ _LayerLook _lookAtLayer(CustomPainter painter, Size size) {
 
 /// The painters of a fight's effect layer of type [layer] now on screen.
 List<(CustomPainter, Size)> _paintersOf(Type layer) => [
-      for (final e in find
+  for (final e
+      in find
           .descendant(
-              of: find.byType(layer), matching: find.byType(CustomPaint))
+            of: find.byType(layer),
+            matching: find.byType(CustomPaint),
+          )
           .evaluate())
-        if ((e.widget as CustomPaint).painter case final CustomPainter p)
-          (p, (e.renderObject! as RenderBox).size),
-    ];
+    if ((e.widget as CustomPaint).painter case final CustomPainter p)
+      (p, (e.renderObject! as RenderBox).size),
+];
 
 /// What the guard found, grouped by what was drawn and where.
 class _Findings {
@@ -312,7 +314,9 @@ class _Findings {
   /// [where].
   void add(String who, CustomPainter painter, String call, String where) {
     final group = _groups.putIfAbsent(
-        'painter ${painter.runtimeType}: $call, drawn at $where', () => []);
+      'painter ${painter.runtimeType}: $call, drawn at $where',
+      () => [],
+    );
     if (!group.contains(who)) group.add(who);
   }
 
@@ -324,11 +328,11 @@ class _Findings {
 
   @override
   String toString() => [
-        for (final g in _groups.entries)
-          '- ${g.key}\n  ${g.value.length} case(s): '
-              '${g.value.take(12).join('; ')}'
-              '${g.value.length > 12 ? '; ...' : ''}',
-      ].join('\n');
+    for (final g in _groups.entries)
+      '- ${g.key}\n  ${g.value.length} case(s): '
+          '${g.value.take(12).join('; ')}'
+          '${g.value.length > 12 ? '; ...' : ''}',
+  ].join('\n');
 }
 
 // ----------------------------------------------------------------- the data
@@ -359,8 +363,11 @@ Future<void> _loadStrips(WidgetTester tester) async {
       palettes['${style.name}:${p.primary}:${p.secondary}'] = (style, p);
     }
   }
-  bool ready() => palettes.values.every((sp) => pixelAssetsFor(sp.$1)
-      .every((asset) => PixelVfxTints.of(asset, sp.$2) != null));
+  bool ready() => palettes.values.every(
+    (sp) =>
+        pixelAssetsFor(sp.$1)
+            .every((asset) => PixelVfxTints.of(asset, sp.$2) != null),
+  );
   await tester.runAsync(() async {
     PixelStrips.preload(allPixelVfxAssets);
     for (var i = 0; i < 400 && !PixelStrips.ready(allPixelVfxAssets); i++) {
@@ -370,9 +377,13 @@ Future<void> _loadStrips(WidgetTester tester) async {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
   });
-  expect(PixelStrips.ready(allPixelVfxAssets) && ready(), isTrue,
-      reason: 'Art\'s strips or their tints did not load: the effects would '
-          'draw nothing and the guard would check nothing');
+  expect(
+    PixelStrips.ready(allPixelVfxAssets) && ready(),
+    isTrue,
+    reason:
+        'Art\'s strips or their tints did not load: the effects would '
+        'draw nothing and the guard would check nothing',
+  );
   _stripsLoaded = true;
 }
 
@@ -382,13 +393,16 @@ Future<void> _loadStrips(WidgetTester tester) async {
 /// .play): [who] is the skill, [fx] its kind (the style, the accent, the
 /// tier).
 class _Burst {
-  _Burst(this.who, this.style,
-      {this.onHero = false,
-      this.element = 'None',
-      this.text,
-      this.textKind = VfxTextKind.info,
-      this.power = 1.0,
-      this.accent = VfxAccent.none});
+  _Burst(
+    this.who,
+    this.style, {
+    this.onHero = false,
+    this.element = 'None',
+    this.text,
+    this.textKind = VfxTextKind.info,
+    this.power = 1.0,
+    this.accent = VfxAccent.none,
+  });
 
   final String who;
   final VfxStyle style;
@@ -399,19 +413,20 @@ class _Burst {
   final double power;
   final VfxAccent accent;
 
-  String get fx => '${style.name}'
+  String get fx =>
+      '${style.name}'
       '${accent == VfxAccent.none ? '' : ' + ${accent.name} accent'}, '
       '${vfxTierFor(power).name}';
 
   /// The burst the layer will make of it, for its length.
   int get lifeMs => VfxBurst(
-          style: style,
-          palette: paletteFor(style, element),
-          target: GlobalKey(),
-          text: text,
-          power: power,
-          seed: 1)
-      .lifeMs;
+    style: style,
+    palette: paletteFor(style, element),
+    target: GlobalKey(),
+    text: text,
+    power: power,
+    seed: 1,
+  ).lifeMs;
 }
 
 /// The effects a skill plays on the effect layer, as the fight asks for them
@@ -428,43 +443,55 @@ List<_Burst> _burstsOfSkill(String id) {
   final accent = vfxAccentOf(skill);
   final heal = (skill['healAmount'] as num?)?.toInt() ?? 0;
   return [
-    _Burst('$id (the hero\'s face)', support ? VfxStyle.slash : style,
-        element: element,
-        text: '-12',
-        textKind: VfxTextKind.damage,
-        power: vfxPowerFor(rarity: rarity, amount: 12, targetMaxHealth: 100),
-        accent: accent),
     _Burst(
-        '$id (the hero\'s face, a critical)', support ? VfxStyle.slash : style,
-        element: element,
-        text: '-40',
-        textKind: VfxTextKind.crit,
-        power: vfxPowerFor(
-            rarity: rarity,
-            tier: 2,
-            amount: 40,
-            targetMaxHealth: 100,
-            critical: true),
-        accent: accent),
+      '$id (the hero\'s face)',
+      support ? VfxStyle.slash : style,
+      element: element,
+      text: '-12',
+      textKind: VfxTextKind.damage,
+      power: vfxPowerFor(rarity: rarity, amount: 12, targetMaxHealth: 100),
+      accent: accent,
+    ),
+    _Burst(
+      '$id (the hero\'s face, a critical)',
+      support ? VfxStyle.slash : style,
+      element: element,
+      text: '-40',
+      textKind: VfxTextKind.crit,
+      power: vfxPowerFor(
+        rarity: rarity,
+        tier: 2,
+        amount: 40,
+        targetMaxHealth: 100,
+        critical: true,
+      ),
+      accent: accent,
+    ),
     if (heal > 0)
-      _Burst('$id (its heal on the hero)', support ? style : VfxStyle.heal,
-          onHero: true,
-          element: support ? element : 'None',
-          text: '+$heal',
-          textKind: VfxTextKind.heal,
-          power:
-              vfxPowerFor(rarity: rarity, amount: heal, targetMaxHealth: 100),
-          accent: accent),
-    _Burst('$id (a foe\'s move)', styleForEnemyMove(id, _skills),
+      _Burst(
+        '$id (its heal on the hero)',
+        support ? style : VfxStyle.heal,
         onHero: true,
-        element: element,
-        text: '-9',
-        textKind: VfxTextKind.hurt,
-        power: vfxPowerFor(
-            rarity: skill['rarity']?.toString(),
-            amount: 9,
-            targetMaxHealth: 60,
-            boss: true)),
+        element: support ? element : 'None',
+        text: '+$heal',
+        textKind: VfxTextKind.heal,
+        power: vfxPowerFor(rarity: rarity, amount: heal, targetMaxHealth: 100),
+        accent: accent,
+      ),
+    _Burst(
+      '$id (a foe\'s move)',
+      styleForEnemyMove(id, _skills),
+      onHero: true,
+      element: element,
+      text: '-9',
+      textKind: VfxTextKind.hurt,
+      power: vfxPowerFor(
+        rarity: skill['rarity']?.toString(),
+        amount: 9,
+        targetMaxHealth: 60,
+        boss: true,
+      ),
+    ),
   ];
 }
 
@@ -477,18 +504,20 @@ _Burst _burstOfSpell(String id) {
   final damage = effect == 'Damage';
   final mana = (spell['manaCost'] as num?)?.toInt() ?? 0;
   return _Burst(
-      '$id (a spell)',
-      styleForSpell(
-          vfx: spell['vfx']?.toString(),
-          element: _elementOf(spell),
-          effect: effect.toLowerCase()),
-      onHero: !onFoe,
+    '$id (a spell)',
+    styleForSpell(
+      vfx: spell['vfx']?.toString(),
       element: _elementOf(spell),
-      text: damage ? '-20' : null,
-      textKind: damage ? VfxTextKind.damage : VfxTextKind.info,
-      power: damage
-          ? vfxPowerFor(manaCost: mana, amount: 20, targetMaxHealth: 60)
-          : vfxPowerFor(manaCost: mana));
+      effect: effect.toLowerCase(),
+    ),
+    onHero: !onFoe,
+    element: _elementOf(spell),
+    text: damage ? '-20' : null,
+    textKind: damage ? VfxTextKind.damage : VfxTextKind.info,
+    power: damage
+        ? vfxPowerFor(manaCost: mana, amount: 20, targetMaxHealth: 60)
+        : vfxPowerFor(manaCost: mana),
+  );
 }
 
 /// What one burst drew over its whole life.
@@ -520,38 +549,45 @@ Future<_LayerRun> _playBursts(WidgetTester tester, List<_Burst> bursts) async {
   addTearDown(controller.dispose);
   final foe = GlobalKey(), hero = GlobalKey();
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(Directionality(
-    textDirection: TextDirection.ltr,
-    child: Stack(children: [
-      Positioned(
-          left: 250,
-          top: 150,
-          width: 96,
-          height: 96,
-          child: SizedBox(key: foe)),
-      Positioned(
-          left: 40,
-          top: 560,
-          width: 96,
-          height: 96,
-          child: SizedBox(key: hero)),
-      Positioned.fill(child: CombatVfxLayer(controller: controller)),
-    ]),
-  ));
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Stack(
+        children: [
+          Positioned(
+            left: 250,
+            top: 150,
+            width: 96,
+            height: 96,
+            child: SizedBox(key: foe),
+          ),
+          Positioned(
+            left: 40,
+            top: 560,
+            width: 96,
+            height: 96,
+            child: SizedBox(key: hero),
+          ),
+          Positioned.fill(child: CombatVfxLayer(controller: controller)),
+        ],
+      ),
+    ),
+  );
   final (painter, size) = _paintersOf(CombatVfxLayer).single;
   const step = 40;
   for (final b in bursts) {
     final p = _Played(b);
     run.played.add(p);
     controller.play(
-        style: b.style,
-        target: b.onHero ? hero : foe,
-        source: b.onHero ? foe : hero,
-        element: b.element,
-        text: b.text,
-        textKind: b.textKind,
-        power: b.power,
-        accent: b.accent);
+      style: b.style,
+      target: b.onHero ? hero : foe,
+      source: b.onHero ? foe : hero,
+      element: b.element,
+      text: b.text,
+      textKind: b.textKind,
+      power: b.power,
+      accent: b.accent,
+    );
     await tester.pump();
     // Its life, and a mighty blow's pause.
     final who = '${b.who} [${b.fx}]';
@@ -576,8 +612,11 @@ Future<_LayerRun> _playBursts(WidgetTester tester, List<_Burst> bursts) async {
     for (var i = 0; i < 20 && _paint(painter, size).drawn > 0; i++) {
       await tester.pump(const Duration(milliseconds: step));
     }
-    expect(_paint(painter, size).drawn, 0,
-        reason: '$who is still drawing 0.8 s after its end');
+    expect(
+      _paint(painter, size).drawn,
+      0,
+      reason: '$who is still drawing 0.8 s after its end',
+    );
   }
   await tester.pumpWidget(const SizedBox());
   return run;
@@ -599,42 +638,55 @@ Future<_LayerRun> _everySkill(WidgetTester tester) async {
 /// A plain Attack face with each weapon in hand and with none, a plain hit
 /// and a critical, and a foe's plain attack (fight_effects.dart).
 List<_Burst> get _plainAttacks => [
-      for (final weapon in <WeaponFamily?>[null, ...WeaponFamily.values])
-        for (final critical in const [false, true])
-          _Burst(
-              'a plain Attack face (${weapon?.name ?? 'no weapon row'})'
-              '${critical ? ', a critical' : ''}',
-              styleForFace('Attack', null, weapon: weapon),
-              text: critical ? '-30' : '-8',
-              textKind: critical ? VfxTextKind.crit : VfxTextKind.damage,
-              power: vfxPowerFor(
-                  rarity: 'common',
-                  amount: critical ? 30 : 8,
-                  targetMaxHealth: 100,
-                  critical: critical)),
-      _Burst('a foe\'s plain attack', styleForEnemyMove('', _skills),
-          onHero: true,
-          element: 'Enemy',
-          text: '-6',
-          textKind: VfxTextKind.hurt,
-          power: vfxPowerFor(amount: 6, targetMaxHealth: 60)),
-    ];
+  for (final weapon in <WeaponFamily?>[null, ...WeaponFamily.values])
+    for (final critical in const [false, true])
+      _Burst(
+        'a plain Attack face (${weapon?.name ?? 'no weapon row'})'
+        '${critical ? ', a critical' : ''}',
+        styleForFace('Attack', null, weapon: weapon),
+        text: critical ? '-30' : '-8',
+        textKind: critical ? VfxTextKind.crit : VfxTextKind.damage,
+        power: vfxPowerFor(
+          rarity: 'common',
+          amount: critical ? 30 : 8,
+          targetMaxHealth: 100,
+          critical: critical,
+        ),
+      ),
+  _Burst(
+    'a foe\'s plain attack',
+    styleForEnemyMove('', _skills),
+    onHero: true,
+    element: 'Enemy',
+    text: '-6',
+    textKind: VfxTextKind.hurt,
+    power: vfxPowerFor(amount: 6, targetMaxHealth: 60),
+  ),
+];
 
 /// The effect really played: every burst drew its strip, and its number when
 /// it has one.
 void _expectSeen(_LayerRun run) {
-  expect(run.unknown.isEmpty, isTrue,
-      reason: 'the effect layer makes a canvas call this guard has no rule '
-          'for (add it to _classOf):\n${run.unknown}');
+  expect(
+    run.unknown.isEmpty,
+    isTrue,
+    reason:
+        'the effect layer makes a canvas call this guard has no rule '
+        'for (add it to _classOf):\n${run.unknown}',
+  );
   final blind = [
     for (final p in run.played)
       if (p.images == 0 || (p.burst.text != null && p.texts == 0))
         '${p.burst.who} [${p.burst.fx}]: ${p.images} strip frame(s), '
             '${p.texts} number(s)',
   ];
-  expect(blind, isEmpty,
-      reason: 'these effects drew no strip or no number: the recording does '
-          'not see them and would check nothing');
+  expect(
+    blind,
+    isEmpty,
+    reason:
+        'these effects drew no strip or no number: the recording does '
+        'not see them and would check nothing',
+  );
 }
 
 // ------------------------------------------------- the Tower's panel effects
@@ -643,13 +695,13 @@ void _expectSeen(_LayerRun run) {
 /// start. A new kind stops this file from compiling until it is given a
 /// name here, and so is played below.
 String _panelFxOf(PanelFxPlay p) => switch (p.kind) {
-      PanelFxKind.tick => 'poison tick',
-      PanelFxKind.hit => switch (p.skill) {
-          PanelFxSkill.basic => 'basic',
-          PanelFxSkill.fire => 'fire',
-          PanelFxSkill.poison => 'poison fist',
-        },
-    };
+  PanelFxKind.tick => 'poison tick',
+  PanelFxKind.hit => switch (p.skill) {
+    PanelFxSkill.basic => 'basic',
+    PanelFxSkill.fire => 'fire',
+    PanelFxSkill.poison => 'poison fist',
+  },
+};
 
 const _foe0 = FightTarget(FightSide.foe, 0, 'enemy_0');
 const _foe1 = FightTarget(FightSide.foe, 1, 'enemy_1');
@@ -657,9 +709,16 @@ const _heroTarget = FightTarget(FightSide.party, 0, 'player');
 
 /// Plays every instant (20 ms apart) of the panel plays [painter] holds and
 /// returns what was drawn, the generated lines going to [lines].
-({int frames, int drawn}) _sweepPanel(CustomPainter painter, Size size,
-    double from, double length, String who, _Findings lines, _Findings unknown,
-    {double step = 20}) {
+({int frames, int drawn}) _sweepPanel(
+  CustomPainter painter,
+  Size size,
+  double from,
+  double length,
+  String who,
+  _Findings lines,
+  _Findings unknown, {
+  double step = 20,
+}) {
   var frames = 0, drawn = 0;
   var lined = false, strange = false;
   for (var ms = 0.0; ms <= length; ms += step) {
@@ -669,8 +728,12 @@ const _heroTarget = FightTarget(FightSide.party, 0, 'player');
     frames += rec.of(_Draw.frame);
     if (!lined && rec.of(_Draw.line) > 0) {
       lined = true;
-      lines.add('$who, at ${ms.round()} ms', painter, rec.first[_Draw.line]!,
-          _whereOf(painter, size, _Draw.line));
+      lines.add(
+        '$who, at ${ms.round()} ms',
+        painter,
+        rec.first[_Draw.line]!,
+        _whereOf(painter, size, _Draw.line),
+      );
     }
     if (!strange && rec.of(_Draw.unknown) > 0) {
       strange = true;
@@ -711,7 +774,11 @@ class _FightWatch {
           if (seen.accent > 0) accentLooks++;
           if (seen.line != null) {
             lines.add(
-                '$moment, look $looks', painter, seen.line!, seen.lineAt!);
+              '$moment, look $looks',
+              painter,
+              seen.line!,
+              seen.lineAt!,
+            );
           }
           if (seen.strange != null) {
             unknown.add(moment, painter, seen.strange!, seen.strangeAt!);
@@ -724,19 +791,32 @@ class _FightWatch {
         panelFx.frozenMs = double.maxFinite;
         final drips = _paint(painter, size);
         if (drips.drawn > 0) dripLooks++;
-        lines.take(drips, _Draw.line, '$moment: the drips, look $looks',
-            painter, size);
+        lines.take(
+          drips,
+          _Draw.line,
+          '$moment: the drips, look $looks',
+          painter,
+          size,
+        );
         panelFx.frozenMs = null;
         lines.take(rec, _Draw.line, '$moment, look $looks', painter, size);
         unknown.take(rec, _Draw.unknown, moment, painter, size);
         // Each play in flight, from end to end, on the fight's own painter.
         for (final p in List.of(panelFx.active)) {
           if (_swept.contains(p)) continue;
-          final what = '${_panelFxOf(p)} on '
+          final what =
+              '${_panelFxOf(p)} on '
               '${p.onFoe ? 'foe ${p.index + 1}' : 'the hero'}'
               '${p.strong ? ', strong' : ''}${p.crit ? ', critical' : ''}';
-          final seen = _sweepPanel(painter, size, p.startMs, p.length,
-              '$moment: $what', lines, unknown);
+          final seen = _sweepPanel(
+            painter,
+            size,
+            p.startMs,
+            p.length,
+            '$moment: $what',
+            lines,
+            unknown,
+          );
           panelFx.frozenMs = null;
           // A play the painter was not yet built with is met again.
           if (seen.drawn == 0) continue;
@@ -774,24 +854,32 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(),
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   addTearDown(() => closeFoesApp(tester));
   await story.settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': _skill(skillId)['restrictedProfessionID'] ?? 'mage',
-        'ownedDiceIds': ['qa_line_die'],
-        'equippedDiceId': 'qa_line_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': _skill(skillId)['restrictedProfessionID'] ?? 'mage',
+            'ownedDiceIds': ['qa_line_die'],
+            'equippedDiceId': 'qa_line_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ..._table('enemies')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -799,22 +887,30 @@ Future<_FightWatch> _storyFight(WidgetTester tester, String skillId) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await story.settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await story.settle(tester);
   // The story's fight has the one layer; the panel effects are the Tower's.
   expect(find.byType(CombatVfxLayer), findsOneWidget);
-  expect(find.byType(PanelFxLayer), findsNothing,
-      reason: 'the story\'s fight now has the Tower\'s panel effects: play '
-          'every skill on them here too');
+  expect(
+    find.byType(PanelFxLayer),
+    findsNothing,
+    reason:
+        'the story\'s fight now has the Tower\'s panel effects: play '
+        'every skill on them here too',
+  );
   await story.tapWhenEnabled(tester, 'Roll Dice');
   await story.pumpUntil(tester, () => story.shows('Confirm'));
   await story.tapWhenEnabled(tester, 'Confirm');
@@ -840,342 +936,526 @@ void main() {
   });
 
   test('the vector effects drawn by code are switched off', () {
-    expect(vfxVectorFallback, isFalse,
-        reason: 'vfxVectorFallback (lib/widgets/combat_vfx.dart) is on: every '
-            'skill would draw its vector effect, lines and all, wherever a '
-            'strip is not in yet');
+    expect(
+      vfxVectorFallback,
+      isFalse,
+      reason:
+          'vfxVectorFallback (lib/widgets/combat_vfx.dart) is on: every '
+          'skill would draw its vector effect, lines and all, wherever a '
+          'strip is not in yet',
+    );
   }, skip: _info);
 
   group('the Tower\'s panel effects (PanelFxLayer)', () {
     testWidgets(
-        'every skill and every spell, as a hit of the real fight: no '
-        'generated line at any instant of the effect it starts',
-        (tester) async {
-      await _loadStrips(tester);
-      addTearDown(() => closeFoesApp(tester));
-      final fight = await openFoesFight(tester,
+      'every skill and every spell, as a hit of the real fight: no '
+      'generated line at any instant of the effect it starts',
+      (tester) async {
+        await _loadStrips(tester);
+        addTearDown(() => closeFoesApp(tester));
+        final fight = await openFoesFight(
+          tester,
           floor: foesPlainFloor,
           ambush: false,
-          extraPrefs: {'combat_dice_speed': 'quad'});
-      await fight.stepUntil(
-          (l) => !l.foesTurn && l.rollEnabled, 'the board to be the player\'s');
-      expect(find.byType(PanelFxLayer), findsOneWidget,
-          reason: 'the Tower\'s fight has no panel effect layer');
-      final events =
-          ProviderScope.containerOf(tester.element(find.byType(PanelFxLayer)))
-              .read(fightEventsProvider);
-      final lines = _Findings(), unknown = _Findings();
-      final kinds = <String, int>{};
-      final blind = <String>[];
-      var plays = 0;
+          extraPrefs: {'combat_dice_speed': 'quad'},
+        );
+        await fight.stepUntil(
+          (l) => !l.foesTurn && l.rollEnabled,
+          'the board to be the player\'s',
+        );
+        expect(
+          find.byType(PanelFxLayer),
+          findsOneWidget,
+          reason: 'the Tower\'s fight has no panel effect layer',
+        );
+        final events = ProviderScope.containerOf(
+          tester.element(find.byType(PanelFxLayer)),
+        ).read(fightEventsProvider);
+        final lines = _Findings(), unknown = _Findings();
+        final kinds = <String, int>{};
+        final blind = <String>[];
+        var plays = 0;
 
-      // One hit published as the fight publishes it; the fight's own
-      // listener (_onFxHit) picks the effect and starts it.
-      Future<void> hit(String who, FightHitEvent e,
-          {bool count = false}) async {
-        panelFx.active.clear();
-        panelFx.frozenMs = 0;
-        events.hit(e);
-        expect(panelFx.active, hasLength(1),
-            reason: '$who: the fight started no panel effect for this hit '
-                '(${panelFx.active.length}): the guard knows no path for it');
-        final play = panelFx.active.single;
-        await tester.pump(const Duration(milliseconds: 16));
-        final (painter, size) = _paintersOf(PanelFxLayer).single;
-        final fx = _panelFxOf(play);
-        if (count) kinds[fx] = (kinds[fx] ?? 0) + 1;
-        plays++;
-        final label = '$who [$fx${play.strong ? ', strong' : ''}]';
-        final seen =
-            _sweepPanel(painter, size, 0, play.length, label, lines, unknown);
-        // Every panel effect flashes its panel's frame.
-        if (seen.frames == 0) blind.add(label);
-      }
+        // One hit published as the fight publishes it; the fight's own
+        // listener (_onFxHit) picks the effect and starts it.
+        Future<void> hit(
+          String who,
+          FightHitEvent e, {
+          bool count = false,
+        }) async {
+          panelFx.active.clear();
+          panelFx.frozenMs = 0;
+          events.hit(e);
+          expect(
+            panelFx.active,
+            hasLength(1),
+            reason:
+                '$who: the fight started no panel effect for this hit '
+                '(${panelFx.active.length}): the guard knows no path for it',
+          );
+          final play = panelFx.active.single;
+          await tester.pump(const Duration(milliseconds: 16));
+          final (painter, size) = _paintersOf(PanelFxLayer).single;
+          final fx = _panelFxOf(play);
+          if (count) kinds[fx] = (kinds[fx] ?? 0) + 1;
+          plays++;
+          final label = '$who [$fx${play.strong ? ', strong' : ''}]';
+          final seen = _sweepPanel(
+            painter,
+            size,
+            0,
+            play.length,
+            label,
+            lines,
+            unknown,
+          );
+          // Every panel effect flashes its panel's frame.
+          if (seen.frames == 0) blind.add(label);
+        }
 
-      FightHitEvent strike(String? id, String element,
-              {bool strong = false, FightHitKind kind = FightHitKind.strike}) =>
-          FightHitEvent(
-              kind: kind,
-              target: strong ? _foe1 : _foe0,
-              source: _heroTarget,
-              amount: strong ? 40 : 12,
-              power: strong ? maxVfxPower : 1.0,
-              crit: strong && kind == FightHitKind.strike,
-              element: element,
-              skillId: id,
-              round: 1);
+        FightHitEvent strike(
+          String? id,
+          String element, {
+          bool strong = false,
+          FightHitKind kind = FightHitKind.strike,
+        }) => FightHitEvent(
+          kind: kind,
+          target: strong ? _foe1 : _foe0,
+          source: _heroTarget,
+          amount: strong ? 40 : 12,
+          power: strong ? maxVfxPower : 1.0,
+          crit: strong && kind == FightHitKind.strike,
+          element: element,
+          skillId: id,
+          round: 1,
+        );
 
-      for (final id in _skills.keys) {
-        final element = _elementOf(_skill(id));
-        await hit('$id (the hero\'s face on a foe)', strike(id, element),
-            count: true);
-        await hit('$id (the hero\'s face on a foe, a critical)',
-            strike(id, element, strong: true));
-        await hit(
+        for (final id in _skills.keys) {
+          final element = _elementOf(_skill(id));
+          await hit(
+            '$id (the hero\'s face on a foe)',
+            strike(id, element),
+            count: true,
+          );
+          await hit(
+            '$id (the hero\'s face on a foe, a critical)',
+            strike(id, element, strong: true),
+          );
+          await hit(
             '$id (a foe\'s move on the hero)',
             FightHitEvent(
-                kind: FightHitKind.foeMove,
-                target: _heroTarget,
-                source: _foe0,
-                amount: 9,
-                power: 1.0,
-                crit: false,
-                element: element,
-                skillId: id,
-                round: 1));
-      }
-      for (final id in _spells.keys) {
-        final element = _elementOf(_spells[id] as Map<String, dynamic>);
-        await hit('$id (a spell on a foe)',
-            strike(id, element, kind: FightHitKind.spell),
-            count: true);
-        await hit('$id (a spell on a foe, a mighty one)',
-            strike(id, element, kind: FightHitKind.spell, strong: true));
-      }
-      // A plain Attack face in every element, and a foe's plain attack.
-      for (final element in vfxElementNames) {
-        await hit('a plain $element Attack face', strike(null, element));
-        await hit('a plain $element Attack face, a critical',
-            strike(null, element, strong: true));
-      }
-      await hit(
-          'a foe\'s plain attack',
-          const FightHitEvent(
               kind: FightHitKind.foeMove,
               target: _heroTarget,
               source: _foe0,
-              amount: 6,
+              amount: 9,
               power: 1.0,
               crit: false,
-              element: 'None',
-              skillId: '',
-              round: 1));
+              element: element,
+              skillId: id,
+              round: 1,
+            ),
+          );
+        }
+        for (final id in _spells.keys) {
+          final element = _elementOf(_spells[id] as Map<String, dynamic>);
+          await hit(
+            '$id (a spell on a foe)',
+            strike(id, element, kind: FightHitKind.spell),
+            count: true,
+          );
+          await hit(
+            '$id (a spell on a foe, a mighty one)',
+            strike(id, element, kind: FightHitKind.spell, strong: true),
+          );
+        }
+        // A plain Attack face in every element, and a foe's plain attack.
+        for (final element in vfxElementNames) {
+          await hit('a plain $element Attack face', strike(null, element));
+          await hit(
+            'a plain $element Attack face, a critical',
+            strike(null, element, strong: true),
+          );
+        }
+        await hit(
+          'a foe\'s plain attack',
+          const FightHitEvent(
+            kind: FightHitKind.foeMove,
+            target: _heroTarget,
+            source: _foe0,
+            amount: 6,
+            power: 1.0,
+            crit: false,
+            element: 'None',
+            skillId: '',
+            round: 1,
+          ),
+        );
 
-      // A poison tick on each side, then the drips of a poisoned foe.
-      for (final target in const [_foe0, _heroTarget]) {
+        // A poison tick on each side, then the drips of a poisoned foe.
+        for (final target in const [_foe0, _heroTarget]) {
+          panelFx.active.clear();
+          panelFx.frozenMs = 0;
+          events.tick(
+            FightStatusTickEvent(
+              target: target,
+              amount: 2,
+              status: StatusEffectType.poison,
+              round: 2,
+            ),
+          );
+          expect(
+            panelFx.active,
+            hasLength(1),
+            reason: 'a poison tick started no panel effect',
+          );
+          final play = panelFx.active.single;
+          await tester.pump(const Duration(milliseconds: 16));
+          final (painter, size) = _paintersOf(PanelFxLayer).single;
+          final label = 'a poison tick on ${target.id} [${_panelFxOf(play)}]';
+          final seen = _sweepPanel(
+            painter,
+            size,
+            0,
+            play.length,
+            label,
+            lines,
+            unknown,
+          );
+          if (seen.frames == 0) blind.add(label);
+          plays++;
+        }
         panelFx.active.clear();
-        panelFx.frozenMs = 0;
-        events.tick(FightStatusTickEvent(
-            target: target,
-            amount: 2,
-            status: StatusEffectType.poison,
-            round: 2));
-        expect(panelFx.active, hasLength(1),
-            reason: 'a poison tick started no panel effect');
-        final play = panelFx.active.single;
-        await tester.pump(const Duration(milliseconds: 16));
-        final (painter, size) = _paintersOf(PanelFxLayer).single;
-        final label = 'a poison tick on ${target.id} [${_panelFxOf(play)}]';
-        final seen =
-            _sweepPanel(painter, size, 0, play.length, label, lines, unknown);
-        if (seen.frames == 0) blind.add(label);
-        plays++;
-      }
-      panelFx.active.clear();
-      panelFx.previewPoison.add(0);
-      var drips = 0;
-      for (var ms = 0.0; ms < 1500; ms += 100) {
-        panelFx.frozenMs = ms;
-        await tester.pump(const Duration(milliseconds: 16));
-        final (painter, size) = _paintersOf(PanelFxLayer).single;
-        final rec = _paint(painter, size);
-        drips += rec.of(_Draw.fill);
-        lines.take(rec, _Draw.line, 'the drips of a poisoned foe [drips]',
-            painter, size);
-        unknown.take(rec, _Draw.unknown, 'the drips', painter, size);
-      }
-      panelFx.clear();
+        panelFx.previewPoison.add(0);
+        var drips = 0;
+        for (var ms = 0.0; ms < 1500; ms += 100) {
+          panelFx.frozenMs = ms;
+          await tester.pump(const Duration(milliseconds: 16));
+          final (painter, size) = _paintersOf(PanelFxLayer).single;
+          final rec = _paint(painter, size);
+          drips += rec.of(_Draw.fill);
+          lines.take(
+            rec,
+            _Draw.line,
+            'the drips of a poisoned foe [drips]',
+            painter,
+            size,
+          );
+          unknown.take(rec, _Draw.unknown, 'the drips', painter, size);
+        }
+        panelFx.clear();
 
-      // The recording saw the effects.
-      expect(unknown.isEmpty, isTrue,
-          reason: 'the panel effects make a canvas call this guard has no '
-              'rule for (add it to _classOf):\n$unknown');
-      expect(blind, isEmpty,
-          reason: 'these hits drew no frame flash: the recording does not '
-              'see the effect and would check nothing');
-      expect(drips, greaterThan(50),
-          reason: 'the drips of a poisoned foe were not drawn');
-      expect(kinds.keys.toSet(), {'basic', 'fire', 'poison fist'},
-          reason: 'the skills and spells no longer reach the three panel '
-              'effects: $kinds');
-      expect(plays, _skills.length * 3 + _spells.length * 2 + 23);
-      debugPrint('Panel effects of ${_skills.length} skills and '
-          '${_spells.length} spells: $kinds');
+        // The recording saw the effects.
+        expect(
+          unknown.isEmpty,
+          isTrue,
+          reason:
+              'the panel effects make a canvas call this guard has no '
+              'rule for (add it to _classOf):\n$unknown',
+        );
+        expect(
+          blind,
+          isEmpty,
+          reason:
+              'these hits drew no frame flash: the recording does not '
+              'see the effect and would check nothing',
+        );
+        expect(
+          drips,
+          greaterThan(50),
+          reason: 'the drips of a poisoned foe were not drawn',
+        );
+        expect(
+          kinds.keys.toSet(),
+          {'basic', 'fire', 'poison fist'},
+          reason:
+              'the skills and spells no longer reach the three panel '
+              'effects: $kinds',
+        );
+        expect(plays, _skills.length * 3 + _spells.length * 2 + 23);
+        debugPrint(
+          'Panel effects of ${_skills.length} skills and '
+          '${_spells.length} spells: $kinds',
+        );
 
-      expect(lines.isEmpty, isTrue,
-          reason: 'a skill\'s effect draws a generated line on the Tower\'s '
+        expect(
+          lines.isEmpty,
+          isTrue,
+          reason:
+              'a skill\'s effect draws a generated line on the Tower\'s '
               'panels (the user, 6 December 2026: "remove the lines code '
-              'generated triggered on almost every skill"):\n$lines');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+              'generated triggered on almost every skill"):\n$lines',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: _info,
+    );
 
     testWidgets(
-        'a real Tower fight: a blow on a foe, a foe\'s blow on the hero and '
-        'the poison of the Venomous thug draw no generated line',
-        (tester) async {
-      await _loadStrips(tester);
-      addTearDown(() => closeFoesApp(tester));
-      final fight = await openFoesFight(tester,
+      'a real Tower fight: a blow on a foe, a foe\'s blow on the hero and '
+      'the poison of the Venomous thug draw no generated line',
+      (tester) async {
+        await _loadStrips(tester);
+        addTearDown(() => closeFoesApp(tester));
+        final fight = await openFoesFight(
+          tester,
           floor: foesPlainFloor,
           ambush: false,
-          extraPrefs: {'combat_dice_speed': 'quad'});
-      final watch = _FightWatch();
-      var moment = 'round 1';
-      fight.onStep = (_) => watch.look(moment);
-      // The hero's hand, the foes' turn (the Venomous thug poisons), then
-      // the second round begins and the poison ticks.
-      await fight.playHand();
-      await fight.watchFoesTurn(poking: false);
-      moment = 'round 2';
-      await fight.playHand();
-      for (var i = 0; i < 40; i++) {
-        await fight.step();
-      }
-      final seen = 'Seen: ${watch.plays.join('; ')}; the effect layer drew '
-          'a strip at ${watch.stripLooks} look(s) of ${watch.looks}, a '
-          'number at ${watch.numberLooks}, the drips alone at '
-          '${watch.dripLooks}.';
-      debugPrint(seen);
-      // The witnesses: each moment was really on screen.
-      expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
-      expect(watch.plays.where((p) => p.contains('on foe')), isNotEmpty,
-          reason: 'no blow of the hero\'s was seen on a foe\'s panel. $seen');
-      expect(watch.plays.where((p) => p.contains('on the hero')), isNotEmpty,
-          reason: 'no foe\'s blow was seen on the hero\'s panel. $seen');
-      expect(watch.plays.where((p) => p.startsWith('poison tick')), isNotEmpty,
-          reason: 'the hero\'s poison never ticked: the Venomous thug no '
-              'longer poisons in round 1 of this seed. $seen');
-      expect(watch.dripLooks, greaterThan(0),
-          reason: 'the drips of the poisoned hero were not seen. $seen');
-      expect(watch.stripLooks, greaterThan(0),
-          reason: 'the effect layer drew no strip. $seen');
-      expect(watch.numberLooks, greaterThan(0),
-          reason: 'the effect layer drew no number. $seen');
-      expect(watch.lines.isEmpty, isTrue,
-          reason: 'a generated line is drawn by the effect layers of a real '
-              'Tower fight:\n${watch.lines}\n$seen');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+          extraPrefs: {'combat_dice_speed': 'quad'},
+        );
+        final watch = _FightWatch();
+        var moment = 'round 1';
+        fight.onStep = (_) => watch.look(moment);
+        // The hero's hand, the foes' turn (the Venomous thug poisons), then
+        // the second round begins and the poison ticks.
+        await fight.playHand();
+        await fight.watchFoesTurn(poking: false);
+        moment = 'round 2';
+        await fight.playHand();
+        for (var i = 0; i < 40; i++) {
+          await fight.step();
+        }
+        final seen =
+            'Seen: ${watch.plays.join('; ')}; the effect layer drew '
+            'a strip at ${watch.stripLooks} look(s) of ${watch.looks}, a '
+            'number at ${watch.numberLooks}, the drips alone at '
+            '${watch.dripLooks}.';
+        debugPrint(seen);
+        // The witnesses: each moment was really on screen.
+        expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
+        expect(
+          watch.plays.where((p) => p.contains('on foe')),
+          isNotEmpty,
+          reason: 'no blow of the hero\'s was seen on a foe\'s panel. $seen',
+        );
+        expect(
+          watch.plays.where((p) => p.contains('on the hero')),
+          isNotEmpty,
+          reason: 'no foe\'s blow was seen on the hero\'s panel. $seen',
+        );
+        expect(
+          watch.plays.where((p) => p.startsWith('poison tick')),
+          isNotEmpty,
+          reason:
+              'the hero\'s poison never ticked: the Venomous thug no '
+              'longer poisons in round 1 of this seed. $seen',
+        );
+        expect(
+          watch.dripLooks,
+          greaterThan(0),
+          reason: 'the drips of the poisoned hero were not seen. $seen',
+        );
+        expect(
+          watch.stripLooks,
+          greaterThan(0),
+          reason: 'the effect layer drew no strip. $seen',
+        );
+        expect(
+          watch.numberLooks,
+          greaterThan(0),
+          reason: 'the effect layer drew no number. $seen',
+        );
+        expect(
+          watch.lines.isEmpty,
+          isTrue,
+          reason:
+              'a generated line is drawn by the effect layers of a real '
+              'Tower fight:\n${watch.lines}\n$seen',
+        );
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: _info,
+    );
   });
 
-  group('the effect layer of every fight, story and Tower (CombatVfxLayer)',
-      () {
-    testWidgets(
+  group(
+    'the effect layer of every fight, story and Tower (CombatVfxLayer)',
+    () {
+      testWidgets(
         'every skill, every spell and every plain attack: the attack draws '
         'no generated line at any instant (a clan card\'s accent is not '
-        'judged)', (tester) async {
-      final run = await _everySkill(tester);
-      _expectSeen(run);
-      expect(vfxVectorFallback, isFalse);
-      expect(run.lines.isEmpty, isTrue,
-          reason: 'an attack draws a generated line on the fight\'s effect '
-              'layer, story and Tower alike (the user, 6 December 2026: "The '
-              'only ones I wanted to remove from now are the lines on the '
-              'attack, like slashes during combat"):\n${run.lines}');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+        'judged)',
+        (tester) async {
+          final run = await _everySkill(tester);
+          _expectSeen(run);
+          expect(vfxVectorFallback, isFalse);
+          expect(
+            run.lines.isEmpty,
+            isTrue,
+            reason:
+                'an attack draws a generated line on the fight\'s effect '
+                'layer, story and Tower alike (the user, 6 December 2026: "The '
+                'only ones I wanted to remove from now are the lines on the '
+                'attack, like slashes during combat"):\n${run.lines}',
+          );
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: _info,
+      );
 
-    // Allowed by design. The user, 6 December 2026: "The only ones I wanted
-    // to remove from now are the lines on the attack, like slashes during
-    // combat." The clan cards' accents (the sparks and ring of a fusion, the
-    // chevrons of an ascension, the sigil's rings of a sub-clan's skill, the
-    // rune fragments of a secret) are lines and shapes drawn by code and
-    // STAY: do not remove them to make a line guard pass.
-    testWidgets(
+      // Allowed by design. The user, 6 December 2026: "The only ones I wanted
+      // to remove from now are the lines on the attack, like slashes during
+      // combat." The clan cards' accents (the sparks and ring of a fusion, the
+      // chevrons of an ascension, the sigil's rings of a sub-clan's skill, the
+      // rune fragments of a secret) are lines and shapes drawn by code and
+      // STAY: do not remove them to make a line guard pass.
+      testWidgets(
         'the clan cards keep their accent: each of the four still draws its '
         'own lines over the strip, for every skill that carries it',
         (tester) async {
-      final run = await _everySkill(tester);
-      _expectSeen(run);
-      final faces = [
-        for (final p in run.played)
-          if (p.burst.who.endsWith('(the hero\'s face)')) p
-      ];
-      for (final accent in VfxAccent.values) {
-        final cards = faces.where((p) => p.burst.accent == accent).toList();
-        if (accent == VfxAccent.none) {
-          expect(cards.where((p) => p.accent > 0), isEmpty,
-              reason: 'a skill that is no clan card draws an accent');
-          continue;
-        }
-        expect(cards, hasLength(10),
-            reason: 'the ${accent.name} accent is no longer on ten skills '
-                '(${cards.length}): count them again');
-        expect([
-          for (final p in cards)
-            if (p.accentLines == 0) p.burst.who
-        ], isEmpty,
-            reason: 'the ${accent.name} accent of these clan cards no longer '
-                'draws its lines: the user asked for the attack\'s slashes '
-                'to go, not for the accents');
-      }
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+          final run = await _everySkill(tester);
+          _expectSeen(run);
+          final faces = [
+            for (final p in run.played)
+              if (p.burst.who.endsWith('(the hero\'s face)')) p,
+          ];
+          for (final accent in VfxAccent.values) {
+            final cards = faces.where((p) => p.burst.accent == accent).toList();
+            if (accent == VfxAccent.none) {
+              expect(
+                cards.where((p) => p.accent > 0),
+                isEmpty,
+                reason: 'a skill that is no clan card draws an accent',
+              );
+              continue;
+            }
+            expect(
+              cards,
+              hasLength(10),
+              reason:
+                  'the ${accent.name} accent is no longer on ten skills '
+                  '(${cards.length}): count them again',
+            );
+            expect(
+              [
+                for (final p in cards)
+                  if (p.accentLines == 0) p.burst.who,
+              ],
+              isEmpty,
+              reason:
+                  'the ${accent.name} accent of these clan cards no longer '
+                  'draws its lines: the user asked for the attack\'s slashes '
+                  'to go, not for the accents',
+            );
+          }
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: _info,
+      );
 
-    testWidgets(
+      testWidgets(
         'every style at every tier, a blow or not, and the marks the fight '
         'plays itself (critical, miss, stun, weaken, phase): no generated '
-        'line', (tester) async {
-      await _loadStrips(tester);
-      final run = await _playBursts(tester, [
-        for (final style in VfxStyle.values)
-          for (final tier in VfxTier.values)
-            for (final blow in const [true, false])
-              _Burst(
-                  '${style.name} ${blow ? 'with' : 'without'} a number', style,
-                  element: tier.index.isEven ? 'Fire' : 'None',
-                  text: blow ? '-7' : null,
-                  textKind: blow ? VfxTextKind.damage : VfxTextKind.info,
-                  power: vfxPowerOfTier(tier)),
-      ]);
-      _expectSeen(run);
-      expect(run.lines.isEmpty, isTrue,
-          reason: 'a style draws a generated line with vfxVectorFallback '
-              'off:\n${run.lines}');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+        'line',
+        (tester) async {
+          await _loadStrips(tester);
+          final run = await _playBursts(tester, [
+            for (final style in VfxStyle.values)
+              for (final tier in VfxTier.values)
+                for (final blow in const [true, false])
+                  _Burst(
+                    '${style.name} ${blow ? 'with' : 'without'} a number',
+                    style,
+                    element: tier.index.isEven ? 'Fire' : 'None',
+                    text: blow ? '-7' : null,
+                    textKind: blow ? VfxTextKind.damage : VfxTextKind.info,
+                    power: vfxPowerOfTier(tier),
+                  ),
+          ]);
+          _expectSeen(run);
+          expect(
+            run.lines.isEmpty,
+            isTrue,
+            reason:
+                'a style draws a generated line with vfxVectorFallback '
+                'off:\n${run.lines}',
+          );
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: _info,
+      );
 
-    testWidgets(
+      testWidgets(
         'a real story fight, a plain skill (Fireball) rolled and played: '
-        'its strip and its number, no generated line', (tester) async {
-      await _loadStrips(tester);
-      final watch = await _storyFight(tester, 'fireball');
-      expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
-      expect(watch.stripLooks, greaterThan(0),
-          reason: 'the story fight\'s effect layer drew no strip in the 4 s '
-              'after Confirm: the guard would check nothing');
-      expect(watch.numberLooks, greaterThan(0),
-          reason: 'the story fight\'s effect layer drew no number');
-      expect(watch.lines.isEmpty, isTrue,
-          reason: 'a generated line is drawn by the effect layer of a real '
-              'story fight:\n${watch.lines}');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
+        'its strip and its number, no generated line',
+        (tester) async {
+          await _loadStrips(tester);
+          final watch = await _storyFight(tester, 'fireball');
+          expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
+          expect(
+            watch.stripLooks,
+            greaterThan(0),
+            reason:
+                'the story fight\'s effect layer drew no strip in the 4 s '
+                'after Confirm: the guard would check nothing',
+          );
+          expect(
+            watch.numberLooks,
+            greaterThan(0),
+            reason: 'the story fight\'s effect layer drew no number',
+          );
+          expect(
+            watch.lines.isEmpty,
+            isTrue,
+            reason:
+                'a generated line is drawn by the effect layer of a real '
+                'story fight:\n${watch.lines}',
+          );
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: _info,
+      );
 
-    testWidgets(
+      testWidgets(
         'a real story fight, a clan card (a secret technique) rolled and '
         'played: its accent is drawn, and the attack draws no generated line',
         (tester) async {
-      await _loadStrips(tester);
-      const id = 'mage_tear_sight';
-      expect(vfxAccentOf(_skill(id)), VfxAccent.secret,
-          reason: '$id is no longer a secret technique: pick another');
-      final watch = await _storyFight(tester, id);
-      expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
-      expect(watch.stripLooks, greaterThan(0),
-          reason: 'the story fight\'s effect layer drew no strip in the 4 s '
-              'after Confirm: the guard would check nothing');
-      // The accent stays (the user's decision): it is seen, not judged.
-      expect(watch.accentLooks, greaterThan(0),
-          reason: 'the secret technique\'s accent was not drawn in the '
-              'story fight');
-      expect(watch.lines.isEmpty, isTrue,
-          reason: 'the attack of a clan card draws a generated line in a '
-              'real story fight (its accent set apart):\n${watch.lines}');
-    }, timeout: const Timeout(Duration(minutes: 3)), skip: _info);
-  });
+          await _loadStrips(tester);
+          const id = 'mage_tear_sight';
+          expect(
+            vfxAccentOf(_skill(id)),
+            VfxAccent.secret,
+            reason: '$id is no longer a secret technique: pick another',
+          );
+          final watch = await _storyFight(tester, id);
+          expect(watch.unknown.isEmpty, isTrue, reason: '${watch.unknown}');
+          expect(
+            watch.stripLooks,
+            greaterThan(0),
+            reason:
+                'the story fight\'s effect layer drew no strip in the 4 s '
+                'after Confirm: the guard would check nothing',
+          );
+          // The accent stays (the user's decision): it is seen, not judged.
+          expect(
+            watch.accentLooks,
+            greaterThan(0),
+            reason:
+                'the secret technique\'s accent was not drawn in the '
+                'story fight',
+          );
+          expect(
+            watch.lines.isEmpty,
+            isTrue,
+            reason:
+                'the attack of a clan card draws a generated line in a '
+                'real story fight (its accent set apart):\n${watch.lines}',
+          );
+        },
+        timeout: const Timeout(Duration(minutes: 3)),
+        skip: _info,
+      );
+    },
+  );
 
   // Information only, never run with the rest: what the switched-off vector
   // effects would draw. QA_SKILL_LINES_INFO=1 flutter test <this file>.
-  testWidgets(
-      'information: the skills that would draw a line with the vector '
+  testWidgets('information: the skills that would draw a line with the vector '
       'effects switched on', (tester) async {
-    expect(PixelStrips.ready(allPixelVfxAssets), isFalse,
-        reason: 'the strips are in: the vector effects no longer play');
+    expect(
+      PixelStrips.ready(allPixelVfxAssets),
+      isFalse,
+      reason: 'the strips are in: the vector effects no longer play',
+    );
     vfxVectorFallback = true;
     final run = await _playBursts(tester, [
       for (final id in _skills.keys) _burstsOfSkill(id).first,
@@ -1191,12 +1471,11 @@ void main() {
         clean.add('${p.burst.style.name}: $id');
       }
     }
-    debugPrint('With vfxVectorFallback on and no strip in, '
-        '${run.played.where((p) => p.lined).length} of ${run.played.length} '
-        'skills and spells draw a line.\n'
-        '${[
-      for (final e in byStyle.entries)
-        '${e.key} (${e.value.length}): ${e.value.join(', ')}'
-    ].join('\n')}\nNo line: ${clean.join('; ')}\n${run.lines}');
+    debugPrint(
+      'With vfxVectorFallback on and no strip in, '
+      '${run.played.where((p) => p.lined).length} of ${run.played.length} '
+      'skills and spells draw a line.\n'
+      '${[for (final e in byStyle.entries) '${e.key} (${e.value.length}): ${e.value.join(', ')}'].join('\n')}\nNo line: ${clean.join('; ')}\n${run.lines}',
+    );
   }, skip: !_info);
 }

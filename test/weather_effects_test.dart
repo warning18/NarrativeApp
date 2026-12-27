@@ -67,9 +67,13 @@ void main() {
       expect(effects.damage(10, 'Fire'), 10, reason: '$kind');
     }
     expect(
-        WeatherEffects.of(WeatherKind.rain).effectKey, 'weather_effect_rain');
-    expect(WeatherEffects.of(WeatherKind.rain).elementTags,
-        containsAll([('Fire', -30), ('Water', 20), ('Electricity', 20)]));
+      WeatherEffects.of(WeatherKind.rain).effectKey,
+      'weather_effect_rain',
+    );
+    expect(
+      WeatherEffects.of(WeatherKind.rain).elementTags,
+      containsAll([('Fire', -30), ('Water', 20), ('Electricity', 20)]),
+    );
     expect(WeatherEffects.of(WeatherKind.fog).touchesFights, isTrue);
   });
 

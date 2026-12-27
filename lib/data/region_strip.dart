@@ -116,14 +116,14 @@ class RegionStrip {
   double? positionOf(String placeId) => places[placeId];
 
   RegionStrip _withEnd(double end) => RegionStrip(
-        zoneId: zoneId,
-        strip: strip,
-        biome: biome,
-        kit: kit,
-        start: start,
-        end: end,
-        places: places,
-      );
+    zoneId: zoneId,
+    strip: strip,
+    biome: biome,
+    kit: kit,
+    start: start,
+    end: end,
+    places: places,
+  );
 }
 
 /// Both strips: every zone's stretch, every place's and road stop's x.
@@ -199,11 +199,14 @@ class RegionStrips {
           if (i < towns.length - 1) (towns[i + 1].value - at) * 0.4,
         ];
         final spread = math.min(stripDistrictSpread, room.reduce(math.min));
-        final districts = [
-          for (final p in geo.childrenOf(towns[i].key))
-            if (p.level == GeoLevel.district) p.id,
-        ]..sort((a, b) =>
-            (firstScene[a] ?? _never).compareTo(firstScene[b] ?? _never));
+        final districts =
+            [
+              for (final p in geo.childrenOf(towns[i].key))
+                if (p.level == GeoLevel.district) p.id,
+            ]..sort(
+              (a, b) =>
+                  (firstScene[a] ?? _never).compareTo(firstScene[b] ?? _never),
+            );
         for (var k = 0; k < districts.length; k++) {
           strip.places[districts[k]] = districts.length == 1
               ? at
@@ -212,7 +215,8 @@ class RegionStrips {
       }
       for (final p in _descendants(geo, strip.zoneId)) {
         if (p.level != GeoLevel.building) continue;
-        final holder = geo.ancestorAt(p.parent, GeoLevel.district) ??
+        final holder =
+            geo.ancestorAt(p.parent, GeoLevel.district) ??
             geo.ancestorAt(p.parent, GeoLevel.location);
         final x = holder == null ? null : strip.places[holder.id];
         if (x != null) strip.places[p.id] = x;
@@ -265,8 +269,9 @@ class RegionStrips {
     if (a == null || b == null || a.strip != b.strip) return const [];
     final la = _landmarkOf(_geo.locationOf(fromPlaceId)!);
     final lb = _landmarkOf(_geo.locationOf(toPlaceId)!);
-    final route =
-        la == null || lb == null || la == lb ? null : roadRoute(la, lb);
+    final route = la == null || lb == null || la == lb
+        ? null
+        : roadRoute(la, lb);
     return [
       a.x,
       if (route != null)
@@ -286,17 +291,23 @@ class RegionStrips {
         for (var k = 0; k < n; k++) {
           final x = a.x + (b.x - a.x) * (k + 1) / (n + 1);
           final zone = _zones[_zoneAt(a, b, x)]!;
-          out[road.stops[k].id] =
-              StripPosition(a.strip, zone.zoneId, x, zone.kit);
+          out[road.stops[k].id] = StripPosition(
+            a.strip,
+            zone.zoneId,
+            x,
+            zone.kit,
+          );
         }
         continue;
       }
       // From the land to the sea: on the sea strip, from its edge that faces
       // the land's zone to the place at sea.
-      final (land, sea, landId) =
-          a.strip == StripKind.sea ? (b, a, road.b) : (a, b, road.a);
+      final (land, sea, landId) = a.strip == StripKind.sea
+          ? (b, a, road.b)
+          : (a, b, road.a);
       final seaZone = _zones[sea.zoneId]!;
-      final landFirst = stripZoneOrder.indexOf(land.zoneId) <
+      final landFirst =
+          stripZoneOrder.indexOf(land.zoneId) <
           stripZoneOrder.indexOf(sea.zoneId);
       final edge = landFirst ? seaZone.start : seaZone.end;
       final stops = road.stopsFrom(landId);
@@ -346,11 +357,11 @@ int _storyRank(Geography geo, String locationId) {
 
 /// Every place under [id], depth first, in the file's order.
 List<GeoPlace> _descendants(Geography geo, String id) => [
-      for (final child in geo.childrenOf(id)) ...[
-        child,
-        ..._descendants(geo, child.id),
-      ],
-    ];
+  for (final child in geo.childrenOf(id)) ...[
+    child,
+    ..._descendants(geo, child.id),
+  ],
+];
 
 const int _never = 1 << 30;
 

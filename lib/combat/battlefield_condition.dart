@@ -36,12 +36,12 @@ const double highGroundBlockMultiplier = 1.5;
 const double shrineHealMultiplier = 1.5;
 
 String conditionLabelKey(BattlefieldCondition condition) => switch (condition) {
-      BattlefieldCondition.ambush => 'condition_ambush',
-      BattlefieldCondition.dark => 'condition_dark',
-      BattlefieldCondition.cramped => 'condition_cramped',
-      BattlefieldCondition.highGround => 'condition_high_ground',
-      BattlefieldCondition.shrine => 'condition_shrine',
-    };
+  BattlefieldCondition.ambush => 'condition_ambush',
+  BattlefieldCondition.dark => 'condition_dark',
+  BattlefieldCondition.cramped => 'condition_cramped',
+  BattlefieldCondition.highGround => 'condition_high_ground',
+  BattlefieldCondition.shrine => 'condition_shrine',
+};
 
 String conditionDescriptionKey(BattlefieldCondition condition) =>
     '${conditionLabelKey(condition)}_desc';
@@ -86,13 +86,11 @@ BattlefieldCondition? rollBattlefieldCondition({
     if (ambush) BattlefieldCondition.ambush,
     // The dark fills the pool the darker it is: one share by day, three at
     // night, five in the pitch dark.
-    ...List.filled(
-        switch (light) {
-          'night' => 3,
-          'dark' => 5,
-          _ => 1,
-        },
-        BattlefieldCondition.dark),
+    ...List.filled(switch (light) {
+      'night' => 3,
+      'dark' => 5,
+      _ => 1,
+    }, BattlefieldCondition.dark),
     if (enemyCount >= 3) BattlefieldCondition.cramped,
     BattlefieldCondition.highGround,
     BattlefieldCondition.shrine,
@@ -102,8 +100,8 @@ BattlefieldCondition? rollBattlefieldCondition({
 
 /// [tier] one step worse, for [BattlefieldCondition.dark].
 TelegraphTier darkenedTier(TelegraphTier tier) => switch (tier) {
-      TelegraphTier.full => TelegraphTier.category,
-      TelegraphTier.category => TelegraphTier.target,
-      TelegraphTier.target => TelegraphTier.none,
-      TelegraphTier.none => TelegraphTier.none,
-    };
+  TelegraphTier.full => TelegraphTier.category,
+  TelegraphTier.category => TelegraphTier.target,
+  TelegraphTier.target => TelegraphTier.none,
+  TelegraphTier.none => TelegraphTier.none,
+};

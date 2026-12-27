@@ -39,7 +39,11 @@ void main() {
     final map = descentMapOf(3);
     TowerRun at(int health) {
       final start = descentStart(
-          seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       return start.copyWith(health: health);
     }
 
@@ -53,11 +57,15 @@ void main() {
       var up = node;
       while (up.depth > 1) {
         up = map.nodes.values.firstWhere(
-            (p) => p.depth == up.depth - 1 && p.next.contains(up.id));
+          (p) => p.depth == up.depth - 1 && p.next.contains(up.id),
+        );
         path.insert(0, up.id);
       }
       final waiting = at(1).copyWith(
-          floor: node.depth + 1, path: path, status: TowerStatus.climbing);
+        floor: node.depth + 1,
+        path: path,
+        status: TowerStatus.climbing,
+      );
       expect(towerBotWayOf(waiting, data).kind, DescentNodeKind.rest);
       final healthy = waiting.copyWith(health: 10000);
       expect(towerBotWayOf(healthy, data).kind, isNot(DescentNodeKind.rest));

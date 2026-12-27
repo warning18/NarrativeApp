@@ -30,13 +30,15 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 12,
-        data: data);
-    final run = towerDealDoors(start.copyWith(
-        floor: 4, doors: const [], status: TowerStatus.climbing));
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 12,
+      data: data,
+    );
+    final run = towerDealDoors(
+      start.copyWith(floor: 4, doors: const [], status: TowerStatus.climbing),
+    );
     expect(towerDoorPending(run), isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -49,13 +51,17 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 25, realMs: 20);
     expect(find.byKey(const Key('tower_door_step')), findsOneWidget);
     // One tap: selected, the step stays.
@@ -66,7 +72,8 @@ void main() {
     expect(find.byKey(const Key('tower_door_take')), findsOneWidget);
     // A second tap long after the first is one more single tap: nothing taken.
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 450)));
+      () => Future<void>.delayed(const Duration(milliseconds: 450)),
+    );
     await tester.tap(find.byKey(const Key('tower_door_1')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(container.read(towerProvider).value!.run!.doors, isEmpty);

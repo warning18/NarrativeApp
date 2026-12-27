@@ -48,8 +48,11 @@ void main() {
   TowerRun under(WeatherKind sky, int floor) {
     for (var seed = 1; seed < 4000; seed++) {
       var run = towerStart(
-              seed: seed, data: data, raceId: 'human', professionId: 'warrior')
-          .copyWith(floor: floor, status: TowerStatus.climbing);
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+      ).copyWith(floor: floor, status: TowerStatus.climbing);
       // Every fork below passed by.
       while (towerDoorPending(run)) {
         run = run.copyWith(doors: [...run.doors, towerDoorSkipped]);
@@ -67,8 +70,9 @@ void main() {
 
   // One test for the five skies: the page keeps a figure's loading for the
   // whole process, and one begun in a test never comes to the next.
-  testWidgets('five skies: the floor and its fight, between the bars',
-      (tester) async {
+  testWidgets('five skies: the floor and its fight, between the bars', (
+    tester,
+  ) async {
     final wrong = <String>[];
     for (final (sky, floor, storm) in [
       (WeatherKind.rain, 3, true),
@@ -92,8 +96,12 @@ void main() {
           ...runPrefs152(run),
         });
         usePhone(tester, screen, bars: bars);
-        final page =
-            Rect.fromLTRB(0, bars.$1, screen.width, screen.height - bars.$2);
+        final page = Rect.fromLTRB(
+          0,
+          bars.$1,
+          screen.width,
+          screen.height - bars.$2,
+        );
         final where =
             '${sky.name}, ${screen.width.round()}x${screen.height.round()}';
         void inside(String what, Rect r) {
@@ -103,25 +111,34 @@ void main() {
         }
 
         final scene = Scene(
-            tester,
-            '${sky.name}-${screen.width.round()}x${screen.height.round()}',
-            AppLanguage.fr,
-            shots ?? '',
-            GlobalKey());
+          tester,
+          '${sky.name}-${screen.width.round()}x${screen.height.round()}',
+          AppLanguage.fr,
+          shots ?? '',
+          GlobalKey(),
+        );
         // The floor's page.
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(ProviderScope(
+        await tester.pumpWidget(
+          ProviderScope(
             key: UniqueKey(),
-            child: RepaintBoundary(key: scene.boundary, child: const MyApp())));
+            child: RepaintBoundary(key: scene.boundary, child: const MyApp()),
+          ),
+        );
         await settleRounds(tester, rounds: 14, realMs: 60);
-        tester.state<NavigatorState>(find.byType(Navigator).first).push(
-            MaterialPageRoute<void>(builder: (_) => const TowerFloorScreen()));
+        tester
+            .state<NavigatorState>(find.byType(Navigator).first)
+            .push(
+              MaterialPageRoute<void>(builder: (_) => const TowerFloorScreen()),
+            );
         await settleRounds(tester, rounds: 14, realMs: 60);
         final box = find.byKey(const Key('tower_sky_box'));
-        final fight =
-            keyed((k) => k.startsWith('tower_fight') && !k.contains('faces'));
+        final fight = keyed(
+          (k) => k.startsWith('tower_fight') && !k.contains('faces'),
+        );
         await scene.until(
-            () => box.evaluate().isNotEmpty && fight.evaluate().isNotEmpty);
+          () => box.evaluate().isNotEmpty && fight.evaluate().isNotEmpty,
+        );
         inside('fight button', tester.getRect(fight.first));
         await tester.ensureVisible(box);
         await scene.tick(6);
@@ -129,11 +146,15 @@ void main() {
         final sheet = tester.getRect(box);
         inside('sky box', sheet);
         if (sheet.bottom > foot + 1) {
-          wrong.add('$where: the sky box ends at ${sheet.bottom.round()}, '
-              'under the fight button (${foot.round()})');
+          wrong.add(
+            '$where: the sky box ends at ${sheet.bottom.round()}, '
+            'under the fight button (${foot.round()})',
+          );
         }
-        expect(find.byKey(const Key('tower_sky_storm')),
-            storm ? findsOneWidget : findsNothing);
+        expect(
+          find.byKey(const Key('tower_sky_storm')),
+          storm ? findsOneWidget : findsNothing,
+        );
         if (shots != null) await scene.shot('floor');
 
         // Its fight.
@@ -154,8 +175,10 @@ void main() {
           // to the sky's label: the label's margin, never its letters.)
           final over = plate.intersect(tester.getRect(name.first));
           if (over.width > 1 && over.height > 6) {
-            wrong.add('$where: plate $i lies on the sky\'s name '
-                '(${over.height.round()} high)');
+            wrong.add(
+              '$where: plate $i lies on the sky\'s name '
+              '(${over.height.round()} high)',
+            );
           }
         }
         // Every fighter is really painted, whole, on the page: not only its
@@ -164,8 +187,11 @@ void main() {
           'simple_hero',
           for (var i = 0; i < (floor > 10 ? 2 : 1); i++) 'simple_foe_enemy_$i',
         ];
-        expect(await figuresLoaded(tester, fighters), isTrue,
-            reason: '$where: a fighter has no sprite');
+        expect(
+          await figuresLoaded(tester, fighters),
+          isTrue,
+          reason: '$where: a fighter has no sprite',
+        );
         final seen = await figuresPainted(tester, scene.boundary, fighters);
         for (final MapEntry(key: who, value: share) in seen.entries) {
           if (share < .9) {

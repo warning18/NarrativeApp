@@ -61,10 +61,12 @@ final _all = Platform.environment['QA_SHEETS_ALL'] != null;
 List<(String, Offset, bool)> _taps(WidgetTester tester) {
   final out = <(String, Offset, bool)>[];
   final f = find
-      .byWidgetPredicate((w) =>
-          (w is GestureDetector &&
-              (w.onTap != null || w.onLongPress != null)) ||
-          (w is InkResponse && w.onTap != null))
+      .byWidgetPredicate(
+        (w) =>
+            (w is GestureDetector &&
+                (w.onTap != null || w.onLongPress != null)) ||
+            (w is InkResponse && w.onTap != null),
+      )
       .hitTestable();
   for (final e in f.evaluate()) {
     var name = '';
@@ -113,7 +115,7 @@ void main() {
   /// Every fighter and plate the page shows now, by name.
   Map<String, Rect> cast(WidgetTester tester, int foes) {
     final out = <String, Rect>{
-      'the hero\'s plate': tester.getRect(key('party_slot_player').first)
+      'the hero\'s plate': tester.getRect(key('party_slot_player').first),
     };
     for (var i = 0; i < foes; i++) {
       final k = key('enemy_slot_enemy_$i');
@@ -129,20 +131,32 @@ void main() {
     for (final e
         in find.byWidgetPredicate((w) => w is FigureAnchorMark).evaluate()) {
       final hero = (e.widget as FigureAnchorMark).ally;
-      out[hero ? 'the hero' : 'foe ${++n}'] =
-          tester.getRect(find.byElementPredicate((x) => x == e));
+      out[hero ? 'the hero' : 'foe ${++n}'] = tester.getRect(
+        find.byElementPredicate((x) => x == e),
+      );
     }
     return out;
   }
 
-  Future<void> replay(WidgetTester tester, Still still,
-      {int rounds = 0, AppLanguage lang = AppLanguage.fr}) async {
+  Future<void> replay(
+    WidgetTester tester,
+    Still still, {
+    int rounds = 0,
+    AppLanguage lang = AppLanguage.fr,
+  }) async {
     final faults = <String>[];
     final opened = <String>{};
     tester.platformDispatcher.textScaleFactorTestValue = _text;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final s = await openStill(tester, still, lang, _out ?? '',
-        size: _phones.last.$1, bars: _phones.last.$2, dpr: _dpr);
+    final s = await openStill(
+      tester,
+      still,
+      lang,
+      _out ?? '',
+      size: _phones.last.$1,
+      bars: _phones.last.$2,
+      dpr: _dpr,
+    );
     for (var r = 0; r < rounds; r++) {
       await s.round();
     }
@@ -155,8 +169,9 @@ void main() {
         // The drawn die, inside the tile's own ring.
         final box = tester.getRect(die.first);
         final drawn = box.deflate(box.shortestSide * .2);
-        for (final line
-            in figures.entries.where((e) => e.key.contains('line'))) {
+        for (final line in figures.entries.where(
+          (e) => e.key.contains('line'),
+        )) {
           if (line.value.overlaps(drawn)) {
             faults.add('$phone: the die lies on ${line.key}');
           }
@@ -166,8 +181,9 @@ void main() {
       // "Fury", and over the Kindler's Watchfire).
       final told = keyed((k) => k.startsWith('simple_struck_line_'));
       if (told.evaluate().isNotEmpty) {
-        final own =
-            find.descendant(of: told, matching: find.byType(Text)).evaluate();
+        final own = find
+            .descendant(of: told, matching: find.byType(Text))
+            .evaluate();
         final line = tester.getRect(told.first).deflate(2);
         for (final e in find.byType(Text).hitTestable().evaluate()) {
           final said = (e.widget as Text).data ?? '';
@@ -186,13 +202,17 @@ void main() {
       // The round's line stands clear of everyone, before anything opens.
       for (final line in figures.entries.where((e) => e.key.contains('line'))) {
         // (A giant fills the page: its line stands on its robe.)
-        for (final who in figures.entries.where((e) =>
-            !e.key.contains('line') &&
-            !(up('colossus_hero') && e.key == 'foe 1'))) {
+        for (final who in figures.entries.where(
+          (e) =>
+              !e.key.contains('line') &&
+              !(up('colossus_hero') && e.key == 'foe 1'),
+        )) {
           final i = line.value.intersect(who.value);
           if (i.width > 2 && i.height > 3) {
-            faults.add('$phone: ${line.key} lies ${i.height.round()} dp on '
-                '${who.key}');
+            faults.add(
+              '$phone: ${line.key} lies ${i.height.round()} dp on '
+              '${who.key}',
+            );
           }
         }
       }
@@ -224,8 +244,10 @@ void main() {
       Future<void> check(String what) async {
         opened.add(what);
         if (_out != null) {
-          await s.shot('$phone-${what.replaceAll(RegExp('[^a-z0-9]+'), '-')}',
-              ratio: 1);
+          await s.shot(
+            '$phone-${what.replaceAll(RegExp('[^a-z0-9]+'), '-')}',
+            ratio: 1,
+          );
         }
         // Where the panel and its way out stand; a full sheet, by its own box.
         final over = [
@@ -234,9 +256,10 @@ void main() {
           for (final k in ['spells_close', 'strip_sheet_close'])
             // The drawn round in the 48 dp that take the tap.
             if (up(k)) tester.getRect(key(k).first).deflate(9),
-          for (final e in find
-              .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
-              .evaluate())
+          for (final e
+              in find
+                  .byWidgetPredicate((w) => w is BottomSheet || w is Dialog)
+                  .evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
         ];
         for (final MapEntry(key: who, value: r) in figures.entries) {
@@ -245,8 +268,9 @@ void main() {
             if (i.width > 0 && i.height > 0) {
               // Two dp of a foot under the frame's edge hide nobody.
               if (i.height > 3) {
-                faults
-                    .add('$phone, $what: lies ${i.height.round()} dp on $who');
+                faults.add(
+                  '$phone, $what: lies ${i.height.round()} dp on $who',
+                );
               }
             }
           }
@@ -278,8 +302,8 @@ void main() {
       for (final (name, at, long) in _taps(tester)) {
         // The potions, what plays the round, the app's own feedback.
         if (RegExp(
-                'potion|feedback|antidote|fight_grey_row|_reroll|_keep|_roll')
-            .hasMatch(name)) {
+          'potion|feedback|antidote|fight_grey_row|_reroll|_keep|_roll',
+        ).hasMatch(name)) {
           continue;
         }
         // The hero's sheet by one way, not four, but on demand.
@@ -348,75 +372,89 @@ void main() {
   }
 
   List<(String, Map<String, dynamic>)> pack(int n) => [
-        for (final id
-            in ['harbor_rat', 'street_bandit', 'white_soldier'].take(n))
-          (id, foe(id, health: 400, move: _venom)),
-      ];
+    for (final id in ['harbor_rat', 'street_bandit', 'white_soldier'].take(n))
+      (id, foe(id, health: 400, move: _venom)),
+  ];
   const life = {'maxHealth': 900, 'currentHealth': 900};
   const limit = Timeout(Duration(minutes: 9));
 
   for (final (name, calling, foes, spells, rounds, floor, descent, sky, anomaly)
       in [
-    ('mage-3', 'mage', 3, 8, 6, 4, false, WeatherKind.rain, null),
-    ('mage-1', 'mage', 1, 2, 1, 4, false, WeatherKind.rain, null),
-    ('mage-2', 'mage', 2, 4, 1, 23, false, WeatherKind.fog, 'fog_bank'),
-    ('descent-ranger-3', 'ranger', 3, 2, 1, 12, true, WeatherKind.snow, null),
-    ('rogue-2', 'rogue', 2, 3, 1, 8, false, WeatherKind.ash, null),
-    ('cleric-3', 'cleric', 3, 5, 1, 14, false, WeatherKind.rain, null),
-    ('warrior-3', 'warrior', 3, 1, 1, 27, false, WeatherKind.rain, null),
-    ('warrior-1', 'warrior', 1, 0, 1, 2, false, WeatherKind.rain, null),
-    ('rogue-0', 'rogue', 2, 0, 1, 8, false, WeatherKind.rain, null),
-    ('ranger-0', 'ranger', 2, 0, 1, 8, false, WeatherKind.rain, null),
-    ('cleric-0', 'cleric', 2, 0, 1, 8, false, WeatherKind.rain, null),
-    ('mage-0', 'mage', 2, 0, 1, 8, false, WeatherKind.rain, null),
-  ]) {
+        ('mage-3', 'mage', 3, 8, 6, 4, false, WeatherKind.rain, null),
+        ('mage-1', 'mage', 1, 2, 1, 4, false, WeatherKind.rain, null),
+        ('mage-2', 'mage', 2, 4, 1, 23, false, WeatherKind.fog, 'fog_bank'),
+        (
+          'descent-ranger-3',
+          'ranger',
+          3,
+          2,
+          1,
+          12,
+          true,
+          WeatherKind.snow,
+          null,
+        ),
+        ('rogue-2', 'rogue', 2, 3, 1, 8, false, WeatherKind.ash, null),
+        ('cleric-3', 'cleric', 3, 5, 1, 14, false, WeatherKind.rain, null),
+        ('warrior-3', 'warrior', 3, 1, 1, 27, false, WeatherKind.rain, null),
+        ('warrior-1', 'warrior', 1, 0, 1, 2, false, WeatherKind.rain, null),
+        ('rogue-0', 'rogue', 2, 0, 1, 8, false, WeatherKind.rain, null),
+        ('ranger-0', 'ranger', 2, 0, 1, 8, false, WeatherKind.rain, null),
+        ('cleric-0', 'cleric', 2, 0, 1, 8, false, WeatherKind.rain, null),
+        ('mage-0', 'mage', 2, 0, 1, 8, false, WeatherKind.rain, null),
+      ]) {
     if (!_all && !_quick.contains(name)) continue;
-    testWidgets('$name: nothing opened hides a fighter or a plate',
-        (tester) async {
+    testWidgets('$name: nothing opened hides a fighter or a plate', (
+      tester,
+    ) async {
       await replay(
-          tester,
-          Still(name, (_) async {},
-              calling: calling,
-              floor: floor,
-              descent: descent,
-              sky: sky,
-              anomaly: anomaly,
-              session: {
-                ...life,
-                'knownSpellIds': _spells.take(spells).toList()
-              },
-              faces: [attack()],
-              foes: pack(foes)),
-          rounds: rounds);
+        tester,
+        Still(
+          name,
+          (_) async {},
+          calling: calling,
+          floor: floor,
+          descent: descent,
+          sky: sky,
+          anomaly: anomaly,
+          session: {...life, 'knownSpellIds': _spells.take(spells).toList()},
+          faces: [attack()],
+          foes: pack(foes),
+        ),
+        rounds: rounds,
+      );
     }, timeout: limit);
   }
 
-  for (final calling in _all
-      ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
-      : ['mage', 'warrior', 'cleric']) {
-    testWidgets('a giant, $calling: nothing opened hides a fighter or a plate',
-        (tester) async {
-      await replay(
+  for (final calling
+      in _all
+          ? ['mage', 'ranger', 'warrior', 'rogue', 'cleric']
+          : ['mage', 'warrior', 'cleric']) {
+    testWidgets(
+      'a giant, $calling: nothing opened hides a fighter or a plate',
+      (tester) async {
+        await replay(
           tester,
-          Still('giant-$calling', (_) async {},
-              calling: calling,
-              floor: 15,
-              sky: WeatherKind.rain,
-              session: {
-                ...life,
-                'knownSpellIds': _spells
-              },
-              faces: [
-                attack()
-              ],
-              foes: [
-                (
-                  'tower_lantern_giant',
-                  foe('tower_lantern_giant', health: 400, move: _venom)
-                ),
-              ]),
-          rounds: 1);
-    }, timeout: limit);
+          Still(
+            'giant-$calling',
+            (_) async {},
+            calling: calling,
+            floor: 15,
+            sky: WeatherKind.rain,
+            session: {...life, 'knownSpellIds': _spells},
+            faces: [attack()],
+            foes: [
+              (
+                'tower_lantern_giant',
+                foe('tower_lantern_giant', health: 400, move: _venom),
+              ),
+            ],
+          ),
+          rounds: 1,
+        );
+      },
+      timeout: limit,
+    );
   }
 }
 

@@ -68,8 +68,11 @@ Set<String> towerAntagonisedOf(TowerRun run, TowerClanTables tables) {
   final lost = <String, int>{};
   for (final card in towerStandingCardsOf(run)) {
     if (card.clan.isEmpty) continue;
-    for (final MapEntry(:key, :value)
-        in towerClanRipple(card.clan, tables, heat: run.heat).entries) {
+    for (final MapEntry(:key, :value) in towerClanRipple(
+      card.clan,
+      tables,
+      heat: run.heat,
+    ).entries) {
       if (value < 0) lost[key] = (lost[key] ?? 0) - value;
     }
   }
@@ -104,10 +107,11 @@ TowerRun towerNoteSlain(TowerRun run, Iterable<String> enemyIds) {
 /// every climb before and the clans the last one antagonised.
 TowerRun towerWithPast(TowerRun run, TowerProgress progress) =>
     progress.kills.isEmpty && progress.lastAntagonised.isEmpty
-        ? run
-        : run.copyWith(
-            pastKills: progress.kills,
-            pastAntagonised: progress.lastAntagonised);
+    ? run
+    : run.copyWith(
+        pastKills: progress.kills,
+        pastAntagonised: progress.lastAntagonised,
+      );
 
 /// The reason a rival may come on [run]'s floor, or null when none holds:
 /// a clan's grudge first (this climb's antagonised clans, then the last

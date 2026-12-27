@@ -20,56 +20,61 @@ import 'package:narrative_data_app/theme/stitched_ink.dart'
 import 'support/fonts.dart';
 
 const _shortcut = TowerEventView(
-    kind: TowerEventKind.shortcut,
-    floor: 4,
-    revisit: false,
-    setbacksLeft: 2,
-    skip: 2,
-    landsOn: 7,
-    elite: true,
-    lossEndsRun: true);
+  kind: TowerEventKind.shortcut,
+  floor: 4,
+  revisit: false,
+  setbacksLeft: 2,
+  skip: 2,
+  landsOn: 7,
+  elite: true,
+  lossEndsRun: true,
+);
 const _parley = TowerEventView(
-    kind: TowerEventKind.parley,
-    floor: 4,
-    revisit: false,
-    setbacksLeft: 2,
-    ability: 'charisma',
-    dc: 12,
-    modifier: 3,
-    chance: 0.6,
-    landsOn: 6,
-    forgoes: ['spoils', 'card', 'heal']);
+  kind: TowerEventKind.parley,
+  floor: 4,
+  revisit: false,
+  setbacksLeft: 2,
+  ability: 'charisma',
+  dc: 12,
+  modifier: 3,
+  chance: 0.6,
+  landsOn: 6,
+  forgoes: ['spoils', 'card', 'heal'],
+);
 const _setback = TowerEventView(
-    kind: TowerEventKind.test,
-    floor: 4,
-    revisit: false,
-    setbacksLeft: 2,
-    ability: 'strength',
-    dc: 12,
-    modifier: 3,
-    chance: 0.6,
-    fallTo: 3,
-    gain: 1,
-    picksBeforeCheck: 1);
+  kind: TowerEventKind.test,
+  floor: 4,
+  revisit: false,
+  setbacksLeft: 2,
+  ability: 'strength',
+  dc: 12,
+  modifier: 3,
+  chance: 0.6,
+  fallTo: 3,
+  gain: 1,
+  picksBeforeCheck: 1,
+);
 const _bargain = TowerEventView(
-    kind: TowerEventKind.bargain,
-    floor: 4,
-    revisit: false,
-    setbacksLeft: 2,
-    maxHealthCost: 6,
-    stat: 'strength',
-    points: 1);
+  kind: TowerEventKind.bargain,
+  floor: 4,
+  revisit: false,
+  setbacksLeft: 2,
+  maxHealthCost: 6,
+  stat: 'strength',
+  points: 1,
+);
 
 TowerEventResult _result(bool pass) => TowerEventResult(
-    kind: TowerEventKind.parley,
-    roll: pass ? 14 : 6,
-    total: pass ? 17 : 9,
-    ability: 'charisma',
-    modifier: 3,
-    dc: 12,
-    passed: pass,
-    from: 4,
-    to: pass ? 6 : 4);
+  kind: TowerEventKind.parley,
+  roll: pass ? 14 : 6,
+  total: pass ? 17 : 9,
+  ability: 'charisma',
+  modifier: 3,
+  dc: 12,
+  passed: pass,
+  from: 4,
+  to: pass ? 6 : 4,
+);
 
 Future<void> _shot(WidgetTester tester, GlobalKey key, String path) async {
   await tester.runAsync(() async {
@@ -84,27 +89,34 @@ Future<void> _shot(WidgetTester tester, GlobalKey key, String path) async {
 }
 
 Future<void> _show(
-    WidgetTester tester, GlobalKey key, double w, double h, Widget card) async {
+  WidgetTester tester,
+  GlobalKey key,
+  double w,
+  double h,
+  Widget card,
+) async {
   tester.view.physicalSize = Size(w, h);
   tester.view.devicePixelRatio = 1;
-  await tester.pumpWidget(ProviderScope(
-    child: MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
-      home: RepaintBoundary(
-        key: key,
-        child: TowerNight(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SingleChildScrollView(
-              physics: const NeverScrollableScrollPhysics(),
-              child: Padding(padding: const EdgeInsets.all(16), child: card),
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(stitchedInkScheme(Brightness.dark)),
+        home: RepaintBoundary(
+          key: key,
+          child: TowerNight(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                physics: const NeverScrollableScrollPhysics(),
+                child: Padding(padding: const EdgeInsets.all(16), child: card),
+              ),
             ),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.pump(const Duration(milliseconds: 100));
 }
 
@@ -112,8 +124,9 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final scene = Platform.environment['UX_SCENE'] ?? 'cards';
 
-  testWidgets('event cards', skip: shots == null || scene != 'cards',
-      (tester) async {
+  testWidgets('event cards', skip: shots == null || scene != 'cards', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({});
     addTearDown(tester.view.reset);
@@ -133,8 +146,9 @@ void main() {
     }
   });
 
-  testWidgets('check frames', skip: shots == null || scene != 'check',
-      (tester) async {
+  testWidgets('check frames', skip: shots == null || scene != 'check', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({});
     addTearDown(tester.view.reset);
@@ -145,7 +159,10 @@ void main() {
       final dir = '$shots/${pass ? 'pass' : 'fail'}';
       for (var i = 0; i < 30; i++) {
         await _shot(
-            tester, key, '$dir/f${(n++).toString().padLeft(2, '0')}.png');
+          tester,
+          key,
+          '$dir/f${(n++).toString().padLeft(2, '0')}.png',
+        );
         await tester.pump(const Duration(milliseconds: 100));
       }
       await tester.pumpWidget(const SizedBox());

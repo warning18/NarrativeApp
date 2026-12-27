@@ -11,10 +11,14 @@ import 'package:narrative_data_app/screens/tower/ink/ink_seed.dart';
 void main() {
   test('the seed text is the padding\'s own numbers, fixed forever', () {
     // The default of InkPaperPanel: a literal, not a hash.
-    expect(inkPanelSeedText(const EdgeInsets.fromLTRB(46, 20, 22, 16)),
-        '46.0,20.0,22.0,16.0');
-    expect(InkSeed.of(inkPanelSeedText(const EdgeInsets.all(12))).n,
-        InkSeed.of('12.0,12.0,12.0,12.0').n);
+    expect(
+      inkPanelSeedText(const EdgeInsets.fromLTRB(46, 20, 22, 16)),
+      '46.0,20.0,22.0,16.0',
+    );
+    expect(
+      InkSeed.of(inkPanelSeedText(const EdgeInsets.all(12))).n,
+      InkSeed.of('12.0,12.0,12.0,12.0').n,
+    );
   });
 
   test('equal paddings give one seed, different ones another', () {

@@ -20,13 +20,15 @@ void main() {
     expect(towerGearRarityColor(' rare '), towerHaloTint(2));
     final four = {
       for (final r in ['Common', 'Uncommon', 'Rare', 'Relic'])
-        towerGearRarityColor(r)
+        towerGearRarityColor(r),
     };
     expect(four.length, 4, reason: 'four rarities, four colours');
     // A rarer piece's frame is thicker and glows; a common one does not.
     expect(towerGearRarityDecoration('Rare').boxShadow, isNotEmpty);
     expect(towerGearRarityDecoration('Common').boxShadow, isNull);
     expect(
-        (towerGearRarityDecoration('Uncommon').border! as Border).top.width, 3);
+      (towerGearRarityDecoration('Uncommon').border! as Border).top.width,
+      3,
+    );
   });
 }

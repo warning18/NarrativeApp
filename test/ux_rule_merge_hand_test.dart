@@ -32,31 +32,40 @@ void main() {
     testWidgets('both can be tapped at $width px', (tester) async {
       usePhone(tester, Size(width, 780));
       final tapped = <int>[];
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(
+        MaterialApp(
           home: Scaffold(
-              body: Align(
-                  alignment: Alignment.bottomCenter,
-                  child: ClanHandFan(
-                    cards: [
-                      for (var i = 0; i < offer.length; i++)
-                        Container(
-                            width: 208, height: 344, color: Colors.primaries[i])
-                    ],
-                    keys: [
-                      for (var i = 0; i < offer.length; i++) Key('card_$i')
-                    ],
-                    lit: -1,
-                    front: towerHandFrontOf(offer),
-                    roomy: towerHandRoomyOf(offer),
-                    onTap: tapped.add,
-                  )))));
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: ClanHandFan(
+                cards: [
+                  for (var i = 0; i < offer.length; i++)
+                    Container(
+                      width: 208,
+                      height: 344,
+                      color: Colors.primaries[i],
+                    ),
+                ],
+                keys: [for (var i = 0; i < offer.length; i++) Key('card_$i')],
+                lit: -1,
+                front: towerHandFrontOf(offer),
+                roomy: towerHandRoomyOf(offer),
+                onTap: tapped.add,
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       final rule = tester.getRect(find.byKey(const Key('card_3')));
       final merge = tester.getRect(find.byKey(const Key('card_4')));
       // The rule's strip, left of the merge in front of it.
       final strip = merge.left - rule.left;
-      expect(strip, greaterThanOrEqualTo(30),
-          reason: 'the rule shows a tappable strip at $width px');
+      expect(
+        strip,
+        greaterThanOrEqualTo(30),
+        reason: 'the rule shows a tappable strip at $width px',
+      );
       await tester.tapAt(Offset(rule.left + strip / 2, rule.center.dy));
       await tester.tapAt(merge.center);
       expect(tapped, [3, 4]);

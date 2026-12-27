@@ -22,6 +22,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/epilogue_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -34,8 +35,9 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
   // One test, so the real data loads once for the file.
-  testWidgets('the realm at the end: chart, chips, seven towns, districts',
-      (tester) async {
+  testWidgets('the realm at the end: chart, chips, seven towns, districts', (
+    tester,
+  ) async {
     if (shots != null && shots.isNotEmpty) await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({});
@@ -43,49 +45,56 @@ void main() {
 
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final theme =
-        buildAppTheme(AppPalette.stitchedInk.schemeFor(Brightness.light));
+    final theme = buildAppTheme(
+      AppPalette.stitchedInk.schemeFor(Brightness.light),
+    );
     final key = GlobalKey();
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: theme,
-          home: const EpilogueMapScreen(),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: theme,
+            home: const EpilogueMapScreen(),
+          ),
         ),
       ),
-    ));
+    );
     await _settle(tester);
 
     // The clans take towns and districts as a long game would leave them.
     final geography = container.read(geographyProvider);
     expect(geography.isEmpty, isFalse);
     String firstDistrict(String town) => [
-          for (final c in geography.childrenOf(town))
-            if (c.level == GeoLevel.district) c.id,
-        ].first;
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'politics': {
-            'control': {
-              'alster': 'dominion',
-              'saltmouth': 'crows',
-              'drowned_cloister': 'mire',
-              'black_reliquary': 'penitents',
-              'white_anchorage': 'vigil',
-              // The cove camp, so the Dominion holds both ends of the road
-              // from the camp to Candlehold: a clan road.
-              geography.placeOfLandmark('camp')?.id ?? 'camp': 'dominion',
-              firstDistrict('saltmouth'): 'mire',
-              firstDistrict('alster'): 'compact',
-            },
-          },
-        })));
+      for (final c in geography.childrenOf(town))
+        if (c.level == GeoLevel.district) c.id,
+    ].first;
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'politics': {
+                'control': {
+                  'alster': 'dominion',
+                  'saltmouth': 'crows',
+                  'drowned_cloister': 'mire',
+                  'black_reliquary': 'penitents',
+                  'white_anchorage': 'vigil',
+                  // The cove camp, so the Dominion holds both ends of the road
+                  // from the camp to Candlehold: a clan road.
+                  geography.placeOfLandmark('camp')?.id ?? 'camp': 'dominion',
+                  firstDistrict('saltmouth'): 'mire',
+                  firstDistrict('alster'): 'compact',
+                },
+              },
+            }),
+          ),
+    );
     await _settle(tester);
 
     // The chart is the real one, and the seven big towns are listed in order.
@@ -105,14 +114,17 @@ void main() {
     expect(find.textContaining('Saltmouth'), findsWidgets);
     expect(find.byKey(const Key('epilogue_differ_saltmouth')), findsOneWidget);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('epilogue_differ_saltmouth')),
-            matching: find.textContaining('differ')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('epilogue_differ_saltmouth')),
+        matching: find.textContaining('differ'),
+      ),
+      findsOneWidget,
+    );
 
     // A tap on the tag opens the town's districts, the Mire's among them.
-    await tester
-        .ensureVisible(find.byKey(const Key('epilogue_differ_saltmouth')));
+    await tester.ensureVisible(
+      find.byKey(const Key('epilogue_differ_saltmouth')),
+    );
     await tester.tap(find.byKey(const Key('epilogue_differ_saltmouth')));
     await _settle(tester);
     expect(find.byKey(const Key('epilogue_districts')), findsOneWidget);

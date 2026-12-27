@@ -48,8 +48,9 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('a fight is an Elite exactly when its floor says so',
-      (tester) async {
+  testWidgets('a fight is an Elite exactly when its floor says so', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(384, 832));
@@ -66,30 +67,33 @@ void main() {
     var alone = 0, elites = 0;
     for (var seed = 1; seed <= 5; seed++) {
       // On the rules that settle it, live or not yet.
-      final start =
-          climb152(seed, rules: max(towerRulesLive, towerEliteToldRules));
+      final start = climb152(
+        seed,
+        rules: max(towerRulesLive, towerEliteToldRules),
+      );
       for (var n = 1; n <= 30; n++) {
         final run = start.copyWith(floor: n);
         final floor = towerFloorOf(run, data152);
         if (floor.enemyIds.length > 1) continue;
-        final screen = towerFightScreen(
-            run,
-            floor,
-            {
-              for (final id in floor.enemyIds)
-                id: data152.enemies[id] as Map<String, dynamic>,
-            },
-            data: data152);
+        final screen = towerFightScreen(run, floor, {
+          for (final id in floor.enemyIds)
+            id: data152.enemies[id] as Map<String, dynamic>,
+        }, data: data152);
         elite = null;
-        await tester.pumpWidget(UncontrolledProviderScope(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
             container: container,
             child: MaterialApp(
-                key: UniqueKey(),
-                home: FightScreen(
-                    enemyId: screen.enemyId,
-                    enemy: screen.enemy,
-                    modifiers: screen.modifiers,
-                    random: _EveryChance()))));
+              key: UniqueKey(),
+              home: FightScreen(
+                enemyId: screen.enemyId,
+                enemy: screen.enemy,
+                modifiers: screen.modifiers,
+                random: _EveryChance(),
+              ),
+            ),
+          ),
+        );
         for (var i = 0; i < 40 && elite == null; i++) {
           await settleRounds(tester, rounds: 1, realMs: 5);
         }
@@ -98,15 +102,19 @@ void main() {
         alone++;
         if (floor.elite) elites++;
         if (elite != floor.elite) {
-          wrong.add('$where: the floor says ${floor.elite ? 'an' : 'no'} '
-              'Elite, the fight opens ${elite! ? 'with one' : 'without'}');
+          wrong.add(
+            '$where: the floor says ${floor.elite ? 'an' : 'no'} '
+            'Elite, the fight opens ${elite! ? 'with one' : 'without'}',
+          );
         }
       }
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
-    debugPrint('TOWER ELITES $alone lone foes, $elites told Elites, '
-        '${wrong.length} wrong');
+    debugPrint(
+      'TOWER ELITES $alone lone foes, $elites told Elites, '
+      '${wrong.length} wrong',
+    );
     expect(wrong, isEmpty, reason: '\n${wrong.join('\n')}');
     expect(alone, greaterThan(50));
     expect(elites, greaterThan(0));
@@ -114,49 +122,60 @@ void main() {
 
   // The user's choice of 26 December 2026: an Elite the chance made pays its
   // coins and its loot as an Elite, its Tower XP as an ordinary floor.
-  test('an Elite told ahead pays coins and loot, and an ordinary floor\'s XP',
-      () {
-    final rules = max(towerRulesLive, towerEliteToldRules);
-    final wrong = <String>[];
-    var drawn = 0, planned = 0, plain = 0;
-    for (var seed = 1; seed <= 150; seed++) {
-      // The same climb before the rule: its Elites are the floors' own.
-      final old = climb152(seed, rules: towerEliteToldRules - 1);
-      final now = climb152(seed, rules: rules);
-      for (var n = 1; n < 30; n++) {
-        final floor = towerFloorOf(now.copyWith(floor: n), data152);
-        if (floor.kind != TowerFloorKind.fight ||
-            floor.enemyIds.length > 1 ||
-            floor.elitePack) {
-          continue;
-        }
-        final own = towerFloorOf(old.copyWith(floor: n), data152).elite;
-        final won = towerAfterFight(now.copyWith(floor: n), data152,
-            won: true, healthLeft: now.health);
-        final band = (n - 1) ~/ 10 + 1;
-        final coins = won.coins - now.coins;
-        final xp = towerXpOf(won) - towerXpOf(now);
-        final loot = towerLootContextOf(floor).isElite;
-        final where = 'seed $seed, floor $n';
-        final (wantCoins, wantXp) = floor.elite
-            ? (band * (towerCoinsPerBand + towerCoinsElite), own ? 3 : 2)
-            : (band * towerCoinsPerBand, 2);
-        if (coins != wantCoins) {
-          wrong.add('$where: $coins coins, not $wantCoins');
-        }
-        if (xp != wantXp) wrong.add('$where: $xp XP, not $wantXp');
-        if (loot != floor.elite) wrong.add('$where: Elite loot $loot');
-        if (!floor.elite) {
-          plain++;
-        } else {
-          own ? planned++ : drawn++;
+  test(
+    'an Elite told ahead pays coins and loot, and an ordinary floor\'s XP',
+    () {
+      final rules = max(towerRulesLive, towerEliteToldRules);
+      final wrong = <String>[];
+      var drawn = 0, planned = 0, plain = 0;
+      for (var seed = 1; seed <= 150; seed++) {
+        // The same climb before the rule: its Elites are the floors' own.
+        final old = climb152(seed, rules: towerEliteToldRules - 1);
+        final now = climb152(seed, rules: rules);
+        for (var n = 1; n < 30; n++) {
+          final floor = towerFloorOf(now.copyWith(floor: n), data152);
+          if (floor.kind != TowerFloorKind.fight ||
+              floor.enemyIds.length > 1 ||
+              floor.elitePack) {
+            continue;
+          }
+          final own = towerFloorOf(old.copyWith(floor: n), data152).elite;
+          final won = towerAfterFight(
+            now.copyWith(floor: n),
+            data152,
+            won: true,
+            healthLeft: now.health,
+          );
+          final band = (n - 1) ~/ 10 + 1;
+          final coins = won.coins - now.coins;
+          final xp = towerXpOf(won) - towerXpOf(now);
+          final loot = towerLootContextOf(floor).isElite;
+          final where = 'seed $seed, floor $n';
+          final (wantCoins, wantXp) = floor.elite
+              ? (band * (towerCoinsPerBand + towerCoinsElite), own ? 3 : 2)
+              : (band * towerCoinsPerBand, 2);
+          if (coins != wantCoins) {
+            wrong.add('$where: $coins coins, not $wantCoins');
+          }
+          if (xp != wantXp) wrong.add('$where: $xp XP, not $wantXp');
+          if (loot != floor.elite) wrong.add('$where: Elite loot $loot');
+          if (!floor.elite) {
+            plain++;
+          } else {
+            own ? planned++ : drawn++;
+          }
         }
       }
-    }
-    debugPrint('TOWER ELITE PAY $drawn drawn, $planned planned, $plain plain');
-    expect(wrong, isEmpty,
-        reason: '${wrong.length}:\n${wrong.take(20).join('\n')}');
-    expect(drawn, greaterThan(30));
-    expect(planned, greaterThan(30));
-  });
+      debugPrint(
+        'TOWER ELITE PAY $drawn drawn, $planned planned, $plain plain',
+      );
+      expect(
+        wrong,
+        isEmpty,
+        reason: '${wrong.length}:\n${wrong.take(20).join('\n')}',
+      );
+      expect(drawn, greaterThan(30));
+      expect(planned, greaterThan(30));
+    },
+  );
 }

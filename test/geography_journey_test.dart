@@ -39,7 +39,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -53,86 +54,103 @@ Future<void> _sheet(WidgetTester tester) async {
 /// Saltmouth's headland round the real landmark of scene 2005. The
 /// story's own `location`s name places this world does not have, so the
 /// scene's place is its landmark's (see Geography.placeOfNode).
-Geography _world() => Geography.parse(geography: {
-      'old': {
-        'level': 'continent',
-        'parent': '',
-        'name': 'The Old Continent',
-        'name_fr': 'l’Ancien Continent',
-      },
-      'salt_coast': {
-        'level': 'country',
-        'parent': 'old',
-        'ruler': '',
-        'name': 'The Salt Coast',
-        'name_fr': 'la Côte de Sel',
-      },
-      'headland': {
-        'level': 'zone',
-        'parent': 'salt_coast',
-        'biome': 'arid_coast',
-        'name': 'Saltmouth Headland',
-        'name_fr': 'le Cap de Saltmouth',
-      },
-      'saltmouth': {
-        'level': 'location',
-        'parent': 'headland',
-        'kind': 'city',
-        'controller': 'crows',
-        'name': 'Saltmouth',
-      },
-      'smugglers_wharf': {
-        'level': 'district',
-        'parent': 'saltmouth',
-        'name': 'Smugglers’ Wharf',
-        'name_fr': 'le Quai des Contrebandiers',
-        'landmark': landmarkOfScene('2005')!.id,
-      },
-    }, biomes: {
-      'arid_coast': biomeJson('Arid coast', 'salt_flats',
-          hazards: ['salt_gale', 'flood']),
-    });
+Geography _world() => Geography.parse(
+  geography: {
+    'old': {
+      'level': 'continent',
+      'parent': '',
+      'name': 'The Old Continent',
+      'name_fr': 'l’Ancien Continent',
+    },
+    'salt_coast': {
+      'level': 'country',
+      'parent': 'old',
+      'ruler': '',
+      'name': 'The Salt Coast',
+      'name_fr': 'la Côte de Sel',
+    },
+    'headland': {
+      'level': 'zone',
+      'parent': 'salt_coast',
+      'biome': 'arid_coast',
+      'name': 'Saltmouth Headland',
+      'name_fr': 'le Cap de Saltmouth',
+    },
+    'saltmouth': {
+      'level': 'location',
+      'parent': 'headland',
+      'kind': 'city',
+      'controller': 'crows',
+      'name': 'Saltmouth',
+    },
+    'smugglers_wharf': {
+      'level': 'district',
+      'parent': 'saltmouth',
+      'name': 'Smugglers’ Wharf',
+      'name_fr': 'le Quai des Contrebandiers',
+      'landmark': landmarkOfScene('2005')!.id,
+    },
+  },
+  biomes: {
+    'arid_coast': biomeJson(
+      'Arid coast',
+      'salt_flats',
+      hazards: ['salt_gale', 'flood'],
+    ),
+  },
+);
 
 void main() {
-  testWidgets('where the party stands, its land, and a hazard on the road',
-      (tester) async {
+  testWidgets('where the party stands, its land, and a hazard on the road', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 780));
 
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        geographyProvider.overrideWithValue(_world()),
-        // The generated plan under the marks, not the stored city chart.
-        cityPlanRecordsProvider.overrideWith((ref) async => const {}),
-      ],
-      child: const MyApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          geographyProvider.overrideWithValue(_world()),
+          // The generated plan under the marks, not the stored city chart.
+          cityPlanRecordsProvider.overrideWith((ref) async => const {}),
+        ],
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'maxHealth': 200,
-          'currentHealth': 150,
-          'day': 10,
-          'watch': 1,
-          'provisions': 5,
-          'recruitedAllies': [
-            {'companionId': 'kelda', 'currentHealth': 1 << 30},
-          ],
-          'activeAllyIds': ['kelda'],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'maxHealth': 200,
+              'currentHealth': 150,
+              'day': 10,
+              'watch': 1,
+              'provisions': 5,
+              'recruitedAllies': [
+                {'companionId': 'kelda', 'currentHealth': 1 << 30},
+              ],
+              'activeAllyIds': ['kelda'],
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await _settle(tester);
     final play = container.read(storyPlayProvider.notifier);
     play.jumpTo('2001');
@@ -147,8 +165,10 @@ void main() {
     final crumbs = find.byKey(const ValueKey('journey_crumbs'));
     expect(crumbs, findsOneWidget);
     final wharf = find.byKey(const ValueKey('geo_crumb_smugglers_wharf'));
-    expect(find.descendant(of: wharf, matching: find.text('Smugglers’ Wharf')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: wharf, matching: find.text('Smugglers’ Wharf')),
+      findsOneWidget,
+    );
     expect(tester.getRect(wharf).right, lessThanOrEqualTo(360));
     // Its land is painted under the place.
     expect(find.byKey(const ValueKey('journey_biome')), findsOneWidget);
@@ -159,13 +179,18 @@ void main() {
     await _sheet(tester);
     final sheet = find.byKey(const ValueKey('this_land_sheet'));
     expect(sheet, findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.text('THIS LAND')),
-        findsOneWidget);
     expect(
-        find.descendant(of: sheet, matching: find.text('Saltmouth Headland')),
-        findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.text('Arid coast')),
-        findsOneWidget);
+      find.descendant(of: sheet, matching: find.text('THIS LAND')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Saltmouth Headland')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Arid coast')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.tapAt(const Offset(180, 20));
     await _sheet(tester);
@@ -175,32 +200,43 @@ void main() {
     // breadcrumb at 360 px.
     for (final look in MapLook.values) {
       await tester.runAsync(
-          () => container.read(mapLookProvider.notifier).choose(look));
+        () => container.read(mapLookProvider.notifier).choose(look),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey('journey_biome')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: look.name);
     }
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     expect(
-        find.descendant(
-            of: crumbs, matching: find.text('le Quai des Contrebandiers')),
-        findsOneWidget);
+      find.descendant(
+        of: crumbs,
+        matching: find.text('le Quai des Contrebandiers'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(wharf);
     await _sheet(tester);
-    expect(find.descendant(of: sheet, matching: find.text('CETTE CONTRÉE')),
-        findsOneWidget);
     expect(
-        find.descendant(of: sheet, matching: find.text('Le Cap de Saltmouth')),
-        findsOneWidget);
+      find.descendant(of: sheet, matching: find.text('CETTE CONTRÉE')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Le Cap de Saltmouth')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.tapAt(const Offset(180, 20));
     await _sheet(tester);
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     await tester.pump(const Duration(milliseconds: 300));
 
     // 3. A hazard on the road: the map shows its scene's two ways, the
@@ -208,10 +244,16 @@ void main() {
     final hazard = _world().biomes['arid_coast']!.hazards.first;
     PlayerSession session() => container.read(playerSessionProvider);
     play.startExcursion(
-        roadEventChain(RoadEventKind.hazard,
-            chapter: 2, enemyPool: const [], seed: 4, hazard: hazard),
-        '2010',
-        origin: 'Disembark');
+      roadEventChain(
+        RoadEventKind.hazard,
+        chapter: 2,
+        enemyPool: const [],
+        seed: 4,
+        hazard: hazard,
+      ),
+      '2010',
+      origin: 'Disembark',
+    );
     await _settle(tester);
     expect(crumbs, findsNothing);
     expect(find.text(hazard.push), findsOneWidget);
@@ -233,8 +275,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
     await _settle(tester);
     expect(session().currentHealth, 150 - wound);
-    final kelda =
-        session().recruitedAllies.firstWhere((a) => a.companionId == 'kelda');
+    final kelda = session().recruitedAllies.firstWhere(
+      (a) => a.companionId == 'kelda',
+    );
     expect(kelda.currentHealth, lessThan(AllyState.fullHealthSentinel));
     expect(kelda.currentHealth, greaterThan(1));
     expect(container.read(storyPlayProvider).isInExcursion, isFalse);
@@ -243,10 +286,16 @@ void main() {
     final keldaBefore = kelda.currentHealth;
     final before = session();
     play.startExcursion(
-        roadEventChain(RoadEventKind.hazard,
-            chapter: 2, enemyPool: const [], seed: 5, hazard: hazard),
-        '2015',
-        origin: 'The market');
+      roadEventChain(
+        RoadEventKind.hazard,
+        chapter: 2,
+        enemyPool: const [],
+        seed: 5,
+        hazard: hazard,
+      ),
+      '2015',
+      origin: 'The market',
+    );
     await _settle(tester);
     final waitChoice = container
         .read(storyPlayProvider)
@@ -263,11 +312,11 @@ void main() {
     expect(session().provisions, before.provisions - 1);
     expect(session().currentHealth, before.currentHealth);
     expect(
-        session()
-            .recruitedAllies
-            .firstWhere((a) => a.companionId == 'kelda')
-            .currentHealth,
-        keldaBefore);
+      session().recruitedAllies
+          .firstWhere((a) => a.companionId == 'kelda')
+          .currentHealth,
+      keldaBefore,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 5));
   });

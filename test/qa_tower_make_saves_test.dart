@@ -40,8 +40,9 @@ void main() {
   test('ready-made saves', () {
     final data = towerDataFromAssets();
     final callings =
-        (env['QA_SAVES_CALLINGS'] ?? 'warrior,mage,rogue,cleric,ranger')
-            .split(',');
+        (env['QA_SAVES_CALLINGS'] ?? 'warrior,mage,rogue,cleric,ranger').split(
+          ',',
+        );
     final seeds = int.parse(env['QA_SAVES_SEEDS'] ?? '60');
     final planFile = env['QA_SAVES_PLAN'];
     final plan = planFile == null
@@ -65,7 +66,7 @@ void main() {
             calling: calling,
             what: what as String?,
             first: int.parse(seed),
-            last: int.parse(seed) + 200
+            last: int.parse(seed) + 200,
           ),
     ];
     for (final job in jobs) {
@@ -77,18 +78,25 @@ void main() {
         if (!kept.add(name)) return;
         final prefs = File('$out/$name/prefs.json')
           ..createSync(recursive: true);
-        prefs.writeAsStringSync(jsonEncode({
-          towerRunPrefsKey: jsonEncode(run.toJson()),
-          towerMarksPrefsKey:
-              jsonEncode({'marks': 50, 'bestFloor': 30, 'runs': 25, 'wins': 1}),
-          'tutorial_enabled': false,
-          'tower_inventory_hint_seen': true,
-        }));
+        prefs.writeAsStringSync(
+          jsonEncode({
+            towerRunPrefsKey: jsonEncode(run.toJson()),
+            towerMarksPrefsKey: jsonEncode({
+              'marks': 50,
+              'bestFloor': 30,
+              'runs': 25,
+              'wins': 1,
+            }),
+            'tutorial_enabled': false,
+            'tower_inventory_hint_seen': true,
+          }),
+        );
         index.writeAsStringSync(
-            '$name seed ${run.seed} ${run.isDescent ? 'depth' : 'floor'} '
-            '${run.floor}: $why'
-            '${job.what != null && run.seed != job.first ? ' (seed ${job.first} asked: not reached)' : ''}\n',
-            mode: FileMode.append);
+          '$name seed ${run.seed} ${run.isDescent ? 'depth' : 'floor'} '
+          '${run.floor}: $why'
+          '${job.what != null && run.seed != job.first ? ' (seed ${job.first} asked: not reached)' : ''}\n',
+          mode: FileMode.append,
+        );
       }
 
       for (final descent in [false, true]) {
@@ -131,8 +139,11 @@ void main() {
                 (TowerRewardKind.clanOath, 'oath'),
               ]) {
                 if (run.offer.any((c) => c.kind == kind)) {
-                  keep('${mode}_$what', run,
-                      [for (final c in run.offer) c.kind.name].join(', '));
+                  keep(
+                    '${mode}_$what',
+                    run,
+                    [for (final c in run.offer) c.kind.name].join(', '),
+                  );
                 }
               }
               final index = run.offer.isEmpty

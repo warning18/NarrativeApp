@@ -10,13 +10,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/data/signs.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
+
 import 'player_session_provider_test.dart' show baseSession;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final signs = parseSigns(
-      jsonDecode(File('assets/gamedata/signs.json').readAsStringSync())
-          as Map<String, dynamic>);
+    jsonDecode(File('assets/gamedata/signs.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
 
   test('the Shroud\'s boon is the story\'s, never an offer\'s', () {
     final boon = signs[shroudBloodSignId]!;
@@ -35,8 +37,9 @@ void main() {
     ];
     final health = scaled.singleWhere((e) => e.kind.name == 'maxHealth');
     expect(health.value, -2, reason: 'the cost is not scaled up');
-    final fury =
-        scaled.singleWhere((e) => e.kind.name == 'lowHealthDamagePercent');
+    final fury = scaled.singleWhere(
+      (e) => e.kind.name == 'lowHealthDamagePercent',
+    );
     expect(fury.value, greaterThan(6));
     expect(signEffectText(health, AppLanguage.en), contains('-2'));
     expect(signEffectText(health, AppLanguage.en), isNot(contains('+-')));
@@ -56,8 +59,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 200));
     await notifier.loadSession(baseSession());
     await notifier.applyChoiceEffects(
-        flagsToAdd: const ['lysa_sacrificed', 'void_marked']);
-    expect(notifier.state.heldSigns.map((h) => h.signId),
-        contains(shroudBloodSignId));
+      flagsToAdd: const ['lysa_sacrificed', 'void_marked'],
+    );
+    expect(
+      notifier.state.heldSigns.map((h) => h.signId),
+      contains(shroudBloodSignId),
+    );
   });
 }

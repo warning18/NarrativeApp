@@ -8,19 +8,25 @@ import 'package:narrative_data_app/providers/fight_events_provider.dart';
 import 'dec_fight_harness.dart';
 
 void main() {
-  testWidgets('a cleric\'s Watchfire burn says whom it burned and how much',
-      (tester) async {
-    final fight = await enterDecFight(tester, professionId: 'cleric', faces: [
-      manaFace
-    ], foes: [
-      sturdyFoe({
-        'maxHealth': 400,
-        'skillMoves': [always('brace')],
-      })
-    ]);
+  testWidgets('a cleric\'s Watchfire burn says whom it burned and how much', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'cleric',
+      faces: [manaFace],
+      foes: [
+        sturdyFoe({
+          'maxHealth': 400,
+          'skillMoves': [always('brace')],
+        }),
+      ],
+    );
     final burns = <FightWatchfireBurnEvent>[];
-    final sub =
-        fight.container.read(fightEventsProvider).burns.listen(burns.add);
+    final sub = fight.container
+        .read(fightEventsProvider)
+        .burns
+        .listen(burns.add);
     addTearDown(sub.cancel);
     await fight.roll();
     await fight.confirm();

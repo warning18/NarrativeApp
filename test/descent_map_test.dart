@@ -18,47 +18,66 @@ void main() {
           expect(nodes.single.kind, kind);
           expect(nodes.single.single, isTrue);
         } else {
-          expect(nodes.length, inInclusiveRange(2, descentLanes),
-              reason: 'seed ${map.seed} depth $depth');
+          expect(
+            nodes.length,
+            inInclusiveRange(2, descentLanes),
+            reason: 'seed ${map.seed} depth $depth',
+          );
           for (final n in nodes) {
             expect(
-                n.kind,
-                isNot(anyOf(DescentNodeKind.gate, DescentNodeKind.midBoss,
-                    DescentNodeKind.heart)));
+              n.kind,
+              isNot(
+                anyOf(
+                  DescentNodeKind.gate,
+                  DescentNodeKind.midBoss,
+                  DescentNodeKind.heart,
+                ),
+              ),
+            );
           }
         }
       }
       expect(map.atDepth(descentDepths + 1), isEmpty);
       expect(map.entry.depth, 1);
-      expect(map.nodes[descentNodeId(24, descentMiddleLane)]!.kind,
-          DescentNodeKind.heart);
+      expect(
+        map.nodes[descentNodeId(24, descentMiddleLane)]!.kind,
+        DescentNodeKind.heart,
+      );
     }
   });
 
-  test('every edge goes one depth down to a lane in reach; no depth skipped',
-      () {
-    for (final map in maps) {
-      for (final node in map.nodes.values) {
-        if (node.depth == descentDepths) {
-          expect(node.next, isEmpty);
-          continue;
-        }
-        expect(node.next, isNotEmpty, reason: 'seed ${map.seed} ${node.id}');
-        final above = map.atDepth(node.depth).length;
-        final below = map.atDepth(node.depth + 1).length;
-        if (above > 1 && below > 1) {
-          // Between two open depths a node keeps one or two ways down.
-          expect(node.next.length, inInclusiveRange(1, 2),
-              reason: 'seed ${map.seed} ${node.id}');
-        }
-        for (final child in map.nextOf(node.id)) {
-          expect(child.depth, node.depth + 1);
-          expect((child.lane - node.lane).abs(), lessThanOrEqualTo(1),
-              reason: 'seed ${map.seed} ${node.id} -> ${child.id}');
+  test(
+    'every edge goes one depth down to a lane in reach; no depth skipped',
+    () {
+      for (final map in maps) {
+        for (final node in map.nodes.values) {
+          if (node.depth == descentDepths) {
+            expect(node.next, isEmpty);
+            continue;
+          }
+          expect(node.next, isNotEmpty, reason: 'seed ${map.seed} ${node.id}');
+          final above = map.atDepth(node.depth).length;
+          final below = map.atDepth(node.depth + 1).length;
+          if (above > 1 && below > 1) {
+            // Between two open depths a node keeps one or two ways down.
+            expect(
+              node.next.length,
+              inInclusiveRange(1, 2),
+              reason: 'seed ${map.seed} ${node.id}',
+            );
+          }
+          for (final child in map.nextOf(node.id)) {
+            expect(child.depth, node.depth + 1);
+            expect(
+              (child.lane - node.lane).abs(),
+              lessThanOrEqualTo(1),
+              reason: 'seed ${map.seed} ${node.id} -> ${child.id}',
+            );
+          }
         }
       }
-    }
-  });
+    },
+  );
 
   test('every node is reached from the way in and reaches the heart', () {
     for (final map in maps) {
@@ -86,33 +105,43 @@ void main() {
       for (final node in map.nodes.values) {
         final firstOfStretch = descentSingleDepths.containsKey(node.depth - 1);
         if (firstOfStretch) {
-          expect(node.kind, isNot(DescentNodeKind.rest),
-              reason: 'seed ${map.seed} ${node.id}');
-          expect(node.kind, isNot(DescentNodeKind.shop),
-              reason: 'seed ${map.seed} ${node.id}');
+          expect(
+            node.kind,
+            isNot(DescentNodeKind.rest),
+            reason: 'seed ${map.seed} ${node.id}',
+          );
+          expect(
+            node.kind,
+            isNot(DescentNodeKind.shop),
+            reason: 'seed ${map.seed} ${node.id}',
+          );
         }
         if (node.kind == DescentNodeKind.elite) {
           for (final child in map.nextOf(node.id)) {
-            expect(child.kind, isNot(DescentNodeKind.elite),
-                reason: 'seed ${map.seed}: two elites in a row at ${child.id}');
+            expect(
+              child.kind,
+              isNot(DescentNodeKind.elite),
+              reason: 'seed ${map.seed}: two elites in a row at ${child.id}',
+            );
           }
         }
       }
       // A rest on the depth before each gate, the mid boss and the heart.
       for (final single in descentSingleDepths.keys.where((d) => d > 1)) {
         expect(
-            map.atDepth(single - 1).any((n) => n.kind == DescentNodeKind.rest),
-            isTrue,
-            reason: 'seed ${map.seed}: no rest before depth $single');
+          map.atDepth(single - 1).any((n) => n.kind == DescentNodeKind.rest),
+          isTrue,
+          reason: 'seed ${map.seed}: no rest before depth $single',
+        );
       }
       // A shop in each half.
       for (final (from, to) in [(2, 11), (13, 23)]) {
         expect(
-            [
-              for (var d = from; d <= to; d++) ...map.atDepth(d),
-            ].any((n) => n.kind == DescentNodeKind.shop),
-            isTrue,
-            reason: 'seed ${map.seed}: no shop in depths $from-$to');
+          [for (var d = from; d <= to; d++) ...map.atDepth(d)]
+              .any((n) => n.kind == DescentNodeKind.shop),
+          isTrue,
+          reason: 'seed ${map.seed}: no shop in depths $from-$to',
+        );
       }
     }
   });
@@ -140,10 +169,10 @@ void main() {
 
   test('a seed gives the same map; seeds differ; rules are kept', () {
     String shape(DescentMap m) => [
-          for (final n
-              in m.nodes.values.toList()..sort((a, b) => a.id.compareTo(b.id)))
-            '${n.id}:${n.kind.name}>${n.next.join(',')}',
-        ].join(' ');
+      for (final n
+          in m.nodes.values.toList()..sort((a, b) => a.id.compareTo(b.id)))
+        '${n.id}:${n.kind.name}>${n.next.join(',')}',
+    ].join(' ');
     final again = descentMapOf(seeds.first);
     expect(identical(again, maps.first), isTrue);
     expect(shape(again), shape(maps.first));

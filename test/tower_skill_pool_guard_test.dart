@@ -27,11 +27,9 @@ bool _set(Object? v) =>
 
 void main() {
   final data = towerDataFromAssets();
-  final races =
-      (jsonDecode(File('assets/gamedata/races.json').readAsStringSync())
-              as Map<String, dynamic>)
-          .keys
-          .toList();
+  final races = (jsonDecode(
+    File('assets/gamedata/races.json').readAsStringSync(),
+  ) as Map<String, dynamic>).keys.toList();
   final forbidden = <String>{
     for (final MapEntry(:key, :value) in data.skills.entries)
       if (value is Map &&
@@ -49,8 +47,7 @@ void main() {
   final clans = <String>{
     ...towerClanPouchSpecs.keys,
     ...data.clans.sponsors.keys,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
 
   test('the guard knows every kind', () {
     expect(forbidden, contains('plague_bite'));
@@ -59,23 +56,32 @@ void main() {
       expect(towerSkillOfferable(data.skills[id] as Map), isFalse, reason: id);
     }
     // An ordinary skill of a calling is still offered.
-    final ordinary = data.skills.entries.firstWhere((e) =>
-        e.value is Map &&
-        !forbidden.contains(e.key) &&
-        (e.value as Map)['restrictedProfessionID'] == 'warrior');
+    final ordinary = data.skills.entries.firstWhere(
+      (e) =>
+          e.value is Map &&
+          !forbidden.contains(e.key) &&
+          (e.value as Map)['restrictedProfessionID'] == 'warrior',
+    );
     expect(towerSkillOfferable(ordinary.value as Map), isTrue);
   });
 
   test('a held skill no card may offer is never raised (an old save)', () {
-    final start =
-        towerStart(seed: 7, raceId: 'human', professionId: 'mage', data: data);
+    final start = towerStart(
+      seed: 7,
+      raceId: 'human',
+      professionId: 'mage',
+      data: data,
+    );
     // A save from before v2.10.382: a foe's skill on the die.
     final hero = towerHeroOf(start, data).copy()
       ..unlockedSkillIds.add('warden_bone_storm')
       ..diceSkillAssignments['0'] = 'warden_bone_storm';
     expect(forbidden, contains('warden_bone_storm'));
     final ups = towerRankUpsFor(
-        'warrior_shield_bash', towerHeroView(start, hero), data.skills);
+      'warrior_shield_bash',
+      towerHeroView(start, hero),
+      data.skills,
+    );
     expect(ups, isNotNull);
     expect(ups, isNot(contains('warden_bone_storm')));
     // A merge-only legendary, earned by the fuse card, is still raised.
@@ -86,7 +92,11 @@ void main() {
     test('no forbidden skill on any $calling card, of any people', () {
       for (final race in races) {
         final start = towerStart(
-            seed: 7, raceId: race, professionId: calling, data: data);
+          seed: 7,
+          raceId: race,
+          professionId: calling,
+          data: data,
+        );
         final hero = towerHeroOf(start, data);
         final view = towerHeroView(start, hero);
         final offered = <String>{};
@@ -120,9 +130,13 @@ void main() {
           for (var floor = 1; floor <= 30; floor += 3) {
             for (var seed = 1; seed <= 4; seed++) {
               final run = start.copyWith(floor: floor);
-              final dealt = towerDealPouch(run, data, hero,
-                  TowerPouch(kind: TowerPouchKind.clan, id: clan),
-                  random: Random(seed * 97 + floor));
+              final dealt = towerDealPouch(
+                run,
+                data,
+                hero,
+                TowerPouch(kind: TowerPouchKind.clan, id: clan),
+                random: Random(seed * 97 + floor),
+              );
               for (final card in dealt.offer) {
                 if (card.kind == TowerRewardKind.skill) {
                   fromPouches.add(card.id);
@@ -133,10 +147,16 @@ void main() {
         }
         offered.addAll(fromPouches);
         expect(fromTables, greaterThan(10), reason: '$calling $race: tables');
-        expect(fromPouches.length, greaterThan(5),
-            reason: '$calling $race: the pouches dealt skills too');
-        expect(offered.intersection(forbidden), isEmpty,
-            reason: '$calling $race');
+        expect(
+          fromPouches.length,
+          greaterThan(5),
+          reason: '$calling $race: the pouches dealt skills too',
+        );
+        expect(
+          offered.intersection(forbidden),
+          isEmpty,
+          reason: '$calling $race',
+        );
       }
     });
   }

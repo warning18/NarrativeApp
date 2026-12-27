@@ -12,6 +12,7 @@ import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/screens/world_map_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -19,8 +20,9 @@ Future<void> _settle(WidgetTester tester) =>
     settleRounds(tester, rounds: 6, realMs: 30, frameMs: 150);
 
 void main() {
-  testWidgets('edit mode opens the whole world from the header',
-      (tester) async {
+  testWidgets('edit mode opens the whole world from the header', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1200));
@@ -38,8 +40,12 @@ void main() {
     await _settle(tester);
     expect(find.byType(WorldMapPage), findsOneWidget);
     final painter = tester
-        .widgetList<CustomPaint>(find.descendant(
-            of: find.byType(WorldMapPage), matching: find.byType(CustomPaint)))
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byType(WorldMapPage),
+            matching: find.byType(CustomPaint),
+          ),
+        )
         .map((w) => w.painter)
         .whereType<ChartMapPainter>()
         .first;
@@ -66,9 +72,12 @@ void main() {
     }
     expect(find.byType(JourneyWorldMap), findsOneWidget);
     final journeyPainter = tester
-        .widgetList<CustomPaint>(find.descendant(
+        .widgetList<CustomPaint>(
+          find.descendant(
             of: find.byType(JourneyWorldMap),
-            matching: find.byType(CustomPaint)))
+            matching: find.byType(CustomPaint),
+          ),
+        )
         .map((w) => w.painter)
         .whereType<ChartMapPainter>()
         .first;

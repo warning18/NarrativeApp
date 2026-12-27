@@ -40,29 +40,37 @@ Future<void> _enter(WidgetTester tester, {List<SideLayer>? land}) async {
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 4,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['board_die'],
-        'equippedDiceId': 'board_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['board_die'],
+            'equippedDiceId': 'board_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -70,15 +78,19 @@ Future<void> _enter(WidgetTester tester, {List<SideLayer>? land}) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                landLayers: land,
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            landLayers: land,
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -129,19 +141,29 @@ void main() {
     // feedback: "the line goes under the interface").
     final line = tester.widget<Stack>(find.byKey(const Key('fight_aim_line')));
     expect(line.clipBehavior, Clip.none);
-    final paint = tester.widget<CustomPaint>(find.descendant(
+    final paint = tester.widget<CustomPaint>(
+      find.descendant(
         of: find.byKey(const Key('fight_aim_line')),
-        matching: find.byType(CustomPaint)));
+        matching: find.byType(CustomPaint),
+      ),
+    );
     final painter = paint.painter as dynamic;
-    final boardTop =
-        tester.getTopLeft(find.byKey(const Key('fight_aim_line'))).dy;
+    final boardTop = tester
+        .getTopLeft(find.byKey(const Key('fight_aim_line')))
+        .dy;
     final enemyCard = tester.getRect(_keyStarting('enemy_slot_'));
     final end = painter.b as Offset;
     final start = painter.a as Offset;
-    expect(boardTop + end.dy, closeTo(enemyCard.bottom, 1),
-        reason: 'it ends on the edge of the target card that faces the die');
-    expect(end.dy, lessThan(0),
-        reason: 'above the board box: drawn over the cards');
+    expect(
+      boardTop + end.dy,
+      closeTo(enemyCard.bottom, 1),
+      reason: 'it ends on the edge of the target card that faces the die',
+    );
+    expect(
+      end.dy,
+      lessThan(0),
+      reason: 'above the board box: drawn over the cards',
+    );
     expect(start.dy, greaterThan(0));
 
     // The second keeps it: gone from the board, small in the kept row.

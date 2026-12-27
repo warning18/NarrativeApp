@@ -36,22 +36,26 @@ void main() {
     for (var s = 1; s < 200; s++)
       if (towerDoorDrawOf(s, 0).contains('rest')) s,
   ].first;
-  TowerRun doorStep() => towerDealDoors(towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 12,
-          data: data)
-      .copyWith(floor: 4, health: 15, status: TowerStatus.climbing));
+  TowerRun doorStep() => towerDealDoors(
+    towerStart(
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 12,
+      data: data,
+    ).copyWith(floor: 4, health: 15, status: TowerStatus.climbing),
+  );
 
   TowerRun clans() => climb152(3).copyWith(
-      floor: 3,
-      status: TowerStatus.choosing,
-      table: TowerTableKind.levelUp,
-      offer: const []);
+    floor: 3,
+    status: TowerStatus.choosing,
+    table: TowerTableKind.levelUp,
+    offer: const [],
+  );
 
-  testWidgets('no words under the tags at rest; the fade once scrolled',
-      (tester) async {
+  testWidgets('no words under the tags at rest; the fade once scrolled', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     for (final (lang, w, h, scale) in [
       ('fr', 360.0, 640.0, 1.0),
@@ -79,15 +83,21 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         final c = ProviderContainer();
         addTearDown(c.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-            container: c, child: const MaterialApp(home: TowerFloorScreen())));
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: c,
+            child: const MaterialApp(home: TowerFloorScreen()),
+          ),
+        );
         await settleRounds(tester, rounds: 30, realMs: 30);
         // The fade is always there (so the page keeps its scroll); it is
         // drawn only once the page has scrolled.
         if (name == 'clans') {
           // The clans' title on its dark band, below the tags.
-          expect(find.byKey(const Key('tower_pantheon_title_band')),
-              findsOneWidget);
+          expect(
+            find.byKey(const Key('tower_pantheon_title_band')),
+            findsOneWidget,
+          );
         }
         final fade = find.byWidgetPredicate((w) => w is TowerTabsFade && w.on);
         if (name.startsWith('scrolled')) {
@@ -117,12 +127,15 @@ void main() {
             if (ro is! RenderParagraph || !ro.attached || !ro.hasSize) continue;
             final inTag = find
                 .ancestor(
-                    of: find.byWidget(e.widget),
-                    matching: find.byWidgetPredicate((x) =>
+                  of: find.byWidget(e.widget),
+                  matching: find.byWidgetPredicate(
+                    (x) =>
                         x.key is ValueKey<String> &&
-                        (x.key! as ValueKey<String>)
-                            .value
-                            .startsWith('tower_bookmark_')))
+                        (x.key! as ValueKey<String>).value.startsWith(
+                          'tower_bookmark_',
+                        ),
+                  ),
+                )
                 .evaluate()
                 .isNotEmpty;
             if (inTag) continue;
@@ -132,7 +145,8 @@ void main() {
             if (words.trim().isEmpty) continue;
             final toPage = ro.getTransformTo(null);
             for (final line in ro.getBoxesForSelection(
-                TextSelection(baseOffset: 0, extentOffset: words.length))) {
+              TextSelection(baseOffset: 0, extentOffset: words.length),
+            )) {
               final r = MatrixUtils.transformRect(toPage, line.toRect());
               if (r.overlaps(box)) {
                 under.add(words);
@@ -140,15 +154,20 @@ void main() {
               }
             }
           }
-          expect(under, isEmpty,
-              reason: '$lang ${w.round()}x${h.round()} x$scale $name: '
-                  'words under the tags');
+          expect(
+            under,
+            isEmpty,
+            reason:
+                '$lang ${w.round()}x${h.round()} x$scale $name: '
+                'words under the tags',
+          );
         }
         tester.platformDispatcher.clearTextScaleFactorTestValue();
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 80)));
+          () => Future<void>.delayed(const Duration(milliseconds: 80)),
+        );
       }
     }
   });

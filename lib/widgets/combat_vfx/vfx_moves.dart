@@ -10,20 +10,20 @@ part of '../combat_vfx.dart';
 /// How far a blow of [style] pushes its target back, in pixels, and how far it
 /// shakes it.
 ({double knock, double shake}) vfxKnockOf(VfxStyle style) => switch (style) {
-      VfxStyle.slash => (knock: 12.0, shake: 2.0),
-      VfxStyle.bolt => (knock: 6.0, shake: 1.0),
-      VfxStyle.fireball => (knock: 12.0, shake: 3.0),
-      _ => (knock: 0.0, shake: 0.0),
-    };
+  VfxStyle.slash => (knock: 12.0, shake: 2.0),
+  VfxStyle.bolt => (knock: 6.0, shake: 1.0),
+  VfxStyle.fireball => (knock: 12.0, shake: 3.0),
+  _ => (knock: 0.0, shake: 0.0),
+};
 
 /// A pixel: a square [size] wide on the 2-pixel grid.
 void _pixel(Canvas canvas, Offset at, Color color, double size) {
   canvas.drawRect(
-      Rect.fromLTWH(
-          (at.dx / 2).floor() * 2, (at.dy / 2).floor() * 2, size, size),
-      Paint()
-        ..isAntiAlias = false
-        ..color = color);
+    Rect.fromLTWH((at.dx / 2).floor() * 2, (at.dy / 2).floor() * 2, size, size),
+    Paint()
+      ..isAntiAlias = false
+      ..color = color,
+  );
 }
 
 extension _FxMoves on _Fx {
@@ -53,8 +53,12 @@ extension _FxMoves on _Fx {
     if (k == null) return;
     final size = (2 + (max - 2) * _easeOut(k)).roundToDouble();
     _pixel(canvas, hand - Offset(size / 2, size / 2), color, size);
-    _pixel(canvas, hand - Offset(size / 4, size / 4), Colors.white,
-        (size / 2).roundToDouble());
+    _pixel(
+      canvas,
+      hand - Offset(size / 4, size / 4),
+      Colors.white,
+      (size / 2).roundToDouble(),
+    );
     for (var i = 0; i < 4; i++) {
       final a = i * pi / 2 + k * 3;
       final r = (1 - k) * s * 0.35 + 6;
@@ -72,10 +76,11 @@ extension _FxMoves on _Fx {
       final p = Offset.lerp(hand, c, back)!;
       final size = i == 0 ? 8.0 : 6.0 - i * 0.7;
       _pixel(
-          canvas,
-          p - Offset(size / 2, size / 2),
-          i == 0 ? Colors.white : secondary.withValues(alpha: 1 - i * 0.15),
-          size.roundToDouble());
+        canvas,
+        p - Offset(size / 2, size / 2),
+        i == 0 ? Colors.white : secondary.withValues(alpha: 1 - i * 0.15),
+        size.roundToDouble(),
+      );
     }
   }
 
@@ -86,8 +91,12 @@ extension _FxMoves on _Fx {
     final r = s * 0.7 * _easeOut(k);
     for (var i = 0; i < 10; i++) {
       final a = i * 2 * pi / 10;
-      _pixel(canvas, c + Offset(cos(a), sin(a)) * r,
-          (i.isEven ? primary : secondary).withValues(alpha: 1 - k), 4);
+      _pixel(
+        canvas,
+        c + Offset(cos(a), sin(a)) * r,
+        (i.isEven ? primary : secondary).withValues(alpha: 1 - k),
+        4,
+      );
     }
   }
 
@@ -97,19 +106,24 @@ extension _FxMoves on _Fx {
     final k = _window(t, at, 0.5);
     if (k == null) return;
     canvas.drawOval(
-        Rect.fromCenter(
-            center: c + Offset(0, s * 0.45), width: s * 1.1, height: s * 0.28),
-        _fill(primary, 0.28 * (1 - k)));
+      Rect.fromCenter(
+        center: c + Offset(0, s * 0.45),
+        width: s * 1.1,
+        height: s * 0.28,
+      ),
+      _fill(primary, 0.28 * (1 - k)),
+    );
     for (var i = 0; i < 9; i++) {
       final q = p[i];
       final a = -pi / 2 + (q.dx * 1.1);
       final out = s * 0.6 * q.speed * _easeOut(min(1, k * 2));
       final fall = k * k * s * 0.9;
       _pixel(
-          canvas,
-          c + Offset(cos(a) * out, sin(a) * out * 0.7 + fall),
-          (i % 3 == 0 ? secondary : primary).withValues(alpha: 1 - k),
-          k < 0.5 ? 4 : 2);
+        canvas,
+        c + Offset(cos(a) * out, sin(a) * out * 0.7 + fall),
+        (i % 3 == 0 ? secondary : primary).withValues(alpha: 1 - k),
+        k < 0.5 ? 4 : 2,
+      );
     }
   }
 
@@ -123,10 +137,11 @@ extension _FxMoves on _Fx {
       final a = q.angle;
       final d = s * 0.55 * q.speed * _easeOut(k);
       _pixel(
-          canvas,
-          c + Offset(cos(a) * d, sin(a) * d),
-          (i.isEven ? Colors.white : secondary).withValues(alpha: 1 - k * 0.7),
-          k < 0.6 ? 4 : 2);
+        canvas,
+        c + Offset(cos(a) * d, sin(a) * d),
+        (i.isEven ? Colors.white : secondary).withValues(alpha: 1 - k * 0.7),
+        k < 0.6 ? 4 : 2,
+      );
     }
   }
 }

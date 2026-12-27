@@ -33,75 +33,88 @@ void main() {
     (const Size(320, 568), AppLanguage.fr, 1.3),
     (const Size(360, 740), AppLanguage.en, 1.0),
   ]) {
-    testWidgets('the die tile clears the hint: ${cfg.$1.width} ${cfg.$2.name}',
-        (tester) async {
-      await tester.runAsync(loadAppFonts);
-      mockTts();
-      final run = towerStart(
+    testWidgets(
+      'the die tile clears the hint: ${cfg.$1.width} ${cfg.$2.name}',
+      (tester) async {
+        await tester.runAsync(loadAppFonts);
+        mockTts();
+        final run = towerStart(
           seed: 5,
           raceId: 'human',
           professionId: 'warrior',
-          data: towerDataFromAssets());
-      SharedPreferences.setMockInitialValues({
-        towerRunPrefsKey: jsonEncode(run.toJson()),
-        'tutorial_enabled': false,
-      });
-      usePhone(tester, cfg.$1);
-      tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const ProviderScope(child: MyApp()));
-      Future<void> settle([int n = 8]) =>
-          settleRounds(tester, rounds: n, realMs: 40);
+          data: towerDataFromAssets(),
+        );
+        SharedPreferences.setMockInitialValues({
+          towerRunPrefsKey: jsonEncode(run.toJson()),
+          'tutorial_enabled': false,
+        });
+        usePhone(tester, cfg.$1);
+        tester.platformDispatcher.textScaleFactorTestValue = cfg.$3;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpWidget(const ProviderScope(child: MyApp()));
+        Future<void> settle([int n = 8]) =>
+            settleRounds(tester, rounds: n, realMs: 40);
 
-      await settle(10);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2));
-      await settle(6);
-      Future<void> tapKey(String k) async {
-        final f = find.byKey(Key(k));
-        await tester.ensureVisible(f.first);
-        await tester.pump();
-        await tester.tap(f.first);
         await settle(10);
-      }
-
-      await tapKey('menu_tower');
-      await tapKey('tower_continue');
-      await tapKey('tower_fight');
-      await settle(12);
-      // The foes' dice are thrown first (about 1.3 s, longer on a slow
-      // machine; each beat can be skipped by a tap): wait for the tag and
-      // the hint, tapping the tray or the skip layer while the turn plays,
-      // for a bounded time, so a slow runner does not fail the check.
-      final hintText = trFor(cfg.$2, 'roll_hint');
-      bool ready() => find.text(hintText).evaluate().isNotEmpty;
-      for (var i = 0; i < 40 && !ready(); i++) {
-        for (final k in ['foe_turn_skip', 'foe_dice_tray']) {
+        final c = ProviderScope.containerOf(
+          tester.element(find.byType(MaterialApp)),
+        );
+        await tester.runAsync(
+          () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2),
+        );
+        await settle(6);
+        Future<void> tapKey(String k) async {
           final f = find.byKey(Key(k));
-          if (f.evaluate().isNotEmpty) {
-            await tester.tap(f.first, warnIfMissed: false);
-            break;
-          }
+          await tester.ensureVisible(f.first);
+          await tester.pump();
+          await tester.tap(f.first);
+          await settle(10);
         }
-        await settle(2);
-      }
-      final hint = find.text(trFor(cfg.$2, 'roll_hint'));
-      expect(hint, findsOneWidget);
-      final h = tester.getRect(hint);
-      // Nor does any text of the die's own tile (its name, its face).
-      for (final label in tester.widgetList<Text>(find.descendant(
-          of: find.byWidgetPredicate((w) =>
-              w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>).value.startsWith('die_tile_')),
-          matching: find.byType(Text)))) {
-        if ((label.data ?? '').isEmpty) continue;
-        final r = tester.getRect(find.text(label.data!).first);
-        expect(r.overlaps(h), isFalse,
-            reason: '"${label.data}" $r overlaps the hint $h');
-      }
-      expect(tester.takeException(), isNull);
-    });
+
+        await tapKey('menu_tower');
+        await tapKey('tower_continue');
+        await tapKey('tower_fight');
+        await settle(12);
+        // The foes' dice are thrown first (about 1.3 s, longer on a slow
+        // machine; each beat can be skipped by a tap): wait for the tag and
+        // the hint, tapping the tray or the skip layer while the turn plays,
+        // for a bounded time, so a slow runner does not fail the check.
+        final hintText = trFor(cfg.$2, 'roll_hint');
+        bool ready() => find.text(hintText).evaluate().isNotEmpty;
+        for (var i = 0; i < 40 && !ready(); i++) {
+          for (final k in ['foe_turn_skip', 'foe_dice_tray']) {
+            final f = find.byKey(Key(k));
+            if (f.evaluate().isNotEmpty) {
+              await tester.tap(f.first, warnIfMissed: false);
+              break;
+            }
+          }
+          await settle(2);
+        }
+        final hint = find.text(trFor(cfg.$2, 'roll_hint'));
+        expect(hint, findsOneWidget);
+        final h = tester.getRect(hint);
+        // Nor does any text of the die's own tile (its name, its face).
+        for (final label in tester.widgetList<Text>(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (w) =>
+                  w.key is ValueKey<String> &&
+                  (w.key! as ValueKey<String>).value.startsWith('die_tile_'),
+            ),
+            matching: find.byType(Text),
+          ),
+        )) {
+          if ((label.data ?? '').isEmpty) continue;
+          final r = tester.getRect(find.text(label.data!).first);
+          expect(
+            r.overlaps(h),
+            isFalse,
+            reason: '"${label.data}" $r overlaps the hint $h',
+          );
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 }

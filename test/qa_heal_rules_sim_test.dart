@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/combat/context_rules.dart';
 import 'package:narrative_data_app/data/sim_combat.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -24,8 +25,11 @@ void main() {
   /// A level 1 cleric (Mending Light from the start), hurt, with no Heal
   /// face on its die (the spell is its only heal), against a foe too sturdy
   /// to fall. Returns what its spells healed and how many casts it made.
-  ({int healed, int casts}) fight(int seed, ContextRule? rule,
-      {required int maxRounds}) {
+  ({int healed, int casts}) fight(
+    int seed,
+    ContextRule? rule, {
+    required int maxRounds,
+  }) {
     final hero = towerFreshHero('human', 'cleric', const [], data)..potions = 0;
     hero.maxHealth = 3000;
     hero.currentHealth = 1200;
@@ -66,12 +70,14 @@ void main() {
     return healed / casts;
   }
 
-  test('the cleric heals with Mending Light in the simulator (guard is live)',
-      () {
-    final run = fight(1, null, maxRounds: 40);
-    expect(run.casts, greaterThan(0));
-    expect(run.healed, greaterThan(0));
-  });
+  test(
+    'the cleric heals with Mending Light in the simulator (guard is live)',
+    () {
+      final run = fight(1, null, maxRounds: 40);
+      expect(run.casts, greaterThan(0));
+      expect(run.healed, greaterThan(0));
+    },
+  );
 
   test('before round 6 a sanctified ground changes nothing', () {
     for (var seed = 1; seed <= 10; seed++) {
@@ -81,12 +87,18 @@ void main() {
     }
   });
 
-  test('after round 6 a cast of Mending Light heals less on sanctified ground',
-      () {
-    final plain = perCast(null, maxRounds: 40);
-    final holy = perCast(ContextRule.sanctified, maxRounds: 40);
-    expect(holy, lessThan(plain * 0.95),
-        reason: 'a cast heals $holy on sanctified ground and $plain on the '
-            'plain Tide: the ground\'s rule must weaken the cleric\'s spell');
-  });
+  test(
+    'after round 6 a cast of Mending Light heals less on sanctified ground',
+    () {
+      final plain = perCast(null, maxRounds: 40);
+      final holy = perCast(ContextRule.sanctified, maxRounds: 40);
+      expect(
+        holy,
+        lessThan(plain * 0.95),
+        reason:
+            'a cast heals $holy on sanctified ground and $plain on the '
+            'plain Tide: the ground\'s rule must weaken the cleric\'s spell',
+      );
+    },
+  );
 }

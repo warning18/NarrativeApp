@@ -8,6 +8,7 @@ import 'support/qa_cleric_watchfire.dart';
 
 void main() {
   testWidgets(
-      'Tower fight (detached session): each Mending Light builds the Watchfire',
-      (tester) => playClericCasts(tester, detached: true));
+    'Tower fight (detached session): each Mending Light builds the Watchfire',
+    (tester) => playClericCasts(tester, detached: true),
+  );
 }

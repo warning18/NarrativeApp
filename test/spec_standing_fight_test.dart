@@ -24,8 +24,11 @@ import 'support/mocks.dart';
 
 /// One round of a warrior holding [specIds], with [standings] with the
 /// clans, whose only face is an Attack, against a sturdy thug; then the log.
-Future<void> _playAttackRound(WidgetTester tester, List<String> specIds,
-    {Map<String, num> standings = const {}}) async {
+Future<void> _playAttackRound(
+  WidgetTester tester,
+  List<String> specIds, {
+  Map<String, num> standings = const {},
+}) async {
   mockTts();
   final dice = gamedata('dice.json');
   SharedPreferences.setMockInitialValues({
@@ -49,38 +52,50 @@ Future<void> _playAttackRound(WidgetTester tester, List<String> specIds,
   });
   usePhone(tester, const Size(600, 1600));
 
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['spec_test_die'],
-        'equippedDiceId': 'spec_test_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'specIds': specIds,
-        'politics': {'standings': standings},
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['spec_test_die'],
+            'equippedDiceId': 'spec_test_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'specIds': specIds,
+            'politics': {'standings': standings},
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
+  navigator.push(
+    MaterialPageRoute<bool>(
       builder: (_) => FightScreen(
-            enemyId: 'slum_thug',
-            enemy: thug,
-            modifiers: const EncounterModifiers(
-                forcedCondition: BattlefieldCondition.highGround,
-                forcedGoal: FightGoal.slay),
-          )));
+        enemyId: 'slum_thug',
+        enemy: thug,
+        modifiers: const EncounterModifiers(
+          forcedCondition: BattlefieldCondition.highGround,
+          forcedGoal: FightGoal.slay,
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -94,8 +109,9 @@ Future<void> _playAttackRound(WidgetTester tester, List<String> specIds,
 }
 
 void main() {
-  testWidgets('a Hostile clan halves the specialisation it gave',
-      (tester) async {
+  testWidgets('a Hostile clan halves the specialisation it gave', (
+    tester,
+  ) async {
     await _playAttackRound(tester, ['berserker'], standings: {'crows': -40});
     expect(inLog('plays only every other round'), findsWidgets);
     // The first round is an odd one: the Pain strike still plays.

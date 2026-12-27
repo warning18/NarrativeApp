@@ -26,6 +26,7 @@ import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Future<Map<String, dynamic>> _loadJson(String path) async {
@@ -58,8 +59,10 @@ double _winRate(
   final maxHealth = 24 + 4 * (level - 1);
   final baseDamage = ((13 + 3 * (level - 1)) / 5).round();
   final baseArmor = ((3 + 2 * (level - 1)) / 5).ceil();
-  final enemyMaxHealth =
-      scaledMaxHealth((enemy['maxHealth'] as num).toInt(), level);
+  final enemyMaxHealth = scaledMaxHealth(
+    (enemy['maxHealth'] as num).toInt(),
+    level,
+  );
   final enemyDamage = scaledDamage((enemy['damage'] as num).toInt(), level);
 
   for (var t = 0; t < trials; t++) {
@@ -133,23 +136,24 @@ void main() {
 
     for (final (enemyId, level, minRate, maxRate) in cases) {
       test(
-          '$enemyId at level $level lands between '
-          '${(minRate * 100).round()}% and ${(maxRate * 100).round()}% win rate',
-          () {
-        final enemy = enemies[enemyId] as Map<String, dynamic>;
-        final rate = _winRate(enemy, skills, starterFaces, level);
-        expect(
-          rate,
-          allOf(greaterThanOrEqualTo(minRate), lessThanOrEqualTo(maxRate)),
-          reason: 'win rate was ${(rate * 100).toStringAsFixed(1)}% -- either '
-              'a regression toward the old unwinnable stats, or an '
-              'over-correction that makes the fight trivial',
-        );
-      });
+        '$enemyId at level $level lands between '
+        '${(minRate * 100).round()}% and ${(maxRate * 100).round()}% win rate',
+        () {
+          final enemy = enemies[enemyId] as Map<String, dynamic>;
+          final rate = _winRate(enemy, skills, starterFaces, level);
+          expect(
+            rate,
+            allOf(greaterThanOrEqualTo(minRate), lessThanOrEqualTo(maxRate)),
+            reason:
+                'win rate was ${(rate * 100).toStringAsFixed(1)}% -- either '
+                'a regression toward the old unwinnable stats, or an '
+                'over-correction that makes the fight trivial',
+          );
+        },
+      );
     }
 
-    test(
-        'void_manifestation win rate rises with player level '
+    test('void_manifestation win rate rises with player level '
         '(grinding is a real way past the climax)', () {
       final enemy = enemies['void_manifestation'] as Map<String, dynamic>;
       final rateAtFour = _winRate(enemy, skills, starterFaces, 4);
@@ -195,8 +199,9 @@ void main() {
       Map<String, dynamic> table(String name) =>
           jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
               as Map<String, dynamic>;
-      final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-          as Map<String, dynamic>;
+      final raw = jsonDecode(
+        File(StoryRepository.assetPath).readAsStringSync(),
+      ) as Map<String, dynamic>;
       final story = StoryData({
         for (final e in raw.entries)
           e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -211,22 +216,24 @@ void main() {
         SimStrategy.favorEvil,
         SimStrategy.maximizeGold,
       ];
-      final runs = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: table('game_config'),
-          plan: [
-            for (var i = 0; i < 400; i++)
-              (
-                strategy: goals[i % goals.length],
-                raceId: null,
-                professionId:
-                    professions[(i ~/ goals.length) % professions.length],
-              ),
-          ],
-          seed: 7,
-          // The nemeses' champions are met on the same walk (the champions'
-          // curve below), so one run measures both.
-          championFights: true);
+      final runs = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: table('game_config'),
+        plan: [
+          for (var i = 0; i < 400; i++)
+            (
+              strategy: goals[i % goals.length],
+              raceId: null,
+              professionId:
+                  professions[(i ~/ goals.length) % professions.length],
+            ),
+        ],
+        seed: 7,
+        // The nemeses' champions are met on the same walk (the champions'
+        // curve below), so one run measures both.
+        championFights: true,
+      );
       tally = {};
       for (final run in runs) {
         for (final MapEntry(key: boss, value: (chapter, _))
@@ -260,8 +267,9 @@ void main() {
           }
         }
         if (runFought > 0) {
-          (perRun[run.professionId] ??= [])
-              .add(100 * (1 - runLost / runFought));
+          (perRun[run.professionId] ??= []).add(
+            100 * (1 - runLost / runFought),
+          );
         }
         for (final chapter in run.enemiesByChapter.values) {
           for (final MapEntry(key: id, value: enemy) in chapter.entries) {
@@ -285,8 +293,7 @@ void main() {
 
     for (final MapEntry(key: boss, value: (chapter, target))
         in targets.entries) {
-      test(
-          '$boss (chapter $chapter) is won about ${(target * 100).round()}% '
+      test('$boss (chapter $chapter) is won about ${(target * 100).round()}% '
           'of the time', () {
         final (fought, lost) = tally[boss] ?? (0, 0);
         // A claimant is met only in the runs that backed its claim, and
@@ -295,8 +302,11 @@ void main() {
         final least = boss.startsWith('claimant_') ? 30 : 40;
         expect(fought, greaterThanOrEqualTo(least), reason: 'too few met');
         final rate = (fought - lost) / fought;
-        expect(rate, closeTo(target, _band(target, fought)),
-            reason: 'won ${(rate * 100).toStringAsFixed(1)}% of $fought');
+        expect(
+          rate,
+          closeTo(target, _band(target, fought)),
+          reason: 'won ${(rate * 100).toStringAsFixed(1)}% of $fought',
+        );
       });
     }
 
@@ -310,11 +320,10 @@ void main() {
         allLost += l;
       }
       final rate = all == 0 ? 0.0 : (all - allLost) / all;
-      debugPrint('champions: ${(100 * rate).toStringAsFixed(1)}% of $all '
-          '(${[
-        for (final e in champions.entries)
-          '${e.key} ${e.value.$1 - e.value.$2}/${e.value.$1}'
-      ].join(', ')})');
+      debugPrint(
+        'champions: ${(100 * rate).toStringAsFixed(1)}% of $all '
+        '(${[for (final e in champions.entries) '${e.key} ${e.value.$1 - e.value.$2}/${e.value.$1}'].join(', ')})',
+      );
       expect(all, greaterThanOrEqualTo(40), reason: 'too few met');
       expect(rate, closeTo(0.5, 0.12));
     });
@@ -336,12 +345,14 @@ void main() {
       }
       expect(fought, greaterThanOrEqualTo(300), reason: 'too few met');
       final rate = (fought - lost) / fought;
-      expect(rate, closeTo(0.40, 0.12),
-          reason: 'won ${(rate * 100).toStringAsFixed(1)}% of $fought');
+      expect(
+        rate,
+        closeTo(0.40, 0.12),
+        reason: 'won ${(rate * 100).toStringAsFixed(1)}% of $fought',
+      );
     });
 
-    test(
-        'the bosses are won about half the time on average, early ones '
+    test('the bosses are won about half the time on average, early ones '
         'more often than late ones', () {
       double rate(String boss) {
         final (fought, lost) = tally[boss]!;
@@ -364,29 +375,42 @@ void main() {
     // training_paths.json, bonusMaxHealth and the base numbers in
     // professions.json, and the specialisations.
     test(
-        'the five professions win within ${_spreadLimit.round()} points of each other',
-        () {
-      final summary = [
-        for (final e in professionWin.entries)
-          '${e.key} ${e.value.toStringAsFixed(1)}%',
-      ].join(', ');
-      debugPrint('encounter win by profession: $summary');
-      final best =
-          professionWin.entries.reduce((a, b) => a.value >= b.value ? a : b);
-      final worst =
-          professionWin.entries.reduce((a, b) => a.value <= b.value ? a : b);
-      final spread = best.value - worst.value;
-      final noise = 2 *
-          sqrt(pow(professionError[best.key]!, 2) +
-              pow(professionError[worst.key]!, 2));
-      expect(spread, lessThanOrEqualTo(_spreadLimit + noise),
-          reason: 'the professions are $spread points apart, allowed '
-              '$_spreadLimit + ${noise.toStringAsFixed(1)} ($summary)');
-      for (final e in professionWin.entries) {
-        expect(e.value, greaterThanOrEqualTo(60),
-            reason: '${e.key} wins ${e.value.toStringAsFixed(1)}% ($summary)');
-      }
-    });
+      'the five professions win within ${_spreadLimit.round()} points of each other',
+      () {
+        final summary = [
+          for (final e in professionWin.entries)
+            '${e.key} ${e.value.toStringAsFixed(1)}%',
+        ].join(', ');
+        debugPrint('encounter win by profession: $summary');
+        final best = professionWin.entries.reduce(
+          (a, b) => a.value >= b.value ? a : b,
+        );
+        final worst = professionWin.entries.reduce(
+          (a, b) => a.value <= b.value ? a : b,
+        );
+        final spread = best.value - worst.value;
+        final noise =
+            2 *
+            sqrt(
+              pow(professionError[best.key]!, 2) +
+                  pow(professionError[worst.key]!, 2),
+            );
+        expect(
+          spread,
+          lessThanOrEqualTo(_spreadLimit + noise),
+          reason:
+              'the professions are $spread points apart, allowed '
+              '$_spreadLimit + ${noise.toStringAsFixed(1)} ($summary)',
+        );
+        for (final e in professionWin.entries) {
+          expect(
+            e.value,
+            greaterThanOrEqualTo(60),
+            reason: '${e.key} wins ${e.value.toStringAsFixed(1)}% ($summary)',
+          );
+        }
+      },
+    );
   });
 }
 
@@ -409,7 +433,8 @@ const double _spreadLimit = 8;
 double _standardError(List<double> rates) {
   if (rates.length < 2) return 0;
   final mean = rates.reduce((a, b) => a + b) / rates.length;
-  final variance = rates.map((r) => pow(r - mean, 2)).reduce((a, b) => a + b) /
+  final variance =
+      rates.map((r) => pow(r - mean, 2)).reduce((a, b) => a + b) /
       (rates.length - 1);
   return sqrt(variance / rates.length);
 }

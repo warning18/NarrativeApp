@@ -24,15 +24,15 @@ const List<String> abilityRadarOrder = [
 
 /// The l10n key of an ability's short name.
 String abilityAbbrevKey(String ability) => switch (ability) {
-      'strength' => 'str_abbrev',
-      'dexterity' => 'dex_abbrev',
-      'constitution' => 'con_abbrev',
-      'intelligence' => 'int_abbrev',
-      'wisdom' => 'wis_abbrev',
-      'perception' => 'per_abbrev',
-      'luck' => 'luck_abbrev',
-      _ => 'cha_abbrev',
-    };
+  'strength' => 'str_abbrev',
+  'dexterity' => 'dex_abbrev',
+  'constitution' => 'con_abbrev',
+  'intelligence' => 'int_abbrev',
+  'wisdom' => 'wis_abbrev',
+  'perception' => 'per_abbrev',
+  'luck' => 'luck_abbrev',
+  _ => 'cha_abbrev',
+};
 
 /// A shape's colour for the abilities, the change colours, and a quiet one
 /// for what a shape is compared with.
@@ -94,7 +94,7 @@ class AbilityRadar extends StatelessWidget {
     final shown = inked && color == radarGold ? inkPaper : color;
 
     final now = [
-      for (final k in abilityRadarOrder) (values[k] ?? 0).toDouble()
+      for (final k in abilityRadarOrder) (values[k] ?? 0).toDouble(),
     ];
     final was = before == null
         ? null
@@ -103,10 +103,13 @@ class AbilityRadar extends StatelessWidget {
         ? null
         : [
             for (final k in abilityRadarOrder)
-              (preview![k] ?? values[k] ?? 0).toDouble()
+              (preview![k] ?? values[k] ?? 0).toDouble(),
           ];
-    final highest =
-        [...now, ...?was, ...?after].fold(0.0, (m, v) => v > m ? v : m);
+    final highest = [
+      ...now,
+      ...?was,
+      ...?after,
+    ].fold(0.0, (m, v) => v > m ? v : m);
     final max = chartScaleFor(highest.ceil(), floor: 6, step: 3);
     final axes = [
       for (final (i, k) in abilityRadarOrder.indexed)
@@ -123,8 +126,8 @@ class AbilityRadar extends StatelessWidget {
             sub: picked
                 ? '+${(after[i] - now[i]).round()}'
                 : was != null && now[i] != was[i]
-                    ? '${now[i] > was[i] ? '+' : '-'}${(now[i] - was[i]).abs().round()}'
-                    : null,
+                ? '${now[i] > was[i] ? '+' : '-'}${(now[i] - was[i]).abs().round()}'
+                : null,
             subColor: !picked && was != null && now[i] < was[i]
                 ? radarLess
                 : radarMore,
@@ -133,61 +136,67 @@ class AbilityRadar extends StatelessWidget {
         }(),
     ];
     Widget legend(Color c, String label, {bool dashed = false}) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 18,
-              height: 0,
-              decoration: BoxDecoration(
-                  border: Border(
-                      top: BorderSide(
-                          color: c,
-                          width: dashed ? 2 : 3,
-                          style:
-                              dashed ? BorderStyle.solid : BorderStyle.solid))),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 18,
+          height: 0,
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(
+                color: c,
+                width: dashed ? 2 : 3,
+                style: dashed ? BorderStyle.solid : BorderStyle.solid,
+              ),
             ),
-            const SizedBox(width: 6),
-            Text(label,
-                style: theme.textTheme.labelMedium
-                    ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.8))),
-          ],
-        );
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: scheme.onSurface.withValues(alpha: 0.8),
+          ),
+        ),
+      ],
+    );
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     Widget chart(double grown) => RadarChart(
-          compact: compact,
-          size: size,
-          max: max,
-          axes: axes,
-          layers: [
-            if (was != null)
-              RadarLayer(
-                  values: was,
-                  color: _radarCompare,
-                  fill: 0,
-                  dashed: true,
-                  width: 2),
-            // The pick's shape under the current one, wider: the current
-            // outline stays whole over it, and the pick shows where it goes
-            // past it.
-            if (after != null)
-              RadarLayer(
-                values: [
-                  for (var i = 0; i < now.length; i++)
-                    now[i] + (after[i] - now[i]) * grown
-                ],
-                color: radarMore,
-                fill: 0.2,
-                width: 5,
-                dots: false,
-              ),
-            RadarLayer(values: now, color: shown),
-          ],
-          semanticsLabel: [
-            for (final (i, k) in abilityRadarOrder.indexed)
-              '${t('${k}_label')} ${now[i].round()}'
-                  '${after != null && after[i] != now[i] ? ' → ${after[i].round()}' : ''}',
-          ].join(', '),
-        );
+      compact: compact,
+      size: size,
+      max: max,
+      axes: axes,
+      layers: [
+        if (was != null)
+          RadarLayer(
+            values: was,
+            color: _radarCompare,
+            fill: 0,
+            dashed: true,
+            width: 2,
+          ),
+        // The pick's shape under the current one, wider: the current
+        // outline stays whole over it, and the pick shows where it goes
+        // past it.
+        if (after != null)
+          RadarLayer(
+            values: [
+              for (var i = 0; i < now.length; i++)
+                now[i] + (after[i] - now[i]) * grown,
+            ],
+            color: radarMore,
+            fill: 0.2,
+            width: 5,
+            dots: false,
+          ),
+        RadarLayer(values: now, color: shown),
+      ],
+      semanticsLabel: [
+        for (final (i, k) in abilityRadarOrder.indexed)
+          '${t('${k}_label')} ${now[i].round()}'
+              '${after != null && after[i] != now[i] ? ' → ${after[i].round()}' : ''}',
+      ].join(', '),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -238,10 +247,11 @@ class _ElementsCardState extends State<ElementsCard> {
 
   /// An element's name for a chart's corner: the long one (Lightning) as
   /// its short form.
-  String _name(String element) => (element == 'Electricity'
-          ? widget.t('element_short_electricity')
-          : widget.t('element_name_${element.toLowerCase()}'))
-      .toUpperCase();
+  String _name(String element) =>
+      (element == 'Electricity'
+              ? widget.t('element_short_electricity')
+              : widget.t('element_name_${element.toLowerCase()}'))
+          .toUpperCase();
 
   @override
   Widget build(BuildContext context) {
@@ -254,11 +264,14 @@ class _ElementsCardState extends State<ElementsCard> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: p.isEmpty
-            ? Text(t('elements_empty'),
+            ? Text(
+                t('elements_empty'),
                 key: const Key('elements_empty'),
                 style: theme.textTheme.bodyLarge?.copyWith(
-                    fontSize: 16,
-                    color: scheme.onSurface.withValues(alpha: 0.8)))
+                  fontSize: 16,
+                  color: scheme.onSurface.withValues(alpha: 0.8),
+                ),
+              )
             : Column(
                 children: [
                   SegmentedButton<int>(
@@ -266,13 +279,21 @@ class _ElementsCardState extends State<ElementsCard> {
                     showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
-                          value: 0, label: Text(t('elements_view_radar'))),
+                        value: 0,
+                        label: Text(t('elements_view_radar')),
+                      ),
                       ButtonSegment(
-                          value: 1, label: Text(t('elements_view_split'))),
+                        value: 1,
+                        label: Text(t('elements_view_split')),
+                      ),
                       ButtonSegment(
-                          value: 2, label: Text(t('elements_view_rose'))),
+                        value: 2,
+                        label: Text(t('elements_view_rose')),
+                      ),
                       ButtonSegment(
-                          value: 3, label: Text(t('elements_view_rows'))),
+                        value: 3,
+                        label: Text(t('elements_view_rows')),
+                      ),
                     ],
                     selected: {_view},
                     onSelectionChanged: (s) => setState(() => _view = s.first),
@@ -286,25 +307,33 @@ class _ElementsCardState extends State<ElementsCard> {
   }
 
   Widget _legend(ThemeData theme, ColorScheme scheme) => Wrap(
-        spacing: 18,
-        children: [
-          for (final (c, key) in [
-            (_damage, 'elements_damage'),
-            (_resist, 'elements_resist'),
-          ])
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                  width: 18,
-                  height: 0,
-                  decoration: BoxDecoration(
-                      border: Border(top: BorderSide(color: c, width: 3)))),
-              const SizedBox(width: 6),
-              Text(widget.t(key),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurface.withValues(alpha: 0.8))),
-            ]),
-        ],
-      );
+    spacing: 18,
+    children: [
+      for (final (c, key) in [
+        (_damage, 'elements_damage'),
+        (_resist, 'elements_resist'),
+      ])
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 18,
+              height: 0,
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c, width: 3)),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              widget.t(key),
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: scheme.onSurface.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
 
   Widget _chart(BuildContext context) {
     final theme = Theme.of(context);
@@ -315,11 +344,11 @@ class _ElementsCardState extends State<ElementsCard> {
     final res = p.resistInOrder();
     Color colorOf(String e) => Color(paletteForElement(e).primary);
     String semantic() => [
-          for (final e in elementChartOrder)
-            '${widget.t('element_name_${e.toLowerCase()}')} '
-                '${p.damage[e]} ${widget.t('elements_damage')}, '
-                '${p.resist[e]} ${widget.t('elements_resist')}',
-        ].join('; ');
+      for (final e in elementChartOrder)
+        '${widget.t('element_name_${e.toLowerCase()}')} '
+            '${p.damage[e]} ${widget.t('elements_damage')}, '
+            '${p.resist[e]} ${widget.t('elements_resist')}',
+    ].join('; ');
     switch (_view) {
       case 0:
         return Column(
@@ -333,17 +362,19 @@ class _ElementsCardState extends State<ElementsCard> {
               axes: [
                 for (final e in elementChartOrder)
                   RadarAxis(
-                      label: _name(e),
-                      color: colorOf(e),
-                      value: '${p.damage[e]}/${p.resist[e]}'),
+                    label: _name(e),
+                    color: colorOf(e),
+                    value: '${p.damage[e]}/${p.resist[e]}',
+                  ),
               ],
               layers: [
                 RadarLayer(
-                    values: res,
-                    color: _resist,
-                    fill: 0.18,
-                    dashed: true,
-                    width: 2),
+                  values: res,
+                  color: _resist,
+                  fill: 0.18,
+                  dashed: true,
+                  width: 2,
+                ),
                 RadarLayer(values: dmg, color: _damage, fill: 0.28),
               ],
             ),
@@ -358,8 +389,10 @@ class _ElementsCardState extends State<ElementsCard> {
               (dmg, _damage, 'elements_damage'),
               (res, _resist, 'elements_resist'),
             ]) ...[
-              Text(widget.t(key).toUpperCase(),
-                  style: theme.textTheme.labelMedium?.copyWith(color: color)),
+              Text(
+                widget.t(key).toUpperCase(),
+                style: theme.textTheme.labelMedium?.copyWith(color: color),
+              ),
               RadarChart(
                 size: 300,
                 max: max,
@@ -367,12 +400,13 @@ class _ElementsCardState extends State<ElementsCard> {
                 axes: [
                   for (final (i, e) in elementChartOrder.indexed)
                     RadarAxis(
-                        label: _name(e),
-                        color: colorOf(e),
-                        value: '${values[i].round()}'),
+                      label: _name(e),
+                      color: colorOf(e),
+                      value: '${values[i].round()}',
+                    ),
                 ],
                 layers: [
-                  RadarLayer(values: values, color: color, fill: 0.3, width: 2)
+                  RadarLayer(values: values, color: color, fill: 0.3, width: 2),
                 ],
               ),
             ],
@@ -392,9 +426,10 @@ class _ElementsCardState extends State<ElementsCard> {
               axes: [
                 for (final e in elementChartOrder)
                   RadarAxis(
-                      label: _name(e),
-                      color: colorOf(e),
-                      value: '${p.damage[e]}/${p.resist[e]}'),
+                    label: _name(e),
+                    color: colorOf(e),
+                    value: '${p.damage[e]}/${p.resist[e]}',
+                  ),
               ],
             ),
             _legend(theme, scheme),
@@ -410,16 +445,22 @@ class _ElementsCardState extends State<ElementsCard> {
                 child: Row(
                   children: [
                     Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                            shape: BoxShape.circle, color: colorOf(e))),
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: colorOf(e),
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     SizedBox(
                       width: 92,
-                      child: Text(widget.t('element_name_${e.toLowerCase()}'),
-                          style: theme.textTheme.bodyLarge
-                              ?.copyWith(fontSize: 16)),
+                      child: Text(
+                        widget.t('element_name_${e.toLowerCase()}'),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
                     ),
                     Expanded(
                       child: Column(
@@ -432,10 +473,13 @@ class _ElementsCardState extends State<ElementsCard> {
                     ),
                     SizedBox(
                       width: 72,
-                      child: Text('${p.damage[e]} / ${p.resist[e]}',
-                          textAlign: TextAlign.end,
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(color: scheme.onSurface)),
+                      child: Text(
+                        '${p.damage[e]} / ${p.resist[e]}',
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: scheme.onSurface,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -448,12 +492,12 @@ class _ElementsCardState extends State<ElementsCard> {
   }
 
   Widget _bar(double share, Color color, ColorScheme scheme) => ClipRRect(
-        borderRadius: BorderRadius.circular(3),
-        child: LinearProgressIndicator(
-          value: share.clamp(0.0, 1.0),
-          minHeight: 6,
-          color: color,
-          backgroundColor: scheme.surfaceContainerHighest,
-        ),
-      );
+    borderRadius: BorderRadius.circular(3),
+    child: LinearProgressIndicator(
+      value: share.clamp(0.0, 1.0),
+      minHeight: 6,
+      color: color,
+      backgroundColor: scheme.surfaceContainerHighest,
+    ),
+  );
 }

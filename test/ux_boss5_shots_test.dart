@@ -27,17 +27,24 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5,
-    int? floor,
-    int events = 0,
-    double width = 412,
-    bool stopAtFloor = false}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  double width = 412,
+  bool stopAtFloor = false,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -45,7 +52,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   });
   usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -60,7 +71,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -91,21 +103,32 @@ void main() {
     ('inquisition_penitent', 25, 6),
   ]) {
     for (final stop in [true, false]) {
-      testWidgets('$id ${stop ? 'floor screen' : 'fight'}', skip: shots == null,
-          (tester) async {
-        final key = GlobalKey();
-        await _bootFight(tester, key,
-            floor: floor, seed: seed, width: 412, stopAtFloor: stop);
-        await tester.runAsync(() async {
-          final render =
-              key.currentContext!.findRenderObject() as RenderRepaintBoundary;
-          final image = await render.toImage(pixelRatio: 2);
-          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$shots/boss5-$id-${stop ? 'floor' : 'fight'}.png')
-            ..createSync(recursive: true)
-            ..writeAsBytesSync(bytes!.buffer.asUint8List());
-        });
-      });
+      testWidgets(
+        '$id ${stop ? 'floor screen' : 'fight'}',
+        skip: shots == null,
+        (tester) async {
+          final key = GlobalKey();
+          await _bootFight(
+            tester,
+            key,
+            floor: floor,
+            seed: seed,
+            width: 412,
+            stopAtFloor: stop,
+          );
+          await tester.runAsync(() async {
+            final render =
+                key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+            final image = await render.toImage(pixelRatio: 2);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
+            File('$shots/boss5-$id-${stop ? 'floor' : 'fight'}.png')
+              ..createSync(recursive: true)
+              ..writeAsBytesSync(bytes!.buffer.asUint8List());
+          });
+        },
+      );
     }
   }
 }

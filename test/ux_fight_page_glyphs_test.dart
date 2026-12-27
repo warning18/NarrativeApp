@@ -8,8 +8,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 Set<int> _absent() {
-  final j = jsonDecode(File('assets/fonts/GLYPHS.json').readAsStringSync())
-      as Map<String, dynamic>;
+  final j = jsonDecode(
+    File('assets/fonts/GLYPHS.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final list = j['PixelifySans-Regular.ttf']['absent_in_source'] as List;
   return {for (final h in list) int.parse(h as String, radix: 16)};
 }

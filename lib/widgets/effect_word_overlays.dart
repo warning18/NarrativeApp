@@ -12,11 +12,11 @@ import 'effect_word.dart' show EffectWordKind;
 
 /// The strip behind a word of [kind], or null when the word has none.
 String? effectOverlayStrip(EffectWordKind kind) => switch (kind) {
-      EffectWordKind.burn => 'fx_element_fire',
-      EffectWordKind.shocked => 'fx_element_shock',
-      EffectWordKind.frozen => 'fx_element_frost',
-      _ => null,
-    };
+  EffectWordKind.burn => 'fx_element_fire',
+  EffectWordKind.shocked => 'fx_element_shock',
+  EffectWordKind.frozen => 'fx_element_frost',
+  _ => null,
+};
 
 /// How wide a frame draws against the letters' width: the word fills the
 /// empty middle of the frame (a little under half of it).
@@ -56,7 +56,8 @@ class EffectOverlays {
       try {
         final data = await rootBundle.load('assets/visuals/pixel_fx/$name.png');
         final codec = await ui.instantiateImageCodec(
-            data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes));
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+        );
         final frame = await codec.getNextFrame();
         _images[name] = frame.image;
       } catch (_) {

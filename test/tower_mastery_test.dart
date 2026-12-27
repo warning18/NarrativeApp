@@ -21,11 +21,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(String calling, {int points = 0}) => towerStart(
-      seed: 3,
-      raceId: 'human',
-      professionId: calling,
-      masteryPoints: points,
-      data: data);
+    seed: 3,
+    raceId: 'human',
+    professionId: calling,
+    masteryPoints: points,
+    data: data,
+  );
 
   tearDown(() => towerMasteryOverride = null);
 
@@ -46,12 +47,12 @@ void main() {
     expect(towerMasteryPointsOf(won), 30 + 3 * 2 + 2 * 5 + 10);
     // Heat 2: each boss beaten (10, 20, the top) +2.
     final hot = towerStart(
-            seed: 3,
-            raceId: 'human',
-            professionId: 'warrior',
-            heat: 2,
-            data: data)
-        .copyWith(floor: towerTop, status: TowerStatus.won);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      heat: 2,
+      data: data,
+    ).copyWith(floor: towerTop, status: TowerStatus.won);
     expect(towerMasteryPointsOf(hot), towerMasteryPointsOf(won) + 3 * 2);
   });
 
@@ -72,7 +73,8 @@ void main() {
     expect(after.masteryOf('mage'), 2 * 19);
     expect(after.masteryOf('warrior'), 0);
     final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+    );
     expect(back.mastery, {'mage': 38});
     // A climb going on adds nothing.
     expect(const TowerProgress().afterRun(start('mage')).mastery, isEmpty);
@@ -95,7 +97,8 @@ void main() {
     expect(TowerProgress.fromJson(const {'marks': 3}).mastery, isEmpty);
     // Once saved with mastery, never seeded again.
     final saved = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(old.toJson())) as Map<String, dynamic>,
+    );
     expect(saved.mastery, old.mastery);
     final read = TowerProgress.fromJson({
       ...old.toJson(),
@@ -118,17 +121,23 @@ void main() {
       final baseNames = [for (final f in base) f['faceName']]..sort();
       expect(names, isNot(baseNames), reason: spec.id);
       expect(dieDisplayName(spec.id), trFor(AppLanguage.en, spec.nameKey));
-      expect(dieDisplayName(spec.id, language: AppLanguage.fr),
-          trFor(AppLanguage.fr, spec.nameKey));
+      expect(
+        dieDisplayName(spec.id, language: AppLanguage.fr),
+        trFor(AppLanguage.fr, spec.nameKey),
+      );
       expect(dieDisplayName(spec.id), isNot(spec.nameKey));
       expect(hasStringKey(spec.lineKey), isTrue, reason: spec.lineKey);
       // Earned, never drawn as a reward.
       expect(towerExcludedDice, contains(spec.id));
       expect(
-          towerStart(
-                  seed: 1, raceId: 'human', professionId: calling, data: data)
-              .dieChoice,
-          isNot(spec.id));
+        towerStart(
+          seed: 1,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+        ).dieChoice,
+        isNot(spec.id),
+      );
     }
   });
 
@@ -145,48 +154,57 @@ void main() {
     // The calling's own die still in play.
     expect(hero.diceId, isNot('warrior_mastery_die'));
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.masteryDie, run.masteryDie);
-    expect(towerHeroOf(back, data).ownedDice.keys,
-        contains('warrior_mastery_die'));
+    expect(
+      towerHeroOf(back, data).ownedDice.keys,
+      contains('warrior_mastery_die'),
+    );
     // Under rank 2: none.
     expect(start('warrior', points: 30).masteryDie, isEmpty);
     // A climb without the trial writes neither field.
     towerMasteryOverride = false;
     final plain = start('warrior').toJson();
-    expect(plain.containsKey('mastery') || plain.containsKey('masteryDie'),
-        isFalse);
+    expect(
+      plain.containsKey('mastery') || plain.containsKey('masteryDie'),
+      isFalse,
+    );
   });
 
-  test('the clans\' favour: sworn, gifts, bosses while sworn, the Tally-Clerk',
-      () {
-    final sworn = towerStart(
+  test(
+    'the clans\' favour: sworn, gifts, bosses while sworn, the Tally-Clerk',
+    () {
+      final sworn = towerStart(
         seed: 3,
         raceId: 'human',
         professionId: 'warrior',
         clanId: 'mire',
-        data: data);
-    final dead = sworn.copyWith(
-      floor: 13,
-      status: TowerStatus.dead,
-      taken: {
-        ...sworn.taken,
-        2: const TowerReward(TowerRewardKind.skill, id: 'x', clan: 'vigil'),
-      },
-      bargains: {7: 2},
-    );
-    expect(towerFavourOf(dead), {
-      'mire': towerFavourSworn + towerFavourSwornPerBoss,
-      'vigil': towerFavourPerGift,
-      'dominion': towerFavourPerBargain,
-    });
-    expect(towerFavourOf(sworn), isEmpty);
-    final after = const TowerProgress().afterRun(dead);
-    expect(after.favour, towerFavourOf(dead));
-    final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
-    expect(back.favour, after.favour);
-  });
+        data: data,
+      );
+      final dead = sworn.copyWith(
+        floor: 13,
+        status: TowerStatus.dead,
+        taken: {
+          ...sworn.taken,
+          2: const TowerReward(TowerRewardKind.skill, id: 'x', clan: 'vigil'),
+        },
+        bargains: {7: 2},
+      );
+      expect(towerFavourOf(dead), {
+        'mire': towerFavourSworn + towerFavourSwornPerBoss,
+        'vigil': towerFavourPerGift,
+        'dominion': towerFavourPerBargain,
+      });
+      expect(towerFavourOf(sworn), isEmpty);
+      final after = const TowerProgress().afterRun(dead);
+      expect(after.favour, towerFavourOf(dead));
+      final back = TowerProgress.fromJson(
+        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.favour, after.favour);
+    },
+  );
 
   test('every rank title and the Settings words, in English and French', () {
     for (final calling in towerMasteryDice.keys) {

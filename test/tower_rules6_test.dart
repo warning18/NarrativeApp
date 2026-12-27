@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -22,22 +23,23 @@ void main() {
   final unlocks = towerAllUnlocked.unlocksOwned;
   const callings = ['warrior', 'mage', 'rogue', 'cleric', 'ranger'];
 
-  TowerRun start(
-          {int seed = 7,
-          int rules = 6,
-          int heat = 0,
-          int unlocksOwned = 0,
-          String raceId = 'human',
-          String professionId = 'warrior'}) =>
-      towerStart(
-          seed: seed,
-          raceId: raceId,
-          professionId: professionId,
-          unlocksOwned: unlocksOwned,
-          events: towerEventsLive,
-          heat: heat,
-          rules: rules,
-          data: data);
+  TowerRun start({
+    int seed = 7,
+    int rules = 6,
+    int heat = 0,
+    int unlocksOwned = 0,
+    String raceId = 'human',
+    String professionId = 'warrior',
+  }) => towerStart(
+    seed: seed,
+    raceId: raceId,
+    professionId: professionId,
+    unlocksOwned: unlocksOwned,
+    events: towerEventsLive,
+    heat: heat,
+    rules: rules,
+    data: data,
+  );
 
   test('a climb begun on rules 6 stays on rules 6 (rules 8 is live)', () {
     expect(towerRulesLive, 33);
@@ -68,14 +70,19 @@ void main() {
       };
       for (final race in six.keys) {
         for (final p in callings) {
-          final share = towerSurvivalHealthPerUnlockScale *
+          final share =
+              towerSurvivalHealthPerUnlockScale *
               (towerSurvivalProfessionHealthPerUnlock[p] ?? 1.0);
-          expect(towerHealthPerUnlockFor(race, p, rules: 6),
-              closeTo(six[race]! * share, 1e-12),
-              reason: '$race $p');
-          expect(towerHealthPerUnlockFor(race, p, rules: 5),
-              closeTo(five[race]! * share, 1e-12),
-              reason: '$race $p');
+          expect(
+            towerHealthPerUnlockFor(race, p, rules: 6),
+            closeTo(six[race]! * share, 1e-12),
+            reason: '$race $p',
+          );
+          expect(
+            towerHealthPerUnlockFor(race, p, rules: 5),
+            closeTo(five[race]! * share, 1e-12),
+            reason: '$race $p',
+          );
           // Rules 1 and 2 keep the flat trim.
           expect(towerHealthPerUnlockFor(race, p, rules: 2), five[race]);
         }
@@ -86,21 +93,38 @@ void main() {
       for (final race in ['elf', 'dwarf', 'human', 'orc', 'voidkin']) {
         final bare = towerFreshHero(race, 'warrior', const [], data);
         for (final rules in [5, 6]) {
-          final hero = towerFreshHero(race, 'warrior', const [], data,
-              unlocksOwned: unlocks, rules: rules);
+          final hero = towerFreshHero(
+            race,
+            'warrior',
+            const [],
+            data,
+            unlocksOwned: unlocks,
+            rules: rules,
+          );
           final factor =
               1 + towerHealthPerUnlockFor(race, 'warrior', rules: rules) * 10;
-          expect(hero.maxHealth, (bare.maxHealth * factor).round(),
-              reason: '$race rules $rules');
           expect(
-              towerEarlyDamageFor(rules, 2,
-                  raceId: race, professionId: 'warrior', unlocksOwned: 10),
-              closeTo(pow(factor, towerEarlyUnlockDamage), 1e-12));
+            hero.maxHealth,
+            (bare.maxHealth * factor).round(),
+            reason: '$race rules $rules',
+          );
+          expect(
+            towerEarlyDamageFor(
+              rules,
+              2,
+              raceId: race,
+              professionId: 'warrior',
+              unlocksOwned: 10,
+            ),
+            closeTo(pow(factor, towerEarlyUnlockDamage), 1e-12),
+          );
         }
       }
       // An elf warrior with all ten: ×2.13 of health (was ×1.45).
-      expect(1 + towerHealthPerUnlockFor('elf', 'warrior', rules: 6) * 10,
-          closeTo(2.133, .001));
+      expect(
+        1 + towerHealthPerUnlockFor('elf', 'warrior', rules: 6) * 10,
+        closeTo(2.133, .001),
+      );
     });
   });
 
@@ -119,9 +143,11 @@ void main() {
           final cleric = p == 'cleric' ? 1.00 / .95 : 1.0;
           // v2.10.221: the mage 1.00 (was .96) on the calling pass.
           final mage = p == 'mage' ? 1.00 / .96 : 1.0;
-          expect(towerRulesScaleOf(6, p, floor: floor),
-              closeTo(five * early * wall * ranger * cleric * mage, 1e-12),
-              reason: '$p floor $floor');
+          expect(
+            towerRulesScaleOf(6, p, floor: floor),
+            closeTo(five * early * wall * ranger * cleric * mage, 1e-12),
+            reason: '$p floor $floor',
+          );
         }
       }
       expect(towerRetuneSurvivalScale, {4: 2.4});
@@ -131,12 +157,18 @@ void main() {
     test('the floor\'s fight reads them (a mage on floor 4)', () {
       for (final seed in [1, 7, 42]) {
         TowerFloor f(int rules) => towerFloorOf(
-            start(seed: seed, rules: rules, professionId: 'mage')
-                .copyWith(floor: 4),
-            data);
+          start(
+            seed: seed,
+            rules: rules,
+            professionId: 'mage',
+          ).copyWith(floor: 4),
+          data,
+        );
         expect(f(6).enemyIds, f(5).enemyIds);
-        expect(f(6).extraFor('mage') / f(5).extraFor('mage'),
-            closeTo(.80 * 2.4 / 3.0 * 1.00 / .96, 1e-9));
+        expect(
+          f(6).extraFor('mage') / f(5).extraFor('mage'),
+          closeTo(.80 * 2.4 / 3.0 * 1.00 / .96, 1e-9),
+        );
       }
     });
   });
@@ -153,18 +185,22 @@ void main() {
           };
           final base = towerProfessionScaleOf(p, events: events);
           expect(
-              towerProfessionScaleOf(p, events: events, peak: true, rules: 6),
-              closeTo(base / towerProfessionScale[p]! * want, 1e-12),
-              reason: '$p $events');
+            towerProfessionScaleOf(p, events: events, peak: true, rules: 6),
+            closeTo(base / towerProfessionScale[p]! * want, 1e-12),
+            reason: '$p $events',
+          );
           // Off the peaks and on rules 5, as before.
           expect(towerProfessionScaleOf(p, events: events, rules: 6), base);
           expect(
-              towerProfessionScaleOf(p, events: events, peak: true, rules: 5),
-              towerProfessionScaleOf(p, events: events, peak: true));
+            towerProfessionScaleOf(p, events: events, peak: true, rules: 5),
+            towerProfessionScaleOf(p, events: events, peak: true),
+          );
         }
       }
-      expect(towerProfessionScaleOf('cleric', peak: true, rules: 5),
-          closeTo(1.08 * towerFoeScale, 1e-12));
+      expect(
+        towerProfessionScaleOf('cleric', peak: true, rules: 5),
+        closeTo(1.08 * towerFoeScale, 1e-12),
+      );
     });
 
     test('the ranger 1.03 on the calling pass (was .96, then 1.00)', () {
@@ -178,8 +214,10 @@ void main() {
       expect(towerRetuneSurvivalProfessionScale['mage'], 1.00);
       expect(towerSurvivalProfessionScale['mage'], .96);
       for (final p in ['rogue', 'warrior']) {
-        expect(towerRetuneSurvivalProfessionScale[p],
-            towerSurvivalProfessionScale[p]);
+        expect(
+          towerRetuneSurvivalProfessionScale[p],
+          towerSurvivalProfessionScale[p],
+        );
       }
     });
   });
@@ -205,12 +243,18 @@ void main() {
           upper ? 1.12 * 1.04 : 1.05,
         ];
         for (var heat = 0; heat <= towerHeatMax; heat++) {
-          expect(towerHeatScaleOf(heat, floor, rules: 6),
-              closeTo(six[heat], 1e-12));
-          expect(towerHeatScaleOf(heat, floor, rules: 5),
-              closeTo(five[heat], 1e-12));
-          expect(towerHeatScaleOf(heat, floor),
-              towerHeatScaleOf(heat, floor, rules: 5));
+          expect(
+            towerHeatScaleOf(heat, floor, rules: 6),
+            closeTo(six[heat], 1e-12),
+          );
+          expect(
+            towerHeatScaleOf(heat, floor, rules: 5),
+            closeTo(five[heat], 1e-12),
+          );
+          expect(
+            towerHeatScaleOf(heat, floor),
+            towerHeatScaleOf(heat, floor, rules: 5),
+          );
         }
       }
     });
@@ -246,33 +290,39 @@ void main() {
   });
 
   group('N5 the Level Up table\'s third place', () {
-    List<TowerReward> table(int seed, int rules,
-            {Set<String> spellsKnown = const {}}) =>
-        towerOfferFor(
-          seed: seed,
-          floor: 6,
-          hero: TowerHeroView(
-              raceId: 'human',
-              professionId: 'mage',
-              health: 30,
-              maxHealth: 30,
-              knownSpellIds: spellsKnown),
-          items: data.items,
-          dice: data.dice,
-          skills: data.skills,
-          spells: data.spells,
-          random: Random(seed),
-          levelUp: true,
-          rules: rules,
-        );
+    List<TowerReward> table(
+      int seed,
+      int rules, {
+      Set<String> spellsKnown = const {},
+    }) => towerOfferFor(
+      seed: seed,
+      floor: 6,
+      hero: TowerHeroView(
+        raceId: 'human',
+        professionId: 'mage',
+        health: 30,
+        maxHealth: 30,
+        knownSpellIds: spellsKnown,
+      ),
+      items: data.items,
+      dice: data.dice,
+      skills: data.skills,
+      spells: data.spells,
+      random: Random(seed),
+      levelUp: true,
+      rules: rules,
+    );
 
     test('a spell, never a die, on rules 6; a die now and then on 5', () {
       var dice5 = 0, spells6 = 0;
       for (var seed = 1; seed <= 60; seed++) {
         final six = table(seed, 6);
         expect(six, hasLength(towerLevelUpCards), reason: 'seed $seed');
-        expect(six.where((c) => c.kind == TowerRewardKind.die), isEmpty,
-            reason: 'seed $seed');
+        expect(
+          six.where((c) => c.kind == TowerRewardKind.die),
+          isEmpty,
+          reason: 'seed $seed',
+        );
         spells6 += six.where((c) => c.kind == TowerRewardKind.spell).length;
         final five = table(seed, 5);
         expect(five, hasLength(towerLevelUpCards));
@@ -293,11 +343,14 @@ void main() {
         expect(six, hasLength(towerLevelUpCards), reason: 'seed $seed');
         expect(six.map((c) => c.id).toSet(), hasLength(towerLevelUpCards));
         expect(
-            six.where((c) =>
+          six.where(
+            (c) =>
                 c.kind == TowerRewardKind.die ||
-                c.kind == TowerRewardKind.spell),
-            isEmpty,
-            reason: 'seed $seed');
+                c.kind == TowerRewardKind.spell,
+          ),
+          isEmpty,
+          reason: 'seed $seed',
+        );
       }
     });
   });
@@ -309,8 +362,10 @@ void main() {
           final five = towerMarksOf(cleared, 1, heat: heat, rules: 5);
           final plain = towerMarksOf(cleared, 1);
           expect(towerMarksOf(cleared, 1, heat: heat), five);
-          expect(towerMarksOf(cleared, 1, heat: heat, rules: 6),
-              (plain * towerHeatMarksFactor(heat) * 1.25).floor());
+          expect(
+            towerMarksOf(cleared, 1, heat: heat, rules: 6),
+            (plain * towerHeatMarksFactor(heat) * 1.25).floor(),
+          );
         }
       }
       expect(towerMarksOf(towerTop, 0, rules: 6), 76); // 61 × 1.25
@@ -328,15 +383,19 @@ void main() {
   test('a rules-6 climb saves and loads with its numbers', () {
     for (final raceId in ['elf', 'orc']) {
       final run = start(
-          raceId: raceId,
-          professionId: 'rogue',
-          unlocksOwned: unlocks,
-          heat: 3);
+        raceId: raceId,
+        professionId: 'rogue',
+        unlocksOwned: unlocks,
+        heat: 3,
+      );
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
       expect(back.rules, 6);
       expect(
-          towerHeroOf(back, data).maxHealth, towerHeroOf(run, data).maxHealth);
+        towerHeroOf(back, data).maxHealth,
+        towerHeroOf(run, data).maxHealth,
+      );
       for (final floor in [2, 4, 10, 15]) {
         final a = towerFloorOf(run.copyWith(floor: floor), data);
         final b = towerFloorOf(back.copyWith(floor: floor), data);
@@ -350,12 +409,13 @@ void main() {
   test('the bot plays rules 6 to an end, rules 5 as its own', () {
     for (final rules in [5, 6]) {
       final run = playTowerRun(
-          seed: 3,
-          data: data,
-          progress: towerAllUnlocked,
-          events: towerEventsLive,
-          heat: 2,
-          rules: rules);
+        seed: 3,
+        data: data,
+        progress: towerAllUnlocked,
+        events: towerEventsLive,
+        heat: 2,
+        rules: rules,
+      );
       expect(run.isOver, isTrue);
       expect(run.rules, rules);
     }

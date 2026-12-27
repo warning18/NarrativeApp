@@ -76,8 +76,7 @@ const SpellSpec rimeColdSnap = SpellSpec(
   name: 'Frost Flick',
   nameFr: 'Chiquenaude de givre',
   description: 'A flick of frosted ink on every enemy: +1 Chill each.',
-  descriptionFr:
-      'Une pichenette d\u2019encre givr\u00e9e sur chaque ennemi\u00a0: +1 Froid chacun.',
+  descriptionFr: 'Une pichenette d\u2019encre givr\u00e9e sur chaque ennemi\u00a0: +1 Froid chacun.',
   professionId: drawerRimeSpellsOf,
   manaCost: 1,
   effect: SpellEffectKind.status,
@@ -89,7 +88,10 @@ const SpellSpec rimeColdSnap = SpellSpec(
   battleMessageFr: 'L\u2019encre givr\u00e9e mord.',
   vfx: 'frost',
   status: StatusEffect(
-      type: StatusEffectType.chill, remainingTurns: 1, magnitude: 1),
+    type: StatusEffectType.chill,
+    remainingTurns: 1,
+    magnitude: 1,
+  ),
 );
 
 /// Still Air: 1 mana, +2 Chill on one foe (at 2 or 3 the freeze cost a
@@ -113,7 +115,10 @@ const SpellSpec rimeStillAir = SpellSpec(
   battleMessageFr: 'La page retient son souffle.',
   vfx: 'frost',
   status: StatusEffect(
-      type: StatusEffectType.chill, remainingTurns: 1, magnitude: 2),
+    type: StatusEffectType.chill,
+    remainingTurns: 1,
+    magnitude: 2,
+  ),
 );
 
 /// Ice Lance: 3 mana, an Ice hit (the live Chill, +1).
@@ -123,8 +128,7 @@ const SpellSpec rimeIceLance = SpellSpec(
   nameFr: 'Trait \u00e0 la r\u00e8gle',
   description:
       'One straight, hard line of ice at an enemy: an Ice hit, +1 Chill.',
-  descriptionFr:
-      'Un trait droit et dur de glace sur un ennemi\u00a0: un coup de Glace, +1 Froid.',
+  descriptionFr: 'Un trait droit et dur de glace sur un ennemi\u00a0: un coup de Glace, +1 Froid.',
   professionId: drawerRimeSpellsOf,
   manaCost: 3,
   effect: SpellEffectKind.damage,
@@ -143,10 +147,8 @@ const SpellSpec rimeGlacier = SpellSpec(
   id: rimeGlacierId,
   name: 'Margin',
   nameFr: 'Marge',
-  description:
-      'A ruled margin of ice, as wide as your well is full: block equal to your ink.',
-  descriptionFr:
-      'Une marge de glace tir\u00e9e \u00e0 la r\u00e8gle, aussi large que l\u2019encrier est plein\u00a0: un blocage \u00e9gal \u00e0 votre encre.',
+  description: 'A ruled margin of ice, as wide as your well is full: block equal to your ink.',
+  descriptionFr: 'Une marge de glace tir\u00e9e \u00e0 la r\u00e8gle, aussi large que l\u2019encrier est plein\u00a0: un blocage \u00e9gal \u00e0 votre encre.',
   professionId: drawerRimeSpellsOf,
   manaCost: 2,
   effect: SpellEffectKind.block,
@@ -196,12 +198,11 @@ bool get rimeIceHolds => rimeIceHoldsOverride ?? rimeIceHoldsLive;
 /// [rimeIceHolds].
 List<StatusEffect> rimeAfterOwnShatter(List<StatusEffect> effects) =>
     rimeIceHolds && !isFrozen(effects)
-        ? [
-            ...effects,
-            const StatusEffect(
-                type: StatusEffectType.frozen, remainingTurns: 1),
-          ]
-        : effects;
+    ? [
+        ...effects,
+        const StatusEffect(type: StatusEffectType.frozen, remainingTurns: 1),
+      ]
+    : effects;
 
 /// The Chill an exact landing lays on every foe.
 const int rimeExactChillLive = 1;
@@ -239,15 +240,15 @@ const Map<DrawerRimeSkill, int> rimeSkillFloors = {
 
 /// The passives a Rime Drawer holds on [floor] (the sweep's schedule).
 Set<DrawerRimeSkill> rimeSkillsAt(int floor) => {
-      for (final e in rimeSkillFloors.entries)
-        if (floor >= e.value) e.key,
-    };
+  for (final e in rimeSkillFloors.entries)
+    if (floor >= e.value) e.key,
+};
 
 /// Rime's spell ids a Drawer knows on [floor] (the sweep's schedule).
 List<String> rimeSpellsAt(int floor) => [
-      for (final e in rimeSpellFloors.entries)
-        if (floor >= e.value) e.key,
-    ];
+  for (final e in rimeSpellFloors.entries)
+    if (floor >= e.value) e.key,
+];
 
 /// How far under the top a landing still counts as exact (0: exactly
 /// full; 1: full or one under).
@@ -277,8 +278,12 @@ String get rimeTrigger => rimeTriggerOverride ?? rimeTriggerLive;
 /// Whether a pour that left the pool at [pool] out of [maxMana], with
 /// [overflow] past the top, is Rime's landing under [rimeTrigger]
 /// ([iceCosts]: the costs of the Ice spells known, for 'spell').
-bool rimeLandingOf(int pool, int maxMana, int overflow,
-    {Iterable<int> iceCosts = const []}) {
+bool rimeLandingOf(
+  int pool,
+  int maxMana,
+  int overflow, {
+  Iterable<int> iceCosts = const [],
+}) {
   if (overflow > 0) return false;
   return switch (rimeTrigger) {
     'spell' => pool > 0 && iceCosts.contains(pool),
@@ -306,8 +311,10 @@ bool get rimeChillHolds => rimeChillHoldsOverride ?? rimeChillHoldsLive;
 /// A foe's stacks at its turn in a Rime fight: the live decay, the Chill
 /// kept when [rimeChillHolds], unless the foe [resists] (a boss or a foe
 /// with phases: a held Chill would sit at the cap all fight).
-List<StatusEffect> rimeDecay(List<StatusEffect> effects,
-    {bool resists = false}) {
+List<StatusEffect> rimeDecay(
+  List<StatusEffect> effects, {
+  bool resists = false,
+}) {
   final decayed = decayStacks(effects);
   if (!rimeChillHolds || resists) return decayed;
   final chill = stacksOf(effects, StatusEffectType.chill);
@@ -316,26 +323,35 @@ List<StatusEffect> rimeDecay(List<StatusEffect> effects,
       if (e.type != StatusEffectType.chill) e,
     if (chill > 0)
       StatusEffect(
-          type: StatusEffectType.chill,
-          remainingTurns: 1 << 20,
-          magnitude: chill),
+        type: StatusEffectType.chill,
+        remainingTurns: 1 << 20,
+        magnitude: chill,
+      ),
   ];
 }
 
 /// A foe's Chill melted by a pour past the top: every Chill stack goes
 /// (a freeze already on stays: it is the foe's next turn, not the stacks).
 List<StatusEffect> rimeMelt(List<StatusEffect> effects) => [
-      for (final e in effects)
-        if (e.type != StatusEffectType.chill) e,
-    ];
+  for (final e in effects)
+    if (e.type != StatusEffectType.chill) e,
+];
 
 /// [power] of the Drawer's Chill on a foe with [effects]: the live Chill
 /// (a boss or a foe with phases [resists]); a foe Frozen last round
 /// ([frozenLastRound]) is not frozen again: it stays at the cap.
-StackOutcome rimeChill(List<StatusEffect> effects, int power,
-        {required bool resists, required bool frozenLastRound}) =>
-    stackAfterHit(effects, 'Ice',
-        landed: 1, power: power, resists: resists || frozenLastRound);
+StackOutcome rimeChill(
+  List<StatusEffect> effects,
+  int power, {
+  required bool resists,
+  required bool frozenLastRound,
+}) => stackAfterHit(
+  effects,
+  'Ice',
+  landed: 1,
+  power: power,
+  resists: resists || frozenLastRound,
+);
 
 /// Whether [spellId]'s status is the Drawer's Chill (laid as stacks, not as
 /// a plain status): Rime's Cold Snap and Still Air.
@@ -348,7 +364,10 @@ final Expando<int> rimeFrozenAt = Expando<int>('rimeFrozenAt');
 
 /// Notes the foes of [effectsOf] Frozen in [round].
 void rimeNoteFrozen<T extends Object>(
-    Iterable<T> foes, List<StatusEffect> Function(T) effectsOf, int round) {
+  Iterable<T> foes,
+  List<StatusEffect> Function(T) effectsOf,
+  int round,
+) {
   for (final f in foes) {
     if (isFrozen(effectsOf(f))) rimeFrozenAt[f] = round;
   }

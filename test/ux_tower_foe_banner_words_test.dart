@@ -11,27 +11,34 @@ import 'package:narrative_data_app/screens/tower/tower_foe_banner.dart';
 void main() {
   Future<int> pump(WidgetTester tester, {required bool climb}) async {
     var entered = 0;
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: Scaffold(
-                body: Align(
-                    alignment: Alignment.bottomRight,
-                    child: TowerFoeBanner(
-                      climb: climb,
-                      readable: true,
-                      onEnter: () => entered++,
-                      foes: const [
-                        TowerFoeInfo('street_thug', 'Street Thug'),
-                        TowerFoeInfo('dock_rat', 'Dock Rat'),
-                      ],
-                    ))))));
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.bottomRight,
+              child: TowerFoeBanner(
+                climb: climb,
+                readable: true,
+                onEnter: () => entered++,
+                foes: const [
+                  TowerFoeInfo('street_thug', 'Street Thug'),
+                  TowerFoeInfo('dock_rat', 'Dock Rat'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump();
     return entered;
   }
 
   for (final climb in [false, true]) {
-    testWidgets(climb ? 'a cleared floor: Go up' : 'a fight: Fight',
-        (tester) async {
+    testWidgets(climb ? 'a cleared floor: Go up' : 'a fight: Fight', (
+      tester,
+    ) async {
       await pump(tester, climb: climb);
       final word = find.byKey(const Key('tower_foe_banner_word'));
       final names = find.byKey(const Key('tower_foe_banner_names'));
@@ -40,8 +47,10 @@ void main() {
       // Above the banner, the word over the names.
       final banner = tester.getRect(find.byKey(const Key('tower_foe_banner')));
       expect(tester.getRect(names).bottom, lessThanOrEqualTo(banner.top));
-      expect(tester.getRect(word).bottom,
-          lessThanOrEqualTo(tester.getRect(names).top + 1));
+      expect(
+        tester.getRect(word).bottom,
+        lessThanOrEqualTo(tester.getRect(names).top + 1),
+      );
       // The long press shows the plate in their place (a tap enters,
       // 2.10.523).
       await tester.longPress(find.byKey(const Key('tower_foe_banner')));

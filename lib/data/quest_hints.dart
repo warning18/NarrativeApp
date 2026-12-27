@@ -55,9 +55,9 @@ bool questOfferedAhead({
 
 /// The ids of [quests] (the quests table) that belong to the main quest.
 Set<String> mainQuestIdsOf(Map<String, dynamic> quests) => {
-      for (final entry in quests.entries)
-        if ((entry.value as Map?)?['category']?.toString() == 'Main') entry.key,
-    };
+  for (final entry in quests.entries)
+    if ((entry.value as Map?)?['category']?.toString() == 'Main') entry.key,
+};
 
 /// More choices than this make a node a hub (the story view's own rule).
 const int hubChoiceCount = 5;

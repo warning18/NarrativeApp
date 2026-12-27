@@ -29,10 +29,13 @@ PoliticsState _politics(bool lit) {
     relations: gamedata('relations.json'),
     titles: gamedata('titles.json'),
   );
-  return setStandingValue(PoliticsState.empty, 'mire', lit ? 60 : -20, 'edit',
-          data: data)
-      .state
-      .copyWith(swornFactionId: 'mire');
+  return setStandingValue(
+    PoliticsState.empty,
+    'mire',
+    lit ? 60 : -20,
+    'edit',
+    data: data,
+  ).state.copyWith(swornFactionId: 'mire');
 }
 
 Future<void> _enter(WidgetTester tester, {required bool lit}) async {
@@ -43,23 +46,31 @@ Future<void> _enter(WidgetTester tester, {required bool lit}) async {
     'gamedb_dice': jsonEncode(gamedata('dice.json')),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['court_die'],
-        'equippedDiceId': 'court_die',
-        'politics': _politics(lit).toJson(),
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['court_die'],
+            'equippedDiceId': 'court_die',
+            'politics': _politics(lit).toJson(),
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -67,14 +78,18 @@ Future<void> _enter(WidgetTester tester, {required bool lit}) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -82,8 +97,9 @@ Future<void> _enter(WidgetTester tester, {required bool lit}) async {
 }
 
 void main() {
-  testWidgets('a lit Resonance shows in gold on the hero\'s die',
-      (tester) async {
+  testWidgets('a lit Resonance shows in gold on the hero\'s die', (
+    tester,
+  ) async {
     await _enter(tester, lit: true);
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));

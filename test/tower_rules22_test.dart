@@ -24,12 +24,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: rules,
-          data: data)
-      .copyWith(calmFirst: true);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    data: data,
+  ).copyWith(calmFirst: true);
 
   group('ambushes', () {
     test('rules 22: none forced, none rolled on floors 1 to 3', () {
@@ -45,8 +45,7 @@ void main() {
       expect(towerAmbushRollOf(22, 4), isTrue);
     });
 
-    test(
-        'rules 21 keeps floors 2 and 3; floor 1 (the calm fight) is never '
+    test('rules 21 keeps floors 2 and 3; floor 1 (the calm fight) is never '
         'shown as one', () {
       final old = start(5, rules: 21);
       expect(towerAmbushFloor(old.copyWith(floor: 1)), isFalse);
@@ -58,7 +57,10 @@ void main() {
     test('the roll leaves Ambush out when asked, nothing else', () {
       for (var s = 0; s < 400; s++) {
         final c = rollBattlefieldCondition(
-            enemyCount: 3, random: _Fixed(s), ambush: false);
+          enemyCount: 3,
+          random: _Fixed(s),
+          ambush: false,
+        );
         expect(c, isNot(BattlefieldCondition.ambush));
       }
     });
@@ -72,7 +74,7 @@ void main() {
   test('the reasons\' words (Narrative\'s), in English and French', () {
     for (final key in [
       'tower_rival_reason_clan',
-      'tower_rival_reason_hunter'
+      'tower_rival_reason_hunter',
     ]) {
       expect(hasStringKey(key), isTrue, reason: key);
       expect(trFor(AppLanguage.fr, key), isNot(key), reason: key);
@@ -91,24 +93,29 @@ void main() {
       expect(towerRivalHolds(start(9, rules: 21).copyWith(floor: 2)), isTrue);
     });
 
-    test('a hunter: the same foe slain 10 times, this climb\'s kills counted',
-        () {
-      final run = start(9).copyWith(floor: 8, pastKills: {'wolf': 7});
-      expect(towerRivalReasonOf(run), isNull);
-      final more = towerNoteSlain(run, ['wolf', 'wolf', 'wolf', 'bat']);
-      expect(more.slain, {'wolf': 3, 'bat': 1});
-      expect(towerRivalReasonOf(more),
-          const TowerRivalReason(TowerRivalReasonKind.hunter, 'wolf'));
-    });
-
     test(
-        'a clan: 2 standing lost to its rivals\' gifts, this climb or the '
+      'a hunter: the same foe slain 10 times, this climb\'s kills counted',
+      () {
+        final run = start(9).copyWith(floor: 8, pastKills: {'wolf': 7});
+        expect(towerRivalReasonOf(run), isNull);
+        final more = towerNoteSlain(run, ['wolf', 'wolf', 'wolf', 'bat']);
+        expect(more.slain, {'wolf': 3, 'bat': 1});
+        expect(
+          towerRivalReasonOf(more),
+          const TowerRivalReason(TowerRivalReasonKind.hunter, 'wolf'),
+        );
+      },
+    );
+
+    test('a clan: 2 standing lost to its rivals\' gifts, this climb or the '
         'last', () {
       // A clan and one of its rivals (a gift to the rival costs it).
       String? clan, rival;
       for (final a in towerClans) {
-        for (final MapEntry(:key, :value)
-            in towerClanRipple(a, data.clans).entries) {
+        for (final MapEntry(:key, :value) in towerClanRipple(
+          a,
+          data.clans,
+        ).entries) {
           if (value < 0 && key.isNotEmpty) {
             clan = key;
             rival = a;
@@ -122,8 +129,10 @@ void main() {
       final one = start(9).copyWith(floor: 6, taken: {2: gift});
       final two = one.copyWith(taken: {2: gift, 4: gift});
       final lost = -towerClanRipple(rival, data.clans)[clan]!;
-      expect(towerAntagonisedOf(one, data.clans).contains(clan),
-          lost >= towerAntagonisedStanding);
+      expect(
+        towerAntagonisedOf(one, data.clans).contains(clan),
+        lost >= towerAntagonisedStanding,
+      );
       expect(towerAntagonisedOf(two, data.clans), contains(clan));
       final noted = towerNoteAntagonised(two, data.clans);
       expect(towerRivalReasonOf(noted)?.kind, TowerRivalReasonKind.clan);
@@ -139,16 +148,21 @@ void main() {
 
     test('kills and grudges are saved with the record and the climb', () {
       final ended = start(9).copyWith(
-          status: TowerStatus.dead, slain: {'wolf': 4}, antagonised: {'crows'});
+        status: TowerStatus.dead,
+        slain: {'wolf': 4},
+        antagonised: {'crows'},
+      );
       final progress = const TowerProgress(kills: {'wolf': 6}).afterRun(ended);
       expect(progress.kills, {'wolf': 10});
       final back = TowerProgress.fromJson(
-          jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>,
+      );
       expect(back.kills, {'wolf': 10});
       expect(back.lastAntagonised, {'crows'});
       final run = towerWithPast(start(11), back);
       final again = TowerRun.fromJson(
-          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
       expect(again.pastKills, {'wolf': 10});
       expect(again.pastAntagonised, {'crows'});
     });

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -26,7 +27,8 @@ Future<void> _settle(WidgetTester tester) =>
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 60 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -37,8 +39,9 @@ bool _shows(String text) =>
 Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
     final button = find.ancestor(
-        of: find.text(label),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: find.text(label),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     return button.evaluate().isNotEmpty &&
         (button.evaluate().first.widget as ButtonStyleButton).enabled;
   }
@@ -53,27 +56,37 @@ Map<String, dynamic> _gamedata(String name) =>
         as Map<String, dynamic>;
 
 Future<ProviderContainer> _start(
-    WidgetTester tester, EncounterModifiers modifiers) async {
+  WidgetTester tester,
+  EncounterModifiers modifiers,
+) async {
   mockTts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(600, 1600));
 
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await _settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['starter_die'],
-        'equippedDiceId': 'starter_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['starter_die'],
+            'equippedDiceId': 'starter_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   // A thug that only braces, too sturdy to fall in a round or two.
   final thug = {
     ..._gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
@@ -83,9 +96,12 @@ Future<ProviderContainer> _start(
     ],
   };
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
-      builder: (_) => FightScreen(
-          enemyId: 'slum_thug', enemy: thug, modifiers: modifiers)));
+  navigator.push(
+    MaterialPageRoute<bool>(
+      builder: (_) =>
+          FightScreen(enemyId: 'slum_thug', enemy: thug, modifiers: modifiers),
+    ),
+  );
   await _settle(tester);
   return container;
 }
@@ -94,16 +110,20 @@ void main() {
   // The whole-screen atmosphere and the warning toast: on the omen (a round
   // ahead) the toast says it is coming and the atmosphere is faint; on the
   // break the toast names it with its effect; the action bar stays clear.
-  testWidgets('an anomaly: the omen toast, the atmosphere, the break toast',
-      (tester) async {
+  testWidgets('an anomaly: the omen toast, the atmosphere, the break toast', (
+    tester,
+  ) async {
     await _start(
-        tester,
-        EncounterModifiers(
-          forcedStage: FightStage.cliffs,
-          forcedGoal: FightGoal.slay,
-          forcedAnomaly:
-              forcedFieldAnomaly('earth_break', side: AnomalySide.enemies),
-        ));
+      tester,
+      EncounterModifiers(
+        forcedStage: FightStage.cliffs,
+        forcedGoal: FightGoal.slay,
+        forcedAnomaly: forcedFieldAnomaly(
+          'earth_break',
+          side: AnomalySide.enemies,
+        ),
+      ),
+    );
     expect(find.byKey(const Key('anomaly_atmosphere')), findsNothing);
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
@@ -112,17 +132,23 @@ void main() {
     expect(find.textContaining('The ground shudders underfoot'), findsWidgets);
     // The atmosphere is there, over the battle and clear of the controls.
     expect(find.byKey(const Key('anomaly_atmosphere')), findsOneWidget);
-    final layerRect =
-        tester.getRect(find.byKey(const Key('anomaly_atmosphere')));
-    final clip = tester.widget<ClipRect>(find
-        .ancestor(
+    final layerRect = tester.getRect(
+      find.byKey(const Key('anomaly_atmosphere')),
+    );
+    final clip = tester.widget<ClipRect>(
+      find
+          .ancestor(
             of: find.byKey(const Key('anomaly_atmosphere')),
-            matching: find.byType(ClipRect))
-        .first);
+            matching: find.byType(ClipRect),
+          )
+          .first,
+    );
     final cut = clip.clipper!.getClip(layerRect.size);
-    expect(layerRect.top + cut.bottom,
-        lessThanOrEqualTo(tester.getTopLeft(find.text('Roll Dice')).dy),
-        reason: 'the veil stops above the action bar');
+    expect(
+      layerRect.top + cut.bottom,
+      lessThanOrEqualTo(tester.getTopLeft(find.text('Roll Dice')).dy),
+      reason: 'the veil stops above the action bar',
+    );
     // The toast fades by itself.
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 600));
@@ -133,11 +159,9 @@ void main() {
     await _tapWhenEnabled(tester, 'Confirm');
     // Round two: it breaks: the toast names it and says what it does.
     await _pumpUntil(
-        tester,
-        () => find
-            .byKey(const Key('anomaly_toast_active'))
-            .evaluate()
-            .isNotEmpty);
+      tester,
+      () => find.byKey(const Key('anomaly_toast_active')).evaluate().isNotEmpty,
+    );
     expect(find.textContaining('Earth break!'), findsOneWidget);
     expect(find.byKey(const Key('anomaly_atmosphere')), findsOneWidget);
     expect(tester.takeException(), isNull);

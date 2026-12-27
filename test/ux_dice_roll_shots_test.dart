@@ -35,13 +35,23 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5, int? floor, int events = 0, double width = 412}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  double width = 412,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -49,7 +59,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   });
   usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -64,7 +78,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -87,8 +102,9 @@ void main() {
     InkSprites.reset();
   });
   for (final kind in DiceThrowKind.values) {
-    testWidgets('a d6 thrown, ${kind.name}', skip: shots == null,
-        (tester) async {
+    testWidgets('a d6 thrown, ${kind.name}', skip: shots == null, (
+      tester,
+    ) async {
       diceThrowKindsOverride = [kind];
       addTearDown(() => diceThrowKindsOverride = null);
       final key = GlobalKey();
@@ -120,8 +136,9 @@ void main() {
   // dust and dice as the board, laid out here because the Tower fight has one
   // die): a scatter, not a stack.
   for (final reduce in [false]) {
-    testWidgets('three dice thrown, mixed', skip: shots == null,
-        (tester) async {
+    testWidgets('three dice thrown, mixed', skip: shots == null, (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       usePhone(tester, const Size(412, 330));
       const board = Size(412, 330);
@@ -131,74 +148,89 @@ void main() {
         const DiceThrowSeat(Offset(300, 220), 22),
       ];
       final plan = DiceThrowPlan.build(
-          seats: seats,
-          board: board,
-          seed: 7,
-          reduced: reduce,
-          kinds: const [
-            DiceThrowKind.fromLeft,
-            DiceThrowKind.dropRoll,
-            DiceThrowKind.wallBounce,
-          ]);
+        seats: seats,
+        board: board,
+        seed: 7,
+        reduced: reduce,
+        kinds: const [
+          DiceThrowKind.fromLeft,
+          DiceThrowKind.dropRoll,
+          DiceThrowKind.wallBounce,
+        ],
+      );
       final controller = AnimationController(
-          vsync: tester,
-          duration:
-              Duration(milliseconds: reduce ? diceDropReducedMs : diceDropMs));
+        vsync: tester,
+        duration: Duration(
+          milliseconds: reduce ? diceDropReducedMs : diceDropMs,
+        ),
+      );
       addTearDown(controller.dispose);
       final key = GlobalKey();
       final kinds = [FaceKind.attack, FaceKind.defend, FaceKind.attack];
-      await tester.pumpWidget(MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home: TowerPanelStyle(
-          child: RepaintBoundary(
-            key: key,
-            child: SizedBox.fromSize(
-              size: board,
-              child: FightBoardSurface(
-                stage: FightStage.hall,
-                plate: towerFightScene(1),
-                child: AnimatedBuilder(
-                  animation: controller,
-                  builder: (context, _) {
-                    final u = controller.value;
-                    return Stack(clipBehavior: Clip.none, children: [
-                      Positioned.fill(
-                          child:
-                              CustomPaint(painter: DiceGroundPainter(plan, u))),
-                      for (var k = 0; k < 3; k++)
-                        Positioned(
-                          left: plan.position(k, u).dx - 30,
-                          top: plan.position(k, u).dy - plan.lift(k, u) - 30,
-                          width: 60,
-                          height: 60,
-                          child: Center(
-                            child: Die3D(
-                              faces: [
-                                for (var f = 0; f < 6; f++)
-                                  DieCubeFace(
-                                      glyph: Icon(kinds[k].icon,
-                                          size: 20, color: kinds[k].color),
-                                      color: kinds[k].color)
-                              ],
-                              accent: const Color(0xFFB7C0C4),
-                              size: 40,
-                              roll: controller,
-                              tumbleAt: (u) => plan.angles(k, u),
-                              rolling: u < 1,
-                              fx: DieFx.strike,
-                              skin: inkDieSkin,
-                              still: reduce,
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: TowerPanelStyle(
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox.fromSize(
+                size: board,
+                child: FightBoardSurface(
+                  stage: FightStage.hall,
+                  plate: towerFightScene(1),
+                  child: AnimatedBuilder(
+                    animation: controller,
+                    builder: (context, _) {
+                      final u = controller.value;
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: DiceGroundPainter(plan, u),
                             ),
                           ),
-                        ),
-                    ]);
-                  },
+                          for (var k = 0; k < 3; k++)
+                            Positioned(
+                              left: plan.position(k, u).dx - 30,
+                              top:
+                                  plan.position(k, u).dy - plan.lift(k, u) - 30,
+                              width: 60,
+                              height: 60,
+                              child: Center(
+                                child: Die3D(
+                                  faces: [
+                                    for (var f = 0; f < 6; f++)
+                                      DieCubeFace(
+                                        glyph: Icon(
+                                          kinds[k].icon,
+                                          size: 20,
+                                          color: kinds[k].color,
+                                        ),
+                                        color: kinds[k].color,
+                                      ),
+                                  ],
+                                  accent: const Color(0xFFB7C0C4),
+                                  size: 40,
+                                  roll: controller,
+                                  tumbleAt: (u) => plan.angles(k, u),
+                                  rolling: u < 1,
+                                  fx: DieFx.strike,
+                                  skin: inkDieSkin,
+                                  still: reduce,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ));
+      );
       final dir = '$shots/roll-3dice-mixed';
       Directory(dir).createSync(recursive: true);
       controller.forward(from: 0);

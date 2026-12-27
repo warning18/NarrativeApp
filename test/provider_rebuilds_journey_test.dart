@@ -11,8 +11,7 @@ import 'package:narrative_data_app/providers/walking_party_provider.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test(
-      'five session changes that touch no roll, ward or companion notify '
+  test('five session changes that touch no roll, ward or companion notify '
       'none of the three', () async {
     SharedPreferences.setMockInitialValues({});
     final container = ProviderContainer();
@@ -22,18 +21,26 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
     final counts = {'campRolls': 0, 'roadWards': 0, 'walkingParty': 0};
-    container.listen(campRollsProvider,
-        (_, __) => counts['campRolls'] = counts['campRolls']! + 1);
-    container.listen(roadWardsProvider,
-        (_, __) => counts['roadWards'] = counts['roadWards']! + 1);
-    container.listen(walkingPartyProvider,
-        (_, __) => counts['walkingParty'] = counts['walkingParty']! + 1);
+    container.listen(
+      campRollsProvider,
+      (_, __) => counts['campRolls'] = counts['campRolls']! + 1,
+    );
+    container.listen(
+      roadWardsProvider,
+      (_, __) => counts['roadWards'] = counts['roadWards']! + 1,
+    );
+    container.listen(
+      walkingPartyProvider,
+      (_, __) => counts['walkingParty'] = counts['walkingParty']! + 1,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 300));
     counts.updateAll((_, __) => 0);
 
     for (var i = 0; i < 5; i++) {
-      await notifier
-          .applyChoiceEffects(flagsToAdd: ['p4_probe_$i'], goldIsProfit: false);
+      await notifier.applyChoiceEffects(
+        flagsToAdd: ['p4_probe_$i'],
+        goldIsProfit: false,
+      );
       await Future<void>.delayed(Duration.zero);
       container.read(campRollsProvider);
       container.read(roadWardsProvider);

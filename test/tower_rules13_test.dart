@@ -40,8 +40,8 @@ import 'support/tower_data.dart';
   final band = floor <= 10
       ? 0
       : floor <= 20
-          ? 1
-          : 2;
+      ? 1
+      : 2;
   final fall = const [0.5, 0.75, 1.0][band];
   final WeatherKind kind;
   switch (band) {
@@ -49,20 +49,20 @@ import 'support/tower_data.dart';
       kind = roll < 0.4
           ? WeatherKind.rain
           : roll < 0.7
-              ? WeatherKind.fog
-              : WeatherKind.clear;
+          ? WeatherKind.fog
+          : WeatherKind.clear;
     case 1:
       kind = roll < 0.35
           ? WeatherKind.dust
           : roll < 0.7
-              ? WeatherKind.ash
-              : WeatherKind.fog;
+          ? WeatherKind.ash
+          : WeatherKind.fog;
     default:
       kind = roll < 0.6
           ? WeatherKind.snow
           : roll < 0.85
-              ? WeatherKind.ash
-              : WeatherKind.clear;
+          ? WeatherKind.ash
+          : WeatherKind.clear;
   }
   final storm = kind == WeatherKind.rain && band < 2 && floor % 5 == 0;
   if (band == 1 && floor % 5 == 0) return (WeatherKind.dust, true, 1.0);
@@ -75,15 +75,14 @@ void main() {
 
   TowerRun start({int seed = 7, int rules = 13, String calling = 'mage'}) =>
       towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: calling,
-          rules: rules,
-          data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: calling,
+        rules: rules,
+        data: data,
+      );
 
-  test(
-      'rules 13 built (14 live since the late walls); the switch is on, saved per climb',
-      () {
+  test('rules 13 built (14 live since the late walls); the switch is on, saved per climb', () {
     expect(towerRulesLive, 33);
     expect(towerRulesMax, 33);
     expect(towerWeatherRules, 13);
@@ -92,7 +91,8 @@ void main() {
     expect(start(rules: towerRulesLive).weather, isTrue);
     // A climb saved before the flip (no flag) reads it off, and keeps it off.
     final old = TowerRun.fromJson(
-        start(rules: towerRulesLive).toJson()..remove('weather'));
+      start(rules: towerRulesLive).toJson()..remove('weather'),
+    );
     expect(old.weather, isFalse);
     expect(TowerRun.fromJson(old.toJson()).weather, isFalse);
     // The retune and the certain storms (docs/proposals/tower-weather.md).
@@ -116,8 +116,11 @@ void main() {
         // The floor-by-floor sky of rules 13 to 17 (rules 18 deals it in
         // spells, tower_rules18_test.dart).
         final sky = towerSkyFor(seed, floor, rules: 17);
-        expect((sky.kind, sky.storm, sky.fall), (kind, storm, fall),
-            reason: 'seed $seed floor $floor');
+        expect(
+          (sky.kind, sky.storm, sky.fall),
+          (kind, storm, fall),
+          reason: 'seed $seed floor $floor',
+        );
         // UX's look reads the same table.
         final look = towerSkyOf(seed, floor, rules: 17);
         expect((look.kind, look.storm, look.fall), (kind, storm, fall));
@@ -135,8 +138,10 @@ void main() {
     final floor = towerFloorOf(run, data);
     expect(towerFightWeatherOf(run, floor), isNull);
     expect(towerFloorWeatherOf(run, data), isNull);
-    final modifiers = floor.modifiersFor(run.professionId,
-        weather: towerFightWeatherOf(run, floor));
+    final modifiers = floor.modifiersFor(
+      run.professionId,
+      weather: towerFightWeatherOf(run, floor),
+    );
     expect(modifiers.sky, isNull);
     expect(modifiers.forcedAnomaly, isNull);
     expect(modifiers.difficultyMultiplier, floor.extraFor(run.professionId));
@@ -145,12 +150,12 @@ void main() {
     for (var seed = 1; seed <= 6; seed++) {
       Map<String, dynamic> climb(int rules) {
         final json = playTowerRun(
-                seed: seed,
-                data: data,
-                progress: towerAllUnlocked,
-                heat: seed % 2 * 3,
-                rules: rules)
-            .toJson();
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          heat: seed % 2 * 3,
+          rules: rules,
+        ).toJson();
         return jsonDecode(jsonEncode(json..remove('rules')))
             as Map<String, dynamic>;
       }
@@ -176,18 +181,22 @@ void main() {
         final sky = towerSkyFor(seed, at, rules: run.rules);
         expect(weather.sky.kind, sky.kind);
         expect(towerFloorWeatherOf(run, data)!.sky.kind, sky.kind);
-        final modifiers =
-            floor.modifiersFor(run.professionId, weather: weather);
+        final modifiers = floor.modifiersFor(
+          run.professionId,
+          weather: weather,
+        );
         expect(modifiers.tower, isTrue);
         expect(modifiers.sky, sky.kind);
         expect(modifiers.forcedAnomaly, same(weather.anomaly));
         // The retune: the Crown's snow eases the foes a little.
-        expect(weather.foeScale,
-            sky.kind == WeatherKind.snow && !sky.storm ? 0.98 : 1.0);
         expect(
-            modifiers.difficultyMultiplier,
-            closeTo(
-                floor.extraFor(run.professionId) * weather.foeScale, 1e-12));
+          weather.foeScale,
+          sky.kind == WeatherKind.snow && !sky.storm ? 0.98 : 1.0,
+        );
+        expect(
+          modifiers.difficultyMultiplier,
+          closeTo(floor.extraFor(run.professionId) * weather.foeScale, 1e-12),
+        );
         // The same floor meets the same anomaly on every read.
         final again = towerFightWeatherOf(run, floor)!.anomaly;
         expect(again?.anomaly.id, weather.anomaly?.anomaly.id);
@@ -196,8 +205,10 @@ void main() {
         if (sky.storm) {
           storms++;
           expect(weather.stormCertain, isTrue);
-          expect(weather.anomaly!.anomaly.id,
-              sky.sandstorm ? 'sandstorm' : 'thunderstorm');
+          expect(
+            weather.anomaly!.anomaly.id,
+            sky.sandstorm ? 'sandstorm' : 'thunderstorm',
+          );
         } else if (sky.kind == WeatherKind.clear) {
           clearQuiet++;
           expect(weather.anomaly, isNull);
@@ -206,9 +217,12 @@ void main() {
           expect(weather.stormCertain, isFalse);
           // An anomaly the floor's ground and sky let in.
           expect(
-              weather.anomaly!.anomaly
-                  .weightUnder(towerWeatherStageOf(sky.kind)!, sky.kind),
-              greaterThan(0));
+            weather.anomaly!.anomaly.weightUnder(
+              towerWeatherStageOf(sky.kind)!,
+              sky.kind,
+            ),
+            greaterThan(0),
+          );
         }
       }
     }
@@ -230,7 +244,11 @@ void main() {
       TowerRun climb(bool on) {
         towerWeatherOverride = on;
         return playTowerRun(
-            seed: seed, data: data, progress: towerAllUnlocked, rules: 13);
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          rules: 13,
+        );
       }
 
       final off = climb(false), on = climb(true);
@@ -262,8 +280,9 @@ void main() {
     expect(off.toJson().containsKey('weather'), isFalse);
     expect(TowerRun.fromJson(off.toJson()).weather, isFalse);
     // A save from before rules 13 (no 'weather'): off.
-    final old = jsonDecode(jsonEncode(start(rules: 11).toJson()))
-        as Map<String, dynamic>;
+    final old = jsonDecode(
+      jsonEncode(start(rules: 11).toJson()),
+    ) as Map<String, dynamic>;
     expect(old.containsKey('weather'), isFalse);
     final read = TowerRun.fromJson(old);
     expect(read.weather, isFalse);
@@ -277,40 +296,58 @@ void main() {
     mockTts();
     SharedPreferences.setMockInitialValues({'app_language': 'en'});
     usePhone(tester, const Size(600, 1600));
-    await tester.pumpWidget(ProviderScope(overrides: [
-      fightRandomProvider.overrideWithValue(() => math.Random(7))
-    ], child: const MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fightRandomProvider.overrideWithValue(() => math.Random(7)),
+        ],
+        child: const MyApp(),
+      ),
+    );
     await settleRounds(tester, rounds: 8, realMs: 30);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 400,
-          'currentHealth': 400,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 400,
+              'currentHealth': 400,
+            }),
+          ),
+    );
     final thug =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
-            'slum_thug'] as Map<String, dynamic>;
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
+        jsonDecode(
+              File('assets/gamedata/enemies.json').readAsStringSync(),
+            )['slum_thug']
+            as Map<String, dynamic>;
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
     // The fight page names its sky in its corner mark (simple_sky_tag, UX-3's
     // page for 2.10.522): the weather's own word, "Rain". The stage is the
     // plate behind it, not written. Null when no sky is named.
     Future<String?> sky(WeatherKind? kind) async {
-      navigator.push(MaterialPageRoute<bool>(
+      navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy: thug,
-              modifiers: EncounterModifiers(
-                  tower: true,
-                  sky: kind,
-                  forcedStage: FightStage.hall,
-                  forcedGoal: FightGoal.slay))));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: EncounterModifiers(
+              tower: true,
+              sky: kind,
+              forcedStage: FightStage.hall,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 8, realMs: 30);
       // The page before the fight, while there is one.
       final enter = find.byKey(const Key('fight_enter_battle'));
@@ -324,8 +361,9 @@ void main() {
           ? null
           : [
               for (final t in tester.widgetList<Text>(
-                  find.descendant(of: tag.first, matching: find.byType(Text))))
-                t.data ?? ''
+                find.descendant(of: tag.first, matching: find.byType(Text)),
+              ))
+                t.data ?? '',
             ].join(' ');
       navigator.pop();
       await settleRounds(tester, rounds: 4, realMs: 30);

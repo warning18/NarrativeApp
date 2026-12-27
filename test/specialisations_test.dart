@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/offers.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -31,8 +32,11 @@ void main() {
     expect(infos.keys.toSet(), {for (final s in Spec.values) specId(s)});
     for (final info in infos.values) {
       expect(specNamed(info.id), info.spec);
-      expect(coreOfProfession(info.professionId), coreOfSpec(info.spec),
-          reason: info.id);
+      expect(
+        coreOfProfession(info.professionId),
+        coreOfSpec(info.spec),
+        reason: info.id,
+      );
       expect(professions.containsKey(info.professionId), isTrue);
       expect(factions.containsKey(info.factionId), isTrue);
       for (final text in [
@@ -57,8 +61,10 @@ void main() {
   });
 
   test('a specialisation plays only on its own core', () {
-    expect(specsFor(['berserker', 'fever_blade', 'nope'], ProfessionCore.fury),
-        {Spec.berserker});
+    expect(
+      specsFor(['berserker', 'fever_blade', 'nope'], ProfessionCore.fury),
+      {Spec.berserker},
+    );
     expect(specsFor(['berserker'], ProfessionCore.flurry), isEmpty);
   });
 
@@ -73,31 +79,36 @@ void main() {
     // Never past full health (#694): 95 of 100 mends 5, not 15.
     expect(mods.vigilMend(95, 100), 5);
     expect(
-        fireAfterHeal(
-            fire: 0,
-            healing: 90,
-            currentHealth: 100,
-            maxHealth: 100,
-            beacon: true),
-        90);
+      fireAfterHeal(
+        fire: 0,
+        healing: 90,
+        currentHealth: 100,
+        maxHealth: 100,
+        beacon: true,
+      ),
+      90,
+    );
     expect(
-        fireAfterHeal(
-            fire: 0,
-            healing: 90,
-            currentHealth: 100,
-            maxHealth: 100,
-            beacon: false),
-        50);
+      fireAfterHeal(
+        fire: 0,
+        healing: 90,
+        currentHealth: 100,
+        maxHealth: 100,
+        beacon: false,
+      ),
+      50,
+    );
     expect(mods.censerBurnFor(3, 20), 180);
     expect(ledgerCritical(30), 35);
     // An Evil foe is told by its kind (foe_kind.dart), not by Light.
     expect(isEvilFoe({'kind': 'undead'}), isTrue);
     expect(
-        isEvilFoe({
-          'kind': 'person',
-          'weakTo': ['Light']
-        }),
-        isFalse);
+      isEvilFoe({
+        'kind': 'person',
+        'weakTo': ['Light'],
+      }),
+      isFalse,
+    );
   });
 
   test('the Rot stacks where poison refreshes, and lasts', () {
@@ -115,8 +126,11 @@ void main() {
         if (i == 1) deck.peek();
         deck.draw();
         expect(deck.drewFirst, i == 0, reason: 'run $run, draw $i');
-        expect(deck.drewVerdict, i == trailDrawsPerRun - 1,
-            reason: 'run $run, draw $i');
+        expect(
+          deck.drewVerdict,
+          i == trailDrawsPerRun - 1,
+          reason: 'run $run, draw $i',
+        );
       }
     }
   });
@@ -129,24 +143,30 @@ void main() {
       titles: _table('titles'),
     );
     final specs = specInfosFrom(_table('specialisations'));
-    OfferContext ctx(num crows,
-            {String profession = 'warrior', List<String> held = const []}) =>
-        OfferContext(
-          data: data,
-          politics: setStandingValue(
-                  PoliticsState.empty, 'crows', crows, 'edit',
-                  data: data)
-              .state,
-          professionId: profession,
-          raceId: 'human',
-          specs: specs,
-          heldSpecIds: held,
-        );
+    OfferContext ctx(
+      num crows, {
+      String profession = 'warrior',
+      List<String> held = const [],
+    }) => OfferContext(
+      data: data,
+      politics: setStandingValue(
+        PoliticsState.empty,
+        'crows',
+        crows,
+        'edit',
+        data: data,
+      ).state,
+      professionId: profession,
+      raceId: 'human',
+      specs: specs,
+      heldSpecIds: held,
+    );
     expect(offerableSpecsFor('crows', ctx(20)), ['berserker']);
     expect(offerableSpecsFor('crows', ctx(10)), isEmpty);
     expect(offerableSpecsFor('crows', ctx(20, held: ['berserker'])), isEmpty);
-    expect(offerableSpecsFor('crows', ctx(20, profession: 'mage')),
-        ['tempest_toll']);
+    expect(offerableSpecsFor('crows', ctx(20, profession: 'mage')), [
+      'tempest_toll',
+    ]);
     expect(offerableSpecsFor('vigil', ctx(20)), isEmpty);
     expect(availableGiftKinds('crows', ctx(20)), contains(GiftKind.spec));
     // Weighted first, it comes most of the time.
@@ -159,8 +179,9 @@ void main() {
   });
 
   test('in the simulator, each specialisation against its core alone', () {
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -168,21 +189,26 @@ void main() {
     final tables = simTables();
     final runs = int.tryParse(Platform.environment['SPECS_RUNS'] ?? '') ?? 2;
     final infos = specInfosFrom(_table('specialisations'));
-    ({double win, double rounds}) measure(String profession,
-        [List<String> specs = const [], int? times]) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: _table('game_config'),
-          plan: [
-            for (var i = 0; i < (times ?? runs); i++)
-              (
-                strategy: SimStrategy.random,
-                raceId: null,
-                professionId: profession,
-              ),
-          ],
-          seed: 11,
-          startSpecs: specs);
+    ({double win, double rounds}) measure(
+      String profession, [
+      List<String> specs = const [],
+      int? times,
+    ]) {
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: _table('game_config'),
+        plan: [
+          for (var i = 0; i < (times ?? runs); i++)
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: profession,
+            ),
+        ],
+        seed: 11,
+        startSpecs: specs,
+      );
       var won = 0, fights = 0, rounds = 0;
       for (final r in summaries) {
         won += r.fightsWon;
@@ -214,16 +240,19 @@ void main() {
         .split(',')
         .where((id) => id.isNotEmpty)
         .toSet();
-    for (final info in infos.values.toList()
-      ..sort((a, b) => a.professionId.compareTo(b.professionId))) {
+    for (final info
+        in infos.values.toList()
+          ..sort((a, b) => a.professionId.compareTo(b.professionId))) {
       if (only.isNotEmpty && !only.contains(info.id)) continue;
       final base = core[info.professionId]!;
       final spec = measure(info.professionId, [info.id]);
-      lines.add('| ${info.professionId} | ${info.name} | '
-          '${base.win.toStringAsFixed(1)}% → ${spec.win.toStringAsFixed(1)}% | '
-          '${(spec.win - base.win) >= 0 ? '+' : ''}'
-          '${(spec.win - base.win).toStringAsFixed(1)} | '
-          '${spec.rounds.toStringAsFixed(1)} |');
+      lines.add(
+        '| ${info.professionId} | ${info.name} | '
+        '${base.win.toStringAsFixed(1)}% → ${spec.win.toStringAsFixed(1)}% | '
+        '${(spec.win - base.win) >= 0 ? '+' : ''}'
+        '${(spec.win - base.win).toStringAsFixed(1)} | '
+        '${spec.rounds.toStringAsFixed(1)} |',
+      );
       // Every specialisation plays: its profession's fights change. A weak
       // link may not trigger in so few runs (Stitch-Thrust needs an
       // overheal): one that seems silent is measured again on three times

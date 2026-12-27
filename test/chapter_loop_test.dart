@@ -24,8 +24,10 @@ void main() {
   final dag = _loadJson('assets/Cleaned_Narrative_DAG.json');
   final story = StoryData({
     for (final entry in dag.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   });
   final zones = _loadJson('assets/gamedata/zones.json');
   final loops = chapterLoopsFrom(_loadJson('assets/gamedata/chapters.json'));
@@ -35,20 +37,28 @@ void main() {
   test('six loops, in order, each at a camp with a main quest', () {
     // Eight things done in a chapter before its main quest; the war for
     // the Throne (7) and the last battle (8) have no goal.
-    expect(loops.where((l) => l.chapter < 7).map((l) => l.activityGoal),
-        everyElement(8));
+    expect(
+      loops.where((l) => l.chapter < 7).map((l) => l.activityGoal),
+      everyElement(8),
+    );
     expect(loops.map((l) => l.chapter), [3, 4, 5, 6, 7, 8]);
     for (final l in loops) {
       final camp = story.nodeFor(l.campNodeId);
       expect(camp, isNotNull, reason: l.id);
       expect(camp!.settlement?.isCamp, isTrue, reason: l.id);
       expect(camp.settlement!.chapter, l.chapter, reason: l.id);
-      expect(camp.choices.where((c) => c.mainQuest), isNotEmpty,
-          reason: '${l.id}: its main quest');
+      expect(
+        camp.choices.where((c) => c.mainQuest),
+        isNotEmpty,
+        reason: '${l.id}: its main quest',
+      );
       expect(l.mainQuestTitle, isNotEmpty, reason: l.id);
       for (final id in l.mainQuestNeedsPlaceIds) {
-        expect(story.nodeFor(id)?.settlement?.chapter, l.chapter,
-            reason: '${l.id} needs $id');
+        expect(
+          story.nodeFor(id)?.settlement?.chapter,
+          l.chapter,
+          reason: '${l.id} needs $id',
+        );
       }
     }
     expect(loop(7).activityGoal, 0);
@@ -61,28 +71,37 @@ void main() {
 
   test('the camp the story comes back to is the last one it stood at', () {
     expect(
-        currentCampNodeId(
-            currentNodeId: '3005', history: const ['3001'], loops: loops),
-        isNull);
+      currentCampNodeId(
+        currentNodeId: '3005',
+        history: const ['3001'],
+        loops: loops,
+      ),
+      isNull,
+    );
     expect(
-        currentCampNodeId(
-            currentNodeId: '3005',
-            history: const ['3001', '3001_camp', '3100'],
-            loops: loops),
-        '3001_camp');
+      currentCampNodeId(
+        currentNodeId: '3005',
+        history: const ['3001', '3001_camp', '3100'],
+        loops: loops,
+      ),
+      '3001_camp',
+    );
     expect(
-        currentCampNodeId(
-            currentNodeId: '4999_camp',
-            history: const ['3001_camp', '3005'],
-            loops: loops),
-        '4999_camp');
+      currentCampNodeId(
+        currentNodeId: '4999_camp',
+        history: const ['3001_camp', '3005'],
+        loops: loops,
+      ),
+      '4999_camp',
+    );
     expect(
-        currentLoop(
-                currentNodeId: '5100',
-                history: const ['3001_camp', '4999_camp'],
-                loops: loops)
-            ?.chapter,
-        4);
+      currentLoop(
+        currentNodeId: '5100',
+        history: const ['3001_camp', '4999_camp'],
+        loops: loops,
+      )?.chapter,
+      4,
+    );
   });
 
   test('a scene\'s chapter: its place\'s, else its spine\'s', () {
@@ -94,25 +113,28 @@ void main() {
     expect(storyChapterOf('7810', story), 8);
     expect(storyChapterOf('5003', story), 4);
     expect(
-        reachedChapter(
-            currentNodeId: '3005',
-            history: const ['3001_camp'],
-            loops: loops,
-            story: story),
-        3);
+      reachedChapter(
+        currentNodeId: '3005',
+        history: const ['3001_camp'],
+        loops: loops,
+        story: story,
+      ),
+      3,
+    );
   });
 
   test('places are known once found, and only from their chapter', () {
     Set<String> known(int chapter, List<String> flags) => {
-          for (final p in knownPlaces(story, chapter: chapter, flags: flags))
-            p.id,
-        };
+      for (final p in knownPlaces(story, chapter: chapter, flags: flags)) p.id,
+    };
     expect(known(3, const []), isEmpty);
     expect(known(3, [placeFoundFlag('3005')]), {'3005'});
     // A later chapter's place is never known early, found or not.
     expect(known(3, [placeFoundFlag('5010')]), isEmpty);
-    expect(known(4, [placeFoundFlag('3005'), placeFoundFlag('5010')]),
-        {'3005', '5010'});
+    expect(known(4, [placeFoundFlag('3005'), placeFoundFlag('5010')]), {
+      '3005',
+      '5010',
+    });
     // The Hollow Shore is where the sixth chapter lands: known from the
     // start of it.
     expect(known(6, const []), contains('7002'));
@@ -132,34 +154,41 @@ void main() {
     }
   });
 
-  test('the side-story villages each have their own expedition to find them',
-      () {
-    // Five activities each, and (v1.196) a favour for each House met there:
-    // the Road Exorcists; the Barkbleeders and the Returned; the Quarrymen.
-    // The clan quests' steps retire on their own flags and are no
-    // activities of the place.
-    const villages = {
-      '3200': ('z_exorcists_road', 3, 'hub_3200_smith_later', 6),
-      '5200': ('z_changeling_fen', 4, 'hub_5200_nell_later', 7),
-      '6200': ('z_frost_quarry', 5, 'hub_6200_eldest_later', 6),
-    };
-    for (final entry in villages.entries) {
-      final (zoneId, chapter, lateMarker, activities) = entry.value;
-      final place = story.nodeFor(entry.key)!;
-      expect(place.settlement!.kind, 'village', reason: entry.key);
-      expect(place.settlement!.chapter, chapter, reason: entry.key);
-      final zone = zones[zoneId] as Map<String, dynamic>;
-      expect(zone['chapter'], chapter, reason: zoneId);
-      expect(zone['isMainZone'], isFalse, reason: zoneId);
-      expect(zoneDiscoveriesAt(zone, atEnd: false), [entry.key]);
-      // The village's second visit waits on its expedition being cleared.
-      final later = place.choices.firstWhere(
+  test(
+    'the side-story villages each have their own expedition to find them',
+    () {
+      // Five activities each, and (v1.196) a favour for each House met there:
+      // the Road Exorcists; the Barkbleeders and the Returned; the Quarrymen.
+      // The clan quests' steps retire on their own flags and are no
+      // activities of the place.
+      const villages = {
+        '3200': ('z_exorcists_road', 3, 'hub_3200_smith_later', 6),
+        '5200': ('z_changeling_fen', 4, 'hub_5200_nell_later', 7),
+        '6200': ('z_frost_quarry', 5, 'hub_6200_eldest_later', 6),
+      };
+      for (final entry in villages.entries) {
+        final (zoneId, chapter, lateMarker, activities) = entry.value;
+        final place = story.nodeFor(entry.key)!;
+        expect(place.settlement!.kind, 'village', reason: entry.key);
+        expect(place.settlement!.chapter, chapter, reason: entry.key);
+        final zone = zones[zoneId] as Map<String, dynamic>;
+        expect(zone['chapter'], chapter, reason: zoneId);
+        expect(zone['isMainZone'], isFalse, reason: zoneId);
+        expect(zoneDiscoveriesAt(zone, atEnd: false), [entry.key]);
+        // The village's second visit waits on its expedition being cleared.
+        final later = place.choices.firstWhere(
           (c) => c.hideIfFlags.contains(lateMarker),
-          orElse: () => fail('${entry.key} has no follow-up'));
-      expect(later.showIfFlags, contains(zone['rewardFlag']));
-      expect(placeActivityMarkers(place).length, activities, reason: entry.key);
-    }
-  });
+          orElse: () => fail('${entry.key} has no follow-up'),
+        );
+        expect(later.showIfFlags, contains(zone['rewardFlag']));
+        expect(
+          placeActivityMarkers(place).length,
+          activities,
+          reason: entry.key,
+        );
+      }
+    },
+  );
 
   test('an expedition finds its first place halfway, the rest at the end', () {
     final ossuary = zones['z_ossuary_galleries'] as Map<String, dynamic>;
@@ -171,8 +200,10 @@ void main() {
   test('a place counts its own activities', () {
     final village = story.nodeFor('3100')!;
     expect(placeActivityMarkers(village), contains('hub_3100_kiln'));
-    final progress =
-        placeProgress(village, const ['hub_3100_kiln', 'hub_3005_oath']);
+    final progress = placeProgress(village, const [
+      'hub_3100_kiln',
+      'hub_3005_oath',
+    ]);
     expect(progress.done, 1);
     expect(progress.total, placeActivityMarkers(village).length);
   });
@@ -204,28 +235,33 @@ void main() {
     expect(ch3.activityGoal, 8);
     expect(ch3.questGoal, 2);
     bool open(Iterable<String> visited, {int quests = 2}) => mainQuestOpen(
-        loop: ch3,
-        story: story,
-        activityCount: done,
-        questCount: quests,
-        flags: flags,
-        visitedNodeIds: visited);
+      loop: ch3,
+      story: story,
+      activityCount: done,
+      questCount: quests,
+      flags: flags,
+      visitedNodeIds: visited,
+    );
     expect(open(const []), isFalse);
-    expect(missingMainQuestPlaces(ch3, story, flags, visitedNodeIds: const []),
-        ['3005']);
+    expect(
+      missingMainQuestPlaces(ch3, story, flags, visitedNodeIds: const []),
+      ['3005'],
+    );
     expect(open(const ['3005']), isTrue);
     // The Quarter will not show a stranger the way to the Spire before the
     // party has done something for it.
     expect(open(const ['3005'], quests: 1), isFalse);
     expect(
-        mainQuestOpen(
-            loop: ch3,
-            story: story,
-            activityCount: 7,
-            questCount: 2,
-            flags: flags,
-            visitedNodeIds: const ['3005']),
-        isFalse);
+      mainQuestOpen(
+        loop: ch3,
+        story: story,
+        activityCount: 7,
+        questCount: 2,
+        flags: flags,
+        visitedNodeIds: const ['3005'],
+      ),
+      isFalse,
+    );
   });
 
   group('quests before the main quest', () {
@@ -233,7 +269,10 @@ void main() {
 
     test('only the chapter\'s own completed quests count', () {
       int count(List<String> done) => chapterQuestCount(
-          chapter: 3, quests: quests, completedQuestIds: done);
+        chapter: 3,
+        quests: quests,
+        completedQuestIds: done,
+      );
       expect(count(const []), 0);
       expect(count(const ['q_ch3_ashen_oath', 'q_ch3_void_relic']), 2);
       expect(count(const ['q_ch3_ashen_oath', 'q_ch3_ashen_oath']), 1);
@@ -275,8 +314,11 @@ void main() {
           expect(offers, isNotEmpty, reason: id);
           for (final (nodeId, c) in offers) {
             expect(c.mainQuest, isFalse, reason: '$nodeId offers $id');
-            expect(storyChapterOf(nodeId, story), l.chapter,
-                reason: '$nodeId offers $id');
+            expect(
+              storyChapterOf(nodeId, story),
+              l.chapter,
+              reason: '$nodeId offers $id',
+            );
           }
         }
       }
@@ -290,12 +332,15 @@ void main() {
       List<String> flags = const [],
       int alignment = 0,
       List<String> met = const [],
-    }) =>
-        placeCompanionLeads(story.nodeFor(placeId)!, story, quests,
-            flags: flags,
-            alignmentScore: alignment,
-            charisma: 0,
-            unavailableAllyIds: met);
+    }) => placeCompanionLeads(
+      story.nodeFor(placeId)!,
+      story,
+      quests,
+      flags: flags,
+      alignmentScore: alignment,
+      charisma: 0,
+      unavailableAllyIds: met,
+    );
 
     test('a town says who can still join, a village nobody', () {
       // Grosh asks for gold, which comes: he is on offer. Maren's
@@ -307,8 +352,10 @@ void main() {
     test('once met, or once the scene is done, no more word', () {
       expect(leads('3005', met: const ['grosh']), ['maren']);
       expect(leads('3005', met: const ['grosh', 'maren']), isEmpty);
-      expect(leads('3005', flags: const ['hub_3005_grosh', 'hub_3005_maren']),
-          isEmpty);
+      expect(
+        leads('3005', flags: const ['hub_3005_grosh', 'hub_3005_maren']),
+        isEmpty,
+      );
     });
 
     test('a companion the party\'s alignment rules out is not hinted', () {

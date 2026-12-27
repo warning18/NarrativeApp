@@ -31,7 +31,8 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'support/tower_data.dart';
 import 'support/tower_sweep.dart';
 
-const _header = 'seed,pouch,unlocks,policy,calling,race,status,floor,rounds,'
+const _header =
+    'seed,pouch,unlocks,policy,calling,race,status,floor,rounds,'
     'fights,tables_lu,tables_loot,taken,refused,stat_taken,gear_taken,'
     'purse_taken,gamble_taken,pouch_steps,table_rerolls,ev_check,ev_rival,'
     'ev_shortcut,ev_shortcut_declined,ev_parley_talked,ev_parley,'
@@ -71,11 +72,11 @@ void main() {
   final count = int.parse(sweepEnv('TOWER_SPEED_COUNT', '2000'));
   final pouch = sweepEnv('TOWER_SPEED_POUCH', 'live');
   final policies = sweepEnv(
-          'TOWER_SPEED_POLICIES',
-          'base,nore,first,speed,refuse,skip_statPick,skip_gear,skip_bundle,'
-              'skip_purse,skip_gamble,skip_spell,skip_purse+gamble,'
-              'skip_purse+gamble+statPick')
-      .split(',');
+    'TOWER_SPEED_POLICIES',
+    'base,nore,first,speed,refuse,skip_statPick,skip_gear,skip_bundle,'
+        'skip_purse,skip_gamble,skip_spell,skip_purse+gamble,'
+        'skip_purse+gamble+statPick',
+  ).split(',');
   switch (pouch) {
     case 'on':
       towerPouchOverride = true;
@@ -93,17 +94,26 @@ void main() {
       final seed = int.parse(parts[0]);
       final unlocks = parts[1];
       final policy = parts[2];
-      final progress =
-          unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+      final progress = unlocks == 'all'
+          ? towerAllUnlocked
+          : const TowerProgress();
       final callings = progress.professions.toList()..sort();
       final custom = _custom(policy);
       sweepPouchChoice = const {'first', 'speed', 'refuse'}.contains(policy)
           ? (run, pouches, bot) => 0
           : null;
-      final rec = sweepClimb(seed, 0, custom == null ? 'greedy' : 'custom',
-          unlocks, progress, callings[seed % callings.length], data, false,
-          coins: policy == 'base' ? TowerBotCoins.full : TowerBotCoins.stall,
-          custom: custom);
+      final rec = sweepClimb(
+        seed,
+        0,
+        custom == null ? 'greedy' : 'custom',
+        unlocks,
+        progress,
+        callings[seed % callings.length],
+        data,
+        false,
+        coins: policy == 'base' ? TowerBotCoins.full : TowerBotCoins.stall,
+        custom: custom,
+      );
       File(out)
           .writeAsStringSync(const JsonEncoder.withIndent(' ').convert(rec));
     });
@@ -116,8 +126,9 @@ void main() {
     var rows = 0;
     for (var seed = first; seed < first + count; seed++) {
       for (final unlocks in const ['none', 'all']) {
-        final progress =
-            unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+        final progress = unlocks == 'all'
+            ? towerAllUnlocked
+            : const TowerProgress();
         final callings = progress.professions.toList()..sort();
         final calling = callings[seed % callings.length];
         for (final policy in policies) {
@@ -126,11 +137,18 @@ void main() {
           sweepPouchChoice = const {'first', 'speed', 'refuse'}.contains(policy)
               ? (run, pouches, bot) => 0
               : null;
-          final rec = sweepClimb(seed, 0, custom == null ? 'greedy' : 'custom',
-              unlocks, progress, calling, data, false,
-              coins:
-                  policy == 'base' ? TowerBotCoins.full : TowerBotCoins.stall,
-              custom: custom);
+          final rec = sweepClimb(
+            seed,
+            0,
+            custom == null ? 'greedy' : 'custom',
+            unlocks,
+            progress,
+            calling,
+            data,
+            false,
+            coins: policy == 'base' ? TowerBotCoins.full : TowerBotCoins.stall,
+            custom: custom,
+          );
           if (rec['error'] != null) {
             throw StateError('seed $seed $policy $unlocks: ${rec['error']}');
           }
@@ -149,8 +167,13 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 90)));
 }
 
-String _row(int seed, String pouch, String unlocks, String policy,
-    Map<String, dynamic> rec) {
+String _row(
+  int seed,
+  String pouch,
+  String unlocks,
+  String policy,
+  Map<String, dynamic> rec,
+) {
   final fights = (rec['fights'] as List).cast<Map<String, dynamic>>();
   final offers = (rec['offers'] as List).cast<Map<String, dynamic>>();
   final records = (rec['records'] as List).cast<Map<String, dynamic>>();

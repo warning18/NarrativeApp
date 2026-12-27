@@ -39,8 +39,11 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final frame = GlobalKey();
-    Future<void> entry(TowerProgress p,
-        {Size size = const Size(360, 800), String lang = 'en'}) async {
+    Future<void> entry(
+      TowerProgress p, {
+      Size size = const Size(360, 800),
+      String lang = 'en',
+    }) async {
       SharedPreferences.setMockInitialValues({
         'tutorial_enabled': false,
         'app_language': lang,
@@ -50,10 +53,15 @@ void main() {
       usePhone(tester, size);
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           container: c,
           child: RepaintBoundary(
-              key: frame, child: const MaterialApp(home: TowerStartScreen()))));
+            key: frame,
+            child: const MaterialApp(home: TowerStartScreen()),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 24, realMs: 30);
     }
 
@@ -80,12 +88,18 @@ void main() {
     // After a climb lost: the sign, not the card; a tap gives one line.
     for (final lang in ['en', 'fr']) {
       for (final size in const [Size(360, 800), Size(360, 640)]) {
-        await entry(const TowerProgress(runs: 1, bestFloor: 6),
-            size: size, lang: lang);
+        await entry(
+          const TowerProgress(runs: 1, bestFloor: 6),
+          size: size,
+          lang: lang,
+        );
         expect(key('tower_descent_locked'), findsOneWidget);
         expect(key('tower_descent_card'), findsNothing);
-        expect(key('tower_descent_locked').hitTestable(), findsOneWidget,
-            reason: '$size $lang');
+        expect(
+          key('tower_descent_locked').hitTestable(),
+          findsOneWidget,
+          reason: '$size $lang',
+        );
         expect(tester.takeException(), isNull);
         await shot('sign_${lang}_${size.height.toInt()}');
       }

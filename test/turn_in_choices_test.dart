@@ -70,16 +70,22 @@ void main() {
       for (final choice in raw.cast<Map<String, dynamic>>()) {
         for (final field in ['choiceText', 'resultText']) {
           expect(choice[field]?.toString() ?? '', isNotEmpty, reason: id);
-          expect(choice['${field}_fr']?.toString() ?? '', isNotEmpty,
-              reason: '$id $field');
+          expect(
+            choice['${field}_fr']?.toString() ?? '',
+            isNotEmpty,
+            reason: '$id $field',
+          );
         }
         final flag = choice['flag']?.toString() ?? '';
         if (flag.isNotEmpty) {
           expect(flags.add(flag), isTrue, reason: 'flag $flag used twice');
         }
         for (final who in ((choice['approvalMods'] as Map?) ?? {}).keys) {
-          expect(who == '*' || companions.containsKey(who), isTrue,
-              reason: '$id names $who');
+          expect(
+            who == '*' || companions.containsKey(who),
+            isTrue,
+            reason: '$id names $who',
+          );
         }
       }
       // A choice is a real choice: they don't all pay the same (a nemesis

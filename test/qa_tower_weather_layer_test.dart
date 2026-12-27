@@ -155,10 +155,13 @@ final Map<String, TowerSky> _skies = () {
   // The clear sky first (its picture is what the other skies' layers are
   // laid over), then by name.
   int rank(String key) => key == 'clear' ? 0 : 1;
-  return Map.fromEntries(out.entries.toList()
-    ..sort((a, b) => rank(a.key) != rank(b.key)
-        ? rank(a.key) - rank(b.key)
-        : a.key.compareTo(b.key)));
+  return Map.fromEntries(
+    out.entries.toList()..sort(
+      (a, b) => rank(a.key) != rank(b.key)
+          ? rank(a.key) - rank(b.key)
+          : a.key.compareTo(b.key),
+    ),
+  );
 }();
 
 /// Whether [sky] draws anything at all (a clear or cloudy floor wears none).
@@ -191,8 +194,12 @@ class _Case {
   bool get drawn => painters.isNotEmpty && screenInk > 0;
   bool get clean => over.isEmpty && washFaults.isEmpty;
 
-  void add(WeatherLook look, Uint8List? picture,
-      {bool wash = true, double? barTop}) {
+  void add(
+    WeatherLook look,
+    Uint8List? picture, {
+    bool wash = true,
+    double? barTop,
+  }) {
     painters.addAll(look.layers.map((l) => l.name));
     controls.addAll(look.targets.map((t) => t.label));
     if (look.screenInk > screenInk) screenInk = look.screenInk;
@@ -200,13 +207,16 @@ class _Case {
       if (!f.paintedOver) continue;
       final had = over[f.target.label];
       if (had == null || f.ink > had.$1) {
-        over[f.target.label] =
-            (f.ink, f.share, {for (final l in f.above) l.name});
+        over[f.target.label] = (
+          f.ink,
+          f.share,
+          {for (final l in f.above) l.name},
+        );
       }
     }
     final layers = {
       for (final l in look.layers)
-        if (l.over) l.name
+        if (l.over) l.name,
     };
     if (layers.isEmpty || !wash) return;
     wide.addAll(layers);
@@ -224,13 +234,21 @@ class _Case {
       for (final t in look.targets) {
         final f = t.face;
         for (var y = max(0, f.top.floor()); y < min(h, f.bottom.ceil()); y++) {
-          mask.fillRange(y * w + max(0, f.left.floor()),
-              y * w + min(w, f.right.ceil()), 1);
+          mask.fillRange(
+            y * w + max(0, f.left.floor()),
+            y * w + min(w, f.right.ceil()),
+            1,
+          );
         }
       }
     }
-    final e = weatherWash(under, weatherOver(under, look.wash), w, h,
-        (x, y) => mask[y * w + x] == 1);
+    final e = weatherWash(
+      under,
+      weatherOver(under, look.wash),
+      w,
+      h,
+      (x, y) => mask[y * w + x] == 1,
+    );
     final faults = weatherWashFaults(sky, e);
     final had = this.wash;
     if (had == null || faults.length > washFaults.length || e.bar > had.bar) {
@@ -242,9 +260,13 @@ class _Case {
   String get overLine {
     final worst = over.entries.toList()
       ..sort((a, b) => b.value.$2.compareTo(a.value.$2));
-    final shown = worst.take(4).map((e) =>
-        '${e.key} ${e.value.$1} px (${(e.value.$2 * 100).toStringAsFixed(0)}%)'
-        ' by ${e.value.$3.join('+')}');
+    final shown = worst
+        .take(4)
+        .map(
+          (e) =>
+              '${e.key} ${e.value.$1} px (${(e.value.$2 * 100).toStringAsFixed(0)}%)'
+              ' by ${e.value.$3.join('+')}',
+        );
     return '$screen / $sky: ${over.length} of ${controls.length} controls '
         'under a piece\'s own weather'
         '${over.isEmpty ? '' : ': ${shown.join('; ')}'}'
@@ -268,11 +290,14 @@ Uint8List _black(int w, int h) {
 /// prefixes of its controls, and the keys of weather layers that are not
 /// named for the weather.
 class _Screen {
-  const _Screen(this.name, this.mustShow,
-      {this.cards = const {},
-      this.prefixes = const ['tower_'],
-      this.layerKeys = const {},
-      this.barTop});
+  const _Screen(
+    this.name,
+    this.mustShow, {
+    this.cards = const {},
+    this.prefixes = const ['tower_'],
+    this.layerKeys = const {},
+    this.barTop,
+  });
 
   final String name;
   final List<String> mustShow;
@@ -286,7 +311,9 @@ class _Screen {
 
 Finder _fightButton<T extends ButtonStyleButton>(IconData icon) =>
     find.ancestor(
-        of: find.byIcon(icon), matching: find.byWidgetPredicate((w) => w is T));
+      of: find.byIcon(icon),
+      matching: find.byWidgetPredicate((w) => w is T),
+    );
 
 final Finder _roll = _fightButton<ElevatedButton>(Icons.casino);
 final Finder _confirm = _fightButton<ElevatedButton>(Icons.check);
@@ -298,7 +325,7 @@ double _fightBarTop(WidgetTester tester) =>
     [
       for (final f in [_roll, _confirm, _reroll])
         for (final e in f.evaluate())
-          tester.getRect(find.byWidget(e.widget)).top
+          tester.getRect(find.byWidget(e.widget)).top,
     ].fold<double>(double.infinity, min) -
     8;
 
@@ -335,10 +362,12 @@ class _Rig {
   /// The real app with [run] saved, at the Tower's door. The pieces' weather
   /// starts as after 24 s on screen (caps built, the rain's wet through), as
   /// a player who has been climbing sees it.
-  Future<void> boot(TowerRun run,
-      {bool arrival = false,
-      Map<String, Object> prefs = const {},
-      int? fightSeed}) async {
+  Future<void> boot(
+    TowerRun run, {
+    bool arrival = false,
+    Map<String, Object> prefs = const {},
+    int? fightSeed,
+  }) async {
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
       towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -348,34 +377,40 @@ class _Rig {
     InkWeatherStore.reset();
     InkWeatherStore.save('tower', _underSky);
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: boundary,
         child: ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              if (fightSeed != null)
-                fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
-            ],
-            child: const MyApp())));
+          key: UniqueKey(),
+          overrides: [
+            if (fightSeed != null)
+              fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+          ],
+          child: const MyApp(),
+        ),
+      ),
+    );
     await settle(12);
     await tap('menu_tower', rounds: 6);
   }
 
   /// The picture of the screen now, RGBA.
   Future<Uint8List> picture() async => (await tester.runAsync(() async {
-        final box = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-        final image = await box.toImage();
-        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-        image.dispose();
-        return data!.buffer.asUint8List();
-      }))!;
+    final box =
+        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await box.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    image.dispose();
+    return data!.buffer.asUint8List();
+  }))!;
 
-  Future<WeatherLook> _look(_Screen s) => lookAtWeather(tester,
-      pills: true,
-      cards: s.cards,
-      prefixes: s.prefixes,
-      layerKeys: s.layerKeys);
+  Future<WeatherLook> _look(_Screen s) => lookAtWeather(
+    tester,
+    pills: true,
+    cards: s.cards,
+    prefixes: s.prefixes,
+    layerKeys: s.layerKeys,
+  );
 
   /// Two looks 400 ms apart (the fall moves), and one more at the end of the
   /// screen's list when it scrolls.
@@ -441,8 +476,11 @@ class _Rig {
   /// The screen [s] under every sky of [skies]. [reach] brings the screen
   /// back when a change of sky rebuilt it from its first step (the snow's
   /// layer is another tree).
-  Future<void> underEverySky(_Screen s,
-      {Future<void> Function()? reach, Map<String, TowerSky>? skies}) async {
+  Future<void> underEverySky(
+    _Screen s, {
+    Future<void> Function()? reach,
+    Map<String, TowerSky>? skies,
+  }) async {
     for (final sky in (skies ?? _skies).entries) {
       await wear(sky.value);
       if (reach != null && !s.mustShow.every(has)) {
@@ -460,8 +498,12 @@ class _Rig {
 
   /// One case: the screen [s] as it is now, under the sky named [sky]
   /// ([as]: the name the case is told by).
-  Future<void> judge(_Screen s, String sky,
-      {bool once = false, String? as}) async {
+  Future<void> judge(
+    _Screen s,
+    String sky, {
+    bool once = false,
+    String? as,
+  }) async {
     final c = _Case(as ?? s.name, sky);
     final missing = s.mustShow.where((k) => !has(k)).toList();
     if (missing.isNotEmpty) {
@@ -483,10 +525,12 @@ class _Rig {
     cases.add(c);
     if (_trace) {
       // ignore: avoid_print
-      print('${c.clean ? 'clean' : 'FAULT'} ${c.overLine} | ${c.washLine} '
-          '[painters ${c.painters.isEmpty ? 'none' : c.painters.join('+')}, '
-          'ink ${c.screenInk} px, the pieces\' clock at '
-          '${weatherClockSeconds()?.toStringAsFixed(1) ?? 'none'} s]');
+      print(
+        '${c.clean ? 'clean' : 'FAULT'} ${c.overLine} | ${c.washLine} '
+        '[painters ${c.painters.isEmpty ? 'none' : c.painters.join('+')}, '
+        'ink ${c.screenInk} px, the pieces\' clock at '
+        '${weatherClockSeconds()?.toStringAsFixed(1) ?? 'none'} s]',
+      );
       if (_controlsToo) {
         // ignore: avoid_print
         print('      controls: ${c.controls.join(', ')}');
@@ -501,48 +545,53 @@ class _Rig {
   /// rig's screens.
   void verdict({Iterable<String>? skies}) {
     final nothing = <String>[...blind];
-    final wanted = skies ??
+    final wanted =
+        skies ??
         [
           for (final s in _skies.entries)
-            if (_draws(s.value)) s.key
+            if (_draws(s.value)) s.key,
         ];
     for (final sky in wanted) {
       final of = cases.where((c) => c.sky == sky).toList();
       if (of.isEmpty) {
         nothing.add('$sky: no case was run');
       } else if (!of.any((c) => c.drawn)) {
-        nothing.add('$sky: NOTHING DRAWN. No weather painter laid any ink on '
-            '${of.map((c) => c.screen).toSet().join(', ')} (painters seen: '
-            '${of.expand((c) => c.painters).toSet()}). If the weather is '
-            'drawn another way now, teach test/support/weather_layers.dart '
-            'to find it (isWeatherPainter, or a layer key).');
+        nothing.add(
+          '$sky: NOTHING DRAWN. No weather painter laid any ink on '
+          '${of.map((c) => c.screen).toSet().join(', ')} (painters seen: '
+          '${of.expand((c) => c.painters).toSet()}). If the weather is '
+          'drawn another way now, teach test/support/weather_layers.dart '
+          'to find it (isWeatherPainter, or a layer key).',
+        );
       }
     }
     final over = [
       for (final c in cases)
-        if (c.over.isNotEmpty) c.overLine
+        if (c.over.isNotEmpty) c.overLine,
     ];
     final washed = [
       for (final c in cases)
         for (final f in c.washFaults)
-          '${c.screen} / ${c.wide.join('+')} over ${c.against}: $f'
+          '${c.screen} / ${c.wide.join('+')} over ${c.against}: $f',
     ];
     if (nothing.isEmpty && over.isEmpty && washed.isEmpty) return;
-    fail([
-      if (over.isNotEmpty)
-        'A piece\'s own weather is painted over the Tower\'s controls (the '
-            'user\'s feedback of 5 December 2026: the fog\'s squares over '
-            'the buttons). No veil or block of one button, panel or tab may '
-            'lie on a button, a card or a pill:\n${over.join('\n')}',
-      if (washed.isNotEmpty)
-        'A weather layer over the whole screen washes it (the caps of '
-            'support/weather_wash.dart: '
-            '${(weatherWashScreenCap * 100).round()}% of the screen, '
-            '${(weatherWashBarCap * 100).round()}% of the controls, a slab '
-            'of $weatherWashSlabRows rows):\n${washed.join('\n')}',
-      if (nothing.isNotEmpty)
-        'The guard could not judge these cases:\n${nothing.join('\n')}',
-    ].join('\n\n'));
+    fail(
+      [
+        if (over.isNotEmpty)
+          'A piece\'s own weather is painted over the Tower\'s controls (the '
+              'user\'s feedback of 5 December 2026: the fog\'s squares over '
+              'the buttons). No veil or block of one button, panel or tab may '
+              'lie on a button, a card or a pill:\n${over.join('\n')}',
+        if (washed.isNotEmpty)
+          'A weather layer over the whole screen washes it (the caps of '
+              'support/weather_wash.dart: '
+              '${(weatherWashScreenCap * 100).round()}% of the screen, '
+              '${(weatherWashBarCap * 100).round()}% of the controls, a slab '
+              'of $weatherWashSlabRows rows):\n${washed.join('\n')}',
+        if (nothing.isNotEmpty)
+          'The guard could not judge these cases:\n${nothing.join('\n')}',
+      ].join('\n\n'),
+    );
   }
 }
 
@@ -563,137 +612,186 @@ void main() {
 
   test('every weather kind and every sky the table deals has its cases', () {
     for (final kind in WeatherKind.values) {
-      expect(_skies.values.any((s) => s.kind == kind), isTrue,
-          reason: 'WeatherKind.${kind.name} has no case in this guard');
+      expect(
+        _skies.values.any((s) => s.kind == kind),
+        isTrue,
+        reason: 'WeatherKind.${kind.name} has no case in this guard',
+      );
     }
     // A wider look at the table than the one the cases are read from.
     final dealt = _dealtSkies(seeds: 1500).keys.toSet();
-    expect(dealt.difference(_skies.keys.toSet()), isEmpty,
-        reason: 'the table deals a sky this guard has no case for');
+    expect(
+      dealt.difference(_skies.keys.toSet()),
+      isEmpty,
+      reason: 'the table deals a sky this guard has no case for',
+    );
     // The skies that draw are there to be judged, the fog first of all.
     final drawing = [
       for (final s in _skies.entries)
-        if (_draws(s.value)) s.key
+        if (_draws(s.value)) s.key,
     ];
     expect(drawing, contains('fog'));
-    expect(drawing.length, greaterThanOrEqualTo(5),
-        reason: 'the Tower should deal rain, fog, dust, ash and snow at '
-            'least: $drawing');
+    expect(
+      drawing.length,
+      greaterThanOrEqualTo(5),
+      reason:
+          'the Tower should deal rain, fog, dust, ash and snow at '
+          'least: $drawing',
+    );
     // The clear sky is judged first: its picture is under the others.
     expect(_skies.keys.first, 'clear');
   });
 
   testWidgets(
-      'the landing: no veil on the Fight button, the tabs and the pills, '
-      'no wash', (tester) async {
-    final r = await _rig(tester);
-    final run = guardFogLanding();
-    await r.boot(run);
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    const landing = _Screen('landing', ['tower_fight']);
-    await r.underEverySky(landing);
-    // The floor's own sky last: fog, by Core's table, nothing forced.
-    expect(towerSkyOf(run.seed, run.floor).kind, WeatherKind.fog);
-    await r.wear(null);
-    await r.judge(landing, 'fog',
-        as: 'landing (its own sky, seed ${run.seed})');
-    r.verdict();
-  });
+    'the landing: no veil on the Fight button, the tabs and the pills, '
+    'no wash',
+    (tester) async {
+      final r = await _rig(tester);
+      final run = guardFogLanding();
+      await r.boot(run);
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      const landing = _Screen('landing', ['tower_fight']);
+      await r.underEverySky(landing);
+      // The floor's own sky last: fog, by Core's table, nothing forced.
+      expect(towerSkyOf(run.seed, run.floor).kind, WeatherKind.fog);
+      await r.wear(null);
+      await r.judge(
+        landing,
+        'fog',
+        as: 'landing (its own sky, seed ${run.seed})',
+      );
+      r.verdict();
+    },
+  );
 
   testWidgets(
-      'the door and the Marks shop: no veil on their buttons and tabs, no '
-      'wash', (tester) async {
-    final r = await _rig(tester);
-    await r.boot(guardFogLanding());
-    // No floor here: the Tower's own snow, whatever the run's sky.
-    const snow = 'snow';
-    await restartWeatherClock(tester, _underSky);
-    await tester.pump(const Duration(milliseconds: 1600));
-    await r.judge(const _Screen('door', ['tower_continue']), snow);
-    expect(await r.tap('tower_marks_button', rounds: 10), isTrue);
-    await restartWeatherClock(tester, _underSky);
-    await tester.pump(const Duration(milliseconds: 800));
-    await r.judge(const _Screen('marks shop', ['tower_marks_tab_0']), snow);
-    r.verdict(skies: const [snow]);
-  });
+    'the door and the Marks shop: no veil on their buttons and tabs, no '
+    'wash',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(guardFogLanding());
+      // No floor here: the Tower's own snow, whatever the run's sky.
+      const snow = 'snow';
+      await restartWeatherClock(tester, _underSky);
+      await tester.pump(const Duration(milliseconds: 1600));
+      await r.judge(const _Screen('door', ['tower_continue']), snow);
+      expect(await r.tap('tower_marks_button', rounds: 10), isTrue);
+      await restartWeatherClock(tester, _underSky);
+      await tester.pump(const Duration(milliseconds: 800));
+      await r.judge(const _Screen('marks shop', ['tower_marks_tab_0']), snow);
+      r.verdict(skies: const [snow]);
+    },
+  );
 
   testWidgets(
-      'the pouches, the reward cards and Take: no veil on them, no wash',
-      (tester) async {
-    final r = await _rig(tester);
-    await r.boot(guardWon(guardClimb(3), 4));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    if (r.has('loot_sheet_take')) await r.tap('loot_sheet_take', rounds: 10);
-
-    Future<void> toPouches() async {
+    'the pouches, the reward cards and Take: no veil on them, no wash',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(guardWon(guardClimb(3), 4));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
       if (r.has('loot_sheet_take')) await r.tap('loot_sheet_take', rounds: 10);
-    }
 
-    Future<void> toCards() async {
-      await toPouches();
-      if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
-      if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
-    }
+      Future<void> toPouches() async {
+        if (r.has('loot_sheet_take'))
+          await r.tap('loot_sheet_take', rounds: 10);
+      }
 
-    Future<void> toPicked() async {
-      await toCards();
-      if (!r.has('tower_card_detail')) await r.tap('tower_card_0');
-    }
+      Future<void> toCards() async {
+        await toPouches();
+        if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
+        if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
+      }
 
-    await r.underEverySky(
+      Future<void> toPicked() async {
+        await toCards();
+        if (!r.has('tower_card_detail')) await r.tap('tower_card_0');
+      }
+
+      await r.underEverySky(
         const _Screen('pouches', ['tower_pouch_0', 'tower_pouch_1']),
-        reach: toPouches);
-    await toCards();
-    await r.underEverySky(
-        const _Screen(
-            'reward cards', ['tower_card_0', 'tower_card_1', 'tower_take']),
-        reach: toCards);
-    await toPicked();
-    await r.underEverySky(
-        const _Screen('reward card picked',
-            ['tower_card_0', 'tower_card_detail', 'tower_take']),
-        reach: toPicked);
-    r.verdict();
-  });
+        reach: toPouches,
+      );
+      await toCards();
+      await r.underEverySky(
+        const _Screen('reward cards', [
+          'tower_card_0',
+          'tower_card_1',
+          'tower_take',
+        ]),
+        reach: toCards,
+      );
+      await toPicked();
+      await r.underEverySky(
+        const _Screen('reward card picked', [
+          'tower_card_0',
+          'tower_card_detail',
+          'tower_take',
+        ]),
+        reach: toPicked,
+      );
+      r.verdict();
+    },
+  );
 
   testWidgets(
-      'a door fork, the store and an event card: no veil on the doors, the '
-      'goods and the card, no wash', (tester) async {
-    towerDoorsOverride = true;
-    addTearDown(() => towerDoorsOverride = null);
-    final r = await _rig(tester);
-    await r.boot(guardFork(0, const ['shrine', 'cache', 'parley']));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    await r.underEverySky(const _Screen(
-        'door fork', ['tower_door_0', 'tower_door_1', 'tower_door_2']));
+    'a door fork, the store and an event card: no veil on the doors, the '
+    'goods and the card, no wash',
+    (tester) async {
+      towerDoorsOverride = true;
+      addTearDown(() => towerDoorsOverride = null);
+      final r = await _rig(tester);
+      await r.boot(guardFork(0, const ['shrine', 'cache', 'parley']));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      await r.underEverySky(
+        const _Screen('door fork', [
+          'tower_door_0',
+          'tower_door_1',
+          'tower_door_2',
+        ]),
+      );
 
-    // The store, behind the merchant's door.
-    await r.boot(guardFork(2, const ['merchant', 'cache', 'shrine'],
-        taken: const ['rest', 'parley']));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    expect(await r.tap('tower_door_0', rounds: 4), isTrue);
-    expect(await r.tap('tower_door_take', rounds: 12), isTrue);
-    await r.underEverySky(const _Screen(
-        'store', ['tower_store_menu', 'tower_merchant_leave'],
-        cards: {'tower_merchant'}));
+      // The store, behind the merchant's door.
+      await r.boot(
+        guardFork(
+          2,
+          const ['merchant', 'cache', 'shrine'],
+          taken: const ['rest', 'parley'],
+        ),
+      );
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      expect(await r.tap('tower_door_0', rounds: 4), isTrue);
+      expect(await r.tap('tower_door_take', rounds: 12), isTrue);
+      await r.underEverySky(
+        const _Screen(
+          'store',
+          ['tower_store_menu', 'tower_merchant_leave'],
+          cards: {'tower_merchant'},
+        ),
+      );
 
-    // A setback's card (a test of strength) on its floor.
-    final run = guardTestLanding();
-    expect(run, isNotNull, reason: 'no floor with a test waiting was found');
-    await r.boot(run!);
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    // The setback's sudden-event card comes first; a tap opens the check.
-    expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
-    // A snow sky rebuilds the floor, and the card comes back first.
-    await r.underEverySky(
-        const _Screen('event card', ['tower_event_test'],
-            cards: {'tower_event_test'}),
-        reach: () => r.tap('tower_event_intro', rounds: 12));
-    r.verdict();
-  });
+      // A setback's card (a test of strength) on its floor.
+      final run = guardTestLanding();
+      expect(run, isNotNull, reason: 'no floor with a test waiting was found');
+      await r.boot(run!);
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      // The setback's sudden-event card comes first; a tap opens the check.
+      expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
+      // A snow sky rebuilds the floor, and the card comes back first.
+      await r.underEverySky(
+        const _Screen(
+          'event card',
+          ['tower_event_test'],
+          cards: {'tower_event_test'},
+        ),
+        reach: () => r.tap('tower_event_intro', rounds: 12),
+      );
+      r.verdict();
+    },
+  );
 
-  testWidgets('the floor-arrival pop-in: no veil on it, no wash',
-      (tester) async {
+  testWidgets('the floor-arrival pop-in: no veil on it, no wash', (
+    tester,
+  ) async {
     final r = await _rig(tester);
     const panel = ['tower_arrival_panel', 'tower_arrival_banner'];
     // The pop-in stays 1.5 s: each sky is on from the app's start, and the
@@ -710,66 +808,85 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pump(const Duration(milliseconds: 250));
       await r.judge(
-          _Screen('arrival pop-in',
-              [panel.firstWhere(r.has, orElse: () => panel.first)],
-              cards: panel.toSet()),
-          sky.key,
-          once: true);
+        _Screen('arrival pop-in', [
+          panel.firstWhere(r.has, orElse: () => panel.first),
+        ], cards: panel.toSet()),
+        sky.key,
+        once: true,
+      );
     }
     r.verdict();
   });
 
   testWidgets(
-      'a Tower fight: no veil on its panels, pills, buttons and dice, no '
-      'wash from the Tower\'s layers or the fight\'s own', (tester) async {
-    final r = await _rig(tester);
-    // The fight's own weather layer is not named for the weather: its key.
-    const prefixes = ['tower_', 'die_', 'fight_block_', 'foe_die_'];
-    const board = _Screen('fight, before the roll', ['die_tile_player'],
-        prefixes: prefixes, layerKeys: {'fight_weather'}, barTop: _fightBarTop);
-    const thrown = _Screen('fight, dice thrown', ['die_tile_player'],
-        prefixes: prefixes, layerKeys: {'fight_weather'}, barTop: _fightBarTop);
-    final roll = _roll, confirm = _confirm;
+    'a Tower fight: no veil on its panels, pills, buttons and dice, no '
+    'wash from the Tower\'s layers or the fight\'s own',
+    (tester) async {
+      final r = await _rig(tester);
+      // The fight's own weather layer is not named for the weather: its key.
+      const prefixes = ['tower_', 'die_', 'fight_block_', 'foe_die_'];
+      const board = _Screen(
+        'fight, before the roll',
+        ['die_tile_player'],
+        prefixes: prefixes,
+        layerKeys: {'fight_weather'},
+        barTop: _fightBarTop,
+      );
+      const thrown = _Screen(
+        'fight, dice thrown',
+        ['die_tile_player'],
+        prefixes: prefixes,
+        layerKeys: {'fight_weather'},
+        barTop: _fightBarTop,
+      );
+      final roll = _roll, confirm = _confirm;
 
-    // A sky to or from snow rebuilds the fight from its first step, so the
-    // snow has a fight of its own; the same seeds, so the clear pictures of
-    // the first fight are under it too.
-    final snow = {
-      for (final s in _skies.entries)
-        if (s.value.kind == WeatherKind.snow) s.key: s.value
-    };
-    final others = {
-      for (final s in _skies.entries)
-        if (s.value.kind != WeatherKind.snow) s.key: s.value
-    };
-    for (final skies in [others, snow]) {
-      towerSkyOverride = skies.values.first;
-      await r.boot(guardClimb(11, events: 0).copyWith(floor: 2),
+      // A sky to or from snow rebuilds the fight from its first step, so the
+      // snow has a fight of its own; the same seeds, so the clear pictures of
+      // the first fight are under it too.
+      final snow = {
+        for (final s in _skies.entries)
+          if (s.value.kind == WeatherKind.snow) s.key: s.value,
+      };
+      final others = {
+        for (final s in _skies.entries)
+          if (s.value.kind != WeatherKind.snow) s.key: s.value,
+      };
+      for (final skies in [others, snow]) {
+        towerSkyOverride = skies.values.first;
+        await r.boot(
+          guardClimb(11, events: 0).copyWith(floor: 2),
           fightSeed: 7,
           prefs: const {
             'tower_auto_first_roll': false,
             'combat_dice_speed': 'quad',
-          });
-      expect(await r.tap('tower_continue', rounds: 12), isTrue);
-      // The fight's scope reads the store as it mounts, less the real
-      // seconds since it was written: written here, none has gone by.
-      InkWeatherStore.save('tower', _underSky);
-      expect(await r.tap('tower_fight', rounds: 12), isTrue);
-      InkWeatherStore.save('tower', _underSky);
-      await r.settle(20);
-      // The foes' dice land and the board is the player's.
-      for (var i = 0; i < 60 && roll.evaluate().isEmpty; i++) {
-        await r.settle(1);
+          },
+        );
+        expect(await r.tap('tower_continue', rounds: 12), isTrue);
+        // The fight's scope reads the store as it mounts, less the real
+        // seconds since it was written: written here, none has gone by.
+        InkWeatherStore.save('tower', _underSky);
+        expect(await r.tap('tower_fight', rounds: 12), isTrue);
+        InkWeatherStore.save('tower', _underSky);
+        await r.settle(20);
+        // The foes' dice land and the board is the player's.
+        for (var i = 0; i < 60 && roll.evaluate().isEmpty; i++) {
+          await r.settle(1);
+        }
+        expect(roll, findsWidgets, reason: 'the Roll button never came');
+        await r.underEverySky(board, skies: skies);
+        await tester.tap(roll.first, warnIfMissed: false);
+        for (var i = 0; i < 60 && confirm.evaluate().isEmpty; i++) {
+          await r.settle(1);
+        }
+        expect(
+          confirm,
+          findsWidgets,
+          reason: 'Confirm never came after a roll',
+        );
+        await r.underEverySky(thrown, skies: skies);
       }
-      expect(roll, findsWidgets, reason: 'the Roll button never came');
-      await r.underEverySky(board, skies: skies);
-      await tester.tap(roll.first, warnIfMissed: false);
-      for (var i = 0; i < 60 && confirm.evaluate().isEmpty; i++) {
-        await r.settle(1);
-      }
-      expect(confirm, findsWidgets, reason: 'Confirm never came after a roll');
-      await r.underEverySky(thrown, skies: skies);
-    }
-    r.verdict();
-  });
+      r.verdict();
+    },
+  );
 }

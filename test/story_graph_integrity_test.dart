@@ -24,8 +24,10 @@ Future<Map<String, StoryNode>> _loadStoryNodes() async {
   final decoded = json.decode(raw) as Map<String, dynamic>;
   return {
     for (final entry in decoded.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   };
 }
 
@@ -40,12 +42,15 @@ void main() {
     });
 
     test('every node is reachable from the start node', () async {
-      final report = checkStoryGraphIntegrity(nodes,
-          startNodeId: StoryRepository.startNodeId);
+      final report = checkStoryGraphIntegrity(
+        nodes,
+        startNodeId: StoryRepository.startNodeId,
+      );
       // Scenes parked for a later placement (docs/proposals/*-parked.md).
       const parked = {'270'};
-      final orphans =
-          report.unreachableNodeIds.where((id) => !parked.contains(id));
+      final orphans = report.unreachableNodeIds.where(
+        (id) => !parked.contains(id),
+      );
       expect(
         orphans,
         isEmpty,
@@ -54,8 +59,10 @@ void main() {
     });
 
     test('no node is a dead end', () async {
-      final report = checkStoryGraphIntegrity(nodes,
-          startNodeId: StoryRepository.startNodeId);
+      final report = checkStoryGraphIntegrity(
+        nodes,
+        startNodeId: StoryRepository.startNodeId,
+      );
       expect(
         report.deadEndNodeIds,
         isEmpty,
@@ -64,8 +71,10 @@ void main() {
     });
 
     test('every choice points at a real node or an EXIT/END marker', () async {
-      final report = checkStoryGraphIntegrity(nodes,
-          startNodeId: StoryRepository.startNodeId);
+      final report = checkStoryGraphIntegrity(
+        nodes,
+        startNodeId: StoryRepository.startNodeId,
+      );
       expect(
         report.brokenReferences,
         isEmpty,
@@ -74,19 +83,24 @@ void main() {
     });
 
     test('at least one reachable node can actually end the story', () async {
-      final report = checkStoryGraphIntegrity(nodes,
-          startNodeId: StoryRepository.startNodeId);
+      final report = checkStoryGraphIntegrity(
+        nodes,
+        startNodeId: StoryRepository.startNodeId,
+      );
       expect(
         report.reachableEndingCount,
         greaterThan(0),
-        reason: 'No path from the start node ever reaches an EXIT/END choice — '
+        reason:
+            'No path from the start node ever reaches an EXIT/END choice — '
             'every playthrough would loop or hit the simulator\'s step cap.',
       );
     });
 
     test('overall report is clean', () async {
-      final report = checkStoryGraphIntegrity(nodes,
-          startNodeId: StoryRepository.startNodeId);
+      final report = checkStoryGraphIntegrity(
+        nodes,
+        startNodeId: StoryRepository.startNodeId,
+      );
       // Clean but for the scenes parked for a later placement.
       expect(report.unreachableNodeIds.toSet().difference({'270'}), isEmpty);
       expect(report.deadEndNodeIds, isEmpty);
@@ -147,56 +161,66 @@ void main() {
         ),
       };
       final report = checkStoryGraphIntegrity(nodes, startNodeId: '0');
-      expect(report.brokenReferences.map((b) => b.targetId),
-          contains('does_not_exist'));
+      expect(
+        report.brokenReferences.map((b) => b.targetId),
+        contains('does_not_exist'),
+      );
       expect(report.brokenReferences.single.choiceText, contains('loseNextId'));
     });
 
-    test('loseNextId round-trips through JSON and stays out of it when empty',
-        () {
-      const choice = StoryChoice(
-          text: 'Fight', nextId: '1', triggerEnemyId: 'x', loseNextId: 'lost');
-      expect(choice.hasLossBranch, isTrue);
-      final restored = StoryChoice.fromJson(choice.toJson());
-      expect(restored.loseNextId, 'lost');
-      const plain = StoryChoice(text: 'Go', nextId: '1');
-      expect(plain.hasLossBranch, isFalse);
-      expect(plain.toJson().containsKey('loseNextId'), isFalse);
-    });
+    test(
+      'loseNextId round-trips through JSON and stays out of it when empty',
+      () {
+        const choice = StoryChoice(
+          text: 'Fight',
+          nextId: '1',
+          triggerEnemyId: 'x',
+          loseNextId: 'lost',
+        );
+        expect(choice.hasLossBranch, isTrue);
+        final restored = StoryChoice.fromJson(choice.toJson());
+        expect(restored.loseNextId, 'lost');
+        const plain = StoryChoice(text: 'Go', nextId: '1');
+        expect(plain.hasLossBranch, isFalse);
+        expect(plain.toJson().containsKey('loseNextId'), isFalse);
+      },
+    );
   });
 
   group('failNextId traversal (synthetic graph)', () {
-    test('a node reachable only via a check failure is not flagged orphaned',
-        () {
-      final nodes = {
-        '0': const StoryNode(
-          id: '0',
-          description: 'start',
-          choices: [
-            StoryChoice(
-              text: 'Try the lock',
-              nextId: 'success',
-              checkAbility: 'dexterity',
-              checkDC: 12,
-              failNextId: 'failure',
-            ),
-          ],
-        ),
-        'success': const StoryNode(
-          id: 'success',
-          description: 'it opens',
-          choices: [StoryChoice(text: 'End', nextId: 'EXIT')],
-        ),
-        'failure': const StoryNode(
-          id: 'failure',
-          description: 'it jams',
-          choices: [StoryChoice(text: 'End', nextId: 'EXIT')],
-        ),
-      };
-      final report = checkStoryGraphIntegrity(nodes, startNodeId: '0');
-      expect(report.unreachableNodeIds, isEmpty);
-      expect(report.brokenReferences, isEmpty);
-    });
+    test(
+      'a node reachable only via a check failure is not flagged orphaned',
+      () {
+        final nodes = {
+          '0': const StoryNode(
+            id: '0',
+            description: 'start',
+            choices: [
+              StoryChoice(
+                text: 'Try the lock',
+                nextId: 'success',
+                checkAbility: 'dexterity',
+                checkDC: 12,
+                failNextId: 'failure',
+              ),
+            ],
+          ),
+          'success': const StoryNode(
+            id: 'success',
+            description: 'it opens',
+            choices: [StoryChoice(text: 'End', nextId: 'EXIT')],
+          ),
+          'failure': const StoryNode(
+            id: 'failure',
+            description: 'it jams',
+            choices: [StoryChoice(text: 'End', nextId: 'EXIT')],
+          ),
+        };
+        final report = checkStoryGraphIntegrity(nodes, startNodeId: '0');
+        expect(report.unreachableNodeIds, isEmpty);
+        expect(report.brokenReferences, isEmpty);
+      },
+    );
 
     test('a failNextId pointing nowhere is reported as a broken reference', () {
       final nodes = {
@@ -298,7 +322,8 @@ void main() {
           final next = choice.nextId;
           if (next != 'EXIT' && next != 'END' && nodes.containsKey(next)) {
             queue.add(
-                MapEntry(next, marked || choice.flagsToAdd.contains(mark)));
+              MapEntry(next, marked || choice.flagsToAdd.contains(mark)),
+            );
           }
           final fail = choice.failNextId;
           if (fail != null &&
@@ -312,10 +337,14 @@ void main() {
         }
       }
 
-      expect(reachedWithMark, isTrue,
-          reason: '$target requires $mark, but no path from the start node '
-              'ever reaches it with that flag set -- the Vess questline is '
-              'stranded.');
+      expect(
+        reachedWithMark,
+        isTrue,
+        reason:
+            '$target requires $mark, but no path from the start node '
+            'ever reaches it with that flag set -- the Vess questline is '
+            'stranded.',
+      );
     });
   });
 }

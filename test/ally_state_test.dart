@@ -3,9 +3,7 @@ import 'package:narrative_data_app/models/ally_state.dart';
 
 void main() {
   group('deriveAllyBaseStats', () {
-    test(
-        'derives ability scores from gameConfig defaults + race + profession bonus',
-        () {
+    test('derives ability scores from gameConfig defaults + race + profession bonus', () {
       final base = deriveAllyBaseStats(
         gameConfig: const {
           'maxHealth': 100,
@@ -42,21 +40,9 @@ void main() {
 
   group('equipmentScalingBonusFor', () {
     const items = {
-      'sword': {
-        'attackDamage': 20,
-        'armor': 0,
-        'scalingStat': 'strength',
-      },
-      'shield': {
-        'attackDamage': 0,
-        'armor': 15,
-        'scalingStat': 'constitution',
-      },
-      'plain_dagger': {
-        'attackDamage': 6,
-        'armor': 0,
-        'scalingStat': '',
-      },
+      'sword': {'attackDamage': 20, 'armor': 0, 'scalingStat': 'strength'},
+      'shield': {'attackDamage': 0, 'armor': 15, 'scalingStat': 'constitution'},
+      'plain_dagger': {'attackDamage': 6, 'armor': 0, 'scalingStat': ''},
     };
 
     EquipmentScalingBonus bonusFor(
@@ -65,74 +51,95 @@ void main() {
       int dexterity = 0,
       int constitution = 0,
       int intelligence = 0,
-    }) =>
-        equipmentScalingBonusFor(
-          equipped,
-          items,
-          strength: strength,
-          dexterity: dexterity,
-          constitution: constitution,
-          intelligence: intelligence,
-        );
+    }) => equipmentScalingBonusFor(
+      equipped,
+      items,
+      strength: strength,
+      dexterity: dexterity,
+      constitution: constitution,
+      intelligence: intelligence,
+    );
 
-    test('retired: an item\'s scalingStat adds nothing (the damage stat does)',
-        () {
-      for (final bonus in [
-        bonusFor(['sword'], strength: 9),
-        bonusFor(['shield'], constitution: 7),
-        bonusFor(['plain_dagger'], strength: 20),
-        bonusFor(['sword', 'shield'], strength: 9, constitution: 7),
-      ]) {
-        expect(bonus.damageBonus, 0);
-        expect(bonus.armorBonus, 0);
-      }
-    });
+    test(
+      'retired: an item\'s scalingStat adds nothing (the damage stat does)',
+      () {
+        for (final bonus in [
+          bonusFor(['sword'], strength: 9),
+          bonusFor(['shield'], constitution: 7),
+          bonusFor(['plain_dagger'], strength: 20),
+          bonusFor(['sword', 'shield'], strength: 9, constitution: 7),
+        ]) {
+          expect(bonus.damageBonus, 0);
+          expect(bonus.armorBonus, 0);
+        }
+      },
+    );
   });
 
   group('meetsItemStatRequirement', () {
-    const heavySword = {
-      'reqStrength': 10,
-      'reqConstitution': 4,
-    };
+    const heavySword = {'reqStrength': 10, 'reqConstitution': 4};
 
     test('a null item is always equippable', () {
       expect(
-        meetsItemStatRequirement(null,
-            strength: 0, dexterity: 0, constitution: 0, intelligence: 0),
+        meetsItemStatRequirement(
+          null,
+          strength: 0,
+          dexterity: 0,
+          constitution: 0,
+          intelligence: 0,
+        ),
         isTrue,
       );
     });
 
     test('an item with no requirement fields is always equippable', () {
       expect(
-        meetsItemStatRequirement(const {},
-            strength: 0, dexterity: 0, constitution: 0, intelligence: 0),
+        meetsItemStatRequirement(
+          const {},
+          strength: 0,
+          dexterity: 0,
+          constitution: 0,
+          intelligence: 0,
+        ),
         isTrue,
       );
     });
 
     test('exactly meeting every requirement is equippable', () {
       expect(
-        meetsItemStatRequirement(heavySword,
-            strength: 10, dexterity: 0, constitution: 4, intelligence: 0),
+        meetsItemStatRequirement(
+          heavySword,
+          strength: 10,
+          dexterity: 0,
+          constitution: 4,
+          intelligence: 0,
+        ),
         isTrue,
       );
     });
 
     test('falling short on just one of several requirements blocks it', () {
       expect(
-        meetsItemStatRequirement(heavySword,
-            strength: 10, dexterity: 0, constitution: 3, intelligence: 0),
+        meetsItemStatRequirement(
+          heavySword,
+          strength: 10,
+          dexterity: 0,
+          constitution: 3,
+          intelligence: 0,
+        ),
         isFalse,
       );
     });
 
-    test(
-        'falling short on the primary stat blocks it even with everything else high',
-        () {
+    test('falling short on the primary stat blocks it even with everything else high', () {
       expect(
-        meetsItemStatRequirement(heavySword,
-            strength: 9, dexterity: 20, constitution: 20, intelligence: 20),
+        meetsItemStatRequirement(
+          heavySword,
+          strength: 9,
+          dexterity: 20,
+          constitution: 20,
+          intelligence: 20,
+        ),
         isFalse,
       );
     });

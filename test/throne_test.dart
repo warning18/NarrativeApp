@@ -15,12 +15,12 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 Map<String, dynamic> _host(String kind, int value) => {
-      'effects': [
-        {'kind': kind, 'value': value},
-      ],
-      'line': 'They come.',
-      'line_fr': 'Ils viennent.',
-    };
+  'effects': [
+    {'kind': kind, 'value': value},
+  ],
+  'line': 'They come.',
+  'line_fr': 'Ils viennent.',
+};
 
 /// The Dominion (rival of the Vigil), the Vigil and the Compact (allies),
 /// the Mire, a tribe, the Choir and the Pit, and the Open Hand with its
@@ -111,22 +111,29 @@ final ClanData _data = ClanData.fromTables(
 
 CoastWorld _w({int chapter = 7, List<String> signPatrons = const []}) =>
     CoastWorld(
-        data: _data, chapter: chapter, day: 40, signPatrons: signPatrons);
+      data: _data,
+      chapter: chapter,
+      day: 40,
+      signPatrons: signPatrons,
+    );
 
 CoastChange _apply(
   Map<String, dynamic> json, {
   PoliticsState politics = PoliticsState.empty,
   List<String> flags = const [],
   List<String> signPatrons = const [],
-}) =>
-    applyStoryPolitics(StoryPolitics.tryParse(json)!,
-        cause: 'story:t',
-        politics: politics,
-        flags: flags,
-        world: _w(signPatrons: signPatrons));
+}) => applyStoryPolitics(
+  StoryPolitics.tryParse(json)!,
+  cause: 'story:t',
+  politics: politics,
+  flags: flags,
+  world: _w(signPatrons: signPatrons),
+);
 
-PoliticsState _standing(Map<String, num> values,
-    {PoliticsState from = PoliticsState.empty}) {
+PoliticsState _standing(
+  Map<String, num> values, {
+  PoliticsState from = PoliticsState.empty,
+}) {
   var p = from;
   for (final e in values.entries) {
     p = setStandingValue(p, e.key, e.value, 'edit', data: _data).state;
@@ -134,8 +141,10 @@ PoliticsState _standing(Map<String, num> values,
   return p;
 }
 
-PoliticsState _friend(List<String> subclans,
-    {PoliticsState from = PoliticsState.empty}) {
+PoliticsState _friend(
+  List<String> subclans, {
+  PoliticsState from = PoliticsState.empty,
+}) {
   var p = from;
   for (final s in subclans) {
     p = setSubclanMark(p, s, SubclanMark.friend, 'edit', data: _data).state;
@@ -164,13 +173,15 @@ void main() {
         'throneWinner': 'compact',
         'muster': true,
       });
-      expect(StoryPolitics.tryParse({'pledge': 'vigil'})!.toJson(),
-          {'pledge': 'vigil'});
+      expect(StoryPolitics.tryParse({'pledge': 'vigil'})!.toJson(), {
+        'pledge': 'vigil',
+      });
       expect(StoryPolitics.tryParse({'muster': true})!.hasHint, isFalse);
       expect(StoryPolitics.tryParse({'pledge': 'vigil'})!.hasHint, isTrue);
       expect(
-          StoryPolitics.tryParse({'claim': 'vigil', 'hidden': true})!.hasHint,
-          isFalse);
+        StoryPolitics.tryParse({'claim': 'vigil', 'hidden': true})!.hasHint,
+        isFalse,
+      );
     });
 
     test('a story choice keeps its gate and its last-battle mark', () {
@@ -198,8 +209,10 @@ void main() {
     test('raises the faction to Sworn, sets its flag and logs it', () {
       final change = _apply({'claim': 'compact'});
       expect(change.politics.claim, 'compact');
-      expect(change.politics.standingOf('compact', _data),
-          greaterThanOrEqualTo(swornThreshold));
+      expect(
+        change.politics.standingOf('compact', _data),
+        greaterThanOrEqualTo(swornThreshold),
+      );
       expect(change.politics.swornFactionId, 'compact');
       expect(change.flags, contains('claim_compact'));
       final entry = change.politics.standingLog.last;
@@ -212,11 +225,16 @@ void main() {
     test('a second claim renounces the first', () {
       final first = _apply({'claim': 'vigil'});
       final vigilBefore = first.politics.standingOf('vigil', _data);
-      final second = _apply({'claim': 'compact'},
-          politics: first.politics, flags: first.flags);
+      final second = _apply(
+        {'claim': 'compact'},
+        politics: first.politics,
+        flags: first.flags,
+      );
       expect(second.politics.claim, 'compact');
-      expect(second.politics.standingOf('vigil', _data),
-          lessThanOrEqualTo(vigilBefore - renounceCost));
+      expect(
+        second.politics.standingOf('vigil', _data),
+        lessThanOrEqualTo(vigilBefore - renounceCost),
+      );
       expect(second.flags, contains('claim_compact'));
       expect(second.flags, isNot(contains('claim_vigil')));
       expect(second.politics.swornFactionId, 'compact');
@@ -237,22 +255,29 @@ void main() {
       expect(change.politics.claim, 'open_hand');
       expect(change.flags, contains('claim_open_hand'));
       expect(change.politics.standingLog.last.cause, 'claim');
-      final again = _apply({'claim': 'vigil'},
-          politics: change.politics, flags: change.flags);
-      expect(again.politics.standingLog.map((e) => e.cause),
-          contains('renounce:open_hand'));
+      final again = _apply(
+        {'claim': 'vigil'},
+        politics: change.politics,
+        flags: change.flags,
+      );
+      expect(
+        again.politics.standingLog.map((e) => e.cause),
+        contains('renounce:open_hand'),
+      );
     });
   });
 
   group('the pledge, the crown and the muster', () {
     test('a pledge joins the cause once', () {
       final change = _apply({
-        'pledge': ['vigil', 'vigil']
+        'pledge': ['vigil', 'vigil'],
       });
       expect(change.politics.pledged, ['vigil']);
       expect(change.flags, contains('pledged_vigil'));
-      expect(change.politics.standingLog.where((e) => e.cause == 'pledge'),
-          hasLength(1));
+      expect(
+        change.politics.standingLog.where((e) => e.cause == 'pledge'),
+        hasLength(1),
+      );
     });
 
     test('the coronation sets its flags and gives the throne title', () {
@@ -260,8 +285,11 @@ void main() {
       expect(change.politics.throneWinner, 'vigil');
       expect(change.flags, containsAll(['throne_winner_vigil', 'on_throne']));
       expect(change.titles, ['throne_vigil']);
-      final again = _apply({'throneWinner': 'open_hand'},
-          politics: change.politics, flags: change.flags);
+      final again = _apply(
+        {'throneWinner': 'open_hand'},
+        politics: change.politics,
+        flags: change.flags,
+      );
       expect(again.flags, contains('throne_winner_open_hand'));
       expect(again.flags, isNot(contains('throne_winner_vigil')));
     });
@@ -275,12 +303,16 @@ void main() {
 
     test('the muster keeps the Host and sets its counted flags', () {
       var politics = _standing({'mire': 30, 'giants': 40, 'dominion': -40});
-      politics =
-          _friend(['stitchers', 'quarrymen', 'inquisition'], from: politics);
+      politics = _friend([
+        'stitchers',
+        'quarrymen',
+        'inquisition',
+      ], from: politics);
       final change = _apply(
-          {'claim': 'vigil', 'throneWinner': 'vigil', 'muster': true},
-          politics: politics,
-          signPatrons: const ['choir']);
+        {'claim': 'vigil', 'throneWinner': 'vigil', 'muster': true},
+        politics: politics,
+        signPatrons: const ['choir'],
+      );
       expect(change.mustered, isTrue);
       final host = change.politics.host;
       expect(host.mustered, isTrue);
@@ -289,29 +321,36 @@ void main() {
       expect(host.allies, ['mire', 'giants', 'choir']);
       expect(host.houses, ['inquisition', 'stitchers', 'quarrymen']);
       expect(
-          change.flags,
-          containsAll([
-            'host_vigil',
-            'host_mire',
-            'host_giants',
-            'host_choir',
-            'host_houses_3',
-            'host_size_7',
-          ]));
+        change.flags,
+        containsAll([
+          'host_vigil',
+          'host_mire',
+          'host_giants',
+          'host_choir',
+          'host_houses_3',
+          'host_size_7',
+        ]),
+      );
       // The counts are exact: one paragraph a count.
       expect(change.flags, isNot(contains('host_houses_1')));
       expect(change.flags, isNot(contains('host_houses_4')));
       expect(change.flags, isNot(contains('host_size_6')));
       expect(change.flags, isNot(contains('host_dominion')));
       // A second muster replaces the first one's flags.
-      final again = _apply({'muster': true},
-          politics: change.politics
-              .copyWith(appliedKeys: const [], pledged: const ['dominion']),
-          flags: change.flags);
+      final again = _apply(
+        {'muster': true},
+        politics: change.politics.copyWith(
+          appliedKeys: const [],
+          pledged: const ['dominion'],
+        ),
+        flags: change.flags,
+      );
       expect(again.flags, isNot(contains('host_choir')));
       // More Houses than the story counts read as the most it does.
-      expect(hostFlagsFor(Host(houses: [for (var i = 0; i < 25; i++) 'h$i'])),
-          containsAll(['host_houses_20', 'host_size_25']));
+      expect(
+        hostFlagsFor(Host(houses: [for (var i = 0; i < 25; i++) 'h$i'])),
+        containsAll(['host_houses_20', 'host_size_25']),
+      );
       expect(hostFlagsFor(Host.none), isEmpty);
     });
 
@@ -322,80 +361,94 @@ void main() {
           'variants': [
             {
               'conditions': {
-                'flags': ['host_vigil']
+                'flags': ['host_vigil'],
               },
               'effects': {
-                'flags': ['vigil_came']
+                'flags': ['vigil_came'],
               },
               'news': 'The Vigil came.',
             },
             {
               'effects': {
-                'flags': ['nobody_came']
-              }
+                'flags': ['nobody_came'],
+              },
             },
           ],
         },
       });
       final politics = _standing({'vigil': 40});
       final change = applyStoryPolitics(
-          StoryPolitics.tryParse({'muster': true, 'event': 'the_last_battle'})!,
-          cause: 'story:7800',
-          politics: politics,
-          flags: const [],
-          world: CoastWorld(data: _data, chapter: 8, events: events));
+        StoryPolitics.tryParse({'muster': true, 'event': 'the_last_battle'})!,
+        cause: 'story:7800',
+        politics: politics,
+        flags: const [],
+        world: CoastWorld(data: _data, chapter: 8, events: events),
+      );
       expect(change.flags, containsAll(['host_vigil', 'vigil_came']));
       expect(change.flags, isNot(contains('nobody_came')));
     });
 
-    test(
-        'flags the story set too change nothing; a claim still drops '
+    test('flags the story set too change nothing; a claim still drops '
         'the last one\'s', () {
       // 7500 sets claim_<id> by flagsToAdd beside its claim.
-      final first = _apply({'claim': 'vigil'},
-          flags: const ['claim_vigil', 'throne_winner_vigil']);
+      final first = _apply(
+        {'claim': 'vigil'},
+        flags: const ['claim_vigil', 'throne_winner_vigil'],
+      );
       expect(first.flags.where((f) => f == 'claim_vigil'), hasLength(1));
-      final second = _apply({
-        'claim': 'compact',
-        'flags': ['claim_compact']
-      }, politics: first.politics, flags: first.flags);
-      expect(
-          second.flags.where((f) => f.startsWith('claim_')), ['claim_compact']);
-      final crowned = _apply({
-        'throneWinner': 'compact',
-        'flags': ['throne_winner_compact', 'on_throne']
-      }, politics: second.politics, flags: second.flags);
-      expect(crowned.flags.where((f) => f.startsWith('throne_winner_')),
-          ['throne_winner_compact']);
+      final second = _apply(
+        {
+          'claim': 'compact',
+          'flags': ['claim_compact'],
+        },
+        politics: first.politics,
+        flags: first.flags,
+      );
+      expect(second.flags.where((f) => f.startsWith('claim_')), [
+        'claim_compact',
+      ]);
+      final crowned = _apply(
+        {
+          'throneWinner': 'compact',
+          'flags': ['throne_winner_compact', 'on_throne'],
+        },
+        politics: second.politics,
+        flags: second.flags,
+      );
+      expect(crowned.flags.where((f) => f.startsWith('throne_winner_')), [
+        'throne_winner_compact',
+      ]);
       expect(crowned.flags.where((f) => f == 'on_throne'), hasLength(1));
       // A late claim alone is politics enough.
       expect(StoryPolitics.tryParse({'claim': 'open_hand'}), isNotNull);
       expect(
-          StoryChoice.fromJson({
-            'text': 'Raise the grey hand',
-            'next_id': '7510_open_hand',
-            'politics': {'claim': 'open_hand'},
-          }).hasPolitics,
-          isTrue);
+        StoryChoice.fromJson({
+          'text': 'Raise the grey hand',
+          'next_id': '7510_open_hand',
+          'politics': {'claim': 'open_hand'},
+        }).hasPolitics,
+        isTrue,
+      );
     });
 
     test('the story\'s own flags beside the climb\'s stay', () {
       // 7500's claim_kept, a story's host_arrived: not the engine's.
-      final change = _apply({
-        'claim': 'compact',
-        'throneWinner': 'compact',
-        'muster': true,
-      }, flags: const [
-        'claim_kept',
-        'claim_vigil',
-        'throne_winner_known',
-        'throne_winner_vigil',
-        'host_arrived',
-        'host_vigil',
-        'host_houses_4',
-      ]);
-      expect(change.flags,
-          containsAll(['claim_kept', 'throne_winner_known', 'host_arrived']));
+      final change = _apply(
+        {'claim': 'compact', 'throneWinner': 'compact', 'muster': true},
+        flags: const [
+          'claim_kept',
+          'claim_vigil',
+          'throne_winner_known',
+          'throne_winner_vigil',
+          'host_arrived',
+          'host_vigil',
+          'host_houses_4',
+        ],
+      );
+      expect(
+        change.flags,
+        containsAll(['claim_kept', 'throne_winner_known', 'host_arrived']),
+      );
       for (final gone in [
         'claim_vigil',
         'throne_winner_vigil',
@@ -408,10 +461,16 @@ void main() {
   });
 
   group('the gate conditions', () {
-    bool holds(Map<String, dynamic> conditions, PoliticsState politics,
-            {List<String> flags = const []}) =>
-        politicsIfHolds(conditions,
-            politics: politics, flags: flags, world: _w());
+    bool holds(
+      Map<String, dynamic> conditions,
+      PoliticsState politics, {
+      List<String> flags = const [],
+    }) => politicsIfHolds(
+      conditions,
+      politics: politics,
+      flags: flags,
+      world: _w(),
+    );
 
     test('claim: an id, any, none, or a list', () {
       final claimed = PoliticsState.empty.copyWith(claim: 'vigil');
@@ -422,46 +481,54 @@ void main() {
       expect(holds({'claim': 'none'}, PoliticsState.empty), isTrue);
       expect(holds({'claim': 'any'}, PoliticsState.empty), isFalse);
       expect(
-          holds({
-            'claim': ['compact', 'vigil']
-          }, claimed),
-          isTrue);
+        holds({
+          'claim': ['compact', 'vigil'],
+        }, claimed),
+        isTrue,
+      );
     });
 
     test('rungAtLeast reads the House, the claim and the Throne', () {
       final house = _friend(['quarrymen']);
       expect(rungFor('compact', house, _data), rungHouse);
       expect(
-          holds({
-            'rungAtLeast': {'compact': 1}
-          }, house),
-          isTrue);
+        holds({
+          'rungAtLeast': {'compact': 1},
+        }, house),
+        isTrue,
+      );
       expect(
-          holds({
-            'rungAtLeast': {'compact': 2}
-          }, house),
-          isFalse);
+        holds({
+          'rungAtLeast': {'compact': 2},
+        }, house),
+        isFalse,
+      );
       expect(
-          holds({
-            'rungAtLeast': {'vigil': 1}
-          }, house),
-          isFalse);
+        holds({
+          'rungAtLeast': {'vigil': 1},
+        }, house),
+        isFalse,
+      );
       final claimed = house.copyWith(claim: 'compact');
       expect(
-          holds({
-            'rungAtLeast': {'compact': 2}
-          }, claimed),
-          isTrue);
+        holds({
+          'rungAtLeast': {'compact': 2},
+        }, claimed),
+        isTrue,
+      );
       final crowned = claimed.copyWith(throneWinner: 'compact');
       expect(rungFor('compact', crowned, _data), rungThrone);
       expect(
-          holds({
-            'rungAtLeast': {'compact': 3}
-          }, crowned),
-          isTrue);
+        holds({
+          'rungAtLeast': {'compact': 3},
+        }, crowned),
+        isTrue,
+      );
       // The Open Hand's House.
       expect(
-          rungFor('open_hand', _friend(['fishbasket_line']), _data), rungHouse);
+        rungFor('open_hand', _friend(['fishbasket_line']), _data),
+        rungHouse,
+      );
     });
 
     test('throneWinner, with the old keys beside it', () {
@@ -470,21 +537,24 @@ void main() {
       expect(holds({'throneWinner': 'any'}, crowned), isTrue);
       expect(holds({'throneWinner': 'none'}, crowned), isFalse);
       expect(
-          holds(
-              {
-                'throneWinner': 'vigil',
-                'standingAtLeast': {'vigil': 26},
-                'flags': ['x'],
-              },
-              crowned,
-              flags: const ['x']),
-          isTrue);
-      expect(
-          holds({
+        holds(
+          {
             'throneWinner': 'vigil',
+            'standingAtLeast': {'vigil': 26},
             'flags': ['x'],
-          }, crowned),
-          isFalse);
+          },
+          crowned,
+          flags: const ['x'],
+        ),
+        isTrue,
+      );
+      expect(
+        holds({
+          'throneWinner': 'vigil',
+          'flags': ['x'],
+        }, crowned),
+        isFalse,
+      );
     });
 
     test('an event variant reads them too', () {
@@ -493,21 +563,21 @@ void main() {
           {
             'conditions': {'claim': 'dominion'},
             'effects': {
-              'flags': ['houses_wait']
+              'flags': ['houses_wait'],
             },
           },
           {
             'conditions': {
-              'rungAtLeast': {'vigil': 1}
+              'rungAtLeast': {'vigil': 1},
             },
             'effects': {
-              'flags': ['vigil_house']
+              'flags': ['vigil_house'],
             },
           },
           {
             'effects': {
-              'flags': ['default']
-            }
+              'flags': ['default'],
+            },
           },
         ],
       });
@@ -520,22 +590,29 @@ void main() {
 
     test('a choice failing its gate is hidden, or locked with a text', () {
       StoryChoice choice({String? locked}) => StoryChoice.fromJson({
-            'text': 'Walk before us',
-            'next_id': '2',
-            'politicsIf': {'claim': 'any'},
-            if (locked != null) 'lockedText': locked,
-          });
+        'text': 'Walk before us',
+        'next_id': '2',
+        'politicsIf': {'claim': 'any'},
+        if (locked != null) 'lockedText': locked,
+      });
       ChoiceGate gate(StoryChoice c, PoliticsState p) =>
           choicePoliticsGate(c, politics: p, flags: const [], world: _w());
       expect(gate(choice(), PoliticsState.empty), ChoiceGate.hidden);
-      expect(gate(choice(locked: 'Only a claimant.'), PoliticsState.empty),
-          ChoiceGate.locked);
-      expect(gate(choice(), PoliticsState.empty.copyWith(claim: 'vigil')),
-          ChoiceGate.open);
       expect(
-          gate(StoryChoice.fromJson({'text': 'Go', 'next_id': '2'}),
-              PoliticsState.empty),
-          ChoiceGate.open);
+        gate(choice(locked: 'Only a claimant.'), PoliticsState.empty),
+        ChoiceGate.locked,
+      );
+      expect(
+        gate(choice(), PoliticsState.empty.copyWith(claim: 'vigil')),
+        ChoiceGate.open,
+      );
+      expect(
+        gate(
+          StoryChoice.fromJson({'text': 'Go', 'next_id': '2'}),
+          PoliticsState.empty,
+        ),
+        ChoiceGate.open,
+      );
     });
   });
 
@@ -543,9 +620,12 @@ void main() {
     test('steps come from the clan quest flags', () {
       expect(clanStepsFrom(const [], 'vigil'), 0);
       expect(
-          clanStepsFrom(
-              const ['clan_vigil_step_1', 'clan_vigil_step_2'], 'vigil'),
-          2);
+        clanStepsFrom(const [
+          'clan_vigil_step_1',
+          'clan_vigil_step_2',
+        ], 'vigil'),
+        2,
+      );
       expect(clanStepsFrom(const ['clan_vigil_step_3'], 'vigil'), 3);
       expect(clanStepsFrom(const ['clan_compact_step_3'], 'vigil'), 0);
     });
@@ -559,20 +639,23 @@ void main() {
       expect(climb.steps, 0);
       expect(climbFocusFor(politics, flags, _data), 'compact');
       expect(climbFocusFor(PoliticsState.empty, const [], _data), '');
-      expect(climbFocusFor(politics.copyWith(claim: 'vigil'), flags, _data),
-          'vigil');
       expect(
-          climbFocusFor(
-              politics.copyWith(claim: 'vigil', throneWinner: 'open_hand'),
-              flags,
-              _data),
-          'open_hand');
+        climbFocusFor(politics.copyWith(claim: 'vigil'), flags, _data),
+        'vigil',
+      );
+      expect(
+        climbFocusFor(
+          politics.copyWith(claim: 'vigil', throneWinner: 'open_hand'),
+          flags,
+          _data,
+        ),
+        'open_hand',
+      );
     });
   });
 
   group('the Host', () {
-    test(
-        'allies: Trusted or pledged, never Hostile; the otherworld by '
+    test('allies: Trusted or pledged, never Hostile; the otherworld by '
         'its signs', () {
       var politics = _standing({
         'compact': 26,
@@ -580,33 +663,42 @@ void main() {
         'giants': 60,
         'dominion': -30,
       });
-      politics = politics
-          .copyWith(claim: 'vigil', pledged: const ['mire', 'dominion', 'pit']);
-      final host =
-          hostFor(politics: politics, data: _data, signPatrons: const []);
+      politics = politics.copyWith(
+        claim: 'vigil',
+        pledged: const ['mire', 'dominion', 'pit'],
+      );
+      final host = hostFor(
+        politics: politics,
+        data: _data,
+        signPatrons: const [],
+      );
       expect(host.banner, 'vigil');
       // The Dominion pledged but is Hostile; the Pit pledged.
       expect(host.allies, ['compact', 'mire', 'giants', 'pit']);
       expect(
-          hostFor(
-              politics: PoliticsState.empty,
-              data: _data,
-              signPatrons: const ['choir']).allies,
-          ['choir']);
+        hostFor(
+          politics: PoliticsState.empty,
+          data: _data,
+          signPatrons: const ['choir'],
+        ).allies,
+        ['choir'],
+      );
       // The throne's faction flies the banner over the claim.
       expect(
-          hostFor(
-                  politics: politics.copyWith(throneWinner: 'open_hand'),
-                  data: _data)
-              .banner,
-          'open_hand');
+        hostFor(
+          politics: politics.copyWith(throneWinner: 'open_hand'),
+          data: _data,
+        ).banner,
+        'open_hand',
+      );
     });
 
     test('the effects: each contingent and the Houses', () {
       const host = Host(
-          banner: 'vigil',
-          allies: ['compact'],
-          houses: ['stitchers', 'quarrymen', 'inquisition']);
+        banner: 'vigil',
+        allies: ['compact'],
+        houses: ['stitchers', 'quarrymen', 'inquisition'],
+      );
       final effects = hostEffects(host, _data);
       int sum(SignEffectKind kind) => effects
           .where((e) => e.kind == kind)
@@ -618,15 +710,20 @@ void main() {
       expect(sum(SignEffectKind.partyStartBlock), 0);
       expect(sum(SignEffectKind.partyMaxHealthPercent), 3);
       // The Houses' bonus stops at its caps.
-      int houses(int n, SignEffectKind kind) => houseEffects(n)
-          .where((e) => e.kind == kind)
-          .fold(0, (total, e) => total + e.value);
+      int houses(int n, SignEffectKind kind) =>
+          houseEffects(n)
+              .where((e) => e.kind == kind)
+              .fold(0, (total, e) => total + e.value);
       expect(houses(0, SignEffectKind.partyStartBlock), 0);
       expect(houses(12, SignEffectKind.partyStartBlock), houseBlockMax);
       expect(houses(12, SignEffectKind.partyMaxHealthPercent), houseHealthMax);
       // Through the Signs pipeline, as a fight reads it.
-      final signs = signEffectsFor(const [], const {},
-          alignment: 0, extra: hostEffects(host, _data));
+      final signs = signEffectsFor(
+        const [],
+        const {},
+        alignment: 0,
+        extra: hostEffects(host, _data),
+      );
       expect(signs.firstRoundDamagePercent, 12);
       expect(signs.guardBlockPercent, 10);
       expect(signs.partyStartBlock, 0);
@@ -639,7 +736,8 @@ void main() {
       final politics = _standing({'compact': 40}).copyWith(claim: 'vigil');
       expect(fieldedHost(politics: politics, data: _data).allies, ['compact']);
       final mustered = politics.copyWith(
-          host: const Host(banner: 'vigil', chapter: 8, day: 3));
+        host: const Host(banner: 'vigil', chapter: 8, day: 3),
+      );
       expect(fieldedHost(politics: mustered, data: _data).allies, isEmpty);
     });
   });
@@ -651,11 +749,12 @@ void main() {
         throneWinner: 'compact',
         pledged: const ['vigil', 'giants'],
         host: const Host(
-            banner: 'compact',
-            allies: ['vigil'],
-            houses: ['stitchers'],
-            chapter: 8,
-            day: 12),
+          banner: 'compact',
+          allies: ['vigil'],
+          houses: ['stitchers'],
+          chapter: 8,
+          day: 12,
+        ),
       );
       final back = PoliticsState.fromJson(state.toJson());
       expect(back.claim, 'compact');
@@ -685,29 +784,48 @@ void main() {
   });
 
   group('the words', () {
-    test(
-        'the hint names the claim, the one given up, a pledge and the '
+    test('the hint names the claim, the one given up, a pledge and the '
         'Throne', () {
       final claim = StoryPolitics.tryParse({'claim': 'compact'});
-      expect(politicsHint(claim, _data, AppLanguage.en),
-          'Claim: The Cinder Compact');
       expect(
-          politicsHint(claim, _data, AppLanguage.en,
-              politics: PoliticsState.empty.copyWith(claim: 'vigil')),
-          'Claim: The Cinder Compact (gives up the Grey Vigil)');
+        politicsHint(claim, _data, AppLanguage.en),
+        'Claim: The Cinder Compact',
+      );
       expect(
-          politicsHint(claim, _data, AppLanguage.fr,
-              politics: PoliticsState.empty.copyWith(claim: 'vigil')),
-          'Prétention : Le Pacte des Cendres (vous quittez la Veille '
-          'Grise)');
+        politicsHint(
+          claim,
+          _data,
+          AppLanguage.en,
+          politics: PoliticsState.empty.copyWith(claim: 'vigil'),
+        ),
+        'Claim: The Cinder Compact (gives up the Grey Vigil)',
+      );
       expect(
-          politicsHint(StoryPolitics.tryParse({'pledge': 'vigil'}), _data,
-              AppLanguage.en),
-          'Joins your cause: The Grey Vigil');
+        politicsHint(
+          claim,
+          _data,
+          AppLanguage.fr,
+          politics: PoliticsState.empty.copyWith(claim: 'vigil'),
+        ),
+        'Prétention : Le Pacte des Cendres (vous quittez la Veille '
+        'Grise)',
+      );
       expect(
-          politicsHint(StoryPolitics.tryParse({'throneWinner': 'open_hand'}),
-              _data, AppLanguage.fr),
-          'Le Trône : La Main Ouverte');
+        politicsHint(
+          StoryPolitics.tryParse({'pledge': 'vigil'}),
+          _data,
+          AppLanguage.en,
+        ),
+        'Joins your cause: The Grey Vigil',
+      );
+      expect(
+        politicsHint(
+          StoryPolitics.tryParse({'throneWinner': 'open_hand'}),
+          _data,
+          AppLanguage.fr,
+        ),
+        'Le Trône : La Main Ouverte',
+      );
       expect(midSentenceName('L’Inquisition'), 'l’Inquisition');
       expect(midSentenceName('Salt Crows'), 'Salt Crows');
     });

@@ -64,28 +64,34 @@ class _Waters {
 }
 
 final _waters = [
-  _Waters('brinejaw', const ['ballista', 'harpoon_rack', 'iron_plating'],
-      const ['ballista', 'hunters_harpoon', 'iron_plating'], _midCrew),
   _Waters(
-      'pale_leviathan',
-      const ['harpoon_rack', 'fire_pots', 'iron_plating', 'tar_sealed_hull'],
-      const [
-        'hunters_harpoon',
-        'harpoon_rack',
-        'iron_plating',
-        'tar_sealed_hull'
-      ],
-      _lateCrew),
+    'brinejaw',
+    const ['ballista', 'harpoon_rack', 'iron_plating'],
+    const ['ballista', 'hunters_harpoon', 'iron_plating'],
+    _midCrew,
+  ),
   _Waters(
-      'tide_kraken',
-      const ['harpoon_rack', 'fire_pots', 'iron_plating', 'tar_sealed_hull'],
-      const [
-        'hunters_harpoon',
-        'harpoon_rack',
-        'leviathan_bone_plating',
-        'sharkskin_hull'
-      ],
-      _lateCrew),
+    'pale_leviathan',
+    const ['harpoon_rack', 'fire_pots', 'iron_plating', 'tar_sealed_hull'],
+    const [
+      'hunters_harpoon',
+      'harpoon_rack',
+      'iron_plating',
+      'tar_sealed_hull',
+    ],
+    _lateCrew,
+  ),
+  _Waters(
+    'tide_kraken',
+    const ['harpoon_rack', 'fire_pots', 'iron_plating', 'tar_sealed_hull'],
+    const [
+      'hunters_harpoon',
+      'harpoon_rack',
+      'leviathan_bone_plating',
+      'sharkskin_hull',
+    ],
+    _lateCrew,
+  ),
 ];
 
 class _Tally {
@@ -94,7 +100,8 @@ class _Tally {
   double get fledRate => fled / n;
   double get lostRate => lost / n;
   @override
-  String toString() => 'win ${(100 * won / n).round()}%'
+  String toString() =>
+      'win ${(100 * won / n).round()}%'
       ' beast away ${(100 * escaped / n).round()}%'
       ' lost ${(100 * lost / n).round()}%'
       ' ran ${(100 * fled / n).round()}%';
@@ -122,14 +129,20 @@ _Tally _meet(
     final enemy = buildEnemyShip(record);
     final b = ShipBattle(
       player: buildPlayerShip(
-          ship: eel, parts: allParts, installedPartIds: parts, currentHull: -1),
+        ship: eel,
+        parts: allParts,
+        installedPartIds: parts,
+        currentHull: -1,
+      ),
       enemy: enemy.copyWith(hull: beastStartHull(enemy.maxHull, state)),
       crew: waters.crew,
       random: Random(seed),
       boarding: boardingProfileFor(record),
       habit: habitFromName(record['habit']?.toString()),
-      beast:
-          BeastProfile.fromRecord(record, edge: beastEdge(state, hunt: hunt)),
+      beast: BeastProfile.fromRecord(
+        record,
+        edge: beastEdge(state, hunt: hunt),
+      ),
     );
     for (var guard = 0; guard < 60 && !b.over; guard++) {
       b.autoStation();
@@ -191,13 +204,15 @@ void _orders(ShipBattle b) {
         b.player.rooms.values.where((r) => r.damage > 0).length >= 2,
       CrewOrder.brace => threat >= 14 || b.roundsToDive == 0,
       CrewOrder.voidWard => threat >= 10,
-      CrewOrder.bless => b.player.rooms.values.any((r) => r.onFire) ||
-          b.crew.any((m) => m.health * 2 < m.maxHealth),
+      CrewOrder.bless =>
+        b.player.rooms.values.any((r) => r.onFire) ||
+            b.crew.any((m) => m.health * 2 < m.maxHealth),
       CrewOrder.shoreUp => b.player.layers == 0,
       CrewOrder.markHelm => b.enemyEvasion >= 20 && b.anyShotReady,
       CrewOrder.cutRigging => threat >= 10,
-      CrewOrder.eagleEye =>
-        b.player.weapons.any((w) => b.canFire(w) && w.damage >= 20),
+      CrewOrder.eagleEye => b.player.weapons.any(
+        (w) => b.canFire(w) && w.damage >= 20,
+      ),
       CrewOrder.grapple => false,
     };
     if (use) b.orderFromStation(c);
@@ -214,11 +229,13 @@ void _push(ShipBattle b) {
   final threat = b.enemy.weapons
       .where((w) => readyNextTurn(w, b.enemy) && b.inRange(w))
       .fold<int>(0, (sum, w) => sum + w.damage);
-  final gunShort = b.player.weapons.any((w) =>
-      !w.isReady &&
-      (w.damage >= 20 || w.tetherRounds > 0) &&
-      w.charge + 1 >= w.chargeTurns &&
-      b.inRange(w));
+  final gunShort = b.player.weapons.any(
+    (w) =>
+        !w.isReady &&
+        (w.damage >= 20 || w.tetherRounds > 0) &&
+        w.charge + 1 >= w.chargeTurns &&
+        b.inRange(w),
+  );
   if (gunShort && worth(ShipRoom.guns)) {
     b.pushRoom(ShipRoom.guns);
   } else if (threat >= 14 && worth(ShipRoom.bulwark)) {
@@ -235,10 +252,14 @@ void _reach(ShipBattle b) {
       if (w.isReady && !b.inRange(w)) w,
   ];
   if (out.isEmpty) return;
-  final want = ShipRange.values.where(out.first.reaches).reduce((a, c) =>
-      (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
-          ? a
-          : c);
+  final want = ShipRange.values
+      .where(out.first.reaches)
+      .reduce(
+        (a, c) =>
+            (a.index - b.range.index).abs() <= (c.index - b.range.index).abs()
+            ? a
+            : c,
+      );
   final to = stepToward(b.range, want);
   if (b.canMoveTo(to)) b.maneuver(to);
 }
@@ -253,7 +274,7 @@ void _volley(ShipBattle b, Random rng) {
     room = [
       ShipRoom.hold,
       ShipRoom.guns,
-      ShipRoom.helm
+      ShipRoom.helm,
     ].firstWhere((r) => !b.enemy.room(r).isDown, orElse: () => ShipRoom.helm);
   }
   final weapons = List.of(b.player.weapons)
@@ -266,16 +287,20 @@ void _volley(ShipBattle b, Random rng) {
       aim = r < 0.4
           ? AimResult.perfect
           : r < 0.85
-              ? AimResult.steady
-              : AimResult.wide;
+          ? AimResult.steady
+          : AimResult.wide;
     }
     b.fire(w.id, room, aim: aim);
   }
 }
 
 /// The Brinejaw in its chapter-3 waters, met by the Eel as she is there.
-final _earlyWaters =
-    _Waters('brinejaw', const ['ballista'], const ['ballista'], _earlyCrew);
+final _earlyWaters = _Waters(
+  'brinejaw',
+  const ['ballista'],
+  const ['ballista'],
+  _earlyCrew,
+);
 
 /// The swivel guns, fitted beside the ballista (grape sweeps a deck, chain
 /// tears rigging: a beast has neither).
@@ -296,21 +321,35 @@ void main() {
   setUpAll(() {
     final out = StringBuffer();
     for (final w in _waters) {
-      final maxHull = (_data('enemy_ships')[w.beast]
-          as Map<String, dynamic>)['maxHull'] as int;
+      final maxHull =
+          (_data('enemy_ships')[w.beast] as Map<String, dynamic>)['maxHull']
+              as int;
       // A hunt after one meeting that left it as wounded as it can be.
       final scarred = BeastState(
-          seen: true, encounters: 1, wounds: (maxHull * maxWoundShare).round());
-      first[w.beast] =
-          _meet(w, parts: w.fitting, state: const BeastState(), hunt: false);
-      ran[w.beast] = _meet(w,
-          parts: w.fitting,
-          state: const BeastState(),
-          hunt: false,
-          runAtOnce: true);
+        seen: true,
+        encounters: 1,
+        wounds: (maxHull * maxWoundShare).round(),
+      );
+      first[w.beast] = _meet(
+        w,
+        parts: w.fitting,
+        state: const BeastState(),
+        hunt: false,
+      );
+      ran[w.beast] = _meet(
+        w,
+        parts: w.fitting,
+        state: const BeastState(),
+        hunt: false,
+        runAtOnce: true,
+      );
       hunted[w.beast] = _meet(w, parts: w.hunting, state: scarred, hunt: true);
-      huntedBare[w.beast] =
-          _meet(w, parts: w.fitting, state: scarred, hunt: true);
+      huntedBare[w.beast] = _meet(
+        w,
+        parts: w.fitting,
+        state: scarred,
+        hunt: true,
+      );
       out
         ..writeln(w.beast)
         ..writeln('  first meeting, fought  ${first[w.beast]}')
@@ -319,32 +358,46 @@ void main() {
         ..writeln('  hunt without it        ${huntedBare[w.beast]}');
       for (final gun in [..._swivels, ..._fireGuns]) {
         final t = swivel['${w.beast} $gun'] = _meet(
-            _Waters(w.beast, const [], const [], _lateCrew),
-            parts: ['ballista', gun, 'iron_plating', 'tar_sealed_hull'],
-            state: const BeastState(),
-            hunt: false);
+          _Waters(w.beast, const [], const [], _lateCrew),
+          parts: ['ballista', gun, 'iron_plating', 'tar_sealed_hull'],
+          state: const BeastState(),
+          hunt: false,
+        );
         out.writeln('  first meeting, $gun $t');
       }
     }
-    earlyFought = _meet(_earlyWaters,
-        parts: const ['ballista'], state: const BeastState(), hunt: false);
-    earlyRan = _meet(_earlyWaters,
-        parts: const ['ballista'],
-        state: const BeastState(),
-        hunt: false,
-        runAtOnce: true);
+    earlyFought = _meet(
+      _earlyWaters,
+      parts: const ['ballista'],
+      state: const BeastState(),
+      hunt: false,
+    );
+    earlyRan = _meet(
+      _earlyWaters,
+      parts: const ['ballista'],
+      state: const BeastState(),
+      hunt: false,
+      runAtOnce: true,
+    );
     final kraken = _waters.last;
-    final krakenHull = (_data('enemy_ships')['tide_kraken']
-        as Map<String, dynamic>)['maxHull'] as int;
+    final krakenHull =
+        (_data('enemy_ships')['tide_kraken'] as Map<String, dynamic>)['maxHull']
+            as int;
     threeHands = _meet(
-        _Waters(kraken.beast, kraken.fitting, kraken.hunting,
-            _lateCrew.take(3).toList()),
-        parts: kraken.hunting,
-        state: BeastState(
-            seen: true,
-            encounters: 1,
-            wounds: (krakenHull * maxWoundShare).round()),
-        hunt: true);
+      _Waters(
+        kraken.beast,
+        kraken.fitting,
+        kraken.hunting,
+        _lateCrew.take(3).toList(),
+      ),
+      parts: kraken.hunting,
+      state: BeastState(
+        seen: true,
+        encounters: 1,
+        wounds: (krakenHull * maxWoundShare).round(),
+      ),
+      hunt: true,
+    );
     out
       ..writeln('brinejaw, the chapter-3 Eel')
       ..writeln('  first meeting, fought  $earlyFought')
@@ -357,8 +410,11 @@ void main() {
 
   test('running from a beast at once gets the Eel away', () {
     for (final w in _waters) {
-      expect(ran[w.beast]!.fledRate, greaterThanOrEqualTo(0.9),
-          reason: w.beast);
+      expect(
+        ran[w.beast]!.fledRate,
+        greaterThanOrEqualTo(0.9),
+        reason: w.beast,
+      );
     }
     // The Eel of chapter 3 too, who meets the Brinejaw first.
     expect(earlyRan.fledRate, greaterThanOrEqualTo(0.9));
@@ -382,8 +438,11 @@ void main() {
     for (final w in _waters) {
       final hunt = hunted[w.beast]!;
       expect(hunt.winRate, inInclusiveRange(0.6, 0.99), reason: w.beast);
-      expect(hunt.winRate, greaterThan(huntedBare[w.beast]!.winRate),
-          reason: '${w.beast}: the harpoon helps');
+      expect(
+        hunt.winRate,
+        greaterThan(huntedBare[w.beast]!.winRate),
+        reason: '${w.beast}: the harpoon helps',
+      );
     }
     // The Tide-Mother is not only for a full crew.
     expect(threeHands.winRate, greaterThanOrEqualTo(0.5));

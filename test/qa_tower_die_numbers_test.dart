@@ -43,8 +43,10 @@ void main() {
         String numbers(List<Map<String, dynamic>> faces) =>
             [for (final f in faces) '${f['type']} ${f['value']}'].join(', ');
         if (numbers(shown) != numbers(rolled)) {
-          wrong.add('${run.professionId} seed ${run.seed} floor ${run.floor} '
-              '$die: shown ${numbers(shown)}; rolled ${numbers(rolled)}');
+          wrong.add(
+            '${run.professionId} seed ${run.seed} floor ${run.floor} '
+            '$die: shown ${numbers(shown)}; rolled ${numbers(rolled)}',
+          );
         }
       }
     }
@@ -52,26 +54,34 @@ void main() {
     for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
       for (var seed = 1; seed <= 2; seed++) {
         playTowerRun(
-            seed: seed,
-            data: data,
-            professionId: calling,
-            progress: towerAllUnlocked,
-            pouchChoice: sweepPouchChoice,
-            // The bot seldom ranks up a basic skill: each table is looked at
-            // as it is, then with each of them ranked up once.
-            onTable: (run, _) {
-              look(run);
-              for (final basic in basics) {
-                look(run.copyWith(taken: {
-                  ...run.taken,
-                  0: TowerReward(TowerRewardKind.rankUp, id: basic),
-                }));
-              }
-            });
+          seed: seed,
+          data: data,
+          professionId: calling,
+          progress: towerAllUnlocked,
+          pouchChoice: sweepPouchChoice,
+          // The bot seldom ranks up a basic skill: each table is looked at
+          // as it is, then with each of them ranked up once.
+          onTable: (run, _) {
+            look(run);
+            for (final basic in basics) {
+              look(
+                run.copyWith(
+                  taken: {
+                    ...run.taken,
+                    0: TowerReward(TowerRewardKind.rankUp, id: basic),
+                  },
+                ),
+              );
+            }
+          },
+        );
       }
     }
-    expect(ranked, greaterThan(100),
-        reason: 'no climb ranked a basic skill: the guard checked nothing');
+    expect(
+      ranked,
+      greaterThan(100),
+      reason: 'no climb ranked a basic skill: the guard checked nothing',
+    );
     expect(worked, greaterThan(100), reason: 'no die was changed by a climb');
     expect(wrong, isEmpty, reason: '${wrong.length} die or dice differ');
   });

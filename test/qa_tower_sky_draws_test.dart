@@ -204,7 +204,8 @@ Map<String, TowerSky> _dealt({int seeds = 1500}) {
     }
   }
   return Map.fromEntries(
-      out.entries.toList()..sort((a, b) => a.key.compareTo(b.key)));
+    out.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
+  );
 }
 
 final Map<String, TowerSky> _dealtSkies = _dealt();
@@ -241,12 +242,13 @@ const TowerSky _clear = TowerSky(WeatherKind.clear);
 // On rules 17, the user's climb's (the floor-by-floor sky: rules 18 deals
 // the sky in spells, and the user's floor 11 is clear there).
 TowerRun _climb(int seed, {int events = towerEventsLive}) => towerStart(
-    seed: seed,
-    raceId: 'human',
-    professionId: 'warrior',
-    events: events,
-    rules: 17,
-    data: _data);
+  seed: seed,
+  raceId: 'human',
+  professionId: 'warrior',
+  events: events,
+  rules: 17,
+  data: _data,
+);
 
 /// [base] having just won [floor], its hand still to be picked.
 TowerRun _won(TowerRun base, int floor) {
@@ -257,21 +259,30 @@ TowerRun _won(TowerRun base, int floor) {
 
 /// The landing of fork [k] with [doors] dealt.
 TowerRun _fork(int k, List<String> doors) => towerDealDoors(
-    _climb(5).copyWith(
-        floor: towerForkFloors[k] + 1,
-        crest: towerForkFloors[k],
-        doorOffer: doors,
-        health: 15,
-        coins: 60),
-    data: _data);
+  _climb(5).copyWith(
+    floor: towerForkFloors[k] + 1,
+    crest: towerForkFloors[k],
+    doorOffer: doors,
+    health: 15,
+    coins: 60,
+  ),
+  data: _data,
+);
 
 // ---------------------------------------------------------------------------
 // The measure.
 
 /// What a sky did to a screen at one instant.
 class _Seen {
-  _Seen(this.seen, this.air, this.ink, this.open, this.wide, this.pieces,
-      this.wash);
+  _Seen(
+    this.seen,
+    this.air,
+    this.ink,
+    this.open,
+    this.wide,
+    this.pieces,
+    this.wash,
+  );
 
   /// What the layers over the whole screen do to the clear picture, by the
   /// weather guard's measure and caps (support/weather_wash.dart).
@@ -309,8 +320,9 @@ class _Case {
   double get leastAirShare => looks.map((l) => l.airShare).reduce(min);
 
   /// The weather guard's caps the sky breaks, at any instant.
-  Set<String> get washFaults =>
-      {for (final l in looks) ...weatherWashFaults(name, l.wash)};
+  Set<String> get washFaults => {
+    for (final l in looks) ...weatherWashFaults(name, l.wash),
+  };
 
   String get line {
     String pct(double v) => '${(v * 100).toStringAsFixed(2)}%';
@@ -365,21 +377,24 @@ class _Rig {
     InkWeatherStore.reset();
     InkWeatherStore.save('tower', _underSky);
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: boundary,
-        child: ProviderScope(key: UniqueKey(), child: const MyApp())));
+        child: ProviderScope(key: UniqueKey(), child: const MyApp()),
+      ),
+    );
     await settle(12);
     await tap('menu_tower', rounds: 6);
   }
 
   Future<Uint8List> picture() async => (await tester.runAsync(() async {
-        final box = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-        final image = await box.toImage();
-        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-        image.dispose();
-        return data!.buffer.asUint8List();
-      }))!;
+    final box =
+        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final image = await box.toImage();
+    final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    image.dispose();
+    return data!.buffer.asUint8List();
+  }))!;
 
   /// The ink of [layers] alone, at the strength they have: premultiplied
   /// RGBA, the screen's size.
@@ -421,18 +436,23 @@ class _Rig {
   ///   reduce motion goes;
   /// - [reach] brings the screen back from its first step;
   /// - then 6 s, in which a storm builds up (5 s).
-  Future<void> wear(TowerSky? sky,
-      {TowerSeason? season,
-      bool leaves = true,
-      Future<void> Function()? reach}) async {
-    final snow = (sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17)).kind ==
+  Future<void> wear(
+    TowerSky? sky, {
+    TowerSeason? season,
+    bool leaves = true,
+    Future<void> Function()? reach,
+  }) async {
+    final snow =
+        (sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17)).kind ==
         WeatherKind.snow;
     towerSeasonOverride = season;
     towerSeasonsLive = leaves;
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
-    towerSkyOverride =
-        TowerSky(snow ? WeatherKind.cloud : WeatherKind.snow, fall: 0.123);
+    towerSkyOverride = TowerSky(
+      snow ? WeatherKind.cloud : WeatherKind.snow,
+      fall: 0.123,
+    );
     _rebuild();
     await tester.pump();
     InkWeatherStore.reset();
@@ -451,7 +471,7 @@ class _Rig {
   /// finds, and the ink of the painters over the whole screen, all at that
   /// instant.
   Future<List<(Uint8List, WeatherLook, List<WeatherLayer>, Uint8List?)>>
-      _instants() async {
+  _instants() async {
     final out = <(Uint8List, WeatherLook, List<WeatherLayer>, Uint8List?)>[];
     for (var i = 0; i < 3; i++) {
       if (i > 0) await tester.pump(const Duration(milliseconds: 700));
@@ -459,7 +479,7 @@ class _Rig {
       final look = await lookAtWeather(tester, pills: true);
       final wide = [
         for (final l in look.layers)
-          if (l.wide && l.alpha >= _leastAlpha) l
+          if (l.wide && l.alpha >= _leastAlpha) l,
       ];
       out.add((pic, look, wide, wide.isEmpty ? null : await inkOf(wide)));
     }
@@ -470,12 +490,16 @@ class _Rig {
   /// which [mustShow] says is there; [reach] brings the screen back when a
   /// change of sky rebuilt it from its first step (the snow's layer is
   /// another tree).
-  Future<_Case?> judge(String screen, List<String> mustShow, TowerSky? sky,
-      {String? name,
-      TowerSeason? season,
-      Future<void> Function()? reach,
-      String? shot,
-      bool record = true}) async {
+  Future<_Case?> judge(
+    String screen,
+    List<String> mustShow,
+    TowerSky? sky, {
+    String? name,
+    TowerSeason? season,
+    Future<void> Function()? reach,
+    String? shot,
+    bool record = true,
+  }) async {
     final worn = sky ?? towerSkyFor(_userSeed, _userFloor, rules: 17);
     // A storm, ash and snow take the season's leaves off (towerSeasonFits):
     // their clear picture has none either, so what is counted is the sky's
@@ -488,14 +512,23 @@ class _Rig {
     }
 
     if (record) {
-      first ??= () => judge(screen, mustShow, sky,
-          name: name, season: season, reach: reach, record: false);
+      first ??= () => judge(
+        screen,
+        mustShow,
+        sky,
+        name: name,
+        season: season,
+        reach: reach,
+        record: false,
+      );
     }
 
     if (!clear.containsKey(key)) {
       if (!await put(_clear)) {
-        blind.add('$key: the screen is not there under a clear sky '
-            '(no ${mustShow.where((k) => !has(k)).toList()})');
+        blind.add(
+          '$key: the screen is not there under a clear sky '
+          '(no ${mustShow.where((k) => !has(k)).toList()})',
+        );
         return null;
       }
       final first = await _instants();
@@ -504,8 +537,10 @@ class _Rig {
     }
     final c = _Case(screen, worn, name ?? _name(worn), season);
     if (!await put(sky)) {
-      blind.add('${c.screen} / ${c.name}: the screen is not there '
-          '(no ${mustShow.where((k) => !has(k)).toList()})');
+      blind.add(
+        '${c.screen} / ${c.name}: the screen is not there '
+        '(no ${mustShow.where((k) => !has(k)).toList()})',
+      );
       return null;
     }
     final w = _phone.width.toInt(), h = _phone.height.toInt();
@@ -518,8 +553,11 @@ class _Rig {
       for (final t in look.targets) {
         final f = t.face;
         for (var y = max(0, f.top.floor()); y < min(h, f.bottom.ceil()); y++) {
-          mask.fillRange(y * w + max(0, f.left.floor()),
-              y * w + min(w, f.right.ceil()), 1);
+          mask.fillRange(
+            y * w + max(0, f.left.floor()),
+            y * w + min(w, f.right.ceil()),
+            1,
+          );
         }
       }
       var seen = 0, open = 0, inked = 0, air = 0;
@@ -527,16 +565,20 @@ class _Rig {
         if (mask[p] == 1) continue;
         open++;
         final d = max(
-            (pic[b] - base[b]).abs(),
-            max((pic[b + 1] - base[b + 1]).abs(),
-                (pic[b + 2] - base[b + 2]).abs()));
+          (pic[b] - base[b]).abs(),
+          max(
+            (pic[b + 1] - base[b + 1]).abs(),
+            (pic[b + 2] - base[b + 2]).abs(),
+          ),
+        );
         if (d > _changed) seen++;
         if (ink != null && ink[b + 3] >= weatherInkAlpha) {
           inked++;
           if (d > _changed) air++;
         }
       }
-      c.looks.add(_Seen(
+      c.looks.add(
+        _Seen(
           seen,
           air,
           inked,
@@ -544,12 +586,19 @@ class _Rig {
           [for (final l in wide) '${l.name} at ${(l.alpha * 100).round()}%'],
           {
             for (final l in look.layers)
-              if (!l.wide) l.name
+              if (!l.wide) l.name,
           },
           // The weather guard's own: the layers over the screen, alone, over
           // the clear picture; the controls' faces are its action bar.
-          weatherWash(base, weatherOver(base, look.wash), w, h,
-              (x, y) => mask[y * w + x] == 1)));
+          weatherWash(
+            base,
+            weatherOver(base, look.wash),
+            w,
+            h,
+            (x, y) => mask[y * w + x] == 1,
+          ),
+        ),
+      );
       if (shot != null && i == 0) await save('${shot}_${c.name}', pic);
     }
     if (!record) return c;
@@ -572,10 +621,14 @@ class _Rig {
     final was = _firstCase!;
     first = null;
     _firstCase = null;
-    expect(again?.line, was.line,
-        reason: 'the first case, judged again at the end of the test, does '
-            'not give the same numbers: a case leaves something to the next '
-            '(see the header: the state every case starts from)');
+    expect(
+      again?.line,
+      was.line,
+      reason:
+          'the first case, judged again at the end of the test, does '
+          'not give the same numbers: a case leaves something to the next '
+          '(see the header: the state every case starts from)',
+    );
   }
 
   Future<void> save(String name, Uint8List rgba) async {
@@ -583,8 +636,13 @@ class _Rig {
     if (dir == null) return;
     await tester.runAsync(() async {
       final done = Completer<ui.Image>();
-      ui.decodeImageFromPixels(rgba, _phone.width.toInt(),
-          _phone.height.toInt(), ui.PixelFormat.rgba8888, done.complete);
+      ui.decodeImageFromPixels(
+        rgba,
+        _phone.width.toInt(),
+        _phone.height.toInt(),
+        ui.PixelFormat.rgba8888,
+        done.complete,
+      );
       final image = await done.future;
       final png = await image.toByteData(format: ui.ImageByteFormat.png);
       image.dispose();
@@ -611,14 +669,16 @@ class _Rig {
       if (why.isNotEmpty) faults.add('${why.join('; ')}\n    ${c.line}');
     }
     if (faults.isEmpty) return;
-    fail('The dust does not show enough on the Tower\'s floor screen (the '
-        'user\'s feedback of 6 December 2026: the sandstorm did not show; '
-        'floor 11, dust, fall 0.75, summer, seed $_userSeed). Its drift must '
-        'change at least ${(_dustDriftFloor * 100).toStringAsFixed(2)}% of '
-        'the screen outside the controls (_dustDriftFloor), within the '
-        'weather guard\'s caps (${(weatherWashScreenCap * 100).round()}% of '
-        'the screen, ${(weatherWashBarCap * 100).round()}% of the controls, '
-        'no slab of $weatherWashSlabRows rows):\n${faults.join('\n')}');
+    fail(
+      'The dust does not show enough on the Tower\'s floor screen (the '
+      'user\'s feedback of 6 December 2026: the sandstorm did not show; '
+      'floor 11, dust, fall 0.75, summer, seed $_userSeed). Its drift must '
+      'change at least ${(_dustDriftFloor * 100).toStringAsFixed(2)}% of '
+      'the screen outside the controls (_dustDriftFloor), within the '
+      'weather guard\'s caps (${(weatherWashScreenCap * 100).round()}% of '
+      'the screen, ${(weatherWashBarCap * 100).round()}% of the controls, '
+      'no slab of $weatherWashSlabRows rows):\n${faults.join('\n')}',
+    );
   }
 
   /// Rule B. Fails with every sky that does not show, and every case that
@@ -639,34 +699,44 @@ class _Rig {
         final floor = _seenFloor[c.screen]!;
         final airFloor = _airFloors[key];
         if (c.looks.any((l) => l.wide.isEmpty)) {
-          why.add('NO LAYER: no weather painter over the whole screen is '
-              'painted (offstage, zero opacity, no size, or not built)');
+          why.add(
+            'NO LAYER: no weather painter over the whole screen is '
+            'painted (offstage, zero opacity, no size, or not built)',
+          );
         }
         if (c.leastAir == 0) {
-          why.add('NOT SEEN: where its layer lays ink the picture is the '
-              'clear sky\'s (behind something opaque, clipped away or too '
-              'faint to change a pixel by more than $_changed of 255)');
+          why.add(
+            'NOT SEEN: where its layer lays ink the picture is the '
+            'clear sky\'s (behind something opaque, clipped away or too '
+            'faint to change a pixel by more than $_changed of 255)',
+          );
         } else if (airFloor == null) {
           why.add('no floor for the air of "$key" in _airFloors');
         } else if (c.leastAir < airFloor) {
-          why.add('TOO FAINT: its air changes ${c.leastAir} px, under the '
-              'floor of $airFloor px');
+          why.add(
+            'TOO FAINT: its air changes ${c.leastAir} px, under the '
+            'floor of $airFloor px',
+          );
         }
         if (c.least < floor) {
-          why.add('TOO LITTLE: it changes '
-              '${(c.least * 100).toStringAsFixed(2)}% of the screen outside '
-              'the controls, under the floor of '
-              '${(floor * 100).toStringAsFixed(2)}%');
+          why.add(
+            'TOO LITTLE: it changes '
+            '${(c.least * 100).toStringAsFixed(2)}% of the screen outside '
+            'the controls, under the floor of '
+            '${(floor * 100).toStringAsFixed(2)}%',
+          );
         }
       }
       if (why.isNotEmpty) faults.add('${why.join('; ')}\n    ${c.line}');
     }
     if (faults.isEmpty) return;
-    fail('A sky of the Tower does not show on the screen (the user\'s '
-        'feedback of 6 December 2026: the sandstorm did not show on the '
-        'floor screen; floor 11, dust, fall 0.75, summer, seed $_userSeed). '
-        'Every sky paints its layer, over the whole screen, where it can be '
-        'seen:\n${faults.join('\n')}');
+    fail(
+      'A sky of the Tower does not show on the screen (the user\'s '
+      'feedback of 6 December 2026: the sandstorm did not show on the '
+      'floor screen; floor 11, dust, fall 0.75, summer, seed $_userSeed). '
+      'Every sky paints its layer, over the whole screen, where it can be '
+      'seen:\n${faults.join('\n')}',
+    );
   }
 }
 
@@ -701,43 +771,57 @@ void main() {
 
   test('every sky the Tower can deal, at every fall, has its case', () {
     for (final kind in WeatherKind.values) {
-      expect(_mustDraw.containsKey(kind), isTrue,
-          reason: 'WeatherKind.${kind.name} has no case in this guard: say in '
-              '_mustDraw whether it draws, and give it its floors');
+      expect(
+        _mustDraw.containsKey(kind),
+        isTrue,
+        reason:
+            'WeatherKind.${kind.name} has no case in this guard: say in '
+            '_mustDraw whether it draws, and give it its floors',
+      );
       expect(_skies.values.any((s) => s.kind == kind), isTrue);
     }
     for (final sky in _skies.values) {
       if (!_draws(sky)) continue;
-      expect(_airFloors.containsKey(towerSkyKeyOf(sky)), isTrue,
-          reason: 'the sky "${towerSkyKeyOf(sky)}" has no floor in '
-              '_airFloors');
+      expect(
+        _airFloors.containsKey(towerSkyKeyOf(sky)),
+        isTrue,
+        reason:
+            'the sky "${towerSkyKeyOf(sky)}" has no floor in '
+            '_airFloors',
+      );
     }
     // What the table deals today; a new sky or a new fall gets its case by
     // itself, and is told here.
     expect(
-        _dealtSkies.keys.toSet(),
-        {
-          'ash 0.75',
-          'ash 1.00',
-          'clear 0.50',
-          // v2.10.266 (rules 18, the weather in spells): the Middle Halls
-          // have clear floors too; clear draws nothing.
-          'clear 0.75',
-          'clear 1.00',
-          'dust 0.75',
-          'fog 0.50',
-          'fog 0.75',
-          'rain 0.50',
-          'sandstorm 1.00',
-          'snow 1.00',
-          'storm 1.00',
-        },
-        reason: 'Core\'s table deals other skies or falls than this guard '
-            'was written for: check their floors');
+      _dealtSkies.keys.toSet(),
+      {
+        'ash 0.75',
+        'ash 1.00',
+        'clear 0.50',
+        // v2.10.266 (rules 18, the weather in spells): the Middle Halls
+        // have clear floors too; clear draws nothing.
+        'clear 0.75',
+        'clear 1.00',
+        'dust 0.75',
+        'fog 0.50',
+        'fog 0.75',
+        'rain 0.50',
+        'sandstorm 1.00',
+        'snow 1.00',
+        'storm 1.00',
+      },
+      reason:
+          'Core\'s table deals other skies or falls than this guard '
+          'was written for: check their floors',
+    );
     // An overcast sky has no look: the table must not deal it.
-    expect(_dealtSkies.values.any((s) => s.kind == WeatherKind.cloud), isFalse,
-        reason: 'the table deals an overcast sky, which paints nothing: it '
-            'needs a look (UX), then a floor here');
+    expect(
+      _dealtSkies.values.any((s) => s.kind == WeatherKind.cloud),
+      isFalse,
+      reason:
+          'the table deals an overcast sky, which paints nothing: it '
+          'needs a look (UX), then a floor here',
+    );
     // The user's floor: plain dust at 0.75, in summer; a sandstorm is floors
     // 15 and 20's.
     final sky = towerSkyFor(_userSeed, _userFloor, rules: 17);
@@ -747,97 +831,118 @@ void main() {
   });
 
   testWidgets(
-      'rule A, the user\'s case: seed 583524740, floor 11, its own sky (dust '
-      '0.75) in summer; the dust\'s drift is visible on the floor screen',
-      (tester) async {
-    final r = await _rig(tester);
-    final run = _climb(_userSeed).copyWith(floor: _userFloor);
-    await r.boot(run);
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    // Nothing forced: the engine's sky, the floor's season.
-    expect(towerSkyOverride, isNull);
-    expect(towerSeasonOverride, isNull);
-    final c = await r.judge('landing', const ['tower_fight'], null,
-        name: 'its own sky '
+    'rule A, the user\'s case: seed 583524740, floor 11, its own sky (dust '
+    '0.75) in summer; the dust\'s drift is visible on the floor screen',
+    (tester) async {
+      final r = await _rig(tester);
+      final run = _climb(_userSeed).copyWith(floor: _userFloor);
+      await r.boot(run);
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      // Nothing forced: the engine's sky, the floor's season.
+      expect(towerSkyOverride, isNull);
+      expect(towerSeasonOverride, isNull);
+      final c = await r.judge(
+        'landing',
+        const ['tower_fight'],
+        null,
+        name:
+            'its own sky '
             '(${_name(towerSkyOf(run.seed, run.floor, rules: run.rules))})',
-        shot: 'user_case');
-    expect(c, isNotNull);
-    expect(towerSkyOverride, isNull);
-    expect(find.byKey(const Key('tower_season_summer')), findsOneWidget,
-        reason: 'the summer\'s leaves are not on the floor screen');
-    // The layer is there and seen (rule B), then: is it enough (rule A).
-    await r.sameAgain();
-    r.verdict();
-    r.dustVerdict();
-  });
+        shot: 'user_case',
+      );
+      expect(c, isNotNull);
+      expect(towerSkyOverride, isNull);
+      expect(
+        find.byKey(const Key('tower_season_summer')),
+        findsOneWidget,
+        reason: 'the summer\'s leaves are not on the floor screen',
+      );
+      // The layer is there and seen (rule B), then: is it enough (rule A).
+      await r.sameAgain();
+      r.verdict();
+      r.dustVerdict();
+    },
+  );
 
   testWidgets(
-      'rule A: dust at every fall the table deals, in every season; its '
-      'drift is visible on the floor screen, within the weather guard\'s caps',
-      (tester) async {
-    final r = await _rig(tester);
-    await r.boot(_climb(_userSeed).copyWith(floor: _userFloor));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    // Plain dust at each fall, and the sandstorm (dust with a storm).
-    final sands = [
-      for (final s in _skies.values)
-        if (s.kind == WeatherKind.dust) s
-    ];
-    expect(sands.map(towerSkyKeyOf).toSet(), {'dust', 'sandstorm'});
-    for (final season in TowerSeason.values) {
-      for (final sky in sands) {
-        await r.judge('landing', const ['tower_fight'], sky, season: season);
+    'rule A: dust at every fall the table deals, in every season; its '
+    'drift is visible on the floor screen, within the weather guard\'s caps',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(_climb(_userSeed).copyWith(floor: _userFloor));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      // Plain dust at each fall, and the sandstorm (dust with a storm).
+      final sands = [
+        for (final s in _skies.values)
+          if (s.kind == WeatherKind.dust) s,
+      ];
+      expect(sands.map(towerSkyKeyOf).toSet(), {'dust', 'sandstorm'});
+      for (final season in TowerSeason.values) {
+        for (final sky in sands) {
+          await r.judge('landing', const ['tower_fight'], sky, season: season);
+        }
       }
-    }
-    expect(r.cases.length, TowerSeason.values.length * sands.length);
-    await r.sameAgain();
-    r.verdict();
-    r.dustVerdict();
-  });
-
-  testWidgets('rule B, the floor screen: every sky at every fall has its layer',
-      (tester) async {
-    final r = await _rig(tester);
-    await r.boot(_climb(_userSeed).copyWith(floor: _userFloor));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    for (final sky in _skies.values) {
-      await r.judge('landing', const ['tower_fight'], sky, shot: 'landing');
-    }
-    await r.sameAgain();
-    r.verdict();
-    expect(r.cases.length, _skies.length);
-  });
+      expect(r.cases.length, TowerSeason.values.length * sands.length);
+      await r.sameAgain();
+      r.verdict();
+      r.dustVerdict();
+    },
+  );
 
   testWidgets(
-      'rule B, a door fork and the reward cards: every sky at every fall has '
-      'its layer', (tester) async {
-    towerDoorsOverride = true;
-    addTearDown(() => towerDoorsOverride = null);
-    final r = await _rig(tester);
-    await r.boot(_fork(0, const ['shrine', 'cache', 'parley']));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    for (final sky in _skies.values) {
-      await r.judge('door fork',
-          const ['tower_door_0', 'tower_door_1', 'tower_door_2'], sky);
-    }
-    await r.sameAgain();
+    'rule B, the floor screen: every sky at every fall has its layer',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(_climb(_userSeed).copyWith(floor: _userFloor));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      for (final sky in _skies.values) {
+        await r.judge('landing', const ['tower_fight'], sky, shot: 'landing');
+      }
+      await r.sameAgain();
+      r.verdict();
+      expect(r.cases.length, _skies.length);
+    },
+  );
 
-    await r.boot(_won(_climb(3), 4));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    Future<void> toCards() async {
-      if (r.has('loot_sheet_take')) await r.tap('loot_sheet_take', rounds: 10);
-      if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
-      if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
-    }
+  testWidgets(
+    'rule B, a door fork and the reward cards: every sky at every fall has '
+    'its layer',
+    (tester) async {
+      towerDoorsOverride = true;
+      addTearDown(() => towerDoorsOverride = null);
+      final r = await _rig(tester);
+      await r.boot(_fork(0, const ['shrine', 'cache', 'parley']));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      for (final sky in _skies.values) {
+        await r.judge('door fork', const [
+          'tower_door_0',
+          'tower_door_1',
+          'tower_door_2',
+        ], sky);
+      }
+      await r.sameAgain();
 
-    await toCards();
-    for (final sky in _skies.values) {
-      await r.judge('reward cards',
-          const ['tower_card_0', 'tower_card_1', 'tower_take'], sky,
-          reach: toCards);
-    }
-    await r.sameAgain();
-    r.verdict();
-    expect(r.cases.length, 2 * _skies.length);
-  });
+      await r.boot(_won(_climb(3), 4));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      Future<void> toCards() async {
+        if (r.has('loot_sheet_take'))
+          await r.tap('loot_sheet_take', rounds: 10);
+        if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
+        if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
+      }
+
+      await toCards();
+      for (final sky in _skies.values) {
+        await r.judge(
+          'reward cards',
+          const ['tower_card_0', 'tower_card_1', 'tower_take'],
+          sky,
+          reach: toCards,
+        );
+      }
+      await r.sameAgain();
+      r.verdict();
+      expect(r.cases.length, 2 * _skies.length);
+    },
+  );
 }

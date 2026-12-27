@@ -40,15 +40,17 @@ void main() {
   );
   final paths = trainingPathsFrom(_table('training_paths'));
 
-  List<StatSource> breakdown(PlayerSession s, String stat) =>
-      statBreakdown(s, stat,
-          races: races,
-          professions: professions,
-          gameConfig: gameConfig,
-          items: items,
-          itemSets: itemSets,
-          signs: signs,
-          clans: clans);
+  List<StatSource> breakdown(PlayerSession s, String stat) => statBreakdown(
+    s,
+    stat,
+    races: races,
+    professions: professions,
+    gameConfig: gameConfig,
+    items: items,
+    itemSets: itemSets,
+    signs: signs,
+    clans: clans,
+  );
 
   int amountOf(List<StatSource> rows, String kind, [String? id]) => rows
       .where((r) => r.kind == kind && (id == null || r.id == id))
@@ -99,53 +101,65 @@ void main() {
         final strength = breakdown(s, 'strength');
         int bonus(Map<String, dynamic> r) =>
             (r['bonusStrength'] as num?)?.toInt() ?? 0;
-        expect(amountOf(strength, 'race', raceId),
-            bonus(races[raceId] as Map<String, dynamic>));
-        expect(amountOf(strength, 'profession', professionId),
-            bonus(professions[professionId] as Map<String, dynamic>));
+        expect(
+          amountOf(strength, 'race', raceId),
+          bonus(races[raceId] as Map<String, dynamic>),
+        );
+        expect(
+          amountOf(strength, 'profession', professionId),
+          bonus(professions[professionId] as Map<String, dynamic>),
+        );
       }
     }
   });
 
-  test('a pick shows by its path, with the damage and health it brings',
-      () async {
-    final n = await hero('human', 'warrior');
-    await n.loadSession(n.state.copyWith(statPoints: 3));
-    for (var i = 0; i < 3; i++) {
-      final offer = await n.ensureStatPick(paths, random: Random(i));
-      // The calling: a warrior's Strength or Constitution, most often.
-      final index = offer.indexWhere((o) =>
-          o.gains.containsKey('strength') ||
-          o.gains.containsKey('constitution'));
-      final pick = offer[max(0, index)];
-      final before = n.state;
-      expect(await n.takeStatPick(max(0, index)), isTrue);
-      final s = n.state;
-      expectSums(s);
-      for (final MapEntry(key: stat, value: v) in pick.gains.entries) {
-        expect(
+  test(
+    'a pick shows by its path, with the damage and health it brings',
+    () async {
+      final n = await hero('human', 'warrior');
+      await n.loadSession(n.state.copyWith(statPoints: 3));
+      for (var i = 0; i < 3; i++) {
+        final offer = await n.ensureStatPick(paths, random: Random(i));
+        // The calling: a warrior's Strength or Constitution, most often.
+        final index = offer.indexWhere(
+          (o) =>
+              o.gains.containsKey('strength') ||
+              o.gains.containsKey('constitution'),
+        );
+        final pick = offer[max(0, index)];
+        final before = n.state;
+        expect(await n.takeStatPick(max(0, index)), isTrue);
+        final s = n.state;
+        expectSums(s);
+        for (final MapEntry(key: stat, value: v) in pick.gains.entries) {
+          expect(
             amountOf(breakdown(s, stat), 'pick', pick.pathId) -
                 amountOf(breakdown(before, stat), 'pick', pick.pathId),
             v,
-            reason: stat);
-      }
-      expect(
+            reason: stat,
+          );
+        }
+        expect(
           amountOf(breakdown(s, 'baseDamage'), 'pick') -
               amountOf(breakdown(before, 'baseDamage'), 'pick'),
-          pick.gains['strength'] ?? 0);
-      expect(
+          pick.gains['strength'] ?? 0,
+        );
+        expect(
           amountOf(breakdown(s, 'maxHealth'), 'pick') -
               amountOf(breakdown(before, 'maxHealth'), 'pick'),
-          5 * (pick.gains['constitution'] ?? 0));
-    }
-  });
+          5 * (pick.gains['constitution'] ?? 0),
+        );
+      }
+    },
+  );
 
   test("a tome's pick shows as the tome's", () async {
     final n = await hero('elf', 'mage');
     await n.applyCombatResult(
-        hpAfter: n.state.currentHealth,
-        itemsGained: const ['tome_of_insight'],
-        items: items);
+      hpAfter: n.state.currentHealth,
+      itemsGained: const ['tome_of_insight'],
+      items: items,
+    );
     expect(n.state.pendingStatPicks, 1);
     expect(n.state.tomePicks, ['tome_of_insight']);
     final offer = await n.ensureStatPick(paths, random: Random(3));
@@ -154,20 +168,30 @@ void main() {
     expect(s.tomePicks, isEmpty);
     expectSums(s);
     final stat = offer.first.stat;
-    expect(amountOf(breakdown(s, stat), 'tome', 'tome_of_insight'),
-        offer.first.gains[stat]);
+    expect(
+      amountOf(breakdown(s, stat), 'tome', 'tome_of_insight'),
+      offer.first.gains[stat],
+    );
     expect(amountOf(breakdown(s, stat), 'pick'), 0);
   });
 
   test("the patron's gifts show by the clan", () async {
     final n = await hero('human', 'warrior');
     var politics = n.state.politics;
-    politics =
-        setStandingValue(politics, 'dominion', 40, 'edit', data: clans).state;
+    politics = setStandingValue(
+      politics,
+      'dominion',
+      40,
+      'edit',
+      data: clans,
+    ).state;
     await n.loadSession(n.state.copyWith(politics: politics));
     // Level 1 to 5: the gifts of levels 2 and 4 (+1 Strength, +1 Charisma).
     await n.applyCombatResult(
-        hpAfter: n.state.currentHealth, xpGain: 1000, items: items);
+      hpAfter: n.state.currentHealth,
+      xpGain: 1000,
+      items: items,
+    );
     final s = n.state;
     expect(s.level, 5);
     expectSums(s);
@@ -181,9 +205,10 @@ void main() {
   test('the formative memories show as the origin', () async {
     final n = await hero('dwarf', 'cleric');
     await n.applyOriginMemories(
-        alignmentMod: 0,
-        abilities: const {'wisdom': 1, 'constitution': 1},
-        flags: const []);
+      alignmentMod: 0,
+      abilities: const {'wisdom': 1, 'constitution': 1},
+      flags: const [],
+    );
     final s = n.state;
     expectSums(s);
     expect(amountOf(breakdown(s, 'wisdom'), 'origin'), 1);
@@ -227,9 +252,9 @@ void main() {
   });
 
   test("an old save adds up, what it doesn't explain as earlier", () {
-    final raw =
-        jsonDecode(File('test/fixtures/session_v1_204.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File('test/fixtures/session_v1_204.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final s = PlayerSession.fromJson(raw);
     expect(s.statSources, isEmpty);
     expectSums(s, noEarlier: false);
@@ -243,37 +268,46 @@ void main() {
     // Its Strength of 5: race and profession, the rest from before.
     final strength = breakdown(s, 'strength');
     expect(strength.storedTotal, 5);
-    expect(amountOf(strength, 'earlier'),
-        5 - amountOf(strength, 'race') - amountOf(strength, 'profession'));
+    expect(
+      amountOf(strength, 'earlier'),
+      5 - amountOf(strength, 'race') - amountOf(strength, 'profession'),
+    );
   });
 
-  test('the ledger and the tome picks survive a save, an empty one stays out',
-      () {
-    final fresh = baseSession(maxHealth: 20).copyWith(baseDamage: 2);
-    expect(fresh.toJson().containsKey('statSources'), isFalse);
-    expect(fresh.toJson().containsKey('tomePicks'), isFalse);
-    final s = fresh.copyWith(professionId: 'warrior', tomePicks: const [
-      'tome_of_insight'
-    ]).withSourcedGains(ledgerPick, 'bruiser', const {
-      'strength': 2
-    }).withSourcedGains(ledgerPatron, 'dominion', const {'charisma': 1},
-        maxHealth: 2);
-    expect(s.statSources, {
-      'pick:bruiser': {'strength': 2, 'baseDamage': 2},
-      'patron:dominion': {'charisma': 1, 'maxHealth': 2},
-    });
-    expect(s.strength, 2);
-    expect(s.baseDamage, 4);
-    expect(s.maxHealth, 22);
-    final back = PlayerSession.fromJson(
-        jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
-    expect(back.statSources, s.statSources);
-    expect(back.tomePicks, ['tome_of_insight']);
-    expect(
+  test(
+    'the ledger and the tome picks survive a save, an empty one stays out',
+    () {
+      final fresh = baseSession(maxHealth: 20).copyWith(baseDamage: 2);
+      expect(fresh.toJson().containsKey('statSources'), isFalse);
+      expect(fresh.toJson().containsKey('tomePicks'), isFalse);
+      final s = fresh
+          .copyWith(
+            professionId: 'warrior',
+            tomePicks: const ['tome_of_insight'],
+          )
+          .withSourcedGains(ledgerPick, 'bruiser', const {'strength': 2})
+          .withSourcedGains(ledgerPatron, 'dominion', const {
+            'charisma': 1,
+          }, maxHealth: 2);
+      expect(s.statSources, {
+        'pick:bruiser': {'strength': 2, 'baseDamage': 2},
+        'patron:dominion': {'charisma': 1, 'maxHealth': 2},
+      });
+      expect(s.strength, 2);
+      expect(s.baseDamage, 4);
+      expect(s.maxHealth, 22);
+      final back = PlayerSession.fromJson(
+        jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.statSources, s.statSources);
+      expect(back.tomePicks, ['tome_of_insight']);
+      expect(
         ledgerFromJson({
           'x': 'bad',
-          'pick:a': {'luck': 0}
+          'pick:a': {'luck': 0},
         }),
-        isEmpty);
-  });
+        isEmpty,
+      );
+    },
+  );
 }

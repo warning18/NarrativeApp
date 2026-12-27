@@ -16,6 +16,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -28,7 +29,8 @@ Future<void> _settle(WidgetTester tester) =>
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -39,7 +41,7 @@ bool _logShows(String text) =>
 Map<String, dynamic> _enemy(String id) {
   for (final path in [
     'assets/gamedata/enemies.json',
-    '../assets/gamedata/enemies.json'
+    '../assets/gamedata/enemies.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -51,33 +53,43 @@ Map<String, dynamic> _enemy(String id) {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({
-        // The dice thrown at 4x: the tests wait a quarter of the throw (the
-        // default speed is proven by dice_speed_test).
-        'combat_dice_speed': 'quad',
-      }));
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      // The dice thrown at 4x: the tests wait a quarter of the throw (the
+      // default speed is proven by dice_speed_test).
+      'combat_dice_speed': 'quad',
+    }),
+  );
 
   testWidgets('an enemy that braces shows its guard', (tester) async {
     mockTts();
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          // Not a warrior: Shield Bash stuns, and a stunned thug never
-          // braces. The rogue's technique only weakens.
-          'professionId': 'rogue',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'gold': 100,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              // Not a warrior: Shield Bash stuns, and a stunned thug never
+              // braces. The rogue's technique only weakens.
+              'professionId': 'rogue',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'gold': 100,
+            }),
+          ),
+    );
     // A thug that does nothing but brace, and lives long enough to show it.
     final thug = {
       ..._enemy('slum_thug'),
@@ -86,18 +98,23 @@ void main() {
         {'skillID': 'brace', 'condition': 'Always', 'priority': 1},
       ],
     };
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy: thug,
-              // No ambush or other surprise; High Ground only changes
-              // Defend blocks.
-              modifiers: const EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay),
-            )));
+          enemyId: 'slum_thug',
+          enemy: thug,
+          // No ambush or other surprise; High Ground only changes
+          // Defend blocks.
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+          ),
+        ),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
@@ -110,12 +127,16 @@ void main() {
     await tester.tap(find.text('Confirm'));
     await _pumpUntil(tester, () => _logShows('raises a guard of'));
 
-    expect(find.textContaining('raises a guard of', findRichText: true),
-        findsWidgets);
     expect(
-        find.byWidgetPredicate(
-            (w) => '${w.key}'.startsWith("[<'fight_effect_guard_")),
-        findsOneWidget);
+      find.textContaining('raises a guard of', findRichText: true),
+      findsWidgets,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (w) => '${w.key}'.startsWith("[<'fight_effect_guard_"),
+      ),
+      findsOneWidget,
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 }

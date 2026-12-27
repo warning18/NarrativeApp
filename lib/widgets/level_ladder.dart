@@ -76,8 +76,8 @@ class LevelLadder extends ConsumerWidget {
       final colour = on
           ? _ladderLitColour(palette)
           : canTake
-              ? _ladderOpenColour(palette)
-              : _ladderClosedColour(palette);
+          ? _ladderOpenColour(palette)
+          : _ladderClosedColour(palette);
       return InkWell(
         key: Key('journey_tab_${r.name}'),
         onTap: canTake && !busy && !on ? () => onPick(r) : null,
@@ -91,16 +91,20 @@ class LevelLadder extends ConsumerWidget {
                 : null,
             border: Border(
               bottom: BorderSide(
-                  color: on ? _ladderLitColour(palette) : Colors.transparent,
-                  width: _ladderLitLineWidth),
+                color: on ? _ladderLitColour(palette) : Colors.transparent,
+                width: _ladderLitLineWidth,
+              ),
             ),
           ),
-          child: Text(tr(ref, _labels[r]!),
-              style: TextStyle(
-                  fontFamily: InkFonts.system,
-                  fontSize: _ladderTextSize,
-                  height: 1,
-                  color: colour)),
+          child: Text(
+            tr(ref, _labels[r]!),
+            style: TextStyle(
+              fontFamily: InkFonts.system,
+              fontSize: _ladderTextSize,
+              height: 1,
+              color: colour,
+            ),
+          ),
         ),
       );
     }
@@ -114,7 +118,9 @@ class LevelLadder extends ConsumerWidget {
         color: _ladderGroundColour(palette),
         shape: RoundedRectangleBorder(
           side: BorderSide(
-              color: _ladderBorderColour(palette), width: _ladderBorderWidth),
+            color: _ladderBorderColour(palette),
+            width: _ladderBorderWidth,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(

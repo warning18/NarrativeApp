@@ -40,25 +40,31 @@ import 'support/tower_data.dart';
 final _data = towerDataFromAssets();
 
 TowerRun _table() =>
-    towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: _data)
-        .copyWith(
-            floor: 5,
-            coins: 20,
-            status: TowerStatus.choosing,
-            offer: const [
-          TowerReward(TowerRewardKind.skill, id: 'second_wind'),
-          TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
-          TowerReward(TowerRewardKind.skill, id: 'void_blast'),
-        ]);
+    towerStart(
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: _data,
+    ).copyWith(
+      floor: 5,
+      coins: 20,
+      status: TowerStatus.choosing,
+      offer: const [
+        TowerReward(TowerRewardKind.skill, id: 'second_wind'),
+        TowerReward(TowerRewardKind.skill, id: 'shadow_step'),
+        TowerReward(TowerRewardKind.skill, id: 'void_blast'),
+      ],
+    );
 
 final _full = TowerProgress(
-    marks: 214,
-    bestFloor: 23,
-    runs: 9,
-    wins: 3,
-    unlocked: {for (final u in towerUnlocks) u.id},
-    perks: const {'purse', 'early_word', 'fourth_card'},
-    worn: const ['purse']);
+  marks: 214,
+  bestFloor: 23,
+  runs: 9,
+  wins: 3,
+  unlocked: {for (final u in towerUnlocks) u.id},
+  perks: const {'purse', 'early_word', 'fourth_card'},
+  worn: const ['purse'],
+);
 
 void main() {
   setUp(() => towerLooksTabOn = true);
@@ -83,23 +89,29 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 30);
 
     for (final (size, lang, scale) in configs) {
-      final tag = '${size.width.toInt()}x${size.height.toInt()} ${lang.name} '
+      final tag =
+          '${size.width.toInt()}x${size.height.toInt()} ${lang.name} '
           '${scale}x';
       usePhone(tester, size);
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-      Future<ProviderContainer> open(Widget screen,
-          {Map<String, Object> prefs = const {}}) async {
-        SharedPreferences.setMockInitialValues(
-            {'app_language': lang.name, 'tutorial_enabled': false, ...prefs});
+      Future<ProviderContainer> open(
+        Widget screen, {
+        Map<String, Object> prefs = const {},
+      }) async {
+        SharedPreferences.setMockInitialValues({
+          'app_language': lang.name,
+          'tutorial_enabled': false,
+          ...prefs,
+        });
         await tester.runAsync(() async {
           final p = await SharedPreferences.getInstance();
           await p.clear();
           for (final e in {
             'app_language': lang.name,
             'tutorial_enabled': false,
-            ...prefs
+            ...prefs,
           }.entries) {
             final v = e.value;
             if (v is bool) await p.setBool(e.key, v);
@@ -110,13 +122,18 @@ void main() {
         addTearDown(c.dispose);
         await c.read(appLanguageProvider.notifier).setLanguage(lang);
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(UncontrolledProviderScope(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
             container: c,
             child: MaterialApp(
-                key: UniqueKey(),
-                theme: buildAppTheme(
-                    c.read(appPaletteProvider).schemeFor(Brightness.light)),
-                home: screen)));
+              key: UniqueKey(),
+              theme: buildAppTheme(
+                c.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: screen,
+            ),
+          ),
+        );
         await settle();
         return c;
       }
@@ -124,7 +141,8 @@ void main() {
       /// The page scrolled back to its top (a lazy list drops what it left).
       Future<void> toTop() async {
         final lists = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         if (lists.evaluate().isEmpty) return;
         for (var i = 0; i < 8; i++) {
           await tester.drag(lists.first, const Offset(0, 600));
@@ -134,14 +152,20 @@ void main() {
 
       /// [key] is whole on the screen: inside the width, and, when it is a
       /// control ([tappable]), 40 px high at least. It is scrolled to first.
-      Future<void> whole(String key, String where,
-          {bool tappable = true}) async {
+      Future<void> whole(
+        String key,
+        String where, {
+        bool tappable = true,
+      }) async {
         final f = find.byKey(Key(key));
         final lists = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
-        for (var i = 0;
-            i < 30 && f.evaluate().isEmpty && lists.evaluate().isNotEmpty;
-            i++) {
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
+        for (
+          var i = 0;
+          i < 30 && f.evaluate().isEmpty && lists.evaluate().isNotEmpty;
+          i++
+        ) {
           await tester.drag(lists.first, const Offset(0, -200));
           await tester.pump(const Duration(milliseconds: 100));
         }
@@ -149,19 +173,30 @@ void main() {
         await tester.ensureVisible(f.first);
         await tester.pump(const Duration(milliseconds: 200));
         final r = tester.getRect(f.first);
-        expect(r.left, greaterThanOrEqualTo(-0.5),
-            reason: '$tag $where: "$key" runs off the left');
-        expect(r.right, lessThanOrEqualTo(size.width + 0.5),
-            reason: '$tag $where: "$key" runs off the right');
+        expect(
+          r.left,
+          greaterThanOrEqualTo(-0.5),
+          reason: '$tag $where: "$key" runs off the left',
+        );
+        expect(
+          r.right,
+          lessThanOrEqualTo(size.width + 0.5),
+          reason: '$tag $where: "$key" runs off the right',
+        );
         if (tappable) {
-          expect(r.height, greaterThanOrEqualTo(40),
-              reason: '$tag $where: "$key" is ${r.height} px high');
+          expect(
+            r.height,
+            greaterThanOrEqualTo(40),
+            reason: '$tag $where: "$key" is ${r.height} px high',
+          );
         }
       }
 
       // The table: chip, Reroll, Banish and its confirm.
-      await open(const TowerFloorScreen(),
-          prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())});
+      await open(
+        const TowerFloorScreen(),
+        prefs: {towerRunPrefsKey: jsonEncode(_table().toJson())},
+      );
       final level = find.byType(LevelUpScreen);
       if (level.evaluate().isNotEmpty) {
         Navigator.of(tester.element(level)).pop();
@@ -192,8 +227,10 @@ void main() {
       await settle();
 
       // The marks screen's Perks and trims tabs.
-      await open(const TowerMarksScreen(),
-          prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())});
+      await open(
+        const TowerMarksScreen(),
+        prefs: {towerMarksPrefsKey: jsonEncode(_full.toJson())},
+      );
       await whole('tower_marks_tab_1', 'the marks tabs');
       await tester.tap(find.byKey(const Key('tower_marks_tab_1')));
       await settle();
@@ -218,22 +255,31 @@ void main() {
       TowerRun? stall;
       for (var seed = 1; seed < 400 && stall == null; seed++) {
         final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: towerEventsLive,
-            data: _data);
-        final on =
-            run.copyWith(floor: 10, health: 40, status: TowerStatus.climbing);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          data: _data,
+        );
+        final on = run.copyWith(
+          floor: 10,
+          health: 40,
+          status: TowerStatus.climbing,
+        );
         final landing = towerPick(
-            towerAfterFight(on, _data, won: true, healthLeft: 40), _data, null);
+          towerAfterFight(on, _data, won: true, healthLeft: 40),
+          _data,
+          null,
+        );
         if (towerStoreKindOf(landing) == TowerEventKind.merchant) {
           stall = landing.copyWith(coins: 30, health: 5);
         }
       }
       expect(stall, isNotNull, reason: 'no merchant landing in 400 seeds');
-      await open(const TowerFloorScreen(),
-          prefs: {towerRunPrefsKey: jsonEncode(stall!.toJson())});
+      await open(
+        const TowerFloorScreen(),
+        prefs: {towerRunPrefsKey: jsonEncode(stall!.toJson())},
+      );
       final lvl = find.byType(LevelUpScreen);
       if (lvl.evaluate().isNotEmpty) {
         Navigator.of(tester.element(lvl)).pop();

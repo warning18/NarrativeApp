@@ -10,6 +10,7 @@ import 'package:narrative_data_app/combat/encounter.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -31,18 +32,24 @@ void main() {
     usePhone(tester, const Size(420, 2400));
 
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: FightLabScreen())));
+      const ProviderScope(child: MaterialApp(home: FightLabScreen())),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FightLabScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FightLabScreen)),
+    );
     final notifier = container.read(playerSessionProvider.notifier);
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'ownedDiceIds': ['starter_die'],
           'equippedDiceId': 'starter_die',
           'gold': 100,
-        })));
+        }),
+      ),
+    );
     await _settle(tester);
 
     // One harbor rat, fought with a die the character doesn't own.
@@ -64,8 +71,9 @@ void main() {
       expect(find.byType(FightScreen), findsOneWidget);
       expect(container.read(playerSessionProvider).equippedDiceId, 'iron_die');
       // The fight pays out, then ends in a win.
-      await tester
-          .runAsync(() => notifier.applyChoiceEffects(goldMod: goldWon));
+      await tester.runAsync(
+        () => notifier.applyChoiceEffects(goldMod: goldWon),
+      );
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
           .pop<bool>(true);

@@ -24,12 +24,15 @@ class DieBadge extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: Palette.goldDark, width: 1),
         ),
-        child: Text(text,
-            style: const TextStyle(
-                fontSize: 9,
-                height: 1.2,
-                fontWeight: FontWeight.w800,
-                color: Palette.goldDark)),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 9,
+            height: 1.2,
+            fontWeight: FontWeight.w800,
+            color: Palette.goldDark,
+          ),
+        ),
       ),
     );
   }
@@ -69,8 +72,9 @@ class PlaceRuleStatus {
 PlaceRuleStatus? placeRuleStatus(ContextRule rule, int round) {
   final stem = rule.logStem;
   if (stem == null) return null;
-  final start =
-      rule == ContextRule.risingWater ? waterStartRound : risingStartRound;
+  final start = rule == ContextRule.risingWater
+      ? waterStartRound
+      : risingStartRound;
   if (round == start - 1) return PlaceRuleStatus(stem, level: 0, omen: true);
   if (rule.guardsCome(round)) return null;
   final level = rule.levelAt(round);
@@ -80,9 +84,9 @@ PlaceRuleStatus? placeRuleStatus(ContextRule rule, int round) {
 
 /// The icon and colour of a place rule's mark.
 (IconData, Color) placeRuleLook(String stem) => switch (stem) {
-      'mist' => (Icons.foggy, const Color(0xFF6E9E7A)),
-      'heat' => (Icons.wb_sunny, const Color(0xFFD9822B)),
-      'water' => (Icons.flood, const Color(0xFF3F8FB8)),
-      'holy' => (Icons.church, const Color(0xFFC9A94E)),
-      _ => (Icons.sports, const Color(0xFF8A8F9C)),
-    };
+  'mist' => (Icons.foggy, const Color(0xFF6E9E7A)),
+  'heat' => (Icons.wb_sunny, const Color(0xFFD9822B)),
+  'water' => (Icons.flood, const Color(0xFF3F8FB8)),
+  'holy' => (Icons.church, const Color(0xFFC9A94E)),
+  _ => (Icons.sports, const Color(0xFF8A8F9C)),
+};

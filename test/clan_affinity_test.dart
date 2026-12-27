@@ -33,15 +33,15 @@ Map<String, dynamic> _json(String name) =>
         as Map<String, dynamic>;
 
 Map<String, dynamic> _clan(List<String> sponsors) => {
-      'kind': 'clan',
-      'name': 'N',
-      'startStanding': 0,
-      'lean': 0,
-      'subclans': <String>[],
-      'sponsors': sponsors,
-      'objects': <Map<String, dynamic>>[],
-      'greetings': ['Hail.'],
-    };
+  'kind': 'clan',
+  'name': 'N',
+  'startStanding': 0,
+  'lean': 0,
+  'subclans': <String>[],
+  'sponsors': sponsors,
+  'objects': <Map<String, dynamic>>[],
+  'greetings': ['Hail.'],
+};
 
 /// Red and blue each sponsor one warrior branch; `fuse` needs a1 and b1,
 /// `rise` raises a1.
@@ -105,20 +105,20 @@ PoliticsState _at(Map<String, num> values) {
   return state;
 }
 
-OfferContext _ctx(
-        {Set<String> known = const {'a1', 'b1'},
-        PoliticsState? politics,
-        List<String> flags = const []}) =>
-    OfferContext(
-      data: _data,
-      flags: flags,
-      politics: politics ?? _at({'red': 30, 'blue': 30}),
-      skills: _skills,
-      skillTrees: _trees,
-      raceId: 'human',
-      professionId: 'warrior',
-      knownSkillIds: known,
-    );
+OfferContext _ctx({
+  Set<String> known = const {'a1', 'b1'},
+  PoliticsState? politics,
+  List<String> flags = const [],
+}) => OfferContext(
+  data: _data,
+  flags: flags,
+  politics: politics ?? _at({'red': 30, 'blue': 30}),
+  skills: _skills,
+  skillTrees: _trees,
+  raceId: 'human',
+  professionId: 'warrior',
+  knownSkillIds: known,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -143,8 +143,11 @@ void main() {
       expect(matrix.issues(), isEmpty);
       expect(matrix.clanIds, hasLength(6));
       for (final race in matrix.raceIds) {
-        expect(matrix.clansOfRace(race).length, greaterThanOrEqualTo(2),
-            reason: race);
+        expect(
+          matrix.clansOfRace(race).length,
+          greaterThanOrEqualTo(2),
+          reason: race,
+        );
       }
       // The orphans have a home: voidkin with Crows, human with Penitents.
       expect(matrix.raceLevel('crows', 'voidkin'), 1);
@@ -160,8 +163,11 @@ void main() {
     });
 
     test('the forty cards: fusions, ascensions, sub-clans and secrets', () {
-      final cards =
-          clanCardSkills(data: data, skills: skills, skillTrees: trees);
+      final cards = clanCardSkills(
+        data: data,
+        skills: skills,
+        skillTrees: trees,
+      );
       int count(ClanCardKind k) => cards.where((c) => c.kind == k).length;
       expect(count(ClanCardKind.fusion), 10);
       expect(count(ClanCardKind.ascension), 10);
@@ -169,8 +175,11 @@ void main() {
       expect(count(ClanCardKind.secret), 10);
       for (final card in cards) {
         final skill = skills[card.skillId] as Map<String, dynamic>;
-        final branches = skillBranchesFor(trees,
-            raceId: 'human', professionId: card.professionId);
+        final branches = skillBranchesFor(
+          trees,
+          raceId: 'human',
+          professionId: card.professionId,
+        );
         final onTree = {for (final b in branches) ...b.skillIds};
         expect(card.professionId, isNotEmpty, reason: card.skillId);
         for (final parent in card.parents) {
@@ -202,9 +211,11 @@ void main() {
       // Two of each kind for each of the five classes.
       for (final p in matrix.professionIds) {
         for (final kind in ClanCardKind.values) {
-          expect(cards.where((c) => c.professionId == p && c.kind == kind),
-              hasLength(2),
-              reason: '$p $kind');
+          expect(
+            cards.where((c) => c.professionId == p && c.kind == kind),
+            hasLength(2),
+            reason: '$p $kind',
+          );
         }
       }
     });
@@ -226,8 +237,8 @@ void main() {
 
     test('every secret is revealed by a flag the story really sets', () {
       final story = jsonDecode(
-              File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+        File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       final set = <String>{};
       for (final node in story.values) {
         for (final c in (node['choices'] as List?) ?? const []) {
@@ -249,21 +260,27 @@ void main() {
   group('fusions and ascensions', () {
     test('a fusion needs both parents and Friend with both clans', () {
       expect(
-          accordsFor('red', _ctx())
-              .where((a) => a.skillId == 'fuse')
-              .map((a) => (a.skillId, a.partnerId)),
-          [('fuse', 'blue')]);
-      expect(accordsFor('blue', _ctx()).map((a) => (a.skillId, a.partnerId)),
-          [('fuse', 'red')]);
-      List<String> fusions(String clan, PoliticsState politics,
-              {Set<String> known = const {'a1', 'b1'}}) =>
-          accordsFor(clan, _ctx(politics: politics, known: known))
-              .where((a) => a.skillId == 'fuse')
-              .map((a) => a.skillId)
-              .toList();
+        accordsFor('red', _ctx())
+            .where((a) => a.skillId == 'fuse')
+            .map((a) => (a.skillId, a.partnerId)),
+        [('fuse', 'blue')],
+      );
+      expect(accordsFor('blue', _ctx()).map((a) => (a.skillId, a.partnerId)), [
+        ('fuse', 'red'),
+      ]);
+      List<String> fusions(
+        String clan,
+        PoliticsState politics, {
+        Set<String> known = const {'a1', 'b1'},
+      }) => accordsFor(
+        clan,
+        _ctx(politics: politics, known: known),
+      ).where((a) => a.skillId == 'fuse').map((a) => a.skillId).toList();
       // A parent missing.
       expect(
-          fusions('red', _at({'red': 30, 'blue': 30}), known: {'a1'}), isEmpty);
+        fusions('red', _at({'red': 30, 'blue': 30}), known: {'a1'}),
+        isEmpty,
+      );
       // Unknown with one of the clans, or only Friendly with it.
       expect(fusions('red', _at({'red': 30})), isEmpty);
       expect(fusions('blue', _at({'red': 30})), isEmpty);
@@ -272,34 +289,44 @@ void main() {
       expect(fusions('red', _at({'red': 22, 'blue': 22})), ['fuse']);
       // Already known.
       expect(
-          fusions('red', _at({'red': 30, 'blue': 30}),
-              known: {'a1', 'b1', 'fuse'}),
-          isEmpty);
+        fusions(
+          'red',
+          _at({'red': 30, 'blue': 30}),
+          known: {'a1', 'b1', 'fuse'},
+        ),
+        isEmpty,
+      );
     });
 
-    test('an ascension needs Friend with its clan alone, and offers one only',
-        () {
-      // Red is Friend (22), blue only Known: red offers the ascension, not
-      // the fusion; blue sponsors nothing to raise.
-      final friend = _ctx(politics: _at({'red': 22, 'blue': 10}));
-      expect(accordsFor('red', friend).map((a) => a.skillId), ['rise']);
-      expect(accordsFor('red', friend).single.partnerId, isEmpty);
-      expect(accordsFor('blue', friend), isEmpty);
-      // Friendly is not enough.
-      expect(accordsFor('red', _ctx(politics: _at({'red': 15}))), isEmpty);
-      // Friend with both: the fusion joins it.
-      expect(accordsFor('red', _ctx()).map((a) => a.skillId),
-          containsAll(['fuse', 'rise']));
-    });
+    test(
+      'an ascension needs Friend with its clan alone, and offers one only',
+      () {
+        // Red is Friend (22), blue only Known: red offers the ascension, not
+        // the fusion; blue sponsors nothing to raise.
+        final friend = _ctx(politics: _at({'red': 22, 'blue': 10}));
+        expect(accordsFor('red', friend).map((a) => a.skillId), ['rise']);
+        expect(accordsFor('red', friend).single.partnerId, isEmpty);
+        expect(accordsFor('blue', friend), isEmpty);
+        // Friendly is not enough.
+        expect(accordsFor('red', _ctx(politics: _at({'red': 15}))), isEmpty);
+        // Friend with both: the fusion joins it.
+        expect(
+          accordsFor('red', _ctx()).map((a) => a.skillId),
+          containsAll(['fuse', 'rise']),
+        );
+      },
+    );
 
     test('the clans behind a card are the clans behind its parents', () {
       final c = _ctx();
-      List<String> sponsors(String id) => sponsorsOfSkill(id,
-          data: _data,
-          skillTrees: _trees,
-          raceId: 'human',
-          professionId: 'warrior',
-          skills: _skills);
+      List<String> sponsors(String id) => sponsorsOfSkill(
+        id,
+        data: _data,
+        skillTrees: _trees,
+        raceId: 'human',
+        professionId: 'warrior',
+        skills: _skills,
+      );
       expect(sponsors('fuse'), unorderedEquals(['red', 'blue']));
       expect(sponsors('rise'), ['red']);
       expect(c.tierOf('red'), StandingTier.trusted);
@@ -310,82 +337,121 @@ void main() {
       const suitor = Suitor(
         factionId: 'red',
         gift: OfferGift(
-            kind: GiftKind.skill,
-            id: 'fuse',
-            rarity: SignRarity.epic,
-            partnerId: 'blue'),
+          kind: GiftKind.skill,
+          id: 'fuse',
+          rarity: SignRarity.epic,
+          partnerId: 'blue',
+        ),
       );
       const ticket = OfferTicket(source: OfferSource.level);
-      final taken =
-          acceptPolitics(suitor, ticket, politics: c.politics, data: _data);
-      expect(taken.politics.standingOf('red', _data),
-          closeTo(c.politics.standingOf('red', _data) + 6, 0.01));
-      expect(taken.politics.standingOf('blue', _data),
-          closeTo(c.politics.standingOf('blue', _data) + 3, 0.01));
-      final preview =
-          suitorPreview(suitor, ticket, politics: c.politics, data: _data);
+      final taken = acceptPolitics(
+        suitor,
+        ticket,
+        politics: c.politics,
+        data: _data,
+      );
+      expect(
+        taken.politics.standingOf('red', _data),
+        closeTo(c.politics.standingOf('red', _data) + 6, 0.01),
+      );
+      expect(
+        taken.politics.standingOf('blue', _data),
+        closeTo(c.politics.standingOf('blue', _data) + 3, 0.01),
+      );
+      final preview = suitorPreview(
+        suitor,
+        ticket,
+        politics: c.politics,
+        data: _data,
+      );
       expect(preview['red'], closeTo(6, 0.01));
       expect(preview['blue'], closeTo(3, 0.01));
       // The partner survives a save.
       expect(OfferGift.tryParse(suitor.gift.toJson()), suitor.gift);
     });
 
-    test('a sub-clan skill needs the sub-clan a friend, and is voiced by it',
-        () {
-      List<String> subs(PoliticsState p) => accordsFor('red', _ctx(politics: p))
-          .where((a) => a.skillId == 'subby')
-          .map((a) => a.skillId)
-          .toList();
-      expect(subs(_at({'red': 30, 'blue': 30})), isEmpty,
-          reason: 'not yet a friend');
-      final friend = setSubclanMark(_at({'red': 30, 'blue': 30}), 'red_sub',
-              SubclanMark.friend, 'edit',
-              data: _data)
-          .state;
-      expect(subs(friend), ['subby']);
-      // Only its own clan, and only from Known.
-      expect(
-          accordsFor('blue', _ctx(politics: friend))
-              .where((a) => a.skillId == 'subby'),
-          isEmpty);
-      final unknown = setSubclanMark(_at({'red': 0, 'blue': 30}), 'red_sub',
-              SubclanMark.friend, 'edit',
-              data: _data)
-          .state;
-      expect(subs(unknown), isEmpty);
-      // The card is voiced by the sub-clan.
-      final suitor = drawSuitor('red', _ctx(politics: friend), Random(3),
+    test(
+      'a sub-clan skill needs the sub-clan a friend, and is voiced by it',
+      () {
+        List<String> subs(PoliticsState p) => accordsFor(
+          'red',
+          _ctx(politics: p),
+        ).where((a) => a.skillId == 'subby').map((a) => a.skillId).toList();
+        expect(
+          subs(_at({'red': 30, 'blue': 30})),
+          isEmpty,
+          reason: 'not yet a friend',
+        );
+        final friend = setSubclanMark(
+          _at({'red': 30, 'blue': 30}),
+          'red_sub',
+          SubclanMark.friend,
+          'edit',
+          data: _data,
+        ).state;
+        expect(subs(friend), ['subby']);
+        // Only its own clan, and only from Known.
+        expect(
+          accordsFor(
+            'blue',
+            _ctx(politics: friend),
+          ).where((a) => a.skillId == 'subby'),
+          isEmpty,
+        );
+        final unknown = setSubclanMark(
+          _at({'red': 0, 'blue': 30}),
+          'red_sub',
+          SubclanMark.friend,
+          'edit',
+          data: _data,
+        ).state;
+        expect(subs(unknown), isEmpty);
+        // The card is voiced by the sub-clan.
+        final suitor = drawSuitor(
+          'red',
+          _ctx(politics: friend),
+          Random(3),
           gift: const OfferGift(
-              kind: GiftKind.skill, id: 'subby', rarity: SignRarity.rare));
-      expect(suitor!.subclanId, 'red_sub');
-      expect(
-          sponsorsOfSkill('subby',
-              data: _data,
-              skillTrees: _trees,
-              raceId: 'human',
-              professionId: 'warrior',
-              skills: _skills),
-          ['red']);
-    });
+            kind: GiftKind.skill,
+            id: 'subby',
+            rarity: SignRarity.rare,
+          ),
+        );
+        expect(suitor!.subclanId, 'red_sub');
+        expect(
+          sponsorsOfSkill(
+            'subby',
+            data: _data,
+            skillTrees: _trees,
+            raceId: 'human',
+            professionId: 'warrior',
+            skills: _skills,
+          ),
+          ['red'],
+        );
+      },
+    );
 
     test('a secret waits for its flags and is taught by its clan alone', () {
-      List<String> secrets(String clan, List<String> flags) =>
-          accordsFor(clan, _ctx(flags: flags))
-              .where((a) => a.skillId == 'secretly')
-              .map((a) => a.skillId)
-              .toList();
+      List<String> secrets(String clan, List<String> flags) => accordsFor(
+        clan,
+        _ctx(flags: flags),
+      ).where((a) => a.skillId == 'secretly').map((a) => a.skillId).toList();
       expect(secrets('blue', const []), isEmpty);
       expect(secrets('blue', ['deed_done']), ['secretly']);
       expect(secrets('red', ['deed_done']), isEmpty);
       // Hidden: no sponsor is shown for it.
       expect(
-          sponsorsOfSkill('secretly',
-              data: _data,
-              skillTrees: _trees,
-              raceId: 'human',
-              professionId: 'warrior',
-              skills: _skills),
-          isEmpty);
+        sponsorsOfSkill(
+          'secretly',
+          data: _data,
+          skillTrees: _trees,
+          raceId: 'human',
+          professionId: 'warrior',
+          skills: _skills,
+        ),
+        isEmpty,
+      );
     });
 
     test('a fusion is found when the clan stands behind both parents', () {
@@ -427,17 +493,20 @@ void main() {
         knownSkillIds: const {'a1', 'b1'},
       );
       expect(
-          accordsFor('red', ctx)
-              .where((a) => a.skillId == 'fuse')
-              .map((a) => a.partnerId),
-          ['blue']);
+        accordsFor(
+          'red',
+          ctx,
+        ).where((a) => a.skillId == 'fuse').map((a) => a.partnerId),
+        ['blue'],
+      );
     });
 
     test('a grown tree still has a home seat while a card is left', () {
       // Every branch skill known: only the fusion and the ascension remain.
       final grown = _ctx(
-          known: {'a1', 'a2', 'b1', 'b2'},
-          politics: _at({'red': 30, 'blue': 30}));
+        known: {'a1', 'a2', 'b1', 'b2'},
+        politics: _at({'red': 30, 'blue': 30}),
+      );
       expect(homeClansFor(grown).keys, unorderedEquals(['red', 'blue']));
       final random = Random(5);
       final seen = <String>{};
@@ -450,17 +519,21 @@ void main() {
     });
   });
 
-  testWidgets('the Affinities tab shows the matrix and the cards at 360 px',
-      (tester) async {
+  testWidgets('the Affinities tab shows the matrix and the cards at 360 px', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 2400));
-    SharedPreferences.setMockInitialValues(
-        {'app_language': 'en', 'tutorial_enabled': false});
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'en',
+      'tutorial_enabled': false,
+    });
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(appLanguageProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() async {
       for (final schema in [
         factionsSchema,
@@ -478,10 +551,12 @@ void main() {
       }
     });
     await tester.runAsync(() => notifier.loadSession(baseSession()));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: ClansPoliticsScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: ClansPoliticsScreen()),
+      ),
+    );
     // The Throne room (the first tab) never settles: step, then open the
     // Reputation tab.
     await tester.pump(const Duration(milliseconds: 300));
@@ -493,15 +568,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('clans_affinity_matrix')), findsOneWidget);
     expect(
-        find.byKey(const Key('affinity_cell_crows_voidkin')), findsOneWidget);
-    expect(find.text('3/3'), findsNothing,
-        reason: 'no clan sponsors a whole class');
+      find.byKey(const Key('affinity_cell_crows_voidkin')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('3/3'),
+      findsNothing,
+      reason: 'no clan sponsors a whole class',
+    );
     expect(find.byKey(const Key('clans_affinity_issue')), findsNothing);
     await tester.scrollUntilVisible(
-        find.byKey(const Key('affinity_card_warrior_bastion_charge')), 200,
-        scrollable: find.byType(Scrollable).last);
-    expect(find.byKey(const Key('affinity_card_warrior_bastion_charge')),
-        findsOneWidget);
+      find.byKey(const Key('affinity_card_warrior_bastion_charge')),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.byKey(const Key('affinity_card_warrior_bastion_charge')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull, reason: 'fits 360 px');
   });
 }

@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/sim_quests.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -33,18 +34,19 @@ final _skills = _table('skills');
 final _houses = _table('houses');
 
 SimParty _party({Map<String, dynamic>? companions, int level = 10}) => SimParty(
-      companions: companions ?? _companions,
-      races: _races,
-      professions: _professions,
-      gameConfig: _gameConfig,
-      dice: _dice,
-      skills: _skills,
-      houses: _houses,
-    )..levelIs(level);
+  companions: companions ?? _companions,
+  races: _races,
+  professions: _professions,
+  gameConfig: _gameConfig,
+  dice: _dice,
+  skills: _skills,
+  houses: _houses,
+)..levelIs(level);
 
 StoryData _story() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -55,15 +57,15 @@ StoryData _story() {
 final _runTables = simTables();
 
 SimRunSummary _warriorRun(SimPolicy policy) => simulatePlaythroughs(
-      _story(),
-      tables: _runTables,
-      gameConfig: _gameConfig,
-      plan: const [
-        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
-      ],
-      seed: 7,
-      policy: policy,
-    ).single;
+  _story(),
+  tables: _runTables,
+  gameConfig: _gameConfig,
+  plan: const [
+    (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
+  ],
+  seed: 7,
+  policy: policy,
+).single;
 
 void main() {
   group('recruiting', () {
@@ -87,8 +89,7 @@ void main() {
       expect(p.log.last.kind, 'pick');
     });
 
-    test(
-        "the recruit quests' own gates: Tobin for the good, Malrik for the "
+    test("the recruit quests' own gates: Tobin for the good, Malrik for the "
         'evil', () {
       final log = SimQuestLog(_table('quests'));
       bool can(String id, String label) =>
@@ -98,10 +99,19 @@ void main() {
       expect(can('q_ch5_malriks_cut', 'Evil'), isTrue);
       expect(can('q_ch5_malriks_cut', 'Good'), isFalse);
       // Handing a recruit quest in names its companion.
-      log.accept('q_ch3_marens_penance',
-          step: 1, flags: {}, gold: 0, alignmentLabel: 'Neutral');
-      final pay = log.complete('q_ch3_marens_penance',
-          step: 2, bias: SimTurnInBias.any, random: Random(1));
+      log.accept(
+        'q_ch3_marens_penance',
+        step: 1,
+        flags: {},
+        gold: 0,
+        alignmentLabel: 'Neutral',
+      );
+      final pay = log.complete(
+        'q_ch3_marens_penance',
+        step: 2,
+        bias: SimTurnInBias.any,
+        random: Random(1),
+      );
       expect(pay.allyId, 'maren');
     });
   });
@@ -125,30 +135,30 @@ void main() {
       expect(p.active.toSet(), ranked.take(2).toSet());
     });
 
-    test('the Barracks Annex: a full company fights at +40% health (v1.668)',
-        () {
-      final p = _party()..recruit('vess', chapter: 3, cause: 'quest');
-      final alone = p.fightAllies().single.maxHealth;
-      p.housesBuilt(['barracks_annex'], chapter: 4);
-      // One companion alone: no bonus.
-      expect(p.fightAllies().single.maxHealth, alone);
-      p.recruit('sable', chapter: 4, cause: 'quest');
-      final vess = p.fightAllies().singleWhere((a) => a.id == 'vess');
-      expect(vess.maxHealth, (alone * 1.4).round());
-    });
+    test(
+      'the Barracks Annex: a full company fights at +40% health (v1.668)',
+      () {
+        final p = _party()..recruit('vess', chapter: 3, cause: 'quest');
+        final alone = p.fightAllies().single.maxHealth;
+        p.housesBuilt(['barracks_annex'], chapter: 4);
+        // One companion alone: no bonus.
+        expect(p.fightAllies().single.maxHealth, alone);
+        p.recruit('sable', chapter: 4, cause: 'quest');
+        final vess = p.fightAllies().singleWhere((a) => a.id == 'vess');
+        expect(vess.maxHealth, (alone * 1.4).round());
+      },
+    );
 
     test('a tie goes to the higher approval, then to the alignment fit', () {
       Map<String, dynamic> twin(int good, int evil) => {
-            ...(_companions['liora'] as Map<String, dynamic>),
-            'requiredHouseId': '',
-            'approvesGood': good,
-            'approvesEvil': evil,
-          };
-      final p = _party(companions: {
-        'a': twin(-2, 2),
-        'b': twin(2, -2),
-        'c': twin(0, 0),
-      });
+        ...(_companions['liora'] as Map<String, dynamic>),
+        'requiredHouseId': '',
+        'approvesGood': good,
+        'approvesEvil': evil,
+      };
+      final p = _party(
+        companions: {'a': twin(-2, 2), 'b': twin(2, -2), 'c': twin(0, 0)},
+      );
       for (final id in ['a', 'b', 'c']) {
         p.recruit(id, chapter: 2, cause: 'quest', alignment: 50);
       }
@@ -167,8 +177,9 @@ void main() {
       p.recruit('vess', chapter: 2, cause: 'quest');
       p.recruit('sable', chapter: 2, cause: 'quest');
       expect(p.active, hasLength(2));
-      final weakest =
-          p.active.reduce((a, b) => p.valueOf(a) <= p.valueOf(b) ? a : b);
+      final weakest = p.active.reduce(
+        (a, b) => p.valueOf(a) <= p.valueOf(b) ? a : b,
+      );
       expect(p.valueOf('maren'), greaterThan(p.valueOf(weakest)));
       p.recruit('maren', chapter: 3, cause: 'quest q_ch3_marens_penance');
       final swap = p.log.lastWhere((e) => e.kind == 'swap');
@@ -228,44 +239,54 @@ void main() {
       allies.single.currentHealth = 0;
       p.afterFight(allies, won: true);
       expect(p.knockouts, {'vess': 1});
-      expect(p.roster['vess']!.health,
-          (allies.single.maxHealth * simReviveHealthFraction).round());
+      expect(
+        p.roster['vess']!.health,
+        (allies.single.maxHealth * simReviveHealthFraction).round(),
+      );
       p.rest();
       expect(p.roster['vess']!.health, isNull);
     });
   });
 
   group('approval', () {
-    test('a companion pushed to the leave line walks out, the bench steps in',
-        () {
-      final p = _party();
-      // Grosh dislikes good deeds; Maren loves them.
-      p.recruit('grosh', chapter: 3, cause: 'quest');
-      p.recruit('maren', chapter: 3, cause: 'quest');
-      p.recruit('vess', chapter: 3, cause: 'quest');
-      expect(p.active, containsAll(['grosh', 'maren']));
-      final benched = p.roster.keys.firstWhere((id) => !p.active.contains(id));
-      final benchedBefore = p.roster[benched]!.approval;
-      var deeds = 0;
-      while (p.roster.containsKey('grosh') && deeds < 20) {
-        p.react(chapter: 4, cause: 'choice at x', alignmentMod: 3);
-        deeds++;
-      }
-      expect(p.departed, {'grosh'});
-      expect(p.active, isNot(contains('grosh')));
-      expect(p.active, hasLength(2));
-      // The bench did not see the deeds.
-      expect(p.roster[benched]!.approval, benchedBefore);
-      final leave = p.log.singleWhere((e) => e.kind == 'leave');
-      expect(p.roster.containsKey('grosh'), isFalse);
-      expect(leave.line, startsWith('Ch4 leave: grosh (approval -1'));
-      expect(leave.line, endsWith('after choice at x; $benched steps in)'));
-      expect(p.log.where((e) => e.kind == 'wary').map((e) => e.companionId),
-          contains('grosh'));
-      expect(p.log.where((e) => e.kind == 'devoted').map((e) => e.companionId),
-          contains('maren'));
-      expect(p.recruit('grosh', chapter: 5, cause: 'quest'), isFalse);
-    });
+    test(
+      'a companion pushed to the leave line walks out, the bench steps in',
+      () {
+        final p = _party();
+        // Grosh dislikes good deeds; Maren loves them.
+        p.recruit('grosh', chapter: 3, cause: 'quest');
+        p.recruit('maren', chapter: 3, cause: 'quest');
+        p.recruit('vess', chapter: 3, cause: 'quest');
+        expect(p.active, containsAll(['grosh', 'maren']));
+        final benched = p.roster.keys.firstWhere(
+          (id) => !p.active.contains(id),
+        );
+        final benchedBefore = p.roster[benched]!.approval;
+        var deeds = 0;
+        while (p.roster.containsKey('grosh') && deeds < 20) {
+          p.react(chapter: 4, cause: 'choice at x', alignmentMod: 3);
+          deeds++;
+        }
+        expect(p.departed, {'grosh'});
+        expect(p.active, isNot(contains('grosh')));
+        expect(p.active, hasLength(2));
+        // The bench did not see the deeds.
+        expect(p.roster[benched]!.approval, benchedBefore);
+        final leave = p.log.singleWhere((e) => e.kind == 'leave');
+        expect(p.roster.containsKey('grosh'), isFalse);
+        expect(leave.line, startsWith('Ch4 leave: grosh (approval -1'));
+        expect(leave.line, endsWith('after choice at x; $benched steps in)'));
+        expect(
+          p.log.where((e) => e.kind == 'wary').map((e) => e.companionId),
+          contains('grosh'),
+        );
+        expect(
+          p.log.where((e) => e.kind == 'devoted').map((e) => e.companionId),
+          contains('maren'),
+        );
+        expect(p.recruit('grosh', chapter: 5, cause: 'quest'), isFalse);
+      },
+    );
 
     test("a scene's approvalMods and the story taking one", () {
       final p = _party()
@@ -291,35 +312,38 @@ void main() {
     test('naive with companions.json loaded: Vica only (v1.601)', () {
       // The naive player recruits no one; the story gives it Vica (v1.601).
       expect(
-          naive.companionLog
-              .where((e) => e.kind == 'recruit')
-              .map((e) => e.companionId),
-          ['vica']);
+        naive.companionLog
+            .where((e) => e.kind == 'recruit')
+            .map((e) => e.companionId),
+        ['vica'],
+      );
       expect(naive.companions, ['vica']);
     });
 
-    test('the competent player recruits, and logs every step with a reason',
-        () {
-      final log = competent.companionLog;
-      expect(log.where((e) => e.kind == 'recruit'), isNotEmpty);
-      for (final event in log) {
-        expect(event.reason, isNotEmpty);
-        expect(event.line, startsWith('Ch${event.chapter} ${event.kind}'));
-      }
-      // Every recruit came from its own quest, handed in; Vica from the
-      // story (v1.601).
-      final done = {
-        for (final q in competent.questRecords)
-          if (q.completedAtStep != null) q.questId,
-      };
-      for (final event in log.where((e) => e.kind == 'recruit')) {
-        if (event.companionId == 'vica') {
-          expect(event.reason, 'the story');
-          continue;
+    test(
+      'the competent player recruits, and logs every step with a reason',
+      () {
+        final log = competent.companionLog;
+        expect(log.where((e) => e.kind == 'recruit'), isNotEmpty);
+        for (final event in log) {
+          expect(event.reason, isNotEmpty);
+          expect(event.line, startsWith('Ch${event.chapter} ${event.kind}'));
         }
-        expect(done, contains(event.reason.replaceFirst('quest ', '')));
-      }
-      expect(competent.companions, isNotEmpty);
-    });
+        // Every recruit came from its own quest, handed in; Vica from the
+        // story (v1.601).
+        final done = {
+          for (final q in competent.questRecords)
+            if (q.completedAtStep != null) q.questId,
+        };
+        for (final event in log.where((e) => e.kind == 'recruit')) {
+          if (event.companionId == 'vica') {
+            expect(event.reason, 'the story');
+            continue;
+          }
+          expect(done, contains(event.reason.replaceFirst('quest ', '')));
+        }
+        expect(competent.companions, isNotEmpty);
+      },
+    );
   });
 }

@@ -32,11 +32,11 @@ String sweepEnv(String k, String d) {
 }
 
 String sweepGift(TowerReward c) => switch (c.kind) {
-      TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
-      // A purse pouch's cards are sums: the same sum twice is a duplicate.
-      TowerRewardKind.purse => 'purse:${c.id}:${c.amount}',
-      _ => '${c.kind.name}:${c.id}',
-    };
+  TowerRewardKind.skill || TowerRewardKind.rankUp => 'skill:${c.id}',
+  // A purse pouch's cards are sums: the same sum twice is a duplicate.
+  TowerRewardKind.purse => 'purse:${c.id}:${c.amount}',
+  _ => '${c.kind.name}:${c.id}',
+};
 
 /// The pouch the sweep forces open (TOWER_SWEEP_FORCE): null, the bot's own
 /// pick. A forced kind or clan id is opened whenever it is dealt; `never_gear`
@@ -61,21 +61,26 @@ TowerPouchChoice? sweepPouchForce(String force) {
 /// A policy of the speed sweep: the card to take (an index, or null to refuse)
 /// from [run]'s table, given the bot's own pick [bot].
 typedef SweepCustomPick = int? Function(
-    TowerRun run, SimCharacter hero, TowerData data, int? bot);
+  TowerRun run,
+  SimCharacter hero,
+  TowerData data,
+  int? bot,
+);
 
 Map<String, dynamic> sweepClimb(
-    int seed,
-    int heat,
-    String policy,
-    String unlocks,
-    TowerProgress progress,
-    String calling,
-    TowerData data,
-    bool resume,
-    {int? rules,
-    TowerBotCoins coins = TowerBotCoins.full,
-    SweepCustomPick? custom,
-    String? clanId}) {
+  int seed,
+  int heat,
+  String policy,
+  String unlocks,
+  TowerProgress progress,
+  String calling,
+  TowerData data,
+  bool resume, {
+  int? rules,
+  TowerBotCoins coins = TowerBotCoins.full,
+  SweepCustomPick? custom,
+  String? clanId,
+}) {
   final problems = <String>[];
   final offers = <Map<String, dynamic>>[];
   final events = <Map<String, dynamic>>[];
@@ -105,7 +110,9 @@ Map<String, dynamic> sweepClimb(
     }
     if (hero.currentHealth < 0 || hero.currentHealth > hero.maxHealth) {
       problem(
-          'state', 'hero health ${hero.currentHealth} of ${hero.maxHealth}');
+        'state',
+        'hero health ${hero.currentHealth} of ${hero.maxHealth}',
+      );
     }
     if (run.potions < 0 || run.potions > towerBagCapOf(run)) {
       problem('state', 'potions ${run.potions} (cap ${towerBagCapOf(run)})');
@@ -121,10 +128,9 @@ Map<String, dynamic> sweepClimb(
     for (final c in run.offer) {
       if (!seen.add(sweepGift(c))) {
         problem(
-            'offer',
-            'the gift ${sweepGift(c)} twice in ${[
-              for (final x in run.offer) '${x.kind.name}:${x.id}'
-            ]}');
+          'offer',
+          'the gift ${sweepGift(c)} twice in ${[for (final x in run.offer) '${x.kind.name}:${x.id}']}',
+        );
         break;
       }
     }
@@ -145,8 +151,10 @@ Map<String, dynamic> sweepClimb(
         _ => true,
       };
       if (!owned) {
-        problem('granted',
-            'floor ${e.key}: the ${c.kind.name} ${c.id} taken is not the hero\'s');
+        problem(
+          'granted',
+          'floor ${e.key}: the ${c.kind.name} ${c.id} taken is not the hero\'s',
+        );
       }
     }
     // --- resume: saved and read back, it is the same run ---
@@ -163,11 +171,12 @@ Map<String, dynamic> sweepClimb(
           back.heat != run.heat ||
           back.taken.length != run.taken.length) {
         problem(
-            'resume',
-            'the run differs after a save: coins ${back.coins}/${run.coins}, '
-                'floor ${back.floor}/${run.floor}, health '
-                '${back.health}/${run.health}, potions '
-                '${back.potions}/${run.potions}');
+          'resume',
+          'the run differs after a save: coins ${back.coins}/${run.coins}, '
+              'floor ${back.floor}/${run.floor}, health '
+              '${back.health}/${run.health}, potions '
+              '${back.potions}/${run.potions}',
+        );
       }
       final h2 = towerHeroOf(back, data);
       if (h2.maxHealth != hero.maxHealth ||
@@ -175,12 +184,13 @@ Map<String, dynamic> sweepClimb(
           h2.unlockedSkillIds.length != hero.unlockedSkillIds.length ||
           h2.knownSpells.length != hero.knownSpells.length) {
         problem(
-            'resume',
-            'the hero differs after a save: hp '
-                '${h2.currentHealth}/${h2.maxHealth} against '
-                '${hero.currentHealth}/${hero.maxHealth}, skills '
-                '${h2.unlockedSkillIds.length} against '
-                '${hero.unlockedSkillIds.length}');
+          'resume',
+          'the hero differs after a save: hp '
+              '${h2.currentHealth}/${h2.maxHealth} against '
+              '${hero.currentHealth}/${hero.maxHealth}, skills '
+              '${h2.unlockedSkillIds.length} against '
+              '${hero.unlockedSkillIds.length}',
+        );
       }
       if (jsonEncode(back.offer) != jsonEncode(run.offer)) {
         problem('resume', 'the offer differs after a save');
@@ -188,8 +198,9 @@ Map<String, dynamic> sweepClimb(
     }
     // --- the events the climb has met ---
     final ev = run.lastEvent;
-    final key =
-        ev == null ? null : '${ev.kind.name}/${ev.from}/${ev.passed}/${ev.to}';
+    final key = ev == null
+        ? null
+        : '${ev.kind.name}/${ev.from}/${ev.passed}/${ev.to}';
     if (ev != null && key != lastEvent) {
       lastEvent = key;
       events.add({
@@ -215,8 +226,10 @@ Map<String, dynamic> sweepClimb(
     if (gambled != null &&
         run.lastGamble != null &&
         run.lastGamble != towerHexbornOutcome(run, gambled!)) {
-      problem('gamble',
-          'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}');
+      problem(
+        'gamble',
+        'took ${gambled!.name}, the reveal says ${run.lastGamble!.name}',
+      );
     }
     if (run.lastGamble != null) gambled = null;
     // --- the policy ---
@@ -228,15 +241,17 @@ Map<String, dynamic> sweepClimb(
         'last' => run.offer.length - 1,
         'refuse' => null,
         'custom' => custom!(run, hero, data, sweepBotIndex(run, hero, data)),
-        'die' ||
-        'spell' ||
-        'gamble' =>
-          sweepPreferring(policy, run, sweepBotIndex(run, hero, data)),
+        'die' || 'spell' || 'gamble' => sweepPreferring(
+          policy,
+          run,
+          sweepBotIndex(run, hero, data),
+        ),
         _ => sweepBotIndex(run, hero, data),
       };
     }
-    final tookCard =
-        index == null || index >= run.offer.length ? null : run.offer[index];
+    final tookCard = index == null || index >= run.offer.length
+        ? null
+        : run.offer[index];
     if (run.gambleOutcome != null &&
         run.offer.any((c) => c.kind == TowerRewardKind.gamble)) {
       final took = tookCard?.kind == TowerRewardKind.gamble;
@@ -271,54 +286,59 @@ Map<String, dynamic> sweepClimb(
   // The foes' health as the curve scales it (ESTIMATE: the base health x the
   // chapter and floor curve and the calling's scale; no Elite, affix or
   // refight scaling): the damage a won fight dealt, with the rounds.
-  final floorList = towerFloorsFor(seed, data.enemies,
-      events: towerEventsLive,
-      heat: heat,
-      rules: rules ?? towerRulesLive,
-      armour: armourMeterOn);
+  final floorList = towerFloorsFor(
+    seed,
+    data.enemies,
+    events: towerEventsLive,
+    heat: heat,
+    rules: rules ?? towerRulesLive,
+    armour: armourMeterOn,
+  );
   int foeHp(int floor) {
     if (floor < 1 || floor > floorList.length) return 0;
     final fl = floorList[floor - 1];
     var hp = 0.0;
     for (final id in fl.enemyIds) {
       final e = data.enemies[id] as Map<String, dynamic>;
-      hp += ((e['maxHealth'] as num?) ?? 0) *
+      hp +=
+          ((e['maxHealth'] as num?) ?? 0) *
           difficultyCurveFor(
-                  chapter: fl.chapter,
-                  zoneMultiplier: fl.extraFor(calling),
-                  isBoss: isBossEnemy(id, e))
-              .health;
+            chapter: fl.chapter,
+            zoneMultiplier: fl.extraFor(calling),
+            isBoss: isBossEnemy(id, e),
+          ).health;
     }
     return hp.round();
   }
 
   try {
     end = playTowerRun(
-        onFight: (run, f) => fights.add({
-              'foeHp': foeHp(f.floor),
-              'floor': f.floor,
-              'won': f.won,
-              'rounds': f.rounds,
-              'fled': f.fled,
-              'lost': f.healthBefore - f.healthAfter,
-              'max': f.maxHealth,
-              'kind': f.kind.name,
-              'ambush': f.ambush,
-              'elite': f.elite,
-              'shortcut': f.shortcut,
-            }),
-        onEvent: (run, e) => records.add(e.toJson()),
-        seed: seed,
-        data: data,
-        progress: progress,
-        professionId: calling,
-        clanId: clanId,
-        events: towerEventsLive,
-        rules: rules ?? towerRulesLive,
-        heat: heat,
-        pouchChoice: sweepPouchChoice,
-        coins: coins,
-        choice: pick);
+      onFight: (run, f) => fights.add({
+        'foeHp': foeHp(f.floor),
+        'floor': f.floor,
+        'won': f.won,
+        'rounds': f.rounds,
+        'fled': f.fled,
+        'lost': f.healthBefore - f.healthAfter,
+        'max': f.maxHealth,
+        'kind': f.kind.name,
+        'ambush': f.ambush,
+        'elite': f.elite,
+        'shortcut': f.shortcut,
+      }),
+      onEvent: (run, e) => records.add(e.toJson()),
+      seed: seed,
+      data: data,
+      progress: progress,
+      professionId: calling,
+      clanId: clanId,
+      events: towerEventsLive,
+      rules: rules ?? towerRulesLive,
+      heat: heat,
+      pouchChoice: sweepPouchChoice,
+      coins: coins,
+      choice: pick,
+    );
   } catch (e, st) {
     error = '${e.runtimeType}: $e';
     trace = st.toString().split('\n').take(6).join(' | ');
@@ -360,8 +380,13 @@ Map<String, dynamic> sweepClimb(
     problem('end', 'won with ${run.floorsCleared} floors cleared');
   }
   if (run.status == TowerStatus.dead) {
-    final floors = towerFloorsFor(seed, data.enemies,
-        events: towerEventsLive, heat: heat, rules: run.rules);
+    final floors = towerFloorsFor(
+      seed,
+      data.enemies,
+      events: towerEventsLive,
+      heat: heat,
+      rules: run.rules,
+    );
     final f = floors[run.floor - 1];
     rec['deathFloor'] = run.floor;
     rec['deathFoes'] = f.enemyIds;
@@ -385,20 +410,22 @@ int? sweepBotIndex(TowerRun run, SimCharacter hero, TowerData data) {
   final rare = hasRare ? towerBotRareChoice(run, hero, data) : null;
   if (rare != null) return rare;
   final plain = hasRare
-      ? run.copyWith(offer: [
-          for (final c in run.offer)
-            if (!towerIsRareCard(c)) c,
-        ])
+      ? run.copyWith(
+          offer: [
+            for (final c in run.offer)
+              if (!towerIsRareCard(c)) c,
+          ],
+        )
       : run;
   final index = plain.pouches && plain.table == TowerTableKind.levelUp
       ? towerBotPouchCardChoice(plain, hero, data)
       : plain.pouch == TowerPouchKind.purse.name
-          ? towerBotPurseChoice(plain, hero, data: data)
-          : towerRoundTwoOf(plain.rules)
-              ? towerBotRoundTwoChoice(plain, hero, data)
-              : plain.table == TowerTableKind.loot
-                  ? towerBotLootChoice(plain, hero, data)
-                  : towerBotChoice(plain, clans: data.clans);
+      ? towerBotPurseChoice(plain, hero, data: data)
+      : towerRoundTwoOf(plain.rules)
+      ? towerBotRoundTwoChoice(plain, hero, data)
+      : plain.table == TowerTableKind.loot
+      ? towerBotLootChoice(plain, hero, data)
+      : towerBotChoice(plain, clans: data.clans);
   return towerBotSpellFirst(plain, hero, index);
 }
 

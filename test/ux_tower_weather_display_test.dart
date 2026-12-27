@@ -36,23 +36,25 @@ void main() {
   tearDown(() => towerBonfireOn = false);
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-      seed: seed,
-      data: data,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: towerStretchWeatherRules);
+    seed: seed,
+    data: data,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: towerStretchWeatherRules,
+  );
   TowerRun at(TowerRun r, int f) =>
       r.copyWith(floor: f, status: TowerStatus.climbing);
 
-  testWidgets('the sky box, the route\'s sign, Vica and the condition tag',
-      (tester) async {
+  testWidgets('the sky box, the route\'s sign, Vica and the condition tag', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     // A climb raining on floor 2 with another sky next.
     final rainy = [
       for (var s = 1; s < 400; s++)
         if (towerSkiesAhead(at(start(s), 2)) case final sp
             when sp.length > 1 && sp.first.kind == WeatherKind.rain)
-          s
+          s,
     ].first;
     // A floor with a told condition.
     late int cSeed, cFloor;
@@ -74,18 +76,18 @@ void main() {
       for (var s = 1; s < 600; s++)
         if (towerSkiesAhead(at(start(s), 2)) case final sp
             when sp.isNotEmpty && sp.first.kind == WeatherKind.fog)
-          s
+          s,
     ].first;
     for (final (name, run, lang, w, h)
         in <(String, TowerRun, String, double, double)>[
-      ('sheet', at(start(rainy), 2), 'en', 360, 800),
-      ('sheet', at(start(rainy), 2), 'en', 360, 640),
-      ('sheet', at(start(rainy), 2), 'fr', 360, 640),
-      ('vica', at(start(cSeed), cFloor), 'en', 360, 800),
-      ('vica', at(start(cSeed), cFloor), 'fr', 360, 640),
-      ('fog', at(start(fSeed), 2), 'fr', 360, 800),
-      ('condition', at(start(cSeed), cFloor), 'fr', 360, 800),
-    ]) {
+          ('sheet', at(start(rainy), 2), 'en', 360, 800),
+          ('sheet', at(start(rainy), 2), 'en', 360, 640),
+          ('sheet', at(start(rainy), 2), 'fr', 360, 640),
+          ('vica', at(start(cSeed), cFloor), 'en', 360, 800),
+          ('vica', at(start(cSeed), cFloor), 'fr', 360, 640),
+          ('fog', at(start(fSeed), 2), 'fr', 360, 800),
+          ('condition', at(start(cSeed), cFloor), 'fr', 360, 800),
+        ]) {
       mockTts();
       SharedPreferences.setMockInitialValues({
         'tutorial_enabled': false,
@@ -96,8 +98,12 @@ void main() {
       usePhone(tester, Size(w, h));
       final c = ProviderContainer();
       addTearDown(c.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-          container: c, child: const MaterialApp(home: TowerFloorScreen())));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: const MaterialApp(home: TowerFloorScreen()),
+        ),
+      );
       await settleRounds(tester, rounds: 30, realMs: 30);
       for (final got in ['Got it', 'Compris']) {
         if (find.text(got).evaluate().isNotEmpty) {
@@ -112,39 +118,52 @@ void main() {
       // forecast with every effect. The floor's condition stays a red tag.
       final chip = find.byKey(const Key('tower_fire_sky'));
       expect(chip, findsOneWidget, reason: at);
-      final signs =
-          find.descendant(of: chip, matching: find.byType(TowerSkySign));
+      final signs = find.descendant(
+        of: chip,
+        matching: find.byType(TowerSkySign),
+      );
       expect(signs, findsWidgets, reason: at);
       switch (name) {
         case 'vica':
           // Before the ash: the chip says it is coming.
           expect(
-              tester
-                  .widgetList<TowerSkySign>(signs)
-                  .any((s) => s.kind == WeatherKind.ash),
-              isTrue,
-              reason: '$at: the ash coming, on the chip');
+            tester
+                .widgetList<TowerSkySign>(signs)
+                .any((s) => s.kind == WeatherKind.ash),
+            isTrue,
+            reason: '$at: the ash coming, on the chip',
+          );
         case 'condition':
           final floor = towerFloorOf(run, data);
           final c = towerConditionOf(run, floor)!;
           // By the fire only the foes striking first is a tag (2.10.523).
-          expect(find.byKey(Key('tower_condition_${c.name}')),
-              c == BattlefieldCondition.ambush ? findsOneWidget : findsNothing,
-              reason: at);
+          expect(
+            find.byKey(Key('tower_condition_${c.name}')),
+            c == BattlefieldCondition.ambush ? findsOneWidget : findsNothing,
+            reason: at,
+          );
         default:
           break;
       }
       if (name == 'sheet' || name == 'fog') {
-        await tester.tap(find.descendant(
-            of: chip, matching: find.byKey(const Key('tower_sky_chip'))));
+        await tester.tap(
+          find.descendant(
+            of: chip,
+            matching: find.byKey(const Key('tower_sky_chip')),
+          ),
+        );
         await settleRounds(tester, rounds: 12, realMs: 30);
-        expect(find.byKey(const Key('tower_forecast')), findsOneWidget,
-            reason: '$at: the forecast from the chip');
+        expect(
+          find.byKey(const Key('tower_forecast')),
+          findsOneWidget,
+          reason: '$at: the forecast from the chip',
+        );
       }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 3));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 80)));
+        () => Future<void>.delayed(const Duration(milliseconds: 80)),
+      );
     }
 
     // Off the fire (a floor page): the sky box with its head and effects,
@@ -161,8 +180,12 @@ void main() {
     usePhone(tester, const Size(360, 800));
     final c2 = ProviderContainer();
     addTearDown(c2.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: c2, child: const MaterialApp(home: TowerFloorScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c2,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
     for (final got in ['Got it', 'Compris']) {
       if (find.text(got).evaluate().isNotEmpty) {
@@ -177,11 +200,16 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('Vica warns of a hard sky ahead, by a fire that keeps its box',
-      (tester) async {
-    await tester.pumpWidget(const ProviderScope(
+  testWidgets('Vica warns of a hard sky ahead, by a fire that keeps its box', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const ProviderScope(
         child: MaterialApp(
-            home: Scaffold(body: TowerSkyVicaLine(kind: WeatherKind.ash)))));
+          home: Scaffold(body: TowerSkyVicaLine(kind: WeatherKind.ash)),
+        ),
+      ),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_sky_vica_ash')), findsOneWidget);
   });

@@ -32,8 +32,9 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
 
-  testWidgets('a weak branch gift card says it adds max health',
-      (tester) async {
+  testWidgets('a weak branch gift card says it adds max health', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     // One gift of each weak branch (its sponsoring clan), and one of a
@@ -48,9 +49,7 @@ void main() {
       return TowerReward(TowerRewardKind.skill, id: id, clan: clan);
     }
 
-    final cards = [
-      for (final b in towerR11GiftHealth.keys) giftOf(b),
-    ];
+    final cards = [for (final b in towerR11GiftHealth.keys) giftOf(b)];
     final other = [
       for (final e in data.clans.skillTrees.keys)
         if (!towerR11GiftHealth.containsKey(e) &&
@@ -62,60 +61,72 @@ void main() {
       SharedPreferences.setMockInitialValues({'app_language': lang});
       usePhone(tester, Size(width, 700));
       final run = towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: 11,
-          data: data);
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: 11,
+        data: data,
+      );
       final key = GlobalKey();
       final container = ProviderContainer();
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
-            theme: buildAppTheme(
-                container.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: Scaffold(
-              backgroundColor: inkDark,
-              body: Center(
-                child: Consumer(
-                  builder: (context, ref, _) => Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final c in [...cards, plain])
-                        towerStyledCardFor(ref, run, data, c),
-                    ],
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: Scaffold(
+                backgroundColor: inkDark,
+                body: Center(
+                  child: Consumer(
+                    builder: (context, ref, _) => Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final c in [...cards, plain])
+                          towerStyledCardFor(ref, run, data, c),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ));
+      );
       await settleRounds(tester, rounds: 12, realMs: 30);
       expect(tester.takeException(), isNull, reason: lang);
       final health = lang == 'en'
           ? 'More health for the rest of the climb.'
           : 'Plus de santé pour le reste de l’ascension.';
-      expect(find.textContaining(health, findRichText: true),
-          findsNWidgets(cards.length),
-          reason: '$lang: four weak branches, no other card');
+      expect(
+        find.textContaining(health, findRichText: true),
+        findsNWidgets(cards.length),
+        reason: '$lang: four weak branches, no other card',
+      );
       // Nothing is cut: no text of a card ends in an ellipsis, and every
       // paragraph's last line lies inside its box.
       for (final box in tester.renderObjectList<RenderParagraph>(
-          find.descendant(
-              of: find.byType(TowerStyledCard),
-              matching: find.byType(RichText)))) {
+        find.descendant(
+          of: find.byType(TowerStyledCard),
+          matching: find.byType(RichText),
+        ),
+      )) {
         final text = box.text.toPlainText();
         expect(box.didExceedMaxLines, isFalse, reason: '$lang: "$text" is cut');
         final lines = box.getBoxesForSelection(
-            TextSelection(baseOffset: 0, extentOffset: text.length));
+          TextSelection(baseOffset: 0, extentOffset: text.length),
+        );
         if (lines.isNotEmpty) {
-          expect(lines.last.bottom, lessThanOrEqualTo(box.size.height + 4),
-              reason: '$lang: "$text" overflows its box');
+          expect(
+            lines.last.bottom,
+            lessThanOrEqualTo(box.size.height + 4),
+            reason: '$lang: "$text" overflows its box',
+          );
         }
       }
       if (shots != null) {

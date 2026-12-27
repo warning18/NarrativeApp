@@ -18,6 +18,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -27,11 +28,20 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5, raceId: 'human', professionId: 'warrior', data: data, rules: 2);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: 2,
+  );
 
   TowerRun table(TowerTableKind kind, List<TowerReward> offer) =>
       start.copyWith(
-          status: TowerStatus.choosing, table: kind, floor: 6, offer: offer);
+        status: TowerStatus.choosing,
+        table: kind,
+        floor: 6,
+        offer: offer,
+      );
 
   final scenes = <String, TowerRun>{
     'levelup': table(TowerTableKind.levelUp, const [
@@ -48,8 +58,9 @@ void main() {
 
   for (final width in [412.0, 360.0]) {
     for (final e in scenes.entries) {
-      testWidgets('${e.key} at ${width.toInt()}', skip: shots == null,
-          (tester) async {
+      testWidgets('${e.key} at ${width.toInt()}', skip: shots == null, (
+        tester,
+      ) async {
         await tester.runAsync(loadAppFonts);
         mockTts();
         SharedPreferences.setMockInitialValues({
@@ -64,29 +75,36 @@ void main() {
             .read(appLanguageProvider.notifier)
             .setLanguage(AppLanguage.en);
         final key = GlobalKey();
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
                 debugShowCheckedModeBanner: false,
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         Future<void> settle([int n = 8]) =>
             settleRounds(tester, rounds: n, realMs: 80);
 
         Future<void> shot(String name) async {
           await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$shots/$name-${width.toInt()}.png')
               ..createSync(recursive: true)
               ..writeAsBytesSync(bytes!.buffer.asUint8List());

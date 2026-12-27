@@ -12,6 +12,7 @@ import 'package:narrative_data_app/data/world_roads.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/screens/land_crossing_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -20,8 +21,9 @@ import 'support/mocks.dart';
 String? _lit(WidgetTester tester) {
   for (final t in ['district', 'town', 'world']) {
     final f = find.descendant(
-        of: find.byKey(Key('journey_tab_$t')),
-        matching: find.byType(Container));
+      of: find.byKey(Key('journey_tab_$t')),
+      matching: find.byType(Container),
+    );
     if (f.evaluate().isEmpty) continue;
     final c = tester.widget<Container>(f.first);
     final d = c.decoration as BoxDecoration?;
@@ -78,15 +80,19 @@ void main() {
     var onWorld = false;
     for (var i = 0; i < 60 && !onWorld; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const ValueKey('journey_flight')), findsNothing,
-          reason: 'no road drawn over the district');
+      expect(
+        find.byKey(const ValueKey('journey_flight')),
+        findsNothing,
+        reason: 'no road drawn over the district',
+      );
       onWorld = find.byType(JourneyWorldMap).evaluate().isNotEmpty;
     }
     expect(onWorld, isTrue, reason: 'the road is walked on the world chart');
     expect(_lit(tester), 'world');
     expect(container.read(storyPlayProvider).currentNodeId, '1140');
-    final map =
-        tester.widget<JourneyWorldMap>(find.byType(JourneyWorldMap).first);
+    final map = tester.widget<JourneyWorldMap>(
+      find.byType(JourneyWorldMap).first,
+    );
     expect(map.move, isNotNull);
     expect(map.move!.stops.map((s) => s.name), contains('The Dry Wadi'));
 
@@ -100,7 +106,8 @@ void main() {
     final crossing = find.byType(LandCrossingScreen);
     for (var i = 0; i < 5 && crossing.evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(crossing, findsOneWidget);
@@ -115,7 +122,8 @@ void main() {
     final follow = find.byKey(const ValueKey('journey_choice_card_0'));
     for (var i = 0; i < 5 && follow.evaluate().isEmpty; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(follow, findsOneWidget);
@@ -140,8 +148,10 @@ void main() {
     expect(find.byType(JourneyWorldMap), findsNothing);
     final sleep = find.byKey(const ValueKey('journey_choice_card_0'));
     expect(sleep, findsOneWidget);
-    expect(find.textContaining('Sleep by the water', findRichText: true),
-        findsWidgets);
+    expect(
+      find.textContaining('Sleep by the water', findRichText: true),
+      findsWidgets,
+    );
     expect(tester.takeException(), isNull);
   });
 }

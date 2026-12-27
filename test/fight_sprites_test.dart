@@ -14,14 +14,16 @@ void main() {
     expect(roninSprite.frameHeight, 47);
   });
 
-  testWidgets('a set with a missing image falls back to the ronin',
-      (tester) async {
+  testWidgets('a set with a missing image falls back to the ronin', (
+    tester,
+  ) async {
     FightSpriteImages.reset();
     const missing = FightSpriteSet(
-        id: 'nobody',
-        idleAsset: 'assets/visuals/walker/does_not_exist.png',
-        frameWidth: 30,
-        frameHeight: 30);
+      id: 'nobody',
+      idleAsset: 'assets/visuals/walker/does_not_exist.png',
+      frameWidth: 30,
+      frameHeight: 30,
+    );
     expect(FightSpriteImages.effective(missing).id, 'nobody');
     await tester.runAsync(() => FightSpriteImages.load(missing));
     // The missing set is replaced by the ronin, whose image is in.
@@ -123,8 +125,10 @@ void main() {
       expect(data.getUint32(20), size, reason: id);
     });
     // Two ranks wear the two soldier variants.
-    expect(enemyFightSprite('inquisition_soldier')!.id,
-        isNot(enemyFightSprite('inquisition_auxiliary')!.id));
+    expect(
+      enemyFightSprite('inquisition_soldier')!.id,
+      isNot(enemyFightSprite('inquisition_auxiliary')!.id),
+    );
   });
 
   test('the hero wears the figure of their people or calling', () {

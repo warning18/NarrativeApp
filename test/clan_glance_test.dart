@@ -61,63 +61,86 @@ void main() {
         for (final b in StandingTier.values) {
           if (a == b) continue;
           expect(
-              standingGlyphs[a]!.join('/'), isNot(mirror(standingGlyphs[b]!)),
-              reason: '${a.name} / ${b.name}');
+            standingGlyphs[a]!.join('/'),
+            isNot(mirror(standingGlyphs[b]!)),
+            reason: '${a.name} / ${b.name}',
+          );
         }
       }
     });
 
     testWidgets('each tier draws its own sign', (tester) async {
-      await tester.pumpWidget(Directionality(
-        textDirection: TextDirection.ltr,
-        child: Wrap(children: [
-          for (final t in StandingTier.values) StandingSign(t, size: 24),
-        ]),
-      ));
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Wrap(
+            children: [
+              for (final t in StandingTier.values) StandingSign(t, size: 24),
+            ],
+          ),
+        ),
+      );
       for (final t in StandingTier.values) {
-        expect(find.byKey(Key('standing_sign_${t.name}')), findsOneWidget,
-            reason: t.name);
+        expect(
+          find.byKey(Key('standing_sign_${t.name}')),
+          findsOneWidget,
+          reason: t.name,
+        );
       }
     });
   });
 
   group('the power cloth', () {
     test('a quarter of the cloth for each tier', () {
-      expect([for (final t in PowerTier.values) powerClothShare(t)],
-          [0.25, 0.5, 0.75, 1.0]);
+      expect(
+        [for (final t in PowerTier.values) powerClothShare(t)],
+        [0.25, 0.5, 0.75, 1.0],
+      );
     });
 
-    testWidgets('it darkens above the level, with a hairline unless full',
-        (tester) async {
-      Future<void> show(PowerTier tier) => tester.pumpWidget(Directionality(
-            textDirection: TextDirection.ltr,
-            child: Center(
-              child: SizedBox(
-                width: 64,
-                height: 128,
-                child: PowerCloth(
-                    tier: tier,
-                    child: const ColoredBox(color: Color(0xFFAA3333))),
+    testWidgets('it darkens above the level, with a hairline unless full', (
+      tester,
+    ) async {
+      Future<void> show(PowerTier tier) => tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 64,
+              height: 128,
+              child: PowerCloth(
+                tier: tier,
+                child: const ColoredBox(color: Color(0xFFAA3333)),
               ),
             ),
-          ));
+          ),
+        ),
+      );
       for (final tier in PowerTier.values) {
         await show(tier);
         expect(find.byKey(Key('power_cloth_${tier.name}')), findsOneWidget);
         // The banner is drawn once, whatever the tier.
         expect(find.byType(ColoredBox), findsWidgets);
         final full = tier == PowerTier.ascendant;
-        expect(find.byType(ShaderMask), full ? findsNothing : findsOneWidget,
-            reason: tier.name);
+        expect(
+          find.byType(ShaderMask),
+          full ? findsNothing : findsOneWidget,
+          reason: tier.name,
+        );
         // A hairline marks the level, except when the cloth is full.
         final hair = find.byWidgetPredicate(
-            (w) => w is Container && w.color == const Color(0xFFF2C14E));
+          (w) => w is Container && w.color == const Color(0xFFF2C14E),
+        );
         expect(hair, full ? findsNothing : findsOneWidget, reason: tier.name);
         if (!full) {
-          final top = tester.getTopLeft(hair).dy -
+          final top =
+              tester.getTopLeft(hair).dy -
               tester.getTopLeft(find.byType(PowerCloth)).dy;
-          expect(top, closeTo(128 * (1 - powerClothShare(tier)), 0.5),
-              reason: tier.name);
+          expect(
+            top,
+            closeTo(128 * (1 - powerClothShare(tier)), 0.5),
+            reason: tier.name,
+          );
         }
       }
     });
@@ -125,51 +148,69 @@ void main() {
 
   group('on a banner', () {
     Widget host(PoliticsState politics, Widget child) => ProviderScope(
-          overrides: [
-            clanDataProvider.overrideWithValue(data),
-            politicsProvider.overrideWithValue(politics),
-          ],
-          child: Directionality(
-              textDirection: TextDirection.ltr, child: Center(child: child)),
-        );
+      overrides: [
+        clanDataProvider.overrideWithValue(data),
+        politicsProvider.overrideWithValue(politics),
+      ],
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(child: child),
+      ),
+    );
 
     testWidgets(
-        'a clan wears the disc of its standing and the cloth of its power',
-        (tester) async {
-      const id = 'vigil';
-      final politics = PoliticsState.empty.copyWith(
-        standings: {...PoliticsState.empty.standings, id: 30},
-      );
-      await tester.pumpWidget(host(
-          politics,
-          const ClanMarks(
-              factionId: id, child: SizedBox(width: 64, height: 128))));
-      expect(find.byKey(const Key('clan_marks_vigil')), findsOneWidget);
-      final tier = politics.tierOf(id, data);
-      expect(find.byKey(Key('standing_sign_${tier.name}')), findsOneWidget);
-      final power = powerTierFor(powerOf(politics, id, data));
-      expect(find.byKey(Key('power_cloth_${power.name}')), findsOneWidget);
-    });
+      'a clan wears the disc of its standing and the cloth of its power',
+      (tester) async {
+        const id = 'vigil';
+        final politics = PoliticsState.empty.copyWith(
+          standings: {...PoliticsState.empty.standings, id: 30},
+        );
+        await tester.pumpWidget(
+          host(
+            politics,
+            const ClanMarks(
+              factionId: id,
+              child: SizedBox(width: 64, height: 128),
+            ),
+          ),
+        );
+        expect(find.byKey(const Key('clan_marks_vigil')), findsOneWidget);
+        final tier = politics.tierOf(id, data);
+        expect(find.byKey(Key('standing_sign_${tier.name}')), findsOneWidget);
+        final power = powerTierFor(powerOf(politics, id, data));
+        expect(find.byKey(Key('power_cloth_${power.name}')), findsOneWidget);
+      },
+    );
 
-    testWidgets('the disc alone when the cloth is not asked for',
-        (tester) async {
-      await tester.pumpWidget(host(
+    testWidgets('the disc alone when the cloth is not asked for', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
           PoliticsState.empty,
           const ClanMarks(
-              factionId: 'vigil',
-              cloth: false,
-              child: SizedBox(width: 64, height: 128))));
+            factionId: 'vigil',
+            cloth: false,
+            child: SizedBox(width: 64, height: 128),
+          ),
+        ),
+      );
       expect(find.byType(StandingSign), findsOneWidget);
       expect(find.byType(PowerCloth), findsNothing);
     });
 
-    testWidgets('a faction not on file keeps its banner as it was',
-        (tester) async {
-      await tester.pumpWidget(host(
+    testWidgets('a faction not on file keeps its banner as it was', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
           PoliticsState.empty,
           const ClanMarks(
-              factionId: 'nobody',
-              child: SizedBox(key: Key('plain'), width: 64, height: 128))));
+            factionId: 'nobody',
+            child: SizedBox(key: Key('plain'), width: 64, height: 128),
+          ),
+        ),
+      );
       expect(find.byKey(const Key('plain')), findsOneWidget);
       expect(find.byType(StandingSign), findsNothing);
       expect(find.byType(PowerCloth), findsNothing);

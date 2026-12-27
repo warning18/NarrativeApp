@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
+
 import 'support/tower_data.dart';
 
 const _statements = {'return', 'break', 'continue'};
@@ -21,8 +22,9 @@ Set<String> _declaredFields(String source) {
   // A field at the class's indent: "  int level = 1;", "  final Set<String>
   // ownedItemIds = {};", "  late ...;", and a type that spans lines whose
   // name ends it alone ("      dieTrial;").
-  final oneLine =
-      RegExp(r'^  (?=\S)(?:final |late )?[\w<>?, ()]+ (_?\w+)(?: = .*)?;$');
+  final oneLine = RegExp(
+    r'^  (?=\S)(?:final |late )?[\w<>?, ()]+ (_?\w+)(?: = .*)?;$',
+  );
   final lastLine = RegExp(r'^      (_?\w+);$');
   for (final line in body.split('\n')) {
     final m = oneLine.firstMatch(line) ?? lastLine.firstMatch(line);
@@ -39,19 +41,22 @@ void main() {
     final fields = _declaredFields(source);
     // The class's own fields, so the scan itself is checked.
     expect(
-        fields,
-        containsAll([
-          'raceId',
-          'level',
-          'ownedDice',
-          'dieTrial',
-          '_dieFailedAt',
-          'pickedPoints',
-          'alignmentLabel'
-        ]));
+      fields,
+      containsAll([
+        'raceId',
+        'level',
+        'ownedDice',
+        'dieTrial',
+        '_dieFailedAt',
+        'pickedPoints',
+        'alignmentLabel',
+      ]),
+    );
     expect(fields.length, greaterThan(40));
-    final copy = source.substring(source.indexOf('SimCharacter copy() =>'),
-        source.indexOf('\n}\n', source.indexOf('SimCharacter copy() =>')));
+    final copy = source.substring(
+      source.indexOf('SimCharacter copy() =>'),
+      source.indexOf('\n}\n', source.indexOf('SimCharacter copy() =>')),
+    );
     final missing = [
       for (final f in fields)
         if (!RegExp('(^|[^\\w])${RegExp.escape(f)}[: ]').hasMatch(copy) &&
@@ -67,30 +72,30 @@ void main() {
     final hero = towerHeroOf(run, data);
     final copy = hero.copy();
     String sheet(dynamic c) => [
-          c.level,
-          c.maxHealth,
-          c.currentHealth,
-          c.strength,
-          c.dexterity,
-          c.constitution,
-          c.intelligence,
-          c.wisdom,
-          c.luck,
-          c.perception,
-          c.charisma,
-          c.baseDamage,
-          c.baseArmor,
-          c.potions,
-          c.mana,
-          c.diceId,
-          c.diceSkillAssignments,
-          c.unlockedSkillIds,
-          c.equippedBySlot,
-          c.ownedDice.keys.toList(),
-          [for (final s in c.knownSpells) s.id],
-          c.trainingTaken,
-          c.pickedPoints,
-        ].join('|');
+      c.level,
+      c.maxHealth,
+      c.currentHealth,
+      c.strength,
+      c.dexterity,
+      c.constitution,
+      c.intelligence,
+      c.wisdom,
+      c.luck,
+      c.perception,
+      c.charisma,
+      c.baseDamage,
+      c.baseArmor,
+      c.potions,
+      c.mana,
+      c.diceId,
+      c.diceSkillAssignments,
+      c.unlockedSkillIds,
+      c.equippedBySlot,
+      c.ownedDice.keys.toList(),
+      [for (final s in c.knownSpells) s.id],
+      c.trainingTaken,
+      c.pickedPoints,
+    ].join('|');
     expect(sheet(copy), sheet(hero));
     // Its own collections: changing the copy leaves the hero as it was.
     copy.unlockedSkillIds.add('zz');

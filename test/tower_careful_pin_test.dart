@@ -34,7 +34,15 @@ const _mageSeeds = 240;
     var top = 0, floorSum = 0;
     for (var seed = 1; seed <= seeds; seed++) {
       final climb = sweepClimb(
-          seed, 0, policy, 'all', towerAllUnlocked, calling, data, false);
+        seed,
+        0,
+        policy,
+        'all',
+        towerAllUnlocked,
+        calling,
+        data,
+        false,
+      );
       if (climb['status'] == 'won') top++;
       floorSum += climb['floorReached'] as int;
     }
@@ -56,8 +64,11 @@ void main() {
 
   test('the careful mage, every unlock, Heat 0', () {
     final pin = _careful('mage', seeds: _mageSeeds);
-    expect(pin.top, lessThanOrEqualTo(_mageSeeds * 0.25),
-        reason: 'the careful mage wins far more than the retune allows');
+    expect(
+      pin.top,
+      lessThanOrEqualTo(_mageSeeds * 0.25),
+      reason: 'the careful mage wins far more than the retune allows',
+    );
     // v2.10.326 (proposal A): was 6 / 1234.
     // v2.10.335 (rules 22): was 5 / 1262.
     // v2.10.352 (the Drawer live for the mage: the pour, the starters, Rime;

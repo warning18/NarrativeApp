@@ -29,13 +29,23 @@ void main() {
     expect(path.segments.single.roadId, 'crash_sleeper');
     // The full map's road for a leg walked crash -> sleeper.
     expect(
-        path.points,
-        windingRoad(chart.places['crash']!, chart.places['sleeper']!,
-            seed: chartSeed('crash-sleeper'), bends: 3, amp: 0.16));
+      path.points,
+      windingRoad(
+        chart.places['crash']!,
+        chart.places['sleeper']!,
+        seed: chartSeed('crash-sleeper'),
+        bends: 3,
+        amp: 0.16,
+      ),
+    );
     expect(path.stops.single.name, 'The Dune Cairn');
     expect(path.stops.single.along, inExclusiveRange(0, 1));
-    final french =
-        worldLegPath(chart, 'crash', 'sleeper', language: AppLanguage.fr);
+    final french = worldLegPath(
+      chart,
+      'crash',
+      'sleeper',
+      language: AppLanguage.fr,
+    );
     expect(french.stops.single.name, 'Le cairn des dunes');
   });
 
@@ -43,15 +53,21 @@ void main() {
     final sail = worldLegPath(chart, 'alster', 'crash');
     expect(sail.kind, WorldLegKind.sea);
     expect(sail.segments.single.kind, WorldLegKind.sea);
-    expect(sail.stops.map((s) => s.name),
-        ['The Harbour Chain', 'The Painted Sails']);
+    expect(sail.stops.map((s) => s.name), [
+      'The Harbour Chain',
+      'The Painted Sails',
+    ]);
 
     final far = worldLegPath(chart, 'alster', 'sleeper');
     expect(far.kind, WorldLegKind.crossing);
-    expect([for (final s in far.segments) s.roadId],
-        ['alster_crash', 'crash_sleeper']);
-    expect([for (final s in far.segments) s.kind],
-        [WorldLegKind.sea, WorldLegKind.road]);
+    expect(
+      [for (final s in far.segments) s.roadId],
+      ['alster_crash', 'crash_sleeper'],
+    );
+    expect(
+      [for (final s in far.segments) s.kind],
+      [WorldLegKind.sea, WorldLegKind.road],
+    );
     // The roads join end to end, through the landmark between.
     expect(far.points[far.segments.first.end], chart.places['crash']);
     expect(far.segments.last.start, far.segments.first.end);
@@ -65,12 +81,14 @@ void main() {
         expect(path.routed, isTrue, reason: road.id);
         expect(path.points.first, chart.places[a], reason: road.id);
         expect(path.points.last, chart.places[b], reason: road.id);
-        expect(path.kind,
-            road.kind == RoadKind.sea ? WorldLegKind.sea : WorldLegKind.road,
-            reason: road.id);
-        expect(path.stops.map((s) => s.name),
-            [for (final s in road.stopsFrom(a)) s.nameEn],
-            reason: road.id);
+        expect(
+          path.kind,
+          road.kind == RoadKind.sea ? WorldLegKind.sea : WorldLegKind.road,
+          reason: road.id,
+        );
+        expect(path.stops.map((s) => s.name), [
+          for (final s in road.stopsFrom(a)) s.nameEn,
+        ], reason: road.id);
         var last = 0.0;
         for (final s in path.stops) {
           expect(s.along, greaterThan(last), reason: road.id);
@@ -85,8 +103,10 @@ void main() {
   test('a long way follows the roads, landmark after landmark', () {
     final route = roadRoute('alster', 'camp')!;
     final path = worldLegPath(chart, 'alster', 'camp');
-    expect([for (final s in path.segments) s.roadId],
-        [for (final l in route.legs) l.road.id]);
+    expect(
+      [for (final s in path.segments) s.roadId],
+      [for (final l in route.legs) l.road.id],
+    );
     expect(path.kind, WorldLegKind.crossing);
     for (final s in path.segments) {
       expect(path.points[s.start], chart.places[s.from]);
@@ -99,7 +119,7 @@ void main() {
       Offset.zero,
       Offset(100, 0),
       Offset(100, 100),
-      Offset(0, 100)
+      Offset(0, 100),
     ];
     const toy = ChartGeography(
       places: {
@@ -110,7 +130,7 @@ void main() {
       },
       lands: [
         land,
-        [Offset(190, 0), Offset(210, 0), Offset(210, 20), Offset(190, 20)]
+        [Offset(190, 0), Offset(210, 0), Offset(210, 20), Offset(190, 20)],
       ],
       rivers: [],
       labels: [],
@@ -130,7 +150,9 @@ void main() {
     final lost = worldLegPath(chart, 'alster', 'nowhere');
     expect(lost.routed, isFalse);
     expect(
-        lost.points.last, const Offset(worldMapWidth / 2, worldMapHeight / 2));
+      lost.points.last,
+      const Offset(worldMapWidth / 2, worldMapHeight / 2),
+    );
     // No move: one point.
     expect(worldLegPath(chart, 'saltmouth', 'saltmouth').points, hasLength(1));
   });
@@ -149,10 +171,13 @@ void main() {
   test('the provider lays it on the story chart', () async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final path =
-        container.read(worldLegPathProvider((from: 'alster', to: 'crash')));
+    final path = container.read(
+      worldLegPathProvider((from: 'alster', to: 'crash')),
+    );
     expect(
-        path.points.first, container.read(storyChartProvider).places['alster']);
+      path.points.first,
+      container.read(storyChartProvider).places['alster'],
+    );
     expect(path.kind, WorldLegKind.sea);
     await Future<void>.delayed(const Duration(milliseconds: 50));
   });

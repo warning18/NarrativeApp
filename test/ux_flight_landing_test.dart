@@ -30,8 +30,11 @@ import 'support/tower_data.dart';
 const _bars = (41.0, 48.0);
 
 /// The bounding box of the pixels [hit] picks in the app's picture.
-Future<Rect?> _paintedBox(WidgetTester tester, GlobalKey key,
-    bool Function(int r, int g, int b, int a) hit) async {
+Future<Rect?> _paintedBox(
+  WidgetTester tester,
+  GlobalKey key,
+  bool Function(int r, int g, int b, int a) hit,
+) async {
   return tester.runAsync<Rect?>(() async {
     final render =
         key.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -41,8 +44,12 @@ Future<Rect?> _paintedBox(WidgetTester tester, GlobalKey key,
     for (var y = 0; y < image.height; y++) {
       for (var x = 0; x < image.width; x++) {
         final i = (y * image.width + x) * 4;
-        if (hit(data.getUint8(i), data.getUint8(i + 1), data.getUint8(i + 2),
-            data.getUint8(i + 3))) {
+        if (hit(
+          data.getUint8(i),
+          data.getUint8(i + 1),
+          data.getUint8(i + 2),
+          data.getUint8(i + 3),
+        )) {
           minX = min(minX, x);
           maxX = max(maxX, x);
           minY = min(minY, y);
@@ -52,7 +59,11 @@ Future<Rect?> _paintedBox(WidgetTester tester, GlobalKey key,
     }
     if (maxX < 0) return null;
     return Rect.fromLTRB(
-        minX.toDouble(), minY.toDouble(), maxX + 1.0, maxY + 1.0);
+      minX.toDouble(),
+      minY.toDouble(),
+      maxX + 1.0,
+      maxY + 1.0,
+    );
   });
 }
 
@@ -62,35 +73,48 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('the sparks burst on their target and the coins land on theirs',
-      (tester) async {
+  testWidgets('the sparks burst on their target and the coins land on theirs', (
+    tester,
+  ) async {
     usePhone(tester, const Size(384, 832), bars: _bars);
     final key = GlobalKey();
     late BuildContext ctx;
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           builder: (context, child) => ColoredBox(
-              color: Colors.white,
-              child: SafeArea(
-                  child: Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: child))),
-          home: Builder(builder: (c) {
-            ctx = c;
-            return const Stack(children: [
-              Positioned(
-                  left: 40,
-                  top: 90,
-                  child: SizedBox(key: Key('from'), width: 20, height: 20)),
-              Positioned(
-                  right: 30,
-                  bottom: 40,
-                  child: SizedBox(key: Key('to'), width: 20, height: 20)),
-            ]);
-          }),
-        )));
+            color: Colors.white,
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: child,
+              ),
+            ),
+          ),
+          home: Builder(
+            builder: (c) {
+              ctx = c;
+              return const Stack(
+                children: [
+                  Positioned(
+                    left: 40,
+                    top: 90,
+                    child: SizedBox(key: Key('from'), width: 20, height: 20),
+                  ),
+                  Positioned(
+                    right: 30,
+                    bottom: 40,
+                    child: SizedBox(key: Key('to'), width: 20, height: 20),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
     final from = tester.getCenter(find.byKey(const Key('from')));
     final to = tester.getCenter(find.byKey(const Key('to')));
 
@@ -100,10 +124,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     final burst = await _paintedBox(
-        tester, key, (r, g, b, a) => r > 230 && b > 230 && g < 200);
+      tester,
+      key,
+      (r, g, b, a) => r > 230 && b > 230 && g < 200,
+    );
     expect(burst, isNotNull, reason: 'the ring is drawn');
-    expect((burst!.center - to).distance, lessThan(2),
-        reason: 'the sparks burst on the target, not 41 dp or more off');
+    expect(
+      (burst!.center - to).distance,
+      lessThan(2),
+      reason: 'the sparks burst on the target, not 41 dp or more off',
+    );
     await tester.pump(const Duration(seconds: 1));
 
     // A coin leaves its source and lands on its target.
@@ -117,13 +147,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 54));
     final leaves = await _paintedBox(tester, key, isGold);
     expect(leaves, isNotNull);
-    expect((leaves!.center - from).distance, lessThan(5),
-        reason: 'the coin leaves from its source');
+    expect(
+      (leaves!.center - from).distance,
+      lessThan(5),
+      reason: 'the coin leaves from its source',
+    );
     await tester.pump(const Duration(milliseconds: 600));
     final lands = await _paintedBox(tester, key, isGold);
     expect(lands, isNotNull);
-    expect((lands!.center - to).distance, lessThan(5),
-        reason: 'the coin lands on its target');
+    expect(
+      (lands!.center - to).distance,
+      lessThan(5),
+      reason: 'the coin lands on its target',
+    );
     await tester.pump(const Duration(seconds: 1));
   });
 
@@ -132,25 +168,32 @@ void main() {
     mockTts();
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 13,
-        data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 13,
+      data: data,
+    );
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start.copyWith(floor: 10), data,
-        won: true,
-        healthLeft: hero.maxHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    final run = towerAfterFight(
+      start.copyWith(floor: 10),
+      data,
+      won: true,
+      healthLeft: hero.maxHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
     usePhone(tester, const Size(384, 832), bars: _bars);
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     await settle(12);
@@ -173,8 +216,11 @@ void main() {
     final card = find.byKey(const Key('tower_flying_card'));
     expect(card, findsWidgets);
     final tab = tester.getCenter(find.byKey(const Key('tower_bookmark_gear')));
-    expect((tester.getCenter(card.first) - tab).distance, lessThan(6),
-        reason: 'the card lands on the tab it changed');
+    expect(
+      (tester.getCenter(card.first) - tab).distance,
+      lessThan(6),
+      reason: 'the card lands on the tab it changed',
+    );
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.takeException(), isNull);
   });

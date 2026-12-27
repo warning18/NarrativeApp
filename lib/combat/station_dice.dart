@@ -38,9 +38,9 @@ class CrewDie {
 
   /// The faces [room] can use, in the die's order.
   List<StationFace> forRoom(ShipRoom room) => [
-        for (final f in faces)
-          if (_stationFaceKinds[room]!.contains(f.kind)) f,
-      ];
+    for (final f in faces)
+      if (_stationFaceKinds[room]!.contains(f.kind)) f,
+  ];
 }
 
 /// How a landed face works: a share of the round's shots (in or out) it
@@ -66,7 +66,12 @@ class StationRoll {
 /// [die]'s landing for [crewId] at [room] on [turn] of the battle seeded
 /// [seed].
 StationRoll rollStationDie(
-    CrewDie die, String crewId, ShipRoom room, int turn, int seed) {
+  CrewDie die,
+  String crewId,
+  ShipRoom room,
+  int turn,
+  int seed,
+) {
   final faces = die.forRoom(room);
   if (faces.isEmpty) return StationRoll(crewId, room, null);
   final rng = Random(Object.hash(seed, turn, crewId, room.index) & 0x3fffffff);

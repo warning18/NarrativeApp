@@ -44,8 +44,9 @@ Future<ProviderContainer> _open(
   addTearDown(container.dispose);
   final notifier = container.read(playerSessionProvider.notifier);
   container.read(appLanguageProvider);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   await tester.runAsync(() async {
     for (final schema in [
       racesSchema,
@@ -64,7 +65,9 @@ Future<ProviderContainer> _open(
       await container.read(gameDbProvider(schema).notifier).whenLoaded();
     }
   });
-  await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+  await tester.runAsync(
+    () => notifier.loadSession(
+      PlayerSession.fromJson({
         ...baseSession().toJson(),
         'characterName': 'Ysolde',
         'raceId': 'human',
@@ -77,18 +80,27 @@ Future<ProviderContainer> _open(
         heldTitleIds: const ['coal_guard', 'the_marked'],
         activeTitleId: 'coal_guard',
         pendingOffers: const [OfferTicket(source: OfferSource.level)],
-      )));
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: container,
-    child: MaterialApp(
-      theme: buildAppTheme(ColorScheme.fromSeed(
-          seedColor: Colors.amber, brightness: Brightness.dark)),
-      home: home,
+      ),
     ),
-  ));
+  );
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildAppTheme(
+          ColorScheme.fromSeed(
+            seedColor: Colors.amber,
+            brightness: Brightness.dark,
+          ),
+        ),
+        home: home,
+      ),
+    ),
+  );
   for (var i = 0; i < 6; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
   return container;
@@ -109,8 +121,7 @@ void main() {
 
   for (final size in const [Size(360, 740), Size(320, 640)]) {
     for (final french in [false, true]) {
-      testWidgets(
-          'the three tabs fit ${size.width.toInt()} px '
+      testWidgets('the three tabs fit ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}', (tester) async {
         final overflows = _collectOverflows();
         await _open(tester, _tab, size: size, french: french);
@@ -122,8 +133,10 @@ void main() {
         expect(find.byKey(const Key('character_level_up')), findsOneWidget);
         // Overview: the radar and the skills known, and the alignment.
         expect(find.byKey(const Key('character_radar')), findsOneWidget);
-        expect(find.byKey(const Key('character_skill_warrior_shield_bash')),
-            findsNothing);
+        expect(
+          find.byKey(const Key('character_skill_warrior_shield_bash')),
+          findsNothing,
+        );
         // The switch: the skills by element, then the detail with the chips.
         await tester.tap(find.byKey(const Key('character_view_skills')));
         await tester.pump(const Duration(milliseconds: 300));
@@ -132,8 +145,10 @@ void main() {
         await tester.tap(find.byKey(const Key('character_view_detail')));
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byKey(const Key('character_radar_detail')), findsOneWidget);
-        expect(find.byKey(const Key('character_skill_warrior_shield_bash')),
-            findsOneWidget);
+        expect(
+          find.byKey(const Key('character_skill_warrior_shield_bash')),
+          findsOneWidget,
+        );
         await tester.tap(find.byKey(const Key('character_view_abilities')));
         await tester.pump(const Duration(milliseconds: 300));
         expect(find.byKey(const Key('character_radar')), findsOneWidget);
@@ -148,8 +163,10 @@ void main() {
         expect(find.byKey(const Key('title_coal_guard')), findsOneWidget);
         expect(find.byKey(const Key('title_the_marked')), findsOneWidget);
         expect(find.byKey(const Key('perk_owned_keenEye')), findsOneWidget);
-        expect(find.byKey(const Key('sign_held_inked_strike_ember')),
-            findsOneWidget);
+        expect(
+          find.byKey(const Key('sign_held_inked_strike_ember')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('character_radar')), findsNothing);
         expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
 
@@ -162,8 +179,9 @@ void main() {
     }
   }
 
-  testWidgets('a tap wears a title or takes it off; a hold reads it',
-      (tester) async {
+  testWidgets('a tap wears a title or takes it off; a hold reads it', (
+    tester,
+  ) async {
     final container = await _open(tester, _tab, size: const Size(360, 740));
     String worn() => container.read(playerSessionProvider).activeTitleId;
     expect(worn(), 'coal_guard');
@@ -184,8 +202,11 @@ void main() {
     expect(worn(), 'coal_guard', reason: 'a tap wears nothing');
     expect(find.byType(TitleDetailView), findsOneWidget);
     expect(find.text('The Marked'), findsWidgets);
-    expect(find.byKey(const Key('title_toggle')), findsNothing,
-        reason: 'a brand cannot be worn or taken off');
+    expect(
+      find.byKey(const Key('title_toggle')),
+      findsNothing,
+      reason: 'a brand cannot be worn or taken off',
+    );
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
     // The hold reads it as well.
@@ -206,8 +227,9 @@ void main() {
     expect(worn(), '');
   });
 
-  testWidgets('the Mana card opens the skills on their Spells tab',
-      (tester) async {
+  testWidgets('the Mana card opens the skills on their Spells tab', (
+    tester,
+  ) async {
     await _open(tester, _tab, size: const Size(360, 740));
     await openTab(tester, 'pages');
     final mana = find.byKey(const Key('character_mana'));
@@ -235,13 +257,17 @@ void main() {
 
   for (final size in const [Size(360, 740), Size(320, 640)]) {
     for (final french in [false, true]) {
-      testWidgets(
-          'the recap is one row per choice at ${size.width.toInt()} px '
-          '${french ? 'in French' : 'in English'}; a tap reads the lore',
-          (tester) async {
+      testWidgets('the recap is one row per choice at ${size.width.toInt()} px '
+          '${french ? 'in French' : 'in English'}; a tap reads the lore', (
+        tester,
+      ) async {
         final overflows = _collectOverflows();
-        await _open(tester, const RaceProfessionScreen(),
-            size: size, french: french);
+        await _open(
+          tester,
+          const RaceProfessionScreen(),
+          size: size,
+          french: french,
+        );
         final race = find.byKey(const Key('sheet_race_card'));
         final profession = find.byKey(const Key('sheet_profession_card'));
         expect(race, findsOneWidget);
@@ -253,11 +279,16 @@ void main() {
         // screen and a bit, not three.
         expect(find.byKey(const Key('sheet_radar')), findsOneWidget);
         // (Just under the fold, so it is built but not on stage yet.)
-        final belongings =
-            find.byKey(const Key('sheet_belongings'), skipOffstage: false);
+        final belongings = find.byKey(
+          const Key('sheet_belongings'),
+          skipOffstage: false,
+        );
         expect(belongings, findsOneWidget);
-        expect(tester.getBottomLeft(belongings).dy, lessThan(size.height * 1.4),
-            reason: 'the whole dossier is a screen and a bit');
+        expect(
+          tester.getBottomLeft(belongings).dy,
+          lessThan(size.height * 1.4),
+          reason: 'the whole dossier is a screen and a bit',
+        );
         // The lore is behind the tap.
         expect(find.byKey(const Key('sheet_race_card_lore')), findsNothing);
         await tester.tap(race);

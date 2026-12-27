@@ -32,7 +32,11 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 Future<void> _shot(
-    WidgetTester tester, GlobalKey key, String dir, String name) async {
+  WidgetTester tester,
+  GlobalKey key,
+  String dir,
+  String name,
+) async {
   Directory(dir).createSync(recursive: true);
   await tester.runAsync(() async {
     final render =
@@ -45,31 +49,42 @@ Future<void> _shot(
 
 Future<void> _real(WidgetTester tester, [int ms = 30, int n = 10]) async {
   for (var i = 0; i < n; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(Duration(milliseconds: ms)));
+    await tester.runAsync(
+      () => Future<void>.delayed(Duration(milliseconds: ms)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 /// Boots the real app on a new Tower climb at [floor]; stops at the floor
 /// screen ([intoFight] false) or goes on into the battle.
-Future<void> _boot(WidgetTester tester, GlobalKey key,
-    {required String calling,
-    required int floor,
-    bool intoFight = true}) async {
+Future<void> _boot(
+  WidgetTester tester,
+  GlobalKey key, {
+  required String calling,
+  required int floor,
+  bool intoFight = true,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
-  final run =
-      towerStart(seed: 5, raceId: 'human', professionId: calling, data: data)
-          .copyWith(floor: floor, events: 0, crest: 0);
+  final run = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: calling,
+    data: data,
+  ).copyWith(floor: floor, events: 0, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
   usePhone(tester, const Size(412, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
   Future<void> tapKey(String k) async {
@@ -84,7 +99,8 @@ Future<void> _boot(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -103,8 +119,9 @@ Future<void> _boot(WidgetTester tester, GlobalKey key,
 
 Future<void> _roll(WidgetTester tester) async {
   final roll = find.ancestor(
-      of: find.byIcon(Icons.casino),
-      matching: find.bySubtype<ButtonStyleButton>());
+    of: find.byIcon(Icons.casino),
+    matching: find.bySubtype<ButtonStyleButton>(),
+  );
   for (var i = 0; i < 100; i++) {
     if (roll.evaluate().isNotEmpty &&
         tester.widget<ButtonStyleButton>(roll.first).onPressed != null) {
@@ -139,9 +156,11 @@ void main() {
         await _shot(tester, key, out, '$name-1-start');
         await _roll(tester);
         await _shot(tester, key, out, '$name-2-rolled');
-        final tile = find.byWidgetPredicate((w) =>
-            w.key is ValueKey &&
-            '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+        final tile = find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey &&
+              '${(w.key as ValueKey).value}'.startsWith('die_tile_'),
+        );
         if (tile.evaluate().isNotEmpty) {
           await tester.tap(tile.first);
           await _real(tester, 30, 12);
@@ -169,8 +188,13 @@ void main() {
     if (!want(name)) continue;
     testWidgets(name, (tester) async {
       final key = GlobalKey();
-      await _boot(tester, key,
-          calling: 'warrior', floor: floor, intoFight: false);
+      await _boot(
+        tester,
+        key,
+        calling: 'warrior',
+        floor: floor,
+        intoFight: false,
+      );
       await _shot(tester, key, out, name);
       expect(tester.takeException(), isNull);
     });
@@ -181,35 +205,54 @@ void main() {
       testWidgets('bosses-${attacking ? 'attack' : 'idle'}', (tester) async {
         final key = GlobalKey();
         final ids = bossAnimIds.toList()..sort();
-        await tester.pumpWidget(MaterialApp(
+        await tester.pumpWidget(
+          MaterialApp(
             home: Material(
-                color: const Color(0xFF1B1812),
-                child: RepaintBoundary(
-                    key: key,
-                    child: Wrap(children: [
-                      for (final id in ids)
-                        SizedBox(
-                            width: 124,
-                            height: 150,
-                            child: Column(children: [
-                              SizedBox(
-                                  height: 124,
-                                  child: BossAnimFigure(
-                                      asset:
-                                          'assets/visuals/boss_south/$id.png',
-                                      enemyId: id,
-                                      attacking: attacking,
-                                      height: 124)),
-                              Text(id,
-                                  style: const TextStyle(
-                                      fontSize: 9, color: Colors.white70)),
-                            ])),
-                    ])))));
+              color: const Color(0xFF1B1812),
+              child: RepaintBoundary(
+                key: key,
+                child: Wrap(
+                  children: [
+                    for (final id in ids)
+                      SizedBox(
+                        width: 124,
+                        height: 150,
+                        child: Column(
+                          children: [
+                            SizedBox(
+                              height: 124,
+                              child: BossAnimFigure(
+                                asset: 'assets/visuals/boss_south/$id.png',
+                                enemyId: id,
+                                attacking: attacking,
+                                height: 124,
+                              ),
+                            ),
+                            Text(
+                              id,
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
         usePhone(tester, const Size(640, 800));
         await _real(tester, 40, 60);
         await tester.pump(Duration(milliseconds: attacking ? 300 : 500));
         await _shot(
-            tester, key, out, 'bosses-${attacking ? 'attack' : 'idle'}');
+          tester,
+          key,
+          out,
+          'bosses-${attacking ? 'attack' : 'idle'}',
+        );
         expect(tester.takeException(), isNull);
       });
     }

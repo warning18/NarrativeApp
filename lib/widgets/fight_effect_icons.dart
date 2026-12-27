@@ -4,9 +4,11 @@
 // pop-in that explains it on a tap. Drawn in code: no image to ship.
 import 'fight_notice.dart';
 import 'overlay_place.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import '../screens/tower/ink/ink_palette.dart';
 import '../screens/tower/tower_look.dart' show TowerPanelStyle;
 import '../theme/palette.dart';
@@ -268,27 +270,27 @@ const Map<FightEffect, List<String>> _bitmaps = {
 
 /// The icon's colour.
 Color _fightEffectColor(FightEffect effect) => switch (effect) {
-      FightEffect.poison => const Color(0xFF4CAF50),
-      FightEffect.burn => Palette.orange52,
-      FightEffect.stun => Palette.goldDark,
-      FightEffect.weaken => const Color(0xFFA070E0),
-      FightEffect.chill => Palette.apolloIce,
-      FightEffect.shock => Palette.apolloSky,
-      FightEffect.shocked => Palette.apolloSky,
-      FightEffect.frozen => Palette.apolloMid,
-      FightEffect.block => Palette.blue54,
-      FightEffect.parry => const Color(0xFF5FD0D0),
-      FightEffect.shelter => Palette.orange61,
-      FightEffect.fury => Palette.orange52,
-      FightEffect.watchfire => const Color(0xFFF2D14E),
-      FightEffect.target => const Color(0xFFE0453B),
-      FightEffect.guard => Palette.stone57a,
-      FightEffect.windUp => Palette.orange52,
-      FightEffect.staggered => const Color(0xFF3FB5A8),
-      FightEffect.rally => const Color(0xFFD64A4A),
-      FightEffect.flee => Palette.orange55,
-      FightEffect.info => const Color(0xFF9A94A8),
-    };
+  FightEffect.poison => const Color(0xFF4CAF50),
+  FightEffect.burn => Palette.orange52,
+  FightEffect.stun => Palette.goldDark,
+  FightEffect.weaken => const Color(0xFFA070E0),
+  FightEffect.chill => Palette.apolloIce,
+  FightEffect.shock => Palette.apolloSky,
+  FightEffect.shocked => Palette.apolloSky,
+  FightEffect.frozen => Palette.apolloMid,
+  FightEffect.block => Palette.blue54,
+  FightEffect.parry => const Color(0xFF5FD0D0),
+  FightEffect.shelter => Palette.orange61,
+  FightEffect.fury => Palette.orange52,
+  FightEffect.watchfire => const Color(0xFFF2D14E),
+  FightEffect.target => const Color(0xFFE0453B),
+  FightEffect.guard => Palette.stone57a,
+  FightEffect.windUp => Palette.orange52,
+  FightEffect.staggered => const Color(0xFF3FB5A8),
+  FightEffect.rally => const Color(0xFFD64A4A),
+  FightEffect.flee => Palette.orange55,
+  FightEffect.info => const Color(0xFF9A94A8),
+};
 
 class _PixelPainter extends CustomPainter {
   const _PixelPainter(this.rows, this.color);
@@ -306,7 +308,9 @@ class _PixelPainter extends CustomPainter {
       for (var x = 0; x < rows[y].length; x++) {
         if (rows[y][x] == '#') {
           canvas.drawRect(
-              Rect.fromLTWH(x * cell, y * cell, cell + 0.4, cell + 0.4), paint);
+            Rect.fromLTWH(x * cell, y * cell, cell + 0.4, cell + 0.4),
+            paint,
+          );
         }
       }
     }
@@ -356,8 +360,9 @@ class FightEffectChip extends StatelessWidget {
             badge: badge,
             child: Padding(
               padding: EdgeInsets.all(size * 0.2),
-              child:
-                  CustomPaint(painter: _PixelPainter(_bitmaps[effect]!, color)),
+              child: CustomPaint(
+                painter: _PixelPainter(_bitmaps[effect]!, color),
+              ),
             ),
           ),
         ),
@@ -417,15 +422,17 @@ class FightStatusTile extends StatelessWidget {
           final scope = FightNoticeScope.maybeOf(context);
           if (scope != null) {
             scope.show(
-                icon,
-                '$label${subtitle.isEmpty ? '' : ' \u00b7 $subtitle'}'
-                '\n$body');
+              icon,
+              '$label${subtitle.isEmpty ? '' : ' \u00b7 $subtitle'}'
+              '\n$body',
+            );
             return;
           }
           showFightEffectPopin(
             context,
             // The tile itself, not the room around it that only taps use.
-            anchor: box.localToGlobal(Offset(0, reachTop)) &
+            anchor:
+                box.localToGlobal(Offset(0, reachTop)) &
                 Size(box.size.width, box.size.height - reachTop - reachBottom),
             leading: _statusTile(icon, color, null, 34),
             color: color,
@@ -436,8 +443,11 @@ class FightStatusTile extends StatelessWidget {
           );
         },
         child: Padding(
-          padding:
-              EdgeInsets.only(top: reachTop, right: 6, bottom: 5 + reachBottom),
+          padding: EdgeInsets.only(
+            top: reachTop,
+            right: 6,
+            bottom: 5 + reachBottom,
+          ),
           child: _statusTile(icon, color, badge, size),
         ),
       ),
@@ -445,14 +455,17 @@ class FightStatusTile extends StatelessWidget {
   }
 
   static Widget _statusTile(
-          IconData icon, Color color, String? badge, double size) =>
-      _EffectTile(
-        size: size,
-        color: color,
-        radius: 8,
-        badge: badge,
-        child: Icon(icon, size: size * 0.56, color: color),
-      );
+    IconData icon,
+    Color color,
+    String? badge,
+    double size,
+  ) => _EffectTile(
+    size: size,
+    color: color,
+    radius: 8,
+    badge: badge,
+    child: Icon(icon, size: size * 0.56, color: color),
+  );
 }
 
 /// The tinted square both kinds of tile share (a fighter's effect and a
@@ -479,8 +492,8 @@ class _EffectTile extends StatelessWidget {
     final inked = TowerPanelStyle.of(context);
     final color = inked
         ? (this.color.r > 0.6 && this.color.g < 0.45 && this.color.b < 0.45
-            ? inkRed
-            : inkPaper)
+              ? inkRed
+              : inkPaper)
         : this.color;
     final radius = inked ? 0.0 : this.radius;
     return SizedBox(
@@ -499,7 +512,8 @@ class _EffectTile extends StatelessWidget {
               child: inked
                   ? ColorFiltered(
                       colorFilter: ColorFilter.mode(color, BlendMode.srcATop),
-                      child: child)
+                      child: child,
+                    )
                   : child,
             ),
           ),
@@ -508,19 +522,24 @@ class _EffectTile extends StatelessWidget {
               right: -4,
               bottom: -5,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 3, vertical: 0.5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 3,
+                  vertical: 0.5,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF15131A),
                   borderRadius: BorderRadius.circular(radius - 1),
                   border: Border.all(color: color.withValues(alpha: 0.9)),
                 ),
-                child: Text(badge!,
-                    style: const TextStyle(
-                        fontSize: 9,
-                        height: 1.1,
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700)),
+                child: Text(
+                  badge!,
+                  style: const TextStyle(
+                    fontSize: 9,
+                    height: 1.1,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ),
         ],
@@ -582,12 +601,19 @@ Future<void> showFightEffectPopin(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                                color: color0, fontWeight: FontWeight.w700)),
-                        Text(subtitle,
-                            style: theme.textTheme.labelSmall
-                                ?.copyWith(color: const Color(0xFF9A94A8))),
+                        Text(
+                          title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: color0,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: const Color(0xFF9A94A8),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -597,15 +623,22 @@ Future<void> showFightEffectPopin(
               // A body taller than the screen scrolls (very large text).
               Flexible(
                 child: SingleChildScrollView(
-                  child: Text(body,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFFE8E2D2), height: 1.35)),
+                  child: Text(
+                    body,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFFE8E2D2),
+                      height: 1.35,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
-              Text(closeHint,
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: const Color(0xFF9A94A8))),
+              Text(
+                closeHint,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: const Color(0xFF9A94A8),
+                ),
+              ),
             ],
           ),
         ),
@@ -625,8 +658,11 @@ Future<void> showFightEffectPopin(
 /// frame on the kit's dark centre (consistency PR 6), elsewhere the rounded
 /// card edged in [side]. Its size, place and pace stay the same.
 class _FightPopinCard extends StatelessWidget {
-  const _FightPopinCard(
-      {required this.look, required this.side, required this.child});
+  const _FightPopinCard({
+    required this.look,
+    required this.side,
+    required this.child,
+  });
 
   final InkPopupLook? look;
   final Color side;
@@ -641,17 +677,17 @@ class _FightPopinCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        key: const Key('fight_effect_popin'),
-        color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
-        elevation: look == null ? 10 : 0,
-        shape: look == null
-            ? RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-                side: BorderSide(color: side),
-              )
-            : InkPopupBorder.tooltip(pixel: look!.pixel),
-        child: child,
-      );
+    key: const Key('fight_effect_popin'),
+    color: look == null ? const Color(0xFF241F2B) : inkPopupFill,
+    elevation: look == null ? 10 : 0,
+    shape: look == null
+        ? RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: side),
+          )
+        : InkPopupBorder.tooltip(pixel: look!.pixel),
+    child: child,
+  );
 }
 
 /// Where a fight pop-in [width] wide stands for the icon at [anchor]: under
@@ -659,8 +695,11 @@ class _FightPopinCard extends StatelessWidget {
 /// inside the screen on the side with more room. [margin] is kept from the
 /// screen's edges and [gap] from the icon.
 class FightPopinPlacement extends SingleChildLayoutDelegate {
-  FightPopinPlacement(
-      {required this.anchor, required this.left, required this.width});
+  FightPopinPlacement({
+    required this.anchor,
+    required this.left,
+    required this.width,
+  });
 
   final Rect anchor;
   final double left;
@@ -672,9 +711,10 @@ class FightPopinPlacement extends SingleChildLayoutDelegate {
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
       BoxConstraints(
-          minWidth: width,
-          maxWidth: width,
-          maxHeight: math.max(0, constraints.maxHeight - 2 * margin));
+        minWidth: width,
+        maxWidth: width,
+        maxHeight: math.max(0, constraints.maxHeight - 2 * margin),
+      );
 
   @override
   Offset getPositionForChild(Size size, Size childSize) {
@@ -690,7 +730,9 @@ class FightPopinPlacement extends SingleChildLayoutDelegate {
       final roomBelow = size.height - anchor.bottom;
       final wanted = roomBelow >= anchor.top ? below : above;
       top = wanted.clamp(
-          margin, math.max(margin, size.height - margin - childSize.height));
+        margin,
+        math.max(margin, size.height - margin - childSize.height),
+      );
     }
     return Offset(left, top);
   }
@@ -757,9 +799,13 @@ Future<void> showFightEffectsPopin(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                        color: Colors.white, fontWeight: FontWeight.w700)),
+                Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(
@@ -771,24 +817,29 @@ Future<void> showFightEffectsPopin(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               FightEffectChip(
-                                  effect: e.effect,
-                                  label: e.title,
-                                  badge: e.badge,
-                                  size: 30),
+                                effect: e.effect,
+                                label: e.title,
+                                badge: e.badge,
+                                size: 30,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(e.title,
-                                        style: theme.textTheme.bodyMedium
-                                            ?.copyWith(
-                                                color: ink,
-                                                fontWeight: FontWeight.w700)),
-                                    Text(e.body,
-                                        style: theme.textTheme.bodySmall
-                                            ?.copyWith(
-                                                color: ink, height: 1.3)),
+                                    Text(
+                                      e.title,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: ink,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                    Text(
+                                      e.body,
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(color: ink, height: 1.3),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -800,8 +851,10 @@ Future<void> showFightEffectsPopin(
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(closeHint,
-                    style: theme.textTheme.labelSmall?.copyWith(color: muted)),
+                Text(
+                  closeHint,
+                  style: theme.textTheme.labelSmall?.copyWith(color: muted),
+                ),
               ],
             ),
           ),

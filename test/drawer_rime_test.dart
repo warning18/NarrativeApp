@@ -10,9 +10,12 @@ import 'package:narrative_data_app/combat/spells.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
 
 List<StatusEffect> _chill(int n) => [
-      StatusEffect(
-          type: StatusEffectType.chill, remainingTurns: 1 << 20, magnitude: n),
-    ];
+  StatusEffect(
+    type: StatusEffectType.chill,
+    remainingTurns: 1 << 20,
+    magnitude: n,
+  ),
+];
 
 void main() {
   tearDown(() {
@@ -38,8 +41,9 @@ void main() {
   test('a boss\'s Chill falls even in a Rime fight', () {
     rimeChillHoldsOverride = true;
     expect(
-        stacksOf(rimeDecay(_chill(3), resists: true), StatusEffectType.chill),
-        2);
+      stacksOf(rimeDecay(_chill(3), resists: true), StatusEffectType.chill),
+      2,
+    );
   });
 
   test('Rime plays only for a Drawer, and only when on', () {
@@ -79,8 +83,12 @@ void main() {
   });
 
   test('the Drawer\'s Chill freezes at 3, never a foe frozen last round', () {
-    final frozen =
-        rimeChill(_chill(1), 2, resists: false, frozenLastRound: false);
+    final frozen = rimeChill(
+      _chill(1),
+      2,
+      resists: false,
+      frozenLastRound: false,
+    );
     expect(isFrozen(frozen.effects), isTrue);
     final held = rimeChill(_chill(1), 2, resists: false, frozenLastRound: true);
     expect(isFrozen(held.effects), isFalse);
@@ -91,11 +99,12 @@ void main() {
   test('a foe noted Frozen is "frozen last round" the round after', () {
     final foe = Object();
     rimeNoteFrozen<Object>(
-        [foe],
-        (_) => const [
-              StatusEffect(type: StatusEffectType.frozen, remainingTurns: 1)
-            ],
-        4);
+      [foe],
+      (_) => const [
+        StatusEffect(type: StatusEffectType.frozen, remainingTurns: 1),
+      ],
+      4,
+    );
     expect(rimeFrozenLastRound(foe, 5), isTrue);
     expect(rimeFrozenLastRound(foe, 6), isFalse);
   });
@@ -107,26 +116,30 @@ void main() {
     expect(isFrozen(rimeAfterOwnShatter(const [])), isFalse);
   });
 
-  test('Rime\'s spells: Chill spells lay stacks, none offered to a calling',
-      () {
-    expect(rimeChillSpell(rimeColdSnapId), isTrue);
-    expect(rimeChillSpell(rimeStillAirId), isTrue);
-    expect(rimeChillSpell(rimeIceLanceId), isFalse);
-    for (final spell in rimeSpells.values) {
-      expect(spell.professionId, drawerRimeSpellsOf);
-      expect(spell.manaCost, greaterThanOrEqualTo(1));
-    }
-    expect(rimeStillAir.status?.magnitude, 2);
-    expect(rimeColdSnap.target, SpellTarget.allEnemies);
-  });
+  test(
+    'Rime\'s spells: Chill spells lay stacks, none offered to a calling',
+    () {
+      expect(rimeChillSpell(rimeColdSnapId), isTrue);
+      expect(rimeChillSpell(rimeStillAirId), isTrue);
+      expect(rimeChillSpell(rimeIceLanceId), isFalse);
+      for (final spell in rimeSpells.values) {
+        expect(spell.professionId, drawerRimeSpellsOf);
+        expect(spell.manaCost, greaterThanOrEqualTo(1));
+      }
+      expect(rimeStillAir.status?.magnitude, 2);
+      expect(rimeColdSnap.target, SpellTarget.allEnemies);
+    },
+  );
 
   test('the trial kit follows the Tower floor; whole outside the Tower', () {
     expect(rimeTrialSpellsAt(1), isEmpty);
     expect(rimeTrialSpellsAt(3), [rimeColdSnapId, rimeStillAirId]);
     expect(rimeTrialSpellsAt(0), hasLength(rimeSpells.length));
     expect(rimeTrialKitAt(4), isEmpty);
-    expect(rimeTrialKitAt(12),
-        {DrawerRimeSkill.brittle, DrawerRimeSkill.rimeBite});
+    expect(rimeTrialKitAt(12), {
+      DrawerRimeSkill.brittle,
+      DrawerRimeSkill.rimeBite,
+    });
     expect(rimeTrialKitAt(0), DrawerRimeSkill.values.toSet());
   });
 

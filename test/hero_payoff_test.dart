@@ -24,8 +24,10 @@ void main() {
 
   test('the Inker: the Flurry, both hits sure criticals at a full Edge', () {
     expect(heroPayoffDamage(8, flurry: true, edge: true), 13);
-    expect(heroPayoffDamage(8, flurry: true, edge: true),
-        flurryDamage(criticalDamage(8), criticalDamage(8)));
+    expect(
+      heroPayoffDamage(8, flurry: true, edge: true),
+      flurryDamage(criticalDamage(8), criticalDamage(8)),
+    );
     // Twist the Knife after the two hits.
     expect(heroPayoffDamage(8, flurry: true, edge: true, twist: 2), 15);
     // No Edge: the sure minimum (a critical stays a chance).

@@ -52,7 +52,10 @@ class RollingDie extends StatefulWidget {
 class _RollingDieState extends State<RollingDie>
     with SingleTickerProviderStateMixin {
   late final AnimationController _roll = AnimationController(
-      vsync: this, duration: dieRollDuration(widget.faceCount), value: 1);
+    vsync: this,
+    duration: dieRollDuration(widget.faceCount),
+    value: 1,
+  );
 
   /// The turn a drag gave the die (about the screen's x and y), kept until
   /// another face is picked: the die rolls to that face afresh.
@@ -90,16 +93,18 @@ class _RollingDieState extends State<RollingDie>
       for (var i = 0; i < n; i++)
         DieCubeFace(
           color: color,
-          glyph: widget.glyphOf?.call((widget.face + i) % n) ??
-              Text('${(widget.face + i) % n + 1}',
-                  style: TextStyle(
-                      fontSize: widget.size * 0.3,
-                      fontWeight: FontWeight.w800,
-                      height: 1,
-                      color: Colors.white,
-                      shadows: const [
-                        Shadow(blurRadius: 3, color: Colors.black)
-                      ])),
+          glyph:
+              widget.glyphOf?.call((widget.face + i) % n) ??
+              Text(
+                '${(widget.face + i) % n + 1}',
+                style: TextStyle(
+                  fontSize: widget.size * 0.3,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                  color: Colors.white,
+                  shadows: const [Shadow(blurRadius: 3, color: Colors.black)],
+                ),
+              ),
         ),
     ];
   }

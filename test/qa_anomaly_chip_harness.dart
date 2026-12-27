@@ -22,6 +22,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -29,8 +30,9 @@ Future<void> _settle(WidgetTester tester) =>
     settleRounds(tester, rounds: 2, realMs: 20);
 
 void anomalyChipTest(AppLanguage language) {
-  testWidgets('every anomaly chip fits a 360 px fight (${language.name})',
-      (tester) async {
+  testWidgets('every anomaly chip fits a 360 px fight (${language.name})', (
+    tester,
+  ) async {
     mockTts();
     // Only the chip's own overflow counts here: a 360 px window with the
     // test font has other tight rows that are not this test's business.
@@ -57,45 +59,58 @@ void anomalyChipTest(AppLanguage language) {
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+            }),
+          ),
+    );
     final thug = {
       ...(jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>)['slum_thug'] as Map<String, dynamic>,
+              as Map<String, dynamic>)['slum_thug']
+          as Map<String, dynamic>,
       'maxHealth': 900,
     };
 
     expect(fieldAnomalies.length, greaterThan(20));
     final overflows = <String>[];
     {
-      await tester.runAsync(() =>
-          container.read(appLanguageProvider.notifier).setLanguage(language));
+      await tester.runAsync(
+        () =>
+            container.read(appLanguageProvider.notifier).setLanguage(language),
+      );
       for (final anomaly in fieldAnomalies) {
-        final navigator =
-            tester.state<NavigatorState>(find.byType(Navigator).first);
+        final navigator = tester.state<NavigatorState>(
+          find.byType(Navigator).first,
+        );
         // Active from round 1: the chip carries the longest suffix.
-        navigator.push(MaterialPageRoute<bool>(
+        navigator.push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                  enemyId: 'slum_thug',
-                  enemy: thug,
-                  modifiers: EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay,
-                    forcedAnomaly: FieldAnomalyPlan(
-                        anomaly: anomaly,
-                        side: AnomalySide.both,
-                        onset: 1,
-                        rounds: 3),
-                  ),
-                )));
+              enemyId: 'slum_thug',
+              enemy: thug,
+              modifiers: EncounterModifiers(
+                forcedCondition: BattlefieldCondition.highGround,
+                forcedGoal: FightGoal.slay,
+                forcedAnomaly: FieldAnomalyPlan(
+                  anomaly: anomaly,
+                  side: AnomalySide.both,
+                  onset: 1,
+                  rounds: 3,
+                ),
+              ),
+            ),
+          ),
+        );
         await _settle(tester);
         final enter = find.text(trFor(language, 'enter_battle_button'));
         await tester.ensureVisible(enter);

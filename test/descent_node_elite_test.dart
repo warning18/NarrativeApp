@@ -44,7 +44,11 @@ void main() {
     var fights = 0, eliteFights = 0, checked = 0;
     for (var seed = 1; seed <= 30; seed++) {
       var run = descentStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       for (var guard = 0; guard < 400 && !run.isOver; guard++) {
         if (descentNeedsRoute(run)) {
           final ways = descentWaysOf(run);
@@ -54,9 +58,11 @@ void main() {
         if (run.status == TowerStatus.climbing) {
           final node = descentNodeOf(run)!;
           final floor = descentFloorOf(run, data);
-          expect(descentNodeIsElite(run, node, data),
-              floor.elite || floor.elitePack,
-              reason: 'seed $seed depth ${node.depth} ${node.kind.name}');
+          expect(
+            descentNodeIsElite(run, node, data),
+            floor.elite || floor.elitePack,
+            reason: 'seed $seed depth ${node.depth} ${node.kind.name}',
+          );
           checked++;
           if (node.kind == DescentNodeKind.fight) {
             fights++;
@@ -67,9 +73,14 @@ void main() {
           run = run.atPouchStep
               ? towerBotOpenPouch(run, data)
               : towerBotGear(
-                  towerPick(run, data, run.offer.isEmpty ? null : 0,
-                      hero: towerHeroOf(run, data)),
-                  data);
+                  towerPick(
+                    run,
+                    data,
+                    run.offer.isEmpty ? null : 0,
+                    hero: towerHeroOf(run, data),
+                  ),
+                  data,
+                );
         } else {
           break;
         }
@@ -84,13 +95,18 @@ void main() {
     var fights = 0, elites = 0, lone = 0, loneElites = 0;
     for (var seed = 1; seed <= 60; seed++) {
       final start = descentStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
       final hero = towerHeroOf(start, data);
       for (final node in descentMapOfRun(start).nodes.values) {
         if (node.kind != DescentNodeKind.fight || node.depth == 1) continue;
         final run = start.copyWith(
-            floor: node.depth,
-            path: [for (var d = 1; d < node.depth; d++) '', node.id]);
+          floor: node.depth,
+          path: [for (var d = 1; d < node.depth; d++) '', node.id],
+        );
         final floor = descentFloorOf(run, data);
         final told = descentNodeIsElite(run, node, data);
         expect(floor.eliteTold, isTrue);
@@ -98,7 +114,8 @@ void main() {
         fights++;
         if (told) elites++;
         // What the fight's own chance settles: a lone foe, nothing forced.
-        final standIn = floor.enemyIds.length == 1 &&
+        final standIn =
+            floor.enemyIds.length == 1 &&
             floor.affixes.isEmpty &&
             isRandomDrawEnemy(floor.enemyIds.first);
         if (standIn) {
@@ -108,24 +125,28 @@ void main() {
         if (seed > 6) continue;
         bool? played;
         towerBotFight(
-            run: run,
-            floor: floor,
-            hero: hero.copy(),
-            data: data,
-            random: _EveryChance(),
-            onRolled: (elite, _) => played = elite);
+          run: run,
+          floor: floor,
+          hero: hero.copy(),
+          data: data,
+          random: _EveryChance(),
+          onRolled: (elite, _) => played = elite,
+        );
         expect(played, told, reason: 'seed $seed, depth ${node.depth}');
       }
     }
     expect(fights, greaterThan(500));
     expect(elites, greaterThan(0));
     // The stand-in's Elite or the fight's own chance, one after the other.
-    expect(loneElites / lone,
-        inInclusiveRange(eliteChance, 1 - pow(1 - eliteChance, 2) + .06));
+    expect(
+      loneElites / lone,
+      inInclusiveRange(eliteChance, 1 - pow(1 - eliteChance, 2) + .06),
+    );
   });
 
-  testWidgets('the fight screen rolls no Elite once it is told',
-      (tester) async {
+  testWidgets('the fight screen rolls no Elite once it is told', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(384, 832));
@@ -138,15 +159,20 @@ void main() {
           .rolled
           .listen((e) => elite = e.elite);
       addTearDown(heard.cancel);
-      await tester.pumpWidget(UncontrolledProviderScope(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
           key: UniqueKey(),
           container: container,
           child: MaterialApp(
-              home: FightScreen(
-                  enemyId: 'descent_jaguar',
-                  enemy: data.enemies['descent_jaguar'] as Map<String, dynamic>,
-                  modifiers: EncounterModifiers(tower: true, eliteTold: told),
-                  random: _EveryChance()))));
+            home: FightScreen(
+              enemyId: 'descent_jaguar',
+              enemy: data.enemies['descent_jaguar'] as Map<String, dynamic>,
+              modifiers: EncounterModifiers(tower: true, eliteTold: told),
+              random: _EveryChance(),
+            ),
+          ),
+        ),
+      );
       await settleRounds(tester, rounds: 6, realMs: 40);
       expect(elite, !told, reason: 'told $told');
       await tester.pumpWidget(const SizedBox());

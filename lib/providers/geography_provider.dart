@@ -16,7 +16,9 @@ final geographyProvider = Provider<Geography>((ref) {
   final biomes = ref.watch(gameDbProvider(biomesSchema));
   if (places.isLoading || biomes.isLoading) return Geography.empty;
   return Geography.parse(
-      geography: places.value ?? const {}, biomes: biomes.value ?? const {});
+    geography: places.value ?? const {},
+    biomes: biomes.value ?? const {},
+  );
 });
 
 /// The geography once both files have loaded (or failed to): for code that
@@ -25,9 +27,11 @@ final geographyProvider = Provider<Geography>((ref) {
 Future<Geography> loadGeography(WidgetRef ref) async {
   final ready = ref.read(geographyProvider);
   if (!ready.isEmpty) return ready;
-  final places =
-      await ref.read(gameDbProvider(geographySchema).notifier).whenLoaded();
-  final biomes =
-      await ref.read(gameDbProvider(biomesSchema).notifier).whenLoaded();
+  final places = await ref
+      .read(gameDbProvider(geographySchema).notifier)
+      .whenLoaded();
+  final biomes = await ref
+      .read(gameDbProvider(biomesSchema).notifier)
+      .whenLoaded();
   return Geography.parse(geography: places, biomes: biomes);
 }

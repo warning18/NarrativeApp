@@ -35,7 +35,10 @@ String formatPlaceholderNumber(num value, AppLanguage language) {
 /// [text] with each placeholder [values] knows replaced by its number
 /// (see [formatPlaceholderNumber]); unknown ones stay as written.
 String resolvePlaceholders(
-    String text, Map<String, num> values, AppLanguage language) {
+  String text,
+  Map<String, num> values,
+  AppLanguage language,
+) {
   if (!text.contains('{')) return text;
   return text.replaceAllMapped(_placeholderPattern, (match) {
     final value = values[match.group(1)!];
@@ -48,9 +51,9 @@ String resolvePlaceholders(
 /// The placeholders of [text] that [values] can't fill (for the content
 /// test, and for the data editor to warn).
 List<String> unresolvedPlaceholders(String text, Map<String, num> values) => [
-      for (final match in _placeholderPattern.allMatches(text))
-        if (!values.containsKey(match.group(1))) match.group(0)!,
-    ];
+  for (final match in _placeholderPattern.allMatches(text))
+    if (!values.containsKey(match.group(1))) match.group(0)!,
+];
 
 /// A share written as a fraction (0.5) shown as a percent (50).
 num percentOfShare(num share) {
@@ -92,9 +95,8 @@ const Map<String, String> _skillPercentPlaceholderFields = {
 /// The numbers a skills.json record's description may name (see
 /// [_skillPlaceholderFields]).
 Map<String, num> skillPlaceholderValues(Map<String, dynamic> skill) => {
-      for (final MapEntry(:key, :value) in _skillPlaceholderFields.entries)
-        if (skill[value] case final num number) key: number,
-      for (final MapEntry(:key, :value)
-          in _skillPercentPlaceholderFields.entries)
-        if (skill[value] case final num number) key: percentOfShare(number),
-    };
+  for (final MapEntry(:key, :value) in _skillPlaceholderFields.entries)
+    if (skill[value] case final num number) key: number,
+  for (final MapEntry(:key, :value) in _skillPercentPlaceholderFields.entries)
+    if (skill[value] case final num number) key: percentOfShare(number),
+};

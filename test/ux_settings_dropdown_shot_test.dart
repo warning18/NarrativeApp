@@ -19,8 +19,9 @@ import 'support/mocks.dart';
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
-  testWidgets('settings dropdown, French 1.3x', skip: shots == null,
-      (tester) async {
+  testWidgets('settings dropdown, French 1.3x', skip: shots == null, (
+    tester,
+  ) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -29,22 +30,35 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = 1.3;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final key = GlobalKey();
-      await tester.pumpWidget(RepaintBoundary(
-          key: key, child: const ProviderScope(child: MyApp())));
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: const ProviderScope(child: MyApp()),
+        ),
+      );
       await settleApp(tester);
       await tester.tap(find.byKey(const Key('menu_edit_mode')));
       await settleApp(tester);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.fr));
-      tester.state<NavigatorState>(find.byType(Navigator).first).push(
-          MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.fr),
+      );
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+          );
       await settleApp(tester);
-      final dropdown = find.byWidgetPredicate((w) =>
-          w.runtimeType.toString().startsWith('DropdownButtonFormField'));
-      await tester.scrollUntilVisible(dropdown, 300,
-          scrollable: find.byType(Scrollable).first);
+      final dropdown = find.byWidgetPredicate(
+        (w) => w.runtimeType.toString().startsWith('DropdownButtonFormField'),
+      );
+      await tester.scrollUntilVisible(
+        dropdown,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await settleApp(tester);
       expect(tester.takeException(), isNull);
       await tester.runAsync(() async {

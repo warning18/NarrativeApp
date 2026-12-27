@@ -47,8 +47,12 @@ void main() {
 
   test('taken by force or given to the Shroud: the hunt turns fierce', () {
     for (final flag in dominionFiercerFlags) {
-      final fierce = updateNemesis(PoliticsState.storyStart, data,
-          chapter: 5, flags: [flag]);
+      final fierce = updateNemesis(
+        PoliticsState.storyStart,
+        data,
+        chapter: 5,
+        flags: [flag],
+      );
       expect(fierce.nemesis, 'dominion', reason: flag);
       expect(fierce.isStoryNemesis, isFalse, reason: flag);
       expect(rivalHunts(fierce, data), {'dominion': rivalHunterChanceHunted});
@@ -56,22 +60,27 @@ void main() {
     // Keld comes sooner.
     final politics = PoliticsState.empty.copyWith(nemesis: 'dominion');
     int met(List<String> flags) => [
-          for (var i = 0; i < 400; i++)
-            maybeChampionRoad(
-                politics: politics,
-                activeQuestIds: const ['q_nemesis_dominion'],
-                enemies: enemies,
-                chapter: 5,
-                random: Random(i),
-                flags: [trailFlagOf('dominion'), ...flags])
-        ].nonNulls.length;
+      for (var i = 0; i < 400; i++)
+        maybeChampionRoad(
+          politics: politics,
+          activeQuestIds: const ['q_nemesis_dominion'],
+          enemies: enemies,
+          chapter: 5,
+          random: Random(i),
+          flags: [trailFlagOf('dominion'), ...flags],
+        ),
+    ].nonNulls.length;
     expect(met(const []), inInclusiveRange(100, 180));
     expect(met(const ['lysa_rescued_force']), inInclusiveRange(200, 280));
   });
 
   test('sworn to the Lantern for her: the hunt is over', () {
-    final sworn = updateNemesis(PoliticsState.storyStart, data,
-        chapter: 5, flags: const ['lysa_sworn_for']);
+    final sworn = updateNemesis(
+      PoliticsState.storyStart,
+      data,
+      chapter: 5,
+      flags: const ['lysa_sworn_for'],
+    );
     expect(sworn.nemesis, '');
     expect(sworn.news.last.eventId, 'nemesis_end:dominion');
   });

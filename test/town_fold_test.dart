@@ -12,12 +12,15 @@ import 'package:narrative_data_app/providers/aftermath_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_player_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(
-      of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+    of: find.byType(AlertDialog),
+    matching: find.byType(FilledButton),
+  );
   while (button.evaluate().isNotEmpty) {
     await tester.tap(button.first, warnIfMissed: false);
     await settleApp(tester);
@@ -27,8 +30,9 @@ Future<void> _closeDialogs(WidgetTester tester) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a town scene folds once read and unfolds for new text',
-      (tester) async {
+  testWidgets('a town scene folds once read and unfolds for new text', (
+    tester,
+  ) async {
     mockTts();
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -39,18 +43,23 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     final play = container.read(storyPlayProvider.notifier);
     // Saltmouth's two locked districts open, so the bazaar's way is not
     // greyed (v1.616): this test is about the scene's fold, not the locks.
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'completedQuestIds': ['q_ch2_terns_toll', 'q_ch2_informants_tip'],
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'completedQuestIds': ['q_ch2_terns_toll', 'q_ch2_informants_tip'],
+            }),
+          ),
+    );
     await settleApp(tester);
     final scene = find.textContaining('self-satisfied ranks');
     final unfold = find.text('Read the scene again');
@@ -81,13 +90,18 @@ void main() {
     expect(card, findsOneWidget);
     expect(bazaar, findsOneWidget);
     expect(
-        container.read(playerSessionProvider).readSceneKeys,
-        contains(sceneReadKey(
-            '2015',
-            composeNarration(
-                container.read(storyDataProvider).value!.nodes['2015']!,
-                container.read(playerSessionProvider),
-                french: false))));
+      container.read(playerSessionProvider).readSceneKeys,
+      contains(
+        sceneReadKey(
+          '2015',
+          composeNarration(
+            container.read(storyDataProvider).value!.nodes['2015']!,
+            container.read(playerSessionProvider),
+            french: false,
+          ),
+        ),
+      ),
+    );
 
     // One tab at a time: the townsfolk, without the shops.
     await tester.ensureVisible(find.byKey(const Key('hub_tab_people')));

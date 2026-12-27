@@ -20,10 +20,15 @@ import 'support/tower_foes_turn.dart';
 
 /// Plays one hand and returns (Confirm -> Roll lit in ms, the health lines,
 /// whether Roll took a press made right as it lit).
-Future<(int, List<String>, bool)> _turn(WidgetTester tester,
-    {required String? tapKey}) async {
-  final fight =
-      await openFoesFight(tester, floor: foesPlainFloor, ambush: false);
+Future<(int, List<String>, bool)> _turn(
+  WidgetTester tester, {
+  required String? tapKey,
+}) async {
+  final fight = await openFoesFight(
+    tester,
+    floor: foesPlainFloor,
+    ambush: false,
+  );
   await fight.stepUntil((l) => !l.foesTurn && l.rollEnabled, 'Roll');
   await tester.tap(fight.rollButton.first);
   await tester.pump();
@@ -75,39 +80,46 @@ void main() {
   });
 
   testWidgets(
-      'a tap hurries the foes\' turn; the same blows; never a carried press',
-      (tester) async {
-    final calm = await _turn(tester, tapKey: null);
-    final board = await _turn(tester, tapKey: 'board');
-    final grey = await _turn(tester, tapKey: 'fight_grey_row');
-    final report = 'untouched ${calm.$1} ms, board taps ${board.$1} ms, '
-        'grey row taps ${grey.$1} ms';
-    expect(calm.$1, greaterThan(10000), reason: report);
-    expect(board.$1, lessThan(5000), reason: report);
-    expect(grey.$1, lessThan(5000), reason: report);
-    expect(board.$2, calm.$2, reason: 'the same blows: $report');
-    expect(grey.$2, calm.$2, reason: 'the same blows: $report');
-    expect(board.$3, isFalse, reason: 'a press right after a tap is ignored');
-    expect(grey.$3, isFalse, reason: 'a press right after a tap is ignored');
-  }, timeout: const Timeout(Duration(minutes: 4)));
+    'a tap hurries the foes\' turn; the same blows; never a carried press',
+    (tester) async {
+      final calm = await _turn(tester, tapKey: null);
+      final board = await _turn(tester, tapKey: 'board');
+      final grey = await _turn(tester, tapKey: 'fight_grey_row');
+      final report =
+          'untouched ${calm.$1} ms, board taps ${board.$1} ms, '
+          'grey row taps ${grey.$1} ms';
+      expect(calm.$1, greaterThan(10000), reason: report);
+      expect(board.$1, lessThan(5000), reason: report);
+      expect(grey.$1, lessThan(5000), reason: report);
+      expect(board.$2, calm.$2, reason: 'the same blows: $report');
+      expect(grey.$2, calm.$2, reason: 'the same blows: $report');
+      expect(board.$3, isFalse, reason: 'a press right after a tap is ignored');
+      expect(grey.$3, isFalse, reason: 'a press right after a tap is ignored');
+    },
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
 
   testWidgets(
-      'untouched, the first foe starts while the party\'s words finish: '
-      'sooner, the same blows', (tester) async {
-    // The words still play in full (nothing clears them); only the wait for
-    // them before the first foe goes. Two rounds, so one has effect words.
-    Future<(int, List<String>)> twoTurns() async {
-      final a = await _turn(tester, tapKey: null);
-      return (a.$1, a.$2);
-    }
+    'untouched, the first foe starts while the party\'s words finish: '
+    'sooner, the same blows',
+    (tester) async {
+      // The words still play in full (nothing clears them); only the wait for
+      // them before the first foe goes. Two rounds, so one has effect words.
+      Future<(int, List<String>)> twoTurns() async {
+        final a = await _turn(tester, tapKey: null);
+        return (a.$1, a.$2);
+      }
 
-    towerWordsOverlapFoe = false;
-    final before = await twoTurns();
-    towerWordsOverlapFoe = true;
-    final after = await twoTurns();
-    final report = 'waiting for the words ${before.$1} ms, overlapping '
-        '${after.$1} ms';
-    expect(after.$1, lessThanOrEqualTo(before.$1), reason: report);
-    expect(after.$2, before.$2, reason: 'the same blows: $report');
-  }, timeout: const Timeout(Duration(minutes: 3)));
+      towerWordsOverlapFoe = false;
+      final before = await twoTurns();
+      towerWordsOverlapFoe = true;
+      final after = await twoTurns();
+      final report =
+          'waiting for the words ${before.$1} ms, overlapping '
+          '${after.$1} ms';
+      expect(after.$1, lessThanOrEqualTo(before.$1), reason: report);
+      expect(after.$2, before.$2, reason: 'the same blows: $report');
+    },
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
 }

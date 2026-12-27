@@ -52,44 +52,51 @@ void main() {
   final companions = table('companions').keys.take(4).toList();
 
   PlayerSession save() => PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'level': 12,
-        'gold': 4825,
-        'ownedDiceIds': ['starter_die'],
-        'equippedDiceId': 'starter_die',
-        'recruitedAllies': [
-          for (final id in companions) {'companionId': id},
-        ],
-        'activeAllyIds': companions.take(2).toList(),
-      });
+    'raceId': 'human',
+    'professionId': 'warrior',
+    'level': 12,
+    'gold': 4825,
+    'ownedDiceIds': ['starter_die'],
+    'equippedDiceId': 'starter_die',
+    'recruitedAllies': [
+      for (final id in companions) {'companionId': id},
+    ],
+    'activeAllyIds': companions.take(2).toList(),
+  });
 
   SmokeCase screen(String name, Widget w) =>
       SmokeCase(name, w, session: save(), prepare: _load, bare: true);
 
-  testWidgets('journey, camp with a pack, bounty board, expedition, voyage',
-      (tester) async {
+  testWidgets('journey, camp with a pack, bounty board, expedition, voyage', (
+    tester,
+  ) async {
     await runSmoke(
       tester,
       [
         screen('journey', const JourneyScreen()),
         screen('camp_pack', const CampScreen()),
-        screen('bounty_board',
-            const Scaffold(body: SafeArea(child: BountyBoard()))),
+        screen(
+          'bounty_board',
+          const Scaffold(body: SafeArea(child: BountyBoard())),
+        ),
         for (final id in zones.keys.take(3))
           screen(
-              'expedition_$id',
-              ExpeditionScreen(
-                  zoneId: id,
-                  zone: zones[id] as Map<String, dynamic>,
-                  random: Random(3))),
+            'expedition_$id',
+            ExpeditionScreen(
+              zoneId: id,
+              zone: zones[id] as Map<String, dynamic>,
+              random: Random(3),
+            ),
+          ),
         screen(
-            'voyage',
-            VoyageScreen(
-                fromPortId: 'port_ashen_landing',
-                toPortId: 'port_smugglers_wharf',
-                toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-                debugRandom: Random(1))),
+          'voyage',
+          VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            debugRandom: Random(1),
+          ),
+        ),
       ],
       sizes: const [Size(360, 740), Size(320, 568)],
     );

@@ -43,12 +43,20 @@ void main() {
         expect(items.containsKey(id), isTrue, reason: '${e.key}: $id');
         // Potions and salves may sit on several shelves; gear on one.
         final type = (items[id] as Map<String, dynamic>)['itemType'];
-        if (const {'Potion', 'Charm', 'Tome', 'Material', 'Scroll'}
-            .contains(type)) {
+        if (const {
+          'Potion',
+          'Charm',
+          'Tome',
+          'Material',
+          'Scroll',
+        }.contains(type)) {
           continue;
         }
-        expect(seen.containsKey(id), isFalse,
-            reason: '$id at ${e.key} and ${seen[id]}');
+        expect(
+          seen.containsKey(id),
+          isFalse,
+          reason: '$id at ${e.key} and ${seen[id]}',
+        );
         seen[id] = e.key;
       }
     }
@@ -75,21 +83,33 @@ void main() {
   test('the keeper speaks by standing', () {
     final forge = shops['weaponsmith_forge'] as Map<String, dynamic>;
     expect(shopKeeperName(forge, AppLanguage.en), 'Orrin Vell');
-    expect(shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.known),
-        startsWith('Steel for honest coin'));
-    expect(shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.wary),
-        contains('hasn’t chosen you'));
-    expect(shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.hostile),
-        contains('hasn’t chosen you'));
-    expect(shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.trusted),
-        contains('fifteen off'));
+    expect(
+      shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.known),
+      startsWith('Steel for honest coin'),
+    );
+    expect(
+      shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.wary),
+      contains('hasn’t chosen you'),
+    );
+    expect(
+      shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.hostile),
+      contains('hasn’t chosen you'),
+    );
+    expect(
+      shopKeeperLine(forge, AppLanguage.en, tier: StandingTier.trusted),
+      contains('fifteen off'),
+    );
     // In « vous », like every French line in the game (v1.201.2).
-    expect(shopKeeperLine(forge, AppLanguage.fr, tier: StandingTier.sworn),
-        contains('Nommez la lame'));
+    expect(
+      shopKeeperLine(forge, AppLanguage.fr, tier: StandingTier.sworn),
+      contains('Nommez la lame'),
+    );
     // A free trader has one line for everyone.
     final bazaar = shops['arcane_bazaar'] as Map<String, dynamic>;
-    expect(shopKeeperLine(bazaar, AppLanguage.en, tier: null),
-        shopKeeperLine(bazaar, AppLanguage.en, tier: StandingTier.sworn));
+    expect(
+      shopKeeperLine(bazaar, AppLanguage.en, tier: null),
+      shopKeeperLine(bazaar, AppLanguage.en, tier: StandingTier.sworn),
+    );
     // Every shop has a keeper, a line, and (but the free traders) a clan.
     for (final e in shops.entries) {
       final shop = e.value as Map<String, dynamic>;

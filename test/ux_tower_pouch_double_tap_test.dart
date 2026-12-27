@@ -35,13 +35,18 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -54,13 +59,17 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     await settle();
@@ -69,11 +78,15 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 450)));
+      () => Future<void>.delayed(const Duration(milliseconds: 450)),
+    );
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await settle(6);
-    expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
-        reason: 'two taps far apart are two single taps');
+    expect(
+      find.byKey(const Key('tower_pouch_step')),
+      findsOneWidget,
+      reason: 'two taps far apart are two single taps',
+    );
     // Two taps close together open it.
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await tester.pump(const Duration(milliseconds: 60));

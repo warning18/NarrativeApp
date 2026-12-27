@@ -18,8 +18,11 @@ import 'support/tower_screens_152.dart';
 /// health in three digits.
 TowerRun _rest() {
   for (var seed = 1; seed < 200; seed++) {
-    final r = climb152(seed, events: 0, rules: 2)
-        .copyWith(floor: 28, status: TowerStatus.choosing, offer: const []);
+    final r = climb152(
+      seed,
+      events: 0,
+      rules: 2,
+    ).copyWith(floor: 28, status: TowerStatus.choosing, offer: const []);
     final above = towerPick(r, data152, null);
     if (!towerBonfireFloor(r, data152) ||
         r.checkPending ||
@@ -40,8 +43,9 @@ TowerRun _rest() {
 void main() {
   setUpAll(loadAppFonts);
   // One test for both widths (a second test in a file leaks the first's).
-  testWidgets('by the fire the tabs fold behind the bag, which opens them',
-      (tester) async {
+  testWidgets('by the fire the tabs fold behind the bag, which opens them', (
+    tester,
+  ) async {
     towerBonfireOn = true;
     addTearDown(() => towerBonfireOn = false);
     final run = _rest();
@@ -66,8 +70,11 @@ void main() {
       ];
       expect(tabs, hasLength(4));
       for (final t in tabs) {
-        expect(t.left >= 0 && t.right <= width, isTrue,
-            reason: 'tab $t inside $width');
+        expect(
+          t.left >= 0 && t.right <= width,
+          isTrue,
+          reason: 'tab $t inside $width',
+        );
       }
     }
   });

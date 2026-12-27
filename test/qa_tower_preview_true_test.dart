@@ -35,22 +35,23 @@ TowerRun? _at(String calling, int seed, int floor) {
   TowerRun? found;
   try {
     playTowerRun(
-        seed: seed,
-        data: data152,
-        professionId: calling,
-        progress: towerAllUnlocked,
-        onTable: (run, i) {
-          final next = towerBotGear(towerPick(run, data152, i), data152);
-          // A landing with nothing to choose first: its fight is next.
-          if (next.floor < floor ||
-              next.status != TowerStatus.climbing ||
-              next.pendingGear != null ||
-              towerLandingStepOf(next, data152) != TowerLandingStep.fight) {
-            return;
-          }
-          found = next;
-          throw _Reached();
-        });
+      seed: seed,
+      data: data152,
+      professionId: calling,
+      progress: towerAllUnlocked,
+      onTable: (run, i) {
+        final next = towerBotGear(towerPick(run, data152, i), data152);
+        // A landing with nothing to choose first: its fight is next.
+        if (next.floor < floor ||
+            next.status != TowerStatus.climbing ||
+            next.pendingGear != null ||
+            towerLandingStepOf(next, data152) != TowerLandingStep.fight) {
+          return;
+        }
+        found = next;
+        throw _Reached();
+      },
+    );
   } on _Reached {
     // The rest of the climb is not played.
   }
@@ -62,8 +63,9 @@ Finder? _ready(WidgetTester tester, String label) {
   final text = find.text(label).hitTestable();
   if (text.evaluate().isEmpty) return null;
   final button = find.ancestor(
-      of: text.first,
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: text.first,
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return button.evaluate().isNotEmpty &&
           tester.widget<ButtonStyleButton>(button.first).enabled
       ? text.first
@@ -79,20 +81,32 @@ void main() {
 
   // [climbs]: a calling, the seed of the bot's climb and the floor from which
   // a fight is played ([last] rounds, no reroll).
-  Future<void> play(WidgetTester tester, List<(String, int, int)> climbs,
-      {int last = 3}) async {
+  Future<void> play(
+    WidgetTester tester,
+    List<(String, int, int)> climbs, {
+    int last = 3,
+  }) async {
     var strikes = 0, over = 0;
     final short = <String>[];
     for (final (calling, seed, floor) in climbs) {
       final found = _at(calling, seed, floor);
-      expect(found, isNotNull,
-          reason: 'the $calling of seed $seed no longer reaches floor $floor: '
-              'pick another seed');
+      expect(
+        found,
+        isNotNull,
+        reason:
+            'the $calling of seed $seed no longer reaches floor $floor: '
+            'pick another seed',
+      );
       final run = found!.copyWith(
-          health: towerHeroOf(found, data152).maxHealth, decFixes: true);
+        health: towerHeroOf(found, data152).maxHealth,
+        decFixes: true,
+      );
       final rig = Rig152(tester, '', AppLanguage.en);
-      await rig.boot(runPrefs152(run),
-          size: const Size(412, 900), fightSeed: seed);
+      await rig.boot(
+        runPrefs152(run),
+        size: const Size(412, 900),
+        fightSeed: seed,
+      );
       await rig.openTower();
       await rig.settle(14);
       for (final k in ['tower_event_intro', 'tower_ambush_banner']) {
@@ -113,9 +127,9 @@ void main() {
       final roll = trFor(AppLanguage.en, 'roll_dice_button');
       final own = towerHeroOf(run, data152).maxHealth;
       List<FightBar> foes() => [
-            for (final b in fightBars(tester))
-              if (b.max != own) b,
-          ];
+        for (final b in fightBars(tester))
+          if (b.max != own) b,
+      ];
       var rounds = 0;
       for (var i = 0; i < 260 && rounds < last; i++) {
         if (_ready(tester, confirm) case final button?) {
@@ -141,7 +155,8 @@ void main() {
             strikes++;
             final sure = shown.clamp(0, before[k].current);
             final dealt = before[k].current - least[k];
-            final line = '$calling floor ${run.floor} round $rounds: shown '
+            final line =
+                '$calling floor ${run.floor} round $rounds: shown '
                 '$shown, dealt $dealt, health ${before[k].current}';
             if (dealt < sure) {
               short.add(line);
@@ -155,18 +170,29 @@ void main() {
         }
         await tester.pump(const Duration(milliseconds: 300));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
       }
       await tester.pumpWidget(const SizedBox());
       await rig.settle(2);
     }
-    expect(strikes, greaterThan(climbs.length),
-        reason: 'too few strikes seen: the guard checked almost nothing');
-    expect(short, isEmpty,
-        reason: 'a strike dealt less than its foe\'s bar announced');
-    expect(over, 0,
-        reason: '$over of $strikes strikes dealt more than twice the number '
-            'shown: a weakness is left out of it');
+    expect(
+      strikes,
+      greaterThan(climbs.length),
+      reason: 'too few strikes seen: the guard checked almost nothing',
+    );
+    expect(
+      short,
+      isEmpty,
+      reason: 'a strike dealt less than its foe\'s bar announced',
+    );
+    expect(
+      over,
+      0,
+      reason:
+          '$over of $strikes strikes dealt more than twice the number '
+          'shown: a weakness is left out of it',
+    );
   }
 
   testWidgets('a strike takes at least the damage announced', (tester) async {
@@ -180,15 +206,13 @@ void main() {
   // #1866: the Inker's strike sometimes deals less than shown (39 announced
   // with a full Edge, 25 dealt): the momentum's sure critical was counted on
   // both Flurry hits, and twice with a full Edge.
-  testWidgets('the Inker: a strike takes at least the damage announced',
-      (tester) async {
-    await play(
-        tester,
-        const [
-          ('rogue', 6, 14),
-          ('rogue', 8, 21),
-          ('rogue', 11, 16),
-        ],
-        last: 5);
+  testWidgets('the Inker: a strike takes at least the damage announced', (
+    tester,
+  ) async {
+    await play(tester, const [
+      ('rogue', 6, 14),
+      ('rogue', 8, 21),
+      ('rogue', 11, 16),
+    ], last: 5);
   }, timeout: const Timeout(Duration(minutes: 4)));
 }

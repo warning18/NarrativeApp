@@ -20,8 +20,9 @@ Future<int> _inked(ui.Picture picture, int w, int h) async {
 }
 
 void main() {
-  testWidgets('leaves and petals are not drawn inside a panel\'s box',
-      (tester) async {
+  testWidgets('leaves and petals are not drawn inside a panel\'s box', (
+    tester,
+  ) async {
     await tester.runAsync(() async {
       for (final season in [TowerSeason.spring, TowerSeason.autumn]) {
         await InkSeasonLayer.preload(season);
@@ -32,7 +33,7 @@ void main() {
             'sakura3',
             'blossom',
             's_fresh',
-            's_pair'
+            's_pair',
           ],
           TowerSeason.autumn: [
             'leaf1',
@@ -42,7 +43,7 @@ void main() {
             'a_elm',
             'a_aspen',
             'a_curled',
-            'a_willow'
+            'a_willow',
           ],
         }[season]!;
         final images = {
@@ -52,15 +53,20 @@ void main() {
         Future<int> drawn(List<Rect> behind, double t) async {
           final rec = ui.PictureRecorder();
           final canvas = Canvas(rec);
-          InkSeasonPainter(season, ValueNotifier(t), images,
-              behind: () => behind).paint(canvas, const Size(w * 1.0, h * 1.0));
+          InkSeasonPainter(
+            season,
+            ValueNotifier(t),
+            images,
+            behind: () => behind,
+          ).paint(canvas, const Size(w * 1.0, h * 1.0));
           return _inked(rec.endRecording(), w, h);
         }
 
         final free = await drawn(const [], 30);
         expect(free, greaterThan(200), reason: '${season.name}: they fall');
-        final covered =
-            await drawn([const Rect.fromLTWH(-40, -40, 440, 720)], 30);
+        final covered = await drawn([
+          const Rect.fromLTWH(-40, -40, 440, 720),
+        ], 30);
         expect(covered, 0, reason: '${season.name}: all behind a full panel');
         // A panel over the middle third hides the leaves there only.
         final band = await drawn([const Rect.fromLTWH(0, 200, 360, 240)], 30);

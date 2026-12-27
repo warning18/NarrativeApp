@@ -33,13 +33,23 @@ import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5, int? floor, int events = 0, double width = 412}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  double width = 412,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = towerStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -47,7 +57,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   });
   usePhone(tester, Size(width, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -62,7 +76,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -87,9 +102,7 @@ void main() {
     expect(ids.length, 20);
     // The Green Descent's guardians (2.10.438), the Gardener, its heart, too
     // (2.10.454).
-    ids.addAll({
-      for (final pool in descentGuardians.values) ...pool,
-    });
+    ids.addAll({for (final pool in descentGuardians.values) ...pool});
     expect(ids.length, 25);
     for (final id in ids) {
       expect(bossSouthAsset(id), isNotNull, reason: id);
@@ -103,8 +116,11 @@ void main() {
     // Every people and calling wears a figure that has a north frame.
     for (final race in ['human', 'dwarf', 'orc', 'elf', 'voidkin']) {
       for (final job in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
-        expect(heroNorthAsset(heroWalkName(race, job)), isNotNull,
-            reason: '$race $job');
+        expect(
+          heroNorthAsset(heroWalkName(race, job)),
+          isNotNull,
+          reason: '$race $job',
+        );
       }
     }
     expect(bossSouthAsset('harbor_rat'), isNull);
@@ -118,15 +134,20 @@ void main() {
     (10, 360.0, false),
     (5, 412.0, true),
   ]) {
-    testWidgets('floor $floor at ${w.toInt()}: the boss scene is $scene',
-        (tester) async {
+    testWidgets('floor $floor at ${w.toInt()}: the boss scene is $scene', (
+      tester,
+    ) async {
       final key = GlobalKey();
       await _bootFight(tester, key, floor: floor, width: w);
       expect(tester.takeException(), isNull);
-      expect(find.byKey(const Key('boss_scene_foe')),
-          scene ? findsOneWidget : findsNothing);
-      expect(find.byKey(const Key('boss_scene_hero')),
-          scene ? findsOneWidget : findsNothing);
+      expect(
+        find.byKey(const Key('boss_scene_foe')),
+        scene ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.byKey(const Key('boss_scene_hero')),
+        scene ? findsOneWidget : findsNothing,
+      );
       if (scene) {
         // The odds (Dodge, Crit, Block) are drawn once, over the hero, and
         // the boss stands tall over the foe panel's header strip.

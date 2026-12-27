@@ -93,22 +93,30 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
       if (spot == null) return;
       final position = _scroll.position;
       final scale = (context.size?.width ?? townWidth) / townWidth;
-      final fromBottom = (townHarborHeight +
+      final fromBottom =
+          (townHarborHeight +
               (spot.$1 + footprint.height / 2) * townRowHeight) *
           scale;
-      final target = (fromBottom - position.viewportDimension / 2)
-          .clamp(0.0, position.maxScrollExtent);
-      _scroll.animateTo(target,
-          duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+      final target = (fromBottom - position.viewportDimension / 2).clamp(
+        0.0,
+        position.maxScrollExtent,
+      );
+      _scroll.animateTo(
+        target,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOut,
+      );
     });
   }
 
   /// What a house gives, in a line: its bonuses and the shop it opens, else
   /// its description.
   String _houseDetail(String houseId) {
-    final house = (widget.houses[houseId] ??
-        ref.read(localizedDbProvider(housesSchema)).value?[houseId] ??
-        const <String, dynamic>{}) as Map<String, dynamic>;
+    final house =
+        (widget.houses[houseId] ??
+                ref.read(localizedDbProvider(housesSchema)).value?[houseId] ??
+                const <String, dynamic>{})
+            as Map<String, dynamic>;
     final companionHealth =
         (house['companionHealthBonus'] as num?)?.toInt() ?? 0;
     final health = (house['partyHealthBonus'] as num?)?.toInt() ?? 0;
@@ -117,8 +125,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final shopName = shopId.isEmpty
         ? null
         : (widget.shops[shopId] as Map<String, dynamic>?)?['shopName']
-                ?.toString() ??
-            shopId;
+                  ?.toString() ??
+              shopId;
     final detail = [
       if (companionHealth > 0)
         '+$companionHealth% ${tr(ref, 'companion_health_bonus_label')}',
@@ -137,8 +145,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final detail = isAddition
         ? tr(ref, '${id}_desc')
         : widget.houses.containsKey(id)
-            ? _houseDetail(id)
-            : '';
+        ? _houseDetail(id)
+        : '';
     showModalBottomSheet<void>(
       context: context,
       builder: (context) {
@@ -177,15 +185,18 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final house = widget.houses[houseId] as Map<String, dynamic>;
     final cost = (house['buildCost'] as num?)?.toInt() ?? 0;
     final notifier = ref.read(playerSessionProvider.notifier);
-    await notifier.buildHouse(houseId, cost,
-        unlocksShopId: house['unlocksShopId']?.toString() ?? '',
-        requiredFlags: requiredFlagsOf(house),
-        unlockedByFlags: unlockedByFlagsOf(house),
-        materialCost: materialCountsOf(house, 'materialCost'),
-        // A house comes with its tier's chapter (camp_works.dart).
-        fromChapter: tierFirstChapter(workTierOf(house)),
-        chapter: ref.read(reachedChapterProvider),
-        requiredAllyId: house['requiredAllyId']?.toString());
+    await notifier.buildHouse(
+      houseId,
+      cost,
+      unlocksShopId: house['unlocksShopId']?.toString() ?? '',
+      requiredFlags: requiredFlagsOf(house),
+      unlockedByFlags: unlockedByFlagsOf(house),
+      materialCost: materialCountsOf(house, 'materialCost'),
+      // A house comes with its tier's chapter (camp_works.dart).
+      fromChapter: tierFirstChapter(workTierOf(house)),
+      chapter: ref.read(reachedChapterProvider),
+      requiredAllyId: house['requiredAllyId']?.toString(),
+    );
     if (!mounted) return;
     // Nothing to tell if it did not go up (the purse or the flags changed
     // under the button).
@@ -199,18 +210,17 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final achievementSuffix = newAchievements.isEmpty
         ? ''
         : '\n${trFor(lang, 'achievement_unlocked_prefix')}: '
-            '${newAchievements.map((id) => (widget.achievements[id] as Map<String, dynamic>?)?['achievementName']?.toString() ?? id).join(", ")}';
+              '${newAchievements.map((id) => (widget.achievements[id] as Map<String, dynamic>?)?['achievementName']?.toString() ?? id).join(", ")}';
     if (newAchievements.isNotEmpty) {
-      unawaited(announceAchievements(
-          context,
-          [
-            for (final id in newAchievements)
-              (widget.achievements[id]
-                          as Map<String, dynamic>?)?['achievementName']
-                      ?.toString() ??
-                  id
-          ],
-          trFor(lang, 'achievement_unlocked_prefix').toUpperCase()));
+      unawaited(
+        announceAchievements(context, [
+          for (final id in newAchievements)
+            (widget.achievements[id]
+                        as Map<String, dynamic>?)?['achievementName']
+                    ?.toString() ??
+                id,
+        ], trFor(lang, 'achievement_unlocked_prefix').toUpperCase()),
+      );
     }
     // A companion's word on some houses (Core's speakUpOnMoment), after
     // the notice, as for a shared drink.
@@ -219,7 +229,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
     final notice = showImmersiveNotice(
       context,
       icon: Icons.home,
-      message: '${trFor(lang, 'house_built_prefix')}: '
+      message:
+          '${trFor(lang, 'house_built_prefix')}: '
           '${_nameOf(houseId)}$achievementSuffix',
     );
     if (remark == null) return;
@@ -247,8 +258,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
       _log = spot == null || spot.$1 == 0
           ? tr(ref, 'town_raised_quay').replaceAll('{name}', name)
           : tr(ref, 'town_raised_level')
-              .replaceAll('{name}', name)
-              .replaceAll('{level}', '${spot.$1 + 1}');
+                .replaceAll('{name}', name)
+                .replaceAll('{level}', '${spot.$1 + 1}');
       if (!isTownAddition(id)) _selected = null;
     });
   }
@@ -275,8 +286,10 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
         (!isTownAddition(selected) && built.contains(selected))) {
       selected = _showAdditions
           ? townAdditions.first.id
-          : _houseIds.firstWhere(buildable,
-              orElse: () => townAdditions.first.id);
+          : _houseIds.firstWhere(
+              buildable,
+              orElse: () => townAdditions.first.id,
+            );
     }
     final previewFootprint = footprintOf(selected);
 
@@ -295,8 +308,8 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
         whereLine = spot.$1 == 0
             ? tr(ref, 'town_goes_quay').replaceAll('{name}', _nameOf(selected))
             : tr(ref, 'town_goes_level')
-                .replaceAll('{name}', _nameOf(selected))
-                .replaceAll('{level}', '${spot.$1 + 1}');
+                  .replaceAll('{name}', _nameOf(selected))
+                  .replaceAll('{level}', '${spot.$1 + 1}');
       }
     }
 
@@ -307,8 +320,10 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(
-              child: Text(tr(ref, 'town_title'),
-                  style: theme.textTheme.headlineSmall),
+              child: Text(
+                tr(ref, 'town_title'),
+                style: theme.textTheme.headlineSmall,
+              ),
             ),
             Text(
               tr(ref, 'town_counts')
@@ -341,8 +356,10 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
                   ),
                   // The hour over the town (the world clock).
                   WatchSky(
-                      watch: ref
-                          .watch(playerSessionProvider.select((s) => s.watch))),
+                    watch: ref.watch(
+                      playerSessionProvider.select((s) => s.watch),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -358,8 +375,10 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
                     : tr(ref, 'town_tap_to_preview')),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(fontStyle: FontStyle.italic, color: ink.ash),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: ink.ash,
+            ),
           ),
         ),
         TutorialTarget(
@@ -382,8 +401,10 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
                   addition: addition,
                   gold: session.gold,
                   built: townPieceCount(session.townPieces, addition.id),
-                  limit: townAdditionLimit(addition.id,
-                      houseCount: session.builtHouseIds.length),
+                  limit: townAdditionLimit(
+                    addition.id,
+                    houseCount: session.builtHouseIds.length,
+                  ),
                 ),
             ],
             onSelectAddition: (id) {
@@ -391,20 +412,24 @@ class _CampTownSectionState extends ConsumerState<CampTownSection> {
               _reveal(town, footprintOf(id));
             },
             onBuildAddition: (id) => _buildAddition(
-                townAdditions.firstWhere((a) => a.id == id), town),
+              townAdditions.firstWhere((a) => a.id == id),
+              town,
+            ),
             houseList: (works) => CampWorksList(
               works: works,
-              houses: ref.watch(localizedDbProvider(housesSchema)).value ??
+              houses:
+                  ref.watch(localizedDbProvider(housesSchema)).value ??
                   widget.houses,
               shops: widget.shops,
               zones: widget.zones,
               itemNames: _itemNames(),
               companionNames: {
-                for (final e in (ref
-                            .watch(localizedDbProvider(companionsSchema))
-                            .value ??
-                        const <String, dynamic>{})
-                    .entries)
+                for (final e
+                    in (ref
+                                .watch(localizedDbProvider(companionsSchema))
+                                .value ??
+                            const <String, dynamic>{})
+                        .entries)
                   e.key:
                       (e.value as Map?)?['companionName']?.toString() ?? e.key,
               },

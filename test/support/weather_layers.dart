@@ -159,7 +159,9 @@ class PaintWalk {
 Rect? _globalRect(RenderObject o) {
   if (o is! RenderBox || !o.attached || !o.hasSize) return null;
   return MatrixUtils.transformRect(
-      o.getTransformTo(null), Offset.zero & o.size);
+    o.getTransformTo(null),
+    Offset.zero & o.size,
+  );
 }
 
 /// What can be seen of [o]: the product of the opacities above it and the
@@ -177,9 +179,11 @@ Rect? _globalRect(RenderObject o) {
       alpha *= parent.opacity.value;
     } else if (parent is RenderClipPath && parent.clipper != null) {
       // A cut-out (the fight's weather is cut round the dice).
-      holes.add(parent.clipper!
-          .getClip(parent.size)
-          .transform(parent.getTransformTo(null).storage));
+      holes.add(
+        parent.clipper!
+            .getClip(parent.size)
+            .transform(parent.getTransformTo(null).storage),
+      );
     }
     final c = parent.describeApproximatePaintClip(child);
     if (c != null) {
@@ -201,9 +205,17 @@ bool _within(RenderObject o, RenderObject ancestor) {
 
 /// A weather painter on the screen.
 class WeatherLayer {
-  WeatherLayer(this.box, this.painter, this.step, this.rect, this.clip,
-      this.holes, this.alpha, this.wide,
-      [this.tag]);
+  WeatherLayer(
+    this.box,
+    this.painter,
+    this.step,
+    this.rect,
+    this.clip,
+    this.holes,
+    this.alpha,
+    this.wide, [
+    this.tag,
+  ]);
 
   final RenderCustomPaint box;
   final CustomPainter painter;
@@ -253,12 +265,20 @@ class WeatherLayer {
       canvas.clipPath(hole);
     }
     if (!wide && ownBox) {
-      canvas.clipRect(Rect.fromLTRB(
-          rect.left, rect.top + weatherRim, rect.right, rect.bottom));
+      canvas.clipRect(
+        Rect.fromLTRB(
+          rect.left,
+          rect.top + weatherRim,
+          rect.right,
+          rect.bottom,
+        ),
+      );
     }
     if (real) {
-      canvas.saveLayer(null,
-          Paint()..color = Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0)));
+      canvas.saveLayer(
+        null,
+        Paint()..color = Color.fromRGBO(0, 0, 0, alpha.clamp(0.0, 1.0)),
+      );
     } else {
       canvas.save();
     }
@@ -331,15 +351,26 @@ class WeatherFinding {
   bool get paintedOver => ink >= weatherInkPixels;
 
   double get share =>
-      (ink / math.max(1.0, target.face.width * target.face.height))
-          .clamp(0.0, 1.0);
+      (ink / math.max(1.0, target.face.width * target.face.height)).clamp(
+        0.0,
+        1.0,
+      );
 }
 
 /// One look at the screen.
 class WeatherLook {
-  WeatherLook(this.layers, this.targets, this.findings, this.screenInk,
-      this.near, this.wash, this.width, this.height,
-      {this.texts = const [], this.inkBy = const {}});
+  WeatherLook(
+    this.layers,
+    this.targets,
+    this.findings,
+    this.screenInk,
+    this.near,
+    this.wash,
+    this.width,
+    this.height, {
+    this.texts = const [],
+    this.inkBy = const {},
+  });
 
   /// What lies over the controls' texts (when the look was asked for it).
   final List<WeatherTextFinding> texts;
@@ -412,7 +443,9 @@ void _drawPlate(Canvas canvas, RenderBox o, {bool wipe = false}) {
   canvas.save();
   if (clip != null) canvas.clipRect(clip);
   canvas.saveLayer(
-      null, Paint()..blendMode = wipe ? BlendMode.dstOut : BlendMode.srcOver);
+    null,
+    Paint()..blendMode = wipe ? BlendMode.dstOut : BlendMode.srcOver,
+  );
   canvas.transform(o.getTransformTo(null).storage);
   if (o is RenderCustomPaint) {
     canvas.save();
@@ -441,9 +474,9 @@ bool _taps(Widget w) =>
 double _area(Rect r) => r.width * r.height;
 
 String? _stringKey(Widget w) => switch (w.key) {
-      ValueKey<String>(:final value) => value,
-      _ => null,
-    };
+  ValueKey<String>(:final value) => value,
+  _ => null,
+};
 
 /// Whether the keyed [e] is a control: it takes a tap itself, or what takes
 /// the tap fills it (inside it), or wraps it closely (around it).
@@ -484,10 +517,13 @@ bool _control(Element e, Rect rect) {
 /// the widgets keyed [cards], whatever their size (a card that only shows).
 /// Any other control wider than half the screen's area is a sheet or a page,
 /// not a control.
-List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
-    {List<String> prefixes = const ['tower_'],
-    bool pills = false,
-    Set<String> cards = const {}}) {
+List<WeatherTarget> weatherTargets(
+  WidgetTester tester,
+  PaintWalk walk, {
+  List<String> prefixes = const ['tower_'],
+  bool pills = false,
+  Set<String> cards = const {},
+}) {
   final view =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final byBox = <RenderObject, WeatherTarget>{};
@@ -502,7 +538,8 @@ List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
     if (ro is! RenderBox || !walk.painted(ro)) continue;
     final rect = _globalRect(ro);
     if (rect == null || rect.isEmpty) continue;
-    final pill = pills &&
+    final pill =
+        pills &&
         rect.height <= weatherPillHeight &&
         rect.width <= 0.6 * view.width;
     if (!card) {
@@ -569,8 +606,11 @@ List<WeatherTarget> weatherTargets(WidgetTester tester, PaintWalk walk,
 /// weather's by name, and every painter under a widget keyed [layerKeys] (a
 /// weather layer whose painter is not named for it: the fight's
 /// `fight_weather`).
-List<WeatherLayer> weatherLayers(WidgetTester tester, PaintWalk walk,
-    {Set<String> layerKeys = const {}}) {
+List<WeatherLayer> weatherLayers(
+  WidgetTester tester,
+  PaintWalk walk, {
+  Set<String> layerKeys = const {},
+}) {
   final view =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final tagged = <RenderObject, String>{};
@@ -598,8 +638,19 @@ List<WeatherLayer> weatherLayers(WidgetTester tester, PaintWalk walk,
     void add(CustomPainter? painter, int step) {
       if (painter == null) return;
       if (tag == null && !_isLayer(painter)) return;
-      out.add(WeatherLayer(o, painter, step, rect, sight.clip, sight.holes,
-          sight.alpha, wide, _isLayer(painter) ? null : tag));
+      out.add(
+        WeatherLayer(
+          o,
+          painter,
+          step,
+          rect,
+          sight.clip,
+          sight.holes,
+          sight.alpha,
+          wide,
+          _isLayer(painter) ? null : tag,
+        ),
+      );
     }
 
     add(o.painter, walk.enter[o]!);
@@ -610,38 +661,44 @@ List<WeatherLayer> weatherLayers(WidgetTester tester, PaintWalk walk,
 
 /// Looks at the screen as it is now: the weather's painters, the controls,
 /// and the ink the first lay on the second.
-Future<WeatherLook> lookAtWeather(WidgetTester tester,
-    {List<String> prefixes = const ['tower_'],
-    bool pills = false,
-    Set<String> cards = const {},
-    Set<String> layerKeys = const {},
-    bool Function(CustomPainter? painter)? isLayer,
-    bool pieceReach = false,
-    bool texts = false,
-    bool byPainter = false}) async {
+Future<WeatherLook> lookAtWeather(
+  WidgetTester tester, {
+  List<String> prefixes = const ['tower_'],
+  bool pills = false,
+  Set<String> cards = const {},
+  Set<String> layerKeys = const {},
+  bool Function(CustomPainter? painter)? isLayer,
+  bool pieceReach = false,
+  bool texts = false,
+  bool byPainter = false,
+}) async {
   _isLayer = isLayer ?? isWeatherPainter;
   try {
-    return await _look(tester,
-        prefixes: prefixes,
-        pills: pills,
-        cards: cards,
-        layerKeys: layerKeys,
-        pieceReach: pieceReach,
-        texts: texts,
-        byPainter: byPainter);
+    return await _look(
+      tester,
+      prefixes: prefixes,
+      pills: pills,
+      cards: cards,
+      layerKeys: layerKeys,
+      pieceReach: pieceReach,
+      texts: texts,
+      byPainter: byPainter,
+    );
   } finally {
     _isLayer = isWeatherPainter;
   }
 }
 
-Future<WeatherLook> _look(WidgetTester tester,
-    {required List<String> prefixes,
-    required bool pills,
-    required Set<String> cards,
-    required Set<String> layerKeys,
-    required bool pieceReach,
-    required bool texts,
-    required bool byPainter}) async {
+Future<WeatherLook> _look(
+  WidgetTester tester, {
+  required List<String> prefixes,
+  required bool pills,
+  required Set<String> cards,
+  required Set<String> layerKeys,
+  required bool pieceReach,
+  required bool texts,
+  required bool byPainter,
+}) async {
   final view =
       Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
   final walk = PaintWalk(tester.binding.renderViews.first);
@@ -649,8 +706,13 @@ Future<WeatherLook> _look(WidgetTester tester,
   for (final l in layers) {
     l.ownBox = !pieceReach;
   }
-  final targets = weatherTargets(tester, walk,
-      prefixes: prefixes, pills: pills, cards: cards);
+  final targets = weatherTargets(
+    tester,
+    walk,
+    prefixes: prefixes,
+    pills: pills,
+    cards: cards,
+  );
 
   final firstControl = targets.isEmpty
       ? null
@@ -668,7 +730,7 @@ Future<WeatherLook> _look(WidgetTester tester,
   for (final t in targets) {
     final nested = [
       for (final n in targets)
-        if (!identical(n, t) && _within(n.box, t.box)) n
+        if (!identical(n, t) && _within(n.box, t.box)) n,
     ];
     above[t] = [
       for (final l in layers)
@@ -676,7 +738,7 @@ Future<WeatherLook> _look(WidgetTester tester,
             l.step > t.firstPaint &&
             l.rect.inflate(_reach).overlaps(t.face) &&
             !nested.any((n) => _within(l.box, n.box)))
-          l
+          l,
     ];
   }
 
@@ -685,7 +747,7 @@ Future<WeatherLook> _look(WidgetTester tester,
   // above it, and its own body.
   final judged = [
     for (final t in targets)
-      if (above[t]!.isNotEmpty) t
+      if (above[t]!.isNotEmpty) t,
   ];
   var side = view.width.ceilToDouble();
   for (final t in judged) {
@@ -699,8 +761,9 @@ Future<WeatherLook> _look(WidgetTester tester,
   }
   // A cell a painter class (what does each draw at all), and two a text: the
   // pieces' painters over it, the wide layers over it.
-  final names =
-      byPainter ? {for (final l in layers) l.name}.toList() : const [];
+  final names = byPainter
+      ? {for (final l in layers) l.name}.toList()
+      : const [];
   final nameCells = <(String, Offset)>[];
   for (final name in names) {
     nameCells.add((name, Offset(0, y)));
@@ -791,7 +854,7 @@ Future<WeatherLook> _look(WidgetTester tester,
       canvas.clipRect(view);
       final over = [
         for (final l in layers)
-          if (l.over) l
+          if (l.over) l,
       ];
       if (over.isNotEmpty) {
         final first = over.map((l) => l.step).reduce(math.min);
@@ -893,8 +956,9 @@ Future<WeatherLook> _look(WidgetTester tester,
     if (t == null) {
       screenInk = inkIn(at & face.size);
     } else {
-      findings.add(WeatherFinding(
-          t, above[t]!, inkIn(at & face.size, body: side.toInt())));
+      findings.add(
+        WeatherFinding(t, above[t]!, inkIn(at & face.size, body: side.toInt())),
+      );
     }
   }
   for (final t in targets) {
@@ -916,8 +980,10 @@ Future<WeatherLook> _look(WidgetTester tester,
   final byText = <RenderParagraph, WeatherTextFinding>{};
   for (final (box, name, at, over) in textCells) {
     final (target, _, rect, text) = said[box]!;
-    final found =
-        byText.putIfAbsent(box, () => WeatherTextFinding(target, text, rect));
+    final found = byText.putIfAbsent(
+      box,
+      () => WeatherTextFinding(target, text, rect),
+    );
     final ink = inkIn(at & rect.size, alpha: weatherTextAlpha);
     if (name == null) {
       found.pieceInk = ink;
@@ -927,6 +993,16 @@ Future<WeatherLook> _look(WidgetTester tester,
     }
   }
   final textFindings = byText.values.toList();
-  return WeatherLook(layers, targets, findings, screenInk, near, wash, vw, vh,
-      texts: textFindings, inkBy: inkBy);
+  return WeatherLook(
+    layers,
+    targets,
+    findings,
+    screenInk,
+    near,
+    wash,
+    vw,
+    vh,
+    texts: textFindings,
+    inkBy: inkBy,
+  );
 }

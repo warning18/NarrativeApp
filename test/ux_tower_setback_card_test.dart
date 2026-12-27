@@ -28,18 +28,19 @@ void main() {
   setUp(() => towerPouchOverride = false);
   tearDown(() => towerPouchOverride = null);
 
-  testWidgets('the setback shows its card, a tap opens the check',
-      (tester) async {
+  testWidgets('the setback shows its card, a tap opens the check', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final base = towerStart(
-            seed: 2,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: towerEventsLive,
-            rules: 4,
-            data: data)
-        .copyWith(floor: 3);
+      seed: 2,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: towerEventsLive,
+      rules: 4,
+      data: data,
+    ).copyWith(floor: 3);
     final hp = base.copyWith(health: towerHeroOf(base, data).maxHealth);
     var run = towerAfterFight(hp, data, won: true, healthLeft: hp.health);
     for (var i = 0; i < 6 && run.status == TowerStatus.choosing; i++) {
@@ -55,15 +56,22 @@ void main() {
     });
     usePhone(tester, const Size(412, 860));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
-    expect(find.byKey(const Key('tower_event_intro')), findsOneWidget,
-        reason: 'the setback shows its card first');
+    expect(
+      find.byKey(const Key('tower_event_intro')),
+      findsOneWidget,
+      reason: 'the setback shows its card first',
+    );
     expect(find.byKey(const Key('tower_event_modal')), findsNothing);
     await tester.tap(find.byKey(const Key('tower_event_intro')));
     await settleRounds(tester, rounds: 8, realMs: 30);
     expect(find.byKey(const Key('tower_event_intro')), findsNothing);
-    expect(find.byKey(const Key('tower_event_modal')), findsOneWidget,
-        reason: 'the tap opens the check');
+    expect(
+      find.byKey(const Key('tower_event_modal')),
+      findsOneWidget,
+      reason: 'the tap opens the check',
+    );
   });
 }

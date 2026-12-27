@@ -16,6 +16,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_heat_step.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -23,20 +24,21 @@ import 'support/pump.dart';
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
-  testWidgets('the record lists the callings that have won, best first',
-      (tester) async {
+  testWidgets('the record lists the callings that have won, best first', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     for (final (lang, size, wonBy) in <(AppLanguage, Size, Map<String, int>)>[
       (
         AppLanguage.en,
         const Size(412, 860),
-        {'warrior': 3, 'mage': 1, 'rogue': 0}
+        {'warrior': 3, 'mage': 1, 'rogue': 0},
       ),
       (
         AppLanguage.fr,
         const Size(360, 780),
-        {'warrior': 3, 'mage': 1, 'rogue': 0}
+        {'warrior': 3, 'mage': 1, 'rogue': 0},
       ),
       (AppLanguage.en, const Size(412, 860), <String, int>{}),
     ]) {
@@ -57,20 +59,26 @@ void main() {
       addTearDown(container.dispose);
       await container.read(appLanguageProvider.notifier).setLanguage(lang);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: TowerHeatStepScreen(progress: progress)),
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: TowerHeatStepScreen(progress: progress),
+            ),
+          ),
         ),
-      ));
+      );
       await settleRounds(tester, rounds: 30, realMs: 20);
-      expect(tester.takeException(), isNull,
-          reason: '${lang.name} ${size.width} ${wonBy.length}');
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: '${lang.name} ${size.width} ${wonBy.length}',
+      );
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {
@@ -78,8 +86,9 @@ void main() {
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
           final image = await b.toImage(pixelRatio: 2);
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$shots/heat-${lang.name}-${size.width.toInt()}-${wonBy.isEmpty ? 'none' : 'record'}.png')
-              .writeAsBytesSync(bytes!.buffer.asUint8List());
+          File(
+            '$shots/heat-${lang.name}-${size.width.toInt()}-${wonBy.isEmpty ? 'none' : 'record'}.png',
+          ).writeAsBytesSync(bytes!.buffer.asUint8List());
         });
       }
       if (wonBy.isEmpty) {
@@ -87,15 +96,21 @@ void main() {
       } else {
         expect(find.byKey(const Key('tower_heat_record')), findsOneWidget);
         expect(
-            find.byKey(const Key('tower_heat_record_warrior')), findsOneWidget);
+          find.byKey(const Key('tower_heat_record_warrior')),
+          findsOneWidget,
+        );
         expect(find.byKey(const Key('tower_heat_record_mage')), findsOneWidget);
         expect(
-            find.byKey(const Key('tower_heat_record_rogue')), findsOneWidget);
+          find.byKey(const Key('tower_heat_record_rogue')),
+          findsOneWidget,
+        );
         // The best first.
-        final warrior = tester
-            .getTopLeft(find.byKey(const Key('tower_heat_record_warrior')));
-        final rogue =
-            tester.getTopLeft(find.byKey(const Key('tower_heat_record_rogue')));
+        final warrior = tester.getTopLeft(
+          find.byKey(const Key('tower_heat_record_warrior')),
+        );
+        final rogue = tester.getTopLeft(
+          find.byKey(const Key('tower_heat_record_rogue')),
+        );
         expect(warrior.dx < rogue.dx || warrior.dy < rogue.dy, isTrue);
       }
       await tester.pumpWidget(const SizedBox());

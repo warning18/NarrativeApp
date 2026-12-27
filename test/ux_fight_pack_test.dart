@@ -44,22 +44,22 @@ void main() {
     await loadSmokeFonts();
   });
 
-  final enemies =
-      jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final enemies = jsonDecode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final longest = [
     for (final e in enemies.entries)
       if (e.value is Map && (e.value as Map)['enemyName_fr'] != null)
         (e.key, ((e.value as Map)['enemyName_fr'] as String).length),
   ]..sort((a, b) => b.$2.compareTo(a.$2));
   final ids = [for (final e in longest.take(3)) e.$1];
-  final dice = (jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
-          as Map<String, dynamic>)
-      .keys
-      .toList();
+  final dice = (jsonDecode(
+    File('assets/gamedata/dice.json').readAsStringSync(),
+  ) as Map<String, dynamic>).keys.toList();
 
-  testWidgets('a pack of three foes reads on a phone, EN and FR',
-      (tester) async {
+  testWidgets('a pack of three foes reads on a phone, EN and FR', (
+    tester,
+  ) async {
     final session = PlayerSession.fromJson({
       'raceId': 'human',
       'professionId': 'warrior',
@@ -75,24 +75,31 @@ void main() {
     });
     // As the story's fight is opened (loadedGameDb): the records in the
     // language read.
-    Widget fight() => Consumer(builder: (context, ref, _) {
-          final db = ref.watch(localizedDbProvider(enemiesSchema)).value;
-          if (db == null) return const SizedBox.shrink();
-          return FightScreen(
-            enemyId: ids.first,
-            enemy: db[ids.first] as Map<String, dynamic>,
-            additionalEnemyIds: ids.skip(1).toList(),
-            additionalEnemies: {
-              for (final id in ids.skip(1)) id: db[id] as Map<String, dynamic>,
-            },
-            random: Random(7),
-          );
-        });
+    Widget fight() => Consumer(
+      builder: (context, ref, _) {
+        final db = ref.watch(localizedDbProvider(enemiesSchema)).value;
+        if (db == null) return const SizedBox.shrink();
+        return FightScreen(
+          enemyId: ids.first,
+          enemy: db[ids.first] as Map<String, dynamic>,
+          additionalEnemyIds: ids.skip(1).toList(),
+          additionalEnemies: {
+            for (final id in ids.skip(1)) id: db[id] as Map<String, dynamic>,
+          },
+          random: Random(7),
+        );
+      },
+    );
     await runSmoke(
       tester,
       [
-        SmokeCase('pack_pre_fight', fight(),
-            session: session, prepare: _load, bare: true),
+        SmokeCase(
+          'pack_pre_fight',
+          fight(),
+          session: session,
+          prepare: _load,
+          bare: true,
+        ),
         SmokeCase(
           'pack_board',
           fight(),
@@ -101,11 +108,13 @@ void main() {
           bare: true,
           act: (tester) async {
             final container = ProviderScope.containerOf(
-                tester.element(find.byType(FightScreen)));
+              tester.element(find.byType(FightScreen)),
+            );
             final french =
                 container.read(appLanguageProvider) == AppLanguage.fr;
-            final enter =
-                find.text(french ? 'Entrer au combat' : 'Enter Battle');
+            final enter = find.text(
+              french ? 'Entrer au combat' : 'Enter Battle',
+            );
             if (enter.evaluate().isNotEmpty) {
               await tester.ensureVisible(enter);
               await tester.pump();

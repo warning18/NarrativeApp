@@ -14,23 +14,28 @@ void main() {
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
 
   Widget app(Widget body) => ProviderScope(
-        child: MaterialApp(
-          theme: buildAppTheme(ColorScheme.fromSeed(
-              seedColor: Colors.amber, brightness: Brightness.dark)),
-          home: Scaffold(
-            appBar: AppBar(actions: const [
-              TourInfoButton(topic: TutorialTopic.dice),
-            ]),
-            body: const Padding(
-              padding: EdgeInsets.all(16),
-              child: HelpTitle(
-                  key: Key('help'),
-                  title: 'Faces',
-                  help: 'Each face casts the skill it shows.'),
-            ),
+    child: MaterialApp(
+      theme: buildAppTheme(
+        ColorScheme.fromSeed(
+          seedColor: Colors.amber,
+          brightness: Brightness.dark,
+        ),
+      ),
+      home: Scaffold(
+        appBar: AppBar(
+          actions: const [TourInfoButton(topic: TutorialTopic.dice)],
+        ),
+        body: const Padding(
+          padding: EdgeInsets.all(16),
+          child: HelpTitle(
+            key: Key('help'),
+            title: 'Faces',
+            help: 'Each face casts the skill it shows.',
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('holding a section name shows its explanation', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -38,8 +43,11 @@ void main() {
     expect(find.text('Each face casts the skill it shows.'), findsNothing);
     await tester.tap(find.text('Faces'));
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('Each face casts the skill it shows.'), findsNothing,
-        reason: 'a tap alone says nothing');
+    expect(
+      find.text('Each face casts the skill it shows.'),
+      findsNothing,
+      reason: 'a tap alone says nothing',
+    );
     await tester.longPress(find.text('Faces'));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Each face casts the skill it shows.'), findsOneWidget);
@@ -48,8 +56,9 @@ void main() {
   testWidgets('the header ⓘ asks for the page\'s tour', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(app(const SizedBox()));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(HelpTitle)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(HelpTitle)),
+    );
     expect(container.read(pendingTourProvider), isNull);
     await tester.tap(find.byKey(const Key('help_tour_button')));
     await tester.pump();

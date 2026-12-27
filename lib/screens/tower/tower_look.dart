@@ -53,16 +53,17 @@ FrameMaterial towerMaterialOf({required int floor, required bool climbed}) {
 /// and the dialogs it opens, are dark. [floor] overrides the run's floor (the
 /// end screen, where the run is already cleared).
 class TowerNight extends ConsumerWidget {
-  const TowerNight(
-      {super.key,
-      required this.child,
-      this.floor,
-      this.frames = true,
-      this.sky = false,
-      this.drift = true,
-      this.snow = true,
-      this.skyOverlay = true,
-      this.skyBottom = 0});
+  const TowerNight({
+    super.key,
+    required this.child,
+    this.floor,
+    this.frames = true,
+    this.sky = false,
+    this.drift = true,
+    this.snow = true,
+    this.skyOverlay = true,
+    this.skyBottom = 0,
+  });
 
   final Widget child;
   final int? floor;
@@ -98,21 +99,23 @@ class TowerNight extends ConsumerWidget {
     final palette = ref.watch(appPaletteProvider);
     final state = ref.watch(towerProvider).value;
     final material = towerMaterialOf(
-        floor: floor ?? state?.run?.floor ?? 1,
-        climbed: (state?.progress.wins ?? 0) > 0);
+      floor: floor ?? state?.run?.floor ?? 1,
+      climbed: (state?.progress.wins ?? 0) > 0,
+    );
     // The band's own decorations on the frame: the night rooms, the stone
     // stairs, the void.
     final floorNow = floor ?? state?.run?.floor ?? 1;
     final runSeed = state?.run?.seed ?? 0;
     final floorSky = sky
         ? (state?.run == null
-            ? towerSkyOf(runSeed, floorNow)
-            : towerSkyOfRun(state!.run, floorNow))
+              ? towerSkyOf(runSeed, floorNow)
+              : towerSkyOfRun(state!.run, floorNow))
         : null;
     final embers = sky ? towerEmberCount(state?.run?.heat ?? 0) : 0;
     // The season of the floor (a light accent under its weather: none on a
     // storm, ash or snow floor).
-    final seasonOnFloor = towerSeasonsLive &&
+    final seasonOnFloor =
+        towerSeasonsLive &&
             drift &&
             floorSky != null &&
             towerSeasonFits(floorSky)
@@ -121,8 +124,8 @@ class TowerNight extends ConsumerWidget {
     final env = floorNow <= 10
         ? EnvDecor.towerNight
         : floorNow <= 20
-            ? EnvDecor.towerStone
-            : EnvDecor.towerVoid;
+        ? EnvDecor.towerStone
+        : EnvDecor.towerVoid;
     // The pieces are small and loaded ahead (main.dart); until they are
     // there the Tower wears its plain bevel, so no panel is drawn bare.
     final ready = FrameImages.ready(material, env);
@@ -138,67 +141,83 @@ class TowerNight extends ConsumerWidget {
       valueListenable: FrameImages.loaded,
       builder: (context, _, __) => Theme(
         data: _sheets(
-            _popups(
-                _inkButtons(buildAppTheme(palette.schemeFor(Brightness.dark),
-                    frames: frames && FrameImages.ready(material, env)
-                        ? FrameStyle(
-                            material: material,
-                            env: env,
-                            compactScale: 2,
-                            seed: floorNow)
-                        : null)),
-                frames ? null : popupPixel),
-            popupPixel),
+          _popups(
+            _inkButtons(
+              buildAppTheme(
+                palette.schemeFor(Brightness.dark),
+                frames: frames && FrameImages.ready(material, env)
+                    ? FrameStyle(
+                        material: material,
+                        env: env,
+                        compactScale: 2,
+                        seed: floorNow,
+                      )
+                    : null,
+              ),
+            ),
+            frames ? null : popupPixel,
+          ),
+          popupPixel,
+        ),
         // Snow on the ink pieces, harder with the band: 0.4, 0.7, 1.0; on the
         // floor and in the fight, the floor's own sky (tower_sky.dart).
         child: WeatherScope(
-            id: 'tower',
-            season: seasonOnFloor,
-            kind:
-                snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
-            fall: floorSky?.fall ??
-                (floorNow <= 10
-                    ? 0.4
-                    : floorNow <= 20
-                        ? 0.7
-                        : 1.0),
-            child: Stack(fit: StackFit.passthrough, children: [
+          id: 'tower',
+          season: seasonOnFloor,
+          kind: snow ? (floorSky?.kind ?? WeatherKind.snow) : WeatherKind.clear,
+          fall:
+              floorSky?.fall ??
+              (floorNow <= 10
+                  ? 0.4
+                  : floorNow <= 20
+                  ? 0.7
+                  : 1.0),
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
               TowerPanelStyle(child: child),
               // The fog's wisp over the page, panels and all: very light,
               // soft, no blocks (ink_mist.dart). Not in the phone's bars:
               // the scene stops at them, and the wisp drew pale rings on
               // their black bands (2.10.523, the manager's board).
               Positioned(
-                  left: 0,
-                  right: 0,
-                  top: bars.top,
-                  bottom: bars.bottom,
-                  child: const InkMist(wisp: true)),
+                left: 0,
+                right: 0,
+                top: bars.top,
+                bottom: bars.bottom,
+                child: const InkMist(wisp: true),
+              ),
               // The floor's weather over the pieces, easing between floors,
               // drifting and building (tower_sky_overlay.dart).
               // The weather and the embers move all the time: each on its
               // own layer, so they never repaint the page under them.
               if (skyOverlay)
                 Positioned(
-                    left: 0,
-                    right: 0,
-                    top: bars.top,
-                    bottom: math.max(skyBottom, bars.bottom),
-                    // Behind an open tab panel (tower_sky_hole.dart).
-                    child: TowerSkyBehindPanel(
-                      child: ClipRect(
-                          child: RepaintBoundary(
-                              child: TowerSkyOverlay(
-                                  sky: floorSky,
-                                  seed: runSeed,
-                                  floor: floorNow,
-                                  drift: drift))),
-                    )),
+                  left: 0,
+                  right: 0,
+                  top: bars.top,
+                  bottom: math.max(skyBottom, bars.bottom),
+                  // Behind an open tab panel (tower_sky_hole.dart).
+                  child: TowerSkyBehindPanel(
+                    child: ClipRect(
+                      child: RepaintBoundary(
+                        child: TowerSkyOverlay(
+                          sky: floorSky,
+                          seed: runSeed,
+                          floor: floorNow,
+                          drift: drift,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (embers > 0)
                 Positioned.fill(
-                    child:
-                        RepaintBoundary(child: InkEmberLayer(count: embers))),
-            ])),
+                  child: RepaintBoundary(child: InkEmberLayer(count: embers)),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -223,8 +242,10 @@ const InkColors _towerInkColors = InkColors(
 /// A button the season's leaves and petals go behind, never over its label
 /// ("?ake" for Take): its box hides what falls there (InkSeasonBehind).
 Widget _behindSeason(
-        BuildContext context, Set<WidgetState> states, Widget? child) =>
-    InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
+  BuildContext context,
+  Set<WidgetState> states,
+  Widget? child,
+) => InkSeasonBehind(minWidth: 0, child: child ?? const SizedBox.shrink());
 
 /// The fight's theme (no frames) with its dialogs in the iron pop-up frame,
 /// [pixel] logical pixels per art pixel; [t] as it is when null.
@@ -245,8 +266,10 @@ ThemeData _inkButtons(ThemeData t) {
       _towerInkColors,
     ],
     textButtonTheme: TextButtonThemeData(
-        style: (t.textButtonTheme.style ?? const ButtonStyle())
-            .copyWith(backgroundBuilder: _behindSeason)),
+      style: (t.textButtonTheme.style ?? const ButtonStyle()).copyWith(
+        backgroundBuilder: _behindSeason,
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: inkRed,
@@ -302,7 +325,8 @@ class TowerFoeFigure extends StatelessWidget {
           child: image == null
               ? null
               : CustomPaint(
-                  painter: _FoePainter(image, set.frameWidth, set.frameHeight)),
+                  painter: _FoePainter(image, set.frameWidth, set.frameHeight),
+                ),
         );
       },
     );
@@ -317,12 +341,13 @@ class _FoePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawImageRect(
-      image,
-      Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
-      Offset.zero & size,
-      Paint()
-        ..filterQuality = FilterQuality.none
-        ..isAntiAlias = false);
+    image,
+    Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+    Offset.zero & size,
+    Paint()
+      ..filterQuality = FilterQuality.none
+      ..isAntiAlias = false,
+  );
 
   @override
   bool shouldRepaint(_FoePainter old) => old.image != image;

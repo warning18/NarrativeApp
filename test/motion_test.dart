@@ -12,6 +12,7 @@ import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
 import 'package:narrative_data_app/widgets/motion.dart';
+
 import 'support/pump.dart';
 
 class _Probe extends StatefulWidget {
@@ -23,7 +24,9 @@ class _Probe extends StatefulWidget {
 
 class _ProbeState extends State<_Probe> with SingleTickerProviderStateMixin {
   late final AnimationController c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 300));
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
 
   @override
   void initState() {
@@ -42,9 +45,9 @@ class _ProbeState extends State<_Probe> with SingleTickerProviderStateMixin {
 }
 
 Widget _under({required bool still, required Widget child}) => MediaQuery(
-      data: MediaQueryData(disableAnimations: still),
-      child: Directionality(textDirection: TextDirection.ltr, child: child),
-    );
+  data: MediaQueryData(disableAnimations: still),
+  child: Directionality(textDirection: TextDirection.ltr, child: child),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -54,8 +57,9 @@ void main() {
     chart = await CityChart.load(rootBundle, CityChart.saltmouthStub);
   });
 
-  testWidgets('forwardOrJump lands on the end at once when motion is off',
-      (tester) async {
+  testWidgets('forwardOrJump lands on the end at once when motion is off', (
+    tester,
+  ) async {
     await tester.pumpWidget(_under(still: true, child: const _Probe()));
     final c = (tester.state(find.byType(_Probe)) as _ProbeState).c;
     expect(c.value, 1);
@@ -70,16 +74,16 @@ void main() {
     expect(c.value, 1);
   });
 
-  testWidgets(
-      'the city chart does not breathe with motion off, and does '
+  testWidgets('the city chart does not breathe with motion off, and does '
       'with it on', (tester) async {
     Widget view() => MaterialApp(
-          theme: buildAppTheme(ThemeData.light()
-              .colorScheme
-              .copyWith(brightness: Brightness.light)),
-          home:
-              Scaffold(body: CityChartView(chart: chart, look: MapLook.night)),
-        );
+      theme: buildAppTheme(
+        ThemeData.light().colorScheme.copyWith(brightness: Brightness.light),
+      ),
+      home: Scaffold(
+        body: CityChartView(chart: chart, look: MapLook.night),
+      ),
+    );
     usePhone(tester, const Size(390, 760));
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -87,15 +91,22 @@ void main() {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await tester.pumpWidget(view());
     await tester.pump(const Duration(milliseconds: 100));
-    expect(SchedulerBinding.instance.transientCallbackCount, 0,
-        reason: 'no ticker runs while the platform asks for no motion');
+    expect(
+      SchedulerBinding.instance.transientCallbackCount,
+      0,
+      reason: 'no ticker runs while the platform asks for no motion',
+    );
     // The ring's breath (a clock of its own since v2.8.1, 20 beats a
     // second, not a ticker) stands still too.
-    double beat() => (tester
-            .widget<CustomPaint>(find.byKey(const Key('city_chart_party')))
-            .painter! as CityChartPainter)
-        .beat!
-        .value;
+    double beat() =>
+        (tester
+                    .widget<CustomPaint>(
+                      find.byKey(const Key('city_chart_party')),
+                    )
+                    .painter!
+                as CityChartPainter)
+            .beat!
+            .value;
     final still = beat();
     await tester.pump(const Duration(milliseconds: 300));
     expect(beat(), still, reason: 'no breath while motion is off');
@@ -108,8 +119,12 @@ void main() {
     final first = beat();
     await tester.pump(const Duration(milliseconds: 300));
     expect(beat(), isNot(first), reason: 'the breath loops otherwise');
-    expect(SchedulerBinding.instance.transientCallbackCount, 0,
-        reason: 'and it holds no ticker: the screen is not asked for a '
-            'frame at every refresh');
+    expect(
+      SchedulerBinding.instance.transientCallbackCount,
+      0,
+      reason:
+          'and it holds no ticker: the screen is not asked for a '
+          'frame at every refresh',
+    );
   });
 }

@@ -24,16 +24,15 @@ void main() {
     List<WayPlaceEntry> entries, {
     List<bool> locked = const [false, false, false],
     Iterable<int> shown = const [0, 1, 2],
-  }) =>
-      placeInfosOf(
-        entries: entries,
-        nodeChoices: choices,
-        stepChoices: steps,
-        stepLocked: locked,
-        stepLabels: const ['do a', 'do c', 'do d'],
-        shown: shown,
-        nameOf: (p) => p.isHere ? 'Here' : p.id,
-      );
+  }) => placeInfosOf(
+    entries: entries,
+    nodeChoices: choices,
+    stepChoices: steps,
+    stepLocked: locked,
+    stepLabels: const ['do a', 'do c', 'do d'],
+    shown: shown,
+    nameOf: (p) => p.isHere ? 'Here' : p.id,
+  );
 
   group('placeInfosOf', () {
     test('maps the scene\'s ways to the steps left after the hidden ones', () {
@@ -56,14 +55,13 @@ void main() {
     });
 
     test('counts what is open, and a place with nothing open is shut', () {
-      final list = infos(const [
-        WayPlaceEntry(place: here, ways: [0, 2], openCount: 2),
-        WayPlaceEntry(place: quay, ways: [3], main: true, openCount: 1),
-      ], locked: const [
-        false,
-        false,
-        true
-      ])!;
+      final list = infos(
+        const [
+          WayPlaceEntry(place: here, ways: [0, 2], openCount: 2),
+          WayPlaceEntry(place: quay, ways: [3], main: true, openCount: 1),
+        ],
+        locked: const [false, false, true],
+      )!;
       expect(list[0].count, 2);
       expect(list[1].locked, isTrue);
       expect(list[1].count, 0);
@@ -74,13 +72,13 @@ void main() {
     });
 
     test('only the steps of the district in view', () {
-      final list = infos(const [
-        WayPlaceEntry(place: here, ways: [0, 2], openCount: 2),
-        WayPlaceEntry(place: quay, ways: [3], openCount: 1),
-      ], shown: const [
-        0,
-        1
-      ])!;
+      final list = infos(
+        const [
+          WayPlaceEntry(place: here, ways: [0, 2], openCount: 2),
+          WayPlaceEntry(place: quay, ways: [3], openCount: 1),
+        ],
+        shown: const [0, 1],
+      )!;
       // The quay's way (step 2) is in another district: no entry for it.
       expect(list.map((p) => p.steps), [
         [0, 1],
@@ -89,10 +87,11 @@ void main() {
 
     test('null when a step is in no place: the Journey keeps its list', () {
       expect(
-          infos(const [
-            WayPlaceEntry(place: here, ways: [0], openCount: 1),
-          ]),
-          isNull);
+        infos(const [
+          WayPlaceEntry(place: here, ways: [0], openCount: 1),
+        ]),
+        isNull,
+      );
     });
 
     test('a scene read from another node (an excursion) matches nothing', () {
@@ -113,32 +112,44 @@ void main() {
 
   group('the pieces', () {
     Widget host(Widget child) => MaterialApp(
-          home: Scaffold(body: Center(child: child)),
-        );
+      home: Scaffold(body: Center(child: child)),
+    );
     const named = PlaceInfo(
-        id: 'building:b1',
-        name: 'The harbor master’s office',
-        steps: [1],
-        count: 2,
-        main: true);
-    const unnamed =
-        PlaceInfo(id: 'building:b2', name: '', steps: [2], count: 1);
+      id: 'building:b1',
+      name: 'The harbor master’s office',
+      steps: [1],
+      count: 2,
+      main: true,
+    );
+    const unnamed = PlaceInfo(
+      id: 'building:b2',
+      name: '',
+      steps: [2],
+      count: 1,
+    );
     const shut = PlaceInfo(
-        id: 'building:b3',
-        name: 'The bounty door',
-        steps: [3],
-        count: 0,
-        locked: true,
-        note: 'Opens after the Crows’ toll');
+      id: 'building:b3',
+      name: 'The bounty door',
+      steps: [3],
+      count: 0,
+      locked: true,
+      note: 'Opens after the Crows’ toll',
+    );
 
-    testWidgets('a row: name, the flag where the story goes on, the count',
-        (tester) async {
+    testWidgets('a row: name, the flag where the story goes on, the count', (
+      tester,
+    ) async {
       var taps = 0;
-      await tester.pumpWidget(host(PlaceRow(
-          info: named,
-          noName: '(no name yet)',
-          goesOn: 'The story goes on here',
-          onTap: () => taps++)));
+      await tester.pumpWidget(
+        host(
+          PlaceRow(
+            info: named,
+            noName: '(no name yet)',
+            goesOn: 'The story goes on here',
+            onTap: () => taps++,
+          ),
+        ),
+      );
       expect(find.text('The harbor master’s office'), findsOneWidget);
       expect(find.text('The story goes on here'), findsOneWidget);
       expect(find.byIcon(Icons.flag), findsOneWidget);
@@ -147,13 +158,29 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('a place with no name says so; a shut one gives its reason',
-        (tester) async {
-      await tester.pumpWidget(host(Column(children: [
-        PlaceRow(
-            info: unnamed, noName: '(no name yet)', goesOn: '', onTap: () {}),
-        PlaceRow(info: shut, noName: '(no name yet)', goesOn: '', onTap: () {}),
-      ])));
+    testWidgets('a place with no name says so; a shut one gives its reason', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              PlaceRow(
+                info: unnamed,
+                noName: '(no name yet)',
+                goesOn: '',
+                onTap: () {},
+              ),
+              PlaceRow(
+                info: shut,
+                noName: '(no name yet)',
+                goesOn: '',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      );
       expect(find.text('(no name yet)'), findsOneWidget);
       expect(find.text('Opens after the Crows’ toll'), findsOneWidget);
       expect(find.byIcon(Icons.lock_outline), findsWidgets);
@@ -163,29 +190,39 @@ void main() {
 
     testWidgets('the card: the name, how many things, Go', (tester) async {
       var went = 0;
-      await tester.pumpWidget(host(PlaceCard(
-          info: named,
-          noName: '(no name yet)',
-          things: '2 things to do',
-          go: 'Go',
-          onGo: () => went++)));
+      await tester.pumpWidget(
+        host(
+          PlaceCard(
+            info: named,
+            noName: '(no name yet)',
+            things: '2 things to do',
+            go: 'Go',
+            onGo: () => went++,
+          ),
+        ),
+      );
       expect(find.text('The harbor master’s office'), findsOneWidget);
       expect(find.text('2 things to do'), findsOneWidget);
       await tester.tap(find.byKey(const Key('place_card_go')));
       expect(went, 1);
     });
 
-    testWidgets('the handle: how many places, or Map once open',
-        (tester) async {
+    testWidgets('the handle: how many places, or Map once open', (
+      tester,
+    ) async {
       var taps = 0;
-      await tester.pumpWidget(host(PlacesHandle(
-          open: false, label: 'Places · 10', onTap: () => taps++)));
+      await tester.pumpWidget(
+        host(
+          PlacesHandle(open: false, label: 'Places · 10', onTap: () => taps++),
+        ),
+      );
       expect(find.text('Places · 10'), findsOneWidget);
       expect(find.byIcon(Icons.keyboard_arrow_up), findsOneWidget);
       await tester.tap(find.text('Places · 10'));
       expect(taps, 1);
       await tester.pumpWidget(
-          host(PlacesHandle(open: true, label: 'Map', onTap: () {})));
+        host(PlacesHandle(open: true, label: 'Map', onTap: () {})),
+      );
       expect(find.text('Map'), findsOneWidget);
       expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
     });

@@ -6,34 +6,40 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('on a 320 px screen the weather chip is an icon, a tap reads it',
-      (tester) async {
-    mockTts();
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(320, 640));
+  testWidgets(
+    'on a 320 px screen the weather chip is an icon, a tap reads it',
+    (tester) async {
+      mockTts();
+      SharedPreferences.setMockInitialValues({});
+      usePhone(tester, const Size(320, 640));
 
-    final container = await openGame(tester);
-    final play = container.read(storyPlayProvider.notifier);
-    play.jumpTo('2001');
-    await settleApp(tester);
-    play.jumpTo('2005');
-    await settleApp(tester);
-    await tester.tap(find.text('Journey'));
-    await settleApp(tester);
+      final container = await openGame(tester);
+      final play = container.read(storyPlayProvider.notifier);
+      play.jumpTo('2001');
+      await settleApp(tester);
+      play.jumpTo('2005');
+      await settleApp(tester);
+      await tester.tap(find.text('Journey'));
+      await settleApp(tester);
 
-    final compact = find.byKey(const ValueKey('journey_weather_chip_compact'),
-        skipOffstage: false);
-    expect(compact, findsOneWidget);
-    expect(
+      final compact = find.byKey(
+        const ValueKey('journey_weather_chip_compact'),
+        skipOffstage: false,
+      );
+      expect(compact, findsOneWidget);
+      expect(
         find.byKey(const ValueKey('journey_weather_chip'), skipOffstage: false),
-        findsNothing);
-    await tester.tap(compact, warnIfMissed: false);
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.textContaining('°', skipOffstage: false), findsWidgets);
-  });
+        findsNothing,
+      );
+      await tester.tap(compact, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining('°', skipOffstage: false), findsWidgets);
+    },
+  );
 }

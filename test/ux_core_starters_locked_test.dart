@@ -14,18 +14,22 @@ import 'skill_fight_harness.dart' show settle;
 import 'support/fight_page_driver.dart';
 
 void main() {
-  testWidgets('rogue starters: ready, F5, F10; the sheet names them',
-      (tester) async {
+  testWidgets('rogue starters: ready, F5, F10; the sheet names them', (
+    tester,
+  ) async {
     inkerCoreOverride = true;
     addTearDown(() => inkerCoreOverride = null);
-    await enterCarverFight(tester,
-        professionId: 'rogue',
-        size: const Size(360, 860),
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay,
-            tower: true,
-            towerFloor: 1));
+    await enterCarverFight(
+      tester,
+      professionId: 'rogue',
+      size: const Size(360, 860),
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+        tower: true,
+        towerFloor: 1,
+      ),
+    );
     // The Tower's own page has the (i) alone; today's draws the three.
     if (FightPageDriver.of(tester) is SceneFightPage) {
       await tester.tap(find.byKey(const Key('simple_core_info')));

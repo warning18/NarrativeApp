@@ -36,5 +36,4 @@ int damageAfterParry({
   required int parry,
   required int block,
   required int mitigation,
-}) =>
-    max(0, blow - parry - block - mitigation);
+}) => max(0, blow - parry - block - mitigation);

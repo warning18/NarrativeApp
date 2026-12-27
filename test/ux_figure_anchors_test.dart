@@ -23,7 +23,9 @@ void main() {
     if (mirror) figures = Transform.flip(flipX: true, child: figures);
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: Center(child: SizedBox(width: w, child: figures)),
+      child: Center(
+        child: SizedBox(width: w, child: figures),
+      ),
     );
   }
 
@@ -31,13 +33,15 @@ void main() {
   Future<void> settle(WidgetTester tester) async {
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
-  testWidgets('every figure has its anchors, head over centre over feet',
-      (tester) async {
+  testWidgets('every figure has its anchors, head over centre over feet', (
+    tester,
+  ) async {
     await tester.pumpWidget(row());
     await settle(tester);
     for (final k in [hero, foeA, foeB]) {
@@ -56,24 +60,32 @@ void main() {
     }
   });
 
-  testWidgets('the weapon hand is on the side the figure faces',
-      (tester) async {
+  testWidgets('the weapon hand is on the side the figure faces', (
+    tester,
+  ) async {
     await tester.pumpWidget(row());
     await settle(tester);
     // The party faces right, the foes left.
-    expect(FigureAnchors.pointOf(hero, FigureAnchor.hand)!.dx,
-        greaterThan(FigureAnchors.pointOf(hero, FigureAnchor.centre)!.dx));
-    expect(FigureAnchors.pointOf(foeA, FigureAnchor.hand)!.dx,
-        lessThan(FigureAnchors.pointOf(foeA, FigureAnchor.centre)!.dx));
+    expect(
+      FigureAnchors.pointOf(hero, FigureAnchor.hand)!.dx,
+      greaterThan(FigureAnchors.pointOf(hero, FigureAnchor.centre)!.dx),
+    );
+    expect(
+      FigureAnchors.pointOf(foeA, FigureAnchor.hand)!.dx,
+      lessThan(FigureAnchors.pointOf(foeA, FigureAnchor.centre)!.dx),
+    );
     // A mirrored panel swaps them.
     await tester.pumpWidget(row(mirror: true));
     await settle(tester);
-    expect(FigureAnchors.pointOf(hero, FigureAnchor.hand)!.dx,
-        lessThan(FigureAnchors.pointOf(hero, FigureAnchor.centre)!.dx));
+    expect(
+      FigureAnchors.pointOf(hero, FigureAnchor.hand)!.dx,
+      lessThan(FigureAnchors.pointOf(hero, FigureAnchor.centre)!.dx),
+    );
   });
 
-  testWidgets('a figure that leaves the screen loses its anchors',
-      (tester) async {
+  testWidgets('a figure that leaves the screen loses its anchors', (
+    tester,
+  ) async {
     await tester.pumpWidget(row());
     await settle(tester);
     await tester.pumpWidget(const SizedBox());
@@ -81,19 +93,22 @@ void main() {
     expect(FigureAnchors.pointOf(foeA, FigureAnchor.centre), isNull);
   });
 
-  testWidgets('a fighter with no sprite is anchored on its card',
-      (tester) async {
+  testWidgets('a fighter with no sprite is anchored on its card', (
+    tester,
+  ) async {
     final figure = GlobalKey(), card = GlobalKey();
-    await tester.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: SizedBox(key: card, width: 100, height: 60),
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: SizedBox(key: card, width: 100, height: 60),
+          ),
         ),
       ),
-    ));
+    );
     expect(FigureAnchors.has(figure), isFalse);
     FigureAnchors.setCard(figure, card);
     expect(FigureAnchors.has(figure), isTrue);

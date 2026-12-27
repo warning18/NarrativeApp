@@ -13,6 +13,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -24,37 +25,55 @@ void main() {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(320, 568));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-        })));
-    final thug =
-        (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>)['slum_thug'];
-    tester.state<NavigatorState>(find.byType(Navigator).first).push(
-        MaterialPageRoute<bool>(
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+            }),
+          ),
+    );
+    final thug = (jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>)['slum_thug'];
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<bool>(
             builder: (_) => FightScreen(
-                enemyId: 'slum_thug', enemy: thug as Map<String, dynamic>)));
+              enemyId: 'slum_thug',
+              enemy: thug as Map<String, dynamic>,
+            ),
+          ),
+        );
     await _settle(tester);
     await tester.ensureVisible(find.text('Enter Battle'));
     await tester.pump();
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
 
-    final board =
-        tester.getSize(find.byKey(const Key('fight_board_skin')).first);
-    expect(board.height, greaterThan(120),
-        reason: 'the dice board is a strip: ${board.height}');
+    final board = tester.getSize(
+      find.byKey(const Key('fight_board_skin')).first,
+    );
+    expect(
+      board.height,
+      greaterThan(120),
+      reason: 'the dice board is a strip: ${board.height}',
+    );
     expect(tester.takeException(), isNull);
   });
 }

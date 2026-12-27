@@ -51,20 +51,23 @@ void main() {
       const move = EnemyMoveResult(
         damage: 20,
         message: 'A venomous strike!',
-        inflictedStatus:
-            StatusEffect(type: StatusEffectType.poison, remainingTurns: 3),
+        inflictedStatus: StatusEffect(
+          type: StatusEffectType.poison,
+          remainingTurns: 3,
+        ),
       );
       expect(categoryFor(move), MoveCategory.statusDebuff);
     });
 
-    test(
-        'a status-inflicting move reads as statusDebuff even though it also '
+    test('a status-inflicting move reads as statusDebuff even though it also '
         'deals damage', () {
       const move = EnemyMoveResult(
         damage: 15,
         message: 'A crippling blow!',
-        inflictedStatus:
-            StatusEffect(type: StatusEffectType.weaken, remainingTurns: 2),
+        inflictedStatus: StatusEffect(
+          type: StatusEffectType.weaken,
+          remainingTurns: 2,
+        ),
       );
       expect(categoryFor(move), MoveCategory.statusDebuff);
     });
@@ -83,8 +86,7 @@ void main() {
       expect(categoryFor(move), MoveCategory.attack);
     });
 
-    test(
-        'a move dealing damage AND carrying a heal still reads as attack '
+    test('a move dealing damage AND carrying a heal still reads as attack '
         'when no status is inflicted', () {
       const move = EnemyMoveResult(
         damage: 12,

@@ -24,11 +24,20 @@ void main() {
       addTearDown(tester.view.reset);
       late bool pin;
       // Under a SafeArea, as on the floor page: it must not hide the bars.
-      await tester.pumpWidget(MaterialApp(
-          home: Scaffold(body: SafeArea(child: Builder(builder: (c) {
-        pin = towerEventPinned(c);
-        return const SizedBox.expand();
-      })))));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SafeArea(
+              child: Builder(
+                builder: (c) {
+                  pin = towerEventPinned(c);
+                  return const SizedBox.expand();
+                },
+              ),
+            ),
+          ),
+        ),
+      );
       expect(pin, pinned);
     });
   }

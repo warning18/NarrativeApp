@@ -12,11 +12,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('pulling away puts a harpoon down for a gun that reaches',
-      (tester) async {
+  testWidgets('pulling away puts a harpoon down for a gun that reaches', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 2000));
 
@@ -29,18 +31,20 @@ void main() {
       },
       weapons: const [
         ShipWeapon(
-            id: 'harpoon',
-            name: 'Harpoon',
-            nameFr: 'Harpon',
-            damage: 8,
-            chargeTurns: 1,
-            ranges: {ShipRange.close}),
+          id: 'harpoon',
+          name: 'Harpoon',
+          nameFr: 'Harpon',
+          damage: 8,
+          chargeTurns: 1,
+          ranges: {ShipRange.close},
+        ),
         ShipWeapon(
-            id: 'ballista',
-            name: 'Ballista',
-            nameFr: 'Baliste',
-            damage: 12,
-            chargeTurns: 1),
+          id: 'ballista',
+          name: 'Ballista',
+          nameFr: 'Baliste',
+          damage: 12,
+          chargeTurns: 1,
+        ),
       ],
     );
     // No helm: the enemy never steers, so only the Eel moves.
@@ -51,42 +55,47 @@ void main() {
         {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
       ],
     });
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(
-          body: ShipBattlePanel(
-            player: player,
-            enemy: enemy,
-            shipName: 'The Rusty Eel',
-            enemyName: 'Raider',
-            crew: const [
-              ShipCrew(
-                id: 'player',
-                name: 'Ada',
-                strength: 3,
-                dexterity: 3,
-                constitution: 3,
-                wisdom: 3,
-                health: 50,
-                maxHealth: 50,
-                isPlayer: true,
-              ),
-            ],
-            foresight: false,
-            random: Random(3),
-            rules: const ShipBattleRules(seaEvents: false, weather: false),
-            onFinished: (_) {},
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: ShipBattlePanel(
+              player: player,
+              enemy: enemy,
+              shipName: 'The Rusty Eel',
+              enemyName: 'Raider',
+              crew: const [
+                ShipCrew(
+                  id: 'player',
+                  name: 'Ada',
+                  strength: 3,
+                  dexterity: 3,
+                  constitution: 3,
+                  wisdom: 3,
+                  health: 50,
+                  maxHealth: 50,
+                  isPlayer: true,
+                ),
+              ],
+              foresight: false,
+              random: Random(3),
+              rules: const ShipBattleRules(seaEvents: false, weather: false),
+              onFinished: (_) {},
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
 
     // A weapon's tile names its state when held (its tooltip).
     String stateOf(String weaponId) => tester
-        .widgetList<Tooltip>(find.ancestor(
+        .widgetList<Tooltip>(
+          find.ancestor(
             of: find.byKey(Key('ship_weapon_$weaponId')),
-            matching: find.byType(Tooltip)))
+            matching: find.byType(Tooltip),
+          ),
+        )
         .map((t) => t.message ?? '')
         .join(' ');
 
@@ -106,7 +115,10 @@ void main() {
     await tester.pump();
     expect(find.text('Medium range'), findsOneWidget);
     expect(stateOf('harpoon'), contains('out of reach'));
-    expect(stateOf('ballista'), contains('armed'),
-        reason: 'the gun that still reaches is armed instead');
+    expect(
+      stateOf('ballista'),
+      contains('armed'),
+      reason: 'the gun that still reaches is armed instead',
+    );
   });
 }

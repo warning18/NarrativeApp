@@ -3,20 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/payoff_flare.dart';
 
 void main() {
-  Widget host(ValueNotifier<int> tick,
-          {bool enabled = true, bool reduced = false}) =>
-      MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: reduced),
-          child: Center(
-            child: PayoffFlare(
-              trigger: tick,
-              enabled: enabled,
-              child: const SizedBox(width: 100, height: 20),
-            ),
-          ),
+  Widget host(
+    ValueNotifier<int> tick, {
+    bool enabled = true,
+    bool reduced = false,
+  }) => MaterialApp(
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: reduced),
+      child: Center(
+        child: PayoffFlare(
+          trigger: tick,
+          enabled: enabled,
+          child: const SizedBox(width: 100, height: 20),
         ),
-      );
+      ),
+    ),
+  );
 
   testWidgets('the bar frame flares on a tick and is gone after', (t) async {
     final tick = ValueNotifier(0);

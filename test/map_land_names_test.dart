@@ -17,8 +17,11 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('a land not yet reached is named at a contrast of 4.5 or more', () {
-    expect(ChartPalette.unreachedLandName, lessThan(1),
-        reason: 'a reached land still reads stronger');
+    expect(
+      ChartPalette.unreachedLandName,
+      lessThan(1),
+      reason: 'a reached land still reads stronger',
+    );
     for (final look in MapLook.values) {
       final p = ChartPalette.of(look);
       for (final (name, ground) in [
@@ -27,14 +30,20 @@ void main() {
         ('sea', p.sea),
       ]) {
         final drawn = Color.alphaBlend(
-            p.landName.withValues(alpha: ChartPalette.unreachedLandName),
-            ground);
-        expect(_contrast(drawn, ground), greaterThanOrEqualTo(4.5),
-            reason: '${look.name} on its $name');
+          p.landName.withValues(alpha: ChartPalette.unreachedLandName),
+          ground,
+        );
+        expect(
+          _contrast(drawn, ground),
+          greaterThanOrEqualTo(4.5),
+          reason: '${look.name} on its $name',
+        );
         // Reached, at full strength, it is stronger still.
-        expect(_contrast(p.landName, ground),
-            greaterThan(_contrast(drawn, ground)),
-            reason: '${look.name} on its $name, reached');
+        expect(
+          _contrast(p.landName, ground),
+          greaterThan(_contrast(drawn, ground)),
+          reason: '${look.name} on its $name, reached',
+        );
       }
     }
   });

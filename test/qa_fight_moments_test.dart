@@ -85,18 +85,20 @@ Set<String> _wrong(WidgetTester tester) {
   // The words drawn, those of an open sheet apart.
   final words = <(String, Rect, bool)>[];
   for (final e in find.byType(Text).evaluate()) {
-    final said = ((e.widget as Text).data ??
-            (e.widget as Text).textSpan?.toPlainText() ??
-            '')
-        .trim();
+    final said =
+        ((e.widget as Text).data ??
+                (e.widget as Text).textSpan?.toPlainText() ??
+                '')
+            .trim();
     if (said.isEmpty || !_drawn(e)) continue;
     // A blow's flying number passes over everything, on purpose.
     if (inside(
-        e,
-        (w) =>
-            w.runtimeType.toString().contains('Float') ||
-            w.runtimeType.toString().contains('CorePop') ||
-            (w.key == const Key('feedback_button')))) {
+      e,
+      (w) =>
+          w.runtimeType.toString().contains('Float') ||
+          w.runtimeType.toString().contains('CorePop') ||
+          (w.key == const Key('feedback_button')),
+    )) {
       continue;
     }
     // The victory's banner stands over the scene, and a foe that runs wears
@@ -128,9 +130,9 @@ Set<String> _wrong(WidgetTester tester) {
     figures[ally ? 'the hero' : 'foe $n'] = at(e);
   }
   final plates = <String, Rect>{
-    for (final e in keyed((k) =>
-            k == 'party_slot_player' || k.startsWith('enemy_slot_enemy_'))
-        .evaluate())
+    for (final e in keyed(
+      (k) => k == 'party_slot_player' || k.startsWith('enemy_slot_enemy_'),
+    ).evaluate())
       if (_drawn(e)) (e.widget.key! as ValueKey<String>).value: at(e),
   };
   for (final f in figures.entries) {
@@ -149,8 +151,10 @@ Set<String> _wrong(WidgetTester tester) {
     final box = at(die.first);
     final drawn = box.deflate(box.shortestSide * .2);
     for (final (said, r, inSheet) in words) {
-      final own =
-          inside(die.first, (w) => w is Text && (w.data ?? '').trim() == said);
+      final own = inside(
+        die.first,
+        (w) => w is Text && (w.data ?? '').trim() == said,
+      );
       if (inSheet ||
           own ||
           box.contains(r.topLeft) && box.contains(r.bottomRight)) {
@@ -182,110 +186,119 @@ void main() {
   for (final giant in [false, true]) {
     for (final calling in ['warrior', 'mage', 'rogue', 'cleric', 'ranger']) {
       testWidgets(
-          '$calling against ${giant ? 'a giant' : 'three foes'}: every moment '
-          'is read whole', (tester) async {
-        final faults = <String>[];
-        final walked = <String>[];
-        final ids = giant
-            ? ['tower_lantern_giant']
-            : ['harbor_rat', 'street_bandit', 'white_soldier'];
-        final s = await openStill(
+        '$calling against ${giant ? 'a giant' : 'three foes'}: every moment '
+        'is read whole',
+        (tester) async {
+          final faults = <String>[];
+          final walked = <String>[];
+          final ids = giant
+              ? ['tower_lantern_giant']
+              : ['harbor_rat', 'street_bandit', 'white_soldier'];
+          final s = await openStill(
             tester,
-            Still('$calling-${giant ? 'giant' : 'three'}', (_) async {},
-                calling: calling,
-                floor: giant ? 15 : 4,
-                sky: WeatherKind.rain,
-                session: {
-                  'maxHealth': 900,
-                  'currentHealth': 900,
-                  'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
-                },
-                faces: [
-                  attack('None', 6)
-                ],
-                foes: [
-                  for (final (i, id) in ids.indexed)
-                    (
+            Still(
+              '$calling-${giant ? 'giant' : 'three'}',
+              (_) async {},
+              calling: calling,
+              floor: giant ? 15 : 4,
+              sky: WeatherKind.rain,
+              session: {
+                'maxHealth': 900,
+                'currentHealth': 900,
+                'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
+              },
+              faces: [attack('None', 6)],
+              foes: [
+                for (final (i, id) in ids.indexed)
+                  (
+                    id,
+                    foe(
                       id,
-                      foe(id,
-                          health: giant ? 24 : (i == 0 ? 8 : 24),
-                          move: i == 0 ? 'plague_bite' : null)
+                      health: giant ? 24 : (i == 0 ? 8 : 24),
+                      move: i == 0 ? 'plague_bite' : null,
                     ),
-                ]),
+                  ),
+              ],
+            ),
             AppLanguage.fr,
             _out ?? '',
             size: _phones.first.$1,
             bars: _phones.first.$2,
-            dpr: 3);
+            dpr: 3,
+          );
 
-        Future<void> moment(String name) async {
-          walked.add(name);
-          for (final (screen, bars) in _phones) {
-            usePhone(tester, screen * 3, pixelRatio: 3, bars: bars);
-            await s.tick(1);
-            final phone = '${screen.width.round()}x${screen.height.round()}';
-            if (_out != null) {
-              await s.shot('$phone-${name.replaceAll(' ', '-')}', ratio: 1);
-            }
-            for (final w in _wrong(tester)) {
-              faults.add('$phone, $name: $w');
+          Future<void> moment(String name) async {
+            walked.add(name);
+            for (final (screen, bars) in _phones) {
+              usePhone(tester, screen * 3, pixelRatio: 3, bars: bars);
+              await s.tick(1);
+              final phone = '${screen.width.round()}x${screen.height.round()}';
+              if (_out != null) {
+                await s.shot('$phone-${name.replaceAll(' ', '-')}', ratio: 1);
+              }
+              for (final w in _wrong(tester)) {
+                faults.add('$phone, $name: $w');
+              }
             }
           }
-        }
 
-        Future<void> withSheet(String name) async {
-          final tag = _key(giant ? 'colossus_sky_tag' : 'simple_sky_tag');
-          await tester.tap(tag.first, warnIfMissed: false);
-          await s.tick(8);
-          if (_key('strip_sheet').evaluate().isEmpty) return;
-          await moment('$name, a sheet open');
-          await tester.binding.handlePopRoute();
-          await s.tick(8);
-        }
-
-        await moment('the opening');
-        await withSheet('the opening');
-        await s.roll();
-        await moment('the die up');
-        await withSheet('the die up');
-        if (s.page.canReroll) {
-          await s.page.reroll();
-          await s.tick(6);
-          await s.until(() => s.page.canConfirm || s.page.canRoll);
-          await s.tick(4);
-          await moment('after a reroll');
-        }
-        if (s.page.canConfirm) await s.confirm();
-        // The hero's blow, then the foes' one after the other.
-        for (var i = 0; i < 60 && !s.page.canRoll && s.won == null; i++) {
-          await s.tick(6);
-          if (i % 4 == 0 && walked.where((w) => w == 'the turn').length < 4) {
-            await moment('the turn');
+          Future<void> withSheet(String name) async {
+            final tag = _key(giant ? 'colossus_sky_tag' : 'simple_sky_tag');
+            await tester.tap(tag.first, warnIfMissed: false);
+            await s.tick(8);
+            if (_key('strip_sheet').evaluate().isEmpty) return;
+            await moment('$name, a sheet open');
+            await tester.binding.handlePopRoute();
+            await s.tick(8);
           }
-        }
-        await s.tick(6);
-        await moment('between two rounds');
-        await withSheet('between two rounds');
-        // To a foe down, then to the last blow.
-        var down = false;
-        for (var r = 0; r < 14 && s.won == null; r++) {
-          if (!s.page.canConfirm) await s.roll();
+
+          await moment('the opening');
+          await withSheet('the opening');
+          await s.roll();
+          await moment('the die up');
+          await withSheet('the die up');
+          if (s.page.canReroll) {
+            await s.page.reroll();
+            await s.tick(6);
+            await s.until(() => s.page.canConfirm || s.page.canRoll);
+            await s.tick(4);
+            await moment('after a reroll');
+          }
           if (s.page.canConfirm) await s.confirm();
-          await s.until(() => s.won != null || s.page.canRoll);
-          await s.tick(6);
-          if (s.won == null && !down && !giant && r >= 1) {
-            down = true;
-            await moment('a foe down');
-            await withSheet('a foe down');
+          // The hero's blow, then the foes' one after the other.
+          for (var i = 0; i < 60 && !s.page.canRoll && s.won == null; i++) {
+            await s.tick(6);
+            if (i % 4 == 0 && walked.where((w) => w == 'the turn').length < 4) {
+              await moment('the turn');
+            }
           }
-        }
-        await s.tick(10);
-        await moment('the end');
-        debugPrint('MOMENTS ${s.name}: ${walked.toSet().join(' | ')}, '
-            'won ${s.won}');
-        debugPrint('  FAULTS ${faults.toSet().length}\n  '
-            '${faults.toSet().join('\n  ')}');
-        expect(
+          await s.tick(6);
+          await moment('between two rounds');
+          await withSheet('between two rounds');
+          // To a foe down, then to the last blow.
+          var down = false;
+          for (var r = 0; r < 14 && s.won == null; r++) {
+            if (!s.page.canConfirm) await s.roll();
+            if (s.page.canConfirm) await s.confirm();
+            await s.until(() => s.won != null || s.page.canRoll);
+            await s.tick(6);
+            if (s.won == null && !down && !giant && r >= 1) {
+              down = true;
+              await moment('a foe down');
+              await withSheet('a foe down');
+            }
+          }
+          await s.tick(10);
+          await moment('the end');
+          debugPrint(
+            'MOMENTS ${s.name}: ${walked.toSet().join(' | ')}, '
+            'won ${s.won}',
+          );
+          debugPrint(
+            '  FAULTS ${faults.toSet().length}\n  '
+            '${faults.toSet().join('\n  ')}',
+          );
+          expect(
             walked,
             containsAll([
               'the opening',
@@ -294,43 +307,50 @@ void main() {
               'between two rounds',
               'between two rounds, a sheet open',
               'the end',
-            ]));
-        expect(faults, isEmpty, reason: '\n${faults.toSet().join('\n')}');
-        await tester.pumpWidget(const SizedBox());
-        await tester.pump(const Duration(seconds: 5));
-      }, timeout: const Timeout(Duration(minutes: 5)));
+            ]),
+          );
+          expect(faults, isEmpty, reason: '\n${faults.toSet().join('\n')}');
+          await tester.pumpWidget(const SizedBox());
+          await tester.pump(const Duration(seconds: 5));
+        },
+        timeout: const Timeout(Duration(minutes: 5)),
+      );
     }
   }
 
   // Three moments a fight does not always have.
   for (final giant in [false, true]) {
-    testWidgets(
-        'an ambush, a spell in flight, the hero\'s fall, against '
+    testWidgets('an ambush, a spell in flight, the hero\'s fall, against '
         '${giant ? 'a giant' : 'three foes'}', (tester) async {
       final faults = <String>{};
       final walked = <String>{};
       final ids = giant
           ? ['tower_lantern_giant']
           : ['harbor_rat', 'street_bandit', 'white_soldier'];
-      Still still(String name, String calling,
-              {bool ambush = false, int life = 900, int hits = 1}) =>
-          Still(name, (_) async {},
-              calling: calling,
-              floor: giant ? 15 : 4,
-              ambush: ambush,
-              session: {
-                'maxHealth': 900,
-                'currentHealth': life,
-                'potionCount': 0,
-                'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
-              },
-              faces: [
-                attack()
-              ],
-              foes: [
-                for (final id in ids)
-                  (id, foe(id, health: 400, also: {'damage': hits})),
-              ]);
+      Still still(
+        String name,
+        String calling, {
+        bool ambush = false,
+        int life = 900,
+        int hits = 1,
+      }) => Still(
+        name,
+        (_) async {},
+        calling: calling,
+        floor: giant ? 15 : 4,
+        ambush: ambush,
+        session: {
+          'maxHealth': 900,
+          'currentHealth': life,
+          'potionCount': 0,
+          'knownSpellIds': calling == 'warrior' ? <String>[] : _spells,
+        },
+        faces: [attack()],
+        foes: [
+          for (final id in ids)
+            (id, foe(id, health: 400, also: {'damage': hits})),
+        ],
+      );
       late Scene s;
       Future<void> moment(String name) async {
         walked.add(name);
@@ -356,21 +376,26 @@ void main() {
       }
 
       s = await openStill(
-          tester,
-          still('${giant ? 'giant' : 'three'}-rare', 'mage'),
-          AppLanguage.fr,
-          _out ?? '',
-          size: _phones.first.$1,
-          bars: _phones.first.$2,
-          dpr: 3);
+        tester,
+        still('${giant ? 'giant' : 'three'}-rare', 'mage'),
+        AppLanguage.fr,
+        _out ?? '',
+        size: _phones.first.$1,
+        bars: _phones.first.$2,
+        dpr: 3,
+      );
       await s.roll();
       await s.page.press(_key('spells_button'));
       await s.tick(8);
       await s.page.press(_key('spell_row_spell_arcane_bolt'));
       await s.tick(6);
       if (_key('strip_sheet').evaluate().isNotEmpty) {
-        await s.page.press(find.descendant(
-            of: _key('strip_sheet'), matching: find.byType(ListTile)));
+        await s.page.press(
+          find.descendant(
+            of: _key('strip_sheet'),
+            matching: find.byType(ListTile),
+          ),
+        );
       }
       for (var i = 0; i < 4; i++) {
         await s.tick(3);
@@ -381,8 +406,11 @@ void main() {
         final before = s.hits.length;
         await next(still('ambush-$calling', calling, ambush: true));
         struck = s.hits.length - before;
-        expect(struck, greaterThan(0),
-            reason: '$calling: the foes did not strike first');
+        expect(
+          struck,
+          greaterThan(0),
+          reason: '$calling: the foes did not strike first',
+        );
         await moment('after an ambush, $calling');
       }
       for (final calling in ['warrior', 'cleric']) {
@@ -400,8 +428,10 @@ void main() {
         await s.tick(20);
         await moment('after the fall, $calling');
       }
-      debugPrint('MOMENTS ${walked.join(' | ')}\n  FAULTS ${faults.length}\n  '
-          '${faults.join('\n  ')}');
+      debugPrint(
+        'MOMENTS ${walked.join(' | ')}\n  FAULTS ${faults.length}\n  '
+        '${faults.join('\n  ')}',
+      );
       expect(faults, isEmpty, reason: '\n${faults.join('\n')}');
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

@@ -68,8 +68,8 @@ Set<PartyCombo> partyCombosFor(Iterable<FaceRole> roles) {
 /// The multiplier [combos] put on every strike's damage.
 double _comboDamageMultiplier(Set<PartyCombo> combos) =>
     combos.contains(PartyCombo.flank) || combos.contains(PartyCombo.volley)
-        ? _comboStrikeMultiplier
-        : 1.0;
+    ? _comboStrikeMultiplier
+    : 1.0;
 
 /// [damage] after [combos]' multiplier.
 int comboDamage(int damage, Set<PartyCombo> combos) {

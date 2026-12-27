@@ -49,15 +49,18 @@ class InkPanel extends StatelessWidget {
       );
       // Leaves and petals fall behind it (never over its text).
       return InkSeasonBehind(
-          child: onTap == null ? panel : InkWell(onTap: onTap, child: panel));
+        child: onTap == null ? panel : InkWell(onTap: onTap, child: panel),
+      );
     }
     final body = Container(
       padding: padding,
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(10),
-        border:
-            Border.all(color: lit ? ink.gold : ink.seam, width: lit ? 1.6 : 1),
+        border: Border.all(
+          color: lit ? ink.gold : ink.seam,
+          width: lit ? 1.6 : 1,
+        ),
       ),
       child: Opacity(opacity: dim ? .5 : 1, child: child),
     );
@@ -78,13 +81,13 @@ class InkLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
-        child: Text(
-          text.toUpperCase(),
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                letterSpacing: 1.2,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
+    padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
+    child: Text(
+      text.toUpperCase(),
+      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+        letterSpacing: 1.2,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+    ),
+  );
 }

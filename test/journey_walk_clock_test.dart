@@ -18,14 +18,18 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/tutorial/guide_tour.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Finder _step(int i) => find.byKey(ValueKey('journey_step_$i'));
 
 /// The last pin on the map: a hub's last way on walks the party to a place.
-Finder _lastStep() => find.byKey(ValueKey(
-    'journey_step_${List.generate(40, (i) => 39 - i).firstWhere((i) => _step(i).evaluate().isNotEmpty)}'));
+Finder _lastStep() => find.byKey(
+  ValueKey(
+    'journey_step_${List.generate(40, (i) => 39 - i).firstWhere((i) => _step(i).evaluate().isNotEmpty)}',
+  ),
+);
 
 /// A choice acted out where the party stands is a card under the map.
 Finder _card(int i) => find.byKey(ValueKey('journey_choice_card_$i'));
@@ -39,11 +43,11 @@ Future<void> _openChoices(WidgetTester tester) async {
 
 /// The part of the Journey tab the tour calls [id] (see TutorialTarget).
 Rect _target(WidgetTester tester, String id) => tester.getRect(
-    find.byWidgetPredicate((w) => w is TutorialTarget && w.id == id).first);
+  find.byWidgetPredicate((w) => w is TutorialTarget && w.id == id).first,
+);
 
 void main() {
-  testWidgets(
-      'one clock for a timed scene, room for the map, and a walk that '
+  testWidgets('one clock for a timed scene, room for the map, and a walk that '
       'always ends', (tester) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -51,34 +55,43 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-          // These test the streets' marks: the generated plan, not the stored
-          // city chart (board 15, v1.355).
-          overrides: [
-            cityPlanRecordsProvider.overrideWith((ref) async => const {})
-          ],
-          child: const MyApp()),
+        // These test the streets' marks: the generated plan, not the stored
+        // city chart (board 15, v1.355).
+        overrides: [
+          cityPlanRecordsProvider.overrideWith((ref) async => const {}),
+        ],
+        child: const MyApp(),
+      ),
     );
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          // Saltmouth's two locked districts open, so no way at its hub is
-          // greyed (v1.616): this test is about the walk, not the locks.
-          'completedQuestIds': ['q_ch2_terns_toll', 'q_ch2_informants_tip'],
-          // The chapters' chests are given: this test is about the walk.
-          'chapterChestsGiven': [4, 5, 6, 7, 8],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              // Saltmouth's two locked districts open, so no way at its hub is
+              // greyed (v1.616): this test is about the walk, not the locks.
+              'completedQuestIds': ['q_ch2_terns_toll', 'q_ch2_informants_tip'],
+              // The chapters' chests are given: this test is about the walk.
+              'chapterChestsGiven': [4, 5, 6, 7, 8],
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     final play = container.read(storyPlayProvider.notifier);
     void show(int tab) =>
@@ -126,19 +139,25 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('journey_reading_exit')));
     await tester.pump(const Duration(milliseconds: 100));
     // Paused while read, and on from where it stood.
-    expect(int.parse(secondsLeft().replaceAll('s', '')),
-        inInclusiveRange(left - 1, left));
+    expect(
+      int.parse(secondsLeft().replaceAll('s', '')),
+      inInclusiveRange(left - 1, left),
+    );
     show(0);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(int.parse(secondsLeft().replaceAll('s', '')),
-        inInclusiveRange(left - 1, left));
+    expect(
+      int.parse(secondsLeft().replaceAll('s', '')),
+      inInclusiveRange(left - 1, left),
+    );
     await wait(3);
     final onStory = int.parse(secondsLeft().replaceAll('s', ''));
     expect(onStory, lessThanOrEqualTo(left - 2));
     show(journeyTabIndex);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(int.parse(secondsLeft().replaceAll('s', '')),
-        inInclusiveRange(onStory - 1, onStory));
+    expect(
+      int.parse(secondsLeft().replaceAll('s', '')),
+      inInclusiveRange(onStory - 1, onStory),
+    );
 
     // On a short phone the map keeps its room: under it, a button opens the
     // choices acted out here (they are in the scene view, not on the map).
@@ -148,16 +167,22 @@ void main() {
     expect(_step(0), findsNothing, reason: 'a choice acted out here is no pin');
     expect(find.byKey(const ValueKey('journey_open_choices')), findsOneWidget);
     expect(_card(0), findsNothing);
-    expect(_target(tester, 'journey.pick').bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top));
+    expect(
+      _target(tester, 'journey.pick').bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+    );
     expect(tester.takeException(), isNull);
 
     // The alley: the same on a plain scene.
     await arrive('270', walk: 6);
     expect(
-        _target(tester, 'journey.chart').height, greaterThanOrEqualTo(159.5));
-    expect(_target(tester, 'journey.pick').bottom,
-        lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top));
+      _target(tester, 'journey.chart').height,
+      greaterThanOrEqualTo(159.5),
+    );
+    expect(
+      _target(tester, 'journey.pick').bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(NavigationBar)).top),
+    );
 
     // In the scene view, a card picked has its Go.
     await _openChoices(tester);
@@ -181,25 +206,32 @@ void main() {
     // chart, its ways are on the map and it does not lock
     // (scene_lock_test.dart).
     expect(
-        find.byWidgetPredicate((w) =>
+      find.byWidgetPredicate(
+        (w) =>
             w.key is ValueKey<String> &&
-            (w.key! as ValueKey<String>)
-                .value
-                .startsWith('journey_reading_300')),
-        findsOneWidget);
+            (w.key! as ValueKey<String>).value.startsWith(
+              'journey_reading_300',
+            ),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('journey_choose_first')), findsOneWidget);
     expect(
-        tester
-            .widget<ButtonStyleButton>(
-                find.byKey(const ValueKey('journey_continue')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<ButtonStyleButton>(
+            find.byKey(const ValueKey('journey_continue')),
+          )
+          .onPressed,
+      isNull,
+    );
     expect(
-        tester
-            .widget<IconButton>(
-                find.byKey(const ValueKey('journey_reading_exit')))
-            .onPressed,
-        isNull);
+      tester
+          .widget<IconButton>(
+            find.byKey(const ValueKey('journey_reading_exit')),
+          )
+          .onPressed,
+      isNull,
+    );
 
     // Go, and Read while the party walks (a plain way on, a pin): the map
     // stays put (the party walks on it), and the step is taken.
@@ -245,14 +277,17 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.tap(_step(0));
     await tester.pump(const Duration(milliseconds: 400));
-    final go =
-        tester.widget<FilledButton>(find.byKey(const ValueKey('journey_go')));
+    final go = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('journey_go')),
+    );
     expect(go.onPressed, isNotNull);
     expect(
-        find.descendant(
-            of: find.byKey(const ValueKey('journey_go')),
-            matching: find.byType(CircularProgressIndicator)),
-        findsNothing);
+      find.descendant(
+        of: find.byKey(const ValueKey('journey_go')),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 5));
   });

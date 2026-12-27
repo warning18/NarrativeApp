@@ -35,8 +35,11 @@ void main() {
       final clan = (e.value as Map)['clan']?.toString() ?? '';
       if (clan.isNotEmpty) byClan.putIfAbsent(clan, () => []).add(e.key);
     }
-    expect(byClan.keys.toSet(), main.toSet(),
-        reason: 'every main clan has a die, nobody else does');
+    expect(
+      byClan.keys.toSet(),
+      main.toSet(),
+      reason: 'every main clan has a die, nobody else does',
+    );
     for (final e in byClan.entries) {
       expect(e.value.length, 1, reason: '${e.key} gives one die: ${e.value}');
     }
@@ -67,15 +70,21 @@ void main() {
         problems.add('$where: the reply repeats the choice text');
       }
     }
-    expect(seen, greaterThanOrEqualTo(40),
-        reason: 'the replies written so far');
+    expect(
+      seen,
+      greaterThanOrEqualTo(40),
+      reason: 'the replies written so far',
+    );
     expect(problems, isEmpty, reason: problems.join('\n'));
   });
 
   test('a scene that forces a stage names one the fight knows', () {
     final stages = {for (final s in FightStage.values) s.name};
-    expect(stages.length, greaterThanOrEqualTo(21),
-        reason: 'the thirteen older stages and the eight of v1.665');
+    expect(
+      stages.length,
+      greaterThanOrEqualTo(21),
+      reason: 'the thirteen older stages and the eight of v1.665',
+    );
     final bad = <String>[];
     for (final (node, i, c) in choices()) {
       final stage = c['forcedStage'] as String?;
@@ -88,8 +97,11 @@ void main() {
 
   test('every newer stage borrows an older stage that has its own rules', () {
     for (final s in FightStage.values) {
-      expect(s.kin.kin, s.kin,
-          reason: '${s.name} borrows from ${s.kin.name}, which borrows again');
+      expect(
+        s.kin.kin,
+        s.kin,
+        reason: '${s.name} borrows from ${s.kin.name}, which borrows again',
+      );
     }
   });
 }

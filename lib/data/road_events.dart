@@ -71,7 +71,8 @@ BiomeHazard? roadHazardFor(
 }) {
   final hazards = biome?.hazards ?? const <BiomeHazard>[];
   if (hazards.isEmpty) return null;
-  final pick = stableHash('$fromNodeId>$toNodeId#$historyLength~hazard') %
+  final pick =
+      stableHash('$fromNodeId>$toNodeId#$historyLength~hazard') %
       hazards.length;
   return hazards[pick];
 }
@@ -160,11 +161,17 @@ RoadEventKind? roadEventFor({
 /// own and not an old foe the party has long outgrown. On a road through
 /// [biome] (v1.197), the ones that live there (enemies.json's `biomes`)
 /// when there are two or more of them.
-List<String> championPoolFor(Map<String, dynamic> enemies, int chapter,
-    {String? biome}) {
+List<String> championPoolFor(
+  Map<String, dynamic> enemies,
+  int chapter, {
+  String? biome,
+}) {
   final pool = [
     for (final id in SubNodeEngine.filterEnemyPool(
-        enemies: enemies, unlockedEnemyIds: const [], chapter: chapter))
+      enemies: enemies,
+      unlockedEnemyIds: const [],
+      chapter: chapter,
+    ))
       if ((((enemies[id] as Map<String, dynamic>?)?['minChapter'] as num?)
                   ?.toInt() ??
               1) >=
@@ -337,10 +344,12 @@ StoryNode _hazardNode(String id, BiomeHazard hazard, {required int chapter}) {
   );
 }
 
-const String _hazardNoteEn = '{hazard} on the road. Pushing on costs each of '
+const String _hazardNoteEn =
+    '{hazard} on the road. Pushing on costs each of '
     'you {n} health, never the last; waiting it out costs a day and its '
     'ration.';
-const String _hazardNoteFr = '{hazard} sur la route. Forcer le passage coûte '
+const String _hazardNoteFr =
+    '{hazard} sur la route. Forcer le passage coûte '
     '{n}\u00a0points de vie à chaque membre du groupe, jamais le '
     'dernier\u00a0; attendre coûte une journée et sa ration.';
 const String _hazardPushEn = 'Push on through it';

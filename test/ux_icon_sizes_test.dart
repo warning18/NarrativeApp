@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/theme/icon_sizes.dart';
 
 final _ctor = RegExp(
-    r'\b(Icon|PixelGlyph|PixelIcon|SkillPixelIcon|ItemPixelIcon|EnemyPixelIcon|ShopPixelIcon)\(');
+  r'\b(Icon|PixelGlyph|PixelIcon|SkillPixelIcon|ItemPixelIcon|EnemyPixelIcon|ShopPixelIcon)\(',
+);
 
 int _closing(String s, int open) {
   var depth = 0;
@@ -31,10 +32,11 @@ void main() {
 
   test('no icon in lib/ is asked for with a size off the scale', () {
     final off = <String>[];
-    for (final f in Directory('lib')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) => f.path.endsWith('.dart'))) {
+    for (final f
+        in Directory('lib')
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))) {
       final s = f.readAsStringSync();
       for (final m in _ctor.allMatches(s)) {
         final end = _closing(s, m.end - 1);

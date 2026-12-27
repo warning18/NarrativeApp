@@ -128,30 +128,33 @@ void main() {
     FlutterError.onError = (d) {
       // Where: the first line of the app in the report.
       final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch(d.toString());
-      final text = '${d.exceptionAsString().split('\n').first} '
+      final text =
+          '${d.exceptionAsString().split('\n').first} '
           '(${where?.group(0) ?? 'no app line'})';
       if (!errors.contains(text)) errors.add(text);
     };
     addTearDown(() => FlutterError.onError = before);
     final shotKey = GlobalKey();
-    final foes =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final foes = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     var run = towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: calling,
-        data: data,
-        heat: heat,
-        events: towerEventsLive);
+      seed: seed,
+      raceId: race,
+      professionId: calling,
+      data: data,
+      heat: heat,
+      events: towerEventsLive,
+    );
     // QA_FLOW_DESCENT=1: the Green Descent instead of the Tower's climb.
     if (env('QA_FLOW_DESCENT', '0') == '1') {
       run = descentStart(
-          seed: seed,
-          raceId: race,
-          professionId: calling,
-          heat: heat,
-          data: data);
+        seed: seed,
+        raceId: race,
+        professionId: calling,
+        heat: heat,
+        data: data,
+      );
     }
     if (startFloor > 1) run = run.copyWith(floor: startFloor);
     if (env('QA_FLOW_WON', '0') == '1') {
@@ -160,32 +163,33 @@ void main() {
     if (heroHp > 0) run = run.copyWith(health: heroHp);
     if (buys) run = run.copyWith(coins: 200);
     Map<String, Object> prefs() => {
-          towerRunPrefsKey: jsonEncode(run.toJson()),
-          'tutorial_enabled': false,
-          'combat_dice_speed': 'quad',
-          'app_language': lang,
-          if (oneHp || safe)
-            'gamedb_enemies': jsonEncode({
-              for (final e in foes.entries)
-                e.key: {
-                  ...(e.value as Map<String, dynamic>),
-                  if (oneHp) 'maxHealth': 1,
-                  if (safe) ...{'damage': 0, 'skillMoves': <dynamic>[]},
-                },
-            }),
-        };
+      towerRunPrefsKey: jsonEncode(run.toJson()),
+      'tutorial_enabled': false,
+      'combat_dice_speed': 'quad',
+      'app_language': lang,
+      if (oneHp || safe)
+        'gamedb_enemies': jsonEncode({
+          for (final e in foes.entries)
+            e.key: {
+              ...(e.value as Map<String, dynamic>),
+              if (oneHp) 'maxHealth': 1,
+              if (safe) ...{'damage': 0, 'skillMoves': <dynamic>[]},
+            },
+        }),
+    };
     SharedPreferences.setMockInitialValues(prefs());
     usePhone(tester, Size(width, height), bars: (bars[0], bars[1]));
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     Future<void> boot() async {
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: UniqueKey(),
-          overrides: [
-            fightRandomProvider.overrideWithValue(() => Random(7)),
-          ],
-          child: RepaintBoundary(key: shotKey, child: const MyApp())));
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+          child: RepaintBoundary(key: shotKey, child: const MyApp()),
+        ),
+      );
     }
 
     await boot();
@@ -196,7 +200,8 @@ void main() {
       final f = find.byKey(Key(key));
       for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
         final vertical = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 100));
@@ -209,11 +214,17 @@ void main() {
       }
       // What shows of it: a page that does not scroll may cut it at the foot.
       final page = Rect.fromLTRB(
-          0, bars[0], width, height - bars[1] - 12 /* main.dart's foot */);
+        0,
+        bars[0],
+        width,
+        height - bars[1] - 12 /* main.dart's foot */,
+      );
       final all = tester.getRect(f.first), seen = all.intersect(page);
       if (seen.height > 4 && seen.height < all.height - 1) {
-        trace('-- $key: only ${seen.height.round()} of '
-            '${all.height.round()} high on the page');
+        trace(
+          '-- $key: only ${seen.height.round()} of '
+          '${all.height.round()} high on the page',
+        );
         await tester.tapAt(seen.center);
       } else {
         await tester.tap(f.first);
@@ -222,20 +233,22 @@ void main() {
     }
 
     Future<TowerRun?> saved() async {
-      final raw = await tester.runAsync(() async =>
-          (await SharedPreferences.getInstance()).getString(towerRunPrefsKey));
+      final raw = await tester.runAsync(
+        () async =>
+            (await SharedPreferences.getInstance()).getString(towerRunPrefsKey),
+      );
       if (raw == null) return null;
       return TowerRun.fromJson(jsonDecode(raw) as Map<String, dynamic>);
     }
 
     List<String> keys() => [
-          for (final e
-              in find.byWidgetPredicate((w) => w.key is ValueKey).evaluate())
-            if ('${(e.widget.key as ValueKey).value}'.startsWith('tower_') ||
-                '${(e.widget.key as ValueKey).value}'.startsWith('descent_') ||
-                '${(e.widget.key as ValueKey).value}'.startsWith('menu_'))
-              '${(e.widget.key as ValueKey).value}'
-        ]..sort();
+      for (final e
+          in find.byWidgetPredicate((w) => w.key is ValueKey).evaluate())
+        if ('${(e.widget.key as ValueKey).value}'.startsWith('tower_') ||
+            '${(e.widget.key as ValueKey).value}'.startsWith('descent_') ||
+            '${(e.widget.key as ValueKey).value}'.startsWith('menu_'))
+          '${(e.widget.key as ValueKey).value}',
+    ]..sort();
 
     const covers = [
       'tower_ambush_banner',
@@ -302,10 +315,12 @@ void main() {
       ]) {
         if (!has(key)) continue;
         if (key == 'tower_event_modal' || key == 'tower_event_intro') {
-          final what = k.where((e) =>
-              e.startsWith('tower_event_') &&
-              e != key &&
-              !e.contains('vignette'));
+          final what = k.where(
+            (e) =>
+                e.startsWith('tower_event_') &&
+                e != key &&
+                !e.contains('vignette'),
+          );
           return '$key-${what.isEmpty ? 'x' : what.first}';
         }
         return key;
@@ -333,7 +348,7 @@ void main() {
     Future<void> logAndCast(int? floor) async {
       final all = [
         for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
       ];
       final pools = all.where((t) => RegExp(r'^\d+/\d+$').hasMatch(t)).toList();
       final frozen = all.where((t) => t == 'Frozen').length;
@@ -344,12 +359,15 @@ void main() {
         await tester.tap(button);
         await settle(4);
         spells = [
-          for (final e in find
-              .byWidgetPredicate((w) =>
-                  w.key is ValueKey &&
-                  '${(w.key as ValueKey).value}'.startsWith('spell_row_'))
-              .evaluate())
-            '${(e.widget.key as ValueKey).value}'.substring(10)
+          for (final e
+              in find
+                  .byWidgetPredicate(
+                    (w) =>
+                        w.key is ValueKey &&
+                        '${(w.key as ValueKey).value}'.startsWith('spell_row_'),
+                  )
+                  .evaluate())
+            '${(e.widget.key as ValueKey).value}'.substring(10),
         ];
         if (env('QA_FLOW_NOCAST', '0') != '1') {
           for (final id in castOrder) {
@@ -372,13 +390,14 @@ void main() {
       }
       final after = [
         for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
+          if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
       ].where((t) => RegExp(r'^\d+/\d+$').hasMatch(t)).toList();
       if (env('QA_FLOW_TEXTS', '0') == '1') {
         trace('FIGHT-TEXTS ${all.toSet().join(' | ')}');
       }
       trace(
-          'FIGHT f$floor pools $pools spells $spells frozen $frozen cast $cast after $after');
+        'FIGHT f$floor pools $pools spells $spells frozen $frozen cast $cast after $after',
+      );
     }
 
     var fights = 0, floorSeen = 0, same = 0, backed = 0;
@@ -393,7 +412,8 @@ void main() {
       last = sig;
       final s = await saved();
       trace(
-          '$step f${s?.floor} ${s?.status.name} pick:${s != null && towerPendingSkillOf(s, data) != null ? 'skill' : '-'} | $sig');
+        '$step f${s?.floor} ${s?.status.name} pick:${s != null && towerPendingSkillOf(s, data) != null ? 'skill' : '-'} | $sig',
+      );
       if (s != null) {
         final up = covers.where(has).toList();
         if (up.length > 1) problem('step $step: two pop-ins up: $up');
@@ -412,7 +432,8 @@ void main() {
           final m = t == null ? null : shown.firstMatch(t);
           if (m != null && int.parse(m.group(1)!) != s.floor && !inFight) {
             problem(
-                'step $step: screen says floor ${m.group(1)}, run ${s.floor}');
+              'step $step: screen says floor ${m.group(1)}, run ${s.floor}',
+            );
           }
         }
       }
@@ -427,7 +448,8 @@ void main() {
         final r = await saved();
         if (r != null) run = r;
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
         rootBundleClear();
         await boot();
         await settle(10);
@@ -446,7 +468,8 @@ void main() {
         await settle(6);
         final after = keys().join(' ');
         trace(
-            '-- back: ${after == before.replaceFirst('FIGHT ', '') ? 'same screen' : 'now: $after'}');
+          '-- back: ${after == before.replaceFirst('FIGHT ', '') ? 'same screen' : 'now: $after'}',
+        );
         if (has('menu_tower') ||
             !has('tower_floor') &&
                 find.byType(FightScreen).evaluate().isEmpty &&
@@ -468,11 +491,13 @@ void main() {
           final enter = find.text(tx('enter_battle_button'));
           final confirm = find.text(tx('confirm_roll_button'));
           final roll = find.textContaining(tx('roll_dice_button'));
-          await look(enter.evaluate().isNotEmpty
-              ? 'fight_setup'
-              : confirm.evaluate().isNotEmpty
-                  ? 'fight_rolled_f${s?.floor}'
-                  : 'fight_board');
+          await look(
+            enter.evaluate().isNotEmpty
+                ? 'fight_setup'
+                : confirm.evaluate().isNotEmpty
+                ? 'fight_rolled_f${s?.floor}'
+                : 'fight_board',
+          );
           if (enter.evaluate().isNotEmpty) {
             await tester.ensureVisible(enter);
             await tester.pump();
@@ -486,12 +511,14 @@ void main() {
             // The giants' page has no such words: the die is touched, then
             // the throw kept by a swipe.
             await FightPageDriver.of(
-                    tester, lang == 'fr' ? AppLanguage.fr : AppLanguage.en)
-                .playOn();
+              tester,
+              lang == 'fr' ? AppLanguage.fr : AppLanguage.en,
+            ).playOn();
           }
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
           if (find.byKey(const Key('mercy_finish')).evaluate().isNotEmpty) {
             await tester.tap(find.byKey(const Key('mercy_finish')));
           }
@@ -509,15 +536,20 @@ void main() {
               await tester.tap(find.byKey(const Key('mercy_finish')));
               await settle(6);
             }
-            final b = tester.widget(find
-                .ancestor(
+            final b = tester.widget(
+              find
+                  .ancestor(
                     of: back,
-                    matching:
-                        find.byWidgetPredicate((w) => w is ButtonStyleButton))
-                .first) as ButtonStyleButton;
+                    matching: find.byWidgetPredicate(
+                      (w) => w is ButtonStyleButton,
+                    ),
+                  )
+                  .first,
+            ) as ButtonStyleButton;
             if (b.enabled) break;
             await tester.runAsync(
-                () => Future<void>.delayed(const Duration(milliseconds: 200)));
+              () => Future<void>.delayed(const Duration(milliseconds: 200)),
+            );
             await tester.pump(const Duration(milliseconds: 250));
           }
           await tester.tap(back.first);
@@ -571,7 +603,8 @@ void main() {
           trace('-- after end $endKey: ${keys().join(' ')}');
           final s2 = await saved();
           trace(
-              '-- saved run after end $endKey: ${s2 == null ? 'none' : 'floor ${s2.floor} ${s2.status.name}'}');
+            '-- saved run after end $endKey: ${s2 == null ? 'none' : 'floor ${s2.floor} ${s2.status.name}'}',
+          );
           await tester.binding.handlePopRoute();
           await settle(8);
           trace('-- back then: ${keys().join(' ')}');
@@ -631,7 +664,7 @@ void main() {
       if (buys && has('tower_store_menu')) {
         final goods = [
           for (final e in k)
-            if (RegExp('^tower_good_(?!dialog|buy)').hasMatch(e)) e
+            if (RegExp('^tower_good_(?!dialog|buy)').hasMatch(e)) e,
         ];
         String? next;
         for (final g in goods) {
@@ -666,10 +699,12 @@ void main() {
       // A stat to raise: one of them, then Confirm.
       if (has('tower_stat_choice')) {
         final stats = k
-            .where((e) =>
-                e.startsWith('tower_stat_') &&
-                e != 'tower_stat_choice' &&
-                e != 'tower_stat_confirm')
+            .where(
+              (e) =>
+                  e.startsWith('tower_stat_') &&
+                  e != 'tower_stat_choice' &&
+                  e != 'tower_stat_confirm',
+            )
             .toList();
         await look('stat_choice');
         await tapKey(stats[step % stats.length]);
@@ -692,9 +727,11 @@ void main() {
       }
       if (has('tower_descent_stop')) {
         await look('descent_stop');
-        await tapKey(has('tower_descent_stop_continue')
-            ? 'tower_descent_stop_continue'
-            : 'tower_descent_stop_choice_0');
+        await tapKey(
+          has('tower_descent_stop_continue')
+              ? 'tower_descent_stop_continue'
+              : 'tower_descent_stop_choice_0',
+        );
         await settle(6);
         continue;
       }
@@ -756,12 +793,15 @@ void main() {
         await settle(12);
         continue;
       }
-      final fight = find.byWidgetPredicate((w) => switch (w.key) {
-            ValueKey<String>(:final value) => value == 'tower_fight' ||
+      final fight = find.byWidgetPredicate(
+        (w) => switch (w.key) {
+          ValueKey<String>(:final value) =>
+            value == 'tower_fight' ||
                 (value.startsWith('tower_fight_') &&
                     !value.startsWith('tower_fight_faces_')),
-            _ => false,
-          });
+          _ => false,
+        },
+      );
       if (fight.evaluate().isNotEmpty) {
         final key =
             (fight.evaluate().first.widget.key! as ValueKey<String>).value;
@@ -774,11 +814,13 @@ void main() {
       if (has('tower_card_0') ||
           has('tower_pick_confirm') && !has('tower_confirm')) {
         await tester.drag(
-            find
-                .byWidgetPredicate((w) =>
-                    w is Scrollable && w.axisDirection == AxisDirection.down)
-                .first,
-            const Offset(0, -260));
+          find
+              .byWidgetPredicate(
+                (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+              )
+              .first,
+          const Offset(0, -260),
+        );
         await settle(4);
         trace('-- scrolled for the card\'s buttons');
         await look('card_scrolled');

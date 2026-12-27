@@ -31,21 +31,29 @@ void main() {
   group('the app closed on the victory screen', () {
     final data = towerDataFromAssets();
     final won = towerStart(
-            seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-        .copyWith(floor: 30, status: TowerStatus.won);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    ).copyWith(floor: 30, status: TowerStatus.won);
 
     Future<TowerEndScreen> reopened(
-        WidgetTester tester, TowerProgress record) async {
+      WidgetTester tester,
+      TowerProgress record,
+    ) async {
       SharedPreferences.resetStatic();
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(won.toJson()),
         towerMarksPrefsKey: jsonEncode(record.toJson()),
       });
       usePhone(tester, const Size(412, 915));
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: UniqueKey(),
           overrides: [towerDataProvider.overrideWith((ref) async => data)],
-          child: const MaterialApp(home: TowerStartScreen())));
+          child: const MaterialApp(home: TowerStartScreen()),
+        ),
+      );
       await settleRounds(tester, rounds: 20, realMs: 40);
       return tester.widget<TowerEndScreen>(find.byType(TowerEndScreen));
     }
@@ -57,29 +65,36 @@ void main() {
     });
 
     testWidgets('a win below the best Heat opens nothing', (tester) async {
-      final end =
-          await reopened(tester, const TowerProgress(wins: 4, heatWon: 3));
+      final end = await reopened(
+        tester,
+        const TowerProgress(wins: 4, heatWon: 3),
+      );
       expect(end.firstWinBonus, 0);
       expect(end.heatBefore, 3);
     });
   });
 
-  testWidgets('the omen names no side to a hero who cannot read it',
-      (tester) async {
+  testWidgets('the omen names no side to a hero who cannot read it', (
+    tester,
+  ) async {
     for (final perception in [1, 12]) {
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [guardFace],
-          foes: [sturdyFoe()],
-          session: {'perception': perception},
-          modifiers: EncounterModifiers(
-              tower: true,
-              calmOpening: true,
-              forcedAnomaly: FieldAnomalyPlan(
-                  anomaly: fieldAnomalyById('sinking_ground')!,
-                  side: AnomalySide.party,
-                  onset: 2,
-                  rounds: 3)));
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [guardFace],
+        foes: [sturdyFoe()],
+        session: {'perception': perception},
+        modifiers: EncounterModifiers(
+          tower: true,
+          calmOpening: true,
+          forcedAnomaly: FieldAnomalyPlan(
+            anomaly: fieldAnomalyById('sinking_ground')!,
+            side: AnomalySide.party,
+            onset: 2,
+            rounds: 3,
+          ),
+        ),
+      );
       final chip = find.byKey(const Key('fight_anomaly_chip'));
       String tip() => tester.widget<FightStatusTile>(chip).body;
       final reads = perception > 5;
@@ -93,37 +108,52 @@ void main() {
     }
   });
 
-  testWidgets('a potion at full health stays in the bag, and says so',
-      (tester) async {
+  testWidgets('a potion at full health stays in the bag, and says so', (
+    tester,
+  ) async {
     for (final (tower, health) in [(true, 400), (true, 300), (false, 400)]) {
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [guardFace],
-          foes: [sturdyFoe()],
-          session: {'potionCount': 2, 'currentHealth': health},
-          modifiers: EncounterModifiers(tower: tower, calmOpening: true));
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [guardFace],
+        foes: [sturdyFoe()],
+        session: {'potionCount': 2, 'currentHealth': health},
+        modifiers: EncounterModifiers(tower: tower, calmOpening: true),
+      );
       await tester.tap(find.byIcon(Icons.local_drink).first);
       await tester.pump(const Duration(milliseconds: 100));
       final kept = tower && health == 400;
       expect(
-          fight.container.read(playerSessionProvider).potionCount, kept ? 2 : 1,
-          reason: 'tower $tower, $health');
-      expect(find.text('You are at full health: the potion stays in the bag.'),
-          kept ? findsOneWidget : findsNothing);
+        fight.container.read(playerSessionProvider).potionCount,
+        kept ? 2 : 1,
+        reason: 'tower $tower, $health',
+      );
+      expect(
+        find.text('You are at full health: the potion stays in the bag.'),
+        kept ? findsOneWidget : findsNothing,
+      );
       await settle(tester);
       await fight.end();
     }
   });
 
-  testWidgets('the last reroll waits for Confirm, as its line says',
-      (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'warrior', faces: [guardFace], foes: [sturdyFoe()]);
+  testWidgets('the last reroll waits for Confirm, as its line says', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [guardFace],
+      foes: [sturdyFoe()],
+    );
     await fight.roll();
     bool lit(String label) => tester
-        .widgetList<ButtonStyleButton>(find.ancestor(
+        .widgetList<ButtonStyleButton>(
+          find.ancestor(
             of: find.textContaining(label),
-            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)))
+            matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+          ),
+        )
         .any((b) => b.enabled);
     // Every reroll of the round, each once the die has landed.
     for (final left in [2, 1]) {

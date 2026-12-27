@@ -9,21 +9,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/combat/loot_box.dart';
 
-Map<String, dynamic> _gear(String id,
-        {String rarity = 'Common',
-        int lootChapter = 1,
-        String alignment = '',
-        String scalingStat = ''}) =>
-    {
-      'id': id,
-      'itemName': id,
-      'itemType': 'Weapon',
-      'isEquippable': true,
-      'rarity': rarity,
-      'lootChapter': lootChapter,
-      'alignment': alignment,
-      'scalingStat': scalingStat,
-    };
+Map<String, dynamic> _gear(
+  String id, {
+  String rarity = 'Common',
+  int lootChapter = 1,
+  String alignment = '',
+  String scalingStat = '',
+}) => {
+  'id': id,
+  'itemName': id,
+  'itemType': 'Weapon',
+  'isEquippable': true,
+  'rarity': rarity,
+  'lootChapter': lootChapter,
+  'alignment': alignment,
+  'scalingStat': scalingStat,
+};
 
 final Map<String, dynamic> _items = {
   'sword_a': _gear('sword_a'),
@@ -49,7 +50,9 @@ void main() {
 
     test('luck weighs 2 per point for the player, 1 for the best ally', () {
       final roll = fortuneRollFor(
-          const LootContext(chapter: 1, playerLuck: 5, bestAllyLuck: 3), 10);
+        const LootContext(chapter: 1, playerLuck: 5, bestAllyLuck: 3),
+        10,
+      );
       expect(roll, 10 + 10 + 3);
     });
 
@@ -87,39 +90,60 @@ void main() {
 
     test('an Elite is never below Silver, a boss never below Gold', () {
       expect(
-          finalTierFor(
-              const LootContext(chapter: 1, isElite: true), ChestTier.wooden),
-          ChestTier.silver);
+        finalTierFor(
+          const LootContext(chapter: 1, isElite: true),
+          ChestTier.wooden,
+        ),
+        ChestTier.silver,
+      );
       expect(
-          finalTierFor(const LootContext(chapter: 1, hasBossOrUnique: true),
-              ChestTier.iron),
-          ChestTier.gold);
+        finalTierFor(
+          const LootContext(chapter: 1, hasBossOrUnique: true),
+          ChestTier.iron,
+        ),
+        ChestTier.gold,
+      );
       expect(
-          finalTierFor(const LootContext(chapter: 1, hasBossOrUnique: true),
-              ChestTier.voidTier),
-          ChestTier.voidTier);
+        finalTierFor(
+          const LootContext(chapter: 1, hasBossOrUnique: true),
+          ChestTier.voidTier,
+        ),
+        ChestTier.voidTier,
+      );
     });
 
     test('a first kill is never below Iron', () {
       expect(
-          finalTierFor(
-              const LootContext(chapter: 1, firstKill: true), ChestTier.wooden),
-          ChestTier.iron);
+        finalTierFor(
+          const LootContext(chapter: 1, firstKill: true),
+          ChestTier.wooden,
+        ),
+        ChestTier.iron,
+      );
     });
 
     test('a hunt floor and a fled Skittish shift apply in that order', () {
       expect(
-          finalTierFor(const LootContext(chapter: 1, tierFloor: ChestTier.gold),
-              ChestTier.wooden),
-          ChestTier.gold);
+        finalTierFor(
+          const LootContext(chapter: 1, tierFloor: ChestTier.gold),
+          ChestTier.wooden,
+        ),
+        ChestTier.gold,
+      );
       expect(
-          finalTierFor(
-              const LootContext(chapter: 1, tierShift: -1), ChestTier.silver),
-          ChestTier.iron);
+        finalTierFor(
+          const LootContext(chapter: 1, tierShift: -1),
+          ChestTier.silver,
+        ),
+        ChestTier.iron,
+      );
       expect(
-          finalTierFor(
-              const LootContext(chapter: 1, tierShift: -1), ChestTier.wooden),
-          ChestTier.wooden);
+        finalTierFor(
+          const LootContext(chapter: 1, tierShift: -1),
+          ChestTier.wooden,
+        ),
+        ChestTier.wooden,
+      );
     });
   });
 
@@ -127,7 +151,10 @@ void main() {
     test('owned gear and opposed-alignment gear never appear', () {
       final weights = gearWeightsFor(
         const LootContext(
-            chapter: 1, alignmentLabel: 'Good', ownedItemIds: ['relic_rare']),
+          chapter: 1,
+          alignmentLabel: 'Good',
+          ownedItemIds: ['relic_rare'],
+        ),
         _items,
         ChestTier.gold,
       );
@@ -138,41 +165,61 @@ void main() {
       expect(weights['holy'], 20);
     });
 
-    test('the chapter window keeps late rares out and old commons aged out',
-        () {
-      final early =
-          gearWeightsFor(const LootContext(chapter: 1), _items, ChestTier.gold);
-      expect(early.containsKey('late_rare'), isFalse);
-      final late =
-          gearWeightsFor(const LootContext(chapter: 5), _items, ChestTier.iron);
-      // sword_a is a chapter-1 Common: aged out by chapter 5.
-      expect(late.containsKey('sword_a'), isFalse);
-    });
+    test(
+      'the chapter window keeps late rares out and old commons aged out',
+      () {
+        final early = gearWeightsFor(
+          const LootContext(chapter: 1),
+          _items,
+          ChestTier.gold,
+        );
+        expect(early.containsKey('late_rare'), isFalse);
+        final late = gearWeightsFor(
+          const LootContext(chapter: 5),
+          _items,
+          ChestTier.iron,
+        );
+        // sword_a is a chapter-1 Common: aged out by chapter 5.
+        expect(late.containsKey('sword_a'), isFalse);
+      },
+    );
 
     test('a signature drop weighs 3x, 6x on a first kill', () {
       final normal = gearWeightsFor(
-          const LootContext(chapter: 1, signatureItemIds: ['sword_a']),
-          _items,
-          ChestTier.iron);
+        const LootContext(chapter: 1, signatureItemIds: ['sword_a']),
+        _items,
+        ChestTier.iron,
+      );
       expect(normal['sword_a'], 30);
       final first = gearWeightsFor(
-          const LootContext(
-              chapter: 1, signatureItemIds: ['sword_a'], firstKill: true),
-          _items,
-          ChestTier.iron);
+        const LootContext(
+          chapter: 1,
+          signatureItemIds: ['sword_a'],
+          firstKill: true,
+        ),
+        _items,
+        ChestTier.iron,
+      );
       expect(first['sword_a'], 60);
     });
 
     test('rarity bands follow the tier', () {
       expect(
-          gearWeightsFor(const LootContext(chapter: 1), _items, ChestTier.iron)
-              .keys,
-          ['sword_a']);
+        gearWeightsFor(
+          const LootContext(chapter: 1),
+          _items,
+          ChestTier.iron,
+        ).keys,
+        ['sword_a'],
+      );
       expect(
-          gearWeightsFor(const LootContext(chapter: 1), _items, ChestTier.gold)
-              .keys
-              .toSet(),
-          {'sword_b', 'relic_rare', 'holy', 'unholy'});
+        gearWeightsFor(
+          const LootContext(chapter: 1),
+          _items,
+          ChestTier.gold,
+        ).keys.toSet(),
+        {'sword_b', 'relic_rare', 'holy', 'unholy'},
+      );
     });
   });
 
@@ -181,10 +228,11 @@ void main() {
       for (var seed = 0; seed < 300; seed++) {
         final result = rollLootBox(
           const LootContext(
-              chapter: 2,
-              playerLuck: 8,
-              ownedItemIds: ['sword_a'],
-              isElite: true),
+            chapter: 2,
+            playerLuck: 8,
+            ownedItemIds: ['sword_a'],
+            isElite: true,
+          ),
           _items,
           Random(seed),
         );
@@ -209,8 +257,11 @@ void main() {
         expect(result.itemIds, isNotEmpty);
         final first = result.itemIds.first;
         final item = _items[first] as Map<String, dynamic>;
-        expect(item['rarity'] == 'Rare' || item['itemType'] == 'Tome', isTrue,
-            reason: 'seed $seed led with $first');
+        expect(
+          item['rarity'] == 'Rare' || item['itemType'] == 'Tome',
+          isTrue,
+          reason: 'seed $seed led with $first',
+        );
       }
     });
 
@@ -219,20 +270,19 @@ void main() {
       var without = 0;
       for (var seed = 0; seed < 100; seed++) {
         withExtra += rollLootBox(
-                const LootContext(
-                    chapter: 1,
-                    tierFloor: ChestTier.silver,
-                    fullTelegraphRead: true),
-                _items,
-                Random(seed))
-            .itemIds
-            .length;
+          const LootContext(
+            chapter: 1,
+            tierFloor: ChestTier.silver,
+            fullTelegraphRead: true,
+          ),
+          _items,
+          Random(seed),
+        ).itemIds.length;
         without += rollLootBox(
-                const LootContext(chapter: 1, tierFloor: ChestTier.silver),
-                _items,
-                Random(seed))
-            .itemIds
-            .length;
+          const LootContext(chapter: 1, tierFloor: ChestTier.silver),
+          _items,
+          Random(seed),
+        ).itemIds.length;
       }
       expect(withExtra, greaterThan(without));
     });

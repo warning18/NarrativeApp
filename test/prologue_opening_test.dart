@@ -12,28 +12,30 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/widgets/prologue_opening.dart';
 
-const _text = 'Toute histoire ment. **Celle-ci demande d’abord.** Avant le '
+const _text =
+    'Toute histoire ment. **Celle-ci demande d’abord.** Avant le '
     'vacarme, une question ?\n\nJe roule **un vieux dé d’os**. Il se porte.';
 
 Widget _app({bool reduced = false, VoidCallback? onGo}) => ProviderScope(
-      child: MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: reduced),
-          child: Scaffold(
-            body: Padding(
-              padding: const EdgeInsets.all(16),
-              child: PrologueOpening(
-                text: _text,
-                choices: ElevatedButton(
-                    key: const Key('go'),
-                    onPressed: onGo ?? () {},
-                    child: const Text('Choisissez qui vous êtes…')),
-              ),
+  child: MaterialApp(
+    home: MediaQuery(
+      data: MediaQueryData(disableAnimations: reduced),
+      child: Scaffold(
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: PrologueOpening(
+            text: _text,
+            choices: ElevatedButton(
+              key: const Key('go'),
+              onPressed: onGo ?? () {},
+              child: const Text('Choisissez qui vous êtes…'),
             ),
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
 
 double _opacity(WidgetTester tester, String key) =>
     tester.widget<Opacity>(find.byKey(Key(key))).opacity;
@@ -55,33 +57,43 @@ void main() {
       expect(bold, ['un vieux dé d’os']);
     });
 
-    test('the real opening keeps its three bold phrases, in French and English',
-        () {
-      final node = (jsonDecode(
-              File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>)['0'] as Map<String, dynamic>;
-      final fr = prologueSentences(node['description_fr'] as String);
-      final bold = {
-        for (final s in fr)
-          for (final r in s.runs())
-            if (r.bold) r.text,
-      };
-      expect(bold, containsAll(['un vieux dé d’os']));
-      expect(bold.any((b) => b.contains('le pouvoir ne se tient pas')), isTrue);
-      expect(prologueSentences(node['description'] as String), isNotEmpty);
-    });
+    test(
+      'the real opening keeps its three bold phrases, in French and English',
+      () {
+        final node =
+            (jsonDecode(
+                  File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+                ) as Map<String, dynamic>)['0']
+                as Map<String, dynamic>;
+        final fr = prologueSentences(node['description_fr'] as String);
+        final bold = {
+          for (final s in fr)
+            for (final r in s.runs())
+              if (r.bold) r.text,
+        };
+        expect(bold, containsAll(['un vieux dé d’os']));
+        expect(
+          bold.any((b) => b.contains('le pouvoir ne se tient pas')),
+          isTrue,
+        );
+        expect(prologueSentences(node['description'] as String), isNotEmpty);
+      },
+    );
 
     test('a sentence is told word by word', () {
       final s = prologueSentences('Un vieux dé d’os roule.').single;
       expect(prologueWordsShown(s, 0), 0);
-      expect(s.text.substring(0, prologueWordsShown(s, 0.3)).endsWith(' '),
-          isTrue);
+      expect(
+        s.text.substring(0, prologueWordsShown(s, 0.3)).endsWith(' '),
+        isTrue,
+      );
       expect(prologueWordsShown(s, 1), s.length);
     });
   });
 
-  testWidgets('the text arrives a sentence at a time; the choice waits',
-      (tester) async {
+  testWidgets('the text arrives a sentence at a time; the choice waits', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('prologue_sentence_0')), findsOneWidget);
@@ -96,8 +108,9 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
-  testWidgets('a tap finishes the sentence, a second tap jumps to the end',
-      (tester) async {
+  testWidgets('a tap finishes the sentence, a second tap jumps to the end', (
+    tester,
+  ) async {
     var went = 0;
     await tester.pumpWidget(_app(onGo: () => went++));
     await tester.pump(const Duration(milliseconds: 300));
@@ -105,8 +118,9 @@ void main() {
     await tester.tap(find.byKey(const Key('prologue_text')));
     await tester.pump(const Duration(milliseconds: 100));
     // The first sentence is whole (no unseen tail) and nothing is skipped.
-    final first =
-        tester.widget<Text>(find.byKey(const Key('prologue_sentence_0')));
+    final first = tester.widget<Text>(
+      find.byKey(const Key('prologue_sentence_0')),
+    );
     expect(first.textSpan!.toPlainText(), 'Toute histoire ment.');
     expect(find.byKey(const Key('prologue_sentence_4')), findsNothing);
     expect(_opacity(tester, 'prologue_choices'), 0);
@@ -120,14 +134,16 @@ void main() {
     expect(went, 1);
   });
 
-  testWidgets('reduced motion: all the text at once, the sigil still',
-      (tester) async {
+  testWidgets('reduced motion: all the text at once, the sigil still', (
+    tester,
+  ) async {
     var went = 0;
     await tester.pumpWidget(_app(reduced: true, onGo: () => went++));
     await tester.pump();
     for (var i = 0; i < 5; i++) {
-      final sentence =
-          tester.widget<Text>(find.byKey(Key('prologue_sentence_$i')));
+      final sentence = tester.widget<Text>(
+        find.byKey(Key('prologue_sentence_$i')),
+      );
       // Nothing is held back as an unseen tail.
       expect(sentence.textSpan!.toPlainText(), isNot(isEmpty));
       expect(_opacity(tester, 'prologue_choices'), 1);
@@ -138,20 +154,24 @@ void main() {
   });
 
   testWidgets(
-      'the sigil rises as the text ends and fades as the choice settles',
-      (tester) async {
-    await tester.pumpWidget(_app());
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(_opacity(tester, 'prologue_sigil'), closeTo(0, 1e-9));
-    // Jump to the end of the text (two taps), then watch the settle.
-    await tester.tap(find.byKey(const Key('prologue_text')));
-    await tester.tap(find.byKey(const Key('prologue_text')));
-    await tester.pump(const Duration(milliseconds: 100));
-    final atEnd = _opacity(tester, 'prologue_sigil');
-    expect(atEnd, inInclusiveRange(prologueSigilPeak * 0.9, prologueSigilPeak));
-    expect(atEnd, lessThanOrEqualTo(0.15));
-    expect(atEnd, greaterThanOrEqualTo(0.08));
-    await tester.pump(const Duration(seconds: 3));
-    expect(_opacity(tester, 'prologue_sigil'), closeTo(0, 1e-9));
-  });
+    'the sigil rises as the text ends and fades as the choice settles',
+    (tester) async {
+      await tester.pumpWidget(_app());
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_opacity(tester, 'prologue_sigil'), closeTo(0, 1e-9));
+      // Jump to the end of the text (two taps), then watch the settle.
+      await tester.tap(find.byKey(const Key('prologue_text')));
+      await tester.tap(find.byKey(const Key('prologue_text')));
+      await tester.pump(const Duration(milliseconds: 100));
+      final atEnd = _opacity(tester, 'prologue_sigil');
+      expect(
+        atEnd,
+        inInclusiveRange(prologueSigilPeak * 0.9, prologueSigilPeak),
+      );
+      expect(atEnd, lessThanOrEqualTo(0.15));
+      expect(atEnd, greaterThanOrEqualTo(0.08));
+      await tester.pump(const Duration(seconds: 3));
+      expect(_opacity(tester, 'prologue_sigil'), closeTo(0, 1e-9));
+    },
+  );
 }

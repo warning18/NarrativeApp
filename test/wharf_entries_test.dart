@@ -26,10 +26,11 @@ void main() {
     for (final e in dag.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   };
-  final plan = _json('assets/gamedata/city_plans.json')['saltmouth']
-      as Map<String, dynamic>;
-  final anchors =
-      (plan['anchors'] as Map<String, dynamic>).cast<String, String>();
+  final plan =
+      _json('assets/gamedata/city_plans.json')['saltmouth']
+          as Map<String, dynamic>;
+  final anchors = (plan['anchors'] as Map<String, dynamic>)
+      .cast<String, String>();
   final district = {
     for (final b in plan['buildings'] as List)
       (b as Map<String, dynamic>)['id'] as String: b['district'] as String,
@@ -37,11 +38,11 @@ void main() {
   final hub = nodes['2015']!;
 
   List<String> visible(Set<String> flags) => [
-        for (final c in hub.choices)
-          if (!c.isHiddenFor(flags) &&
-              district[anchors[c.nextId]] == 'saltmouth_wharf')
-            c.nextId,
-      ];
+    for (final c in hub.choices)
+      if (!c.isHiddenFor(flags) &&
+          district[anchors[c.nextId]] == 'saltmouth_wharf')
+        c.nextId,
+  ];
 
   test('a new game sees at most five entries at the wharf', () {
     final start = visible({});
@@ -68,12 +69,14 @@ void main() {
       ['2015_smuggler', 'hub_2015_smuggler'],
     ]) {
       final harbor = visible(flags)
-          .where((id) => const {
-                '2015_dockside',
-                '2015_rats',
-                '2015_bandits',
-                '2015_smuggler'
-              }.contains(id))
+          .where(
+            (id) => const {
+              '2015_dockside',
+              '2015_rats',
+              '2015_bandits',
+              '2015_smuggler',
+            }.contains(id),
+          )
           .toList();
       expect(harbor, [step[0]]);
       flags.add(step[1]);

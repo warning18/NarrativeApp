@@ -24,14 +24,15 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final run = towerStart(
-      seed: 1,
-      raceId: 'human',
-      professionId: 'warrior',
-      clanId: 'vigil',
-      unlocksOwned: 0,
-      events: towerEventsLive,
-      rules: towerRulesLive,
-      data: data);
+    seed: 1,
+    raceId: 'human',
+    professionId: 'warrior',
+    clanId: 'vigil',
+    unlocksOwned: 0,
+    events: towerEventsLive,
+    rules: towerRulesLive,
+    data: data,
+  );
 
   test('the skills told are the ones the die in play holds', () {
     final hero = towerHeroOf(run, data);
@@ -44,45 +45,60 @@ void main() {
   const skill = 'warrior_thornwall';
   final name = skillDisplayName(skill, language: AppLanguage.en);
   List<TowerSmithFace> faces(int die) => [
-        for (var f = 0; f < 2; f++)
-          (face: f, type: 'Attack', value: 1, honesLeft: 1),
-      ];
+    for (var f = 0; f < 2; f++)
+      (face: f, type: 'Attack', value: 1, honesLeft: 1),
+  ];
   Map<String, String> skills(int die) => {'0': skill};
 
-  Future<void> open(WidgetTester tester,
-      void Function(BuildContext context) onOpen, Widget? body) async {
+  Future<void> open(
+    WidgetTester tester,
+    void Function(BuildContext context) onOpen,
+    Widget? body,
+  ) async {
     SharedPreferences.setMockInitialValues({'app_language': 'en'});
     usePhone(tester, const Size(320, 640));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: Scaffold(
-                body: body ??
-                    Builder(
-                        builder: (context) => TextButton(
-                            key: const Key('open'),
-                            onPressed: () => onOpen(context),
-                            child: const Text('open')))))));
+          home: Scaffold(
+            body:
+                body ??
+                Builder(
+                  builder: (context) => TextButton(
+                    key: const Key('open'),
+                    onPressed: () => onOpen(context),
+                    child: const Text('open'),
+                  ),
+                ),
+          ),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the smith\'s list names the skill, then the face under it',
-      (tester) async {
+  testWidgets('the smith\'s list names the skill, then the face under it', (
+    tester,
+  ) async {
     const smith = TowerStoreGood(
-        kind: TowerStoreGoodKind.smith,
-        id: 'smith',
-        price: 4,
-        amount: 1,
-        soldOut: false,
-        affordable: true);
+      kind: TowerStoreGoodKind.smith,
+      id: 'smith',
+      price: 4,
+      amount: 1,
+      soldOut: false,
+      affordable: true,
+    );
     await open(
-        tester,
-        (_) {},
-        TowerStoreMenu(
-            goods: const [smith],
-            wallet: 99,
-            smithDice: const [(index: 0, name: 'Die')],
-            smithFaces: faces,
-            smithSkills: skills));
+      tester,
+      (_) {},
+      TowerStoreMenu(
+        goods: const [smith],
+        wallet: 99,
+        smithDice: const [(index: 0, name: 'Die')],
+        smithFaces: faces,
+        smithSkills: skills,
+      ),
+    );
     await tester.tap(find.byKey(const Key('tower_good_smith')));
     await tester.pumpAndSettle();
     expect(find.text('1 · $name (Attack 1)'), findsOneWidget);
@@ -92,14 +108,17 @@ void main() {
 
   testWidgets('the blood price\'s list names it too', (tester) async {
     await open(
-        tester,
-        (context) => showTowerBloodPicker(context,
-            title: 'The blood price',
-            price: '1 max health',
-            dice: const [(index: 0, name: 'Die')],
-            faces: faces,
-            skills: skills),
-        null);
+      tester,
+      (context) => showTowerBloodPicker(
+        context,
+        title: 'The blood price',
+        price: '1 max health',
+        dice: const [(index: 0, name: 'Die')],
+        faces: faces,
+        skills: skills,
+      ),
+      null,
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.text(name), findsOneWidget);

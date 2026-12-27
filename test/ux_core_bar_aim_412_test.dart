@@ -8,11 +8,16 @@ import 'support/todays_fight_page.dart';
 
 void main() {
   pinTodaysFightPage();
-  testWidgets('ranger Aim bar is on the bottom bar at 412 wide',
-      (tester) async {
+  testWidgets('ranger Aim bar is on the bottom bar at 412 wide', (
+    tester,
+  ) async {
     trackerCoreOverride = true;
     addTearDown(() => trackerCoreOverride = null);
-    await checkCoreBar(tester,
-        professionId: 'ranger', barKey: 'aim_bar', width: 412);
+    await checkCoreBar(
+      tester,
+      professionId: 'ranger',
+      barKey: 'aim_bar',
+      width: 412,
+    );
   });
 }

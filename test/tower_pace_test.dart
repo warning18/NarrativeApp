@@ -27,21 +27,28 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {String profession = 'warrior'}) => towerStart(
-      seed: seed, raceId: 'human', professionId: profession, data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: profession,
+    data: data,
+  );
 
   /// The Level Up hands dealt on floors 1 to [top] of [run] (each clan
   /// pouch opened, its hand read, then the climb goes on), with the floor
   /// and the dice the hero owned.
-  List<({int floor, List<TowerReward> hand, int dice})> levelHands(TowerRun run,
-      {int top = 8}) {
+  List<({int floor, List<TowerReward> hand, int dice})> levelHands(
+    TowerRun run, {
+    int top = 8,
+  }) {
     final hands = <({int floor, List<TowerReward> hand, int dice})>[];
     var at = run;
     for (var floor = 1; floor <= top; floor++) {
       final on = at.copyWith(
-          floor: floor,
-          status: TowerStatus.climbing,
-          offer: const [],
-          health: towerHeroOf(at.copyWith(floor: floor), data).maxHealth);
+        floor: floor,
+        status: TowerStatus.climbing,
+        offer: const [],
+        health: towerHeroOf(at.copyWith(floor: floor), data).maxHealth,
+      );
       var next = towerAfterFight(on, data, won: true, healthLeft: on.health);
       for (var i = 0; i < 30 && next.status == TowerStatus.choosing; i++) {
         if (next.atPouchStep) {
@@ -73,17 +80,19 @@ void main() {
       towerMageManaLive,
       towerEarlyDieLive,
       towerOneStatCardLive,
-      towerShortWardensLive
+      towerShortWardensLive,
     ], everyElement(isTrue));
     expect([
       towerMageManaOn,
       towerEarlyDieOn,
       towerOneStatCardOn,
-      towerShortWardensOn
+      towerShortWardensOn,
     ], everyElement(isFalse));
     final plain = start(3);
-    expect(plain.toJson().keys,
-        isNot(containsAll(['mageMana', 'earlyDie', 'oneStatCard'])));
+    expect(
+      plain.toJson().keys,
+      isNot(containsAll(['mageMana', 'earlyDie', 'oneStatCard'])),
+    );
     towerMageManaOverride = true;
     towerEarlyDieOverride = true;
     towerOneStatCardOverride = true;
@@ -92,28 +101,45 @@ void main() {
     addTearDown(towerPlayV161Defaults);
     final on = start(3);
     final read = TowerRun.fromJson(
-        jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>);
-    expect([read.mageMana, read.earlyDie, read.oneStatCard, read.shortWardens],
-        everyElement(isTrue));
+      jsonDecode(jsonEncode(on.toJson())) as Map<String, dynamic>,
+    );
+    expect([
+      read.mageMana,
+      read.earlyDie,
+      read.oneStatCard,
+      read.shortWardens,
+    ], everyElement(isTrue));
   });
 
   test('the fight: the Mage\'s mana and a Warden\'s health', () {
     final run = start(5, profession: 'mage');
-    final floors = towerFloorsFor(run.seed, data.enemies,
-        events: run.events, heat: run.heat, rules: run.rules);
+    final floors = towerFloorsFor(
+      run.seed,
+      data.enemies,
+      events: run.events,
+      heat: run.heat,
+      rules: run.rules,
+    );
     final warden = floors.firstWhere((f) => f.kind == TowerFloorKind.warden);
     final fight = floors.firstWhere((f) => f.kind == TowerFloorKind.fight);
-    expect(warden.modifiersFor('mage', shortWardens: true).healthMultiplier,
-        towerWardenHealthScale);
+    expect(
+      warden.modifiersFor('mage', shortWardens: true).healthMultiplier,
+      towerWardenHealthScale,
+    );
     expect(warden.modifiersFor('mage').healthMultiplier, 1.0);
     expect(
-        fight.modifiersFor('mage', shortWardens: true).healthMultiplier, 1.0);
+      fight.modifiersFor('mage', shortWardens: true).healthMultiplier,
+      1.0,
+    );
     expect(
-        fight
-            .modifiersFor('mage',
-                mageMana: towerMageOpeningManaOf(true, fight.floor))
-            .towerMageMana,
-        towerMageOpeningMana);
+      fight
+          .modifiersFor(
+            'mage',
+            mageMana: towerMageOpeningManaOf(true, fight.floor),
+          )
+          .towerMageMana,
+      towerMageOpeningMana,
+    );
     expect(fight.modifiersFor('mage').towerMageMana, 0);
     expect(towerMageOpeningManaOf(false, 1), 0);
   });
@@ -122,14 +148,17 @@ void main() {
     var twoOff = 0;
     for (var seed = 1; seed <= 30; seed++) {
       for (final h in levelHands(start(seed))) {
-        final stats =
-            h.hand.where((c) => c.kind == TowerRewardKind.statPick).length;
+        final stats = h.hand
+            .where((c) => c.kind == TowerRewardKind.statPick)
+            .length;
         if (stats > 1) twoOff++;
       }
       for (final h in levelHands(start(seed).copyWith(oneStatCard: true))) {
-        expect(h.hand.where((c) => c.kind == TowerRewardKind.statPick).length,
-            lessThanOrEqualTo(towerHandStatCardsMax),
-            reason: 'seed $seed floor ${h.floor}');
+        expect(
+          h.hand.where((c) => c.kind == TowerRewardKind.statPick).length,
+          lessThanOrEqualTo(towerHandStatCardsMax),
+          reason: 'seed $seed floor ${h.floor}',
+        );
       }
     }
     expect(twoOff, greaterThan(0));

@@ -79,60 +79,65 @@ double auraSizeOf(int block, int maxHealth) {
 PaintedPlan auraPlanOf(String effect) {
   switch (effect) {
     case 'aura_mana':
-      return const PaintedPlan(
-          1300,
-          120,
-          [
-            PaintedLayer('fx_aura_mana_floor', 0, 1300, move: PaintedMove.feet),
-            PaintedLayer('fx_aura_mana_rise', 0, 1300, move: PaintedMove.feet),
-          ],
-          still: 'fx_aura_mana_rise');
+      return const PaintedPlan(1300, 120, [
+        PaintedLayer('fx_aura_mana_floor', 0, 1300, move: PaintedMove.feet),
+        PaintedLayer('fx_aura_mana_rise', 0, 1300, move: PaintedMove.feet),
+      ], still: 'fx_aura_mana_rise');
     case 'aura_heal':
-      return const PaintedPlan(1400, 200,
-          [PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72)],
-          still: 'fx_aura_heal');
+      return const PaintedPlan(1400, 200, [
+        PaintedLayer('fx_aura_heal', 0, 1400, scale: 1.0, alpha: 0.72),
+      ], still: 'fx_aura_heal');
     case 'aura_shield':
-      return const PaintedPlan(
+      return const PaintedPlan(1300, 120, [
+        PaintedLayer(
+          'fx_aura_shield',
+          0,
           1300,
-          120,
-          [
-            PaintedLayer('fx_aura_shield', 0, 1300,
-                sized: true, pulse: true, fadeFrom: 1000),
-          ],
-          still: 'fx_aura_shield');
+          sized: true,
+          pulse: true,
+          fadeFrom: 1000,
+        ),
+      ], still: 'fx_aura_shield');
     case 'aura_stone':
       return const PaintedPlan(
-          1500,
-          500,
-          [
-            PaintedLayer('fx_aura_stone_ring', 0, 1500, move: PaintedMove.feet),
-            PaintedLayer('fx_aura_stone_slabs', 200, 1500,
-                move: PaintedMove.feet, fadeFrom: 1200),
-          ],
-          still: 'fx_aura_stone_slabs',
-          script: 'stone_lock');
+        1500,
+        500,
+        [
+          PaintedLayer('fx_aura_stone_ring', 0, 1500, move: PaintedMove.feet),
+          PaintedLayer(
+            'fx_aura_stone_slabs',
+            200,
+            1500,
+            move: PaintedMove.feet,
+            fadeFrom: 1200,
+          ),
+        ],
+        still: 'fx_aura_stone_slabs',
+        script: 'stone_lock',
+      );
     case 'aura_radiance':
-      return const PaintedPlan(
+      return const PaintedPlan(1500, 300, [
+        PaintedLayer('fx_aura_radiance_halo', 0, 1500, move: PaintedMove.feet),
+        PaintedLayer(
+          'fx_aura_radiance_shaft',
+          0,
           1500,
-          300,
-          [
-            PaintedLayer('fx_aura_radiance_halo', 0, 1500,
-                move: PaintedMove.feet),
-            PaintedLayer('fx_aura_radiance_shaft', 0, 1500,
-                move: PaintedMove.feet, scale: 1.3, alpha: 0.78),
-          ],
-          still: 'fx_aura_radiance_shaft');
+          move: PaintedMove.feet,
+          scale: 1.3,
+          alpha: 0.78,
+        ),
+      ], still: 'fx_aura_radiance_shaft');
     case 'aura_shout':
-      return const PaintedPlan(
+      return const PaintedPlan(1100, 150, [
+        PaintedLayer(
+          'fx_aura_shout_rings',
+          0,
           1100,
-          150,
-          [
-            PaintedLayer('fx_aura_shout_rings', 0, 1100,
-                move: PaintedMove.feet, scale: 1.4),
-            PaintedLayer('fx_aura_shout_embers', 0, 1100,
-                move: PaintedMove.feet),
-          ],
-          still: 'fx_aura_shout_rings');
+          move: PaintedMove.feet,
+          scale: 1.4,
+        ),
+        PaintedLayer('fx_aura_shout_embers', 0, 1100, move: PaintedMove.feet),
+      ], still: 'fx_aura_shout_rings');
   }
   throw ArgumentError('no aura plan for $effect');
 }

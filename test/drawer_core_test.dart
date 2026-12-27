@@ -49,8 +49,9 @@ void main() {
     });
   });
 
-  testWidgets('on, a Mana face pours as it lands and on every reroll',
-      (tester) async {
+  testWidgets('on, a Mana face pours as it lands and on every reroll', (
+    tester,
+  ) async {
     drawerCoreOverride = true;
     addTearDown(() => drawerCoreOverride = null);
     final max = await enterDrawerFight(tester);

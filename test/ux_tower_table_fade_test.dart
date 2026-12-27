@@ -28,8 +28,9 @@ void main() {
   setUp(() => towerDiscoveryOn = false);
   final data = towerDataFromAssets();
 
-  testWidgets('a new table of the same size opens unfaded (320x640)',
-      (tester) async {
+  testWidgets('a new table of the same size opens unfaded (320x640)', (
+    tester,
+  ) async {
     // The first floor won whose loot table holds three cards and whose
     // card taken opens a Level Up table of three (pouches opened).
     TowerRun open(TowerRun r) => towerOpenPouch(r, data, 0);
@@ -40,15 +41,18 @@ void main() {
             final at = climb152(seed).copyWith(floor: floor, xp: const {1: 60});
             final run = at.copyWith(health: towerHeroOf(at, data).maxHealth);
             final loot = open(
-                towerAfterFight(run, data, won: true, healthLeft: run.health));
+              towerAfterFight(run, data, won: true, healthLeft: run.health),
+            );
             return (loot, open(towerPick(loot, data, 0)));
           }(),
     ];
-    final (loot, levelUp) = pairs.firstWhere((p) =>
-        p.$1.table == TowerTableKind.loot &&
-        p.$1.offer.length == 3 &&
-        p.$2.table == TowerTableKind.levelUp &&
-        p.$2.offer.length == 3);
+    final (loot, levelUp) = pairs.firstWhere(
+      (p) =>
+          p.$1.table == TowerTableKind.loot &&
+          p.$1.offer.length == 3 &&
+          p.$2.table == TowerTableKind.levelUp &&
+          p.$2.offer.length == 3,
+    );
     expect(loot.offer.length, 3, reason: 'the loot table holds three cards');
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -60,15 +64,20 @@ void main() {
     usePhone(tester, const Size(320, 640));
     final c = ProviderContainer();
     addTearDown(c.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-        container: c, child: const MaterialApp(home: TowerFloorScreen())));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 30);
     final fade = find.byWidgetPredicate((w) => w is TowerTabsFade && w.on);
     for (var i = 0; i < 2; i++) {
       // Dragged by the hint under the cards, not a card (a card swiped up is taken).
       await tester.dragFrom(
-          tester.getCenter(find.textContaining('Touchez une carte')),
-          const Offset(0, -60));
+        tester.getCenter(find.textContaining('Touchez une carte')),
+        const Offset(0, -60),
+      );
       await settleRounds(tester, rounds: 8, realMs: 30);
     }
     expect(fade, findsOneWidget, reason: 'the loot scrolled fades');
@@ -76,7 +85,9 @@ void main() {
     await tester.runAsync(() => c.read(towerProvider.notifier).setRun(levelUp));
     await settleRounds(tester, rounds: 30, realMs: 30);
     expect(
-        find.byWidgetPredicate((w) => w is TowerTabsFade && w.on), findsNothing,
-        reason: 'the Level Up opens at its top, unfaded');
+      find.byWidgetPredicate((w) => w is TowerTabsFade && w.on),
+      findsNothing,
+      reason: 'the Level Up opens at its top, unfaded',
+    );
   });
 }

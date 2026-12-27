@@ -20,6 +20,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 import 'support/tower_old_rules.dart';
@@ -46,12 +47,12 @@ void main() {
 
   TowerRun landing(int seed, int floor) {
     final start = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            events: v,
-            data: data)
-        .copyWith(floor: floor);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      events: v,
+      data: data,
+    ).copyWith(floor: floor);
     final run = start.copyWith(health: towerHeroOf(start, data).maxHealth);
     final won = towerAfterFight(run, data, won: true, healthLeft: run.health);
     return towerPick(won, data, null);
@@ -61,9 +62,10 @@ void main() {
   /// merchant, a scan of seeds for a bargain).
   TowerRun storeOf(TowerEventKind kind) {
     for (var seed = 1; seed < 400; seed++) {
-      for (final floor in kind == TowerEventKind.merchant
-          ? const [10]
-          : [for (var f = 2; f < 29; f++) f]) {
+      for (final floor
+          in kind == TowerEventKind.merchant
+              ? const [10]
+              : [for (var f = 2; f < 29; f++) f]) {
         if (floor % 5 == 0 && kind == TowerEventKind.bargain) continue;
         final run = landing(seed, floor);
         if (towerStoreKindOf(run) == kind) return run;
@@ -73,13 +75,14 @@ void main() {
   }
 
   Widget host(Widget child) => ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: child)),
-        ),
-      );
+    child: MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  );
 
-  testWidgets('the stall shows Core\'s stock, prices and wallet',
-      (tester) async {
+  testWidgets('the stall shows Core\'s stock, prices and wallet', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final run = storeOf(TowerEventKind.merchant);
     final view = towerEventOf(run, data)!;
@@ -87,8 +90,9 @@ void main() {
     expect(view.storeOpen, isTrue);
     final bought = <String>[];
     var left = 0;
-    await tester.pumpWidget(host(
-        TowerEventCard(view, onBuy: bought.add, onLeaveStore: () => left++)));
+    await tester.pumpWidget(
+      host(TowerEventCard(view, onBuy: bought.add, onLeaveStore: () => left++)),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_merchant')), findsOneWidget);
     expect(find.text('Coins to spend: ${view.wallet}'), findsOneWidget);
@@ -112,7 +116,8 @@ void main() {
     final shut = towerLeaveStore(run);
     final view = towerEventOf(shut, data);
     await tester.pumpWidget(
-        host(view == null ? const SizedBox() : TowerEventCard(view)));
+      host(view == null ? const SizedBox() : TowerEventCard(view)),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_merchant')), findsNothing);
   });
@@ -123,21 +128,24 @@ void main() {
       'tower_run_v1': jsonEncode(run.toJson()),
     });
     usePhone(tester, const Size(400, 1800));
-    final container = ProviderContainer(overrides: [
-      towerDataProvider.overrideWith((ref) async => data),
-    ]);
+    final container = ProviderContainer(
+      overrides: [towerDataProvider.overrideWith((ref) async => data)],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: TowerFloorScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     await settle(tester);
     await dismissPopins(tester);
     return container;
   }
 
-  testWidgets('the shop room: Buy spends coins, the fight waits for Leave',
-      (tester) async {
+  testWidgets('the shop room: Buy spends coins, the fight waits for Leave', (
+    tester,
+  ) async {
     final run = storeOf(TowerEventKind.merchant)
         // Hurt: a salve is not sold to a hero at full health (#1805).
         .copyWith(health: 1);
@@ -170,15 +178,17 @@ void main() {
     expect(find.byKey(const Key('tower_fight')), findsOneWidget);
   });
 
-  testWidgets('the bargain: the fight waits for the choice, taken or refused',
-      (tester) async {
+  testWidgets('the bargain: the fight waits for the choice, taken or refused', (
+    tester,
+  ) async {
     for (final take in [true, false]) {
       final run = storeOf(TowerEventKind.bargain);
       final container = await open(tester, run);
       expect(find.byKey(const Key('tower_bargain')), findsOneWidget);
       expect(find.byKey(const Key('tower_fight')), findsNothing);
-      final choice = find
-          .byKey(Key(take ? 'tower_bargain_accept' : 'tower_bargain_refuse'));
+      final choice = find.byKey(
+        Key(take ? 'tower_bargain_accept' : 'tower_bargain_refuse'),
+      );
       await tester.ensureVisible(choice);
       await tester.tap(choice);
       await settle(tester);

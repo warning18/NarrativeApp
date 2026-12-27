@@ -92,17 +92,22 @@ class _PoolMeterState extends State<PoolMeter> {
     // BLOT shows only while the well is actually over the top; once a cast
     // has brought it back under, the round's spill stays as a dimmed note.
     final spilt = overflow > 0 && mana < maxMana;
-    final state =
-        drawerPoolStateOf(mana, maxMana, overflow: spilt ? 0 : overflow);
+    final state = drawerPoolStateOf(
+      mana,
+      maxMana,
+      overflow: spilt ? 0 : overflow,
+    );
     final spendFrom = (mana - spend).clamp(0, maxMana);
     final bracket = state == DrawerPoolState.full;
     final pips = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (var i = 0; i < maxMana; i++)
-          _pip(i < mana,
-              spending: spend > 0 && i >= spendFrom && i < mana,
-              orb: i == _landed && _landings > 0 && i < mana),
+          _pip(
+            i < mana,
+            spending: spend > 0 && i >= spendFrom && i < mana,
+            orb: i == _landed && _landings > 0 && i < mana,
+          ),
         for (var i = 0; i < overflow && spend == 0; i++)
           Container(
             key: Key('pool_over_pip_$i'),
@@ -110,12 +115,14 @@ class _PoolMeterState extends State<PoolMeter> {
             height: 5,
             margin: const EdgeInsets.only(right: 2),
             decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: spilt ? overColor.withValues(alpha: 0.35) : overColor),
+              shape: BoxShape.circle,
+              color: spilt ? overColor.withValues(alpha: 0.35) : overColor,
+            ),
           ),
       ],
     );
-    final label = spendLine ??
+    final label =
+        spendLine ??
         switch (state) {
           DrawerPoolState.full => widget.showFull ? fullLabel : null,
           DrawerPoolState.over => '$overLabel +$overflow',
@@ -124,10 +131,10 @@ class _PoolMeterState extends State<PoolMeter> {
     final labelColor = spendLine != null
         ? Palette.flame
         : state == DrawerPoolState.over
-            ? overColor
-            : spilt
-                ? overColor.withValues(alpha: 0.55)
-                : Palette.goldDark;
+        ? overColor
+        : spilt
+        ? overColor.withValues(alpha: 0.55)
+        : Palette.goldDark;
     return Row(
       key: const Key('pool_meter'),
       mainAxisSize: MainAxisSize.min,
@@ -138,22 +145,29 @@ class _PoolMeterState extends State<PoolMeter> {
           decoration: bracket
               ? BoxDecoration(
                   border: Border.all(color: Palette.goldDark),
-                  borderRadius: BorderRadius.circular(6))
+                  borderRadius: BorderRadius.circular(6),
+                )
               : null,
           child: pips,
         ),
         if (label != null) ...[
           const SizedBox(width: 4),
-          Text(label,
-              key: const Key('pool_label'),
-              maxLines: 1,
-              style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: spilt ? FontWeight.normal : FontWeight.bold,
-                  color: widget.onDark
-                      ? coreReadable(context, labelColor.withValues(alpha: 1),
-                          onDark: true)
-                      : labelColor)),
+          Text(
+            label,
+            key: const Key('pool_label'),
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: spilt ? FontWeight.normal : FontWeight.bold,
+              color: widget.onDark
+                  ? coreReadable(
+                      context,
+                      labelColor.withValues(alpha: 1),
+                      onDark: true,
+                    )
+                  : labelColor,
+            ),
+          ),
         ],
       ],
     );
@@ -173,8 +187,8 @@ class _PoolMeterState extends State<PoolMeter> {
           color: spending
               ? Palette.flame.withValues(alpha: 0.25)
               : filled
-                  ? manaColor
-                  : manaColor.withValues(alpha: 0.2),
+              ? manaColor
+              : manaColor.withValues(alpha: 0.2),
           border: spending ? Border.all(color: Palette.flame, width: 1) : null,
         ),
       ),
@@ -184,32 +198,35 @@ class _PoolMeterState extends State<PoolMeter> {
     return SizedBox(
       width: 8,
       height: 6,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Positioned(left: 0, top: 0, child: pip),
-        Positioned(
-          left: -1,
-          top: -8,
-          child: TweenAnimationBuilder<double>(
-            key: ValueKey('pool_orb_$_landings'),
-            tween: Tween(begin: 0, end: 1),
-            duration: Motion.slow,
-            builder: (_, t, __) => Opacity(
-              opacity: (1 - t).clamp(0.0, 1.0),
-              child: Transform.translate(
-                offset: Offset(0, 8 * t),
-                child: Image.asset(
-                  'assets/visuals/rime/spark_orb_10.png',
-                  key: const Key('pool_spark_orb'),
-                  width: 10,
-                  height: 10,
-                  filterQuality: FilterQuality.none,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(left: 0, top: 0, child: pip),
+          Positioned(
+            left: -1,
+            top: -8,
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey('pool_orb_$_landings'),
+              tween: Tween(begin: 0, end: 1),
+              duration: Motion.slow,
+              builder: (_, t, __) => Opacity(
+                opacity: (1 - t).clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(0, 8 * t),
+                  child: Image.asset(
+                    'assets/visuals/rime/spark_orb_10.png',
+                    key: const Key('pool_spark_orb'),
+                    width: 10,
+                    height: 10,
+                    filterQuality: FilterQuality.none,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -288,44 +305,69 @@ class _FrostPipsState extends State<FrostPips> {
                 duration: Motion.base,
                 width: 5,
                 height: 5,
-                transform:
-                    Matrix4.translationValues(0, _melted && i < 2 ? 2 : 0, 0),
+                transform: Matrix4.translationValues(
+                  0,
+                  _melted && i < 2 ? 2 : 0,
+                  0,
+                ),
                 decoration: BoxDecoration(
                   color: iced || i < widget.stacks
                       ? ice
                       : _melted
-                          ? Palette.hot.withValues(alpha: 0.0)
-                          : ice.withValues(alpha: 0.2),
+                      ? Palette.hot.withValues(alpha: 0.0)
+                      : ice.withValues(alpha: 0.2),
                   border: Border.all(
-                      color: _melted ? Colors.grey : ice, width: 0.8),
+                    color: _melted ? Colors.grey : ice,
+                    width: 0.8,
+                  ),
                 ),
               ),
             ),
           ),
         const SizedBox(width: 3),
         if (iced)
-          Text(widget.frozenLabel,
-              key: const Key('frost_label'),
-              maxLines: 1,
-              style: const TextStyle(
-                  fontSize: 9, fontWeight: FontWeight.bold, color: ice))
+          Text(
+            widget.frozenLabel,
+            key: const Key('frost_label'),
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: ice,
+            ),
+          )
         else if (_melted)
-          Text(widget.meltedLabel,
-              key: const Key('frost_label'),
-              maxLines: 1,
-              style: const TextStyle(
-                  fontSize: 9, fontWeight: FontWeight.bold, color: Colors.grey))
+          Text(
+            widget.meltedLabel,
+            key: const Key('frost_label'),
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          )
         else ...[
-          Text(widget.label,
-              key: const Key('frost_label'),
-              maxLines: 1,
-              style: const TextStyle(
-                  fontSize: 9, fontWeight: FontWeight.bold, color: ice)),
+          Text(
+            widget.label,
+            key: const Key('frost_label'),
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: ice,
+            ),
+          ),
           const SizedBox(width: 3),
-          Text('${widget.stacks}/${widget.cap}',
-              maxLines: 1,
-              style: const TextStyle(
-                  fontSize: 9, fontWeight: FontWeight.bold, color: ice)),
+          Text(
+            '${widget.stacks}/${widget.cap}',
+            maxLines: 1,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              color: ice,
+            ),
+          ),
         ],
       ],
     );

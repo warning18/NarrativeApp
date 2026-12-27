@@ -25,23 +25,25 @@ void main() {
     expect(TownDoorVeil.opacityAt(0.5), lessThan(TownDoorVeil.opacityAt(0.2)));
   });
 
-  testWidgets(
-      'the veil shows on the way through, then clears, and is still '
+  testWidgets('the veil shows on the way through, then clears, and is still '
       'with reduced motion', (tester) async {
     final clock = AnimationController(
-        vsync: const TestVSync(), duration: const Duration(milliseconds: 500));
+      vsync: const TestVSync(),
+      duration: const Duration(milliseconds: 500),
+    );
     addTearDown(clock.dispose);
     Widget veil({bool still = false}) => MaterialApp(
-          home: SizedBox(
-            width: 200,
-            height: 200,
-            child: TownDoorVeil(
-                clock: clock,
-                colour: Colors.black,
-                icon: Icons.login,
-                still: still),
-          ),
-        );
+      home: SizedBox(
+        width: 200,
+        height: 200,
+        child: TownDoorVeil(
+          clock: clock,
+          colour: Colors.black,
+          icon: Icons.login,
+          still: still,
+        ),
+      ),
+    );
     const veilKey = ValueKey('town_door_veil');
     await tester.pumpWidget(veil());
     expect(find.byKey(veilKey), findsOneWidget);

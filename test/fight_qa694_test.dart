@@ -15,8 +15,9 @@ class _BrokenPurse extends PlayerSessionNotifier {
 }
 
 void main() {
-  testWidgets('a fight whose rewards fail to pay can still be left',
-      (tester) async {
+  testWidgets('a fight whose rewards fail to pay can still be left', (
+    tester,
+  ) async {
     await openQa694Fight(tester, enemyHealth: 1, notifier: _BrokenPurse.new);
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));

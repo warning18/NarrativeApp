@@ -34,15 +34,16 @@ import 'support/pump.dart';
 import 'support/snow_sweep.dart';
 
 Map<String, dynamic> _enemy(String id) {
-  final all =
-      jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final all = jsonDecode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   return {...(all[id] as Map<String, dynamic>), 'enemyId': id};
 }
 
 void main() {
-  testWidgets('snow caps sit on their pieces on the pre-fight and the board',
-      (tester) async {
+  testWidgets('snow caps sit on their pieces on the pre-fight and the board', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     await tester.runAsync(loadFrameMargins);
     mockTts();
@@ -60,45 +61,60 @@ void main() {
       final tag = '${size.width.toInt()}x${size.height.toInt()} ${lang.name}';
       SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
       usePhone(tester, size);
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp()));
+          child: const MyApp(),
+        ),
+      );
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       await tester.runAsync(
-          () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': ['starter_die'],
-            'equippedDiceId': 'starter_die',
-            'maxHealth': 900,
-            'currentHealth': 900,
-          })));
+        () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': ['starter_die'],
+                'equippedDiceId': 'starter_die',
+                'maxHealth': 900,
+                'currentHealth': 900,
+              }),
+            ),
+      );
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
-          .push(MaterialPageRoute<bool>(
+          .push(
+            MaterialPageRoute<bool>(
               // As the Tower's fight launcher wears it.
               builder: (_) => TowerNight(
+                floor: 5,
+                frames: false,
+                sky: true,
+                drift: false,
+                child: FightPlateOverride(
+                  asset: 'assets/visuals/tower_ink/tower_ward5.png',
+                  boardStage: FightStage.hall,
                   floor: 5,
-                  frames: false,
-                  sky: true,
-                  drift: false,
-                  child: FightPlateOverride(
-                      asset: 'assets/visuals/tower_ink/tower_ward5.png',
-                      boardStage: FightStage.hall,
-                      floor: 5,
-                      child: FightScreen(
-                        enemyId: 'slum_thug',
-                        enemy: _enemy('slum_thug'),
-                        modifiers: const EncounterModifiers(
-                            tower: true,
-                            forcedGoal: FightGoal.slay,
-                            forcedCondition: BattlefieldCondition.highGround),
-                      )))));
+                  child: FightScreen(
+                    enemyId: 'slum_thug',
+                    enemy: _enemy('slum_thug'),
+                    modifiers: const EncounterModifiers(
+                      tower: true,
+                      forcedGoal: FightGoal.slay,
+                      forcedCondition: BattlefieldCondition.highGround,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
       await settleApp(tester);
 
       void sweep(String where) {
@@ -125,10 +141,12 @@ void main() {
       final enter = find.text(lang == AppLanguage.en ? 'Enter Battle' : '');
       final go = lang == AppLanguage.en
           ? enter
-          : find.byWidgetPredicate((w) =>
-              w is Text &&
-              (w.data ?? '').toLowerCase().contains('combat') &&
-              (w.data ?? '').toLowerCase().contains('entrer'));
+          : find.byWidgetPredicate(
+              (w) =>
+                  w is Text &&
+                  (w.data ?? '').toLowerCase().contains('combat') &&
+                  (w.data ?? '').toLowerCase().contains('entrer'),
+            );
       if (go.evaluate().isNotEmpty) {
         await tester.tap(go.first);
         await settleApp(tester);

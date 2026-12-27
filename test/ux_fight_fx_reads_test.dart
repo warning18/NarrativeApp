@@ -11,17 +11,18 @@ import 'package:narrative_data_app/widgets/figure_anchors.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
 VfxBurst _number(GlobalKey figure, String text, {int slot = 0}) => VfxBurst(
-      style: VfxStyle.values.first,
-      palette: paletteFor(VfxStyle.values.first, 'None'),
-      target: figure,
-      text: text,
-      textKind: VfxTextKind.damage,
-      seed: 7,
-    )..textSlot = slot;
+  style: VfxStyle.values.first,
+  palette: paletteFor(VfxStyle.values.first, 'None'),
+  target: figure,
+  text: text,
+  textKind: VfxTextKind.damage,
+  seed: 7,
+)..textSlot = slot;
 
 void main() {
-  testWidgets('a number on a figure goes by its head, clear of the face',
-      (tester) async {
+  testWidgets('a number on a figure goes by its head, clear of the face', (
+    tester,
+  ) async {
     final foe = GlobalKey();
     final hero = GlobalKey();
     // The new page's figures: the card is the sprite itself.
@@ -29,37 +30,52 @@ void main() {
     final heroCard = GlobalKey();
     FigureAnchors.setCard(foe, foeCard);
     FigureAnchors.setCard(hero, heroCard);
-    await tester.pumpWidget(MaterialApp(
-      home: Stack(children: [
-        Positioned(
-            left: 200,
-            top: 200,
-            child: FigureAnchorMark(
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Stack(
+          children: [
+            Positioned(
+              left: 200,
+              top: 200,
+              child: FigureAnchorMark(
                 figure: foe,
                 ally: false,
-                child: SizedBox(key: foeCard, width: 60, height: 90))),
-        Positioned(
-            left: 5,
-            top: 400,
-            child: FigureAnchorMark(
+                child: SizedBox(key: foeCard, width: 60, height: 90),
+              ),
+            ),
+            Positioned(
+              left: 5,
+              top: 400,
+              child: FigureAnchorMark(
                 figure: hero,
                 ally: true,
-                child: SizedBox(key: heroCard, width: 60, height: 90))),
-      ]),
-    ));
+                child: SizedBox(key: heroCard, width: 60, height: 90),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
     const text = Size(30, 20);
     // The face: the middle half of the sprite's width, its top third.
     const face = Rect.fromLTWH(215, 200, 30, 36);
     final spots = <Rect>[];
     for (var slot = 0; slot < 5; slot++) {
       for (final t in [0.0, 0.5, 1.0]) {
-        final at =
-            vfxTextOffset(_number(foe, '-12', slot: slot), Rect.zero, text, t);
+        final at = vfxTextOffset(
+          _number(foe, '-12', slot: slot),
+          Rect.zero,
+          text,
+          t,
+        );
         final box = at & text;
         expect(box.overlaps(face), isFalse, reason: 'slot $slot at $t');
         // On the foe, from its head to its feet: never up in its plate.
-        expect(box.top, greaterThanOrEqualTo(200 - text.height),
-            reason: 'slot $slot at $t');
+        expect(
+          box.top,
+          greaterThanOrEqualTo(200 - text.height),
+          reason: 'slot $slot at $t',
+        );
         expect(box.bottom, lessThanOrEqualTo(290), reason: 'slot $slot');
         if (t == 0.0) spots.add(box);
       }
@@ -85,8 +101,12 @@ void main() {
 
   test('a target with no drawn figure keeps the number over its card', () {
     final card = GlobalKey();
-    final at = vfxTextOffset(_number(card, '-6'),
-        const Rect.fromLTWH(100, 200, 140, 120), const Size(30, 20), 0);
+    final at = vfxTextOffset(
+      _number(card, '-6'),
+      const Rect.fromLTWH(100, 200, 140, 120),
+      const Size(30, 20),
+      0,
+    );
     expect(at.dy, closeTo(200 + 36 - 10, 0.01));
   });
 

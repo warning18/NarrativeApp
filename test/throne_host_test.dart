@@ -83,7 +83,9 @@ const Map<SignEffectKind, double> _worthPerPoint = {
 };
 
 double _worth(List<SignEffect> effects) => effects.fold(
-    0.0, (sum, e) => sum + (_worthPerPoint[e.kind] ?? 0) * e.value);
+  0.0,
+  (sum, e) => sum + (_worthPerPoint[e.kind] ?? 0) * e.value,
+);
 
 void main() {
   final data = ClanData.fromTables(
@@ -102,8 +104,11 @@ void main() {
         expect(host!.unknownEffectKinds, isEmpty, reason: faction.id);
         expect(host.effects, isNotEmpty, reason: faction.id);
         for (final effect in host.effects) {
-          expect(_fightKinds, contains(effect.kind),
-              reason: '${faction.id}: ${effect.kind}');
+          expect(
+            _fightKinds,
+            contains(effect.kind),
+            reason: '${faction.id}: ${effect.kind}',
+          );
           expect(effect.value, greaterThan(0), reason: faction.id);
         }
         expect(host.line.trim(), isNotEmpty, reason: faction.id);
@@ -112,50 +117,60 @@ void main() {
       }
     });
 
-    test(
-        'each contingent is worth about five percent, a full Host about '
+    test('each contingent is worth about five percent, a full Host about '
         'thirty', () {
       for (final faction in data.factions.values) {
-        expect(_worth(faction.host!.effects), inInclusiveRange(3.5, 6.5),
-            reason: faction.id);
+        expect(
+          _worth(faction.host!.effects),
+          inInclusiveRange(3.5, 6.5),
+          reason: faction.id,
+        );
       }
       double hostWorth(List<String> ids, int houses) => _worth([
-            for (final id in ids) ...data.faction(id)!.host!.effects,
-            ...houseEffects(houses),
-          ]);
+        for (final id in ids) ...data.faction(id)!.host!.effects,
+        ...houseEffects(houses),
+      ]);
       // A typical Host: the banner, one or two allies, two or three Houses.
       expect(hostWorth(['compact', 'vigil'], 2), inInclusiveRange(8, 15));
-      expect(hostWorth(['dominion', 'crows', 'mire'], 3),
-          inInclusiveRange(10, 18));
-      // A full one: the banner, four allies, six Houses.
-      expect(hostWorth(['vigil', 'compact', 'penitents', 'giants', 'choir'], 6),
-          inInclusiveRange(22, 34));
       expect(
-          hostWorth(
-              ['open_hand', 'vigil', 'penitents', 'tidekin', 'kindly'], 6),
-          inInclusiveRange(22, 34));
+        hostWorth(['dominion', 'crows', 'mire'], 3),
+        inInclusiveRange(10, 18),
+      );
+      // A full one: the banner, four allies, six Houses.
+      expect(
+        hostWorth(['vigil', 'compact', 'penitents', 'giants', 'choir'], 6),
+        inInclusiveRange(22, 34),
+      );
+      expect(
+        hostWorth(['open_hand', 'vigil', 'penitents', 'tidekin', 'kindly'], 6),
+        inInclusiveRange(22, 34),
+      );
     });
   });
 
-  test(
-      'an offer from the lost clan (offerFrom "open_hand") comes, or '
+  test('an offer from the lost clan (offerFrom "open_hand") comes, or '
       'passes quietly', () {
     final signs = parseSigns(_gamedata('signs.json'));
-    const ticket =
-        OfferTicket(source: OfferSource.story, factionId: 'open_hand');
+    const ticket = OfferTicket(
+      source: OfferSource.story,
+      factionId: 'open_hand',
+    );
     final random = Random(2);
     for (var i = 0; i < 20; i++) {
       final offer = drawOffer(
-          ticket,
-          OfferContext(
-              data: data,
-              politics: PoliticsState.empty,
-              signs: signs,
-              flags: const []),
-          random);
+        ticket,
+        OfferContext(
+          data: data,
+          politics: PoliticsState.empty,
+          signs: signs,
+          flags: const [],
+        ),
+        random,
+      );
       expect(offer, isNotNull);
-      final hands =
-          offer!.suitors.where((s) => s.factionId == 'open_hand').toList();
+      final hands = offer!.suitors
+          .where((s) => s.factionId == 'open_hand')
+          .toList();
       if (signs.values.any((s) => s.patronId == 'open_hand')) {
         expect(hands, hasLength(1));
         expect(hands.single.subclanId, isEmpty, reason: 'no House voices it');
@@ -168,16 +183,19 @@ void main() {
         if (s.patronId == 'open_hand') HeldSign(signId: s.id),
     ];
     expect(
-        () => drawOffer(
-            ticket,
-            OfferContext(
-                data: data,
-                politics: PoliticsState.empty,
-                signs: signs,
-                heldSigns: held,
-                flags: const []),
-            random),
-        returnsNormally);
+      () => drawOffer(
+        ticket,
+        OfferContext(
+          data: data,
+          politics: PoliticsState.empty,
+          signs: signs,
+          heldSigns: held,
+          flags: const [],
+        ),
+        random,
+      ),
+      returnsNormally,
+    );
   });
 
   group('a hostFight choice', () {
@@ -202,18 +220,21 @@ void main() {
       // its boss one too.
       expect(modifiers.copyWith(chapter: 8).hostFight, isTrue);
       expect(
-          EncounterModifiers.zoneBoss(chapter: 8)
-              .copyWith(hostFight: true)
-              .hostFight,
-          isTrue);
+        EncounterModifiers.zoneBoss(chapter: 8)
+            .copyWith(hostFight: true)
+            .hostFight,
+        isTrue,
+      );
       // With a defeat branch it is still both.
-      final withLoss = EncounterModifiers.fromChoice(StoryChoice.fromJson({
-        'text': 'Hold',
-        'next_id': '2',
-        'triggerEnemyId': 'tear_herald',
-        'loseNextId': '3',
-        'hostFight': true,
-      }));
+      final withLoss = EncounterModifiers.fromChoice(
+        StoryChoice.fromJson({
+          'text': 'Hold',
+          'next_id': '2',
+          'triggerEnemyId': 'tear_herald',
+          'loseNextId': '3',
+          'hostFight': true,
+        }),
+      );
       expect(withLoss.lossContinues, isTrue);
       expect(withLoss.hostFight, isTrue);
     });
@@ -230,43 +251,46 @@ void main() {
       clans: data,
     );
     SimGrowth growth() => SimGrowth(
-          tables: tables,
-          character: SimCharacter.create(
-            raceId: 'human',
-            race: _gamedata('races.json')['human'] as Map<String, dynamic>,
-            professionId: 'warrior',
-            profession: _gamedata('professions.json')['warrior']
-                as Map<String, dynamic>,
-            gameConfig: _gamedata('game_config.json'),
-            dice: _gamedata('dice.json'),
-            spells: parseSpells(_gamedata('spells.json')),
-          ),
-        );
+      tables: tables,
+      character: SimCharacter.create(
+        raceId: 'human',
+        race: _gamedata('races.json')['human'] as Map<String, dynamic>,
+        professionId: 'warrior',
+        profession:
+            _gamedata('professions.json')['warrior'] as Map<String, dynamic>,
+        gameConfig: _gamedata('game_config.json'),
+        dice: _gamedata('dice.json'),
+        spells: parseSpells(_gamedata('spells.json')),
+      ),
+    );
 
     test('the story\'s claim, crown and muster reach its politics', () {
       final g = growth();
       var flags = g.applyStoryPolitics(
-          StoryPolitics.tryParse({
-            'claim': 'vigil',
-            'pledge': 'giants',
-            'marks': {'stitchers': 'friend', 'quarrymen': 'friend'},
-          })!,
-          flags: const ['x'],
-          chapter: 6,
-          key: 'story:a:choice0');
+        StoryPolitics.tryParse({
+          'claim': 'vigil',
+          'pledge': 'giants',
+          'marks': {'stitchers': 'friend', 'quarrymen': 'friend'},
+        })!,
+        flags: const ['x'],
+        chapter: 6,
+        key: 'story:a:choice0',
+      );
       expect(g.politics.claim, 'vigil');
       expect(flags, containsAll(['x', 'claim_vigil', 'pledged_giants']));
       // Once under its key.
       final again = g.applyStoryPolitics(
-          StoryPolitics.tryParse({'pledge': 'oni'})!,
-          flags: flags,
-          chapter: 6,
-          key: 'story:a:choice0');
+        StoryPolitics.tryParse({'pledge': 'oni'})!,
+        flags: flags,
+        chapter: 6,
+        key: 'story:a:choice0',
+      );
       expect(again, flags);
       flags = g.applyStoryPolitics(
-          StoryPolitics.tryParse({'throneWinner': 'vigil', 'muster': true})!,
-          flags: flags,
-          chapter: 8);
+        StoryPolitics.tryParse({'throneWinner': 'vigil', 'muster': true})!,
+        flags: flags,
+        chapter: 8,
+      );
       expect(g.politics.host.mustered, isTrue);
       expect(g.host.banner, 'vigil');
       expect(g.host.allies, contains('giants'));
@@ -282,18 +306,21 @@ void main() {
     test('a last battle fights with the Host, any other without it', () {
       final g = growth();
       g.applyStoryPolitics(
-          StoryPolitics.tryParse({
-            'claim': 'compact',
-            'marks': {'stitchers': 'friend', 'quarrymen': 'friend'},
-          })!,
-          flags: const [],
-          chapter: 7);
+        StoryPolitics.tryParse({
+          'claim': 'compact',
+          'marks': {'stitchers': 'friend', 'quarrymen': 'friend'},
+        })!,
+        flags: const [],
+        chapter: 7,
+      );
       final plain = g.effects(0);
       final last = g.effects(0, host: true);
       // The Compact's contingent: its edge, its plating (health), its blows.
       expect(last.strikeDamagePercent, greaterThan(plain.strikeDamagePercent));
       expect(
-          last.partyMaxHealthPercent, greaterThan(plain.partyMaxHealthPercent));
+        last.partyMaxHealthPercent,
+        greaterThan(plain.partyMaxHealthPercent),
+      );
       expect(last.compactEdge, greaterThan(plain.compactEdge));
     });
 
@@ -303,16 +330,17 @@ void main() {
         'text': 'Walk before us',
         'next_id': '2',
         'politicsIf': {
-          'rungAtLeast': {'penitents': 1}
+          'rungAtLeast': {'penitents': 1},
         },
       });
       expect(g.gateOpen(choice, flags: const [], chapter: 5), isFalse);
       g.applyStoryPolitics(
-          StoryPolitics.tryParse({
-            'marks': {'spire_fallen': 'friend'}
-          })!,
-          flags: const [],
-          chapter: 5);
+        StoryPolitics.tryParse({
+          'marks': {'spire_fallen': 'friend'},
+        })!,
+        flags: const [],
+        chapter: 5,
+      );
       expect(g.gateOpen(choice, flags: const [], chapter: 5), isTrue);
     });
   });

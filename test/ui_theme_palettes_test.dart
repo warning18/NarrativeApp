@@ -49,12 +49,15 @@ void main() {
     // A representative light and dark scheme, matching how main.dart
     // actually builds ColorScheme.fromSeed for each ThemeMode.
     final lightScheme = ColorScheme.fromSeed(
-        seedColor: Colors.deepPurple, brightness: Brightness.light);
+      seedColor: Colors.deepPurple,
+      brightness: Brightness.light,
+    );
     final darkScheme = ColorScheme.fromSeed(
-        seedColor: Colors.deepPurple, brightness: Brightness.dark);
+      seedColor: Colors.deepPurple,
+      brightness: Brightness.dark,
+    );
 
-    test(
-        'with no palette, every field is exactly the scheme\'s own color '
+    test('with no palette, every field is exactly the scheme\'s own color '
         '-- the card looks unchanged from before this feature existed', () {
       for (final scheme in [lightScheme, darkScheme]) {
         final accent = resolveUiAccent(scheme, null);
@@ -64,8 +67,7 @@ void main() {
       }
     });
 
-    test(
-        'with a palette, every field visibly shifts toward its accent hue, '
+    test('with a palette, every field visibly shifts toward its accent hue, '
         'in both light and dark mode', () {
       const palette = UiThemePalette(accent: Color(0xFFC9A227)); // cathedral
       for (final scheme in [lightScheme, darkScheme]) {
@@ -76,8 +78,7 @@ void main() {
       }
     });
 
-    test(
-        'the resolved text color stays legible in both directions: '
+    test('the resolved text color stays legible in both directions: '
         'lighter than onSurface in dark mode, darker in light mode', () {
       const palette = UiThemePalette(accent: Color(0xFFC9A227));
 

@@ -45,8 +45,12 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         final c = ProviderContainer();
         addTearDown(c.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-            container: c, child: const MaterialApp(home: TowerFloorScreen())));
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: c,
+            child: const MaterialApp(home: TowerFloorScreen()),
+          ),
+        );
         await settleRounds(tester, rounds: 30, realMs: 30);
         // The packet first, then its cards.
         final pouch = find.byKey(const Key('tower_pouch_1'));
@@ -72,80 +76,119 @@ void main() {
         }
 
         void whole(String when) {
-          expect(find.byKey(const Key('tower_pinned_actions')), findsOneWidget,
-              reason: '$where $when: the buttons fixed at the foot');
+          expect(
+            find.byKey(const Key('tower_pinned_actions')),
+            findsOneWidget,
+            reason: '$where $when: the buttons fixed at the foot',
+          );
           for (final k in ['tower_take', 'tower_hand_change', 'tower_refuse']) {
             final f = find.byKey(Key(k));
             expect(f, findsOneWidget, reason: '$where $when $k');
             final r = tester.getRect(f);
-            expect(screen.contains(r.topLeft) && screen.contains(r.bottomRight),
-                isTrue,
-                reason: '$where $when $k at $r');
+            expect(
+              screen.contains(r.topLeft) && screen.contains(r.bottomRight),
+              isTrue,
+              reason: '$where $when $k at $r',
+            );
           }
         }
 
         // No row of names under the fan any more.
-        expect(find.byKey(const ValueKey('hand_name_0')), findsNothing,
-            reason: where);
+        expect(
+          find.byKey(const ValueKey('hand_name_0')),
+          findsNothing,
+          reason: where,
+        );
         // No rail on a card table: the hand takes the whole width, the
         // floor's number sits small before the health (as by the fire).
         expect(find.byType(TowerLadder), findsNothing, reason: where);
-        expect(find.byKey(const Key('tower_health_band_floor')), findsOneWidget,
-            reason: where);
+        expect(
+          find.byKey(const Key('tower_health_band_floor')),
+          findsOneWidget,
+          reason: where,
+        );
         await settled();
         // The side cards show enough to be told apart and tapped: 48 dp of
         // their own width beside the front one; each is named for a screen
         // reader.
         final cards = [
-          for (var i = 0; i < 3; i++) find.byKey(Key('tower_card_$i')).first
+          for (var i = 0; i < 3; i++) find.byKey(Key('tower_card_$i')).first,
         ];
         final r = [for (final c in cards) tester.getRect(c)];
-        expect(r[1].left - r[0].left, greaterThanOrEqualTo(48),
-            reason: '$where: the left card ${r[0]} under ${r[1]}');
-        expect(r[2].right - r[1].right, greaterThanOrEqualTo(48),
-            reason: '$where: the right card ${r[2]} under ${r[1]}');
+        expect(
+          r[1].left - r[0].left,
+          greaterThanOrEqualTo(48),
+          reason: '$where: the left card ${r[0]} under ${r[1]}',
+        );
+        expect(
+          r[2].right - r[1].right,
+          greaterThanOrEqualTo(48),
+          reason: '$where: the right card ${r[2]} under ${r[1]}',
+        );
         final handle = tester.ensureSemantics();
         for (var i = 0; i < 3; i++) {
-          expect(tester.getSemantics(cards[i]).label, isNotEmpty,
-              reason: '$where: card $i named for a screen reader');
+          expect(
+            tester.getSemantics(cards[i]).label,
+            isNotEmpty,
+            reason: '$where: card $i named for a screen reader',
+          );
         }
         handle.dispose();
         await settled();
         whole('none held');
         // The swipe hint is told until the first card taken, never after.
-        expect(find.byKey(const Key('tower_card_hint')), findsOneWidget,
-            reason: '$where: the hint before any card taken');
+        expect(
+          find.byKey(const Key('tower_card_hint')),
+          findsOneWidget,
+          reason: '$where: the hint before any card taken',
+        );
         c
             .read(towerDiscoveryProvider.notifier)
             .reach(towerCardTakenId, tell: false);
         await settled();
-        expect(find.byKey(const Key('tower_card_hint')), findsNothing,
-            reason: '$where: no hint once a card was taken');
+        expect(
+          find.byKey(const Key('tower_card_hint')),
+          findsNothing,
+          reason: '$where: no hint once a card was taken',
+        );
         // A tap on a card takes it in hand: Take lights up.
-        await tester.tap(find.byKey(const Key('tower_card_2')).first,
-            warnIfMissed: false);
+        await tester.tap(
+          find.byKey(const Key('tower_card_2')).first,
+          warnIfMissed: false,
+        );
         await settled();
         final take = find.byKey(const Key('tower_take'));
-        expect(tester.widget<FilledButton>(take).onPressed, isNotNull,
-            reason: where);
+        expect(
+          tester.widget<FilledButton>(take).onPressed,
+          isNotNull,
+          reason: where,
+        );
         whole('a card held');
         // With a card in hand, each other card keeps its own strip beside it,
         // to be seen and tapped (no name under the fan reaches a hidden one).
         for (final h in [0, 1, 2]) {
-          await tester.tap(find.byKey(Key('tower_card_$h')).first,
-              warnIfMissed: false);
+          await tester.tap(
+            find.byKey(Key('tower_card_$h')).first,
+            warnIfMissed: false,
+          );
           await settled();
           final q = [
             for (var i = 0; i < 3; i++)
-              tester.getRect(find.byKey(Key('tower_card_$i')).first)
+              tester.getRect(find.byKey(Key('tower_card_$i')).first),
           ];
           for (var i = 0; i < h; i++) {
-            expect(q[i + 1].left - q[i].left, greaterThanOrEqualTo(48),
-                reason: '$where held $h: card $i ${q[i]} under ${q[i + 1]}');
+            expect(
+              q[i + 1].left - q[i].left,
+              greaterThanOrEqualTo(48),
+              reason: '$where held $h: card $i ${q[i]} under ${q[i + 1]}',
+            );
           }
           for (var i = h + 1; i < 3; i++) {
-            expect(q[i].right - q[i - 1].right, greaterThanOrEqualTo(48),
-                reason: '$where held $h: card $i ${q[i]} under ${q[i - 1]}');
+            expect(
+              q[i].right - q[i - 1].right,
+              greaterThanOrEqualTo(48),
+              reason: '$where held $h: card $i ${q[i]} under ${q[i - 1]}',
+            );
           }
         }
         expect(tester.takeException(), isNull);
@@ -153,7 +196,8 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await tester.pump(const Duration(seconds: 3));
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 80)));
+          () => Future<void>.delayed(const Duration(milliseconds: 80)),
+        );
       }
     }
   });

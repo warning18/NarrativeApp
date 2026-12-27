@@ -47,8 +47,10 @@ void main() {
   final dag = _loadJson('assets/Cleaned_Narrative_DAG.json');
   final nodes = {
     for (final entry in dag.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   };
   bool inChapterOne(String id) {
     final head = int.tryParse(id.split('_').first);
@@ -77,47 +79,56 @@ void main() {
       if (node.hubProgress != null) node.hubProgress!.prefix,
   ];
   StoryChoice choiceTo(String nodeId, String target) =>
-      nodes[nodeId]!.choices.singleWhere((c) => c.nextId == target,
-          orElse: () => fail('$nodeId does not lead to $target'));
+      nodes[nodeId]!.choices.singleWhere(
+        (c) => c.nextId == target,
+        orElse: () => fail('$nodeId does not lead to $target'),
+      );
 
   test(
-      'chapter 1 has no padding: 52 scenes, all reachable but the parked alley',
-      () {
-    expect(chapterOne.length, 52);
-    final targets = <String>{};
-    for (final node in nodes.values) {
-      for (final choice in node.choices) {
-        targets.add(choice.nextId);
-        if (choice.failNextId != null) targets.add(choice.failNextId!);
-        if (choice.loseNextId != null) targets.add(choice.loseNextId!);
+    'chapter 1 has no padding: 52 scenes, all reachable but the parked alley',
+    () {
+      expect(chapterOne.length, 52);
+      final targets = <String>{};
+      for (final node in nodes.values) {
+        for (final choice in node.choices) {
+          targets.add(choice.nextId);
+          if (choice.failNextId != null) targets.add(choice.failNextId!);
+          if (choice.loseNextId != null) targets.add(choice.loseNextId!);
+        }
       }
-    }
-    for (final id in chapterOne.keys) {
-      if (id == '0') continue;
-      // 270, the Weaver's Alley, is parked off the opening run (v1.620): its
-      // text waits for a later placement (docs/proposals/weavers-alley-parked.md).
-      if (id == '270') {
-        expect(targets, isNot(contains(id)), reason: 'the parked alley');
-        continue;
+      for (final id in chapterOne.keys) {
+        if (id == '0') continue;
+        // 270, the Weaver's Alley, is parked off the opening run (v1.620): its
+        // text waits for a later placement (docs/proposals/weavers-alley-parked.md).
+        if (id == '270') {
+          expect(targets, isNot(contains(id)), reason: 'the parked alley');
+          continue;
+        }
+        expect(targets, contains(id), reason: '$id is never reached');
       }
-      expect(targets, contains(id), reason: '$id is never reached');
-    }
-    for (final removed in [
-      '151', '151_forge', '151_vess', '200', '265', '271', '280', '281', //
-      '281_scarred', '810', '817', '818', '821', '830', '860', '892', '896',
-      '897', '898', '899_paid', '955', '965_mercy', '965_vengeance', '1003',
-    ]) {
-      expect(nodes.containsKey(removed), isFalse, reason: removed);
-    }
-  });
+      for (final removed in [
+        '151', '151_forge', '151_vess', '200', '265', '271', '280', '281', //
+        '281_scarred', '810', '817', '818', '821', '830', '860', '892', '896',
+        '897', '898', '899_paid', '955', '965_mercy', '965_vengeance', '1003',
+      ]) {
+        expect(nodes.containsKey(removed), isFalse, reason: removed);
+      }
+    },
+  );
 
   test('a choice is a short line, in both languages, with no meta label', () {
     for (final node in chapterOne.values) {
       for (final choice in node.choices) {
-        expect(choice.text.length, lessThanOrEqualTo(55),
-            reason: '${node.id}: ${choice.text}');
-        expect(choice.textFr?.isNotEmpty ?? false, isTrue,
-            reason: '${node.id}: ${choice.text} has no French');
+        expect(
+          choice.text.length,
+          lessThanOrEqualTo(55),
+          reason: '${node.id}: ${choice.text}',
+        );
+        expect(
+          choice.textFr?.isNotEmpty ?? false,
+          isTrue,
+          reason: '${node.id}: ${choice.text} has no French',
+        );
         expect(choice.text, isNot(contains('(Start')), reason: node.id);
         expect(choice.text, isNot(contains('Check)')), reason: node.id);
         expect(choice.text, isNot(contains('Path)')), reason: node.id);
@@ -131,10 +142,16 @@ void main() {
       for (final choice in node.choices) {
         final lock = choice.lockedText ?? '';
         if (lock.isEmpty) continue;
-        expect(lock.length, lessThanOrEqualTo(80),
-            reason: '${node.id}: ${choice.text}');
-        expect(choice.lockedTextFr?.isNotEmpty ?? false, isTrue,
-            reason: '${node.id}: ${choice.text} lock has no French');
+        expect(
+          lock.length,
+          lessThanOrEqualTo(80),
+          reason: '${node.id}: ${choice.text}',
+        );
+        expect(
+          choice.lockedTextFr?.isNotEmpty ?? false,
+          isTrue,
+          reason: '${node.id}: ${choice.text} lock has no French',
+        );
       }
     }
   });
@@ -148,10 +165,16 @@ void main() {
       for (final choice in node.choices) {
         final target = nodes[choice.nextId];
         if (target == null || target.reqFlags.isEmpty) continue;
-        expect(choice.showIfFlags, containsAll(target.reqFlags),
-            reason: '${node.id} -> ${choice.nextId}: ${choice.text}');
-        expect(choice.lockedText ?? '', isEmpty,
-            reason: '${node.id}: ${choice.text} explains a hidden lock');
+        expect(
+          choice.showIfFlags,
+          containsAll(target.reqFlags),
+          reason: '${node.id} -> ${choice.nextId}: ${choice.text}',
+        );
+        expect(
+          choice.lockedText ?? '',
+          isEmpty,
+          reason: '${node.id}: ${choice.text} explains a hidden lock',
+        );
       }
     }
     // The White Wells show one road south per Lysa, never both.
@@ -160,46 +183,65 @@ void main() {
     for (final alone in ['1001', '1002']) {
       expect(choiceTo('1200', alone).showIfFlags, ['lysa_lost'], reason: alone);
     }
-    expect(wells.choices.length, lessThanOrEqualTo(5),
-        reason: 'the Wells stay a scene, not a hub');
+    expect(
+      wells.choices.length,
+      lessThanOrEqualTo(5),
+      reason: 'the Wells stay a scene, not a hub',
+    );
   });
 
-  test('every choice does something, or goes somewhere its siblings do not',
-      () {
-    for (final node in chapterOne.values) {
-      final choices = node.choices;
-      if (choices.isEmpty || node.id == '270') continue; // parked alley
-      if (choices.length == 1) {
-        if (node.pageTurn) {
-          // A page turn: the same place, the next page of the scene.
-          expect(choices.single.text, 'Continue', reason: node.id);
-          expect(nodes[choices.single.nextId]!.location, node.location,
-              reason: '${node.id} turns the page in another place');
+  test(
+    'every choice does something, or goes somewhere its siblings do not',
+    () {
+      for (final node in chapterOne.values) {
+        final choices = node.choices;
+        if (choices.isEmpty || node.id == '270') continue; // parked alley
+        if (choices.length == 1) {
+          if (node.pageTurn) {
+            // A page turn: the same place, the next page of the scene.
+            expect(choices.single.text, 'Continue', reason: node.id);
+            expect(
+              nodes[choices.single.nextId]!.location,
+              node.location,
+              reason: '${node.id} turns the page in another place',
+            );
+            continue;
+          }
+          expect(
+            _hasImpact(choices.single),
+            isTrue,
+            reason: '${node.id} is a padding node: ${choices.single.text}',
+          );
           continue;
         }
-        expect(_hasImpact(choices.single), isTrue,
-            reason: '${node.id} is a padding node: ${choices.single.text}');
-        continue;
+        for (final choice in choices) {
+          final elsewhere = choices.where(
+            (c) => c != choice && c.nextId == choice.nextId,
+          );
+          expect(
+            _hasImpact(choice) || elsewhere.isEmpty,
+            isTrue,
+            reason: '${node.id}: ${choice.text} changes nothing',
+          );
+        }
       }
-      for (final choice in choices) {
-        final elsewhere =
-            choices.where((c) => c != choice && c.nextId == choice.nextId);
-        expect(_hasImpact(choice) || elsewhere.isEmpty, isTrue,
-            reason: '${node.id}: ${choice.text} changes nothing');
-      }
-    }
-  });
+    },
+  );
 
   test('every mark chapter 1 leaves is read back somewhere', () {
     for (final node in chapterOne.values) {
       for (final choice in node.choices) {
         for (final flag in choice.flagsToAdd) {
           // A `feat_` flag is read by the feature unlocks, not the story.
-          final read = flagsRead.contains(flag) ||
+          final read =
+              flagsRead.contains(flag) ||
               flag.startsWith('feat_') ||
               hubPrefixes.any((p) => p.isNotEmpty && flag.startsWith(p));
-          expect(read, isTrue,
-              reason: '${node.id} sets $flag, nobody reads it');
+          expect(
+            read,
+            isTrue,
+            reason: '${node.id} sets $flag, nobody reads it',
+          );
         }
       }
     }
@@ -210,11 +252,12 @@ void main() {
     test('three ways out of the blast, each through the first fight', () {
       final casino = nodes['100']!;
       expect(casino.choices.map((c) => c.nextId).toSet(), {'105'});
-      final paths = {
-        for (final c in casino.choices) c.flagsToAdd.single: c,
-      };
-      expect(paths.keys.toSet(),
-          {'casino_tables', 'casino_rescue', 'casino_fled'});
+      final paths = {for (final c in casino.choices) c.flagsToAdd.single: c};
+      expect(paths.keys.toSet(), {
+        'casino_tables',
+        'casino_rescue',
+        'casino_fled',
+      });
       expect(paths['casino_tables']!.alignmentMod, lessThan(0));
       expect(paths['casino_rescue']!.alignmentMod, greaterThan(0));
       expect(paths['casino_fled']!.goldMod, greaterThan(0));
@@ -245,8 +288,9 @@ void main() {
 
     for (final (hub, lost, sign) in [('110', '115', -1), ('120', '125', 1)]) {
       test('$hub: one more fight each, no healing, paid; stop after any', () {
-        final links =
-            nodes[hub]!.choices.where((c) => c.triggersCombat).toList();
+        final links = nodes[hub]!.choices
+            .where((c) => c.triggersCombat)
+            .toList();
         expect(links, hasLength(3));
         String? previous;
         for (final link in links) {
@@ -264,39 +308,48 @@ void main() {
         // The pay rises with each link, and so does the fight.
         for (var i = 1; i < links.length; i++) {
           expect(links[i].goldMod, greaterThan(links[i - 1].goldMod));
-          expect(links[i].allTriggerEnemyIds.length,
-              greaterThanOrEqualTo(links[i - 1].allTriggerEnemyIds.length));
+          expect(
+            links[i].allTriggerEnemyIds.length,
+            greaterThanOrEqualTo(links[i - 1].allTriggerEnemyIds.length),
+          );
         }
         expect(choiceTo(hub, '250').triggersCombat, isFalse);
       });
 
-      test('$lost: a lost link turns out the pockets, and the story goes on',
-          () {
-        // Every link won so far is gold lost; the first fight's included.
-        final first = nodes['105']!.choices.singleWhere((c) =>
-            c.loseNextId == lost &&
-            c.showIfFlags.single.contains(hub == '110' ? 'tables' : 'rescue'));
-        final links = [
-          first,
-          ...nodes[hub]!.choices.where((c) => c.triggersCombat),
-        ];
-        final crawl = nodes[lost]!.choices;
-        for (final c in crawl) {
-          expect(c.nextId, '250');
-          expect(c.healAmount, greaterThan(0), reason: 'a breath, after');
-        }
-        for (var lostAt = 0; lostAt < links.length; lostAt++) {
-          final held = <String>{
-            ...first.showIfFlags,
-            for (final l in links.take(lostAt)) ...l.flagsToAdd,
-          };
-          final shown = crawl.where((c) => !c.isHiddenFor(held)).toList();
-          expect(shown, hasLength(1), reason: 'lost at link $lostAt');
-          final won =
-              links.take(lostAt).fold<int>(0, (sum, l) => sum + l.goldMod);
-          expect(shown.single.goldMod, -won, reason: 'lost at link $lostAt');
-        }
-      });
+      test(
+        '$lost: a lost link turns out the pockets, and the story goes on',
+        () {
+          // Every link won so far is gold lost; the first fight's included.
+          final first = nodes['105']!.choices.singleWhere(
+            (c) =>
+                c.loseNextId == lost &&
+                c.showIfFlags.single.contains(
+                  hub == '110' ? 'tables' : 'rescue',
+                ),
+          );
+          final links = [
+            first,
+            ...nodes[hub]!.choices.where((c) => c.triggersCombat),
+          ];
+          final crawl = nodes[lost]!.choices;
+          for (final c in crawl) {
+            expect(c.nextId, '250');
+            expect(c.healAmount, greaterThan(0), reason: 'a breath, after');
+          }
+          for (var lostAt = 0; lostAt < links.length; lostAt++) {
+            final held = <String>{
+              ...first.showIfFlags,
+              for (final l in links.take(lostAt)) ...l.flagsToAdd,
+            };
+            final shown = crawl.where((c) => !c.isHiddenFor(held)).toList();
+            expect(shown, hasLength(1), reason: 'lost at link $lostAt');
+            final won = links
+                .take(lostAt)
+                .fold<int>(0, (sum, l) => sum + l.goldMod);
+            expect(shown.single.goldMod, -won, reason: 'lost at link $lostAt');
+          }
+        },
+      );
     }
   });
 
@@ -307,10 +360,12 @@ void main() {
     expect(charge.loseNextId, '400_lost');
     expect(charge.nextId, '450');
     expect(charge.flagsToAdd, contains('lysa_survived'));
-    final run =
-        house.choices.singleWhere((c) => c.flagsToAdd.contains('fled_house'));
-    final kneel =
-        house.choices.singleWhere((c) => c.flagsToAdd.contains('surrendered'));
+    final run = house.choices.singleWhere(
+      (c) => c.flagsToAdd.contains('fled_house'),
+    );
+    final kneel = house.choices.singleWhere(
+      (c) => c.flagsToAdd.contains('surrendered'),
+    );
     expect(run.alignmentMod, lessThan(0));
     expect(kneel.alignmentMod, greaterThan(0));
     for (final c in [run, kneel]) {
@@ -324,8 +379,10 @@ void main() {
     expect(taken.nextId, '800');
     expect(taken.flagsToAdd, containsAll(['lysa_lost', 'unfurl_lost']));
     expect(nodes['800']!.description, startsWith('Captured, then.'));
-    expect(nodes['800']!.flagCallbacks.map((c) => c.flag),
-        containsAll(['unfurl_lost', 'fled_house', 'surrendered']));
+    expect(
+      nodes['800']!.flagCallbacks.map((c) => c.flag),
+      containsAll(['unfurl_lost', 'fled_house', 'surrendered']),
+    );
     expect(nodes['450']!.description, startsWith('I won'));
     expect(nodes['400']!.description, contains('Aurel Vane'));
   });
@@ -333,13 +390,12 @@ void main() {
   test('the cloth is found under the trapdoor, by every road', () {
     // Nobody knew what was down there: the searchers did not find it, the
     // torturer asked about it, and only the cannonball found it.
-    expect(nodes['300']!.choices.expand((c) => c.flagsToAdd),
-        isNot(contains('open_hand_1')));
+    expect(
+      nodes['300']!.choices.expand((c) => c.flagsToAdd),
+      isNot(contains('open_hand_1')),
+    );
     expect(nodes['800']!.description, contains('never seen'));
-    for (final (from, choice) in [
-      ('450', 0),
-      ('450', 1),
-    ]) {
+    for (final (from, choice) in [('450', 0), ('450', 1)]) {
       expect(nodes[from]!.choices[choice].nextId, '470');
     }
     for (final id in ['823', '840', '850', '850_fed_failed', '855']) {
@@ -361,8 +417,11 @@ void main() {
 
   test('three ways aboard the Lark, each failure with its own cost', () {
     final mate = nodes['895']!;
-    expect(mate.choices.map((c) => c.checkAbility).toSet(),
-        {'charisma', 'intelligence', 'dexterity'});
+    expect(mate.choices.map((c) => c.checkAbility).toSet(), {
+      'charisma',
+      'intelligence',
+      'dexterity',
+    });
     for (final way in mate.choices) {
       expect(way.nextId, '960_lift', reason: way.text);
       final failed = nodes[way.failNextId]!;
@@ -392,15 +451,19 @@ void main() {
     // The tear moved to the wreck; Vess to the Wells.
     final tear = choiceTo('1100', '1101');
     expect(tear.failNextId, '1101_scarred');
-    expect(nodes['1101_scarred']!.choices.single.flagsToAdd,
-        contains('void_marked'));
+    expect(
+      nodes['1101_scarred']!.choices.single.flagsToAdd,
+      contains('void_marked'),
+    );
     expect(nodes['1210']!.reqFlags, ['void_marked']);
     // Vess is met at the Wells but joins in Saltmouth (v1.602): the Wells no
     // longer take her quest; the Saltmouth hub's scene does.
     expect(nodes['1210']!.choices.single.unlockQuestId, isNull);
     expect(nodes['1210']!.choices.single.flagsToAdd, contains('met_vess'));
-    expect(nodes['2015_vess']!.choices.first.unlockQuestId,
-        'q_ch1_vess_in_the_dark');
+    expect(
+      nodes['2015_vess']!.choices.first.unlockQuestId,
+      'q_ch1_vess_in_the_dark',
+    );
     // The heat is a Constitution challenge.
     final heat = nodes['1120']!.choices.singleWhere((c) => c.hasSkillChallenge);
     expect(heat.checkAbility, 'constitution');
@@ -413,7 +476,9 @@ void main() {
     expect(slip.failNextId, '1140_spotted');
     final spotted = nodes['1140_spotted']!.choices;
     expect(
-        spotted.singleWhere((c) => c.triggersCombat).forcedCondition, 'ambush');
+      spotted.singleWhere((c) => c.triggersCombat).forcedCondition,
+      'ambush',
+    );
     expect(spotted.map((c) => c.nextId).toSet(), {'1150_vica'});
     expect(looters.map((c) => c.nextId).toSet(), {'1150_vica'});
     // The end of the crossing: Vica finds the lost hero and joins, whatever
@@ -429,10 +494,11 @@ void main() {
     // wary of the coins, steady otherwise (Core's party rule seats her on
     // arriving here; her entry says `permanent`).
     expect(
-        vica.choices
-            .singleWhere((c) => c.flagsToAdd.contains('vica_shared'))
-            .approvalMods,
-        {'vica': 9});
+      vica.choices
+          .singleWhere((c) => c.flagsToAdd.contains('vica_shared'))
+          .approvalMods,
+      {'vica': 9},
+    );
     expect(coins.approvalMods, {'vica': -8});
     // The Wells: rest, and the three ways chapter 1 ends.
     expect(nodes['1200']!.description, contains('Saltmouth'));
@@ -456,12 +522,14 @@ void main() {
     }
     // The Eel is bought or earned at the yard before she is rebuilt.
     final yard = nodes['2900']!;
-    final buy =
-        yard.choices.singleWhere((c) => c.flagsToAdd.contains('eel_bought'));
+    final buy = yard.choices.singleWhere(
+      (c) => c.flagsToAdd.contains('eel_bought'),
+    );
     expect(buy.pays, isTrue);
     expect(buy.goldMod, lessThan(0));
-    final work =
-        yard.choices.singleWhere((c) => c.flagsToAdd.contains('eel_worked'));
+    final work = yard.choices.singleWhere(
+      (c) => c.flagsToAdd.contains('eel_worked'),
+    );
     expect(work.goldMod, 0);
     for (final repair in yard.choices.where((c) => c.launchesZone)) {
       expect(repair.showIfFlags, ['eel_owned'], reason: repair.text);
@@ -489,8 +557,9 @@ void main() {
     // The +5 Vigil and the Stitchers' friendship are paid once, at the
     // hearing in Saltmouth, not also at the Wells.
     expect(nodes['1210']!.choices.single.politics, isNull);
-    final vess =
-        nodes['2015']!.choices.singleWhere((c) => c.nextId == '2015_vess');
+    final vess = nodes['2015']!.choices.singleWhere(
+      (c) => c.nextId == '2015_vess',
+    );
     expect(vess.hideIfFlags, contains('q_ch1_vess_in_the_dark_accepted'));
     expect(vess.hideIfFlags, isNot(contains('met_vess')));
   });

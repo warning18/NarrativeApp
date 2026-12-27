@@ -16,11 +16,12 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: rules,
-      data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    data: data,
+  );
 
   test('rules 20 was live; 21 is now the newest', () {
     expect(towerRulesLive, 33);
@@ -44,21 +45,27 @@ void main() {
         expect(keepers.trader, isTrue);
         expect(keepers.smith, f == 20, reason: 'seed $seed floor $f');
         // Rules 19: the smith at every Market from landing 21.
-        expect(before.smith, f + 1 >= towerSmithFirstFloor,
-            reason: 'seed $seed floor $f');
+        expect(
+          before.smith,
+          f + 1 >= towerSmithFirstFloor,
+          reason: 'seed $seed floor $f',
+        );
       }
     }
   });
 
   test('a late Market door: the trader alone, no hone', () {
-    for (final f
-        in towerForkFloors.where((f) => f + 1 >= towerSmithFirstFloor)) {
+    for (final f in towerForkFloors.where(
+      (f) => f + 1 >= towerSmithFirstFloor,
+    )) {
       final run = start(3);
       expect(towerIsMarketAt(run, f), isTrue);
       expect(towerMarketKeepersAt(run, f), (trader: true, smith: false));
       // Rules 19 kept the smith there.
-      expect(towerMarketKeepersAt(start(3, rules: 19), f),
-          (trader: true, smith: true));
+      expect(towerMarketKeepersAt(start(3, rules: 19), f), (
+        trader: true,
+        smith: true,
+      ));
     }
   });
 

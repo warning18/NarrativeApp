@@ -58,62 +58,82 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   mockTts();
   SharedPreferences.setMockInitialValues({'app_language': 'en'});
   usePhone(t, const Size(412, 860) * 3, pixelRatio: 3);
-  await t.pumpWidget(RepaintBoundary(
+  await t.pumpWidget(
+    RepaintBoundary(
       key: _key,
       child: ProviderScope(
-          overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp())));
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    ),
+  );
   Future<void> settle([int n = 8]) async {
     for (var i = 0; i < n; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 30)));
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
       await t.pump(const Duration(milliseconds: 100));
     }
   }
 
   await settle();
-  final container =
-      ProviderScope.containerOf(t.element(find.byType(MaterialApp)));
-  await t.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['starter_die'],
-        'equippedDiceId': 'starter_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    t.element(find.byType(MaterialApp)),
+  );
+  await t.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['starter_die'],
+            'equippedDiceId': 'starter_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final enemy = {
-    ...jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
-        'slum_thug'] as Map<String, dynamic>,
+    ...jsonDecode(
+          File('assets/gamedata/enemies.json').readAsStringSync(),
+        )['slum_thug']
+        as Map<String, dynamic>,
     'maxHealth': 900,
   };
   final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
+  navigator.push(
+    MaterialPageRoute<bool>(
       builder: (_) => TowerNight(
+        floor: 5,
+        frames: false,
+        sky: true,
+        drift: false,
+        child: FightPlateOverride(
+          asset: 'assets/visuals/tower_ink/tower_ward5.png',
+          boardStage: FightStage.hall,
           floor: 5,
-          frames: false,
-          sky: true,
-          drift: false,
-          child: FightPlateOverride(
-              asset: 'assets/visuals/tower_ink/tower_ward5.png',
-              boardStage: FightStage.hall,
-              floor: 5,
-              child: FightScreen(
-                  enemyId: 'slum_thug',
-                  enemy: enemy,
-                  modifiers: const EncounterModifiers(
-                      tower: true,
-                      forcedStage: FightStage.hall,
-                      forcedGoal: FightGoal.slay))))));
+          child: FightScreen(
+            enemyId: 'slum_thug',
+            enemy: enemy,
+            modifiers: const EncounterModifiers(
+              tower: true,
+              forcedStage: FightStage.hall,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   await settle();
   // The page before the fight, while there is one (gone in v2.10.522).
   final enter = find.text('Enter Battle');
   if (enter.evaluate().isNotEmpty) await t.tap(enter);
   for (var i = 0; i < 12; i++) {
-    await t
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await t.pump(const Duration(milliseconds: 100));
   }
   for (var i = 0; i < 30; i++) {
@@ -126,8 +146,7 @@ Future<(Uint8List, Rect)> _fight(WidgetTester t, TowerSky sky) async {
   await t.runAsync(() async {
     final b = _key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
     final image = await b.toImage();
-    px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!
-        .buffer
+    px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer
         .asUint8List();
   });
   return (px, bar);
@@ -140,8 +159,9 @@ WeatherWash _effect(Uint8List clear, Uint8List sky, Rect bar) =>
     weatherWash(clear, sky, _w, _h, (x, y) => y >= bar.top);
 
 void main() {
-  testWidgets('the weather never washes a Tower fight or its controls',
-      (t) async {
+  testWidgets('the weather never washes a Tower fight or its controls', (
+    t,
+  ) async {
     final (clear, bar) = await _fight(t, const TowerSky(WeatherKind.clear));
     // Reproducibility is what makes the weather's difference its own.
     await _leave(t);

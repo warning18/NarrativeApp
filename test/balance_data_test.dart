@@ -55,25 +55,29 @@ void main() {
       expect(flagged, contains('sovereign_unmaking'));
       // v1.162's enemy intents: guard, wind-ups, rallies, a heal.
       expect(
-          flagged,
-          containsAll([
-            'brace',
-            'heavy_windup',
-            'void_gathering',
-            'rallying_cry',
-            'pack_howl',
-            'bind_wounds',
-            // v1.182's dice tampering.
-            'hex_of_ill_luck',
-            'edict_of_silence',
-            'rotting_mark',
-            'glass_reflection',
-            'shroud_reflection',
-          ]));
+        flagged,
+        containsAll([
+          'brace',
+          'heavy_windup',
+          'void_gathering',
+          'rallying_cry',
+          'pack_howl',
+          'bind_wounds',
+          // v1.182's dice tampering.
+          'hex_of_ill_luck',
+          'edict_of_silence',
+          'rotting_mark',
+          'glass_reflection',
+          'shroud_reflection',
+        ]),
+      );
       expect(flagged.intersection(usedByParty), isEmpty);
       for (final id in flagged) {
-        expect((skills[id] as Map<String, dynamic>)['isUnlocked'], isFalse,
-            reason: id);
+        expect(
+          (skills[id] as Map<String, dynamic>)['isUnlocked'],
+          isFalse,
+          reason: id,
+        );
       }
     });
   });
@@ -97,10 +101,15 @@ void main() {
           unlockedEnemyIds: const [],
           chapter: chapter,
         );
-        expect(pool.toSet().intersection(bosses), isEmpty,
-            reason: 'chapter $chapter');
-        final packs =
-            SubNodeEngine.filterPackPool(enemies: enemies, enemyPool: pool);
+        expect(
+          pool.toSet().intersection(bosses),
+          isEmpty,
+          reason: 'chapter $chapter',
+        );
+        final packs = SubNodeEngine.filterPackPool(
+          enemies: enemies,
+          enemyPool: pool,
+        );
         expect(packs.toSet().intersection(bosses), isEmpty);
       }
     });
@@ -110,12 +119,13 @@ void main() {
     test('chapter 1 has no shops; chapter 2 opens none of the later ones', () {
       // Chapter 1 is the flight from the burning city (v1.181).
       expect(
-          SubNodeEngine.filterShopPool(
-            shops: shops,
-            unlockedShopIds: const [],
-            chapter: 1,
-          ),
-          isEmpty);
+        SubNodeEngine.filterShopPool(
+          shops: shops,
+          unlockedShopIds: const [],
+          chapter: 1,
+        ),
+        isEmpty,
+      );
       final pool = SubNodeEngine.filterShopPool(
         shops: shops,
         unlockedShopIds: const [],
@@ -151,8 +161,9 @@ void main() {
       expect(rewards, hasLength(1));
       for (final shop in shops.values) {
         expect(
-            (shop as Map<String, dynamic>)['initialStock'] as List? ?? const [],
-            isNot(contains('void_banner')));
+          (shop as Map<String, dynamic>)['initialStock'] as List? ?? const [],
+          isNot(contains('void_banner')),
+        );
       }
       final banner = items['void_banner'] as Map<String, dynamic>;
       expect(banner['attackDamage'], lessThan(12));
@@ -163,16 +174,20 @@ void main() {
 
     test('a starting Top piece is not as tough as a chapter-4 one', () {
       expect(
-          (items['armor_leather'] as Map<String, dynamic>)['armor'],
-          lessThan(
-              (items['hollow_court_mantle'] as Map<String, dynamic>)['armor']));
+        (items['armor_leather'] as Map<String, dynamic>)['armor'],
+        lessThan(
+          (items['hollow_court_mantle'] as Map<String, dynamic>)['armor'],
+        ),
+      );
     });
 
     test('the chapter-6 Tear-Glass Blade outclasses chapter-4 steel', () {
       expect(
-          (items['tear_glass_blade'] as Map<String, dynamic>)['attackDamage'],
-          greaterThan((items['sword_t7']
-              as Map<String, dynamic>)['attackDamage'] as int));
+        (items['tear_glass_blade'] as Map<String, dynamic>)['attackDamage'],
+        greaterThan(
+          (items['sword_t7'] as Map<String, dynamic>)['attackDamage'] as int,
+        ),
+      );
     });
   });
 
@@ -194,11 +209,15 @@ void main() {
         final hunts = enemy['hunterAlignment']?.toString() ?? '';
         if (hunts.isEmpty) continue;
         for (final entry in enemy['lootTable'] as List) {
-          final item = items[(entry as Map<String, dynamic>)['itemID']]
-              as Map<String, dynamic>;
+          final item =
+              items[(entry as Map<String, dynamic>)['itemID']]
+                  as Map<String, dynamic>;
           final alignment = item['alignment']?.toString() ?? '';
-          expect(alignment.isEmpty || alignment == hunts, isTrue,
-              reason: '${e.key} hunts $hunts but drops $alignment gear');
+          expect(
+            alignment.isEmpty || alignment == hunts,
+            isTrue,
+            reason: '${e.key} hunts $hunts but drops $alignment gear',
+          );
         }
       }
     });

@@ -26,13 +26,13 @@ const _light = {
 EncounterModifiers _story({
   List<EnemyAffix> affixes = const [],
   List<SquadRole?>? squad,
-}) =>
-    EncounterModifiers(
-        calmOpening: true,
-        forcedAffixes: affixes,
-        forcedSquad: squad,
-        forcedCondition: BattlefieldCondition.highGround,
-        forcedGoal: FightGoal.slay);
+}) => EncounterModifiers(
+  calmOpening: true,
+  forcedAffixes: affixes,
+  forcedSquad: squad,
+  forcedCondition: BattlefieldCondition.highGround,
+  forcedGoal: FightGoal.slay,
+);
 
 Map<String, dynamic> _foe([Map<String, dynamic> changes = const {}]) =>
     sturdyFoe({
@@ -49,7 +49,9 @@ List<InkHpBar> _bars(WidgetTester tester) => tester
 
 /// Plays a round: what each foe's bar said it would lose, what it lost.
 Future<({List<int> shown, List<int> dealt})> _round(
-    WidgetTester tester, DecFight fight) async {
+  WidgetTester tester,
+  DecFight fight,
+) async {
   await fight.roll();
   final before = _bars(tester);
   await fight.confirm();
@@ -61,26 +63,34 @@ Future<({List<int> shown, List<int> dealt})> _round(
 }
 
 void main() {
-  Future<DecFight> story(WidgetTester tester, Map<String, dynamic> face,
-          List<Map<String, dynamic>> foes, {EncounterModifiers? modifiers}) =>
-      enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [face],
-          foes: foes,
-          modifiers: modifiers ?? _story());
+  Future<DecFight> story(
+    WidgetTester tester,
+    Map<String, dynamic> face,
+    List<Map<String, dynamic>> foes, {
+    EncounterModifiers? modifiers,
+  }) => enterDecFight(
+    tester,
+    professionId: 'warrior',
+    faces: [face],
+    foes: foes,
+    modifiers: modifiers ?? _story(),
+  );
 
   testWidgets('a weakness, and a resistance once it is known', (tester) async {
     for (final key in [null, 'weakTo', 'resists']) {
       final fight = await story(tester, _light, [
         _foe({
           if (key != null) key: ['Light'],
-        })
+        }),
       ]);
       final first = await _round(tester, fight);
       final second = await _round(tester, fight);
       if (key == 'resists') {
-        expect(first.shown.single, greaterThan(first.dealt.single),
-            reason: 'a resistance nobody knows yet is not given away');
+        expect(
+          first.shown.single,
+          greaterThan(first.dealt.single),
+          reason: 'a resistance nobody knows yet is not given away',
+        );
       } else {
         expect(first.shown, first.dealt, reason: '$key');
       }
@@ -92,15 +102,16 @@ void main() {
 
   testWidgets('armour, a raised guard and a full Fury', (tester) async {
     final fight = await story(
-        tester,
-        {...slashFace, 'value': 6},
-        [
-          _foe({
-            'damage': 4,
-            'skillMoves': [always('brace')],
-          })
-        ],
-        modifiers: _story(affixes: const [EnemyAffix.armored]));
+      tester,
+      {...slashFace, 'value': 6},
+      [
+        _foe({
+          'damage': 4,
+          'skillMoves': [always('brace')],
+        }),
+      ],
+      modifiers: _story(affixes: const [EnemyAffix.armored]),
+    );
     for (var round = 0; round < 6; round++) {
       final played = await _round(tester, fight);
       expect(played.shown, played.dealt, reason: 'round ${round + 1}');
@@ -108,23 +119,25 @@ void main() {
     await fight.end();
   });
 
-  testWidgets('a pack: its guard\'s cover, a Cleave on the others',
-      (tester) async {
+  testWidgets('a pack: its guard\'s cover, a Cleave on the others', (
+    tester,
+  ) async {
     final fight = await story(
-        tester,
-        {
-          ..._light,
-          'keywords': ['Cleave']
-        },
-        [
-          _foe({'maxHealth': 900}),
-          _foe({
-            'maxHealth': 800,
-            'weakTo': ['Light'],
-          }),
-          _foe({'maxHealth': 700}),
-        ],
-        modifiers: _story(squad: const [null, null, SquadRole.guard]));
+      tester,
+      {
+        ..._light,
+        'keywords': ['Cleave'],
+      },
+      [
+        _foe({'maxHealth': 900}),
+        _foe({
+          'maxHealth': 800,
+          'weakTo': ['Light'],
+        }),
+        _foe({'maxHealth': 700}),
+      ],
+      modifiers: _story(squad: const [null, null, SquadRole.guard]),
+    );
     final played = await _round(tester, fight);
     expect(played.dealt, everyElement(greaterThan(0)));
     expect(played.shown, played.dealt);
@@ -134,13 +147,16 @@ void main() {
   // Each calling's core counts in the story too: a warrior's full Fury, a
   // rogue's Flurry, a ranger's marks.
   for (final calling in ['warrior', 'rogue', 'ranger', 'mage', 'cleric']) {
-    testWidgets('eight rounds of a $calling: the bar says what lands',
-        (tester) async {
-      final fight = await enterDecFight(tester,
-          professionId: calling,
-          faces: [_light],
-          foes: [_foe()],
-          modifiers: _story());
+    testWidgets('eight rounds of a $calling: the bar says what lands', (
+      tester,
+    ) async {
+      final fight = await enterDecFight(
+        tester,
+        professionId: calling,
+        faces: [_light],
+        foes: [_foe()],
+        modifiers: _story(),
+      );
       final shown = <int>[], dealt = <int>[];
       for (var round = 0; round < 8; round++) {
         final r = await _round(tester, fight);
@@ -155,14 +171,16 @@ void main() {
   }
 
   testWidgets('a Corsair\'s Eye: the Verdict is in the number', (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'ranger',
-        faces: [_light, _light, _light],
-        foes: [_foe()],
-        session: const {
-          'specIds': ['corsairs_eye'],
-        },
-        modifiers: _story());
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'ranger',
+      faces: [_light, _light, _light],
+      foes: [_foe()],
+      session: const {
+        'specIds': ['corsairs_eye'],
+      },
+      modifiers: _story(),
+    );
     final dealt = <int>[];
     for (var round = 0; round < 6; round++) {
       final r = await _round(tester, fight);
@@ -175,30 +193,33 @@ void main() {
     expect(dealt.reduce(max), greaterThan(dealt.first * 1.4), reason: '$dealt');
   });
 
-  testWidgets('the same seed plays the same fight as before the preview',
-      (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'warrior',
-        faces: [
-          slashFace,
-          guardFace,
-          _light,
-          {
-            ..._light,
-            'value': 2,
-            'keywords': ['Cleave']
-          },
-        ],
-        foes: [
-          _foe({
-            'damage': 9,
-            'maxHealth': 900,
-            'weakTo': ['Light'],
-          }),
-          _foe({'damage': 6, 'maxHealth': 800}),
-        ],
-        modifiers: _story(),
-        seed: 11);
+  testWidgets('the same seed plays the same fight as before the preview', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [
+        slashFace,
+        guardFace,
+        _light,
+        {
+          ..._light,
+          'value': 2,
+          'keywords': ['Cleave'],
+        },
+      ],
+      foes: [
+        _foe({
+          'damage': 9,
+          'maxHealth': 900,
+          'weakTo': ['Light'],
+        }),
+        _foe({'damage': 6, 'maxHealth': 800}),
+      ],
+      modifiers: _story(),
+      seed: 11,
+    );
     final log = <String>[];
     for (var round = 0; round < 6; round++) {
       await fight.roll();

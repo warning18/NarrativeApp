@@ -17,20 +17,20 @@ void main() {
       expect(carverFaceStrikes('Defend', null), isFalse);
       expect(carverFaceStrikes('Mana', null), isFalse);
       expect(
-          carverFaceStrikes(
-              'Skill', {'damageMultiplier': 1.0, 'healAmount': 0}),
-          isTrue,
-          reason: 'Shield Bash strikes');
+        carverFaceStrikes('Skill', {'damageMultiplier': 1.0, 'healAmount': 0}),
+        isTrue,
+        reason: 'Shield Bash strikes',
+      );
       expect(
-          carverFaceStrikes(
-              'Skill', {'damageMultiplier': 1.0, 'healAmount': 3}),
-          isFalse,
-          reason: 'Iron Stance heals');
+        carverFaceStrikes('Skill', {'damageMultiplier': 1.0, 'healAmount': 3}),
+        isFalse,
+        reason: 'Iron Stance heals',
+      );
       expect(
-          carverFaceStrikes(
-              'Skill', {'damageMultiplier': 0.0, 'blockAmount': 2}),
-          isFalse,
-          reason: 'Thornwall blocks');
+        carverFaceStrikes('Skill', {'damageMultiplier': 0.0, 'blockAmount': 2}),
+        isFalse,
+        reason: 'Thornwall blocks',
+      );
     });
 
     test('a notch at the top is overflow, and Fury never passes it', () {
@@ -43,8 +43,11 @@ void main() {
       expect(carverCoreLive, isTrue, reason: 'live (the user\'s go)');
       expect(carverCoreFor('warrior'), isTrue);
       expect(carverCoreFor('mage'), isFalse);
-      expect(carverCoreFor('warrior', tower: false), isFalse,
-          reason: 'story fights wait for their own tune');
+      expect(
+        carverCoreFor('warrior', tower: false),
+        isFalse,
+        reason: 'story fights wait for their own tune',
+      );
       carverStoryOverride = true;
       addTearDown(() => carverStoryOverride = null);
       expect(carverCoreFor('warrior', tower: false), isTrue);
@@ -54,15 +57,22 @@ void main() {
     });
 
     test('the levers the sweeps set', () {
-      expect(carverStopFury, isFalse,
-          reason: 'a blow stopped whole feeds no Fury (lever 1)');
-      expect(carverThroughOnce, isTrue,
-          reason: 'blows through feed Fury once a foes\' turn');
+      expect(
+        carverStopFury,
+        isFalse,
+        reason: 'a blow stopped whole feeds no Fury (lever 1)',
+      );
+      expect(
+        carverThroughOnce,
+        isTrue,
+        reason: 'blows through feed Fury once a foes\' turn',
+      );
     });
   });
 
-  testWidgets('on, a Slash carves as it lands and on every reroll',
-      (tester) async {
+  testWidgets('on, a Slash carves as it lands and on every reroll', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     addTearDown(() => carverCoreOverride = null);
     await enterCarverFight(tester);

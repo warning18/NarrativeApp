@@ -46,7 +46,8 @@ class _OpenSheetState extends State<_OpenSheet> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback(
-        (_) => mounted ? showTownServiceSheet(context, widget.service) : null);
+      (_) => mounted ? showTownServiceSheet(context, widget.service) : null,
+    );
   }
 
   @override
@@ -63,35 +64,38 @@ void main() {
   TownService service(String kind, List<TownServiceOpen> opens) =>
       TownService(CityServicePin('t_$kind', kind, here, 'wharf'), opens);
 
-  testWidgets('the towns and the world chart read on a phone, EN and FR',
-      (tester) async {
-    final chart = await tester
-        .runAsync(() => CityChart.load(rootBundle, CityChart.saltmouthStub));
+  testWidgets('the towns and the world chart read on a phone, EN and FR', (
+    tester,
+  ) async {
+    final chart = await tester.runAsync(
+      () => CityChart.load(rootBundle, CityChart.saltmouthStub),
+    );
     final wharf = chart!.districtById('wharf')!;
     final gate = chart.districtById('gate')!;
     final move = worldLegPath(chartOf(MapShape.story), 'alster', 'candlehold');
     final clock = AnimationController(
-        vsync: tester, duration: const Duration(seconds: 10))
-      ..value = 0.5;
+      vsync: tester,
+      duration: const Duration(seconds: 10),
+    )..value = 0.5;
     addTearDown(clock.dispose);
 
     Widget worldMove() => SizedBox(
-          height: 460,
-          child: JourneyWorldMap(
-            level: JourneyMapLevel.world,
-            palette: ChartPalette.of(MapLook.night),
-            here: null,
-            discovered: const {},
-            legs: const [],
-            ahead: null,
-            shopPlaces: const {},
-            campPlaces: const {},
-            chapterColor: (_) => Colors.amber,
-            onLayers: () {},
-            move: move,
-            moveClock: clock,
-          ),
-        );
+      height: 460,
+      child: JourneyWorldMap(
+        level: JourneyMapLevel.world,
+        palette: ChartPalette.of(MapLook.night),
+        here: null,
+        discovered: const {},
+        legs: const [],
+        ahead: null,
+        shopPlaces: const {},
+        campPlaces: const {},
+        chapterColor: (_) => Colors.amber,
+        onLayers: () {},
+        move: move,
+        moveClock: clock,
+      ),
+    );
 
     await runSmoke(tester, [
       SmokeCase(
@@ -105,48 +109,55 @@ void main() {
             focus: 'wharf',
             services: [
               CityChartService(
-                  id: 'market',
-                  kind: 'market',
-                  at: wharf.centre,
-                  district: 'wharf'),
+                id: 'market',
+                kind: 'market',
+                at: wharf.centre,
+                district: 'wharf',
+              ),
               CityChartService(
-                  id: 'forge',
-                  kind: 'forge',
-                  at: wharf.centre + const Offset(30, 20),
-                  district: 'wharf'),
+                id: 'forge',
+                kind: 'forge',
+                at: wharf.centre + const Offset(30, 20),
+                district: 'wharf',
+              ),
               CityChartService(
-                  id: 'temple',
-                  kind: 'temple',
-                  at: gate.centre,
-                  district: 'gate',
-                  opens: false),
+                id: 'temple',
+                kind: 'temple',
+                at: gate.centre,
+                district: 'gate',
+                opens: false,
+              ),
             ],
             onService: (_) {},
           ),
         ),
       ),
       SmokeCase(
-          'service_sheet_temple', _OpenSheet(service('temple', const []))),
+        'service_sheet_temple',
+        _OpenSheet(service('temple', const [])),
+      ),
       SmokeCase(
         'service_sheet_market',
-        _OpenSheet(service('market', [
-          (
-            action: TownServiceAction.shop,
-            id: 'blind_beggar_stall',
-            unlocked: true
-          ),
-          (
-            action: TownServiceAction.shop,
-            id: 'black_market_docks',
-            unlocked: false
-          ),
-          (
-            action: TownServiceAction.bountyBoard,
-            id: 'bounty_board',
-            unlocked: true
-          ),
-          (action: TownServiceAction.rest, id: 'rest_night', unlocked: true),
-        ])),
+        _OpenSheet(
+          service('market', [
+            (
+              action: TownServiceAction.shop,
+              id: 'blind_beggar_stall',
+              unlocked: true,
+            ),
+            (
+              action: TownServiceAction.shop,
+              id: 'black_market_docks',
+              unlocked: false,
+            ),
+            (
+              action: TownServiceAction.bountyBoard,
+              id: 'bounty_board',
+              unlocked: true,
+            ),
+            (action: TownServiceAction.rest, id: 'rest_night', unlocked: true),
+          ]),
+        ),
       ),
       // Wave 15: the towns' halos in their ruler's colour, closer in (the
       // Dominion's Candlehold, the Compact's Emberwick).
@@ -202,8 +213,9 @@ void main() {
           ),
         ),
         bare: true,
-        session: smokeSession()
-            .copyWith(seenTownRulers: const {'candlehold': 'crows'}),
+        session: smokeSession().copyWith(
+          seenTownRulers: const {'candlehold': 'crows'},
+        ),
         act: (tester) async {
           // The tint fades over 1.4 s and the toast comes in.
           await tester.pump(const Duration(seconds: 3));
@@ -243,10 +255,12 @@ void main() {
           ),
         ),
         bare: true,
-        session: smokeSession().copyWith(seenTownRulers: const {
-          'candlehold': 'crows',
-          'emberwick': 'dominion'
-        }),
+        session: smokeSession().copyWith(
+          seenTownRulers: const {
+            'candlehold': 'crows',
+            'emberwick': 'dominion',
+          },
+        ),
         act: (tester) async {
           // The tint fades over 1.4 s and the toast comes in.
           await tester.pump(const Duration(seconds: 3));
@@ -270,25 +284,27 @@ void main() {
       SmokeCase('world_move_globe', worldMove(), bare: true),
       SmokeCase(
         'roll_power_row',
-        Column(children: [
-          RollPowerRow(
-            keyPrefix: 'smoke',
-            rolls: const CampRolls(reroll: 3, banish: 2, raise: 1),
-            onReroll: () async {},
-            onBanish: (_) async {},
-            onRaise: () async {},
-            canBanish: true,
-            canRaise: true,
-          ),
-          RollPowerRow(
-            keyPrefix: 'smoke2',
-            rolls: const CampRolls(reroll: 12, banish: 12, raise: 12),
-            onReroll: () async {},
-            onBanish: (_) async {},
-            onRaise: () async {},
-            warnRaised: true,
-          ),
-        ]),
+        Column(
+          children: [
+            RollPowerRow(
+              keyPrefix: 'smoke',
+              rolls: const CampRolls(reroll: 3, banish: 2, raise: 1),
+              onReroll: () async {},
+              onBanish: (_) async {},
+              onRaise: () async {},
+              canBanish: true,
+              canRaise: true,
+            ),
+            RollPowerRow(
+              keyPrefix: 'smoke2',
+              rolls: const CampRolls(reroll: 12, banish: 12, raise: 12),
+              onReroll: () async {},
+              onBanish: (_) async {},
+              onRaise: () async {},
+              warnRaised: true,
+            ),
+          ],
+        ),
       ),
     ]);
   }, timeout: const Timeout(Duration(minutes: 10)));

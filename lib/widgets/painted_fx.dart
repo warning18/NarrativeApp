@@ -32,34 +32,40 @@ part 'painted_fx_merges.dart';
 /// family, whether it plays on the hero ([onHero], else on the foe) and
 /// [warm] (a holy skill on fire's ramp).
 class PaintedFx {
-  const PaintedFx(this.effect, this.element,
-      {this.onHero = false,
-      this.warm = false,
-      this.hits = 1,
-      this.split = 1,
-      this.step = 0,
-      this.gap = 120,
-      this.mendAfterMs = 250,
-      this.mix,
-      this.size = 1.0,
-      this.merge});
+  const PaintedFx(
+    this.effect,
+    this.element, {
+    this.onHero = false,
+    this.warm = false,
+    this.hits = 1,
+    this.split = 1,
+    this.step = 0,
+    this.gap = 120,
+    this.mendAfterMs = 250,
+    this.mix,
+    this.size = 1.0,
+    this.merge,
+  });
 
   /// The merged skill this effect is (2.10.449: its two originals show in
   /// it, see painted_fx_merges.dart), or null.
   final String? merge;
 
   /// This effect as the merged skill [id]'s.
-  PaintedFx withMerge(String id) => PaintedFx(effect, element,
-      onHero: onHero,
-      warm: warm,
-      hits: hits,
-      split: split,
-      step: step,
-      gap: gap,
-      mendAfterMs: mendAfterMs,
-      mix: mix,
-      size: size,
-      merge: id);
+  PaintedFx withMerge(String id) => PaintedFx(
+    effect,
+    element,
+    onHero: onHero,
+    warm: warm,
+    hits: hits,
+    split: split,
+    step: step,
+    gap: gap,
+    mendAfterMs: mendAfterMs,
+    mix: mix,
+    size: size,
+    merge: id,
+  );
 
   /// A mix of two showpieces (v2.10.301): 'frozen' (the rain of swords on a foe
   /// the blizzard froze), 'meteor' (the convergence's great pillar pulls a
@@ -67,25 +73,36 @@ class PaintedFx {
   final String? mix;
 
   /// This effect as a mix.
-  PaintedFx withMix(String? m) => PaintedFx(effect, element,
-      onHero: onHero,
-      warm: warm,
-      hits: hits,
-      split: split,
-      step: step,
-      gap: gap,
-      mendAfterMs: mendAfterMs,
-      mix: m,
-      size: size,
-      merge: merge);
+  PaintedFx withMix(String? m) => PaintedFx(
+    effect,
+    element,
+    onHero: onHero,
+    warm: warm,
+    hits: hits,
+    split: split,
+    step: step,
+    gap: gap,
+    mendAfterMs: mendAfterMs,
+    mix: m,
+    size: size,
+    merge: merge,
+  );
 
   /// How big its sized layers play (the shield's dome and shield follow the
   /// block amount, see [auraSizeOf]).
   final double size;
 
   /// This effect at [k] times the size of its sized layers.
-  PaintedFx sized(double k) => PaintedFx(effect, element,
-      onHero: onHero, warm: warm, hits: hits, mix: mix, size: k, merge: merge);
+  PaintedFx sized(double k) => PaintedFx(
+    effect,
+    element,
+    onHero: onHero,
+    warm: warm,
+    hits: hits,
+    mix: mix,
+    size: k,
+    merge: merge,
+  );
 
   /// Ms between the small bursts of a [split] chain, and when the mend of a
   /// skill that also heals plays after its blow (the rain of swords waits for
@@ -121,10 +138,10 @@ class PaintedFx {
   PaintedPlan get _basePlan => isAura
       ? auraPlanOf(effect)
       : isShow
-          ? showPlanOf(effect, step, split, element, mix)
-          : isStroke
-              ? strokePlanOf(effect, hits, step, element, split, mix)
-              : paintedPlanOf(effect);
+      ? showPlanOf(effect, step, split, element, mix)
+      : isStroke
+      ? strokePlanOf(effect, hits, step, element, split, mix)
+      : paintedPlanOf(effect);
 
   /// A showpiece built by code and strips together (painted_fx_shows.dart).
   bool get isShow => effect.startsWith('show_');
@@ -146,7 +163,8 @@ PaintedFx? paintedFxFor(String? skillId) {
   // The Tower's own copies of three merged skills (2.10.449, `towerOf`)
   // play their originals' effects.
   skillId = _towerCopies[skillId] ?? skillId;
-  final base = showFxMap[skillId] ??
+  final base =
+      showFxMap[skillId] ??
       strokeFxMap[skillId] ??
       skillFxMap[skillId] ??
       foeSkillFxMap[skillId];
@@ -231,22 +249,26 @@ VfxPalette paintedPalette(PaintedFx fx) {
 enum PaintedMove { at, feet, fall, comet, shadow, run }
 
 class PaintedLayer {
-  const PaintedLayer(this.strip, this.from, this.to,
-      {this.move = PaintedMove.at,
-      this.f0 = 1,
-      this.f1 = 9,
-      this.scale = 1,
-      this.mirror = false,
-      this.side = 0,
-      this.onSource = false,
-      this.sized = false,
-      this.pulse = false,
-      this.alpha = 1,
-      this.dx = 0,
-      this.dy = 0,
-      this.fromTarget = false,
-      this.rise = 0,
-      this.fadeFrom});
+  const PaintedLayer(
+    this.strip,
+    this.from,
+    this.to, {
+    this.move = PaintedMove.at,
+    this.f0 = 1,
+    this.f1 = 9,
+    this.scale = 1,
+    this.mirror = false,
+    this.side = 0,
+    this.onSource = false,
+    this.sized = false,
+    this.pulse = false,
+    this.alpha = 1,
+    this.dx = 0,
+    this.dy = 0,
+    this.fromTarget = false,
+    this.rise = 0,
+    this.fadeFrom,
+  });
 
   /// A bottom-anchored layer starts this many frame-heights below the ground
   /// and rises into place over the first third of its window.
@@ -290,60 +312,72 @@ class PaintedLayer {
 }
 
 class PaintedPlan {
-  const PaintedPlan(this.ms, this.impactMs, this.layers,
-      {this.flashes = const [],
-      this.hard = false,
-      this.still,
-      this.strokes = const [],
-      this.sparks = const [],
-      this.crack = false,
-      this.nudgeDown = false,
-      this.element = 'None',
-      this.sword,
-      this.pillar,
-      this.blizzard = false,
-      this.dim = false,
-      this.script});
+  const PaintedPlan(
+    this.ms,
+    this.impactMs,
+    this.layers, {
+    this.flashes = const [],
+    this.hard = false,
+    this.still,
+    this.strokes = const [],
+    this.sparks = const [],
+    this.crack = false,
+    this.nudgeDown = false,
+    this.element = 'None',
+    this.sword,
+    this.pillar,
+    this.blizzard = false,
+    this.dim = false,
+    this.script,
+  });
 
   /// A code-drawn scene on top of the layers (painted_fx_shows.dart).
   final String? script;
 
   /// This plan with the code scene [name] drawn over it.
-  PaintedPlan withScript(String name) => PaintedPlan(ms, impactMs, layers,
-      flashes: flashes,
-      hard: hard,
-      still: still,
-      strokes: strokes,
-      sparks: sparks,
-      crack: crack,
-      nudgeDown: nudgeDown,
-      element: element,
-      sword: sword,
-      pillar: pillar,
-      blizzard: blizzard,
-      dim: dim,
-      script: name);
+  PaintedPlan withScript(String name) => PaintedPlan(
+    ms,
+    impactMs,
+    layers,
+    flashes: flashes,
+    hard: hard,
+    still: still,
+    strokes: strokes,
+    sparks: sparks,
+    crack: crack,
+    nudgeDown: nudgeDown,
+    element: element,
+    sword: sword,
+    pillar: pillar,
+    blizzard: blizzard,
+    dim: dim,
+    script: name,
+  );
 
   /// This plan with [behind] drawn under its layers and [over] on top (a
   /// merged skill's originals, painted_fx_merges.dart).
-  PaintedPlan withLayers(
-          {List<PaintedLayer> behind = const [],
-          List<PaintedLayer> over = const [],
-          List<PaintedStroke> cuts = const []}) =>
-      PaintedPlan(ms, impactMs, [...behind, ...layers, ...over],
-          flashes: flashes,
-          hard: hard,
-          still: still,
-          strokes: [...strokes, ...cuts],
-          sparks: sparks,
-          crack: crack,
-          nudgeDown: nudgeDown,
-          element: element,
-          sword: sword,
-          pillar: pillar,
-          blizzard: blizzard,
-          dim: dim,
-          script: script);
+  PaintedPlan withLayers({
+    List<PaintedLayer> behind = const [],
+    List<PaintedLayer> over = const [],
+    List<PaintedStroke> cuts = const [],
+  }) => PaintedPlan(
+    ms,
+    impactMs,
+    [...behind, ...layers, ...over],
+    flashes: flashes,
+    hard: hard,
+    still: still,
+    strokes: [...strokes, ...cuts],
+    sparks: sparks,
+    crack: crack,
+    nudgeDown: nudgeDown,
+    element: element,
+    sword: sword,
+    pillar: pillar,
+    blizzard: blizzard,
+    dim: dim,
+    script: script,
+  );
 
   /// A pillar of lightning of the convergence: its offset from the target's
   /// centre and whether it is the great last one that joins them.
@@ -395,82 +429,100 @@ const int paintedFrameMs = 110;
 PaintedPlan paintedPlanOf(String effect) {
   switch (effect) {
     case 'fireball_burst':
-      return const PaintedPlan(
-          1320,
+      return const PaintedPlan(1320, 440, [
+        PaintedLayer(
+          'fx_fireball_comet',
+          0,
           440,
-          [
-            PaintedLayer('fx_fireball_comet', 0, 440,
-                move: PaintedMove.comet, f0: 1, f1: 5),
-            PaintedLayer('fx_burst', 440, 1320),
-          ],
-          still: 'fx_burst');
+          move: PaintedMove.comet,
+          f0: 1,
+          f1: 5,
+        ),
+        PaintedLayer('fx_burst', 440, 1320),
+      ], still: 'fx_burst');
     case 'arrows':
-      return const PaintedPlan(
-          1150,
+      return const PaintedPlan(1150, 250, [
+        PaintedLayer('fx_dust', 250, 1130, scale: 0.6),
+        PaintedLayer(
+          'fx_arrows_still',
+          0,
           250,
-          [
-            PaintedLayer('fx_dust', 250, 1130, scale: 0.6),
-            PaintedLayer('fx_arrows_still', 0, 250,
-                move: PaintedMove.fall, f0: 0, f1: 1),
-            PaintedLayer('fx_arrows', 250, 1130),
-          ],
-          still: 'fx_arrows_still');
+          move: PaintedMove.fall,
+          f0: 0,
+          f1: 1,
+        ),
+        PaintedLayer('fx_arrows', 250, 1130),
+      ], still: 'fx_arrows_still');
     case 'giant_foot':
       return const PaintedPlan(
-          1300,
-          380,
-          [
-            PaintedLayer('fx_dust', 380, 1260, side: -1, scale: 0.8),
-            PaintedLayer('fx_dust', 380, 1260,
-                side: 1, mirror: true, scale: 0.8),
-            PaintedLayer('fx_giant_foot', 0, 1300,
-                scale: 0.85,
-                move: PaintedMove.fall,
-                f0: 0,
-                f1: 1,
-                fadeFrom: 900),
-          ],
-          flashes: [(380, 500, 0.85)],
-          hard: true,
-          still: 'fx_giant_foot');
+        1300,
+        380,
+        [
+          PaintedLayer('fx_dust', 380, 1260, side: -1, scale: 0.8),
+          PaintedLayer('fx_dust', 380, 1260, side: 1, mirror: true, scale: 0.8),
+          PaintedLayer(
+            'fx_giant_foot',
+            0,
+            1300,
+            scale: 0.85,
+            move: PaintedMove.fall,
+            f0: 0,
+            f1: 1,
+            fadeFrom: 900,
+          ),
+        ],
+        flashes: [(380, 500, 0.85)],
+        hard: true,
+        still: 'fx_giant_foot',
+      );
     case 'ruined_foot':
       return const PaintedPlan(
-          1300,
-          650,
-          [
-            PaintedLayer('fx_stonefoot_still', 0, 1300,
-                move: PaintedMove.shadow, f0: 0, f1: 1, fadeFrom: 1000),
-            PaintedLayer('fx_dust', 650, 1300, scale: 0.8),
-          ],
-          flashes: [(650, 770, 0.85)],
-          hard: true,
-          still: 'fx_stonefoot_still');
+        1300,
+        650,
+        [
+          PaintedLayer(
+            'fx_stonefoot_still',
+            0,
+            1300,
+            move: PaintedMove.shadow,
+            f0: 0,
+            f1: 1,
+            fadeFrom: 1000,
+          ),
+          PaintedLayer('fx_dust', 650, 1300, scale: 0.8),
+        ],
+        flashes: [(650, 770, 0.85)],
+        hard: true,
+        still: 'fx_stonefoot_still',
+      );
     case 'sigil_strike':
-      return const PaintedPlan(
-          1540,
-          660,
-          [
-            PaintedLayer('fx_sigil', 0, 880, onSource: true),
-            PaintedLayer('fx_burst', 660, 1540),
-          ],
-          still: 'fx_burst');
+      return const PaintedPlan(1540, 660, [
+        PaintedLayer('fx_sigil', 0, 880, onSource: true),
+        PaintedLayer('fx_burst', 660, 1540),
+      ], still: 'fx_burst');
     case 'lightning':
-      return const PaintedPlan(900, 110, [PaintedLayer('fx_lightning', 0, 880)],
-          flashes: [(110, 170, 0.6), (330, 390, 0.6)]);
-    case 'roots':
       return const PaintedPlan(
-          900, 110, [PaintedLayer('fx_roots', 0, 880, move: PaintedMove.feet)]);
+        900,
+        110,
+        [PaintedLayer('fx_lightning', 0, 880)],
+        flashes: [(110, 170, 0.6), (330, 390, 0.6)],
+      );
+    case 'roots':
+      return const PaintedPlan(900, 110, [
+        PaintedLayer('fx_roots', 0, 880, move: PaintedMove.feet),
+      ]);
     default:
-      return PaintedPlan(
-          900, paintedFrameMs, [PaintedLayer('fx_$effect', 0, 880)]);
+      return PaintedPlan(900, paintedFrameMs, [
+        PaintedLayer('fx_$effect', 0, 880),
+      ]);
   }
 }
 
 /// Every strip [fx] draws, for preloading and recolouring.
 Set<String> paintedAssetsFor(PaintedFx fx) => {
-      for (final l in fx.plan.layers) l.strip,
-      if (fx.plan.still != null) fx.plan.still!,
-    };
+  for (final l in fx.plan.layers) l.strip,
+  if (fx.plan.still != null) fx.plan.still!,
+};
 
 // ----------------------------------------------------------------- painting
 
@@ -481,9 +533,17 @@ Set<String> paintedAssetsFor(PaintedFx fx) => {
 double paintedScaleFor(double s) =>
     ((s * 1.5 / 64 * 2).round() / 2).clamp(s < 32 ? 0.5 : 1.0, 3.0);
 
-void _blit(Canvas canvas, ui.Image image, int frame, Offset center,
-    double scale, Paint paint,
-    {bool mirror = false, double angle = 0, bool feet = false}) {
+void _blit(
+  Canvas canvas,
+  ui.Image image,
+  int frame,
+  Offset center,
+  double scale,
+  Paint paint, {
+  bool mirror = false,
+  double angle = 0,
+  bool feet = false,
+}) {
   // A still (the giant's foot, 96 x 144) is one frame, whole.
   final still = image.width <= image.height;
   final side = still ? image.width.toDouble() : image.height.toDouble();
@@ -496,10 +556,11 @@ void _blit(Canvas canvas, ui.Image image, int frame, Offset center,
   if (mirror) canvas.scale(-1, 1);
   final dy = feet ? -h : -h / 2;
   canvas.drawImageRect(
-      image,
-      Rect.fromLTWH(i * side, 0, side, image.height.toDouble()),
-      Rect.fromLTWH(-w / 2, dy, w, h),
-      paint);
+    image,
+    Rect.fromLTWH(i * side, 0, side, image.height.toDouble()),
+    Rect.fromLTWH(-w / 2, dy, w, h),
+    paint,
+  );
   canvas.restore();
 }
 
@@ -539,7 +600,8 @@ bool paintPainted(
     if (lt < 0 || lt > 1) continue;
     final image = images[l.strip]!;
     final showpiece = image.height > 64;
-    final scale = u *
+    final scale =
+        u *
         l.scale *
         (l.sized ? fx.size : 1) *
         (l.pulse ? 1 + 0.05 * sin(lt * 4 * pi) : 1) *
@@ -563,21 +625,24 @@ bool paintPainted(
             ? 0.0
             : l.rise * image.height * scale * (1 - (lt * 3).clamp(0.0, 1.0));
         _blit(
-            canvas,
-            image,
-            frame,
-            Offset(home.center.dx + l.dx * s, home.bottom + l.dy * s + up),
-            scale,
-            paint,
-            feet: true,
-            mirror: l.mirror);
+          canvas,
+          image,
+          frame,
+          Offset(home.center.dx + l.dx * s, home.bottom + l.dy * s + up),
+          scale,
+          paint,
+          feet: true,
+          mirror: l.mirror,
+        );
       case PaintedMove.fall:
         // From above the stage onto the target; held there, then gone.
         final end = Offset(home.center.dx, home.center.dy + s * 0.1);
         final h = image.height * scale;
         final start = Offset(end.dx, -h);
-        final fall =
-            ((t * plan.ms - l.from) / (plan.impactMs - l.from)).clamp(0.0, 1.0);
+        final fall = ((t * plan.ms - l.from) / (plan.impactMs - l.from)).clamp(
+          0.0,
+          1.0,
+        );
         final y = ui.lerpDouble(start.dy, end.dy, fall * fall)!;
         _blit(canvas, image, 0, Offset(end.dx, y), scale, paint, feet: false);
       case PaintedMove.comet:
@@ -588,8 +653,15 @@ bool paintPainted(
         Offset pos(double k) =>
             Offset.lerp(from, to, k)! - Offset(0, sin(pi * k) * s * 0.9);
         final d = pos(min(1.0, lt + 0.03)) - pos(lt);
-        _blit(canvas, image, frame, pos(lt), scale, paint,
-            angle: atan2(d.dy, d.dx) - 3 * pi / 4);
+        _blit(
+          canvas,
+          image,
+          frame,
+          pos(lt),
+          scale,
+          paint,
+          angle: atan2(d.dy, d.dx) - 3 * pi / 4,
+        );
       case PaintedMove.run:
         // A runner crosses the ground from the caster to the target, its stride
         // cycling the strip's frames.
@@ -597,9 +669,16 @@ bool paintPainted(
             sourceRect?.center ?? Offset(rect.left - s * 2, rect.center.dy);
         final x = ui.lerpDouble(from.dx, rect.center.dx - s * 0.35, lt)!;
         final stride = (lt * 24).floor() % 8 + 1;
-        _blit(canvas, image, stride, Offset(x, rect.bottom + l.dy * s), scale,
-            paint,
-            feet: true, mirror: l.mirror);
+        _blit(
+          canvas,
+          image,
+          stride,
+          Offset(x, rect.bottom + l.dy * s),
+          scale,
+          paint,
+          feet: true,
+          mirror: l.mirror,
+        );
       case PaintedMove.shadow:
         // The ruined foot stands above the target and does not move; its
         // shadow grows on the target until the blow.
@@ -609,11 +688,13 @@ bool paintPainted(
         final gone = t * plan.ms >= plan.impactMs;
         if (!gone) {
           canvas.drawOval(
-              Rect.fromCenter(
-                  center: home.center + Offset(0, s * 0.35),
-                  width: s * 1.4 * (0.25 + 0.75 * grow),
-                  height: s * 0.45 * (0.25 + 0.75 * grow)),
-              Paint()..color = Color.fromRGBO(0, 0, 0, 0.45 * grow));
+            Rect.fromCenter(
+              center: home.center + Offset(0, s * 0.35),
+              width: s * 1.4 * (0.25 + 0.75 * grow),
+              height: s * 0.45 * (0.25 + 0.75 * grow),
+            ),
+            Paint()..color = Color.fromRGBO(0, 0, 0, 0.45 * grow),
+          );
         }
         _blit(canvas, image, 0, foot, scale, _paint(alpha * fadeIn));
     }
@@ -621,8 +702,10 @@ bool paintPainted(
   if (plan.dim) {
     // The sky over the stage darkens a touch, and clears.
     final k = sin(pi * t.clamp(0.0, 1.0));
-    canvas.drawRect(Rect.fromLTRB(0, 0, layer.width, at.bottom + s * 0.1),
-        Paint()..color = Color.fromRGBO(9, 10, 20, 0.38 * k));
+    canvas.drawRect(
+      Rect.fromLTRB(0, 0, layer.width, at.bottom + s * 0.1),
+      Paint()..color = Color.fromRGBO(9, 10, 20, 0.38 * k),
+    );
   }
   paintSword(canvas, plan, at.center, s, t * plan.ms);
   paintPillar(canvas, plan, at.center, s, t * plan.ms);
@@ -637,13 +720,16 @@ bool paintPainted(
     // A soft white burst on the target, not a box.
     final c = at.center, r = s * 1.1;
     canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..shader = RadialGradient(colors: [
+      c,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
             Color.fromRGBO(255, 255, 255, k * (1 - lt)),
             const Color.fromRGBO(255, 255, 255, 0),
-          ]).createShader(Rect.fromCircle(center: c, radius: r)));
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: r)),
+    );
   }
   return true;
 }
@@ -663,8 +749,16 @@ void paintPaintedStill(
     final plan = fx.plan;
     if (sinceBlowMs < 0 || sinceBlowMs > 500) return;
     final at = fx.onHero && sourceRect != null ? sourceRect : rect;
-    paintShow(canvas, plan, Size.zero, at, sourceRect, s, plan.impactMs + 60.0,
-        fade: 1 - sinceBlowMs / 500);
+    paintShow(
+      canvas,
+      plan,
+      Size.zero,
+      at,
+      sourceRect,
+      s,
+      plan.impactMs + 60.0,
+      fade: 1 - sinceBlowMs / 500,
+    );
     return;
   }
   if (fx.isStroke) {
@@ -672,24 +766,48 @@ void paintPaintedStill(
     if (sinceBlowMs < 0 || sinceBlowMs > 500) return;
     final at = fx.onHero && sourceRect != null ? sourceRect : rect;
     if (plan.blizzard) {
-      paintBlizzard(canvas, plan, at.center, s, plan.impactMs + 120.0,
-          fade: 1 - sinceBlowMs / 500);
+      paintBlizzard(
+        canvas,
+        plan,
+        at.center,
+        s,
+        plan.impactMs + 120.0,
+        fade: 1 - sinceBlowMs / 500,
+      );
       return;
     }
     if (plan.pillar != null) {
-      paintPillar(canvas, plan, at.center, s, plan.impactMs + 60.0,
-          fade: 1 - sinceBlowMs / 500);
+      paintPillar(
+        canvas,
+        plan,
+        at.center,
+        s,
+        plan.impactMs + 60.0,
+        fade: 1 - sinceBlowMs / 500,
+      );
       return;
     }
     if (plan.sword != null) {
       // A sword planted in the ground, fading.
-      paintSword(canvas, plan, at.center, s, plan.impactMs + 60.0,
-          fade: 1 - sinceBlowMs / 500);
+      paintSword(
+        canvas,
+        plan,
+        at.center,
+        s,
+        plan.impactMs + 60.0,
+        fade: 1 - sinceBlowMs / 500,
+      );
       return;
     }
     // The last stroke, still, fading.
-    paintStrokes(canvas, plan, at.center, s, plan.strokes.last.to.toDouble(),
-        fade: 1 - sinceBlowMs / 500);
+    paintStrokes(
+      canvas,
+      plan,
+      at.center,
+      s,
+      plan.strokes.last.to.toDouble(),
+      fade: 1 - sinceBlowMs / 500,
+    );
     return;
   }
   final strip = fx.plan.still ?? 'fx_${fx.effect}';

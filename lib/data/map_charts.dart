@@ -46,8 +46,14 @@ const List<MapShape> mapLookShapes = [
 /// One region's name on the chart, shown once the story reaches
 /// [chapter].
 class ChartLabel {
-  const ChartLabel(this.en, this.fr, this.x, this.y, this.chapter,
-      {this.sea = false});
+  const ChartLabel(
+    this.en,
+    this.fr,
+    this.x,
+    this.y,
+    this.chapter, {
+    this.sea = false,
+  });
   final String en;
   final String fr;
   final double x;
@@ -142,8 +148,13 @@ class ChartGeography {
 /// sits. [biome] is a biomes.json id (temperate, desert, frost…).
 class ChartZone {
   const ChartZone(
-      this.biome, this.nameEn, this.nameFr, this.labelAt, this.polygon,
-      {this.influence = const []});
+    this.biome,
+    this.nameEn,
+    this.nameFr,
+    this.labelAt,
+    this.polygon, {
+    this.influence = const [],
+  });
   final String biome;
 
   /// The clans whose writ runs here, strongest first, each with how far
@@ -159,8 +170,14 @@ class ChartZone {
 
 /// A mountain range: peaks drawn along [line], [size] units tall.
 class ChartRange {
-  const ChartRange(this.nameEn, this.nameFr, this.line, this.size,
-      {this.snow = false, this.ember = false});
+  const ChartRange(
+    this.nameEn,
+    this.nameFr,
+    this.line,
+    this.size, {
+    this.snow = false,
+    this.ember = false,
+  });
   final String nameEn;
   final String nameFr;
   final List<Offset> line;
@@ -177,13 +194,18 @@ enum ChartFeatureKind { village, seat, bridge, giant, site }
 /// a clan's seat (ringed in [clan]'s colour, with a pennant), a bridge
 /// turned by [angle], a stone giant, or a later quest's place ([site]).
 class ChartFeature {
-  const ChartFeature(this.kind, this.at, this.nameEn, this.nameFr,
-      {this.noteEn = '',
-      this.noteFr = '',
-      this.clan = '',
-      this.angle = 0,
-      this.landmark = '',
-      this.atSea = false});
+  const ChartFeature(
+    this.kind,
+    this.at,
+    this.nameEn,
+    this.nameFr, {
+    this.noteEn = '',
+    this.noteFr = '',
+    this.clan = '',
+    this.angle = 0,
+    this.landmark = '',
+    this.atSea = false,
+  });
   final ChartFeatureKind kind;
   final Offset at;
   final String nameEn;
@@ -219,11 +241,11 @@ bool pointInPolygon(Offset p, List<Offset> polygon) {
 }
 
 ChartGeography chartOf(MapShape shape) => switch (shape) {
-      MapShape.continental => chartWorldA,
-      MapShape.archipelago => chartWorldB,
-      MapShape.delta => chartWorldC,
-      MapShape.story => _chartWorldStoryFull,
-    };
+  MapShape.continental => chartWorldA,
+  MapShape.archipelago => chartWorldB,
+  MapShape.delta => chartWorldC,
+  MapShape.story => _chartWorldStoryFull,
+};
 
 /// The story world with the features that have a story role: chart B's
 /// (names, notes, clans), each where the story world puts it
@@ -244,13 +266,18 @@ final ChartGeography _chartWorldStoryFull = () {
       for (final f in chartWorldB.features)
         if (storyFeatureAt['${f.kind.name}|${f.nameEn}'] case final at?
             when seen.add('${f.kind.name}|${f.nameEn}'))
-          ChartFeature(f.kind, at, f.nameEn, f.nameFr,
-              noteEn: f.noteEn,
-              noteFr: f.noteFr,
-              clan: f.clan,
-              angle: f.angle,
-              landmark: f.landmark,
-              atSea: f.atSea),
+          ChartFeature(
+            f.kind,
+            at,
+            f.nameEn,
+            f.nameFr,
+            noteEn: f.noteEn,
+            noteFr: f.noteFr,
+            clan: f.clan,
+            angle: f.angle,
+            landmark: f.landmark,
+            atSea: f.atSea,
+          ),
     ],
   );
 }();
@@ -311,53 +338,53 @@ class ChartPalette {
   final Color roofs;
 
   static ChartPalette of(MapLook look) => switch (look) {
-        MapLook.night => const ChartPalette(
-            sea: Color(0xFF16323B),
-            seaLine: Color(0xFF214552),
-            land: Palette.night23,
-            coast: Color(0xFF8A8396),
-            river: Color(0xFF3F7288),
-            fog: Palette.night8,
-            label: Color(0xFFA9A3B6),
-            landName: Color(0xFFC9C3D6),
-            place: Color(0xFFEDE7DA),
-            road: Palette.goldDark,
-            ahead: Color(0xFFA9A3B6),
-            mark: Palette.goldDark,
-            voidColor: Palette.voidDark,
-            roofs: Color(0xFF34303C),
-          ),
-        MapLook.parchment => const ChartPalette(
-            sea: Color(0xFFD6C7A1),
-            seaLine: Color(0xFFC2B28A),
-            land: Color(0xFFF1E6CC),
-            coast: Color(0xFF6E5C3C),
-            river: Color(0xFF8AA196),
-            fog: Color(0xFFE6DAB9),
-            label: Color(0xFF6E5C3C),
-            landName: Color(0xFF4A3B22),
-            place: Color(0xFF3A2E1F),
-            road: Palette.red39,
-            ahead: Color(0xFF8C7A57),
-            mark: Palette.red39,
-            voidColor: Palette.voidLight,
-            roofs: Color(0xFFD9C9A4),
-          ),
-        MapLook.shroud => const ChartPalette(
-            sea: Color(0xFF18181B),
-            seaLine: Color(0xFF26262B),
-            land: Color(0xFF3A3A41),
-            coast: Color(0xFF86868F),
-            river: Color(0xFF50505A),
-            fog: Color(0xFF151518),
-            label: Color(0xFFA0A0AA),
-            landName: Color(0xFFC4C4CE),
-            place: Color(0xFFE6E6EA),
-            road: Color(0xFFE2E2E6),
-            ahead: Color(0xFF6E6E76),
-            mark: Color(0xFFB98CF0),
-            voidColor: Color(0xFFB98CF0),
-            roofs: Color(0xFF38383F),
-          ),
-      };
+    MapLook.night => const ChartPalette(
+      sea: Color(0xFF16323B),
+      seaLine: Color(0xFF214552),
+      land: Palette.night23,
+      coast: Color(0xFF8A8396),
+      river: Color(0xFF3F7288),
+      fog: Palette.night8,
+      label: Color(0xFFA9A3B6),
+      landName: Color(0xFFC9C3D6),
+      place: Color(0xFFEDE7DA),
+      road: Palette.goldDark,
+      ahead: Color(0xFFA9A3B6),
+      mark: Palette.goldDark,
+      voidColor: Palette.voidDark,
+      roofs: Color(0xFF34303C),
+    ),
+    MapLook.parchment => const ChartPalette(
+      sea: Color(0xFFD6C7A1),
+      seaLine: Color(0xFFC2B28A),
+      land: Color(0xFFF1E6CC),
+      coast: Color(0xFF6E5C3C),
+      river: Color(0xFF8AA196),
+      fog: Color(0xFFE6DAB9),
+      label: Color(0xFF6E5C3C),
+      landName: Color(0xFF4A3B22),
+      place: Color(0xFF3A2E1F),
+      road: Palette.red39,
+      ahead: Color(0xFF8C7A57),
+      mark: Palette.red39,
+      voidColor: Palette.voidLight,
+      roofs: Color(0xFFD9C9A4),
+    ),
+    MapLook.shroud => const ChartPalette(
+      sea: Color(0xFF18181B),
+      seaLine: Color(0xFF26262B),
+      land: Color(0xFF3A3A41),
+      coast: Color(0xFF86868F),
+      river: Color(0xFF50505A),
+      fog: Color(0xFF151518),
+      label: Color(0xFFA0A0AA),
+      landName: Color(0xFFC4C4CE),
+      place: Color(0xFFE6E6EA),
+      road: Color(0xFFE2E2E6),
+      ahead: Color(0xFF6E6E76),
+      mark: Color(0xFFB98CF0),
+      voidColor: Color(0xFFB98CF0),
+      roofs: Color(0xFF38383F),
+    ),
+  };
 }

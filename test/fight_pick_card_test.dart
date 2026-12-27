@@ -34,27 +34,35 @@ Future<void> _enter(WidgetTester tester) async {
     }),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['heal_die'],
-        'equippedDiceId': 'heal_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'recruitedAllies': [
-          for (final id in ['vica', 'sable', 'maren'])
-            {'companionId': id, 'currentHealth': 24}
-        ],
-        'activeAllyIds': ['vica', 'sable'],
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['heal_die'],
+            'equippedDiceId': 'heal_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'recruitedAllies': [
+              for (final id in ['vica', 'sable', 'maren'])
+                {'companionId': id, 'currentHealth': 24},
+            ],
+            'activeAllyIds': ['vica', 'sable'],
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -62,24 +70,32 @@ Future<void> _enter(WidgetTester tester) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
 }
 
 void main() {
-  testWidgets('the sheet offers the bench; two seats; keep seats the pick',
-      (tester) async {
+  testWidgets('the sheet offers the bench; two seats; keep seats the pick', (
+    tester,
+  ) async {
     await _enter(tester);
     final card = find.byKey(const Key('fight_pick_card'));
-    await tester.scrollUntilVisible(card, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      card,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(card, findsOneWidget);
     CheckboxListTile box(String id) =>
         tester.widget(find.byKey(Key('fight_pick_$id')));
@@ -97,9 +113,12 @@ void main() {
     // Keep as my party: the session's seats follow the pick.
     await tester.tap(find.byKey(const Key('fight_pick_keep')));
     await settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    expect(container.read(playerSessionProvider).activeAllyIds.toSet(),
-        {'vica', 'maren'});
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    expect(container.read(playerSessionProvider).activeAllyIds.toSet(), {
+      'vica',
+      'maren',
+    });
   });
 }

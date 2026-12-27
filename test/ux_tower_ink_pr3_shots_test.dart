@@ -32,24 +32,30 @@ void main() {
   });
 
   for (final width in [360.0, 320.0]) {
-    testWidgets('the Tower fight in ink $width', skip: shots == null,
-        (tester) async {
+    testWidgets('the Tower fight in ink $width', skip: shots == null, (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       Directory(shots!).createSync(recursive: true);
       mockTts();
       final run = towerStart(
-          seed: 5,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: towerDataFromAssets());
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: towerDataFromAssets(),
+      );
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
         'tutorial_enabled': false,
       });
       final key = GlobalKey();
       usePhone(tester, Size(width, 780));
-      await tester.pumpWidget(RepaintBoundary(
-          key: key, child: const ProviderScope(child: MyApp())));
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: const ProviderScope(child: MyApp()),
+        ),
+      );
 
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 40);
@@ -94,9 +100,11 @@ void main() {
       }
       await shoot('fight-2-rolled-${width.toInt()}');
       // One tap on the hero's plate: its sheet.
-      final plate = find.byWidgetPredicate((w) =>
-          w.key is ValueKey<String> &&
-          (w.key! as ValueKey<String>).value.startsWith('party_slot_'));
+      final plate = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('party_slot_'),
+      );
       if (plate.evaluate().isNotEmpty) {
         await tester.tap(plate.first);
         await settle(8);

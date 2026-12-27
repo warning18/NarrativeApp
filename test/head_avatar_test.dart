@@ -11,9 +11,9 @@ import 'package:narrative_data_app/widgets/head_avatar.dart';
 
 void main() {
   test('every enemy, the hero and Vica have a head file', () {
-    final enemies =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final enemies = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final missing = [
       for (final id in [...enemies.keys, 'hero', 'vica'])
         if (!File(headAssetOf(id)).existsSync()) id,
@@ -31,17 +31,22 @@ void main() {
   });
 
   testWidgets('no head: the initial; a voice icon when given', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: Column(children: [
-          HeadAvatar(id: 'kelda', name: 'Kelda'),
-          HeadAvatar(
-              id: '',
-              name: '',
-              fallback: Icon(Icons.record_voice_over_outlined)),
-        ]),
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              HeadAvatar(id: 'kelda', name: 'Kelda'),
+              HeadAvatar(
+                id: '',
+                name: '',
+                fallback: Icon(Icons.record_voice_over_outlined),
+              ),
+            ],
+          ),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     expect(find.text('K'), findsOneWidget);
     expect(find.byIcon(Icons.record_voice_over_outlined), findsOneWidget);

@@ -37,61 +37,71 @@ void main() {
   final spells = parseSpells(_loadGamedata('spells.json'));
 
   SimCharacter mage() => SimCharacter.create(
-        raceId: 'human',
-        race: races['human'] as Map<String, dynamic>,
-        professionId: 'mage',
-        profession: professions['mage'] as Map<String, dynamic>,
-        gameConfig: gameConfig,
-        dice: dice,
-        spells: spells,
-      );
+    raceId: 'human',
+    race: races['human'] as Map<String, dynamic>,
+    professionId: 'mage',
+    profession: professions['mage'] as Map<String, dynamic>,
+    gameConfig: gameConfig,
+    dice: dice,
+    spells: spells,
+  );
   SimCharacter warrior() => SimCharacter.create(
-        raceId: 'dwarf',
-        race: races['dwarf'] as Map<String, dynamic>,
-        professionId: 'warrior',
-        profession: professions['warrior'] as Map<String, dynamic>,
-        gameConfig: gameConfig,
-        dice: dice,
-        spells: spells,
-      );
+    raceId: 'dwarf',
+    race: races['dwarf'] as Map<String, dynamic>,
+    professionId: 'warrior',
+    profession: professions['warrior'] as Map<String, dynamic>,
+    gameConfig: gameConfig,
+    dice: dice,
+    spells: spells,
+  );
 
   group('SimCharacter.create', () {
-    test('a Mage starts on the apprentice die with two spells and full mana',
-        () {
-      final c = mage();
-      expect(c.diceFaces,
-          (dice['apprentice_die'] as Map<String, dynamic>)['faces']);
-      expect(c.knownSpells.map((s) => s.id),
-          ['spell_arcane_bolt', 'spell_mana_ward']);
-      expect(c.maxMana, maxManaFor(wisdom: c.wisdom));
-      expect(c.mana, c.maxMana);
-      expect(c.intelligence, greaterThanOrEqualTo(1));
-      expect(c.diceSkillAssignments['4'], 'mage_arcane_missile');
-      expect(c.unlockedSkillIds, contains('mage_arcane_missile'));
-      expect(c.potions, (gameConfig['potionCount'] as num).toInt());
-    });
+    test(
+      'a Mage starts on the apprentice die with two spells and full mana',
+      () {
+        final c = mage();
+        expect(
+          c.diceFaces,
+          (dice['apprentice_die'] as Map<String, dynamic>)['faces'],
+        );
+        expect(c.knownSpells.map((s) => s.id), [
+          'spell_arcane_bolt',
+          'spell_mana_ward',
+        ]);
+        expect(c.maxMana, maxManaFor(wisdom: c.wisdom));
+        expect(c.mana, c.maxMana);
+        expect(c.intelligence, greaterThanOrEqualTo(1));
+        expect(c.diceSkillAssignments['4'], 'mage_arcane_missile');
+        expect(c.unlockedSkillIds, contains('mage_arcane_missile'));
+        expect(c.potions, (gameConfig['potionCount'] as num).toInt());
+      },
+    );
 
     test('a Warrior starts on the starter die with no spells', () {
       final c = warrior();
       expect(
-          c.diceFaces, (dice['starter_die'] as Map<String, dynamic>)['faces']);
+        c.diceFaces,
+        (dice['starter_die'] as Map<String, dynamic>)['faces'],
+      );
       expect(c.knownSpells, isEmpty);
       expect(c.maxMana, 4);
     });
   });
 
   group('gainXp', () {
-    test('levels through the app\'s thresholds and grows the preferred stat',
-        () {
-      final c = mage();
-      final intelligence = c.intelligence;
-      expect(c.gainXp(99), isFalse);
-      expect(c.level, 1);
-      expect(c.gainXp(1), isTrue);
-      expect(c.level, 2);
-      expect(c.intelligence, intelligence + 1);
-      expect(c.currentHealth, c.maxHealth);
-    });
+    test(
+      'levels through the app\'s thresholds and grows the preferred stat',
+      () {
+        final c = mage();
+        final intelligence = c.intelligence;
+        expect(c.gainXp(99), isFalse);
+        expect(c.level, 1);
+        expect(c.gainXp(1), isTrue);
+        expect(c.level, 2);
+        expect(c.intelligence, intelligence + 1);
+        expect(c.currentHealth, c.maxHealth);
+      },
+    );
   });
 
   group('simulateSimFight', () {
@@ -100,7 +110,7 @@ void main() {
       final outcome = simulateSimFight(
         character: c,
         enemies: [
-          MapEntry('harbor_rat', enemies['harbor_rat'] as Map<String, dynamic>)
+          MapEntry('harbor_rat', enemies['harbor_rat'] as Map<String, dynamic>),
         ],
         chapter: 1,
         skills: skills,
@@ -110,8 +120,10 @@ void main() {
       expect(outcome.won, isTrue);
       expect(outcome.spellsCast['spell_arcane_bolt'], greaterThanOrEqualTo(1));
       expect(c.fightsWon, 1);
-      expect(c.spellsCast['spell_arcane_bolt'],
-          outcome.spellsCast['spell_arcane_bolt']);
+      expect(
+        c.spellsCast['spell_arcane_bolt'],
+        outcome.spellsCast['spell_arcane_bolt'],
+      );
       expect(c.mana, lessThan(c.maxMana));
     });
 
@@ -122,8 +134,10 @@ void main() {
       final outcome = simulateSimFight(
         character: c,
         enemies: [
-          MapEntry('void_sovereign',
-              enemies['void_sovereign'] as Map<String, dynamic>),
+          MapEntry(
+            'void_sovereign',
+            enemies['void_sovereign'] as Map<String, dynamic>,
+          ),
         ],
         chapter: 6,
         skills: skills,
@@ -145,7 +159,9 @@ void main() {
           character: c,
           enemies: [
             MapEntry(
-                'harbor_rat', enemies['harbor_rat'] as Map<String, dynamic>),
+              'harbor_rat',
+              enemies['harbor_rat'] as Map<String, dynamic>,
+            ),
           ],
           chapter: 1,
           skills: skills,
@@ -163,7 +179,7 @@ void main() {
       final outcome = simulateSimFight(
         character: c,
         enemies: [
-          MapEntry('harbor_rat', enemies['harbor_rat'] as Map<String, dynamic>)
+          MapEntry('harbor_rat', enemies['harbor_rat'] as Map<String, dynamic>),
         ],
         chapter: 1,
         skills: skills,
@@ -176,24 +192,31 @@ void main() {
   });
 
   group('visitShop', () {
-    test('buys the profession\'s spellbook, potions and gear it can afford',
-        () {
-      final c = mage();
-      final bazaar = shops['arcane_bazaar'] as Map<String, dynamic>;
-      final left = c.visitShop(bazaar, items, dice, spells, 500);
-      expect(left, lessThan(500));
-      expect(c.knownSpells.map((s) => s.id), contains('spell_frost_bind'));
-      expect(c.spellbooksBought, ['spell_frost_bind']);
-      expect(c.equippedBySlot, isNotEmpty);
-      final again = c.visitShop(bazaar, items, dice, spells, left);
-      expect(c.spellbooksBought.length, 1, reason: 'never bought twice');
-      expect(again, lessThanOrEqualTo(left));
-    });
+    test(
+      'buys the profession\'s spellbook, potions and gear it can afford',
+      () {
+        final c = mage();
+        final bazaar = shops['arcane_bazaar'] as Map<String, dynamic>;
+        final left = c.visitShop(bazaar, items, dice, spells, 500);
+        expect(left, lessThan(500));
+        expect(c.knownSpells.map((s) => s.id), contains('spell_frost_bind'));
+        expect(c.spellbooksBought, ['spell_frost_bind']);
+        expect(c.equippedBySlot, isNotEmpty);
+        final again = c.visitShop(bazaar, items, dice, spells, left);
+        expect(c.spellbooksBought.length, 1, reason: 'never bought twice');
+        expect(again, lessThanOrEqualTo(left));
+      },
+    );
 
     test('another profession\'s spellbook is left on the shelf', () {
       final c = warrior();
-      c.visitShop(shops['arcane_bazaar'] as Map<String, dynamic>, items, dice,
-          spells, 500);
+      c.visitShop(
+        shops['arcane_bazaar'] as Map<String, dynamic>,
+        items,
+        dice,
+        spells,
+        500,
+      );
       expect(c.knownSpells, isEmpty);
       final forge = shops['weaponsmith_forge'] as Map<String, dynamic>;
       c.visitShop(forge, items, dice, spells, 500);
@@ -202,50 +225,60 @@ void main() {
 
     test('a caster swaps to the sage die where it is sold', () {
       final c = mage();
-      c.visitShop(shops['arcane_academy'] as Map<String, dynamic>, items, dice,
-          spells, 2000);
+      c.visitShop(
+        shops['arcane_academy'] as Map<String, dynamic>,
+        items,
+        dice,
+        spells,
+        2000,
+      );
       expect(c.diceFaces, (dice['sage_die'] as Map<String, dynamic>)['faces']);
       expect(c.diceSkillAssignments, isEmpty);
     });
   });
 
   group('boss phases and gear in a simulated fight', () {
-    test('the Void Sovereign crosses its phases against a strong character',
-        () {
-      var phases = 0;
-      for (var seed = 0; seed < 12; seed++) {
-        final c = warrior();
-        c.level = 20;
-        c.maxHealth = 900;
-        c.currentHealth = 900;
-        c.baseDamage = 100;
-        c.baseArmor = 20;
-        final outcome = simulateSimFight(
-          character: c,
-          enemies: [
-            MapEntry('void_sovereign',
-                enemies['void_sovereign'] as Map<String, dynamic>)
-          ],
-          chapter: 6,
-          skills: skills,
-          items: items,
-          random: Random(seed),
-        );
-        phases += outcome.phasesEntered;
-      }
-      expect(phases, greaterThan(0));
-    });
+    test(
+      'the Void Sovereign crosses its phases against a strong character',
+      () {
+        var phases = 0;
+        for (var seed = 0; seed < 12; seed++) {
+          final c = warrior();
+          c.level = 20;
+          c.maxHealth = 900;
+          c.currentHealth = 900;
+          c.baseDamage = 100;
+          c.baseArmor = 20;
+          final outcome = simulateSimFight(
+            character: c,
+            enemies: [
+              MapEntry(
+                'void_sovereign',
+                enemies['void_sovereign'] as Map<String, dynamic>,
+              ),
+            ],
+            chapter: 6,
+            skills: skills,
+            items: items,
+            random: Random(seed),
+          );
+          phases += outcome.phasesEntered;
+        }
+        expect(phases, greaterThan(0));
+      },
+    );
 
     // C6 (chapter 1 review): the simulator's strike is the fight screen's
     // own sum (strike_damage.dart), aligned gear included.
-    test('aligned gear hits harder for a hero of its alignment, as in a fight',
-        () {
-      final c = warrior();
-      c.equippedBySlot['Weapon'] = 'halo_lance';
-      final neutral = c.casterDamage(items, 'None');
-      c.alignmentLabel = 'Good';
-      expect(c.casterDamage(items, 'None'), neutral + 1);
-      expect(
+    test(
+      'aligned gear hits harder for a hero of its alignment, as in a fight',
+      () {
+        final c = warrior();
+        c.equippedBySlot['Weapon'] = 'halo_lance';
+        final neutral = c.casterDamage(items, 'None');
+        c.alignmentLabel = 'Good';
+        expect(c.casterDamage(items, 'None'), neutral + 1);
+        expect(
           c.casterDamage(items, 'None'),
           strikeDamageFor(
             baseDamage: c.baseDamage,
@@ -258,8 +291,10 @@ void main() {
             constitution: c.constitution,
             intelligence: c.intelligence,
             alignmentLabel: 'Good',
-          ));
-    });
+          ),
+        );
+      },
+    );
 
     test('worn gear feeds the character\'s numbers', () {
       final c = warrior();
@@ -270,8 +305,10 @@ void main() {
       final withSets = c.casterDamage(items, 'None', itemSets: sets);
       expect(withSets, bare);
       c.equippedBySlot['Head'] = 'hollow_court_seal';
-      expect(c.casterDamage(items, 'None', itemSets: sets),
-          c.casterDamage(items, 'None') + 2);
+      expect(
+        c.casterDamage(items, 'None', itemSets: sets),
+        c.casterDamage(items, 'None') + 2,
+      );
       expect(c.armor(items, itemSets: sets), c.armor(items) + 1);
       expect(c.gearEffects(items, sets).lifestealPercent, 10);
     });
@@ -287,7 +324,9 @@ void main() {
             character: c,
             enemies: [
               MapEntry(
-                  'slum_thug', enemies['slum_thug'] as Map<String, dynamic>)
+                'slum_thug',
+                enemies['slum_thug'] as Map<String, dynamic>,
+              ),
             ],
             chapter: 1,
             skills: skills,
@@ -312,19 +351,19 @@ void main() {
       // hitting harder than it takes more from the mirror, as on the fight
       // screen (between half and twice the enemy's own damage).
       Map<String, dynamic> enemy({required bool mirror}) => {
-            ...enemies['slum_thug'] as Map<String, dynamic>,
-            'maxHealth': 30,
-            // A light blow after the chapter-1 floor (the small scale).
-            'damage': 1,
-            'skillMoves': [
-              if (mirror)
-                {
-                  'skillID': 'glass_reflection',
-                  'condition': 'Always',
-                  'priority': 1,
-                },
-            ],
-          };
+        ...enemies['slum_thug'] as Map<String, dynamic>,
+        'maxHealth': 30,
+        // A light blow after the chapter-1 floor (the small scale).
+        'damage': 1,
+        'skillMoves': [
+          if (mirror)
+            {
+              'skillID': 'glass_reflection',
+              'condition': 'Always',
+              'priority': 1,
+            },
+        ],
+      };
       int healthLost({required bool mirror}) {
         var lost = 0;
         for (var seed = 0; seed < 30; seed++) {
@@ -344,7 +383,9 @@ void main() {
       }
 
       expect(
-          healthLost(mirror: true), greaterThan(2 * healthLost(mirror: false)));
+        healthLost(mirror: true),
+        greaterThan(2 * healthLost(mirror: false)),
+      );
     });
   });
 

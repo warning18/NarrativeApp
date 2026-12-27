@@ -21,8 +21,7 @@ void main() {
       expect(a, isNot(c));
     });
 
-    test(
-        'keeps an edge along the chart border straight (the ice caps of the '
+    test('keeps an edge along the chart border straight (the ice caps of the '
         'whole sphere run there)', () {
       final w = worldMapWidth.toDouble(), h = worldMapHeight.toDouble();
       // A cap: along the top edge, down the seam on both sides, and a
@@ -46,24 +45,30 @@ void main() {
         // And every point along the top is on it.
         final top = [
           for (final p in pts)
-            if (p.dy < 1.0) p
+            if (p.dy < 1.0) p,
         ];
         expect(top.every((p) => p.dy == 0), isTrue, reason: 'seed $seed');
       }
       // The south edge as well, and a ragged coast is still ragged.
-      final south = fractalLine(
-          [Offset(0, h), Offset(w, h), Offset(w / 2, h - 30)],
-          seed: 1);
+      final south = fractalLine([
+        Offset(0, h),
+        Offset(w, h),
+        Offset(w / 2, h - 30),
+      ], seed: 1);
       expect(
-          [
-            // The first edge's sixteen points (depth 4) are the border's.
-            for (final p in south.take(16)) p.dy
-          ].every((y) => y == h),
-          isTrue);
+        [
+          // The first edge's sixteen points (depth 4) are the border's.
+          for (final p in south.take(16)) p.dy,
+        ].every((y) => y == h),
+        isTrue,
+      );
       expect(
-          fractalLine(square, seed: 1)
-              .any((p) => p.dx % 40 != 0 && p.dy % 40 != 0),
-          isTrue);
+        fractalLine(
+          square,
+          seed: 1,
+        ).any((p) => p.dx % 40 != 0 && p.dy % 40 != 0),
+        isTrue,
+      );
     });
 
     test('keeps every corner and adds a point per edge per level', () {
@@ -75,8 +80,12 @@ void main() {
     });
 
     test('an open line keeps both ends', () {
-      final pts = fractalLine(const [Offset.zero, Offset(50, 10)],
-          depth: 3, seed: 9, closed: false);
+      final pts = fractalLine(
+        const [Offset.zero, Offset(50, 10)],
+        depth: 3,
+        seed: 9,
+        closed: false,
+      );
       expect(pts.first, Offset.zero);
       expect(pts.last, const Offset(50, 10));
       expect(pts.length, 9);
@@ -84,13 +93,19 @@ void main() {
   });
 
   test('windingRoad keeps its ends and bends between them', () {
-    final road = windingRoad(const Offset(10, 10), const Offset(90, 30),
-        seed: 5, bends: 3);
+    final road = windingRoad(
+      const Offset(10, 10),
+      const Offset(90, 30),
+      seed: 5,
+      bends: 3,
+    );
     expect(road.length, 5);
     expect(road.first, const Offset(10, 10));
     expect(road.last, const Offset(90, 30));
     expect(
-        windingRoad(const Offset(10, 10), const Offset(90, 30), seed: 5), road);
+      windingRoad(const Offset(10, 10), const Offset(90, 30), seed: 5),
+      road,
+    );
   });
 
   test('chartSeed is stable', () {
@@ -114,48 +129,56 @@ void main() {
         for (final zone in chart.zones) {
           expect(zone.nameEn, isNotEmpty);
           expect(zone.nameFr, isNotEmpty);
-          expect(chartBiomeColours.containsKey(zone.biome), isTrue,
-              reason: zone.biome);
+          expect(
+            chartBiomeColours.containsKey(zone.biome),
+            isTrue,
+            reason: zone.biome,
+          );
           expect(zone.labelAt.dx, inInclusiveRange(0, worldMapWidth));
           expect(zone.labelAt.dy, inInclusiveRange(0, worldMapHeight));
         }
       });
 
-      test('runs its rivers to the sea, feeds them, and keeps its waves off',
-          () {
-        final relief = ChartRelief.of(chart);
-        double toCoast(Offset p) {
-          var best = double.infinity;
-          for (final land in chart.lands) {
-            for (final q in land) {
-              best = math.min(best, (q - p).distance);
+      test(
+        'runs its rivers to the sea, feeds them, and keeps its waves off',
+        () {
+          final relief = ChartRelief.of(chart);
+          double toCoast(Offset p) {
+            var best = double.infinity;
+            for (final land in chart.lands) {
+              for (final q in land) {
+                best = math.min(best, (q - p).distance);
+              }
+            }
+            return best;
+          }
+
+          for (final river in relief.rivers) {
+            // The mouth is the end nearer a coast.
+            expect(
+              toCoast(river.last),
+              lessThanOrEqualTo(toCoast(river.first)),
+            );
+          }
+          for (final stream in relief.tributaries) {
+            expect(stream.length, greaterThan(2));
+            // It ends on its river.
+            expect(relief.rivers.any((r) => r.contains(stream.last)), isTrue);
+            for (final p in stream) {
+              expect(relief.coasts.any((c) => pointInPolygon(p, c)), isTrue);
             }
           }
-          return best;
-        }
-
-        for (final river in relief.rivers) {
-          // The mouth is the end nearer a coast.
-          expect(toCoast(river.last), lessThanOrEqualTo(toCoast(river.first)));
-        }
-        for (final stream in relief.tributaries) {
-          expect(stream.length, greaterThan(2));
-          // It ends on its river.
-          expect(relief.rivers.any((r) => r.contains(stream.last)), isTrue);
-          for (final p in stream) {
-            expect(relief.coasts.any((c) => pointInPolygon(p, c)), isTrue);
+          for (final w in relief.waves) {
+            expect(relief.coasts.any((c) => pointInPolygon(w, c)), isFalse);
           }
-        }
-        for (final w in relief.waves) {
-          expect(relief.coasts.any((c) => pointInPolygon(w, c)), isFalse);
-        }
-        // The fine terrain keeps clear of the places like the rest.
-        for (final mark in relief.fineTerrain) {
-          for (final place in chart.places.values) {
-            expect((place - mark.at).distance, greaterThan(1.5));
+          // The fine terrain keeps clear of the places like the rest.
+          for (final mark in relief.fineTerrain) {
+            for (final place in chart.places.values) {
+              expect((place - mark.at).distance, greaterThan(1.5));
+            }
           }
-        }
-      });
+        },
+      );
 
       test('lays terrain only on the lands, clear of the places', () {
         for (final mark in relief.terrain) {
@@ -192,19 +215,21 @@ void main() {
     });
 
     test('seats every clan with a colour of its own, on land', () {
-      final seats =
-          chart.features.where((f) => f.kind == ChartFeatureKind.seat).toList();
+      final seats = chart.features
+          .where((f) => f.kind == ChartFeatureKind.seat)
+          .toList();
       expect(
-          seats.map((f) => f.clan).toSet(),
-          containsAll([
-            'dominion', 'compact', 'mire', 'crows', 'vigil', 'penitents', //
-            'giants', 'oni', 'kindly', 'tidekin',
-          ]));
+        seats.map((f) => f.clan).toSet(),
+        containsAll([
+          'dominion', 'compact', 'mire', 'crows', 'vigil', 'penitents', //
+          'giants', 'oni', 'kindly', 'tidekin',
+        ]),
+      );
       for (final f in chart.features) {
         expect(f.nameFr, isNotEmpty, reason: f.nameEn);
         final ashore =
             ChartRelief.of(chart).coasts.any((c) => pointInPolygon(f.at, c)) ||
-                chart.lands.any((l) => pointInPolygon(f.at, l));
+            chart.lands.any((l) => pointInPolygon(f.at, l));
         expect(ashore, !f.atSea, reason: f.nameEn);
       }
     });

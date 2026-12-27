@@ -34,10 +34,10 @@ extension _FightView on _FightScreenState {
     );
     final damageBonus =
         equipmentBonusFor(player.equippedItemIds, items, 'attackDamage') +
-            playerScalingBonus.damageBonus;
+        playerScalingBonus.damageBonus;
     final armorBonus =
         equipmentBonusFor(player.equippedItemIds, items, 'armor') +
-            playerScalingBonus.armorBonus;
+        playerScalingBonus.armorBonus;
     final equippedDie = _selectedDiceId != null
         ? dice[_selectedDiceId] as Map<String, dynamic>?
         : null;
@@ -53,7 +53,8 @@ extension _FightView on _FightScreenState {
     return Stack(
       children: [
         Positioned.fill(
-            child: IgnorePointer(child: _buildBackdrop(veil: 0.55))),
+          child: IgnorePointer(child: _buildBackdrop(veil: 0.55)),
+        ),
         Positioned.fill(child: _buildWeatherOverlay()),
         _SetupBody(
           // The Tower's "Enter Battle", an ink-and-paper button (v2.10.391),
@@ -86,16 +87,18 @@ extension _FightView on _FightScreenState {
               if (!widget.modifiers.tower)
                 FightTipsCard(
                   shown: fightTipIdsFor(
-                      goal: _goal.kind,
-                      doctrineFactionId: _doctrine?.factionId,
-                      condition: condition),
+                    goal: _goal.kind,
+                    doctrineFactionId: _doctrine?.factionId,
+                    condition: condition,
+                  ),
                   holdRounds: _goal.rounds,
                 ),
               // The chapter's goals this fight can still settle (v2.5.0).
               if (!widget.modifiers.tower && !widget.modifiers.isTest)
                 ChapterGoalSetupLine(
-                    chapter: _chapter,
-                    enemyIds: [for (final e in _enemies) e.enemyId]),
+                  chapter: _chapter,
+                  enemyIds: [for (final e in _enemies) e.enemyId],
+                ),
               if (!_goal.isSlay) ...[
                 _buildGoalBanner(),
                 const SizedBox(height: 12),
@@ -116,13 +119,9 @@ extension _FightView on _FightScreenState {
                         plaque: const Color(0xFFC43C3C),
                         title: tr(ref, _doctrine!.nameKey),
                         body: tr(ref, _doctrine!.descriptionKey),
-                        fill: Theme.of(context)
-                            .colorScheme
-                            .errorContainer
+                        fill: Theme.of(context).colorScheme.errorContainer
                             .withValues(alpha: 0.45),
-                        line: Theme.of(context)
-                            .colorScheme
-                            .error
+                        line: Theme.of(context).colorScheme.error
                             .withValues(alpha: 0.6),
                         ink: Theme.of(context).colorScheme.onErrorContainer,
                       ),
@@ -131,17 +130,16 @@ extension _FightView on _FightScreenState {
                         key: 'ground',
                         icon: Icons.terrain,
                         // Ember red, never violet (the user, note 27).
-                        bitmap:
-                            condition.name == 'ambush' ? pixelSkull : pixelHill,
+                        bitmap: condition.name == 'ambush'
+                            ? pixelSkull
+                            : pixelHill,
                         sheetIcon: condition.name == 'ambush'
                             ? pixelIconAmbush
                             : pixelIconTerrain,
                         plaque: Palette.pixelEmber,
                         title: tr(ref, conditionLabelKey(condition)),
                         body: tr(ref, conditionDescriptionKey(condition)),
-                        fill: Theme.of(context)
-                            .colorScheme
-                            .tertiaryContainer
+                        fill: Theme.of(context).colorScheme.tertiaryContainer
                             .withValues(alpha: 0.6),
                         line: Theme.of(context).colorScheme.tertiary,
                         ink: Theme.of(context).colorScheme.onTertiaryContainer,
@@ -165,9 +163,7 @@ extension _FightView on _FightScreenState {
                   '${tr(ref, 'new_game_plus_cycle_label')} $_newGamePlusCycle · '
                   '+${(newGamePlusStep * _newGamePlusCycle * 100).round()}% '
                   '${tr(ref, 'new_game_plus_enemies_suffix')}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -177,9 +173,7 @@ extension _FightView on _FightScreenState {
                   '${tr(ref, 'resolve_label')} ×${_partyBonus.resolveStacks} · '
                   '+${_partyBonus.resolvePercent}% '
                   '${tr(ref, 'resolve_bonus_suffix')}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -206,9 +200,7 @@ extension _FightView on _FightScreenState {
                     Expanded(
                       child: Text(
                         tr(ref, 'host_fight_note'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
+                        style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(fontStyle: FontStyle.italic),
                       ),
                     ),
@@ -221,9 +213,7 @@ extension _FightView on _FightScreenState {
                   widget.modifiers.isZoneBoss) ...[
                 Text(
                   tr(ref, _encounterNoteKey(widget.modifiers)),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontStyle: FontStyle.italic),
                 ),
                 const SizedBox(height: 8),
@@ -234,11 +224,15 @@ extension _FightView on _FightScreenState {
               ],
               if (charmCounts.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(tr(ref, 'charms_label'),
-                    style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  tr(ref, 'charms_label'),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
                 const SizedBox(height: 4),
-                Text(tr(ref, 'charms_hint'),
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(
+                  tr(ref, 'charms_hint'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 6,
@@ -246,8 +240,11 @@ extension _FightView on _FightScreenState {
                   children: [
                     for (final entry in charmCounts.entries)
                       FilterChip(
-                        avatar: ItemPixelIcon(entry.key, 'Charm',
-                            size: IconSize.s16),
+                        avatar: ItemPixelIcon(
+                          entry.key,
+                          'Charm',
+                          size: IconSize.s16,
+                        ),
                         label: Text(
                           '${(items[entry.key] as Map<String, dynamic>?)?['itemName'] ?? entry.key}'
                           '${entry.value > 1 ? ' x${entry.value}' : ''}',
@@ -287,7 +284,8 @@ extension _FightView on _FightScreenState {
                 // The Tower: the line, and the note behind an info icon.
                 _SetupManaLine(
                   key: const Key('fight_setup_mana'),
-                  line: '${tr(ref, 'mana_label')} $_mana/$_maxMana · '
+                  line:
+                      '${tr(ref, 'mana_label')} $_mana/$_maxMana · '
                       '${tr(ref, 'spells_label')}: '
                       '${knownSpellNames.isEmpty ? '—' : knownSpellNames.join(", ")}',
                   note: tr(ref, 'mana_faces_note'),
@@ -307,12 +305,16 @@ extension _FightView on _FightScreenState {
                     ),
                   ],
                 ),
-                Text(tr(ref, 'mana_faces_note'),
-                    style: Theme.of(context).textTheme.labelSmall),
+                Text(
+                  tr(ref, 'mana_faces_note'),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ],
               const SizedBox(height: 24),
-              Text(tr(ref, 'equipped_die_label'),
-                  style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                tr(ref, 'equipped_die_label'),
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
               const SizedBox(height: 8),
               if (equippedDie == null)
                 Card(
@@ -324,15 +326,22 @@ extension _FightView on _FightScreenState {
                 )
               else if (widget.modifiers.tower)
                 _buildTowerDieCard(
-                    dieDisplayName(_selectedDiceId!,
-                        language: ref.watch(appLanguageProvider)),
-                    faceCount)
+                  dieDisplayName(
+                    _selectedDiceId!,
+                    language: ref.watch(appLanguageProvider),
+                  ),
+                  faceCount,
+                )
               else
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.casino),
-                    title: Text(dieDisplayName(_selectedDiceId!,
-                        language: ref.watch(appLanguageProvider))),
+                    title: Text(
+                      dieDisplayName(
+                        _selectedDiceId!,
+                        language: ref.watch(appLanguageProvider),
+                      ),
+                    ),
                     subtitle: Text('$faceCount ${tr(ref, 'faces_label')}'),
                   ),
                 ),
@@ -364,8 +373,10 @@ extension _FightView on _FightScreenState {
                     label: Text(tr(ref, 'quick_resolve_button')),
                   ),
                 ),
-                Text(tr(ref, 'quick_resolve_hint'),
-                    style: Theme.of(context).textTheme.labelSmall),
+                Text(
+                  tr(ref, 'quick_resolve_hint'),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ],
             ],
           ),
@@ -395,21 +406,21 @@ extension _FightView on _FightScreenState {
               Text(
                 enemy.displayName,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: _isElite ? Palette.amberDeep : null,
-                      fontWeight: _isElite ? FontWeight.bold : null,
-                    ),
+                  color: _isElite ? Palette.amberDeep : null,
+                  fontWeight: _isElite ? FontWeight.bold : null,
+                ),
               ),
               // Who this is, before anything is rolled: the fight is
               // against someone, not a stat block.
-              if (enemyDescriptionFor(enemy.data,
-                      ref.watch(appLanguageProvider) == AppLanguage.fr)
+              if (enemyDescriptionFor(
+                    enemy.data,
+                    ref.watch(appLanguageProvider) == AppLanguage.fr,
+                  )
                   case final description?) ...[
                 const SizedBox(height: 2),
                 Text(
                   description,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(fontStyle: FontStyle.italic),
                 ),
                 const SizedBox(height: 2),
@@ -437,36 +448,50 @@ extension _FightView on _FightScreenState {
     return Container(
       key: const Key('fight_setup_die'),
       decoration: BoxDecoration(
-          color: Palette.fightInk,
-          border: Border.all(color: Palette.pixelSlate)),
+        color: Palette.fightInk,
+        border: Border.all(color: Palette.pixelSlate),
+      ),
       padding: const EdgeInsets.all(6),
-      child: Row(children: [
-        SizedBox(
-          width: 52,
-          height: 52,
-          child: Stack(alignment: Alignment.center, children: [
-            Image.asset('assets/visuals/tower_ink/ink_slot.png',
-                width: 52,
-                height: 52,
-                filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-            Image.asset(art,
-                width: 40,
-                height: 40,
-                filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const Icon(Icons.casino)),
-          ]),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: theme.textTheme.titleMedium),
-            Text('$faces ${tr(ref, 'faces_label')}',
-                style: theme.textTheme.bodySmall),
-          ]),
-        ),
-      ]),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'assets/visuals/tower_ink/ink_slot.png',
+                  width: 52,
+                  height: 52,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+                Image.asset(
+                  art,
+                  width: 40,
+                  height: 40,
+                  filterQuality: FilterQuality.none,
+                  errorBuilder: (_, __, ___) => const Icon(Icons.casino),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: theme.textTheme.titleMedium),
+                Text(
+                  '$faces ${tr(ref, 'faces_label')}',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -478,24 +503,35 @@ extension _FightView on _FightScreenState {
     const paper = Palette.pixelCream;
     final gold = _isElite ? const Color(0xFFEB8C28) : const Color(0xFFD4A84B);
     Widget badge(List<String> icon, Color color, String value, String label) =>
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          PixelBitmap(icon, color: color),
-          const SizedBox(width: 6),
-          Text(value,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PixelBitmap(icon, color: color),
+            const SizedBox(width: 6),
+            Text(
+              value,
               style: const TextStyle(
-                  fontFamily: 'PixelifySans',
-                  fontWeight: FontWeight.w600,
-                  fontSize: 16,
-                  color: paper)),
-          const SizedBox(width: 4),
-          Text(label,
+                fontFamily: 'PixelifySans',
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                color: paper,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              label,
               style: const TextStyle(
-                  fontFamily: 'PixelifySans',
-                  fontSize: 11,
-                  color: Colors.grey)),
-        ]);
+                fontFamily: 'PixelifySans',
+                fontSize: 11,
+                color: Colors.grey,
+              ),
+            ),
+          ],
+        );
     final words = enemyDescriptionFor(
-        enemy.data, ref.watch(appLanguageProvider) == AppLanguage.fr);
+      enemy.data,
+      ref.watch(appLanguageProvider) == AppLanguage.fr,
+    );
     return Row(
       key: Key('fight_setup_foe_${_enemies.indexOf(enemy)}'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,38 +539,51 @@ extension _FightView on _FightScreenState {
         SizedBox(
           width: 96,
           height: 128,
-          child: Stack(alignment: Alignment.center, children: [
-            Image.asset('assets/visuals/tower_ink/ink_alcove.png',
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Image.asset(
+                'assets/visuals/tower_ink/ink_alcove.png',
                 filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-            // The foe's own fight sprite, the figure that stands on the floor
-            // below, smaller (the user, note 27); its icon when it has none.
-            Padding(
-              padding: const EdgeInsets.only(top: 18),
-              child: foeHasFightFigure(enemy.enemyId)
-                  ? SizedBox(
-                      key: const Key('fight_setup_foe_figure'),
-                      width: 90,
-                      height: 90,
-                      child: ClipRect(
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+              // The foe's own fight sprite, the figure that stands on the floor
+              // below, smaller (the user, note 27); its icon when it has none.
+              Padding(
+                padding: const EdgeInsets.only(top: 18),
+                child: foeHasFightFigure(enemy.enemyId)
+                    ? SizedBox(
+                        key: const Key('fight_setup_foe_figure'),
+                        width: 90,
+                        height: 90,
+                        child: ClipRect(
                           child: OverflowBox(
-                              alignment: Alignment.bottomCenter,
-                              maxWidth: 220,
-                              maxHeight: 220,
-                              child: FoeFigureThumb(
-                                  id: enemy.enemyId, height: 84))))
-                  : Image.asset('assets/icons/enemies/${enemy.enemyId}.png',
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.none,
-                      errorBuilder: (_, __, ___) => HeadAvatar(
+                            alignment: Alignment.bottomCenter,
+                            maxWidth: 220,
+                            maxHeight: 220,
+                            child: FoeFigureThumb(
+                              id: enemy.enemyId,
+                              height: 84,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Image.asset(
+                        'assets/icons/enemies/${enemy.enemyId}.png',
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.none,
+                        errorBuilder: (_, __, ___) => HeadAvatar(
                           id: enemy.enemyId,
                           name: enemy.displayName,
                           accent: gold,
-                          size: 56)),
-            ),
-          ]),
+                          size: 56,
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -542,24 +591,44 @@ extension _FightView on _FightScreenState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               PixelPlaque(
-                  key: Key('fight_setup_foe_name_${_enemies.indexOf(enemy)}'),
-                  color: gold,
-                  child: Text(enemy.displayName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                          color: gold, fontWeight: FontWeight.bold))),
+                key: Key('fight_setup_foe_name_${_enemies.indexOf(enemy)}'),
+                color: gold,
+                child: Text(
+                  enemy.displayName,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: gold,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
               if (words != null) ...[
                 const SizedBox(height: 6),
-                Text(words,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(fontStyle: FontStyle.italic)),
+                Text(
+                  words,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
               ],
               const SizedBox(height: 8),
-              Wrap(spacing: 14, runSpacing: 4, children: [
-                badge(pixelHeart, const Color(0xFFD24646), '${enemy.maxHealth}',
-                    tr(ref, 'hp_label')),
-                badge(pixelBlade, const Color(0xFFD4A84B), '${enemy.damage}',
-                    tr(ref, 'damage_label')),
-              ]),
+              Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  badge(
+                    pixelHeart,
+                    const Color(0xFFD24646),
+                    '${enemy.maxHealth}',
+                    tr(ref, 'hp_label'),
+                  ),
+                  badge(
+                    pixelBlade,
+                    const Color(0xFFD4A84B),
+                    '${enemy.damage}',
+                    tr(ref, 'damage_label'),
+                  ),
+                ],
+              ),
               if (enemy.affixes.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 _buildAffixChips(enemy, withDescriptions: true),
@@ -594,7 +663,9 @@ extension _FightView on _FightScreenState {
                     ? '${tr(ref, affixLabelKey(affix))}: ${tr(ref, affixDescriptionKey(affix))}'
                     : tr(ref, affixLabelKey(affix)),
                 style: TextStyle(
-                    fontSize: 11, color: colorScheme.onErrorContainer),
+                  fontSize: 11,
+                  color: colorScheme.onErrorContainer,
+                ),
               ),
             ),
           ),
@@ -624,14 +695,13 @@ extension _FightView on _FightScreenState {
                 Text(
                   tr(ref, conditionLabelKey(condition)),
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: colorScheme.onTertiaryContainer,
-                      fontWeight: FontWeight.bold),
+                    color: colorScheme.onTertiaryContainer,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   tr(ref, conditionDescriptionKey(condition)),
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
+                  style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: colorScheme.onTertiaryContainer),
                 ),
               ],
@@ -656,17 +726,13 @@ extension _FightView on _FightScreenState {
   }
 
   String? _skyWords() => switch (_sky.kind.name) {
-        'rain' ||
-        'snow' ||
-        'fog' ||
-        'dust' ||
-        'ash' =>
-          // The Tower and the Descent say what the percentages count on for
-          // a strike (#1842).
-          '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
-              '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
-        _ => null,
-      };
+    'rain' || 'snow' || 'fog' || 'dust' || 'ash' =>
+      // The Tower and the Descent say what the percentages count on for
+      // a strike (#1842).
+      '${_sky.fill(tr(ref, _sky.effectKey ?? 'weather_effect_${_sky.kind.name}'))}'
+          '${widget.modifiers.tower && _sky.pair == null ? '\n${tr(ref, 'ground_strike_note')}' : ''}',
+    _ => null,
+  };
 
   /// A first climb's first floors in the Tower (2.10.445): the top row
   /// waits. The weather comes with its discovery (floor 2), the momentum
@@ -683,12 +749,18 @@ extension _FightView on _FightScreenState {
       children: [
         ..._goalChips(),
         if (condition != null)
-          _telegraphChip(Icons.terrain, tr(ref, conditionLabelKey(condition)),
-              tip: tr(ref, conditionDescriptionKey(condition))),
+          _telegraphChip(
+            Icons.terrain,
+            tr(ref, conditionLabelKey(condition)),
+            tip: tr(ref, conditionDescriptionKey(condition)),
+          ),
         if (_sky.effectKey != null && (!newcomer || towerShows(ref, 'weather')))
           _telegraphChip(
-              Icons.cloud_outlined, tr(ref, 'weather_${_sky.kind.name}'),
-              color: Colors.lightBlue.shade200, tip: _skyTip()),
+            Icons.cloud_outlined,
+            tr(ref, 'weather_${_sky.kind.name}'),
+            color: Colors.lightBlue.shade200,
+            tip: _skyTip(),
+          ),
         if (_anomalyChip() case final chip?) chip,
         if (!newcomer)
           _telegraphChip(
@@ -700,15 +772,26 @@ extension _FightView on _FightScreenState {
           ),
         // Luck nudges left (long-press a die to spend one).
         if (_nudgesLeft > 0)
-          _telegraphChip(Icons.swap_vert, tr(ref, 'nudges_label'),
-              badge: '$_nudgesLeft', tip: tr(ref, 'nudge_hint')),
+          _telegraphChip(
+            Icons.swap_vert,
+            tr(ref, 'nudges_label'),
+            badge: '$_nudgesLeft',
+            tip: tr(ref, 'nudge_hint'),
+          ),
         if (_hexPending)
-          _telegraphChip(Icons.auto_fix_off, tr(ref, 'tamper_hex'),
-              color: Colors.deepPurple.shade200,
-              tip: tr(ref, 'tamper_hex_desc')),
+          _telegraphChip(
+            Icons.auto_fix_off,
+            tr(ref, 'tamper_hex'),
+            color: Colors.deepPurple.shade200,
+            tip: tr(ref, 'tamper_hex_desc'),
+          ),
         if (_silenced || _silencePending)
-          _telegraphChip(Icons.volume_off, tr(ref, 'tamper_silence'),
-              color: Colors.red.shade200, tip: tr(ref, 'tamper_silence_desc')),
+          _telegraphChip(
+            Icons.volume_off,
+            tr(ref, 'tamper_silence'),
+            color: Colors.red.shade200,
+            tip: tr(ref, 'tamper_silence_desc'),
+          ),
         _buildTideMark(),
         _buildRuleMark(),
       ],
@@ -722,11 +805,14 @@ extension _FightView on _FightScreenState {
     PlayerSession session,
   ) {
     final acting = _actingParty;
-    final anyDieAvailable = acting.any((m) =>
-        m.equippedDiceId != null &&
-        (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces'] as List?)
-                ?.isNotEmpty ??
-            false));
+    final anyDieAvailable = acting.any(
+      (m) =>
+          m.equippedDiceId != null &&
+          (((dice[m.equippedDiceId] as Map<String, dynamic>?)?['faces']
+                      as List?)
+                  ?.isNotEmpty ??
+              false),
+    );
     final plan = _shownPlan(skills, items, ref.watch(appLanguageProvider));
     final previews = plan.previews;
 
@@ -790,48 +876,57 @@ extension _FightView on _FightScreenState {
                                 ambush: _isAmbushRound,
                                 tumble: Duration.zero,
                                 trayKeys: {
-                                    for (final v in _foeDiceViews)
-                                      v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                          v.enemyKey, GlobalKey.new),
-                                  })
+                                  for (final v in _foeDiceViews)
+                                    v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                      v.enemyKey,
+                                      GlobalKey.new,
+                                    ),
+                                },
+                              )
                             : widget.modifiers.foeRealDice
-                                ? FoeRealDieThrow(
-                                    views: _foeDiceViews,
-                                    throws: {
-                                      for (final t in _foeThrows())
-                                        t.enemyKey: t,
-                                    },
-                                    fullFaces: {
-                                      for (final e in _enemies)
-                                        if (e.isAlive && e.pendingMove != null)
-                                          e.key: FoeDieFaceView.of(
-                                              _toldFace(
-                                                  e,
-                                                  foeDieFaceOfMove(
-                                                      e.pendingMove!.move)),
-                                              TelegraphTier.full),
-                                    },
-                                    ambush: _isAmbushRound,
-                                    seed: _roundsStarted,
-                                    lead: _foeTime(foeThrowBannerMs),
-                                    tumble: _foeTime(foeThrowTumbleMs),
-                                    stagger: _foeTime(foeRealStaggerMs),
-                                    trayKeys: {
-                                      for (final v in _foeDiceViews)
-                                        v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                            v.enemyKey, GlobalKey.new),
-                                    })
-                                : FoeDieThrow(
-                                    views: _foeDiceViews,
-                                    ambush: _isAmbushRound,
-                                    seed: _roundsStarted,
-                                    lead: _foeTime(foeThrowBannerMs),
-                                    tumble: _foeTime(foeThrowTumbleMs),
-                                    trayKeys: {
-                                        for (final v in _foeDiceViews)
-                                          v.enemyKey: _foeTrayKeys.putIfAbsent(
-                                              v.enemyKey, GlobalKey.new),
-                                      }),
+                            ? FoeRealDieThrow(
+                                views: _foeDiceViews,
+                                throws: {
+                                  for (final t in _foeThrows()) t.enemyKey: t,
+                                },
+                                fullFaces: {
+                                  for (final e in _enemies)
+                                    if (e.isAlive && e.pendingMove != null)
+                                      e.key: FoeDieFaceView.of(
+                                        _toldFace(
+                                          e,
+                                          foeDieFaceOfMove(e.pendingMove!.move),
+                                        ),
+                                        TelegraphTier.full,
+                                      ),
+                                },
+                                ambush: _isAmbushRound,
+                                seed: _roundsStarted,
+                                lead: _foeTime(foeThrowBannerMs),
+                                tumble: _foeTime(foeThrowTumbleMs),
+                                stagger: _foeTime(foeRealStaggerMs),
+                                trayKeys: {
+                                  for (final v in _foeDiceViews)
+                                    v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                      v.enemyKey,
+                                      GlobalKey.new,
+                                    ),
+                                },
+                              )
+                            : FoeDieThrow(
+                                views: _foeDiceViews,
+                                ambush: _isAmbushRound,
+                                seed: _roundsStarted,
+                                lead: _foeTime(foeThrowBannerMs),
+                                tumble: _foeTime(foeThrowTumbleMs),
+                                trayKeys: {
+                                  for (final v in _foeDiceViews)
+                                    v.enemyKey: _foeTrayKeys.putIfAbsent(
+                                      v.enemyKey,
+                                      GlobalKey.new,
+                                    ),
+                                },
+                              ),
                       ),
                     ),
                   ),
@@ -844,8 +939,9 @@ extension _FightView on _FightScreenState {
                       behavior: HitTestBehavior.opaque,
                       // The Tower's tap hurries the rest of the turn
                       // (v2.10.460); elsewhere it ends the beat.
-                      onTap:
-                          widget.modifiers.tower ? _hurryTower : _skipFoeBeat,
+                      onTap: widget.modifiers.tower
+                          ? _hurryTower
+                          : _skipFoeBeat,
                     ),
                   ),
                 // The Tower's tap also lands the hero's dice and plays the
@@ -872,7 +968,9 @@ extension _FightView on _FightScreenState {
           const SizedBox(height: 6),
           if (_spoils != null)
             FightSpoilsStrip(
-                spoils: _spoils!, goldLabel: tr(ref, 'gold_label')),
+              spoils: _spoils!,
+              goldLabel: tr(ref, 'gold_label'),
+            ),
           if (ref.watch(appModeProvider) != AppMode.inGame &&
               !_shortPhone &&
               !TowerPanelStyle.of(context))
@@ -883,7 +981,13 @@ extension _FightView on _FightScreenState {
             child: TutorialTarget(
               id: 'fight.actions',
               child: _buildBottomBar(
-                  acting, anyDieAvailable, dice, skills, items, session),
+                acting,
+                anyDieAvailable,
+                dice,
+                skills,
+                items,
+                session,
+              ),
             ),
           ),
         ],
@@ -892,35 +996,36 @@ extension _FightView on _FightScreenState {
     // Effects draw over the whole battle and never take a touch. The
     // fight's tour plays the first time a battle is on screen.
     return PanelFxKeysScope(
-        keys: _panelFxKeys,
-        child: TutorialTrigger(
-          topic: TutorialTopic.fight,
-          // The first fight's tour waits for the lucky die to strike.
-          ready: !widget.modifiers.luckyDieReveal || _luckyDieTourReady,
-          child: Stack(
-            children: [
-              Positioned.fill(child: IgnorePointer(child: _buildBackdrop())),
-              Positioned.fill(child: PanelFxScreenShake(child: battle)),
-              // The anomaly's atmosphere: over the panels and the board, under the
-              // face row and the action bar.
-              Positioned.fill(child: _buildAnomalyAtmosphere()),
-              Positioned.fill(child: _buildWeatherOverlay()),
-              if (TowerPanelStyle.of(context))
-                Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CombatVfxLayer(
-                    controller: _vfx,
-                    reducedMotion: MediaQuery.of(context).disableAnimations,
-                  ),
+      keys: _panelFxKeys,
+      child: TutorialTrigger(
+        topic: TutorialTopic.fight,
+        // The first fight's tour waits for the lucky die to strike.
+        ready: !widget.modifiers.luckyDieReveal || _luckyDieTourReady,
+        child: Stack(
+          children: [
+            Positioned.fill(child: IgnorePointer(child: _buildBackdrop())),
+            Positioned.fill(child: PanelFxScreenShake(child: battle)),
+            // The anomaly's atmosphere: over the panels and the board, under the
+            // face row and the action bar.
+            Positioned.fill(child: _buildAnomalyAtmosphere()),
+            Positioned.fill(child: _buildWeatherOverlay()),
+            if (TowerPanelStyle.of(context))
+              Positioned.fill(child: PanelFxLayer(targets: _panelFxTargets)),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CombatVfxLayer(
+                  controller: _vfx,
+                  reducedMotion: MediaQuery.of(context).disableAnimations,
                 ),
               ),
-              Positioned.fill(child: EffectWords(controller: _words)),
-              _buildAnomalyToast(),
-              if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
-            ],
-          ),
-        ));
+            ),
+            Positioned.fill(child: EffectWords(controller: _words)),
+            _buildAnomalyToast(),
+            if (_over && !_won && _settled) ..._buildTowerDeathMoment(),
+          ],
+        ),
+      ),
+    );
   }
 
   /// The Tower's death moment over the lost fight (tower_death_moment.dart):
@@ -961,9 +1066,12 @@ extension _FightView on _FightScreenState {
           ),
         ),
         if (!_towerNewcomer)
-          _telegraphChip(Icons.flag_outlined, tr(ref, 'round_label'),
-              badge: '$_roundsStarted',
-              tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound')),
+          _telegraphChip(
+            Icons.flag_outlined,
+            tr(ref, 'round_label'),
+            badge: '$_roundsStarted',
+            tip: tr(ref, 'round_tip').replaceAll('{n}', '$tideStartRound'),
+          ),
         if (play) _buildLogButton(),
       ],
     );
@@ -979,32 +1087,31 @@ extension _FightView on _FightScreenState {
     final stem = status.stem;
     String pct(double step) => '${(step * 100).round()}';
     final tip = tr(ref, 'context_${stem}_tip')
-        .replaceAll(
-            '{a}',
-            switch (stem) {
-              'mist' => pct(mistTickStep),
-              'heat' => pct(heatTickStep),
-              'water' => pct(waterBlowStep),
-              'holy' => pct(sanctifiedHealStep),
-              _ => '$risingStartRound',
-            })
-        .replaceAll(
-            '{b}',
-            switch (stem) {
-              'heat' => pct(1 - heatHealFactor),
-              'water' => pct(waterEnemyStep),
-              'holy' => pct(sanctifiedLightStep),
-              _ => '',
-            });
+        .replaceAll('{a}', switch (stem) {
+          'mist' => pct(mistTickStep),
+          'heat' => pct(heatTickStep),
+          'water' => pct(waterBlowStep),
+          'holy' => pct(sanctifiedHealStep),
+          _ => '$risingStartRound',
+        })
+        .replaceAll('{b}', switch (stem) {
+          'heat' => pct(1 - heatHealFactor),
+          'water' => pct(waterEnemyStep),
+          'holy' => pct(sanctifiedLightStep),
+          _ => '',
+        });
     final label = status.omen
         ? tr(ref, 'context_${stem}_omen_mark')
         : '${tr(ref, 'context_${stem}_mark')} ×${status.level}';
     return KeyedSubtree(
       key: Key('place_rule_mark_$stem'),
-      child: _telegraphChip(icon, label,
-          color: colour,
-          badge: status.omen ? '!' : '${status.level}',
-          tip: tip),
+      child: _telegraphChip(
+        icon,
+        label,
+        color: colour,
+        badge: status.omen ? '!' : '${status.level}',
+        tip: tip,
+      ),
     );
   }
 
@@ -1020,25 +1127,30 @@ extension _FightView on _FightScreenState {
     final Widget chip;
     if (level > 0) {
       chip = _telegraphChip(
-          Icons.waves, tr(ref, 'tide_mark').replaceAll('{n}', '$level'),
-          color: Colors.cyan.shade600,
-          badge: '$level',
-          tip: tr(ref, 'tide_mark_tip')
-              .replaceAll('{party}', pct(tidePartyStep, level))
-              .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'));
+        Icons.waves,
+        tr(ref, 'tide_mark').replaceAll('{n}', '$level'),
+        color: Colors.cyan.shade600,
+        badge: '$level',
+        tip: tr(ref, 'tide_mark_tip')
+            .replaceAll('{party}', pct(tidePartyStep, level))
+            .replaceAll('{enemies}', '${_tideEnemyPercent(_roundsStarted)}'),
+      );
     } else if (_tideOn &&
         tideStartRound - _roundsStarted <= 3 &&
         _roundsStarted > 0) {
       chip = _telegraphChip(
-          Icons.waves,
-          tr(ref, 'tide_soon_mark')
-              .replaceAll('{n}', '${tideStartRound - _roundsStarted}'),
-          color: Colors.blueGrey.shade300,
-          badge: '${tideStartRound - _roundsStarted}',
-          tip: tr(ref, 'tide_soon_tip')
-              .replaceAll('{round}', '$tideStartRound')
-              .replaceAll('{party}', pct(tidePartyStep, 1))
-              .replaceAll('{enemies}', pct(enemyStep, 1)));
+        Icons.waves,
+        tr(
+          ref,
+          'tide_soon_mark',
+        ).replaceAll('{n}', '${tideStartRound - _roundsStarted}'),
+        color: Colors.blueGrey.shade300,
+        badge: '${tideStartRound - _roundsStarted}',
+        tip: tr(ref, 'tide_soon_tip')
+            .replaceAll('{round}', '$tideStartRound')
+            .replaceAll('{party}', pct(tidePartyStep, 1))
+            .replaceAll('{enemies}', pct(enemyStep, 1)),
+      );
     } else {
       return const SizedBox.shrink();
     }
@@ -1068,11 +1180,14 @@ extension _FightView on _FightScreenState {
               children: [
                 Icon(icon, size: IconSize.s16, color: color),
                 const SizedBox(width: 3),
-                Text(label,
-                    style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: color)),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
               ],
             ),
           ),
@@ -1085,11 +1200,19 @@ extension _FightView on _FightScreenState {
         runSpacing: 4,
         children: [
           for (final combo in plan.combos)
-            chip(Icons.groups, trFor(lang, comboLabelKey(combo)),
-                trFor(lang, comboDescriptionKey(combo)), colorScheme.primary),
+            chip(
+              Icons.groups,
+              trFor(lang, comboLabelKey(combo)),
+              trFor(lang, comboDescriptionKey(combo)),
+              colorScheme.primary,
+            ),
           for (final duo in plan.duos)
-            chip(Icons.handshake, duo.nameFor(french),
-                duo.descriptionFor(french), Palette.arcane),
+            chip(
+              Icons.handshake,
+              duo.nameFor(french),
+              duo.descriptionFor(french),
+              Palette.arcane,
+            ),
         ],
       ),
     );
@@ -1113,8 +1236,10 @@ extension _FightView on _FightScreenState {
           children: [
             const Icon(Icons.auto_awesome, size: IconSize.s16),
             const SizedBox(width: 4),
-            Text(tr(ref, 'surge_pick_label'),
-                style: Theme.of(context).textTheme.labelMedium),
+            Text(
+              tr(ref, 'surge_pick_label'),
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
             for (final actor in strikers)
               Padding(
                 padding: const EdgeInsets.only(left: 6),
@@ -1186,7 +1311,8 @@ extension _FightView on _FightScreenState {
       keywords: face?.keywords ?? const {},
       element: face == null ? 'None' : _elementFor(face, skills),
       surge: preview?.surge ?? false,
-      cursed: face != null &&
+      cursed:
+          face != null &&
           (_cursedFaces[actor.id]?.contains(face.faceIndex) ?? false),
     );
     final label = face == null || spinning
@@ -1243,11 +1369,12 @@ extension _FightView on _FightScreenState {
                     top: 2,
                     right: 2,
                     child: Icon(
-                        _steadyActorIds.contains(actor.id)
-                            ? Icons.anchor
-                            : Icons.lock,
-                        size: IconSize.inline,
-                        color: accent),
+                      _steadyActorIds.contains(actor.id)
+                          ? Icons.anchor
+                          : Icons.lock,
+                      size: IconSize.inline,
+                      color: accent,
+                    ),
                   ),
                 // A clan die's Resonance: lit (gold) or asleep (grey).
                 if (actor.isPlayer &&
@@ -1257,19 +1384,24 @@ extension _FightView on _FightScreenState {
                     left: 2,
                     top: 2,
                     child: Tooltip(
-                      key: Key(_dieResonance == Resonance.lit
-                          ? 'die_resonance_lit'
-                          : 'die_resonance_asleep'),
+                      key: Key(
+                        _dieResonance == Resonance.lit
+                            ? 'die_resonance_lit'
+                            : 'die_resonance_asleep',
+                      ),
                       message: tr(
-                          ref,
-                          _dieResonance == Resonance.lit
-                              ? 'resonance_lit_tip'
-                              : 'resonance_asleep_tip'),
-                      child: Icon(Icons.auto_awesome,
-                          size: IconSize.s16,
-                          color: _dieResonance == Resonance.lit
-                              ? Palette.goldDark
-                              : Colors.white38),
+                        ref,
+                        _dieResonance == Resonance.lit
+                            ? 'resonance_lit_tip'
+                            : 'resonance_asleep_tip',
+                      ),
+                      child: Icon(
+                        Icons.auto_awesome,
+                        size: IconSize.s16,
+                        color: _dieResonance == Resonance.lit
+                            ? Palette.goldDark
+                            : Colors.white38,
+                      ),
                     ),
                   ),
                 // The hero's profession core on the die: Flurry doubles an
@@ -1283,7 +1415,9 @@ extension _FightView on _FightScreenState {
                     right: 0,
                     bottom: 0,
                     child: DieBadge(
-                        text: '×2', tooltip: tr(ref, 'flurry_tag_tip')),
+                      text: '×2',
+                      tooltip: tr(ref, 'flurry_tag_tip'),
+                    ),
                   ),
                 if (actor.isPlayer &&
                     !spinning &&
@@ -1305,12 +1439,15 @@ extension _FightView on _FightScreenState {
                             borderRadius: BorderRadius.circular(5),
                             color: Colors.black54,
                             border: Border.all(
-                                color: accent.withValues(alpha: 0.7)),
+                              color: accent.withValues(alpha: 0.7),
+                            ),
                           ),
                           child: Center(
-                              child: _buildFaceGlyph(
-                                  _faceAhead(actor, _core.aheadIndex!),
-                                  size: 14)),
+                            child: _buildFaceGlyph(
+                              _faceAhead(actor, _core.aheadIndex!),
+                              size: 14,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -1344,9 +1481,10 @@ extension _FightView on _FightScreenState {
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10),
+                        color: accent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
           ),
@@ -1451,10 +1589,10 @@ extension _FightView on _FightScreenState {
       final word = !preview.payoff
           ? ''
           : _tracker
-              ? tr(ref, 'aim_label').toUpperCase()
-              : _inker
-                  ? tr(ref, 'edge_label').toUpperCase()
-                  : tr(ref, 'fury_heavy');
+          ? tr(ref, 'aim_label').toUpperCase()
+          : _inker
+          ? tr(ref, 'edge_label').toUpperCase()
+          : tr(ref, 'fury_heavy');
       final shownText = '${word.isEmpty ? '' : '$word '}${preview.shown}';
       text = preview.lethal
           ? '$shownText ${tr(ref, 'preview_lethal_label')}'
@@ -1463,15 +1601,17 @@ extension _FightView on _FightScreenState {
       // (4.5:1, the same hue); a KO keeps its red.
       color = preview.lethal
           ? (TowerPanelStyle.of(context)
-              ? _legibleOnStone(Colors.red.shade900)
-              : Colors.red.shade900)
+                ? _legibleOnStone(Colors.red.shade900)
+                : Colors.red.shade900)
           : preview.payoff
-              ? _legibleOnStone(_tracker
+          ? _legibleOnStone(
+              _tracker
                   ? Palette.aimGreen
                   : _inker
-                      ? Palette.edgeSteel
-                      : Palette.flame.shade900)
-              : FaceKind.attack.color;
+                  ? Palette.edgeSteel
+                  : Palette.flame.shade900,
+            )
+          : FaceKind.attack.color;
     } else if (preview.healing > 0) {
       icon = FaceKind.heal.icon;
       color = FaceKind.heal.color;
@@ -1484,22 +1624,30 @@ extension _FightView on _FightScreenState {
       if (before > 0) {
         final tired = fatiguedHeal(preview.healing, before);
         return Tooltip(
-          message: tr(ref, 'heal_fatigue_tip').replaceAll(
-              '{pct}', '${(healFatigueFactor(before) * 100).round()}'),
+          message: tr(
+            ref,
+            'heal_fatigue_tip',
+          ).replaceAll('{pct}', '${(healFatigueFactor(before) * 100).round()}'),
           child: Row(
             key: const Key('fatigued_heal'),
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon,
-                  size: IconSize.inline, color: color.withValues(alpha: 0.45)),
+              Icon(
+                icon,
+                size: IconSize.inline,
+                color: color.withValues(alpha: 0.45),
+              ),
               const SizedBox(width: 2),
-              Text('+$tired',
-                  style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      fontStyle: FontStyle.italic,
-                      color: color.withValues(alpha: 0.5))),
+              Text(
+                '+$tired',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  fontStyle: FontStyle.italic,
+                  color: color.withValues(alpha: 0.5),
+                ),
+              ),
             ],
           ),
         );
@@ -1520,9 +1668,14 @@ extension _FightView on _FightScreenState {
             children: [
               Icon(icon, size: IconSize.inline, color: color),
               const SizedBox(width: 2),
-              Text(text,
-                  style: TextStyle(
-                      fontSize: 10, fontWeight: FontWeight.bold, color: color)),
+              Text(
+                text,
+                style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
               const SizedBox(width: 2),
               Icon(Icons.my_location, size: IconSize.inline, color: color),
             ],
@@ -1539,9 +1692,10 @@ extension _FightView on _FightScreenState {
       final rest = result.manaGained - poured;
       if (poured > 0 && rest > 0) {
         return Tooltip(
-          message: tr(ref, 'mana_face_split_tip')
-              .replaceAll('{now}', '$poured')
-              .replaceAll('{rest}', '$rest'),
+          message: tr(
+            ref,
+            'mana_face_split_tip',
+          ).replaceAll('{now}', '$poured').replaceAll('{rest}', '$rest'),
           child: Row(
             key: const Key('mana_face_split'),
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1550,13 +1704,16 @@ extension _FightView on _FightScreenState {
               Icon(icon, size: IconSize.inline, color: color),
               const SizedBox(width: 2),
               Flexible(
-                child: Text('+$poured (+$rest)',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: color)),
+                child: Text(
+                  '+$poured (+$rest)',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
               ),
             ],
           ),
@@ -1579,7 +1736,10 @@ extension _FightView on _FightScreenState {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-                fontSize: 10, fontWeight: FontWeight.bold, color: color),
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
           )
         else
           // A payoff with the bar's word ("HEAVY 20 KO") shrinks to the tile.
@@ -1592,10 +1752,10 @@ extension _FightView on _FightScreenState {
                 // The payoff is the number that matters: a size up, the tile
                 // unchanged (the text shrinks to it).
                 style: TextStyle(
-                    fontSize:
-                        preview.payoff && result.damageDealt > 0 ? 13 : 10,
-                    fontWeight: FontWeight.bold,
-                    color: color),
+                  fontSize: preview.payoff && result.damageDealt > 0 ? 13 : 10,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
             ),
           ),
@@ -1616,15 +1776,20 @@ extension _FightView on _FightScreenState {
   /// table, or the one the die is tumbling to) in front and the die's next
   /// faces round it; a die of fewer than six faces repeats them.
   List<DieCubeFace> _cubeFacesFor(
-      _PartyMember actor, DiceFaceResult? landed, Color accent,
-      {int count = 6}) {
+    _PartyMember actor,
+    DiceFaceResult? landed,
+    Color accent, {
+    int count = 6,
+  }) {
     final raws = actor.dieFaces;
     if (raws.isEmpty) {
       return List.filled(
-          count,
-          DieCubeFace(
-              glyph: Icon(Icons.casino, size: IconSize.s32, color: accent),
-              color: accent));
+        count,
+        DieCubeFace(
+          glyph: Icon(Icons.casino, size: IconSize.s32, color: accent),
+          color: accent,
+        ),
+      );
     }
     final language = ref.read(appLanguageProvider);
     final start = landed?.faceIndex ?? 0;
@@ -1647,14 +1812,18 @@ extension _FightView on _FightScreenState {
                 : assigned;
           }
           // The Tower's ink: a blow's face in red, the others in grey.
-          final inkTint =
-              _faceKindOf(face) == FaceKind.attack ? inkRed : inkGrey;
+          final inkTint = _faceKindOf(face) == FaceKind.attack
+              ? inkRed
+              : inkGrey;
           return DieCubeFace(
-              glyph: _cubeGlyph(face,
-                  plated: diePlateOf(actor.equippedDiceId) != null),
-              color: TowerPanelStyle.of(context)
-                  ? inkTint
-                  : _faceKindOf(face).color);
+            glyph: _cubeGlyph(
+              face,
+              plated: diePlateOf(actor.equippedDiceId) != null,
+            ),
+            color: TowerPanelStyle.of(context)
+                ? inkTint
+                : _faceKindOf(face).color,
+          );
         }(),
     ];
   }
@@ -1691,8 +1860,11 @@ extension _FightView on _FightScreenState {
 
   /// A rolled face as a glyph: its type icon over its value (a Skill face
   /// shows the skill's own pixel icon instead).
-  Widget _buildFaceGlyph(DiceFaceResult face,
-      {double size = 28, bool plated = false}) {
+  Widget _buildFaceGlyph(
+    DiceFaceResult face, {
+    double size = 28,
+    bool plated = false,
+  }) {
     if (face.type == 'Skill') {
       return SkillPixelIcon(_effectiveSkillId(face), size: size);
     }
@@ -1702,10 +1874,12 @@ extension _FightView on _FightScreenState {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(_faceTypeIcon(face.type),
-            size: showValue ? size * 0.62 : size,
-            color: color,
-            shadows: shadows),
+        Icon(
+          _faceTypeIcon(face.type),
+          size: showValue ? size * 0.62 : size,
+          color: color,
+          shadows: shadows,
+        ),
         if (showValue)
           Text(
             '${face.value}',
@@ -1752,8 +1926,10 @@ extension _FightView on _FightScreenState {
       int growth,
       bool cursed,
       DiceFaceResult? nudgeTo,
-    }) infoOf(DiceFaceResult face) {
-      final preview = tablePreview != null &&
+    })
+    infoOf(DiceFaceResult face) {
+      final preview =
+          tablePreview != null &&
               tablePreview.result.message.isNotEmpty &&
               _currentFaces[actor.id] == face
           ? tablePreview
@@ -1778,9 +1954,13 @@ extension _FightView on _FightScreenState {
       final targetLine = target == null || preview.shown <= 0
           ? null
           : '${trFor(lang, 'preview_against_prefix')} ${target.displayName}'
-              '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
-              '${preview.shown} ${trFor(lang, 'damage_word')}'
-              '${preview.mayFell ? '' : preview.lethal ? ', ${trFor(lang, 'preview_lethal_label')}' : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
+                '${lang == AppLanguage.fr ? '\u00A0' : ''}: '
+                '${preview.shown} ${trFor(lang, 'damage_word')}'
+                '${preview.mayFell
+                    ? ''
+                    : preview.lethal
+                    ? ', ${trFor(lang, 'preview_lethal_label')}'
+                    : ', ${max(0, target.currentHealth - preview.shown)} ${trFor(lang, 'hp_label')} ${trFor(lang, 'preview_left_suffix')}'}';
       final onTable = _currentFaces[actor.id] == face;
       final canNudge =
           onTable && _awaitingDecision && !_rolling && _nudgesLeft > 0;
@@ -1802,202 +1982,244 @@ extension _FightView on _FightScreenState {
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
-      builder: (sheetContext) => StatefulBuilder(builder: (context, setSheet) {
-        final theme = Theme.of(sheetContext);
-        final face = shown;
-        final info = infoOf(face);
-        final preview = info.preview;
-        final targetLine = info.targetLine;
-        final element = info.element;
-        final onTable = info.onTable;
-        final growth = info.growth;
-        final cursed = info.cursed;
-        final nudgeTo = info.nudgeTo;
-        // Scrolls: a face with keywords, a curse and a nudge to offer
-        // runs taller than a phone's sheet.
-        final newPage = _simple || _colossus != null;
-        // The new pages: the six faces in one small row under the outcome,
-        // no labels (the sheet has little room).
-        final facesRow = faces.isEmpty
-            ? const SizedBox.shrink()
-            : Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Column(
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheet) {
+          final theme = Theme.of(sheetContext);
+          final face = shown;
+          final info = infoOf(face);
+          final preview = info.preview;
+          final targetLine = info.targetLine;
+          final element = info.element;
+          final onTable = info.onTable;
+          final growth = info.growth;
+          final cursed = info.cursed;
+          final nudgeTo = info.nudgeTo;
+          // Scrolls: a face with keywords, a curse and a nudge to offer
+          // runs taller than a phone's sheet.
+          final newPage = _simple || _colossus != null;
+          // The new pages: the six faces in one small row under the outcome,
+          // no labels (the sheet has little room).
+          final facesRow = faces.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(trFor(lang, 'die_faces_label'),
-                          style: theme.textTheme.labelSmall),
-                      const SizedBox(height: 4),
-                      Row(children: [
-                        for (var i = 0; i < faces.length; i++)
-                          Expanded(
-                              child: Center(
-                                  child: _buildMiniFace(
-                                      faces[i],
-                                      i,
-                                      i == rolled.faceIndex,
-                                      accent,
-                                      actor,
-                                      sheetContext,
-                                      compact: true,
-                                      isShown: i == face.faceIndex,
-                                      onTap: (f) =>
-                                          setSheet(() => shown = f)))),
-                      ])
-                    ]));
-        return SafeArea(
-          child: SingleChildScrollView(
-            padding: newPage
-                ? EdgeInsets.zero
-                : const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(10),
-                        color: _faceKindOf(face).color.withValues(alpha: 0.16),
-                        border: Border.all(color: accent, width: 2),
+                      Text(
+                        trFor(lang, 'die_faces_label'),
+                        style: theme.textTheme.labelSmall,
                       ),
-                      child: Center(child: _buildFaceGlyph(face, size: 26)),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 4),
+                      Row(
                         children: [
-                          Text(
-                            face.faceName.isEmpty ? face.type : face.faceName,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          Text(
-                            '${actor.displayName} · ${dieDisplayName(dieId ?? '', language: lang)}',
-                            style: theme.textTheme.bodySmall
-                                ?.copyWith(color: accent),
-                          ),
+                          for (var i = 0; i < faces.length; i++)
+                            Expanded(
+                              child: Center(
+                                child: _buildMiniFace(
+                                  faces[i],
+                                  i,
+                                  i == rolled.faceIndex,
+                                  accent,
+                                  actor,
+                                  sheetContext,
+                                  compact: true,
+                                  isShown: i == face.faceIndex,
+                                  onTap: (f) => setSheet(() => shown = f),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                // The new pages: the six faces right under the header, in view
-                // whatever the outcome's length.
-                if (newPage) facesRow,
-                const SizedBox(height: 10),
-                Text(preview.result.message, style: theme.textTheme.bodyMedium),
-                if (targetLine != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    targetLine,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: preview.lethal ? Palette.alert : Palette.hot,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ],
-                if (face.type == 'Skill') ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    face.isChanneled
-                        ? trFor(lang, 'channeled_face_note').replaceAll(
-                            '{face}',
-                            trFor(lang, basicFaceLabelKey(face.channeledFrom)))
-                        : '${trFor(lang, 'skill_label')}: '
-                            '${skillDisplayName(_effectiveSkillId(face), language: lang)}',
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(fontStyle: FontStyle.italic),
-                  ),
-                ],
-                if (element != 'None') ...[
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Icon(elementIcon(element), size: IconSize.s16),
-                      const SizedBox(width: 4),
-                      Text(
-                          '${trFor(lang, 'element_label')}'
-                          '${lang == AppLanguage.fr ? '\u00A0' : ''}'
-                          ': ${elementLabel(element, lang)}',
-                          style: theme.textTheme.bodySmall),
                     ],
                   ),
-                ],
-                // The face's keywords, in full (see face_keywords.dart).
-                for (final keyword in face.keywords) ...[
-                  const SizedBox(height: 4),
+                );
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: newPage
+                  ? EdgeInsets.zero
+                  : const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(keyword.icon,
-                          size: IconSize.s16, color: keyword.color),
-                      const SizedBox(width: 4),
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(10),
+                          color: _faceKindOf(face).color
+                              .withValues(alpha: 0.16),
+                          border: Border.all(color: accent, width: 2),
+                        ),
+                        child: Center(child: _buildFaceGlyph(face, size: 26)),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Text(
-                          '${trFor(lang, keywordLabelKey(keyword))}: '
-                          '${trFor(lang, keywordDescriptionKey(keyword))}'
-                          '${keyword == FaceKeyword.growth && growth > 0 ? ' (+$growth)' : ''}',
-                          style: theme.textTheme.bodySmall,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              face.faceName.isEmpty ? face.type : face.faceName,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            Text(
+                              '${actor.displayName} · ${dieDisplayName(dieId ?? '', language: lang)}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: accent,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ],
-                if (cursed) ...[
-                  const SizedBox(height: 4),
-                  Text(trFor(lang, 'cursed_face_note'),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: Palette.danger)),
-                ],
-                if (_steadyActorIds.contains(actor.id) && onTable) ...[
-                  const SizedBox(height: 4),
-                  Text(trFor(lang, 'steady_kept_note'),
-                      style: theme.textTheme.bodySmall),
-                ],
-                // A Luck nudge turns the die to its opposite face.
-                if (nudgeTo != null) ...[
+                  // The new pages: the six faces right under the header, in view
+                  // whatever the outcome's length.
+                  if (newPage) facesRow,
                   const SizedBox(height: 10),
-                  FilledButton.tonalIcon(
-                    onPressed: () {
-                      Navigator.of(sheetContext).pop();
-                      _nudge(actor);
-                    },
-                    icon: const Icon(Icons.swap_vert, size: IconSize.s16),
-                    label: Text(trFor(lang, 'nudge_button')
-                        .replaceAll('{face}', nudgeTo.faceName)
-                        .replaceAll('{n}', '$_nudgesLeft')),
+                  Text(
+                    preview.result.message,
+                    style: theme.textTheme.bodyMedium,
                   ),
-                ],
-                if (!newPage && faces.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Text(trFor(lang, 'die_faces_label'),
-                      style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (var i = 0; i < faces.length; i++)
-                        _buildMiniFace(faces[i], i, i == rolled.faceIndex,
-                            accent, actor, sheetContext,
+                  if (targetLine != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      targetLine,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: preview.lethal ? Palette.alert : Palette.hot,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                  if (face.type == 'Skill') ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      face.isChanneled
+                          ? trFor(lang, 'channeled_face_note').replaceAll(
+                              '{face}',
+                              trFor(
+                                lang,
+                                basicFaceLabelKey(face.channeledFrom),
+                              ),
+                            )
+                          : '${trFor(lang, 'skill_label')}: '
+                                '${skillDisplayName(_effectiveSkillId(face), language: lang)}',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ],
+                  if (element != 'None') ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(elementIcon(element), size: IconSize.s16),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${trFor(lang, 'element_label')}'
+                          '${lang == AppLanguage.fr ? '\u00A0' : ''}'
+                          ': ${elementLabel(element, lang)}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ],
+                  // The face's keywords, in full (see face_keywords.dart).
+                  for (final keyword in face.keywords) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          keyword.icon,
+                          size: IconSize.s16,
+                          color: keyword.color,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            '${trFor(lang, keywordLabelKey(keyword))}: '
+                            '${trFor(lang, keywordDescriptionKey(keyword))}'
+                            '${keyword == FaceKeyword.growth && growth > 0 ? ' (+$growth)' : ''}',
+                            style: theme.textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (cursed) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      trFor(lang, 'cursed_face_note'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Palette.danger,
+                      ),
+                    ),
+                  ],
+                  if (_steadyActorIds.contains(actor.id) && onTable) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      trFor(lang, 'steady_kept_note'),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  // A Luck nudge turns the die to its opposite face.
+                  if (nudgeTo != null) ...[
+                    const SizedBox(height: 10),
+                    FilledButton.tonalIcon(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+                        _nudge(actor);
+                      },
+                      icon: const Icon(Icons.swap_vert, size: IconSize.s16),
+                      label: Text(
+                        trFor(lang, 'nudge_button')
+                            .replaceAll('{face}', nudgeTo.faceName)
+                            .replaceAll('{n}', '$_nudgesLeft'),
+                      ),
+                    ),
+                  ],
+                  if (!newPage && faces.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    Text(
+                      trFor(lang, 'die_faces_label'),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (var i = 0; i < faces.length; i++)
+                          _buildMiniFace(
+                            faces[i],
+                            i,
+                            i == rolled.faceIndex,
+                            accent,
+                            actor,
+                            sheetContext,
                             isShown: i == face.faceIndex,
-                            onTap: (f) => setSheet(() => shown = f)),
-                    ],
+                            onTap: (f) => setSheet(() => shown = f),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  FaceColorLegend(language: lang),
+                  const SizedBox(height: 10),
+                  Text(
+                    trFor(lang, 'lock_hint'),
+                    style: theme.textTheme.labelSmall,
                   ),
                 ],
-                const SizedBox(height: 12),
-                FaceColorLegend(language: lang),
-                const SizedBox(height: 10),
-                Text(trFor(lang, 'lock_hint'),
-                    style: theme.textTheme.labelSmall),
-              ],
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 
@@ -2037,17 +2259,16 @@ extension _FightView on _FightScreenState {
               height: compact ? 36 : 40,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: _faceKindOf(face)
-                    .color
+                color: _faceKindOf(face).color
                     .withValues(alpha: isRolled ? 0.28 : 0.14),
                 border: Border.all(
                   color: cursed
                       ? Palette.danger
                       : isRolled
-                          ? accent
-                          : isShown
-                              ? colorScheme.onSurface
-                              : colorScheme.outlineVariant,
+                      ? accent
+                      : isShown
+                      ? colorScheme.onSurface
+                      : colorScheme.outlineVariant,
                   width: isRolled || cursed || isShown ? 2 : 1,
                 ),
               ),
@@ -2122,55 +2343,59 @@ class _SetupBodyState extends State<_SetupBody> {
     final body = _body(context);
     final foot = widget.foot;
     if (foot == null) return body;
-    return Column(children: [
-      // The page's foot fades out above the pinned button, so a page that
-      // goes on below reads as going on (not cut).
-      Expanded(
+    return Column(
+      children: [
+        // The page's foot fades out above the pinned button, so a page that
+        // goes on below reads as going on (not cut).
+        Expanded(
           child: ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: (rect) => LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: [0, 1 - 28 / rect.height.clamp(28, double.infinity), 1],
-          colors: const [Colors.black, Colors.black, Colors.transparent],
-        ).createShader(rect),
-        child: body,
-      )),
-      Padding(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0, 1 - 28 / rect.height.clamp(28, double.infinity), 1],
+              colors: const [Colors.black, Colors.black, Colors.transparent],
+            ).createShader(rect),
+            child: body,
+          ),
+        ),
+        Padding(
           padding: const EdgeInsets.fromLTRB(_padding, 4, _padding, 8),
-          child: foot),
-    ]);
+          child: foot,
+        ),
+      ],
+    );
   }
 
   Widget _body(BuildContext context) => LayoutBuilder(
-        builder: (context, box) {
-          _measure(box.maxHeight);
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              if (_room >= _need)
-                Positioned(
-                  left: _padding,
-                  right: _padding,
-                  bottom: _padding,
-                  child: IgnorePointer(child: widget.figures),
-                ),
-              NotificationListener<SizeChangedLayoutNotification>(
-                onNotification: (_) {
-                  _measure(box.maxHeight);
-                  return false;
-                },
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(_padding),
-                  child: SizeChangedLayoutNotifier(
-                    child: KeyedSubtree(key: _content, child: widget.content),
-                  ),
-                ),
+    builder: (context, box) {
+      _measure(box.maxHeight);
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          if (_room >= _need)
+            Positioned(
+              left: _padding,
+              right: _padding,
+              bottom: _padding,
+              child: IgnorePointer(child: widget.figures),
+            ),
+          NotificationListener<SizeChangedLayoutNotification>(
+            onNotification: (_) {
+              _measure(box.maxHeight);
+              return false;
+            },
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(_padding),
+              child: SizeChangedLayoutNotifier(
+                child: KeyedSubtree(key: _content, child: widget.content),
               ),
-            ],
-          );
-        },
+            ),
+          ),
+        ],
       );
+    },
+  );
 }
 
 /// One rule on the Tower's pre-fight screen: a chip's words and colours.
@@ -2220,10 +2445,13 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
     final theme = Theme.of(context);
     final open = widget.rules.where((r) => r.key == _open).firstOrNull;
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Wrap(spacing: 8, runSpacing: 6, children: [
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
             for (final r in widget.rules)
               if (r.bitmap != null)
                 PixelPlaque(
@@ -2231,27 +2459,37 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
                   color: r.plaque ?? r.line,
                   onTap: () =>
                       setState(() => _open = _open == r.key ? null : r.key),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    r.sheetIcon != null
-                        ? PixelSheetIcon(r.sheetIcon!,
-                            color: r.plaque ?? r.line, fallback: r.bitmap!)
-                        : PixelBitmap(r.bitmap!, color: r.plaque ?? r.line),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(r.title,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      r.sheetIcon != null
+                          ? PixelSheetIcon(
+                              r.sheetIcon!,
+                              color: r.plaque ?? r.line,
+                              fallback: r.bitmap!,
+                            )
+                          : PixelBitmap(r.bitmap!, color: r.plaque ?? r.line),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          r.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontFamily: 'PixelifySans',
-                              fontSize: 13,
-                              color: Palette.pixelCream)),
-                    ),
-                    const SizedBox(width: 6),
-                    Icon(
+                            fontFamily: 'PixelifySans',
+                            fontSize: 13,
+                            color: Palette.pixelCream,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Icon(
                         _open == r.key ? Icons.expand_less : Icons.info_outline,
                         size: IconSize.s16,
-                        color: Palette.pixelCream),
-                  ]),
+                        color: Palette.pixelCream,
+                      ),
+                    ],
+                  ),
                 )
               else
                 InkWell(
@@ -2261,42 +2499,56 @@ class _SetupRuleChipsState extends State<_SetupRuleChips> {
                       setState(() => _open = _open == r.key ? null : r.key),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 36),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: r.fill,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(
-                          color: r.line, width: _open == r.key ? 2 : 1),
+                        color: r.line,
+                        width: _open == r.key ? 2 : 1,
+                      ),
                     ),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(r.icon, size: IconSize.s16, color: r.ink),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(r.title,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(r.icon, size: IconSize.s16, color: r.ink),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            r.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall?.copyWith(
-                                color: r.ink, fontWeight: FontWeight.bold)),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(
+                              color: r.ink,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(
                           _open == r.key
                               ? Icons.expand_less
                               : Icons.info_outline,
                           size: IconSize.s16,
-                          color: r.ink),
-                    ]),
+                          color: r.ink,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-          ]),
-          if (open != null)
-            Padding(
-              key: Key('fight_setup_rule_text_${open.key}'),
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-              child: Text(open.body, style: theme.textTheme.bodyMedium),
-            ),
-        ]);
+          ],
+        ),
+        if (open != null)
+          Padding(
+            key: Key('fight_setup_rule_text_${open.key}'),
+            padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+            child: Text(open.body, style: theme.textTheme.bodyMedium),
+          ),
+      ],
+    );
   }
 }
 
@@ -2317,26 +2569,35 @@ class _SetupManaLineState extends State<_SetupManaLine> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        const Icon(manaIcon, size: IconSize.s16, color: manaColor),
-        const SizedBox(width: 4),
-        Expanded(child: Text(widget.line, style: theme.textTheme.bodySmall)),
-        IconButton(
-          key: const Key('fight_setup_mana_info'),
-          visualDensity: VisualDensity.compact,
-          constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-          padding: EdgeInsets.zero,
-          iconSize: IconSize.s16,
-          icon: Icon(_open ? Icons.expand_less : Icons.info_outline),
-          onPressed: () => setState(() => _open = !_open),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Icon(manaIcon, size: IconSize.s16, color: manaColor),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(widget.line, style: theme.textTheme.bodySmall),
+            ),
+            IconButton(
+              key: const Key('fight_setup_mana_info'),
+              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+              padding: EdgeInsets.zero,
+              iconSize: IconSize.s16,
+              icon: Icon(_open ? Icons.expand_less : Icons.info_outline),
+              onPressed: () => setState(() => _open = !_open),
+            ),
+          ],
         ),
-      ]),
-      if (_open)
-        Text(widget.note,
+        if (_open)
+          Text(
+            widget.note,
             key: const Key('fight_setup_mana_note'),
-            style: theme.textTheme.labelSmall),
-    ]);
+            style: theme.textTheme.labelSmall,
+          ),
+      ],
+    );
   }
 }
 

@@ -13,20 +13,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/screens/tower/tower_peaceful_cards.dart';
 
 Widget host(Widget child) => ProviderScope(
-      child: MaterialApp(
-        home: Scaffold(body: SingleChildScrollView(child: child)),
-      ),
-    );
+  child: MaterialApp(
+    home: Scaffold(body: SingleChildScrollView(child: child)),
+  ),
+);
 
 TowerParleyCard parley(String clan, {String? foe}) => TowerParleyCard(
-      ability: 'charisma',
-      dc: 10,
-      modifier: 2,
-      chance: 0.6,
-      landsOn: 5,
-      clanId: clan,
-      foeId: foe,
-    );
+  ability: 'charisma',
+  dc: 10,
+  modifier: 2,
+  chance: 0.6,
+  landsOn: 5,
+  clanId: clan,
+  foeId: foe,
+);
 
 void main() {
   test('the names are the files of the folder', () {
@@ -40,12 +40,14 @@ void main() {
 
   testWidgets('the stall and the bargain have their people', (tester) async {
     SharedPreferences.setMockInitialValues({});
-    await tester
-        .pumpWidget(host(const TowerMerchantRoom(wallet: 5, stock: [])));
+    await tester.pumpWidget(
+      host(const TowerMerchantRoom(wallet: 5, stock: [])),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_npc_chandler')), findsOneWidget);
     await tester.pumpWidget(
-        host(const TowerBargainCard(maxHealthCost: 7, stat: 'strength')));
+      host(const TowerBargainCard(maxHealthCost: 7, stat: 'strength')),
+    );
     await tester.pump();
     expect(find.byKey(const Key('tower_npc_clerk')), findsOneWidget);
   });
@@ -55,14 +57,20 @@ void main() {
     for (final clan in towerOfficerClans) {
       await tester.pumpWidget(host(parley(clan, foe: 'some_foe')));
       await tester.pump();
-      expect(find.byKey(const Key('tower_npc_guardian')), findsOneWidget,
-          reason: clan);
+      expect(
+        find.byKey(const Key('tower_npc_guardian')),
+        findsOneWidget,
+        reason: clan,
+      );
     }
     for (final clan in ['mire', 'crows', 'compact', 'penitents']) {
       await tester.pumpWidget(host(parley(clan, foe: 'some_foe')));
       await tester.pump();
-      expect(find.byKey(const Key('tower_npc_guardian')), findsNothing,
-          reason: clan);
+      expect(
+        find.byKey(const Key('tower_npc_guardian')),
+        findsNothing,
+        reason: clan,
+      );
     }
     // No foe given and no officer: no figure at all.
     await tester.pumpWidget(host(parley('mire')));

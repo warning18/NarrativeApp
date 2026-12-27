@@ -61,15 +61,21 @@ const int towerRecapAmbushRounds = 2;
 /// the ground), its move's skill id ('hit' for a plain blow; for no foe,
 /// 'poison' and the like), the health it took.
 class TowerKillerHit {
-  const TowerKillerHit(
-      {required this.source, required this.skill, required this.damage});
+  const TowerKillerHit({
+    required this.source,
+    required this.skill,
+    required this.damage,
+  });
 
   final String source;
   final String skill;
   final int damage;
 
-  Map<String, dynamic> toJson() =>
-      {'source': source, 'skill': skill, 'damage': damage};
+  Map<String, dynamic> toJson() => {
+    'source': source,
+    'skill': skill,
+    'damage': damage,
+  };
 
   static TowerKillerHit? fromJson(Object? json) {
     if (json is! Map) return null;
@@ -205,32 +211,32 @@ class TowerKiller {
   int get band => towerRecapBandOf(floor);
 
   Map<String, dynamic> toJson() => {
-        'floor': floor,
-        'foe': foeId,
-        if (affixes.isNotEmpty) 'affixes': affixes,
-        if (elite) 'elite': true,
-        if (boss) 'boss': true,
-        'round': round,
-        if (hits.isNotEmpty) 'hits': [for (final h in hits) h.toJson()],
-        'potions': potionsLeft,
-        'cause': cause.name,
-        if (affix != null) 'affix': affix,
-        'health': healthBefore,
-        'maxHealth': maxHealth,
-        'lastRound': lastRoundDamage,
-        if (oath) 'oath': true,
-        'potionsBefore': potionsBefore,
-        if (otherDie) 'otherDie': true,
-        'gear': gearScore,
-        if (spellLearned) 'spell': true,
-        if (foeKind.isNotEmpty) 'foeKind': foeKind,
-        if (element.isNotEmpty) 'element': element,
-        if (tick.isNotEmpty) 'tick': tick,
-        if (hexed) 'hexed': true,
-        if (foeHealthLeft.isNotEmpty) 'foeHealth': foeHealthLeft,
-        if (foeMaxHealth.isNotEmpty) 'foeMax': foeMaxHealth,
-        if (biggestBlow > 0) 'biggestBlow': biggestBlow,
-      };
+    'floor': floor,
+    'foe': foeId,
+    if (affixes.isNotEmpty) 'affixes': affixes,
+    if (elite) 'elite': true,
+    if (boss) 'boss': true,
+    'round': round,
+    if (hits.isNotEmpty) 'hits': [for (final h in hits) h.toJson()],
+    'potions': potionsLeft,
+    'cause': cause.name,
+    if (affix != null) 'affix': affix,
+    'health': healthBefore,
+    'maxHealth': maxHealth,
+    'lastRound': lastRoundDamage,
+    if (oath) 'oath': true,
+    'potionsBefore': potionsBefore,
+    if (otherDie) 'otherDie': true,
+    'gear': gearScore,
+    if (spellLearned) 'spell': true,
+    if (foeKind.isNotEmpty) 'foeKind': foeKind,
+    if (element.isNotEmpty) 'element': element,
+    if (tick.isNotEmpty) 'tick': tick,
+    if (hexed) 'hexed': true,
+    if (foeHealthLeft.isNotEmpty) 'foeHealth': foeHealthLeft,
+    if (foeMaxHealth.isNotEmpty) 'foeMax': foeMaxHealth,
+    if (biggestBlow > 0) 'biggestBlow': biggestBlow,
+  };
 
   /// A saved killer; null when [json] holds none (or not one).
   static TowerKiller? fromJson(Object? json) {
@@ -252,7 +258,8 @@ class TowerKiller {
           if (TowerKillerHit.fromJson(h) case final hit?) hit,
       ],
       potionsLeft: n('potions'),
-      cause: TowerDeathCause.values.asNameMap()[json['cause']] ??
+      cause:
+          TowerDeathCause.values.asNameMap()[json['cause']] ??
           TowerDeathCause.plain,
       affix: json['affix']?.toString(),
       healthBefore: n('health'),
@@ -289,10 +296,10 @@ int towerRecapGearScoreOf(SimCharacter hero, TowerData data) =>
 
 /// The build [run]'s [hero] fights with, as the hint reads it.
 ({bool oath, bool otherDie, int gearScore, bool spellLearned})
-    towerRecapBuildOf(TowerRun run, SimCharacter hero, TowerData data) {
+towerRecapBuildOf(TowerRun run, SimCharacter hero, TowerData data) {
   final calling =
       (data.professions[run.professionId] as Map?)?.cast<String, dynamic>() ??
-          const <String, dynamic>{};
+      const <String, dynamic>{};
   return (
     oath: run.clanIds.isNotEmpty,
     otherDie:
@@ -306,8 +313,13 @@ int towerRecapGearScoreOf(SimCharacter hero, TowerData data) =>
 /// [recap] (null: none recorded, a fight left mid-way). [potionsLeft], the
 /// bag the fight left (null: as the run had it); [maxHealth], the hero's
 /// as the fight began (null: towerHeroOf's).
-TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
-    {int? potionsLeft, int? maxHealth}) {
+TowerKiller towerKillerOf(
+  TowerRun run,
+  TowerData data,
+  FightRecap? recap, {
+  int? potionsLeft,
+  int? maxHealth,
+}) {
   final floor = towerFloorOf(run, data);
   final hero = towerHeroOf(run, data);
   final most = max(1, maxHealth ?? hero.maxHealth);
@@ -328,9 +340,10 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
     int healthOf(String id) =>
         ((data.enemies[id] as Map?)?['maxHealth'] as num?)?.toInt() ?? 0;
     bool bossOf(String id) => isBossEnemy(
-        id,
-        (data.enemies[id] as Map?)?.cast<String, dynamic>() ??
-            const <String, dynamic>{});
+      id,
+      (data.enemies[id] as Map?)?.cast<String, dynamic>() ??
+          const <String, dynamic>{},
+    );
     index = 0;
     for (var i = 1; i < ids.length; i++) {
       final better = bossOf(ids[i]) != bossOf(ids[index])
@@ -344,8 +357,8 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
   final affixes = index >= 0 && index < rolled.length
       ? rolled[index]
       : index == 0
-          ? [for (final a in floor.affixes) a.name]
-          : const <String>[];
+      ? [for (final a in floor.affixes) a.name]
+      : const <String>[];
   final elite =
       index == 0 && ids.length == 1 && (floor.elite || (recap?.elite ?? false));
   final round = recap == null ? 0 : (recap.lastHit?.round ?? recap.rounds);
@@ -354,24 +367,24 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
   final cause = killing != null && killing.isStatus
       ? TowerDeathCause.status
       : run.health < towerRecapAttritionShare * most
-          ? TowerDeathCause.attrition
-          : boss
-              ? TowerDeathCause.boss
-              : lastRound >= towerRecapBurstShare * most
-                  ? TowerDeathCause.burst
-                  : floor.ambush && round <= towerRecapAmbushRounds
-                      ? TowerDeathCause.ambush
-                      : elite
-                          ? TowerDeathCause.elite
-                          : affixes.isNotEmpty
-                              ? TowerDeathCause.affix
-                              : TowerDeathCause.plain;
+      ? TowerDeathCause.attrition
+      : boss
+      ? TowerDeathCause.boss
+      : lastRound >= towerRecapBurstShare * most
+      ? TowerDeathCause.burst
+      : floor.ambush && round <= towerRecapAmbushRounds
+      ? TowerDeathCause.ambush
+      : elite
+      ? TowerDeathCause.elite
+      : affixes.isNotEmpty
+      ? TowerDeathCause.affix
+      : TowerDeathCause.plain;
   // The death line's facts: the killing blow's foe kind and element, or
   // the status that ticked it; the floor hexed.
   final blowFoe =
       killing != null && killing.foe >= 0 && killing.foe < ids.length
-          ? ids[killing.foe]
-          : '';
+      ? ids[killing.foe]
+      : '';
   final blowElement = blowFoe.isEmpty || killing!.skill == fightRecapPlainHit
       ? ''
       : ((data.skills[killing.skill] as Map?)?['element']?.toString() ?? '');
@@ -386,9 +399,10 @@ TowerKiller towerKillerOf(TowerRun run, TowerData data, FightRecap? recap,
     hits: [
       for (final h in hits)
         TowerKillerHit(
-            source: h.foe >= 0 && h.foe < ids.length ? ids[h.foe] : '',
-            skill: h.skill,
-            damage: h.damage),
+          source: h.foe >= 0 && h.foe < ids.length ? ids[h.foe] : '',
+          skill: h.skill,
+          damage: h.damage,
+        ),
     ],
     potionsLeft: max(0, potionsLeft ?? run.potions),
     cause: cause,
@@ -437,10 +451,10 @@ String towerRecapCauseHintIdOf(TowerDeathCause cause) =>
 
 /// Every hint id [towerRecapHintOf] may return (Narrative writes each).
 List<String> get towerRecapHintIds => [
-      towerRecapUnusedPotionHintId,
-      for (final c in TowerRecapChoice.values) towerRecapHintIdOf(c),
-      for (final c in TowerDeathCause.values) towerRecapCauseHintIdOf(c),
-    ];
+  towerRecapUnusedPotionHintId,
+  for (final c in TowerRecapChoice.values) towerRecapHintIdOf(c),
+  for (final c in TowerDeathCause.values) towerRecapCauseHintIdOf(c),
+];
 
 /// Whether [killer]'s build had [choice] already (its band's gear median
 /// from the table).
@@ -458,12 +472,13 @@ bool towerRecapHad(TowerKiller killer, TowerRecapChoice choice) =>
 /// the potion left undrunk; the choices of its cause's and band's row of the
 /// table (towerRecapHints) the climb did not have; its cause's own hint.
 List<String> towerRecapHintsFor(TowerKiller killer, TowerRun run) => [
-      if (killer.potionUnused) towerRecapUnusedPotionHintId,
-      for (final choice in towerRecapHints[killer.cause]?[killer.band] ??
+  if (killer.potionUnused) towerRecapUnusedPotionHintId,
+  for (final choice
+      in towerRecapHints[killer.cause]?[killer.band] ??
           const <TowerRecapChoice>[])
-        if (!towerRecapHad(killer, choice)) towerRecapHintIdOf(choice),
-      towerRecapCauseHintIdOf(killer.cause),
-    ];
+    if (!towerRecapHad(killer, choice)) towerRecapHintIdOf(choice),
+  towerRecapCauseHintIdOf(killer.cause),
+];
 
 /// The hint for [killer] (of [run]): the first that fits, but not [last],
 /// the one the death before was given, while another fits (#1842: the same

@@ -27,6 +27,7 @@ import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -35,16 +36,19 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 final _story = () {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
 }();
 
-final _geography =
-    Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+final _geography = Geography.parse(
+  geography: _table('geography'),
+  biomes: _table('biomes'),
+);
 
 final _cityPlans = _table('city_plans').keys.toSet();
 
@@ -52,13 +56,21 @@ final _cityPlans = _table('city_plans').keys.toSet();
 /// map as the Journey's fallback reads them (mapDrawsEveryWay).
 List<LockWay> _ways(String id, {bool takeable = true}) {
   final node = _story.nodeFor(id)!;
-  final all = mapDrawsEveryWay(node,
-      history: const [], world: _geography, cityPlans: _cityPlans);
+  final all = mapDrawsEveryWay(
+    node,
+    history: const [],
+    world: _geography,
+    cityPlans: _cityPlans,
+  );
   return [
     for (final c in node.choices)
       () {
-        final here =
-            choiceShape(node, c, story: _story, geography: _geography).here;
+        final here = choiceShape(
+          node,
+          c,
+          story: _story,
+          geography: _geography,
+        ).here;
         return (here: here, takeable: takeable, mapped: all || !here);
       }(),
   ];
@@ -80,7 +92,8 @@ Future<void> _settle(WidgetTester tester, {int rounds = 3}) =>
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 40 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -95,18 +108,23 @@ Future<void> _setUp(WidgetTester tester) async {
 }
 
 /// The Journey reading scene [id] as its page.
-Finder _page(String id) => find.byWidgetPredicate((w) =>
-    w.key is ValueKey<String> &&
-    (w.key! as ValueKey<String>).value.startsWith('journey_reading_${id}_'));
+Finder _page(String id) => find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key! as ValueKey<String>).value.startsWith('journey_reading_${id}_'),
+);
 
 Finder _card(int i) => find.byKey(ValueKey('journey_choice_card_$i'));
 
 /// Scrolls the page's cards to card [i] (the list builds what it shows).
-Future<void> _seeCard(WidgetTester tester, int i) =>
-    tester.scrollUntilVisible(_card(i), 60,
-        scrollable: find.descendant(
-            of: find.byKey(const ValueKey('journey_choice_cards')),
-            matching: find.byType(Scrollable)));
+Future<void> _seeCard(WidgetTester tester, int i) => tester.scrollUntilVisible(
+  _card(i),
+  60,
+  scrollable: find.descendant(
+    of: find.byKey(const ValueKey('journey_choice_cards')),
+    matching: find.byType(Scrollable),
+  ),
+);
 
 final _chooseFirst = find.byKey(const ValueKey('journey_choose_first'));
 
@@ -115,17 +133,22 @@ final _chooseFirst = find.byKey(const ValueKey('journey_choose_first'));
 void _expectLocked(WidgetTester tester) {
   expect(_chooseFirst, findsOneWidget);
   expect(
-      find.text(trFor(AppLanguage.en, 'journey_choose_first')), findsOneWidget);
+    find.text(trFor(AppLanguage.en, 'journey_choose_first')),
+    findsOneWidget,
+  );
   for (final tab in ['district', 'town', 'world']) {
     final ink = tester.widget<InkWell>(find.byKey(Key('journey_tab_$tab')));
     expect(ink.onTap, isNull, reason: tab);
   }
-  final corner = tester
-      .widget<IconButton>(find.byKey(const ValueKey('journey_reading_exit')));
+  final corner = tester.widget<IconButton>(
+    find.byKey(const ValueKey('journey_reading_exit')),
+  );
   expect(corner.onPressed, isNull);
   final exit = find.byKey(const ValueKey('journey_continue'));
-  expect(find.descendant(of: exit, matching: find.text('Back to the map')),
-      findsOneWidget);
+  expect(
+    find.descendant(of: exit, matching: find.text('Back to the map')),
+    findsOneWidget,
+  );
   expect(tester.widget<ButtonStyleButton>(exit).onPressed, isNull);
 }
 
@@ -155,16 +178,19 @@ void main() {
       expect(hits, ['106']);
       final node = _story.nodeFor('106')!;
       expect(
-          node.choices.map((c) => c.text),
-          containsAll(
-              ['Work the next table', 'Out the back, into the streets']));
+        node.choices.map((c) => c.text),
+        containsAll(['Work the next table', 'Out the back, into the streets']),
+      );
       // Inside the Blind Beggar: the room's plan draws every way.
       expect(
-          mapDrawsEveryWay(node,
-              history: const ['0', '100', '105'],
-              world: _geography,
-              cityPlans: _cityPlans),
-          isTrue);
+        mapDrawsEveryWay(
+          node,
+          history: const ['0', '100', '105'],
+          world: _geography,
+          cityPlans: _cityPlans,
+        ),
+        isTrue,
+      );
       expect(_locks('106'), isFalse);
     });
 
@@ -196,57 +222,91 @@ void main() {
       });
     }
 
-    test('a way on the map keeps a scene unlocked: mixed scenes do not lock',
-        () {
-      // 250: the bridge, its one way on (the alley is parked, v1.620), is a
-      // road on Alster's city chart.
-      final ways = _ways('250');
-      expect(ways, hasLength(1));
-      expect(ways[0].here, isFalse);
-      expect(ways.every((w) => w.mapped), isTrue);
-      expect(_locks('250'), isFalse);
-      // A pure choice beside a way on the map: no lock.
-      expect(
-          sceneLocked(ways: const [
-            (here: true, takeable: true, mapped: false),
-            (here: false, takeable: true, mapped: true),
-          ], hub: false, ending: false, editMode: false),
-          isFalse);
-      // A choice acted out here that the city chart or a room draws: no
-      // lock either.
-      expect(
-          sceneLocked(ways: const [
-            (here: true, takeable: true, mapped: true),
-          ], hub: false, ending: false, editMode: false),
-          isFalse);
-    });
+    test(
+      'a way on the map keeps a scene unlocked: mixed scenes do not lock',
+      () {
+        // 250: the bridge, its one way on (the alley is parked, v1.620), is a
+        // road on Alster's city chart.
+        final ways = _ways('250');
+        expect(ways, hasLength(1));
+        expect(ways[0].here, isFalse);
+        expect(ways.every((w) => w.mapped), isTrue);
+        expect(_locks('250'), isFalse);
+        // A pure choice beside a way on the map: no lock.
+        expect(
+          sceneLocked(
+            ways: const [
+              (here: true, takeable: true, mapped: false),
+              (here: false, takeable: true, mapped: true),
+            ],
+            hub: false,
+            ending: false,
+            editMode: false,
+          ),
+          isFalse,
+        );
+        // A choice acted out here that the city chart or a room draws: no
+        // lock either.
+        expect(
+          sceneLocked(
+            ways: const [(here: true, takeable: true, mapped: true)],
+            hub: false,
+            ending: false,
+            editMode: false,
+          ),
+          isFalse,
+        );
+      },
+    );
 
     test('only pure choices: the scene locks', () {
       expect(
-          sceneLocked(ways: const [
+        sceneLocked(
+          ways: const [
             (here: true, takeable: true, mapped: false),
             (here: true, takeable: true, mapped: false),
-          ], hub: false, ending: false, editMode: false),
-          isTrue);
+          ],
+          hub: false,
+          ending: false,
+          editMode: false,
+        ),
+        isTrue,
+      );
       // A way on the map that can't be taken yet doesn't free the party.
       expect(
-          sceneLocked(ways: const [
+        sceneLocked(
+          ways: const [
             (here: true, takeable: true, mapped: false),
             (here: false, takeable: false, mapped: true),
-          ], hub: false, ending: false, editMode: false),
-          isTrue);
+          ],
+          hub: false,
+          ending: false,
+          editMode: false,
+        ),
+        isTrue,
+      );
     });
 
     test('a city whose plans still load draws every way: nothing locks', () {
       final node = _story.nodeFor('250')!;
       expect(
-          mapDrawsEveryWay(node,
-              history: const [], world: _geography, cityPlans: null),
-          isTrue);
+        mapDrawsEveryWay(
+          node,
+          history: const [],
+          world: _geography,
+          cityPlans: null,
+        ),
+        isTrue,
+      );
       expect(
-          mapDrawsEveryWay(node,
-              history: const [], world: _geography, cityPlans: const {}),
-          isFalse);
+        mapDrawsEveryWay(
+          node,
+          history: const [],
+          world: _geography,
+          cityPlans: const {},
+        ),
+        isFalse,
+      );
     });
 
     test('a hub does not lock', () {
@@ -255,37 +315,45 @@ void main() {
       expect(_locks('4999_camp'), isFalse);
       // Even with a pure choice.
       expect(
-          sceneLocked(
-              ways: const [(here: true, takeable: true, mapped: false)],
-              hub: true,
-              ending: false,
-              editMode: false),
-          isFalse);
+        sceneLocked(
+          ways: const [(here: true, takeable: true, mapped: false)],
+          hub: true,
+          ending: false,
+          editMode: false,
+        ),
+        isFalse,
+      );
     });
 
     test('an ending does not lock', () {
       expect(isStoryEnding(_story.nodeFor('7005')!), isTrue);
       expect(_locks('7005'), isFalse);
       expect(
-          sceneLocked(
-              ways: const [(here: true, takeable: true, mapped: false)],
-              hub: false,
-              ending: true,
-              editMode: false),
-          isFalse);
+        sceneLocked(
+          ways: const [(here: true, takeable: true, mapped: false)],
+          hub: false,
+          ending: true,
+          editMode: false,
+        ),
+        isFalse,
+      );
       expect(
-          sceneLocked(
-              ways: const [], hub: false, ending: false, editMode: false),
-          isFalse);
+        sceneLocked(ways: const [], hub: false, ending: false, editMode: false),
+        isFalse,
+      );
     });
 
     test('a scene with no takeable way does not lock', () {
       expect(_locks('965', takeable: false), isFalse);
       expect(
-          sceneLocked(ways: const [
-            (here: true, takeable: false, mapped: false),
-          ], hub: false, ending: false, editMode: false),
-          isFalse);
+        sceneLocked(
+          ways: const [(here: true, takeable: false, mapped: false)],
+          hub: false,
+          ending: false,
+          editMode: false,
+        ),
+        isFalse,
+      );
     });
 
     test('Edit Mode does not lock', () {
@@ -294,83 +362,91 @@ void main() {
   });
 
   testWidgets(
-      'a save on the Bouncer\'s aftermath opens on the map, its ways spots '
-      'in the room; the next table opens with its way back to the map',
-      (tester) async {
-    await _setUp(tester);
-    SharedPreferences.setMockInitialValues({
-      'tutorial_enabled': false,
-      'player_session': json.encode({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 80,
-        // The gambling hall's tables are open ("Work the next table").
-        'flags': ['casino_tables'],
-      }),
-      'autosave_story_node': '106',
-      'autosave_story_history': json.encode(['0', '100', '105']),
-      'autosave_story_visited': json.encode(['0', '100', '105', '106']),
-    });
-    await tester.pumpWidget(const ProviderScope(child: MyApp()));
-    await _settle(tester, rounds: 6);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.tap(find.byKey(const Key('menu_continue')));
-    await _settle(tester, rounds: 6);
-    await tester.pump(const Duration(seconds: 3));
-    expect(container.read(storyPlayProvider).currentNodeId, '106');
-    if (find.text('Journey').evaluate().isNotEmpty &&
-        find.byKey(const Key('journey_level_tabs')).evaluate().isEmpty) {
-      await tester.tap(find.text('Journey').last);
-      await _settle(tester);
-    }
-    // Not locked: the map, its tabs open, no "Choose first".
-    expect(_page('106'), findsNothing);
-    expect(_chooseFirst, findsNothing);
-    expect(find.byKey(const Key('journey_level_tabs')), findsOneWidget);
-    final world =
-        tester.widget<InkWell>(find.byKey(const Key('journey_tab_world')));
-    expect(world.onTap, isNotNull);
+    'a save on the Bouncer\'s aftermath opens on the map, its ways spots '
+    'in the room; the next table opens with its way back to the map',
+    (tester) async {
+      await _setUp(tester);
+      SharedPreferences.setMockInitialValues({
+        'tutorial_enabled': false,
+        'player_session': json.encode({
+          'raceId': 'human',
+          'professionId': 'warrior',
+          'gold': 80,
+          // The gambling hall's tables are open ("Work the next table").
+          'flags': ['casino_tables'],
+        }),
+        'autosave_story_node': '106',
+        'autosave_story_history': json.encode(['0', '100', '105']),
+        'autosave_story_visited': json.encode(['0', '100', '105', '106']),
+      });
+      await tester.pumpWidget(const ProviderScope(child: MyApp()));
+      await _settle(tester, rounds: 6);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.en),
+      );
+      await tester.tap(find.byKey(const Key('menu_continue')));
+      await _settle(tester, rounds: 6);
+      await tester.pump(const Duration(seconds: 3));
+      expect(container.read(storyPlayProvider).currentNodeId, '106');
+      if (find.text('Journey').evaluate().isNotEmpty &&
+          find.byKey(const Key('journey_level_tabs')).evaluate().isEmpty) {
+        await tester.tap(find.text('Journey').last);
+        await _settle(tester);
+      }
+      // Not locked: the map, its tabs open, no "Choose first".
+      expect(_page('106'), findsNothing);
+      expect(_chooseFirst, findsNothing);
+      expect(find.byKey(const Key('journey_level_tabs')), findsOneWidget);
+      final world = tester.widget<InkWell>(
+        find.byKey(const Key('journey_tab_world')),
+      );
+      expect(world.onTap, isNotNull);
 
-    // "Work the next table" is a spot in the room, taken from the map.
-    // (Called, not tapped: the room's spots may lie over each other.)
-    final step = find.byWidgetPredicate((w) =>
-        w is Semantics &&
-        (w.properties.label ?? '').contains('next table') &&
-        w.child is GestureDetector);
-    expect(step, findsOneWidget);
-    void tapStep() =>
-        (tester.widget<Semantics>(step).child! as GestureDetector).onTap!();
-    tapStep();
-    await tester.pump();
-    tapStep();
-    await tester.pump();
-    await _pumpUntil(
-        tester, () => container.read(storyPlayProvider).currentNodeId == '110');
-    await _settle(tester);
-    await tester.pump(const Duration(seconds: 3));
-    expect(container.read(storyPlayProvider).currentNodeId, '110');
-    // The dice tables: its ways are spots in the room too, so it does not
-    // lock. Read as its page, the way back to the map is open.
-    expect(_chooseFirst, findsNothing);
-    final back = find.byKey(const ValueKey('journey_continue'));
-    if (_page('110').evaluate().isNotEmpty) {
-      expect(tester.widget<ButtonStyleButton>(back).onPressed, isNotNull);
-      await tester.tap(back);
+      // "Work the next table" is a spot in the room, taken from the map.
+      // (Called, not tapped: the room's spots may lie over each other.)
+      final step = find.byWidgetPredicate(
+        (w) =>
+            w is Semantics &&
+            (w.properties.label ?? '').contains('next table') &&
+            w.child is GestureDetector,
+      );
+      expect(step, findsOneWidget);
+      void tapStep() =>
+          (tester.widget<Semantics>(step).child! as GestureDetector).onTap!();
+      tapStep();
+      await tester.pump();
+      tapStep();
+      await tester.pump();
+      await _pumpUntil(
+        tester,
+        () => container.read(storyPlayProvider).currentNodeId == '110',
+      );
       await _settle(tester);
-    }
-    expect(_page('110'), findsNothing);
-    expect(find.byKey(const Key('journey_level_tabs')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(seconds: 10));
-  });
+      await tester.pump(const Duration(seconds: 3));
+      expect(container.read(storyPlayProvider).currentNodeId, '110');
+      // The dice tables: its ways are spots in the room too, so it does not
+      // lock. Read as its page, the way back to the map is open.
+      expect(_chooseFirst, findsNothing);
+      final back = find.byKey(const ValueKey('journey_continue'));
+      if (_page('110').evaluate().isNotEmpty) {
+        expect(tester.widget<ButtonStyleButton>(back).onPressed, isNotNull);
+        await tester.tap(back);
+        await _settle(tester);
+      }
+      expect(_page('110'), findsNothing);
+      expect(find.byKey(const Key('journey_level_tabs')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 10));
+    },
+  );
 
-  testWidgets(
-      'a card into the wreck holds the party on its page; a card taken '
+  testWidgets('a card into the wreck holds the party on its page; a card taken '
       'there lifts the lock', (tester) async {
     await _setUp(tester);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
@@ -378,17 +454,28 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior', 'gold': 80})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 80,
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await _settle(tester);
     await tester.tap(find.text('Journey'));
     await _settle(tester);
@@ -411,17 +498,22 @@ void main() {
     // page holds the party.
     expect(_page('965'), findsOneWidget);
     expect(
-        find.descendant(
-            of: _card(0), matching: find.textContaining('Lash yourself')),
-        findsOneWidget);
+      find.descendant(
+        of: _card(0),
+        matching: find.textContaining('Lash yourself'),
+      ),
+      findsOneWidget,
+    );
     _expectLocked(tester);
     // Nor does the top bar offer the world map (v1.697).
     expect(_worldMap, findsNothing);
 
     // A card taken: the story moves on, the lock lifts.
     await _take(tester, 0);
-    await _pumpUntil(tester,
-        () => container.read(storyPlayProvider).currentNodeId == '1100');
+    await _pumpUntil(
+      tester,
+      () => container.read(storyPlayProvider).currentNodeId == '1100',
+    );
     await _settle(tester);
     await tester.pump(const Duration(seconds: 3));
     expect(container.read(storyPlayProvider).currentNodeId, '1100');
@@ -435,24 +527,31 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
   });
 
-  testWidgets('a save on a lockable scene reopens on its locked page',
-      (tester) async {
+  testWidgets('a save on a lockable scene reopens on its locked page', (
+    tester,
+  ) async {
     await _setUp(tester);
     SharedPreferences.setMockInitialValues({
       'tutorial_enabled': false,
-      'player_session': json
-          .encode({'raceId': 'human', 'professionId': 'warrior', 'gold': 80}),
+      'player_session': json.encode({
+        'raceId': 'human',
+        'professionId': 'warrior',
+        'gold': 80,
+      }),
       'autosave_story_node': '965',
       'autosave_story_history': json.encode(['0', '100', '250', '960']),
       'autosave_story_visited': json.encode(['0', '100', '250', '960', '965']),
     });
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester, rounds: 6);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     await tester.tap(find.byKey(const Key('menu_continue')));
     await _pumpUntil(tester, () => _page('965').evaluate().isNotEmpty);
     await _settle(tester);

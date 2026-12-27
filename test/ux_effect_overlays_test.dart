@@ -16,8 +16,11 @@ void main() {
     expect(effectOverlayStrip(EffectWordKind.shocked), 'fx_element_shock');
     expect(effectOverlayStrip(EffectWordKind.frozen), 'fx_element_frost');
     for (final k in EffectWordKind.values) {
-      if ({EffectWordKind.burn, EffectWordKind.shocked, EffectWordKind.frozen}
-          .contains(k)) {
+      if ({
+        EffectWordKind.burn,
+        EffectWordKind.shocked,
+        EffectWordKind.frozen,
+      }.contains(k)) {
         continue;
       }
       expect(effectOverlayStrip(k), isNull, reason: k.name);
@@ -39,8 +42,11 @@ void main() {
         final codec = await ui.instantiateImageCodec(bytes);
         return (await codec.getNextFrame()).image;
       });
-      expect(image!.width, effectOverlayFrames * effectOverlayFrameW,
-          reason: name);
+      expect(
+        image!.width,
+        effectOverlayFrames * effectOverlayFrameW,
+        reason: name,
+      );
       expect(image.height, effectOverlayFrameH, reason: name);
     }
   });

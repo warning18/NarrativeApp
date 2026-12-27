@@ -9,6 +9,7 @@ import 'package:narrative_data_app/data/tower/tower_hero.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -18,9 +19,13 @@ void main() {
   TowerRun load(Map<String, dynamic> json) {
     final run = TowerRun.fromJson(json);
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
-    expect(jsonEncode(again.toJson()), jsonEncode(run.toJson()),
-        reason: 'a loaded save saves as it loads');
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
+    expect(
+      jsonEncode(again.toJson()),
+      jsonEncode(run.toJson()),
+      reason: 'a loaded save saves as it loads',
+    );
     return run;
   }
 
@@ -88,7 +93,9 @@ void main() {
     expect(run.taken.containsKey(4), isFalse);
     // A clan's die: a die card.
     expect(
-        run.taken[3], const TowerReward(TowerRewardKind.die, id: 'flame_die'));
+      run.taken[3],
+      const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+    );
     // The waiting offer keeps the cards still dealt.
     expect(run.offer.map((r) => r.kind), [TowerRewardKind.skill]);
     expect(run.health, 30);
@@ -97,7 +104,8 @@ void main() {
   test('a save of now loads as it is', () {
     final run = playTowerRun(seed: 5, data: data);
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(jsonEncode(again.toJson()), jsonEncode(run.toJson()));
   });
 }

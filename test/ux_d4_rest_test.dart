@@ -20,8 +20,12 @@ void main() {
     Vec3 outward(int i) {
       final c = s.centre(i);
       final f = s.faces[i];
-      var n = vnorm(vcross(vsub(s.verts[f[1]], s.verts[f[0]]),
-          vsub(s.verts[f[2]], s.verts[f[0]])));
+      var n = vnorm(
+        vcross(
+          vsub(s.verts[f[1]], s.verts[f[0]]),
+          vsub(s.verts[f[2]], s.verts[f[0]]),
+        ),
+      );
       if (vdot(n, c) < 0) n = [-n[0], -n[1], -n[2]];
       return n;
     }
@@ -31,23 +35,42 @@ void main() {
     final n0 = outward(0);
     final u = vnorm(vsub(s.verts[s.faces[0][0]], c0));
     final v = vcross(u, n0);
-    final rest = Matrix4(u[0], v[0], -n0[0], 0, u[1], v[1], -n0[1], 0, u[2],
-        v[2], -n0[2], 0, 0, 0, 0, 1);
+    final rest = Matrix4(
+      u[0],
+      v[0],
+      -n0[0],
+      0,
+      u[1],
+      v[1],
+      -n0[1],
+      0,
+      u[2],
+      v[2],
+      -n0[2],
+      0,
+      0,
+      0,
+      0,
+      1,
+    );
     final model = Matrix4.identity()
       ..rotateX(pose.tilt)
       ..rotateZ(pose.roll)
       ..multiply(rest);
     final m = model.storage;
     Vec3 turned(Vec3 p) => [
-          m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
-          m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
-          m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
-        ];
+      m[0] * p[0] + m[4] * p[1] + m[8] * p[2],
+      m[1] * p[0] + m[5] * p[1] + m[9] * p[2],
+      m[2] * p[0] + m[6] * p[1] + m[10] * p[2],
+    ];
 
     final normals = [for (var i = 0; i < 4; i++) turned(outward(i))];
     // Screen y points down: the resting face's normal is (0, 1, 0).
-    expect(normals.where((n) => n[1] > 0.999), hasLength(1),
-        reason: 'one face lies flat on the table');
+    expect(
+      normals.where((n) => n[1] > 0.999),
+      hasLength(1),
+      reason: 'one face lies flat on the table',
+    );
     // The landed face leans back by 19.47 degrees, toward the viewer's side.
     expect(normals[0][2], closeTo(-math.sqrt(8) / 3, 1e-6));
     expect(normals[0][1], closeTo(-1 / 3, 1e-6));

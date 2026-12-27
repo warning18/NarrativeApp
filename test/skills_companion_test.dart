@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/models/ally_state.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/skills/skills_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -19,22 +20,30 @@ void main() {
     usePhone(tester, const Size(420, 1200));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: SkillsScreen(allyId: 'sable')),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SkillsScreen(allyId: 'sable')),
+      ),
+    );
     await settleApp(tester);
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'recruitedAllies': [
-            const AllyState(
-                    companionId: 'sable', currentHealth: 50, skillPoints: 1)
-                .toJson(),
-          ],
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'recruitedAllies': [
+                const AllyState(
+                  companionId: 'sable',
+                  currentHealth: 50,
+                  skillPoints: 1,
+                ).toJson(),
+              ],
+            }),
+          ),
+    );
     await settleApp(tester);
     // No tabs, no essence: their points and their class's skills.
     expect(find.byKey(const Key('skills_tab_tree')), findsNothing);

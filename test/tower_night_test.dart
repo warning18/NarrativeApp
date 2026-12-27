@@ -12,52 +12,72 @@ import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/ink_panel.dart';
 
 Widget _app(Widget child) => ProviderScope(
-      child: MaterialApp(
-        theme: buildAppTheme(const ColorScheme.light()),
-        home: Scaffold(body: child),
-      ),
-    );
+  child: MaterialApp(
+    theme: buildAppTheme(const ColorScheme.light()),
+    home: Scaffold(body: child),
+  ),
+);
 
 void main() {
   testWidgets(
-      'TowerNight puts its body in the dark scheme and the bevel panels',
-      (tester) async {
-    late Brightness seen;
-    late bool bevel;
-    await tester.pumpWidget(_app(TowerNight(
-      child: Builder(builder: (context) {
-        seen = Theme.of(context).brightness;
-        bevel = TowerPanelStyle.of(context);
-        return const InkPanel(child: Text('in the tower'));
-      }),
-    )));
-    expect(seen, Brightness.dark);
-    expect(bevel, isTrue);
-    // The panel is drawn with the Tower's painter.
-    expect(
+    'TowerNight puts its body in the dark scheme and the bevel panels',
+    (tester) async {
+      late Brightness seen;
+      late bool bevel;
+      await tester.pumpWidget(
+        _app(
+          TowerNight(
+            child: Builder(
+              builder: (context) {
+                seen = Theme.of(context).brightness;
+                bevel = TowerPanelStyle.of(context);
+                return const InkPanel(child: Text('in the tower'));
+              },
+            ),
+          ),
+        ),
+      );
+      expect(seen, Brightness.dark);
+      expect(bevel, isTrue);
+      // The panel is drawn with the Tower's painter.
+      expect(
         find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.foregroundPainter is InkPanelPainter),
-        findsOneWidget);
-  });
+          (w) => w is CustomPaint && w.foregroundPainter is InkPanelPainter,
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
-  testWidgets('outside the Tower the panel and the theme are as before',
-      (tester) async {
+  testWidgets('outside the Tower the panel and the theme are as before', (
+    tester,
+  ) async {
     late Brightness seen;
-    await tester.pumpWidget(_app(Builder(builder: (context) {
-      seen = Theme.of(context).brightness;
-      return const InkPanel(child: Text('elsewhere'));
-    })));
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) {
+            seen = Theme.of(context).brightness;
+            return const InkPanel(child: Text('elsewhere'));
+          },
+        ),
+      ),
+    );
     expect(seen, Brightness.light);
     expect(
-        find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.foregroundPainter is InkPanelPainter),
-        findsNothing);
+      find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.foregroundPainter is InkPanelPainter,
+      ),
+      findsNothing,
+    );
   });
 
-  testWidgets('the ladder marks the floor stood on and draws 30 windows',
-      (tester) async {
+  testWidgets('the ladder marks the floor stood on and draws 30 windows', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-        _app(const SizedBox(height: 600, child: TowerLadder(floor: 12))));
+      _app(const SizedBox(height: 600, child: TowerLadder(floor: 12))),
+    );
     expect(find.byKey(const Key('tower_ladder')), findsOneWidget);
     expect(find.byKey(const Key('tower_ladder_here')), findsOneWidget);
     expect(find.text('12'), findsOneWidget);

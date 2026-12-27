@@ -19,6 +19,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -27,13 +28,20 @@ import 'support/tower_data.dart';
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
-  final start =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
-  final gifts = start.copyWith(status: TowerStatus.choosing, offer: const [
-    TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
-    TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
-    TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
-  ]);
+  final start = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
+  final gifts = start.copyWith(
+    status: TowerStatus.choosing,
+    offer: const [
+      TowerReward(TowerRewardKind.skill, id: 'second_wind', clan: 'mire'),
+      TowerReward(TowerRewardKind.skill, id: 'shadow_step', clan: 'dominion'),
+      TowerReward(TowerRewardKind.skill, id: 'void_blast', clan: 'penitents'),
+    ],
+  );
 
   for (final mode in ['swipe', 'tap']) {
     testWidgets('clan offer, $mode', skip: shots == null, (tester) async {
@@ -51,19 +59,22 @@ void main() {
           .read(appLanguageProvider.notifier)
           .setLanguage(AppLanguage.en);
       final key = GlobalKey();
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: RepaintBoundary(
-          key: key,
-          child: MaterialApp(
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: RepaintBoundary(
+            key: key,
+            child: MaterialApp(
               key: UniqueKey(),
               debugShowCheckedModeBanner: false,
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerFloorScreen()),
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerFloorScreen(),
+            ),
+          ),
         ),
-      ));
+      );
       Future<void> settle([int n = 8]) =>
           settleRounds(tester, rounds: n, realMs: 80);
 
@@ -116,7 +127,8 @@ void main() {
       } else {
         // Swipe up the middle card.
         final g = await tester.startGesture(
-            tester.getCenter(find.byKey(const Key('tower_card_1'))));
+          tester.getCenter(find.byKey(const Key('tower_card_1'))),
+        );
         for (var i = 0; i < 14; i++) {
           await g.moveBy(const Offset(0, -16));
           await tester.pump(const Duration(milliseconds: 30));

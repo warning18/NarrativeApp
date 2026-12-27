@@ -33,11 +33,14 @@ void main() {
     fightWaitsForBeats = false;
   });
 
-  testWidgets('the fight waits on its words, and lets go when it leaves',
-      (tester) async {
+  testWidgets('the fight waits on its words, and lets go when it leaves', (
+    tester,
+  ) async {
     final rig = Rig152(tester, '/tmp/ux_beats', AppLanguage.en);
-    await rig.boot(runPrefs152(climb152(1, events: 0).copyWith(floor: 4)),
-        size: const Size(412, 892));
+    await rig.boot(
+      runPrefs152(climb152(1, events: 0).copyWith(floor: 4)),
+      size: const Size(412, 892),
+    );
     await rig.openTower();
     for (var i = 0; i < 100; i++) {
       if (find.byType(FightScreen).evaluate().isNotEmpty) break;
@@ -49,19 +52,23 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 100));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
     }
     expect(find.byType(FightScreen), findsOneWidget);
-    for (var i = 0;
-        i < 80 &&
-            FigureAnchors.figures.where(FigureAnchors.hasSprite).length < 2;
-        i++) {
+    for (
+      var i = 0;
+      i < 80 && FigureAnchors.figures.where(FigureAnchors.hasSprite).length < 2;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(FightScreen)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FightScreen)),
+    );
     final events = container.read(fightEventsProvider);
     expect(events.beatsIdle, isNotNull, reason: 'the fight set its hook');
 
@@ -72,12 +79,15 @@ void main() {
     expect(idle, isTrue);
 
     // A Burn set shows its word; the fight waits for it.
-    events.status(const FightStatusEvent(
+    events.status(
+      const FightStatusEvent(
         target: FightTarget(FightSide.foe, 0, 'enemy_0'),
         kind: FightStatusKind.burned,
         power: 2,
         turns: 2,
-        round: 1));
+        round: 1,
+      ),
+    );
     idle = false;
     unawaited(events.idle().then((_) => idle = true));
     await tester.pump();

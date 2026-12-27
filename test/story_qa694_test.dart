@@ -20,29 +20,37 @@ import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('a story fight against a missing enemy is no free win',
-      (tester) async {
+  testWidgets('a story fight against a missing enemy is no free win', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await loadApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'characterName': 'Maren',
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'gold': 10,
-          'maxHealth': 200,
-          'currentHealth': 200,
-          'flags': ['camp_founded'],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'characterName': 'Maren',
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'gold': 10,
+              'maxHealth': 200,
+              'currentHealth': 200,
+              'flags': ['camp_founded'],
+            }),
+          ),
+    );
     final story = container.read(storyDataProvider).value!;
     container.read(storyPlayProvider.notifier).jumpTo('6002_camp');
     await settle(tester);
@@ -51,11 +59,12 @@ void main() {
     final from = container.read(storyPlayProvider).currentNodeId;
     final elsewhere = story.nodeFor('6010_thread')!.id;
     final choice = StoryChoice(
-        text: 'Fight the nobody',
-        nextId: elsewhere,
-        goldMod: 50,
-        flagsToAdd: const ['qa694_won'],
-        triggerEnemyId: 'qa694_no_such_enemy');
+      text: 'Fight the nobody',
+      nextId: elsewhere,
+      goldMod: 50,
+      flagsToAdd: const ['qa694_won'],
+      triggerEnemyId: 'qa694_no_such_enemy',
+    );
     final camp = tester.element(find.byType(CampScreen));
     final taking = takeStoryChoice(camp, camp as WidgetRef, choice);
     await settle(tester);

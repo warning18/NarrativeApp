@@ -19,8 +19,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Begin reveals every round, then Continue pops a bool result',
-      (WidgetTester tester) async {
+  testWidgets('Begin reveals every round, then Continue pops a bool result', (
+    WidgetTester tester,
+  ) async {
     bool? popped;
     await tester.pumpWidget(
       ProviderScope(
@@ -87,57 +88,58 @@ void main() {
   });
 
   testWidgets(
-      'a seeded random settles the challenge the way the pure rule does',
-      (WidgetTester tester) async {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    bool? popped;
-    await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => ElevatedButton(
-              onPressed: () async {
-                popped = await Navigator.of(context).push<bool>(
-                  MaterialPageRoute(
-                    builder: (_) => SkillChallengeScreen(
-                      promptText: 'Play to win',
-                      ability: 'luck',
-                      dc: 12,
-                      successesNeeded: 3,
-                      maxFailures: 2,
-                      random: Random(5),
+    'a seeded random settles the challenge the way the pure rule does',
+    (WidgetTester tester) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      bool? popped;
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () async {
+                  popped = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => SkillChallengeScreen(
+                        promptText: 'Play to win',
+                        ability: 'luck',
+                        dc: 12,
+                        successesNeeded: 3,
+                        maxFailures: 2,
+                        random: Random(5),
+                      ),
                     ),
-                  ),
-                );
-              },
-              child: const Text('open'),
+                  );
+                },
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    final expected = resolveSkillChallenge(
-      ability: 'luck',
-      dc: 12,
-      successesNeeded: 3,
-      maxFailures: 2,
-      session: container.read(playerSessionProvider),
-      random: Random(5),
-    ).success;
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      final expected = resolveSkillChallenge(
+        ability: 'luck',
+        dc: 12,
+        successesNeeded: 3,
+        maxFailures: 2,
+        session: container.read(playerSessionProvider),
+        random: Random(5),
+      ).success;
 
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Begin'));
-    for (var i = 0; i < 24; i++) {
-      await tester.pump(const Duration(milliseconds: 400));
-    }
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Begin'));
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
 
-    expect(popped, expected);
-  });
+      expect(popped, expected);
+    },
+  );
 }

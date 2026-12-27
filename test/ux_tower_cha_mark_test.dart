@@ -33,13 +33,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun run(int seed, int floor) => TowerRun(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'warrior',
-        floor: floor,
-        health: 40,
-        events: towerPeacefulEvents,
-      );
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    floor: floor,
+    health: 40,
+    events: towerPeacefulEvents,
+  );
 
   /// A seed and floor holding a parley whose talk is rolled with [ability].
   (int, int)? parleyWith(String ability) {
@@ -56,8 +56,9 @@ void main() {
   }
 
   // One test for every case (a second one in a file leaks state).
-  testWidgets('the parley card names the stat its talk is rolled with',
-      (tester) async {
+  testWidgets('the parley card names the stat its talk is rolled with', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final key = GlobalKey();
@@ -77,62 +78,80 @@ void main() {
           'tutorial_enabled': false,
         });
         usePhone(tester, Size(width, 1000));
-        final container = ProviderContainer(overrides: [
-          towerDataProvider.overrideWith((ref) async => data),
-        ]);
+        final container = ProviderContainer(
+          overrides: [towerDataProvider.overrideWith((ref) async => data)],
+        );
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
         await tester.pumpWidget(const SizedBox());
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-              key: key, child: const MaterialApp(home: TowerFloorScreen())),
-        ));
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: const MaterialApp(home: TowerFloorScreen()),
+            ),
+          ),
+        );
         for (var i = 0; i < 30; i++) {
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 20)));
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
           await tester.pump(const Duration(milliseconds: 100));
         }
         await dismissPopins(tester);
         final why = '${lang.name} $ability';
         final mark = find.byKey(const Key('tower_parley_ability_mark'));
         expect(mark, findsOneWidget, reason: why);
-        expect(find.descendant(of: mark, matching: find.text(abbrev)),
-            findsOneWidget,
-            reason: '$why: the plate reads $abbrev');
+        expect(
+          find.descendant(of: mark, matching: find.text(abbrev)),
+          findsOneWidget,
+          reason: '$why: the plate reads $abbrev',
+        );
         // It sits by the odds, not over them.
         expect(
-            tester.getRect(find.byKey(const Key('tower_parley_chance'))).right,
-            lessThanOrEqualTo(tester.getRect(mark).left),
-            reason: '$why: the plate is to the right of the percentage');
+          tester.getRect(find.byKey(const Key('tower_parley_chance'))).right,
+          lessThanOrEqualTo(tester.getRect(mark).left),
+          reason: '$why: the plate is to the right of the percentage',
+        );
         // A tap says it.
         await tester.tap(mark);
         await tester.pump(const Duration(milliseconds: 300));
         expect(
-            find.byKey(const Key('tower_parley_ability_tip')), findsOneWidget,
-            reason: '$why: the sentence');
+          find.byKey(const Key('tower_parley_ability_tip')),
+          findsOneWidget,
+          reason: '$why: the sentence',
+        );
         expect(
-            find.textContaining(lang == AppLanguage.en
+          find.textContaining(
+            lang == AppLanguage.en
                 ? 'counts in this roll'
-                : 'compte dans ce jet'),
-            findsWidgets,
-            reason: '$why: the sentence is in the player\'s language');
+                : 'compte dans ce jet',
+          ),
+          findsWidgets,
+          reason: '$why: the sentence is in the player\'s language',
+        );
         // A second tap puts it away.
         await tester.tap(mark);
         await tester.pump();
-        expect(find.byKey(const Key('tower_parley_ability_tip')), findsNothing,
-            reason: '$why: the sentence goes on a second tap');
+        expect(
+          find.byKey(const Key('tower_parley_ability_tip')),
+          findsNothing,
+          reason: '$why: the sentence goes on a second tap',
+        );
         await tester.tap(mark);
         await tester.pump();
 
         if (shots != null && ability == 'charisma') {
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$shots/cha-parley-${lang.name}-${width.toInt()}.png')
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });

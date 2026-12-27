@@ -35,7 +35,8 @@ import 'spell_list.dart';
 /// The number on the hero's Watchfire icon (0 if the icon is not drawn).
 int? _fire() {
   final icon = find.byWidgetPredicate(
-      (w) => w.key is Key && '${w.key}'.contains('fight_effect_watchfire_'));
+    (w) => w.key is Key && '${w.key}'.contains('fight_effect_watchfire_'),
+  );
   if (icon.evaluate().isEmpty) return null;
   final texts = find.descendant(of: icon.first, matching: find.byType(Text));
   for (final e in texts.evaluate()) {
@@ -48,18 +49,21 @@ int? _fire() {
 /// The HP the log says the hero recovered, line by line (the casts).
 List<int> _recovered() {
   final out = <int>[];
-  for (final e in find
-      .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
-      .evaluate()) {
-    final m =
-        RegExp(r'recovers? (\d+) HP').firstMatch((e.widget as Text).data ?? '');
+  for (final e
+      in find
+          .descendant(of: find.byType(BottomSheet), matching: find.byType(Text))
+          .evaluate()) {
+    final m = RegExp(r'recovers? (\d+) HP')
+        .firstMatch((e.widget as Text).data ?? '');
     if (m != null) out.add(int.parse(m.group(1)!));
   }
   return out;
 }
 
-Future<void> playClericCasts(WidgetTester tester,
-    {required bool detached}) async {
+Future<void> playClericCasts(
+  WidgetTester tester, {
+  required bool detached,
+}) async {
   mockTts();
   SharedPreferences.setMockInitialValues({
     'combat_dice_speed': 'quad',
@@ -75,12 +79,16 @@ Future<void> playClericCasts(WidgetTester tester,
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   final session = PlayerSession.fromJson({
     'raceId': 'human',
     'professionId': 'cleric',
@@ -92,8 +100,9 @@ Future<void> playClericCasts(WidgetTester tester,
     'mana': 10,
     'knownSpellIds': ['spell_mending_light'],
   });
-  await tester.runAsync(() =>
-      container.read(playerSessionProvider.notifier).loadSession(session));
+  await tester.runAsync(
+    () => container.read(playerSessionProvider.notifier).loadSession(session),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -103,20 +112,28 @@ Future<void> playClericCasts(WidgetTester tester,
     enemyId: 'slum_thug',
     enemy: thug,
     modifiers: const EncounterModifiers(
-        forcedCondition: BattlefieldCondition.highGround,
-        forcedGoal: FightGoal.slay),
+      forcedCondition: BattlefieldCondition.highGround,
+      forcedGoal: FightGoal.slay,
+    ),
   );
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           // The Tower's fight runs under a detached session of the hero
           // (TowerFightSession.wrap does just this).
           builder: (_) => detached
-              ? ProviderScope(overrides: [
-                  playerSessionProvider.overrideWith(
-                      (ref) => PlayerSessionNotifier.detached(session)),
-                ], child: fight)
-              : fight));
+              ? ProviderScope(
+                  overrides: [
+                    playerSessionProvider.overrideWith(
+                      (ref) => PlayerSessionNotifier.detached(session),
+                    ),
+                  ],
+                  child: fight,
+                )
+              : fight,
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -127,10 +144,14 @@ Future<void> playClericCasts(WidgetTester tester,
     await tapSpell(tester, 'spell_mending_light');
     await settle(tester);
     final now = _fire() ?? 0;
-    expect(now, greaterThan(before),
-        reason: 'the hero is at full health: cast $cast of Mending Light '
-            'heals past full and must build the Watchfire, whose icon '
-            'shows $now after it, $before before');
+    expect(
+      now,
+      greaterThan(before),
+      reason:
+          'the hero is at full health: cast $cast of Mending Light '
+          'heals past full and must build the Watchfire, whose icon '
+          'shows $now after it, $before before',
+    );
     before = now;
   }
   // The icon shows all that was healed past full (400 max health: far

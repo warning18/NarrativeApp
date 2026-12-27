@@ -45,11 +45,13 @@ void main() {
       expect(choice.triggersCombat, isFalse);
     });
 
-    test(
-        'an empty triggerEnemyId string falls through to empty, not a '
+    test('an empty triggerEnemyId string falls through to empty, not a '
         'single blank entry', () {
-      const choice =
-          StoryChoice(text: 'Move on', nextId: 'n1', triggerEnemyId: '');
+      const choice = StoryChoice(
+        text: 'Move on',
+        nextId: 'n1',
+        triggerEnemyId: '',
+      );
       expect(choice.allTriggerEnemyIds, isEmpty);
       expect(choice.triggersCombat, isFalse);
     });
@@ -115,9 +117,13 @@ void main() {
       expect(plain.launchesZone, isFalse);
       expect(plain.toJson().containsKey('launchZoneId'), isFalse);
       expect(
-          const StoryChoice(text: 'Go', nextId: '1', launchZoneId: '')
-              .launchesZone,
-          isFalse);
+        const StoryChoice(
+          text: 'Go',
+          nextId: '1',
+          launchZoneId: '',
+        ).launchesZone,
+        isFalse,
+      );
     });
   });
 
@@ -129,7 +135,7 @@ void main() {
         'alignment_epilogues': {
           'Good': {
             'en': 'You stopped for people.',
-            'fr': 'Vous vous arrêtiez.'
+            'fr': 'Vous vous arrêtiez.',
           },
           'Evil': {'en': 'The gallows went up fast.'},
           'Broken': {'fr': 'no english'},
@@ -144,8 +150,10 @@ void main() {
       final epilogues = json['alignment_epilogues'] as Map;
       expect((epilogues['Good'] as Map)['fr'], 'Vous vous arrêtiez.');
       expect((epilogues['Evil'] as Map).containsKey('fr'), isFalse);
-      expect(StoryNode.fromJson('x', {'description': 'y'}).toJson(),
-          isNot(contains('alignment_epilogues')));
+      expect(
+        StoryNode.fromJson('x', {'description': 'y'}).toJson(),
+        isNot(contains('alignment_epilogues')),
+      );
     });
   });
 }

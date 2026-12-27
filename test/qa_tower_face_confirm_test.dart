@@ -37,18 +37,25 @@ Future<void> _boot(WidgetTester tester, int fightSeed) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
-  final run =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: 5, events: 0, crest: 0);
+  final run = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  ).copyWith(floor: 5, events: 0, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
     'tutorial_enabled': false,
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
-    overrides: [fightRandomProvider.overrideWithValue(() => Random(fightSeed))],
-    child: const MyApp(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+      ],
+      child: const MyApp(),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -63,7 +70,8 @@ Future<void> _boot(WidgetTester tester, int fightSeed) async {
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -75,21 +83,25 @@ Future<void> _tapRoll(WidgetTester tester) async {
   bool enabled() => FightPageDriver.of(tester).canRoll;
   for (var i = 0; i < 100 && !enabled(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
   expect(enabled(), isTrue, reason: 'Roll never became enabled');
   await FightPageDriver.of(tester).roll();
   for (var i = 0; i < 40; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-final _tiles = find.byWidgetPredicate((w) =>
-    w.key is ValueKey &&
-    '${(w.key as ValueKey).value}'.startsWith('die_tile_'));
+final _tiles = find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey &&
+      '${(w.key as ValueKey).value}'.startsWith('die_tile_'),
+);
 bool _confirm(WidgetTester tester) => FightPageDriver.of(tester).canConfirm;
 
 void main() {
@@ -106,8 +118,10 @@ void main() {
         await _tapRoll(tester);
         final noDie = _tiles.evaluate().isEmpty;
         // ignore: avoid_print
-        print('PROBE seed $s tiles ${_tiles.evaluate().length} '
-            'confirm ${_confirm(tester)}');
+        print(
+          'PROBE seed $s tiles ${_tiles.evaluate().length} '
+          'confirm ${_confirm(tester)}',
+        );
         if (noDie && _confirm(tester)) hits.add(s);
         await tester.pumpWidget(const SizedBox());
       }
@@ -119,37 +133,44 @@ void main() {
 
   for (final seed in _faceSeeds) {
     testWidgets(
-        'the Tower Face lands (seed $seed): Confirm stays, the round goes on',
-        (tester) async {
-      await _boot(tester, seed);
-      await _tapRoll(tester);
-      // v2.10.439: the Tower Face no longer keeps itself (carver_bastion.dart;
-      // QA's play of 2.10.411, about one round in five ended on it). It
-      // lands as a die tile the player may still reroll; until 2.10.438 it
-      // locked as it landed and these seeds left no tile:
-      //   expect(_tiles, findsNothing, reason: '... in the kept strip');
-      // A face that keeps itself is story's Steady now, proven by
-      // steady_keeps_itself_test.
-      expect(_tiles, findsWidgets,
-          reason: 'seed $seed lands the Tower Face, which no longer locks');
-      expect(_confirm(tester), isTrue, reason: 'Confirm is offered');
-      await FightPageDriver.of(tester).confirm();
-      for (var i = 0; i < 40; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(tester.takeException(), isNull);
-      // The round went on: Roll is back (or the fight is won), no stuck board.
-      expect(
+      'the Tower Face lands (seed $seed): Confirm stays, the round goes on',
+      (tester) async {
+        await _boot(tester, seed);
+        await _tapRoll(tester);
+        // v2.10.439: the Tower Face no longer keeps itself (carver_bastion.dart;
+        // QA's play of 2.10.411, about one round in five ended on it). It
+        // lands as a die tile the player may still reroll; until 2.10.438 it
+        // locked as it landed and these seeds left no tile:
+        //   expect(_tiles, findsNothing, reason: '... in the kept strip');
+        // A face that keeps itself is story's Steady now, proven by
+        // steady_keeps_itself_test.
+        expect(
+          _tiles,
+          findsWidgets,
+          reason: 'seed $seed lands the Tower Face, which no longer locks',
+        );
+        expect(_confirm(tester), isTrue, reason: 'Confirm is offered');
+        await FightPageDriver.of(tester).confirm();
+        for (var i = 0; i < 40; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(tester.takeException(), isNull);
+        // The round went on: Roll is back (or the fight is won), no stuck board.
+        expect(
           await FightPageDriver.wait(
-              tester,
-              (page) =>
-                  page.canRoll ||
-                  find.textContaining('Victory').evaluate().isNotEmpty ||
-                  find.byType(FightScreen).evaluate().isEmpty),
+            tester,
+            (page) =>
+                page.canRoll ||
+                find.textContaining('Victory').evaluate().isNotEmpty ||
+                find.byType(FightScreen).evaluate().isEmpty,
+          ),
           isTrue,
-          reason: 'after Confirm the next round never opened');
-    });
+          reason: 'after Confirm the next round never opened',
+        );
+      },
+    );
   }
 }

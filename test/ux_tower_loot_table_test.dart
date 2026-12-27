@@ -13,6 +13,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_styled_card.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -20,12 +21,13 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      rules: 2,
-      events: 0);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: 2,
+    events: 0,
+  );
 
   Future<void> open(WidgetTester tester, TowerRun run) async {
     mockTts();
@@ -36,27 +38,32 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     await tester.pumpWidget(
-        const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+    );
     for (var i = 0; i < 30; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
-  testWidgets('a loot table: Not now stays, and a pick waits for Confirm',
-      (tester) async {
+  testWidgets('a loot table: Not now stays, and a pick waits for Confirm', (
+    tester,
+  ) async {
     await open(
-        tester,
-        start.copyWith(
-            status: TowerStatus.choosing,
-            table: TowerTableKind.loot,
-            floor: 6,
-            offer: const [
-              TowerReward(TowerRewardKind.gear, id: 'armor_leather'),
-              TowerReward(TowerRewardKind.bundle, id: 'p2a1'),
-              TowerReward(TowerRewardKind.purse, amount: 2),
-            ]));
+      tester,
+      start.copyWith(
+        status: TowerStatus.choosing,
+        table: TowerTableKind.loot,
+        floor: 6,
+        offer: const [
+          TowerReward(TowerRewardKind.gear, id: 'armor_leather'),
+          TowerReward(TowerRewardKind.bundle, id: 'p2a1'),
+          TowerReward(TowerRewardKind.purse, amount: 2),
+        ],
+      ),
+    );
     expect(find.byType(TowerStyledCard), findsNWidgets(3));
     expect(find.byKey(const Key('tower_refuse')), findsOneWidget);
     expect(find.byKey(const Key('level_up_ribbon')), findsNothing);
@@ -65,7 +72,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_take')));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     // The pick waits for Confirm: the sheet shows, nothing is taken yet.
@@ -86,7 +94,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_confirm')));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     saved = (await TowerSave.open()).loadRun()!;

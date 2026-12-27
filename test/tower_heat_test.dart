@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 
@@ -27,37 +28,49 @@ void main() {
       towerFloorsFor(seed, data.enemies, events: towerEventsLive, heat: heat);
   TowerRun start(int seed, int heat, {String profession = 'rogue'}) =>
       towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: profession,
-          heat: heat,
-          data: data,
-          events: 0,
-          rules: 1);
-  TowerRun won(TowerRun run, {int? healthLeft}) => towerAfterFight(run, data,
-      won: true, healthLeft: healthLeft ?? run.health);
+        seed: seed,
+        raceId: 'human',
+        professionId: profession,
+        heat: heat,
+        data: data,
+        events: 0,
+        rules: 1,
+      );
+  TowerRun won(TowerRun run, {int? healthLeft}) => towerAfterFight(
+    run,
+    data,
+    won: true,
+    healthLeft: healthLeft ?? run.health,
+  );
   TowerReward gift(String clan) =>
       TowerReward(TowerRewardKind.skill, id: 'x', clan: clan);
   bool isPeak(int floor) => towerBudgetOf(floor).kind != TowerFloorKind.fight;
   const seeds = 40;
 
   test('the five levels: Embers, Smoke, Flame, Pyre, Ash', () {
-    expect([for (final l in towerHeatLevels) l.id],
-        ['embers', 'smoke', 'flame', 'pyre', 'ash']);
+    expect(
+      [for (final l in towerHeatLevels) l.id],
+      ['embers', 'smoke', 'flame', 'pyre', 'ash'],
+    );
     expect([for (final l in towerHeatLevels) l.heat], [1, 2, 3, 4, 5]);
     expect(towerHeatLevelOf(0), isNull);
     expect(towerHeatLevelOf(3)!.nameKey, 'tower_heat_flame');
     expect(towerHeatLevelOf(5)!.lineKey, 'tower_heat_ash_line');
-    expect([for (final l in towerHeatCursesOf(3)) l.id],
-        ['embers', 'smoke', 'flame']);
+    expect(
+      [for (final l in towerHeatCursesOf(3)) l.id],
+      ['embers', 'smoke', 'flame'],
+    );
     expect(towerHeatCursesOf(0), isEmpty);
   });
 
   group('Heat 0 is the climb as it was', () {
     test('the same floors as a run with no heat', () {
       for (var seed = 1; seed <= seeds; seed++) {
-        final plain =
-            towerFloorsFor(seed, data.enemies, events: towerEventsLive);
+        final plain = towerFloorsFor(
+          seed,
+          data.enemies,
+          events: towerEventsLive,
+        );
         final zero = floors(seed, 0);
         for (var i = 0; i < towerTop; i++) {
           expect(zero[i].extra, plain[i].extra);
@@ -71,8 +84,13 @@ void main() {
     test('the bot plays the same run, and saves it the same', () {
       for (var seed = 1; seed <= 3; seed++) {
         final plain = playTowerRun(seed: seed, data: data, events: 2, rules: 1);
-        final zero =
-            playTowerRun(seed: seed, data: data, events: 2, heat: 0, rules: 1);
+        final zero = playTowerRun(
+          seed: seed,
+          data: data,
+          events: 2,
+          heat: 0,
+          rules: 1,
+        );
         expect(jsonEncode(zero.toJson()), jsonEncode(plain.toJson()));
         expect(plain.toJson().containsKey('heat'), isFalse);
       }
@@ -110,16 +128,18 @@ void main() {
         final one = floors(seed, 1), two = floors(seed, 2);
         for (var i = 0; i < towerTop; i++) {
           final floor = i + 1;
-          expect(two[i].affixes.length,
-              one[i].affixes.length + (isPeak(floor) ? 1 : 0),
-              reason: 'seed $seed floor $floor');
+          expect(
+            two[i].affixes.length,
+            one[i].affixes.length + (isPeak(floor) ? 1 : 0),
+            reason: 'seed $seed floor $floor',
+          );
           // The affixes the floor had are kept, the new one added after.
           expect(two[i].affixes.take(one[i].affixes.length), one[i].affixes);
           expect(two[i].affixes.toSet(), hasLength(two[i].affixes.length));
         }
         // Wardens 5, 15, 25 and bosses 10, 20, 30.
         expect([
-          for (final f in [5, 10, 15, 20, 25, 30]) two[f - 1].affixes
+          for (final f in [5, 10, 15, 20, 25, 30]) two[f - 1].affixes,
         ], everyElement(isNotEmpty));
       }
     });
@@ -168,13 +188,17 @@ void main() {
       bool boon(TowerRun run) =>
           run.offer.isNotEmpty &&
           run.offer.every((r) => r.clan.isEmpty) &&
-          run.offer.any((r) =>
-              r.kind == TowerRewardKind.die || r.kind == TowerRewardKind.spell);
+          run.offer.any(
+            (r) =>
+                r.kind == TowerRewardKind.die ||
+                r.kind == TowerRewardKind.spell,
+          );
       for (var seed = 1; seed <= 10; seed++) {
         for (final floor in [13, 23]) {
-          final run = start(seed, 3).copyWith(floor: floor, taken: {
-            1: const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
-          });
+          final run = start(seed, 3).copyWith(
+            floor: floor,
+            taken: {1: const TowerReward(TowerRewardKind.clanOath, id: 'mire')},
+          );
           expect(boon(won(run)), isTrue, reason: 'seed $seed floor $floor');
           // Option (a): no clan's offer in the boon's place either, nor the
           // late oath (an oath still open, standing to swear).
@@ -182,8 +206,9 @@ void main() {
             {1: const TowerReward(TowerRewardKind.clanOath, id: 'mire')},
             {1: gift('mire'), 2: gift('mire')},
           ]) {
-            final pyre =
-                won(start(seed, 4).copyWith(floor: floor, taken: taken));
+            final pyre = won(
+              start(seed, 4).copyWith(floor: floor, taken: taken),
+            );
             expect(pyre.offer, isEmpty, reason: 'seed $seed floor $floor');
           }
         }
@@ -191,13 +216,14 @@ void main() {
         for (final floor in [12, 14, 22, 24]) {
           final taken = {1: gift('mire'), 2: gift('mire')};
           expect(
-              won(start(seed, 4).copyWith(floor: floor, taken: taken))
-                  .offer
-                  .length,
-              won(start(seed, 3).copyWith(floor: floor, taken: taken))
-                  .offer
-                  .length,
-              reason: 'seed $seed floor $floor');
+            won(start(seed, 4).copyWith(floor: floor, taken: taken))
+                .offer
+                .length,
+            won(start(seed, 3).copyWith(floor: floor, taken: taken))
+                .offer
+                .length,
+            reason: 'seed $seed floor $floor',
+          );
         }
       }
     });
@@ -207,23 +233,29 @@ void main() {
       for (var f = 1; f <= towerTop; f++) {
         final upper = f >= towerHeatUpperFloor;
         expect(towerHeatScaleOf(3, f), towerHeatFoeScale, reason: 'floor $f');
-        expect(towerHeatScaleOf(4, f),
-            upper ? towerHeatFoeScale * 1.04 : towerHeatFoeScale,
-            reason: 'floor $f');
-        expect(towerHeatScaleOf(5, f),
-            upper ? towerHeatAshFoeScale * 1.04 : towerHeatFoeScale,
-            reason: 'floor $f');
+        expect(
+          towerHeatScaleOf(4, f),
+          upper ? towerHeatFoeScale * 1.04 : towerHeatFoeScale,
+          reason: 'floor $f',
+        );
+        expect(
+          towerHeatScaleOf(5, f),
+          upper ? towerHeatAshFoeScale * 1.04 : towerHeatFoeScale,
+          reason: 'floor $f',
+        );
       }
       for (var seed = 1; seed <= seeds; seed++) {
         final three = floors(seed, 3), four = floors(seed, 4);
         for (var i = 0; i < towerTop; i++) {
           final floor = i + 1;
           expect(
-              four[i].extra,
-              closeTo(
-                  three[i].extra * (floor >= towerHeatUpperFloor ? 1.04 : 1.0),
-                  1e-12),
-              reason: 'floor $floor');
+            four[i].extra,
+            closeTo(
+              three[i].extra * (floor >= towerHeatUpperFloor ? 1.04 : 1.0),
+              1e-12,
+            ),
+            reason: 'floor $floor',
+          );
           expect(four[i].enemyIds, three[i].enemyIds);
         }
       }
@@ -232,20 +264,21 @@ void main() {
     test('Pyre: the late oath from floor 18, not 15', () {
       expect(towerPityOathFloorOf(3), 15);
       expect(towerPityOathFloorOf(4), 18);
-      List<TowerReward> oaths(int heat, int floor, int seed) =>
-          won(start(seed, heat).copyWith(
-                  floor: floor, taken: {1: gift('mire'), 2: gift('mire')}))
-              .offer
-              .where((r) => r.kind == TowerRewardKind.clanOath)
-              .toList();
+      List<TowerReward> oaths(int heat, int floor, int seed) => won(
+        start(
+          seed,
+          heat,
+        ).copyWith(floor: floor, taken: {1: gift('mire'), 2: gift('mire')}),
+      ).offer.where((r) => r.kind == TowerRewardKind.clanOath).toList();
       for (var seed = 1; seed <= 5; seed++) {
         for (final floor in [16, 17]) {
           expect(oaths(3, floor, seed), hasLength(1));
           expect(oaths(4, floor, seed), isEmpty, reason: 'floor $floor');
         }
         for (final floor in [18, 19]) {
-          expect(oaths(4, floor, seed),
-              [const TowerReward(TowerRewardKind.clanOath, id: 'mire')]);
+          expect(oaths(4, floor, seed), [
+            const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
+          ]);
         }
       }
     });
@@ -258,22 +291,26 @@ void main() {
           final floor = i + 1;
           final upper = floor >= towerHeatUpperFloor;
           expect(
-              four[i].extra,
-              closeTo(
-                  zero[i].extra *
-                      towerHeatFoeScale *
-                      (upper ? towerHeatPyreFoeScale : 1.0),
-                  1e-12));
+            four[i].extra,
+            closeTo(
+              zero[i].extra *
+                  towerHeatFoeScale *
+                  (upper ? towerHeatPyreFoeScale : 1.0),
+              1e-12,
+            ),
+          );
           // Ash's factor in place of Embers' there, Pyre's on top.
           expect(
-              five[i].extra,
-              closeTo(
-                  zero[i].extra *
-                      (upper
-                          ? towerHeatAshFoeScale * towerHeatPyreFoeScale
-                          : towerHeatFoeScale),
-                  1e-12),
-              reason: 'floor $floor');
+            five[i].extra,
+            closeTo(
+              zero[i].extra *
+                  (upper
+                      ? towerHeatAshFoeScale * towerHeatPyreFoeScale
+                      : towerHeatFoeScale),
+              1e-12,
+            ),
+            reason: 'floor $floor',
+          );
           expect(five[i].enemyIds, zero[i].enemyIds);
         }
       }
@@ -282,14 +319,14 @@ void main() {
         'vigil': -1,
         'mire': -1,
         'crows': 1,
-        'penitents': -1
+        'penitents': -1,
       });
       expect(towerClanRipple('dominion', data.clans, heat: 5), {
         'dominion': 2,
         'vigil': -2,
         'mire': -2,
         'crows': 1,
-        'penitents': -2
+        'penitents': -2,
       });
       // A run's standing reads its heat.
       final cards = {1: gift('mire'), 2: gift('dominion')};
@@ -304,8 +341,10 @@ void main() {
         final zero = floors(seed, 0), five = floors(seed, 5);
         for (var i = 0; i < towerTop; i++) {
           final floor = i + 1;
-          expect(five[i].affixes.length,
-              zero[i].affixes.length + (isPeak(floor) ? 1 : 0));
+          expect(
+            five[i].affixes.length,
+            zero[i].affixes.length + (isPeak(floor) ? 1 : 0),
+          );
           if (zero[i].elite) expect(five[i].elite, isTrue);
         }
       }
@@ -321,8 +360,10 @@ void main() {
   group('marks', () {
     test('+25% a level, rounded down', () {
       for (var heat = 0; heat <= towerHeatMax; heat++) {
-        expect(towerMarksOf(towerTop, 0, heat: heat),
-            (61 * (1 + .25 * heat)).floor());
+        expect(
+          towerMarksOf(towerTop, 0, heat: heat),
+          (61 * (1 + .25 * heat)).floor(),
+        );
       }
       expect(towerMarksOf(towerTop, 0, heat: 1), 76);
       expect(towerMarksOf(towerTop, 0, heat: 5), 137);
@@ -378,7 +419,8 @@ void main() {
       for (var heat = 0; heat <= towerHeatMax; heat++) {
         final run = start(5, heat);
         final again = TowerRun.fromJson(
-            jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+        );
         expect(again.heat, heat);
         expect(again.copyWith(floor: 4).heat, heat);
       }
@@ -402,7 +444,9 @@ void main() {
     final run = playTowerRun(seed: 2, data: data, events: 2, heat: 4, rules: 1);
     expect(run.heat, 4);
     expect(run.isOver, isTrue);
-    expect(run.marksEarned,
-        towerMarksOf(run.heightCleared, run.refused.length, heat: 4));
+    expect(
+      run.marksEarned,
+      towerMarksOf(run.heightCleared, run.refused.length, heat: 4),
+    );
   });
 }

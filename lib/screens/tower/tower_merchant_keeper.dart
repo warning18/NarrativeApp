@@ -42,34 +42,34 @@ bool? towerKeeperWalksInOverride;
 /// neon-green banner on a pole (Art's 64 x 84 sheets): he walks in, then
 /// stands by the fire breathing. A look only.
 ({String sheet, String? walk, int walkCell, bool stands}) towerKeeperRest(
-        TowerKeeper keeper) =>
-    switch (keeper) {
-      TowerKeeper.hooded => (
-          sheet: 'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
-          walk: 'assets/visuals/tower_bonfire/merchant_caped_walk_east.png',
-          walkCell: 64,
-          stands: true,
-        ),
-      // The rare merchants (rules 23), Art's sheets (v2.10.407): each holds
-      // his own banner, walks in and stands by the fire.
-      TowerKeeper.skillSeller => _standing('scribe'),
-      TowerKeeper.diceSeller => _standing('knot_mender'),
-      TowerKeeper.relicSeller => _standing('reliquarist'),
-      TowerKeeper.bearded => (
-          sheet: towerKeeperSheet(keeper),
-          walk: 'assets/visuals/tower_bonfire/merchant_bearded_walk_east.png',
-          walkCell: 48,
-          stands: false,
-        ),
-    };
+  TowerKeeper keeper,
+) => switch (keeper) {
+  TowerKeeper.hooded => (
+    sheet: 'assets/visuals/tower_bonfire/merchant_caped_idle_east.png',
+    walk: 'assets/visuals/tower_bonfire/merchant_caped_walk_east.png',
+    walkCell: 64,
+    stands: true,
+  ),
+  // The rare merchants (rules 23), Art's sheets (v2.10.407): each holds
+  // his own banner, walks in and stands by the fire.
+  TowerKeeper.skillSeller => _standing('scribe'),
+  TowerKeeper.diceSeller => _standing('knot_mender'),
+  TowerKeeper.relicSeller => _standing('reliquarist'),
+  TowerKeeper.bearded => (
+    sheet: towerKeeperSheet(keeper),
+    walk: 'assets/visuals/tower_bonfire/merchant_bearded_walk_east.png',
+    walkCell: 48,
+    stands: false,
+  ),
+};
 
 /// A keeper who walks in and stands by the fire: Art's idle and walk sheets
 /// (6 frames of 64 x 84 each) for [name].
 ({String sheet, String? walk, int walkCell, bool stands}) _standing(
-        String name) =>
-    (
-      sheet: 'assets/visuals/tower_bonfire/merchant_${name}_idle_east.png',
-      walk: 'assets/visuals/tower_bonfire/merchant_${name}_walk_east.png',
-      walkCell: 64,
-      stands: true,
-    );
+  String name,
+) => (
+  sheet: 'assets/visuals/tower_bonfire/merchant_${name}_idle_east.png',
+  walk: 'assets/visuals/tower_bonfire/merchant_${name}_walk_east.png',
+  walkCell: 64,
+  stands: true,
+);

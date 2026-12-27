@@ -14,10 +14,9 @@ import 'package:narrative_data_app/widgets/die_poly3d.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 
 List<DieCubeFace> _faces(int n) => [
-      for (var i = 0; i < n; i++)
-        DieCubeFace(
-            glyph: Text('${i + 1}'), color: FaceKind.values[i % 6].color)
-    ];
+  for (var i = 0; i < n; i++)
+    DieCubeFace(glyph: Text('${i + 1}'), color: FaceKind.values[i % 6].color),
+];
 
 void main() {
   final report = Platform.environment['DIE_COST'] == '1';
@@ -25,21 +24,23 @@ void main() {
   for (final (shape, n) in [(DieShape.d20, 20), (DieShape.d12, 12)]) {
     testWidgets('four ${shape.name} tumbling: frame cost', (tester) async {
       Widget four(Widget Function(double t) die, double t) => Directionality(
-            textDirection: TextDirection.ltr,
-            child: Wrap(children: [
-              for (var i = 0; i < 4; i++)
-                SizedBox(width: 130, height: 130, child: die(t)),
-            ]),
-          );
+        textDirection: TextDirection.ltr,
+        child: Wrap(
+          children: [
+            for (var i = 0; i < 4; i++)
+              SizedBox(width: 130, height: 130, child: die(t)),
+          ],
+        ),
+      );
       Widget solid(double t, {required bool glyphs}) => PolyDie3D(
-            shape: shape,
-            faces: _faces(n),
-            skin: dieSkinOf('tearglass_die'),
-            size: 80,
-            t: t,
-            showGlyphs: glyphs,
-            turns: glyphs ? null : 1.2,
-          );
+        shape: shape,
+        faces: _faces(n),
+        skin: dieSkinOf('tearglass_die'),
+        size: 80,
+        t: t,
+        showGlyphs: glyphs,
+        turns: glyphs ? null : 1.2,
+      );
       final results = <String, double>{};
       for (final (name, build) in <(String, Widget Function(double))>[
         ('solid, full', (t) => solid(t, glyphs: true)),
@@ -59,8 +60,11 @@ void main() {
         expect(tester.takeException(), isNull);
       }
       if (report) {
-        results.forEach((k, v) => debugPrint(
-            '${shape.name} x4  $k: ${v.toStringAsFixed(2)} ms a frame'));
+        results.forEach(
+          (k, v) => debugPrint(
+            '${shape.name} x4  $k: ${v.toStringAsFixed(2)} ms a frame',
+          ),
+        );
       }
     });
   }

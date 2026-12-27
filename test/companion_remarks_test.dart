@@ -14,7 +14,7 @@ import 'package:narrative_data_app/widgets/approval_notice.dart';
 Map<String, dynamic> _companions() {
   for (final path in [
     'assets/gamedata/companions.json',
-    '../assets/gamedata/companions.json'
+    '../assets/gamedata/companions.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -27,9 +27,10 @@ Map<String, dynamic> _companions() {
 ApprovalChange _moved(String id, int delta, {int before = 3}) =>
     ApprovalChange(companionId: id, before: before, after: before + delta);
 
-RemarkBook _book() => RemarkBook(jsonDecode(
-        File('assets/gamedata/companion_remarks.json').readAsStringSync())
-    as Map<String, dynamic>);
+RemarkBook _book() => RemarkBook(
+  jsonDecode(File('assets/gamedata/companion_remarks.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 void main() {
   final companions = _companions();
@@ -63,8 +64,11 @@ void main() {
           if (profit < 0) RemarkKind.profitDisapproved,
         ];
         for (final kind in needed) {
-          expect(book.linesFor(id, kind), hasLength(greaterThanOrEqualTo(2)),
-              reason: '$id ${kind.name}');
+          expect(
+            book.linesFor(id, kind),
+            hasLength(greaterThanOrEqualTo(2)),
+            reason: '$id ${kind.name}',
+          );
         }
       }
     });
@@ -84,14 +88,18 @@ void main() {
     });
 
     test('French speaks to the player as « vous »', () {
-      final tu = RegExp(r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes)(?!\p{L})|t['’])",
-          caseSensitive: false, unicode: true);
+      final tu = RegExp(
+        r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes)(?!\p{L})|t['’])",
+        caseSensitive: false,
+        unicode: true,
+      );
       for (final id in book.companions) {
         for (final kind in RemarkKind.values) {
           for (final line in book.linesFor(id, kind, french: true)) {
             // « s'est tu » is the Void falling silent, not « tu ».
-            final spoken =
-                line.replaceAll("s'est tu", '').replaceAll('s’est tu', '');
+            final spoken = line
+                .replaceAll("s'est tu", '')
+                .replaceAll('s’est tu', '');
             expect(tu.hasMatch(spoken), isFalse, reason: line);
           }
         }
@@ -100,11 +108,18 @@ void main() {
 
     test('a remark reads in the language on screen', () {
       const remark = CompanionRemark(
-          companionId: 'maren', kind: RemarkKind.kindApproved, index: 0);
-      expect(remark.lineFor(book, french: false),
-          book.linesFor('maren', RemarkKind.kindApproved).first);
-      expect(remark.lineFor(book, french: true),
-          book.linesFor('maren', RemarkKind.kindApproved, french: true).first);
+        companionId: 'maren',
+        kind: RemarkKind.kindApproved,
+        index: 0,
+      );
+      expect(
+        remark.lineFor(book, french: false),
+        book.linesFor('maren', RemarkKind.kindApproved).first,
+      );
+      expect(
+        remark.lineFor(book, french: true),
+        book.linesFor('maren', RemarkKind.kindApproved, french: true).first,
+      );
     });
   });
 
@@ -112,42 +127,70 @@ void main() {
     test('kindness and cruelty, by where the companion stands', () {
       const kind = RemarkDeed(alignmentMod: 1);
       const cruel = RemarkDeed(alignmentMod: -2);
-      expect(remarkKindFor(_moved('maren', 3), record('maren'), kind),
-          RemarkKind.kindApproved);
-      expect(remarkKindFor(_moved('sable', -1), record('sable'), kind),
-          RemarkKind.kindDisapproved);
-      expect(remarkKindFor(_moved('maren', -3), record('maren'), cruel),
-          RemarkKind.cruelDisapproved);
-      expect(remarkKindFor(_moved('malrik', 2), record('malrik'), cruel),
-          RemarkKind.cruelApproved);
+      expect(
+        remarkKindFor(_moved('maren', 3), record('maren'), kind),
+        RemarkKind.kindApproved,
+      );
+      expect(
+        remarkKindFor(_moved('sable', -1), record('sable'), kind),
+        RemarkKind.kindDisapproved,
+      );
+      expect(
+        remarkKindFor(_moved('maren', -3), record('maren'), cruel),
+        RemarkKind.cruelDisapproved,
+      );
+      expect(
+        remarkKindFor(_moved('malrik', 2), record('malrik'), cruel),
+        RemarkKind.cruelApproved,
+      );
     });
 
     test('the part that moved them most, in the way they moved', () {
       // Sable: kindness -1, the gold +2. She comes out ahead: the gold.
       expect(
-          remarkKindFor(_moved('sable', 1), record('sable'),
-              const RemarkDeed(alignmentMod: 1, goldMod: 30)),
-          RemarkKind.profitApproved);
+        remarkKindFor(
+          _moved('sable', 1),
+          record('sable'),
+          const RemarkDeed(alignmentMod: 1, goldMod: 30),
+        ),
+        RemarkKind.profitApproved,
+      );
       // Tobin: kindness +3, the gold -1. Kindness wins.
       expect(
-          remarkKindFor(_moved('tobin', 2), record('tobin'),
-              const RemarkDeed(alignmentMod: 1, goldMod: 30)),
-          RemarkKind.kindApproved);
+        remarkKindFor(
+          _moved('tobin', 2),
+          record('tobin'),
+          const RemarkDeed(alignmentMod: 1, goldMod: 30),
+        ),
+        RemarkKind.kindApproved,
+      );
       expect(
-          remarkKindFor(_moved('tobin', -1), record('tobin'),
-              const RemarkDeed(goldMod: 30)),
-          RemarkKind.profitDisapproved);
+        remarkKindFor(
+          _moved('tobin', -1),
+          record('tobin'),
+          const RemarkDeed(goldMod: 30),
+        ),
+        RemarkKind.profitDisapproved,
+      );
     });
 
     test("a scene's own reaction is plain approval or disapproval", () {
       expect(
-          remarkKindFor(_moved('kelda', 1), record('kelda'),
-              const RemarkDeed(approvalMods: {'*': 1})),
-          RemarkKind.approved);
+        remarkKindFor(
+          _moved('kelda', 1),
+          record('kelda'),
+          const RemarkDeed(approvalMods: {'*': 1}),
+        ),
+        RemarkKind.approved,
+      );
       expect(
-          remarkKindFor(_moved('kelda', -2), record('kelda'),
-              const RemarkDeed(approvalMods: {'kelda': -2})),
-          RemarkKind.disapproved);
+        remarkKindFor(
+          _moved('kelda', -2),
+          record('kelda'),
+          const RemarkDeed(approvalMods: {'kelda': -2}),
+        ),
+        RemarkKind.disapproved,
+      );
     });
   });
 
@@ -232,9 +275,10 @@ void main() {
 
     test('plain choices pass without a word, and count', () {
       final picked = pickRemark(
-          book: book,
-          memory: const RemarkMemory(),
-          activeAllyIds: const ['kelda']);
+        book: book,
+        memory: const RemarkMemory(),
+        activeAllyIds: const ['kelda'],
+      );
       expect(picked.remarks, isEmpty);
       expect(picked.memory.choices, 1);
       expect(picked.memory.lastRemarkAt, isNull);
@@ -289,10 +333,16 @@ void main() {
           heard.add(picked.remarks.first.index);
           memory = picked.memory;
         }
-        expect(heard.take(lines.length).toSet(), hasLength(lines.length),
-            reason: 'seed $seed');
-        expect(heard.skip(lines.length), heard.take(lines.length),
-            reason: 'then the same round again');
+        expect(
+          heard.take(lines.length).toSet(),
+          hasLength(lines.length),
+          reason: 'seed $seed',
+        );
+        expect(
+          heard.skip(lines.length),
+          heard.take(lines.length),
+          reason: 'then the same round again',
+        );
       }
     });
   });
@@ -306,14 +356,16 @@ void main() {
         reactions: [
           _moved('maren', 3),
           _moved('malrik', -2),
-          _moved('kelda', 2)
+          _moved('kelda', 2),
         ],
         deed: const RemarkDeed(alignmentMod: 1),
         companions: companions,
       );
       expect(picked.remarks.map((r) => r.companionId), ['maren', 'malrik']);
-      expect(picked.remarks.map((r) => r.kind),
-          [RemarkKind.kindApproved, RemarkKind.kindDisapproved]);
+      expect(picked.remarks.map((r) => r.kind), [
+        RemarkKind.kindApproved,
+        RemarkKind.kindDisapproved,
+      ]);
       expect(picked.memory.lastSpokeAt, {'maren': 1, 'malrik': 1});
     });
 
@@ -342,12 +394,18 @@ void main() {
         deedKeys: const ['refugees_aboard', '2900_boat_fixed#0'],
       );
       expect(picked.remarks.map((r) => r.companionId), ['kelda', 'sable']);
-      expect(picked.remarks.map((r) => r.deedKey),
-          ['refugees_aboard', 'refugees_aboard']);
-      expect(picked.remarks.first.lineFor(book, french: false),
-          book.choiceLinesFor('refugees_aboard', 'kelda', french: false).first);
-      expect(picked.remarks.last.lineFor(book, french: true),
-          book.choiceLinesFor('refugees_aboard', 'sable', french: true).first);
+      expect(picked.remarks.map((r) => r.deedKey), [
+        'refugees_aboard',
+        'refugees_aboard',
+      ]);
+      expect(
+        picked.remarks.first.lineFor(book, french: false),
+        book.choiceLinesFor('refugees_aboard', 'kelda', french: false).first,
+      );
+      expect(
+        picked.remarks.last.lineFor(book, french: true),
+        book.choiceLinesFor('refugees_aboard', 'sable', french: true).first,
+      );
     });
 
     test('a companion with a written line speaks even if unmoved', () {
@@ -363,16 +421,19 @@ void main() {
     });
 
     test('a choice is named by its flags, then by its place', () {
-      expect(deedKeysFor('7200_elder_later', const ['a', 'b'], 'b', const []),
-          ['7200_elder_later#1']);
-      expect(deedKeysFor('2999', const ['a'], 'a', const ['skiff_cut']),
-          ['skiff_cut', '2999#0']);
+      expect(deedKeysFor('7200_elder_later', const ['a', 'b'], 'b', const []), [
+        '7200_elder_later#1',
+      ]);
+      expect(deedKeysFor('2999', const ['a'], 'a', const ['skiff_cut']), [
+        'skiff_cut',
+        '2999#0',
+      ]);
     });
 
     test('every written line names one real choice, in both languages', () {
       final raw = jsonDecode(
-              File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+        File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       int choicesNamed(String key) {
         if (key.contains('#')) {
           final node = raw[key.split('#').first] as Map<String, dynamic>?;
@@ -384,8 +445,9 @@ void main() {
         var n = 0;
         for (final node in raw.values) {
           for (final choice in (node as Map)['choices'] as List) {
-            if (((choice as Map)['flagsToAdd'] as List? ?? const [])
-                .contains(key)) {
+            if (((choice as Map)['flagsToAdd'] as List? ?? const []).contains(
+              key,
+            )) {
               n++;
             }
           }
@@ -394,8 +456,11 @@ void main() {
       }
 
       expect(book.choiceKeys, hasLength(greaterThanOrEqualTo(20)));
-      final tu = RegExp(r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes)(?!\p{L})|t['’])",
-          caseSensitive: false, unicode: true);
+      final tu = RegExp(
+        r"(?<!\p{L})(?:(?:tu|toi|ton|ta|tes)(?!\p{L})|t['’])",
+        caseSensitive: false,
+        unicode: true,
+      );
       for (final key in book.choiceKeys) {
         expect(choicesNamed(key), 1, reason: key);
         final en = book.choiceLinesOf(key, french: false);
@@ -414,13 +479,15 @@ void main() {
 
   group('the Companion Remarks table (v1.169)', () {
     final records = jsonDecode(
-            File('assets/gamedata/companion_remarks.json').readAsStringSync())
-        as Map<String, dynamic>;
+      File('assets/gamedata/companion_remarks.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
 
     test('is a game-data table the Data tab edits', () {
       expect(gameDbSchemas, contains(companionRemarksSchema));
-      expect(companionRemarksSchema.assetPath,
-          'assets/gamedata/companion_remarks.json');
+      expect(
+        companionRemarksSchema.assetPath,
+        'assets/gamedata/companion_remarks.json',
+      );
       final fields = {for (final f in companionRemarksSchema.fields) f.key};
       for (final entry in records.entries) {
         final record = entry.value as Map<String, dynamic>;
@@ -435,14 +502,19 @@ void main() {
         final trigger = record['trigger'] as String;
         expect(companions, contains(record['companionID']), reason: entry.key);
         expect(remarkTriggerOptions, contains(trigger), reason: entry.key);
-        expect((record['choiceKey'] as String? ?? '').isNotEmpty,
-            trigger == choiceRemarkTrigger,
-            reason: '${entry.key}: a choice key goes with the choice trigger');
+        expect(
+          (record['choiceKey'] as String? ?? '').isNotEmpty,
+          trigger == choiceRemarkTrigger,
+          reason: '${entry.key}: a choice key goes with the choice trigger',
+        );
         final en = record['lines'] as List;
         final fr = record['lines_fr'] as List;
         expect(en, isNotEmpty, reason: entry.key);
-        expect(fr.length, en.length,
-            reason: '${entry.key}: every line has its French');
+        expect(
+          fr.length,
+          en.length,
+          reason: '${entry.key}: every line has its French',
+        );
       }
     });
 
@@ -462,19 +534,24 @@ void main() {
         activeAllyIds: const ['kelda'],
         action: RemarkKind.checkPassed,
       );
-      expect(picked.remarks.single.lineFor(edited, french: false),
-          'Nicely done, and I mean it, truly.');
-      expect(picked.remarks.single.lineFor(edited, french: true),
-          'Bien fait, et je le pense, vraiment.');
+      expect(
+        picked.remarks.single.lineFor(edited, french: false),
+        'Nicely done, and I mean it, truly.',
+      );
+      expect(
+        picked.remarks.single.lineFor(edited, french: true),
+        'Bien fait, et je le pense, vraiment.',
+      );
       // Nothing for a trigger the table has no lines for.
       expect(
-          pickRemark(
-            book: edited,
-            memory: const RemarkMemory(),
-            activeAllyIds: const ['kelda'],
-            action: RemarkKind.checkFailed,
-          ).remarks,
-          isEmpty);
+        pickRemark(
+          book: edited,
+          memory: const RemarkMemory(),
+          activeAllyIds: const ['kelda'],
+          action: RemarkKind.checkFailed,
+        ).remarks,
+        isEmpty,
+      );
     });
 
     test('records add up; a French list left empty falls back', () {
@@ -502,8 +579,10 @@ void main() {
         },
       });
       expect(merged.linesFor('vess', RemarkKind.drink), ['One.', 'Two.']);
-      expect(merged.linesFor('vess', RemarkKind.drink, french: true),
-          ['One.', 'Two.']);
+      expect(merged.linesFor('vess', RemarkKind.drink, french: true), [
+        'One.',
+        'Two.',
+      ]);
       expect(merged.choiceKeys, isEmpty);
       expect(RemarkBook.empty.companions, isEmpty);
     });

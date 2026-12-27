@@ -26,7 +26,9 @@ Future<void> _settle(WidgetTester tester, {int rounds = 6}) =>
 
 Future<void> _closeDialogs(WidgetTester tester) async {
   final button = find.descendant(
-      of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+    of: find.byType(AlertDialog),
+    matching: find.byType(FilledButton),
+  );
   while (button.evaluate().isNotEmpty) {
     await tester.tap(button.first, warnIfMissed: false);
     await _settle(tester);
@@ -36,8 +38,9 @@ Future<void> _closeDialogs(WidgetTester tester) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('a companion remarks on a kind choice in the next scene',
-      (tester) async {
+  testWidgets('a companion remarks on a kind choice in the next scene', (
+    tester,
+  ) async {
     mockTts();
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -48,9 +51,12 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await container.read(playerSessionProvider.notifier).loadSession(
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
           baseSession(
             recruitedAllies: const [
               AllyState(
@@ -76,8 +82,10 @@ void main() {
     final remark = container.read(pendingRemarksProvider).firstOrNull;
     expect(remark?.companionId, 'maren');
     expect(remark?.kind, RemarkKind.kindApproved);
-    final line =
-        remark!.lineFor(container.read(remarkBookProvider), french: false);
+    final line = remark!.lineFor(
+      container.read(remarkBookProvider),
+      french: false,
+    );
     expect(line, isNotEmpty, reason: 'from the Companion Remarks table');
 
     // She says it in a speech bubble over the scene, typed out, her name
@@ -85,13 +93,20 @@ void main() {
     expect(find.byType(CompanionRemarkOverlay), findsOneWidget);
     final bubble = find.byType(SpeechBubble);
     expect(bubble, findsOneWidget);
-    expect(find.descendant(of: bubble, matching: find.text('SISTER MAREN')),
-        findsOneWidget);
     expect(
-        find.descendant(of: bubble, matching: find.text(line)), findsWidgets);
+      find.descendant(of: bubble, matching: find.text('SISTER MAREN')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bubble, matching: find.text(line)),
+      findsWidgets,
+    );
     expect(find.text('“$line”'), findsNothing);
-    expect(find.textContaining(line), findsNWidgets(2),
-        reason: 'the bubble only (its words and the room they take)');
+    expect(
+      find.textContaining(line),
+      findsNWidgets(2),
+      reason: 'the bubble only (its words and the room they take)',
+    );
     expect(tester.takeException(), isNull);
 
     // Heard: the bubble goes, and doesn't come back with the next rebuild.
@@ -100,8 +115,11 @@ void main() {
     expect(find.byType(CompanionRemarkOverlay), findsNothing);
     await _settle(tester, rounds: 3);
     expect(find.byType(CompanionRemarkOverlay), findsNothing);
-    expect(container.read(pendingRemarksProvider), isNotEmpty,
-        reason: 'still read aloud with the scene');
+    expect(
+      container.read(pendingRemarksProvider),
+      isNotEmpty,
+      reason: 'still read aloud with the scene',
+    );
 
     // The next choice moves on, and the remark goes with the scene it
     // opened.

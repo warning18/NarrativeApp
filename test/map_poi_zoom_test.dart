@@ -18,6 +18,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/providers/travel_history_provider.dart';
 import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -50,20 +51,26 @@ void main() {
   Future<void> open(WidgetTester tester) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(411, 800));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        travelHistoryProvider.overrideWithValue(travels),
-        storyDataProvider.overrideWith((ref) async => const StoryData({})),
-      ],
-      child: RepaintBoundary(
-        key: _shotKey,
-        child: MaterialApp(
-          theme: buildAppTheme(ColorScheme.fromSeed(
-              seedColor: Colors.amber, brightness: Brightness.dark)),
-          home: const FullMapScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          travelHistoryProvider.overrideWithValue(travels),
+          storyDataProvider.overrideWith((ref) async => const StoryData({})),
+        ],
+        child: RepaintBoundary(
+          key: _shotKey,
+          child: MaterialApp(
+            theme: buildAppTheme(
+              ColorScheme.fromSeed(
+                seedColor: Colors.amber,
+                brightness: Brightness.dark,
+              ),
+            ),
+            home: const FullMapScreen(),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }

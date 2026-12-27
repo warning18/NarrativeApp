@@ -24,11 +24,11 @@ import 'support/tower_data.dart';
 Future<void> _openFloor(WidgetTester tester) async {
   mockTts();
   final run = towerStart(
-          seed: 3,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: towerDataFromAssets())
-      .copyWith(floor: 3);
+    seed: 3,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: towerDataFromAssets(),
+  ).copyWith(floor: 3);
   SharedPreferences.setMockInitialValues({
     'app_language': 'en',
     'tutorial_enabled': false,
@@ -36,14 +36,19 @@ Future<void> _openFloor(WidgetTester tester) async {
   });
   usePhone(tester, const Size(412, 860));
   await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: TowerFloorScreen())));
+    const ProviderScope(child: MaterialApp(home: TowerFloorScreen())),
+  );
   for (var i = 0; i < 8; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
-  expect(find.textContaining('Still gathering'), findsNothing,
-      reason: 'the Tower is still loading its pages');
+  expect(
+    find.textContaining('Still gathering'),
+    findsNothing,
+    reason: 'the Tower is still loading its pages',
+  );
   expect(find.textContaining('Floor 3'), findsWidgets);
 }
 

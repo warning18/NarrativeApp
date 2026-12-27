@@ -27,7 +27,9 @@ void main() {
 
   Iterable<String> texts(String key) => find
       .descendant(
-          of: keyed((k) => k == key).first, matching: find.byType(RichText))
+        of: keyed((k) => k == key).first,
+        matching: find.byType(RichText),
+      )
       .evaluate()
       .map((e) => (e.widget as RichText).text.toPlainText());
 
@@ -35,27 +37,33 @@ void main() {
     ('an ordinary foe', 'street_bandit', 12),
     ('a giant', 'claimant_morrow', 20),
   ]) {
-    testWidgets('$name: the heavy blow told is the one that lands',
-        (tester) async {
+    testWidgets('$name: the heavy blow told is the one that lands', (
+      tester,
+    ) async {
       final scene = await openStill(
-          tester,
-          Still('heavy', (_) async {}, floor: floor, faces: [
-            attack('None', 1)
-          ], foes: [
-            (id, foe(id, health: 4000, move: 'heavy_windup')),
-          ], session: const {
-            'maxHealth': 3000,
-            'currentHealth': 3000
-          }),
-          AppLanguage.en,
-          '',
-          size: const Size(384, 832),
-          bars: (41, 48));
+        tester,
+        Still(
+          'heavy',
+          (_) async {},
+          floor: floor,
+          faces: [attack('None', 1)],
+          foes: [(id, foe(id, health: 4000, move: 'heavy_windup'))],
+          session: const {'maxHealth': 3000, 'currentHealth': 3000},
+        ),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832),
+        bars: (41, 48),
+      );
       // The health shown is the health left: the first number of the plate.
-      int health() => int.parse(RegExp(r'\d+')
-          .firstMatch(texts('party_slot_player')
-              .firstWhere((t) => RegExp(r'^\d').hasMatch(t)))!
-          .group(0)!);
+      int health() => int.parse(
+        RegExp(r'\d+')
+            .firstMatch(
+              texts('party_slot_player')
+                  .firstWhere((t) => RegExp(r'^\d').hasMatch(t)),
+            )!
+            .group(0)!,
+      );
       final wrong = <String>[];
       var told = 0;
       for (var round = 1; round <= 12; round++) {
@@ -63,22 +71,26 @@ void main() {
         // The blow's own number is on its tile (a hammer, the number; red and
         // with no hourglass when it lands this round).
         final tile = find.descendant(
-            of: keyed((k) => k == 'enemy_slot_enemy_0').first,
-            matching: keyed((k) => k == 'fight_plate_next'));
+          of: keyed((k) => k == 'enemy_slot_enemy_0').first,
+          matching: keyed((k) => k == 'fight_plate_next'),
+        );
         final now = find
             .descendant(
-                of: keyed((k) => k == 'enemy_slot_enemy_0').first,
-                matching: keyed((k) => k == 'fight_plate_heavy_now'))
+              of: keyed((k) => k == 'enemy_slot_enemy_0').first,
+              matching: keyed((k) => k == 'fight_plate_heavy_now'),
+            )
             .evaluate()
             .isNotEmpty;
         final before = health();
         final says = now
-            ? int.tryParse(find
-                .descendant(of: tile, matching: find.byType(Text))
-                .evaluate()
-                .map((e) => (e.widget as Text).data ?? '')
-                .firstWhere((t) => RegExp(r'^\d+$').hasMatch(t.trim()))
-                .trim())
+            ? int.tryParse(
+                find
+                    .descendant(of: tile, matching: find.byType(Text))
+                    .evaluate()
+                    .map((e) => (e.widget as Text).data ?? '')
+                    .firstWhere((t) => RegExp(r'^\d+$').hasMatch(t.trim()))
+                    .trim(),
+              )
             : null;
         await scene.confirm();
         await scene.until(() => scene.page.canRoll);

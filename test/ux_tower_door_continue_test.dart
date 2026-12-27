@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_start_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -26,14 +27,18 @@ void main() {
   final data = towerDataFromAssets();
   for (final size in const [Size(360, 640), Size(360, 780), Size(412, 892)]) {
     for (final card in [true, false]) {
-      testWidgets('${size.width.toInt()}x${size.height.toInt()}, card $card',
-          (tester) async {
+      testWidgets('${size.width.toInt()}x${size.height.toInt()}, card $card', (
+        tester,
+      ) async {
         await tester.runAsync(loadAppFonts);
         mockTts();
         descentOverride = card;
         final run = towerStart(
-                seed: 3, raceId: 'human', professionId: 'warrior', data: data)
-            .copyWith(floor: 7);
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        ).copyWith(floor: 7);
         SharedPreferences.setMockInitialValues({
           'app_language': 'fr',
           'tutorial_enabled': false,
@@ -42,18 +47,23 @@ void main() {
         usePhone(tester, size, bars: (24, 48));
         final container = ProviderContainer();
         addTearDown(container.dispose);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
               builder: (context, child) => SafeArea(
-                  child: Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: child)),
-              home: const TowerStartScreen()),
-        ));
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: child,
+                ),
+              ),
+              home: const TowerStartScreen(),
+            ),
+          ),
+        );
         await settleRounds(tester, rounds: 12, realMs: 20);
         final foot = size.height - 48 - 12;
         final cont = find.byKey(const Key('tower_continue'));
@@ -64,19 +74,27 @@ void main() {
           expect(r.bottom, lessThanOrEqualTo(foot), reason: '$name $r');
           expect(f.hitTestable(), findsOneWidget, reason: name);
         }
-        expect(tester.getRect(cont).bottom,
-            lessThanOrEqualTo(tester.getRect(enter).top));
+        expect(
+          tester.getRect(cont).bottom,
+          lessThanOrEqualTo(tester.getRect(enter).top),
+        );
         // The floor is the button's own second line (the user's decision of
         // 26 December 2026: a short stack at the foot).
         expect(find.byKey(const Key('tower_continue_floor')), findsNothing);
         final floor = find.descendant(
-            of: cont, matching: find.textContaining('Étage 7 sur 30'));
+          of: cont,
+          matching: find.textContaining('Étage 7 sur 30'),
+        );
         expect(floor, findsOneWidget);
         // Both lines fit: inside the button, none cut.
-        final words =
-            find.descendant(of: floor, matching: find.byType(RichText));
-        expect(tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
-            isFalse);
+        final words = find.descendant(
+          of: floor,
+          matching: find.byType(RichText),
+        );
+        expect(
+          tester.renderObject<RenderParagraph>(words).didExceedMaxLines,
+          isFalse,
+        );
         final button = tester.getRect(cont);
         final text = tester.getRect(words);
         expect(text.top, greaterThanOrEqualTo(button.top));

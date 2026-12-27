@@ -18,6 +18,7 @@ import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'package:narrative_data_app/widgets/chart_weather.dart';
 import 'package:narrative_data_app/widgets/journey_fx.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -46,14 +47,22 @@ ChartMapPainter _painter(ChartCalque calque, {GlobeView? globe}) =>
 void main() {
   group('climate calques', () {
     test('tints run low to high, dry to wet, cold to warm', () {
-      expect(ChartMapPainter.climateTint(ChartCalque.height, 0),
-          isNot(ChartMapPainter.climateTint(ChartCalque.height, 1)));
-      expect(ChartMapPainter.climateTint(ChartCalque.height, 1),
-          const Color(0xFFF2F2F2));
-      expect(ChartMapPainter.climateTint(ChartCalque.humidity, 0),
-          const Color(0xFFCB9A55));
-      expect(ChartMapPainter.climateTint(ChartCalque.warmth, 1),
-          const Color(0xFFBF3A2B));
+      expect(
+        ChartMapPainter.climateTint(ChartCalque.height, 0),
+        isNot(ChartMapPainter.climateTint(ChartCalque.height, 1)),
+      );
+      expect(
+        ChartMapPainter.climateTint(ChartCalque.height, 1),
+        const Color(0xFFF2F2F2),
+      );
+      expect(
+        ChartMapPainter.climateTint(ChartCalque.humidity, 0),
+        const Color(0xFFCB9A55),
+      );
+      expect(
+        ChartMapPainter.climateTint(ChartCalque.warmth, 1),
+        const Color(0xFFBF3A2B),
+      );
       expect(ChartMapPainter.warmthScale(-15), 0);
       expect(ChartMapPainter.warmthScale(30), 1);
       expect(ChartMapPainter.warmthScale(7.5), closeTo(0.5, 1e-9));
@@ -66,23 +75,36 @@ void main() {
       ChartCalque.humidity,
       ChartCalque.warmth,
     ]) {
-      testWidgets('${calque.name} paints flat and on the sphere',
-          (tester) async {
-        await tester.pumpWidget(MaterialApp(
-          home: Column(children: [
-            SizedBox(
-                width: 256,
-                height: 176,
-                child: CustomPaint(painter: _painter(calque))),
-            SizedBox(
-                width: 256,
-                height: 256,
-                child: CustomPaint(
-                    painter: _painter(calque,
-                        globe: GlobeView.at(const Offset(128, 88), 1.2,
-                            const Offset(128, 128))))),
-          ]),
-        ));
+      testWidgets('${calque.name} paints flat and on the sphere', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Column(
+              children: [
+                SizedBox(
+                  width: 256,
+                  height: 176,
+                  child: CustomPaint(painter: _painter(calque)),
+                ),
+                SizedBox(
+                  width: 256,
+                  height: 256,
+                  child: CustomPaint(
+                    painter: _painter(
+                      calque,
+                      globe: GlobeView.at(
+                        const Offset(128, 88),
+                        1.2,
+                        const Offset(128, 128),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
         await tester.pump();
         expect(tester.takeException(), isNull);
       });
@@ -90,19 +112,22 @@ void main() {
   });
 
   group('the weather layer', () {
-    testWidgets('paints the sky, then holds still: no frame is asked for',
-        (tester) async {
+    testWidgets('paints the sky, then holds still: no frame is asked for', (
+      tester,
+    ) async {
       final geo = chartOf(MapShape.archipelago);
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: ChartWeather(
-            size: const Size(256, 176),
-            geography: geo,
-            palette: ChartPalette.of(MapLook.night),
-            day: 4,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: ChartWeather(
+              size: const Size(256, 176),
+              geography: geo,
+              palette: ChartPalette.of(MapLook.night),
+              day: 4,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump(const Duration(milliseconds: 300));
@@ -111,18 +136,23 @@ void main() {
       // until the story's day turns (v1.210).
       expect(tester.binding.hasScheduledFrame, isFalse);
       // On the sphere, too.
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: ChartWeather(
-            size: const Size(300, 300),
-            geography: geo,
-            palette: ChartPalette.of(MapLook.parchment),
-            day: 4,
-            globe: GlobeView.at(
-                const Offset(100, 60), 1.5, const Offset(150, 150)),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: ChartWeather(
+              size: const Size(300, 300),
+              geography: geo,
+              palette: ChartPalette.of(MapLook.parchment),
+              day: 4,
+              globe: GlobeView.at(
+                const Offset(100, 60),
+                1.5,
+                const Offset(150, 150),
+              ),
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
@@ -141,75 +171,84 @@ void main() {
     });
 
     testWidgets(
-        'the fog clears the lands reached and the roads walked, and fades in',
-        (tester) async {
-      final walked = [
-        (worldMapLandmarks[0], worldMapLandmarks[1]),
-        (worldMapLandmarks[1], worldMapLandmarks[2]),
-      ];
-      for (final fogOf in [0.0, 0.5, 1.0]) {
-        final painter = ChartMapPainter(
-          frame: ValueNotifier(0),
-          walk: const AlwaysStoppedAnimation(0),
-          geography: chartOf(MapShape.archipelago),
-          palette: ChartPalette.of(MapLook.night),
-          language: AppLanguage.en,
-          discovered: {
-            for (final (a, b) in walked) ...[a.id, b.id]
-          },
-          legs: walked,
-          ahead: null,
-          selectedId: '',
-          here: worldMapLandmarks[2],
-          walking: false,
-          walkPath: const [],
-          chapterFilter: 0,
-          reduceMotion: true,
-          chapterColor: (_) => Colors.red,
-          fog: ChartFog.uncharted,
-          fogOf: () => fogOf,
-        );
-        await tester.pumpWidget(MaterialApp(
-          home: SizedBox(
-              width: 256, height: 176, child: CustomPaint(painter: painter)),
-        ));
-        await tester.pump();
-        expect(tester.takeException(), isNull, reason: 'fog $fogOf');
-      }
-    });
-
-    testWidgets('a sky kept to the world zoom paints nothing closer in',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: ChartWeather(
-            size: const Size(256, 176),
+      'the fog clears the lands reached and the roads walked, and fades in',
+      (tester) async {
+        final walked = [
+          (worldMapLandmarks[0], worldMapLandmarks[1]),
+          (worldMapLandmarks[1], worldMapLandmarks[2]),
+        ];
+        for (final fogOf in [0.0, 0.5, 1.0]) {
+          final painter = ChartMapPainter(
+            frame: ValueNotifier(0),
+            walk: const AlwaysStoppedAnimation(0),
             geography: chartOf(MapShape.archipelago),
             palette: ChartPalette.of(MapLook.night),
-            day: 4,
-            showOf: () => false,
+            language: AppLanguage.en,
+            discovered: {
+              for (final (a, b) in walked) ...[a.id, b.id],
+            },
+            legs: walked,
+            ahead: null,
+            selectedId: '',
+            here: worldMapLandmarks[2],
+            walking: false,
+            walkPath: const [],
+            chapterFilter: 0,
+            reduceMotion: true,
+            chapterColor: (_) => Colors.red,
+            fog: ChartFog.uncharted,
+            fogOf: () => fogOf,
+          );
+          await tester.pumpWidget(
+            MaterialApp(
+              home: SizedBox(
+                width: 256,
+                height: 176,
+                child: CustomPaint(painter: painter),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: 'fog $fogOf');
+        }
+      },
+    );
+
+    testWidgets('a sky kept to the world zoom paints nothing closer in', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: ChartWeather(
+              size: const Size(256, 176),
+              geography: chartOf(MapShape.archipelago),
+              palette: ChartPalette.of(MapLook.night),
+              day: 4,
+              showOf: () => false,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('dust and fog paint over the Journey', (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: CustomPaint(
-          size: const Size(300, 300),
-          painter: _FxProbe(),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CustomPaint(size: const Size(300, 300), painter: _FxProbe()),
         ),
-      ));
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
     });
   });
 
-  testWidgets('the Layers sheet turns the calques and the weather on',
-      (tester) async {
+  testWidgets('the Layers sheet turns the calques and the weather on', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(400, 860));
@@ -232,7 +271,8 @@ void main() {
     final story = chartOf(MapShape.story);
     expect([for (final l in worldMapLandmarks) story.of(l)], contains(sky.at));
     await tester.runAsync(
-        () => container.read(mapShapeProvider.notifier).choose(MapShape.delta));
+      () => container.read(mapShapeProvider.notifier).choose(MapShape.delta),
+    );
     await tester.pump();
     expect(container.read(skyHereProvider)!.at, sky.at);
     final chip = find.byKey(const ValueKey('journey_weather_chip'));
@@ -248,9 +288,11 @@ void main() {
     // A city looked out from shows the whole town first (v1.350), then the
     // land.
     // (A scene inside a building steps out into its streets first.)
-    for (var i = 0;
-        i < 3 && find.byType(JourneyWorldMap).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 3 && find.byType(JourneyWorldMap).evaluate().isEmpty;
+      i++
+    ) {
       await tester.tap(find.byKey(const Key('journey_place_zoom_out')));
       await settleApp(tester);
     }
@@ -273,8 +315,11 @@ void main() {
     expect(prefs!.getBool(chartWeatherPrefsKey), isFalse);
     expect(prefs.getBool(chartWeatherWorldOnlyPrefsKey), isTrue);
     // The Clans calque (the sheet keeps the plain map, Clans and chapters).
-    await tester.scrollUntilVisible(find.byKey(const Key('calque_clans')), 80,
-        scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('calque_clans')),
+      80,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.byKey(const Key('calque_clans')));
     await settleApp(tester);
     expect(container.read(chartCalqueProvider), ChartCalque.clans);

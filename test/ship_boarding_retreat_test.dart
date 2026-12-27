@@ -18,6 +18,7 @@ import 'package:narrative_data_app/providers/game_db_providers.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -30,14 +31,16 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 void main() {
-  testWidgets('a retreat from a boarding fight hands the turn back',
-      (tester) async {
+  testWidgets('a retreat from a boarding fight hands the turn back', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1400));
@@ -45,22 +48,27 @@ void main() {
     // The fight rolls the same dice every run (its ground, its anomaly, its
     // affixes), so the layout the test checks cannot change between runs.
     final container = ProviderContainer(
-        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))]);
+      overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+    );
     addTearDown(container.dispose);
     // Let the session's own load from storage finish first.
     await tester.runAsync(() async {
       container.read(playerSessionProvider);
       await Future<void>.delayed(const Duration(milliseconds: 600));
     });
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'gold': 100,
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'gold': 100,
+            }),
+          ),
+    );
 
     final player = ShipState(
       hull: 100,
@@ -71,11 +79,12 @@ void main() {
       },
       weapons: const [
         ShipWeapon(
-            id: 'ballista',
-            name: 'Ballista',
-            nameFr: 'Baliste',
-            damage: 12,
-            chargeTurns: 1),
+          id: 'ballista',
+          name: 'Ballista',
+          nameFr: 'Baliste',
+          damage: 12,
+          chargeTurns: 1,
+        ),
       ],
     );
     // Its helm and bulwark down: the grapples hold, the rail is open.
@@ -87,39 +96,45 @@ void main() {
       ],
     });
     ShipBattleOutcome? outcome;
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: ShipBattlePanel(
-            player: player,
-            enemy: enemy,
-            shipName: 'The Rusty Eel',
-            enemyName: 'Raider',
-            crew: const [
-              ShipCrew(
-                id: 'player',
-                name: 'Ada',
-                strength: 3,
-                dexterity: 3,
-                constitution: 3,
-                wisdom: 3,
-                health: 50,
-                maxHealth: 50,
-                isPlayer: true,
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: ShipBattlePanel(
+              player: player,
+              enemy: enemy,
+              shipName: 'The Rusty Eel',
+              enemyName: 'Raider',
+              crew: const [
+                ShipCrew(
+                  id: 'player',
+                  name: 'Ada',
+                  strength: 3,
+                  dexterity: 3,
+                  constitution: 3,
+                  wisdom: 3,
+                  health: 50,
+                  maxHealth: 50,
+                  isPlayer: true,
+                ),
+              ],
+              foresight: false,
+              random: Random(4),
+              // A harbor rat to fight on the deck; they never board back.
+              boarding: const BoardingProfile(crew: ['harbor_rat'], chance: 0),
+              rules: const ShipBattleRules(
+                range: false,
+                weather: false,
+                seaEvents: false,
+                habits: false,
               ),
-            ],
-            foresight: false,
-            random: Random(4),
-            // A harbor rat to fight on the deck; they never board back.
-            boarding: const BoardingProfile(crew: ['harbor_rat'], chance: 0),
-            rules: const ShipBattleRules(
-                range: false, weather: false, seaEvents: false, habits: false),
-            onFinished: (o) => outcome = o,
+              onFinished: (o) => outcome = o,
+            ),
           ),
         ),
       ),
-    ));
+    );
     await _settle(tester);
 
     // The fight's data, loaded before the deck fight opens.
@@ -143,8 +158,12 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byTooltip('Retreat'));
     await _settle(tester);
-    await tester.tap(find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await _settle(tester);
     await tester.pump(const Duration(seconds: 3));
     await _settle(tester);
@@ -153,8 +172,9 @@ void main() {
     // the boarding spent, and the retreat no concern of the story.
     expect(find.byType(FightScreen), findsNothing);
     expect(outcome, isNull);
-    final endTurn = tester
-        .widget<ButtonStyleButton>(find.byKey(const Key('ship_end_turn')));
+    final endTurn = tester.widget<ButtonStyleButton>(
+      find.byKey(const Key('ship_end_turn')),
+    );
     expect(endTurn.onPressed, isNotNull);
     expect(find.text('Board them'), findsNothing);
     expect(container.read(lastFightRetreatedProvider), isFalse);

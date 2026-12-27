@@ -39,190 +39,198 @@ void main() {
   });
 
   testWidgets(
-      'autoplayToNode creates a character while walking through node 0\'s '
-      'opensCharacterCreation choice', (WidgetTester tester) async {
-    late WidgetRef capturedRef;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: Consumer(
-          builder: (context, ref, _) {
-            capturedRef = ref;
-            return const SizedBox.shrink();
-          },
+    'autoplayToNode creates a character while walking through node 0\'s '
+    'opensCharacterCreation choice',
+    (WidgetTester tester) async {
+      late WidgetRef capturedRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              capturedRef = ref;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-
-    // The asset/data loads and the autoplay run itself do real async I/O
-    // (rootBundle asset reads, SharedPreferences persistence) that isn't
-    // driven by widget frames -- testWidgets runs inside a fake-async zone
-    // where a bare `await` on that kind of future never resolves without
-    // something pumping frames or time forward. tester.runAsync() steps
-    // outside that fake zone so these awaits actually complete.
-    await tester.runAsync(() async {
-      final story = await capturedRef.read(storyDataProvider.future);
-      final dice = await capturedRef
-          .read(gameDbRepositoryProvider(diceSchema))
-          .loadRecords();
-      final skills = await capturedRef
-          .read(gameDbRepositoryProvider(skillsSchema))
-          .loadRecords();
-      final items = await capturedRef
-          .read(gameDbRepositoryProvider(itemsSchema))
-          .loadRecords();
-      final enemies = await capturedRef
-          .read(gameDbRepositoryProvider(enemiesSchema))
-          .loadRecords();
-      final races = await capturedRef
-          .read(gameDbRepositoryProvider(racesSchema))
-          .loadRecords();
-      final professions = await capturedRef
-          .read(gameDbRepositoryProvider(professionsSchema))
-          .loadRecords();
-
-      // Sanity check: a fresh session genuinely starts with no character,
-      // so this test actually exercises the character-creation-during-
-      // autoplay path rather than trivially passing.
-      final sessionBefore = capturedRef.read(playerSessionProvider);
-      expect(sessionBefore.raceId, isEmpty);
-      expect(sessionBefore.equippedDiceId ?? '', isEmpty);
-
-      final result = await autoplayToNode(
-        capturedRef,
-        story: story,
-        targetNodeId: '100_dice',
-        dice: dice,
-        skills: skills,
-        items: items,
-        enemies: enemies,
-        races: races,
-        professions: professions,
       );
+      await tester.pump();
 
-      expect(result.status, AutoplayStatus.reachedTarget);
-      expect(result.stepsApplied, 1);
+      // The asset/data loads and the autoplay run itself do real async I/O
+      // (rootBundle asset reads, SharedPreferences persistence) that isn't
+      // driven by widget frames -- testWidgets runs inside a fake-async zone
+      // where a bare `await` on that kind of future never resolves without
+      // something pumping frames or time forward. tester.runAsync() steps
+      // outside that fake zone so these awaits actually complete.
+      await tester.runAsync(() async {
+        final story = await capturedRef.read(storyDataProvider.future);
+        final dice = await capturedRef
+            .read(gameDbRepositoryProvider(diceSchema))
+            .loadRecords();
+        final skills = await capturedRef
+            .read(gameDbRepositoryProvider(skillsSchema))
+            .loadRecords();
+        final items = await capturedRef
+            .read(gameDbRepositoryProvider(itemsSchema))
+            .loadRecords();
+        final enemies = await capturedRef
+            .read(gameDbRepositoryProvider(enemiesSchema))
+            .loadRecords();
+        final races = await capturedRef
+            .read(gameDbRepositoryProvider(racesSchema))
+            .loadRecords();
+        final professions = await capturedRef
+            .read(gameDbRepositoryProvider(professionsSchema))
+            .loadRecords();
 
-      final sessionAfter = capturedRef.read(playerSessionProvider);
-      expect(sessionAfter.raceId, isNotEmpty);
-      expect(sessionAfter.professionId, isNotEmpty);
-      expect(sessionAfter.equippedDiceId ?? '', isNotEmpty);
-    });
-  });
+        // Sanity check: a fresh session genuinely starts with no character,
+        // so this test actually exercises the character-creation-during-
+        // autoplay path rather than trivially passing.
+        final sessionBefore = capturedRef.read(playerSessionProvider);
+        expect(sessionBefore.raceId, isEmpty);
+        expect(sessionBefore.equippedDiceId ?? '', isEmpty);
+
+        final result = await autoplayToNode(
+          capturedRef,
+          story: story,
+          targetNodeId: '100_dice',
+          dice: dice,
+          skills: skills,
+          items: items,
+          enemies: enemies,
+          races: races,
+          professions: professions,
+        );
+
+        expect(result.status, AutoplayStatus.reachedTarget);
+        expect(result.stepsApplied, 1);
+
+        final sessionAfter = capturedRef.read(playerSessionProvider);
+        expect(sessionAfter.raceId, isNotEmpty);
+        expect(sessionAfter.professionId, isNotEmpty);
+        expect(sessionAfter.equippedDiceId ?? '', isNotEmpty);
+      });
+    },
+  );
 
   testWidgets(
-      'autoplayToChapter undoes a lost run and forces the last one through',
-      (WidgetTester tester) async {
-    late WidgetRef capturedRef;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: Consumer(
-          builder: (context, ref, _) {
-            capturedRef = ref;
-            return const SizedBox.shrink();
-          },
+    'autoplayToChapter undoes a lost run and forces the last one through',
+    (WidgetTester tester) async {
+      late WidgetRef capturedRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              capturedRef = ref;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-
-    await tester.runAsync(() async {
-      Future<Map<String, dynamic>> load(DbSchema schema) =>
-          capturedRef.read(gameDbRepositoryProvider(schema)).loadRecords();
-      final story = await capturedRef.read(storyDataProvider.future);
-      final attempts = <int>[];
-
-      // No combat retries: every fight of a normal attempt is lost, so the
-      // first attempt stops at its first fight and only the forced one
-      // can get through.
-      final result = await autoplayToChapter(
-        capturedRef,
-        story: story,
-        targetChapter: 2,
-        strategy: AutoplayStrategy.random,
-        dice: await load(diceSchema),
-        skills: await load(skillsSchema),
-        items: await load(itemsSchema),
-        enemies: await load(enemiesSchema),
-        races: await load(racesSchema),
-        professions: await load(professionsSchema),
-        maxCombatRetries: 0,
-        maxAttempts: 2,
-        onAttempt: attempts.add,
       );
+      await tester.pump();
 
-      expect(attempts, [1, 2]);
-      expect(result.status, AutoplayStatus.reachedTarget);
-      expect(result.attempts, 2);
-      expect(result.forcedWins, greaterThan(0));
-      final node = capturedRef.read(storyPlayProvider).currentNodeId;
-      expect(chapterForNode(node), greaterThanOrEqualTo(2));
-      expect(capturedRef.read(playerSessionProvider).raceId, isNotEmpty);
-    });
-  });
+      await tester.runAsync(() async {
+        Future<Map<String, dynamic>> load(DbSchema schema) =>
+            capturedRef.read(gameDbRepositoryProvider(schema)).loadRecords();
+        final story = await capturedRef.read(storyDataProvider.future);
+        final attempts = <int>[];
+
+        // No combat retries: every fight of a normal attempt is lost, so the
+        // first attempt stops at its first fight and only the forced one
+        // can get through.
+        final result = await autoplayToChapter(
+          capturedRef,
+          story: story,
+          targetChapter: 2,
+          strategy: AutoplayStrategy.random,
+          dice: await load(diceSchema),
+          skills: await load(skillsSchema),
+          items: await load(itemsSchema),
+          enemies: await load(enemiesSchema),
+          races: await load(racesSchema),
+          professions: await load(professionsSchema),
+          maxCombatRetries: 0,
+          maxAttempts: 2,
+          onAttempt: attempts.add,
+        );
+
+        expect(attempts, [1, 2]);
+        expect(result.status, AutoplayStatus.reachedTarget);
+        expect(result.attempts, 2);
+        expect(result.forcedWins, greaterThan(0));
+        final node = capturedRef.read(storyPlayProvider).currentNodeId;
+        expect(chapterForNode(node), greaterThanOrEqualTo(2));
+        expect(capturedRef.read(playerSessionProvider).raceId, isNotEmpty);
+      });
+    },
+  );
 
   testWidgets(
-      'Play to chapter takes the race and profession picked, and leaves the '
-      'banners taken, the party seated and its log', (tester) async {
-    late WidgetRef capturedRef;
-    await tester.pumpWidget(
-      ProviderScope(
-        child: Consumer(
-          builder: (context, ref, _) {
-            capturedRef = ref;
-            return const SizedBox.shrink();
-          },
+    'Play to chapter takes the race and profession picked, and leaves the '
+    'banners taken, the party seated and its log',
+    (tester) async {
+      late WidgetRef capturedRef;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              capturedRef = ref;
+              return const SizedBox.shrink();
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-
-    await tester.runAsync(() async {
-      Future<Map<String, dynamic>> load(DbSchema schema) =>
-          capturedRef.read(gameDbRepositoryProvider(schema)).loadRecords();
-      final story = await capturedRef.read(storyDataProvider.future);
-      final log = AutoplayLog();
-      // Past chapter 2 the clans are open (feature_unlocks.dart): every
-      // banner due can be taken.
-      final result = await autoplayToChapter(
-        capturedRef,
-        story: story,
-        targetChapter: 3,
-        strategy: AutoplayStrategy.favorGood,
-        dice: await load(diceSchema),
-        skills: await load(skillsSchema),
-        items: await load(itemsSchema),
-        enemies: await load(enemiesSchema),
-        races: await load(racesSchema),
-        professions: await load(professionsSchema),
-        zones: await load(zonesSchema),
-        raceId: 'dwarf',
-        professionId: 'warrior',
-        seed: 7,
-        log: log,
       );
+      await tester.pump();
 
-      expect(result.status, AutoplayStatus.reachedTarget);
-      final s = capturedRef.read(playerSessionProvider);
-      expect((s.raceId, s.professionId), ('dwarf', 'warrior'));
-      // No banner left for the player to pick by hand.
-      expect(s.pendingOffers, isEmpty);
-      expect(s.clanOffer, isNull);
-      expect(log.banners, isNotEmpty);
-      // The recruited companions are seated, up to the party's room.
-      final houses = await load(housesSchema);
-      final room = partyCapacityFor(s.builtHouseIds, houses);
-      expect(s.activeAllyIds.length,
-          s.recruitedAllies.length < room ? s.recruitedAllies.length : room);
-      // The log: the choices in order, every fight kept won.
-      expect(log.choices, isNotEmpty);
-      expect(log.choices.length, greaterThanOrEqualTo(result.stepsApplied));
-      expect(log.fights.every((f) => f.won), isTrue);
-    });
-  });
+      await tester.runAsync(() async {
+        Future<Map<String, dynamic>> load(DbSchema schema) =>
+            capturedRef.read(gameDbRepositoryProvider(schema)).loadRecords();
+        final story = await capturedRef.read(storyDataProvider.future);
+        final log = AutoplayLog();
+        // Past chapter 2 the clans are open (feature_unlocks.dart): every
+        // banner due can be taken.
+        final result = await autoplayToChapter(
+          capturedRef,
+          story: story,
+          targetChapter: 3,
+          strategy: AutoplayStrategy.favorGood,
+          dice: await load(diceSchema),
+          skills: await load(skillsSchema),
+          items: await load(itemsSchema),
+          enemies: await load(enemiesSchema),
+          races: await load(racesSchema),
+          professions: await load(professionsSchema),
+          zones: await load(zonesSchema),
+          raceId: 'dwarf',
+          professionId: 'warrior',
+          seed: 7,
+          log: log,
+        );
 
-  testWidgets('taking a main quest from the camp explores the chapter first',
-      (WidgetTester tester) async {
+        expect(result.status, AutoplayStatus.reachedTarget);
+        final s = capturedRef.read(playerSessionProvider);
+        expect((s.raceId, s.professionId), ('dwarf', 'warrior'));
+        // No banner left for the player to pick by hand.
+        expect(s.pendingOffers, isEmpty);
+        expect(s.clanOffer, isNull);
+        expect(log.banners, isNotEmpty);
+        // The recruited companions are seated, up to the party's room.
+        final houses = await load(housesSchema);
+        final room = partyCapacityFor(s.builtHouseIds, houses);
+        expect(
+          s.activeAllyIds.length,
+          s.recruitedAllies.length < room ? s.recruitedAllies.length : room,
+        );
+        // The log: the choices in order, every fight kept won.
+        expect(log.choices, isNotEmpty);
+        expect(log.choices.length, greaterThanOrEqualTo(result.stepsApplied));
+        expect(log.fights.every((f) => f.won), isTrue);
+      });
+    },
+  );
+
+  testWidgets('taking a main quest from the camp explores the chapter first', (
+    WidgetTester tester,
+  ) async {
     late WidgetRef capturedRef;
     await tester.pumpWidget(
       ProviderScope(

@@ -12,19 +12,24 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('a story fight with a full Fury shows no payoff word',
-      (tester) async {
-    await enterCarverFight(tester,
-        faces: const [
-          {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
-        ],
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay));
+  testWidgets('a story fight with a full Fury shows no payoff word', (
+    tester,
+  ) async {
+    await enterCarverFight(
+      tester,
+      faces: const [
+        {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
+      ],
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+      ),
+    );
     // The story warrior's Fury fills as in the Tower; play rounds and never
     // see the payoff word, with the bar full or not.
     final heavy = find.byWidgetPredicate(
-        (w) => w is Text && (w.data ?? '').contains('HEAVY'));
+      (w) => w is Text && (w.data ?? '').contains('HEAVY'),
+    );
     var rounds = 0;
     for (; rounds < 8 && shows('Roll Dice'); rounds++) {
       await tapWhenEnabled(tester, 'Roll Dice');

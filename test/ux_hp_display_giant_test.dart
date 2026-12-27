@@ -25,30 +25,37 @@ import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
-  testWidgets('the giant\'s shown health never goes back up between rounds',
-      (tester) async {
+  testWidgets('the giant\'s shown health never goes back up between rounds', (
+    tester,
+  ) async {
     rootBundle.clear();
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
     mockTts();
     final data = towerDataFromAssets();
     final run = towerStart(
-            seed: 9,
-            raceId: 'human',
-            professionId: 'warrior',
-            data: data,
-            rules: 26)
-        .copyWith(floor: 15, events: 0, crest: 0);
+      seed: 9,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      rules: 26,
+    ).copyWith(floor: 15, events: 0, crest: 0);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
       'tower_auto_first_roll': false,
     });
     usePhone(tester, const Size(360, 800));
-    await tester.pumpWidget(ProviderScope(overrides: [
-      fightRandomProvider.overrideWithValue(
-          () => Random(const int.fromEnvironment('SEED', defaultValue: 3))),
-    ], child: const MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          fightRandomProvider.overrideWithValue(
+            () => Random(const int.fromEnvironment('SEED', defaultValue: 3)),
+          ),
+        ],
+        child: const MyApp(),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
     Future<void> tapKey(String k) async {
@@ -60,10 +67,12 @@ void main() {
     }
 
     await settle(12);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
     await settle(4);
     await tapKey('menu_tower');
     await tapKey('tower_continue');
@@ -76,8 +85,9 @@ void main() {
           .widgetList<Semantics>(find.byType(Semantics))
           .map((s) => s.properties.label ?? '')
           .firstWhere(
-              (l) => RegExp(r' \d+ / \d+$').hasMatch(l) && l.contains('Flame'),
-              orElse: () => '');
+            (l) => RegExp(r' \d+ / \d+$').hasMatch(l) && l.contains('Flame'),
+            orElse: () => '',
+          );
       final m = RegExp(r' (\d+) / \d+$').firstMatch(label);
       return m == null ? -1 : int.parse(m[1]!);
     }

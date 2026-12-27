@@ -18,13 +18,16 @@ import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 final _list = find.byKey(const ValueKey('journey_city_list'));
-final _ways = find.byWidgetPredicate((w) =>
-    w.key is ValueKey<String> &&
-    (w.key as ValueKey<String>).value.startsWith('journey_city_row_'));
+final _ways = find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key as ValueKey<String>).value.startsWith('journey_city_row_'),
+);
 
 void main() {
-  testWidgets('the map first, the places one tap away, a place\'s ways',
-      (tester) async {
+  testWidgets('the map first, the places one tap away, a place\'s ways', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -53,15 +56,17 @@ void main() {
     final handle = find.textContaining('Places · ');
     expect(handle, findsOneWidget);
     final count = int.parse(
-        RegExp(r'\d+').firstMatch(tester.widget<Text>(handle).data!)![0]!);
+      RegExp(r'\d+').firstMatch(tester.widget<Text>(handle).data!)![0]!,
+    );
     expect(count, greaterThan(0));
     expect(view.camera!.shots, greaterThan(0));
     expect(view.camera!.shot!.zoom, 1.25);
 
     // A way's pin in the party's own district.
     final district = container.read(partyDistrictProvider);
-    final pin = view.chart.ways
-        .firstWhere((w) => view.chart.districts[w.district].id == district);
+    final pin = view.chart.ways.firstWhere(
+      (w) => view.chart.districts[w.district].id == district,
+    );
     // A tap on a pin shows its place's card, and does not open the scene.
     final node = container.read(storyPlayProvider).currentNodeId;
     view.onPick!(pin);
@@ -108,7 +113,10 @@ void main() {
     expect(container.read(partyPlaceProvider), isNull);
     expect(_ways, findsNothing);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

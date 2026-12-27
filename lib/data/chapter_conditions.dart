@@ -88,12 +88,13 @@ const List<ChapterCondition> chapterConditions = [
     nameEn: 'Quarantine',
     nameFr: 'Quarantaine',
     effectEn: 'Shops charge a quarter more; rations cost half again.',
-    effectFr:
-        'Les boutiques vendent un quart plus cher ; les rations coûtent moitié plus.',
-    arrivalEn: 'Chalk crosses on the doors, and a guard with a cloth over '
+    effectFr: 'Les boutiques vendent un quart plus cher ; les rations coûtent moitié plus.',
+    arrivalEn:
+        'Chalk crosses on the doors, and a guard with a cloth over '
         'his mouth waves you through after a long look. A fever is going '
         'round. Whatever the traders still sell, they sell dear.',
-    arrivalFr: 'Des croix à la craie sur les portes, et un garde, un linge '
+    arrivalFr:
+        'Des croix à la craie sur les portes, et un garde, un linge '
         'sur la bouche, vous laisse passer après un long regard. Une fièvre '
         'circule. Ce que les marchands vendent encore, ils le vendent cher.',
     shopPrice: 1.25,
@@ -103,14 +104,18 @@ const List<ChapterCondition> chapterConditions = [
     id: ChapterConditionId.tideFair,
     nameEn: 'Tide Fair',
     nameFr: 'Foire des marées',
-    effectEn: 'Shops charge a fifth less; the roads are busier, and the '
+    effectEn:
+        'Shops charge a fifth less; the roads are busier, and the '
         'Wayfarer\'s Caravan is out more often.',
-    effectFr: 'Les boutiques vendent un cinquième moins cher ; les routes '
+    effectFr:
+        'Les boutiques vendent un cinquième moins cher ; les routes '
         'sont plus animées, et la Caravane du Voyageur sort plus souvent.',
-    arrivalEn: 'Bunting between the roofs, drums in the square: the fair '
+    arrivalEn:
+        'Bunting between the roofs, drums in the square: the fair '
         'has come. Every trader on the coast is here, and each one '
         'undercuts the next.',
-    arrivalFr: 'Des fanions entre les toits, des tambours sur la place : la '
+    arrivalFr:
+        'Des fanions entre les toits, des tambours sur la place : la '
         'foire est arrivée. Tous les marchands de la côte sont là, et chacun '
         'casse les prix du voisin.',
     chapters: {3, 4},
@@ -123,14 +128,18 @@ const List<ChapterCondition> chapterConditions = [
     id: ChapterConditionId.contestedRoads,
     nameEn: 'Contested roads',
     nameFr: 'Routes disputées',
-    effectEn: 'Half again as many road events, and most of them are '
+    effectEn:
+        'Half again as many road events, and most of them are '
         'champions barring the way.',
-    effectFr: 'Moitié plus d\'événements sur les routes, et ce sont surtout '
+    effectFr:
+        'Moitié plus d\'événements sur les routes, et ce sont surtout '
         'des champions qui barrent le passage.',
-    arrivalEn: 'Burnt carts at the crossroads, and a notice nailed to a '
+    arrivalEn:
+        'Burnt carts at the crossroads, and a notice nailed to a '
         'post: travel in groups. Whatever hunts in this region has taken '
         'to the roads.',
-    arrivalFr: 'Des charrettes brûlées aux carrefours, et un avis cloué à un '
+    arrivalFr:
+        'Des charrettes brûlées aux carrefours, et un avis cloué à un '
         'poteau : voyagez en groupe. Ce qui chasse dans la région a pris '
         'les routes.',
     roadEventOdds: 1.5,
@@ -142,12 +151,15 @@ const List<ChapterCondition> chapterConditions = [
     nameEn: 'Storm season',
     nameFr: 'Saison des tempêtes',
     effectEn: 'Storms come often at sea, and calm days are rare.',
-    effectFr: 'Les tempêtes sont fréquentes en mer, et les jours calmes '
+    effectFr:
+        'Les tempêtes sont fréquentes en mer, et les jours calmes '
         'sont rares.',
-    arrivalEn: 'The sky over the water has turned the colour of slate, and '
+    arrivalEn:
+        'The sky over the water has turned the colour of slate, and '
         'the fishermen have pulled their boats up the shingle. Every '
         'crossing will be rough.',
-    arrivalFr: 'Le ciel au-dessus de l\'eau a pris la couleur de l\'ardoise, '
+    arrivalFr:
+        'Le ciel au-dessus de l\'eau a pris la couleur de l\'ardoise, '
         'et les pêcheurs ont tiré leurs barques sur les galets. Chaque '
         'traversée sera rude.',
     chapters: {3, 4, 5, 6},
@@ -158,14 +170,18 @@ const List<ChapterCondition> chapterConditions = [
     id: ChapterConditionId.rivalCompany,
     nameEn: 'A rival company',
     nameFr: 'Une compagnie rivale',
-    effectEn: 'Another company takes the best contracts: expeditions pay a '
+    effectEn:
+        'Another company takes the best contracts: expeditions pay a '
         'quarter less.',
-    effectFr: 'Une autre compagnie prend les meilleurs contrats : les '
+    effectFr:
+        'Une autre compagnie prend les meilleurs contrats : les '
         'expéditions rapportent un quart de moins.',
-    arrivalEn: 'A company in red sashes got here first. Their captain '
+    arrivalEn:
+        'A company in red sashes got here first. Their captain '
         'drinks at the best table and takes the best contracts; what is '
         'left for you pays less.',
-    arrivalFr: 'Une compagnie aux écharpes rouges est arrivée la première. '
+    arrivalFr:
+        'Une compagnie aux écharpes rouges est arrivée la première. '
         'Son capitaine boit à la meilleure table et prend les meilleurs '
         'contrats ; ce qui reste pour vous paie moins.',
     expeditionPay: 0.75,
@@ -176,10 +192,12 @@ const List<ChapterCondition> chapterConditions = [
     nameFr: 'Disette',
     effectEn: 'The harvest failed: rations cost twice as much.',
     effectFr: 'La récolte a manqué : les rations coûtent le double.',
-    arrivalEn: 'Empty granaries, thin soup, and children watching every '
+    arrivalEn:
+        'Empty granaries, thin soup, and children watching every '
         'loaf. The harvest failed here, and bread is worth its weight in '
         'coin.',
-    arrivalFr: 'Des greniers vides, une soupe claire, et des enfants qui '
+    arrivalFr:
+        'Des greniers vides, une soupe claire, et des enfants qui '
         'suivent chaque miche des yeux. La récolte a manqué, et le pain vaut '
         'son poids en pièces.',
     rationPrice: 2,
@@ -189,12 +207,15 @@ const List<ChapterCondition> chapterConditions = [
     nameEn: 'Fair winds',
     nameFr: 'Vents favorables',
     effectEn: 'Steady winds and a flat sea: storms are rare.',
-    effectFr: 'Un vent régulier et une mer d\'huile : les tempêtes sont '
+    effectFr:
+        'Un vent régulier et une mer d\'huile : les tempêtes sont '
         'rares.',
-    arrivalEn: 'A steady wind off the land, and a sea like hammered tin. '
+    arrivalEn:
+        'A steady wind off the land, and a sea like hammered tin. '
         'The sailors say it will not last; for now, every crossing is an '
         'easy one.',
-    arrivalFr: 'Un vent régulier venu de la terre, et une mer comme de '
+    arrivalFr:
+        'Un vent régulier venu de la terre, et une mer comme de '
         'l\'étain martelé. Les marins disent que ça ne durera pas ; pour '
         'l\'instant, chaque traversée est facile.',
     chapters: {3, 4, 5, 6},
@@ -204,14 +225,18 @@ const List<ChapterCondition> chapterConditions = [
     id: ChapterConditionId.bountySeason,
     nameEn: 'Bounty season',
     nameFr: 'Saison des primes',
-    effectEn: 'Someone wants the wilds cleared: expeditions pay a quarter '
+    effectEn:
+        'Someone wants the wilds cleared: expeditions pay a quarter '
         'more.',
-    effectFr: 'Quelqu\'un veut qu\'on nettoie les terres sauvages : les '
+    effectFr:
+        'Quelqu\'un veut qu\'on nettoie les terres sauvages : les '
         'expéditions rapportent un quart de plus.',
-    arrivalEn: 'Fresh notices on every door, with a seal and a sum at the '
+    arrivalEn:
+        'Fresh notices on every door, with a seal and a sum at the '
         'bottom. Someone with money wants the wilds cleared, and pays '
         'over the usual rate.',
-    arrivalFr: 'De nouvelles affiches sur chaque porte, avec un sceau et une '
+    arrivalFr:
+        'De nouvelles affiches sur chaque porte, avec un sceau et une '
         'somme en bas. Quelqu\'un qui a de l\'argent veut qu\'on nettoie '
         'les terres sauvages, et paie plus que d\'habitude.',
     expeditionPay: 1.25,
@@ -230,16 +255,17 @@ int conditionSeedFor({
   required String raceId,
   required String professionId,
   required int cycle,
-}) =>
-    runSeed != 0
-        ? runSeed
-        : stableHash('$characterName|$raceId|$professionId|$cycle');
+}) => runSeed != 0
+    ? runSeed
+    : stableHash('$characterName|$raceId|$professionId|$cycle');
 
 /// The condition of [chapter] in the run of [seed]: none outside chapters
 /// 2 to 6. The chapters draw in order, without repeats, so a run meets
 /// five different conditions.
-ChapterCondition? chapterConditionFor(
-    {required int seed, required int chapter}) {
+ChapterCondition? chapterConditionFor({
+  required int seed,
+  required int chapter,
+}) {
   if (chapter < _firstConditionChapter || chapter > _lastConditionChapter) {
     return null;
   }

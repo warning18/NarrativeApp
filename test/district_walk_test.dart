@@ -25,20 +25,26 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/street_view/street_view.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
   final records = cityPlanRecordsFrom(
-      jsonDecode(File('assets/gamedata/city_plans.json').readAsStringSync())
-          as Map<String, dynamic>);
+    jsonDecode(File('assets/gamedata/city_plans.json').readAsStringSync())
+        as Map<String, dynamic>,
+  );
 
   test('the districts a party can walk into from its own', () {
     final salt = records['saltmouth']!;
-    expect(salt.neighboursOf('saltmouth_landward_gate'),
-        ['saltmouth_lantern_alleys', 'saltmouth_tern_row']);
-    expect(salt.neighboursOf('saltmouth_tern_row'),
-        containsAll(['saltmouth_landward_gate', 'saltmouth_wharf']));
+    expect(salt.neighboursOf('saltmouth_landward_gate'), [
+      'saltmouth_lantern_alleys',
+      'saltmouth_tern_row',
+    ]);
+    expect(
+      salt.neighboursOf('saltmouth_tern_row'),
+      containsAll(['saltmouth_landward_gate', 'saltmouth_wharf']),
+    );
     expect(salt.neighboursOf('nowhere'), isEmpty);
     // A locked district (wave 18) is no way to walk; when every neighbour
     // is locked, the nearest open district is, so the party is never stuck.
@@ -47,10 +53,14 @@ void main() {
     expect(fromGate, hasLength(1));
     expect(fromGate.single, isNot(isIn(locked)));
     expect(fromGate.single, isNot('saltmouth_landward_gate'));
-    expect(salt.walkableFrom('saltmouth_landward_gate', const {}),
-        salt.neighboursOf('saltmouth_landward_gate'));
-    expect(salt.walkableFrom('saltmouth_wharf', locked),
-        isNot(contains('saltmouth_tern_row')));
+    expect(
+      salt.walkableFrom('saltmouth_landward_gate', const {}),
+      salt.neighboursOf('saltmouth_landward_gate'),
+    );
+    expect(
+      salt.walkableFrom('saltmouth_wharf', locked),
+      isNot(contains('saltmouth_tern_row')),
+    );
     // Every district of every plan has a neighbour, the links go both ways,
     // and the whole town is reached from any district.
     for (final record in records.values) {
@@ -79,7 +89,9 @@ void main() {
   /// map, and a jump to another scene (one app per test: the game's data
   /// loads once).
   Future<(ProviderContainer, Future<void> Function(String))> open(
-      WidgetTester tester, String nodeId) async {
+    WidgetTester tester,
+    String nodeId,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 1000));
@@ -88,22 +100,30 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          // The two quests that open the alleys and Tern Row (wave 18):
-          // done, so both are open to walk into.
-          'completedQuestIds': ['q_ch2_informants_tip', 'q_ch2_terns_toll'],
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              // The two quests that open the alleys and Tern Row (wave 18):
+              // done, so both are open to walk into.
+              'completedQuestIds': ['q_ch2_informants_tip', 'q_ch2_terns_toll'],
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     final play = container.read(storyPlayProvider.notifier);
 
@@ -136,8 +156,9 @@ void main() {
     return (container, moveTo);
   }
 
-  testWidgets('a district with no way offers a free walk to its neighbours',
-      (tester) async {
+  testWidgets('a district with no way offers a free walk to its neighbours', (
+    tester,
+  ) async {
     final (container, moveTo) = await open(tester, '2021');
     expect(container.read(partyDistrictProvider), 'saltmouth_landward_gate');
     expect(container.read(partyDistrictWaysProvider), isEmpty);
@@ -146,17 +167,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     // No ways here: no "places here" heading over an empty list.
     expect(find.textContaining('PLACES HERE'), findsNothing);
-    final toTern =
-        find.byKey(const ValueKey('journey_city_walk_saltmouth_tern_row'));
+    final toTern = find.byKey(
+      const ValueKey('journey_city_walk_saltmouth_tern_row'),
+    );
     expect(toTern, findsOneWidget);
     expect(
-        find.byKey(
-            const ValueKey('journey_city_walk_saltmouth_lantern_alleys')),
-        findsOneWidget);
+      find.byKey(const ValueKey('journey_city_walk_saltmouth_lantern_alleys')),
+      findsOneWidget,
+    );
     expect(find.text('Walk to Tern Row'), findsOneWidget);
     // Not across the town: the wharf does not border the gate.
-    expect(find.byKey(const ValueKey('journey_city_walk_saltmouth_wharf')),
-        findsNothing);
+    expect(
+      find.byKey(const ValueKey('journey_city_walk_saltmouth_wharf')),
+      findsNothing,
+    );
 
     // The walk: the party is in Tern Row, the story where it was, nothing
     // spent.
@@ -169,28 +193,37 @@ void main() {
     expect(container.read(partyDistrictProvider), 'saltmouth_tern_row');
     expect(container.read(storyPlayProvider).currentNodeId, '2021');
     expect(
-        container.read(foundDistrictsProvider), contains('saltmouth_tern_row'));
+      container.read(foundDistrictsProvider),
+      contains('saltmouth_tern_row'),
+    );
     final after = container.read(playerSessionProvider);
     expect((after.day, after.watch), day);
     expect(after.provisions, rations);
     // Tern Row has no way either: on to its neighbours, the wharf among them.
-    expect(find.byKey(const ValueKey('journey_city_walk_saltmouth_wharf')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('journey_city_walk_saltmouth_wharf')),
+      findsOneWidget,
+    );
 
     // The Town view: a district not explored yet opens on a tap, walked
     // into and found.
     await tester.tap(find.byKey(const Key('journey_tab_town')));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(container.read(foundDistrictsProvider),
-        isNot(contains('saltmouth_card_row')));
-    final cardRow =
-        find.byKey(const ValueKey('journey_city_district_saltmouth_card_row'));
+    expect(
+      container.read(foundDistrictsProvider),
+      isNot(contains('saltmouth_card_row')),
+    );
+    final cardRow = find.byKey(
+      const ValueKey('journey_city_district_saltmouth_card_row'),
+    );
     await tester.ensureVisible(cardRow);
     await tester.tap(cardRow);
     await tester.pump(const Duration(milliseconds: 600));
     expect(container.read(partyDistrictProvider), 'saltmouth_card_row');
     expect(
-        container.read(foundDistrictsProvider), contains('saltmouth_card_row'));
+      container.read(foundDistrictsProvider),
+      contains('saltmouth_card_row'),
+    );
     expect(container.read(storyPlayProvider).currentNodeId, '2021');
     expect(find.textContaining('THE DISTRICTS'), findsNothing);
 
@@ -202,19 +235,25 @@ void main() {
     await tester.tap(find.byKey(const Key('journey_tab_district')));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byType(StreetViewScene), findsOneWidget);
-    final toAlleys = find
-        .byKey(const ValueKey('journey_city_walk_saltmouth_lantern_alleys'));
+    final toAlleys = find.byKey(
+      const ValueKey('journey_city_walk_saltmouth_lantern_alleys'),
+    );
     await tester.ensureVisible(toAlleys);
     await tester.tap(toAlleys);
     await tester.pump(const Duration(milliseconds: 600));
     expect(container.read(partyDistrictProvider), 'saltmouth_lantern_alleys');
     expect(
-        container.read(storyPlayProvider).currentNodeId, '2015_informant_trap');
+      container.read(storyPlayProvider).currentNodeId,
+      '2015_informant_trap',
+    );
     // The alleys are drawn on the town's plan, not the warehouse's street.
     expect(find.byType(StreetViewScene), findsNothing);
     expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

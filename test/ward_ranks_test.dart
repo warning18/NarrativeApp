@@ -28,64 +28,82 @@ void main() {
       expect(before['blockAmount'], block, reason: 'the story, an older climb');
       expect(before['damageMultiplier'], closeTo(0.1, 1e-9));
       final row = towerRankDieNumbers(skill(id), 0, wardRanks: true).single;
-      expect(row,
-          (key: 'tower_rank_die_block', from: '$block', to: '${block + 1}'));
+      expect(row, (
+        key: 'tower_rank_die_block',
+        from: '$block',
+        to: '${block + 1}',
+      ));
     }
-    expect(applySkillTier(skill('heavy_attack'), 2, wardRanks: true),
-        applySkillTier(skill('heavy_attack'), 2),
-        reason: 'a strike ranks up as before');
+    expect(
+      applySkillTier(skill('heavy_attack'), 2, wardRanks: true),
+      applySkillTier(skill('heavy_attack'), 2),
+      reason: 'a strike ranks up as before',
+    );
   });
 
   test('a climb saved before it keeps the old rank-ups', () {
     final data = towerDataFromAssets();
     final run = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        clanId: 'vigil',
-        unlocksOwned: 0,
-        data: data);
-    expect(TowerRun.fromJson(run.toJson()..remove('wardRanks')).wardRanks,
-        isFalse);
-    expect(TowerRun.fromJson(run.copyWith(wardRanks: true).toJson()).wardRanks,
-        isTrue);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      clanId: 'vigil',
+      unlocksOwned: 0,
+      data: data,
+    );
+    expect(
+      TowerRun.fromJson(run.toJson()..remove('wardRanks')).wardRanks,
+      isFalse,
+    );
+    expect(
+      TowerRun.fromJson(run.copyWith(wardRanks: true).toJson()).wardRanks,
+      isTrue,
+    );
   });
 
   testWidgets('a Thornwall ranked up strikes nobody', (tester) async {
     for (final wardRanks in [true, false]) {
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [
-            {
-              'faceName': 'Thornwall',
-              'type': 'Skill',
-              'value': 0,
-              'linkedSkillID': 'warrior_thornwall',
-            }
-          ],
-          // It winds up: no blow meets the thorns this round.
-          foes: [
-            sturdyFoe({
-              'skillMoves': [always('heavy_windup')],
-            })
-          ],
-          session: {
-            // Strong enough for a tenth of a strike to land.
-            'strength': 20,
-            'baseDamage': 14,
-            'ownedItemIds': ['sword_t10'],
-            'equippedItemIds': ['sword_t10'],
-            'unlockedSkillIds': ['warrior_thornwall'],
-            'skillTiers': {'warrior_thornwall': 1}
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [
+          {
+            'faceName': 'Thornwall',
+            'type': 'Skill',
+            'value': 0,
+            'linkedSkillID': 'warrior_thornwall',
           },
-          modifiers: EncounterModifiers(
-              tower: true, calmOpening: true, towerWardRanks: wardRanks));
+        ],
+        // It winds up: no blow meets the thorns this round.
+        foes: [
+          sturdyFoe({
+            'skillMoves': [always('heavy_windup')],
+          }),
+        ],
+        session: {
+          // Strong enough for a tenth of a strike to land.
+          'strength': 20,
+          'baseDamage': 14,
+          'ownedItemIds': ['sword_t10'],
+          'equippedItemIds': ['sword_t10'],
+          'unlockedSkillIds': ['warrior_thornwall'],
+          'skillTiers': {'warrior_thornwall': 1},
+        },
+        modifiers: EncounterModifiers(
+          tower: true,
+          calmOpening: true,
+          towerWardRanks: wardRanks,
+        ),
+      );
       int foe() => fightBars(tester).firstWhere((b) => b.max != 400).current;
       final full = foe();
       await fight.roll();
       await fight.confirm();
-      expect(foe(), wardRanks ? full : lessThan(full),
-          reason: 'wardRanks $wardRanks');
+      expect(
+        foe(),
+        wardRanks ? full : lessThan(full),
+        reason: 'wardRanks $wardRanks',
+      );
       await fight.end();
     }
   });

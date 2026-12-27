@@ -40,10 +40,12 @@ void main() {
     final canvas = Canvas(recorder);
     for (var row = 0; row < 2; row++) {
       canvas.drawRect(
-          Rect.fromLTWH(0, row * cell, w, cell),
-          Paint()
-            ..color =
-                row == 0 ? const Color(0xFF1B1A22) : const Color(0xFFEFE8DA));
+        Rect.fromLTWH(0, row * cell, w, cell),
+        Paint()
+          ..color = row == 0
+              ? const Color(0xFF1B1A22)
+              : const Color(0xFFEFE8DA),
+      );
       for (var i = 0; i < cases.length; i++) {
         final c = cases[i];
         paintPixelBurst(
@@ -60,8 +62,10 @@ void main() {
         );
       }
     }
-    final image =
-        await recorder.endRecording().toImage(w.toInt(), (cell * 2).toInt());
+    final image = await recorder.endRecording().toImage(
+      w.toInt(),
+      (cell * 2).toInt(),
+    );
     final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
     Directory(dir).createSync(recursive: true);
     File('$dir/fx-$tag.png').writeAsBytesSync(bytes!.buffer.asUint8List());

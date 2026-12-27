@@ -34,68 +34,81 @@ void main() {
   group('the trees', () {
     for (final professionId in professions.keys) {
       test(
-          '$professionId: three branches of four, more of a few, all theirs, once each',
-          () {
-        final branches = skillBranchesFor(trees,
-            raceId: 'human', professionId: professionId);
-        final classBranches = branches.where((b) => !b.heritage).toList();
-        // Three core branches of four, and (v1.245) a few more of two to four
-        // for the elements a class grew into.
-        final core = classBranches.where((b) => b.order <= 3).toList();
-        expect(core, hasLength(3));
-        final onTree = <String>[];
-        for (final branch in classBranches) {
-          if (branch.order <= 3) {
-            expect(branch.skillIds, hasLength(4), reason: branch.id);
-          } else {
-            expect(branch.skillIds.length, inInclusiveRange(2, 4),
-                reason: branch.id);
-          }
-          for (final id in branch.skillIds) {
-            final skill = skills[id] as Map<String, dynamic>?;
-            expect(skill, isNotNull, reason: id);
-            expect(skill!['enemyOnly'], isNot(true), reason: id);
-            expect(skill['restrictedProfessionID'], anyOf('', professionId),
-                reason: id);
-            expect(skill['restrictedRaceID'], '', reason: id);
-            expect(skill['unlockedViaMergeOnly'], isNot(true), reason: id);
-          }
-          onTree.addAll(branch.skillIds);
-        }
-        expect(onTree.toSet(), hasLength(onTree.length));
-        // Every skill of the class grows on its tree, bar the fusions,
-        // ascensions, sub-clan skills and secrets (v1.232, v1.234): the clans put those on the table.
-        for (final entry in skills.entries) {
-          final skill = entry.value as Map;
-          if (skill['restrictedProfessionID'] == professionId) {
-            if (skill['fusionOf'] != null ||
-                skill['ascendsSkillID'] != null ||
-                skill['subclanId'] != null ||
-                skill['hiddenFlags'] != null) {
-              continue;
+        '$professionId: three branches of four, more of a few, all theirs, once each',
+        () {
+          final branches = skillBranchesFor(
+            trees,
+            raceId: 'human',
+            professionId: professionId,
+          );
+          final classBranches = branches.where((b) => !b.heritage).toList();
+          // Three core branches of four, and (v1.245) a few more of two to four
+          // for the elements a class grew into.
+          final core = classBranches.where((b) => b.order <= 3).toList();
+          expect(core, hasLength(3));
+          final onTree = <String>[];
+          for (final branch in classBranches) {
+            if (branch.order <= 3) {
+              expect(branch.skillIds, hasLength(4), reason: branch.id);
+            } else {
+              expect(
+                branch.skillIds.length,
+                inInclusiveRange(2, 4),
+                reason: branch.id,
+              );
             }
-            expect(onTree, contains(entry.key));
+            for (final id in branch.skillIds) {
+              final skill = skills[id] as Map<String, dynamic>?;
+              expect(skill, isNotNull, reason: id);
+              expect(skill!['enemyOnly'], isNot(true), reason: id);
+              expect(
+                skill['restrictedProfessionID'],
+                anyOf('', professionId),
+                reason: id,
+              );
+              expect(skill['restrictedRaceID'], '', reason: id);
+              expect(skill['unlockedViaMergeOnly'], isNot(true), reason: id);
+            }
+            onTree.addAll(branch.skillIds);
           }
-        }
-        // A new character's own skills start a branch, so it opens known.
-        final profession = professions[professionId] as Map<String, dynamic>;
-        for (final key in ['standardSkillID', 'manaSkillID']) {
-          final id = profession[key]?.toString() ?? '';
-          if (id.isEmpty) continue;
-          expect(classBranches.map((b) => b.skillIds.first), contains(id));
-        }
-      });
+          expect(onTree.toSet(), hasLength(onTree.length));
+          // Every skill of the class grows on its tree, bar the fusions,
+          // ascensions, sub-clan skills and secrets (v1.232, v1.234): the clans put those on the table.
+          for (final entry in skills.entries) {
+            final skill = entry.value as Map;
+            if (skill['restrictedProfessionID'] == professionId) {
+              if (skill['fusionOf'] != null ||
+                  skill['ascendsSkillID'] != null ||
+                  skill['subclanId'] != null ||
+                  skill['hiddenFlags'] != null) {
+                continue;
+              }
+              expect(onTree, contains(entry.key));
+            }
+          }
+          // A new character's own skills start a branch, so it opens known.
+          final profession = professions[professionId] as Map<String, dynamic>;
+          for (final key in ['standardSkillID', 'manaSkillID']) {
+            final id = profession[key]?.toString() ?? '';
+            if (id.isEmpty) continue;
+            expect(classBranches.map((b) => b.skillIds.first), contains(id));
+          }
+        },
+      );
     }
 
     test('each race has its heritage, starting with its own skill', () {
       for (final entry in races.entries) {
-        final heritage =
-            skillBranchesFor(trees, raceId: entry.key, professionId: 'warrior')
-                .where((b) => b.heritage)
-                .toList();
+        final heritage = skillBranchesFor(
+          trees,
+          raceId: entry.key,
+          professionId: 'warrior',
+        ).where((b) => b.heritage).toList();
         expect(heritage, hasLength(1), reason: entry.key);
-        expect(heritage.single.skillIds.first,
-            (entry.value as Map)['standardSkillID']);
+        expect(
+          heritage.single.skillIds.first,
+          (entry.value as Map)['standardSkillID'],
+        );
         for (final id in heritage.single.skillIds) {
           expect((skills[id] as Map)['restrictedRaceID'], entry.key);
         }
@@ -104,14 +117,19 @@ void main() {
   });
 
   group('learning', () {
-    final branches =
-        skillBranchesFor(trees, raceId: 'human', professionId: 'warrior');
+    final branches = skillBranchesFor(
+      trees,
+      raceId: 'human',
+      professionId: 'warrior',
+    );
     bool can(String id, Set<String> known, [int alignment = 0]) =>
-        canLearnWithPoints(id,
-            branches: branches,
-            known: known,
-            skills: skills,
-            alignmentScore: alignment);
+        canLearnWithPoints(
+          id,
+          branches: branches,
+          known: known,
+          skills: skills,
+          alignmentScore: alignment,
+        );
 
     test('a branch is learned from the top down', () {
       expect(can('power_strike', {}), isTrue);
@@ -132,8 +150,11 @@ void main() {
   });
 
   group('costs', () {
-    final branches =
-        skillBranchesFor(trees, raceId: 'human', professionId: 'warrior');
+    final branches = skillBranchesFor(
+      trees,
+      raceId: 'human',
+      professionId: 'warrior',
+    );
 
     // As the skills screen prices a skill: its place on its branch, or one
     // for a skill off the tree.
@@ -156,41 +177,53 @@ void main() {
       // Two full class branches and the heritage fit in about twenty
       // points; the third branch is a choice (mastery costs essence).
       final classBranch = branchSkillPointCosts.fold<int>(0, (a, b) => a + b);
-      final heritage =
-          branchSkillPointCosts.take(3).fold<int>(0, (a, b) => a + b);
+      final heritage = branchSkillPointCosts
+          .take(3)
+          .fold<int>(0, (a, b) => a + b);
       expect(3 * classBranch + heritage, greaterThan(24));
     });
   });
 
   group('mastery', () {
-    final branches =
-        skillBranchesFor(trees, raceId: 'human', professionId: 'warrior');
+    final branches = skillBranchesFor(
+      trees,
+      raceId: 'human',
+      professionId: 'warrior',
+    );
     final vanguard = branches.firstWhere((b) => b.id == 'warrior_vanguard');
     final heritage = branches.firstWhere((b) => b.heritage);
 
     test('a whole class branch, the essence, and no other mastery', () {
       final all = vanguard.skillIds.toSet();
       bool can(Set<String> known, String mastered, int essence) =>
-          canMasterBranch(vanguard,
-              known: known, masteredBranchId: mastered, essence: essence);
+          canMasterBranch(
+            vanguard,
+            known: known,
+            masteredBranchId: mastered,
+            essence: essence,
+          );
       const cost = branchMasteryEssenceCost;
       expect(can(all, '', cost), isTrue);
       expect(can(all.skip(1).toSet(), '', cost), isFalse);
       expect(can(all, '', cost - 1), isFalse);
       expect(can(all, 'warrior_bulwark', cost * 3), isFalse);
       expect(
-          canMasterBranch(heritage,
-              known: heritage.skillIds.toSet(),
-              masteredBranchId: '',
-              essence: cost * 3),
-          isFalse);
+        canMasterBranch(
+          heritage,
+          known: heritage.skillIds.toSet(),
+          masteredBranchId: '',
+          essence: cost * 3,
+        ),
+        isFalse,
+      );
     });
 
     test('a mastered branch fights a tier higher', () {
       final tiers = effectiveSkillTiers(
-          const {'power_strike': 2, 'bulwark_stance': 1},
-          trees,
-          'warrior_vanguard');
+        const {'power_strike': 2, 'bulwark_stance': 1},
+        trees,
+        'warrior_vanguard',
+      );
       expect(tiers['power_strike'], 3);
       expect(tiers['warrior_execute'], 1);
       expect(tiers['bulwark_stance'], 1);
@@ -205,8 +238,10 @@ void main() {
       await notifier.masterBranch('warrior_bulwark');
       expect(notifier.state.masteredBranchId, 'warrior_vanguard');
       expect(notifier.state.skillEssence, 5000 - branchMasteryEssenceCost);
-      expect(PlayerSession.fromJson(notifier.state.toJson()).masteredBranchId,
-          'warrior_vanguard');
+      expect(
+        PlayerSession.fromJson(notifier.state.toJson()).masteredBranchId,
+        'warrior_vanguard',
+      );
       // Short of essence: no mastery.
       final poor = await notifierWith(baseSession(skillEssence: 10));
       await poor.masterBranch('warrior_vanguard');
@@ -215,8 +250,11 @@ void main() {
   });
 
   test('a companion keeps to their class, and their die\'s kit', () {
-    final rogue = allySkillIds(skills,
-        professionId: 'rogue', known: const ['void_blast']);
+    final rogue = allySkillIds(
+      skills,
+      professionId: 'rogue',
+      known: const ['void_blast'],
+    );
     expect(rogue, containsAll(['rogue_backstab', 'rogue_poison_blade']));
     expect(rogue, contains('void_blast'));
     expect(rogue, isNot(contains('warrior_whirlwind')));
@@ -224,30 +262,37 @@ void main() {
     expect(rogue, isNot(contains('human_resolve')));
   });
 
-  testWidgets('the tree names who offers each skill; My skills filters',
-      (tester) async {
+  testWidgets('the tree names who offers each skill; My skills filters', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1600));
 
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: SkillsScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: SkillsScreen()),
+      ),
+    );
     // The saved session loads first; the test's own comes after it.
     await settleApp(tester);
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'pendingOffers': [
-            {'source': 'level'},
-          ],
-          'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'pendingOffers': [
+                {'source': 'level'},
+              ],
+              'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
+            }),
+          ),
+    );
     await settleApp(tester);
 
     // No points to spend: the purse says what waits from the clans.
@@ -256,15 +301,18 @@ void main() {
     expect(find.byKey(const Key('branch_warrior_vanguard')), findsOneWidget);
     // Vanguard is the Dominion's: its skills say so on the tree.
     expect(
-        tester
-            .widget<Text>(find.byKey(const Key('tree_sponsor_power_strike')))
-            .data,
-        'Dominion');
+      tester
+          .widget<Text>(find.byKey(const Key('tree_sponsor_power_strike')))
+          .data,
+      'Dominion',
+    );
     // ... and the Dominion's banner hangs from the ring, small; a skill
     // already known has none.
     expect(find.byKey(const Key('tree_flag_power_strike')), findsOneWidget);
     expect(
-        find.byKey(const Key('tree_flag_warrior_shield_bash')), findsNothing);
+      find.byKey(const Key('tree_flag_warrior_shield_bash')),
+      findsNothing,
+    );
     await tester.tap(find.byKey(const Key('tree_node_power_strike')));
     await settleApp(tester);
     expect(find.byKey(const Key('tree_learn')), findsNothing);

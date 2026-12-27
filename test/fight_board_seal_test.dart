@@ -39,35 +39,43 @@ Future<void> _enter(WidgetTester tester, {bool vica = false}) async {
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 4,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['board_die'],
-        'equippedDiceId': 'board_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        if (vica) ...{
-          'recruitedAllies': [
-            {'companionId': 'vica', 'currentHealth': 24}
-          ],
-          'activeAllyIds': ['vica'],
-        },
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['board_die'],
+            'equippedDiceId': 'board_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            if (vica) ...{
+              'recruitedAllies': [
+                {'companionId': 'vica', 'currentHealth': 24},
+              ],
+              'activeAllyIds': ['vica'],
+            },
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -75,14 +83,18 @@ Future<void> _enter(WidgetTester tester, {bool vica = false}) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -108,14 +120,18 @@ void main() {
     final kept = find.byKey(const ValueKey('kept_die_player'));
     expect(kept, findsOneWidget);
     expect(
-        find.byWidgetPredicate(
-            (w) => w is PixelGlyph && w.glyph == PixelGlyphs.lock),
-        findsWidgets);
+      find.byWidgetPredicate(
+        (w) => w is PixelGlyph && w.glyph == PixelGlyphs.lock,
+      ),
+      findsWidgets,
+    );
     // A tap on it says why it stays; it does not come back.
     await tester.tap(kept);
     await settle(tester);
-    expect(find.text('Locked for this round: a new roll has been made.'),
-        findsOneWidget);
+    expect(
+      find.text('Locked for this round: a new roll has been made.'),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('kept_die_player')), findsOneWidget);
     expect(find.byKey(const ValueKey('die_tile_player')), findsNothing);
     await tester.pump(const Duration(seconds: 3));

@@ -21,6 +21,7 @@ import 'package:narrative_data_app/widgets/side_view/deck_crew.dart';
 import 'package:narrative_data_app/widgets/side_view/kit_hour.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+
 import 'support/pump.dart';
 
 const _crew = [
@@ -69,12 +70,14 @@ void main() {
     expect(hourStarCount(DayPhase.day), 0);
     expect(hourStarCount(DayPhase.dawn), 0);
     expect(
-        hourStarCount(DayPhase.dusk), lessThan(hourStarCount(DayPhase.night)));
+      hourStarCount(DayPhase.dusk),
+      lessThan(hourStarCount(DayPhase.night)),
+    );
   });
 
   test('the stars sit right behind the sky, and the day is left as it is', () {
     final layers = [
-      for (var i = 0; i < 4; i++) SideLayer(0, (a, b, c, d, e) {})
+      for (var i = 0; i < 4; i++) SideLayer(0, (a, b, c, d, e) {}),
     ];
     expect(withHourStars(layers, DayPhase.day), same(layers));
     final night = withHourStars(layers, DayPhase.night);
@@ -84,35 +87,41 @@ void main() {
   });
 
   for (final phase in DayPhase.values) {
-    testWidgets('the sea at ${phase.name} paints, with the lantern after dark',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SeaSideScene(
-            waters: SeaWaters.open,
-            crew: _crew,
-            phase: phase,
-            meeting: const SeaMeeting(SeaMeetingKind.derelict),
+    testWidgets(
+      'the sea at ${phase.name} paints, with the lantern after dark',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SeaSideScene(
+                waters: SeaWaters.open,
+                crew: _crew,
+                phase: phase,
+                meeting: const SeaMeeting(SeaMeetingKind.derelict),
+              ),
+            ),
           ),
-        ),
-      ));
-      for (var i = 0; i < 3; i++) {
-        await tester.pump(const Duration(milliseconds: 300));
-      }
-      expect(tester.takeException(), isNull);
-    });
+        );
+        for (var i = 0; i < 3; i++) {
+          await tester.pump(const Duration(milliseconds: 300));
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('every kit at ${phase.name} paints', (tester) async {
       for (final terrain in ['desert', 'ruins', 'frost', 'fen', 'sea_cliffs']) {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: SideViewScene(
-              layers: withHourStars(crossingLayers(terrain, 0.5), phase),
-              overlay: hourWash(phase),
-              moving: false,
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SideViewScene(
+                layers: withHourStars(crossingLayers(terrain, 0.5), phase),
+                overlay: hourWash(phase),
+                moving: false,
+              ),
             ),
           ),
-        ));
+        );
         await tester.pump(const Duration(milliseconds: 200));
         expect(tester.takeException(), isNull, reason: terrain);
       }
@@ -122,15 +131,21 @@ void main() {
   testWidgets('the crossing reads the world clock', (tester) async {
     usePhone(tester, const Size(480, 700));
     for (final phase in [DayPhase.day, DayPhase.night]) {
-      await tester.pumpWidget(ProviderScope(
-        overrides: [dayPhaseProvider.overrideWithValue(phase)],
-        child: MaterialApp(
-          home: LandCrossingScreen(
-              route: _fen, events: _events, random: Random(1)),
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [dayPhaseProvider.overrideWithValue(phase)],
+          child: MaterialApp(
+            home: LandCrossingScreen(
+              route: _fen,
+              events: _events,
+              random: Random(1),
+            ),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('crossing_scene')), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -143,34 +158,42 @@ void main() {
     usePhone(tester, const Size(1440, 1000), pixelRatio: 2);
     final key = GlobalKey();
     Widget column(Widget Function(DayPhase) scene) => Expanded(
-          child: Column(children: [for (final p in DayPhase.values) scene(p)]),
-        );
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Row(children: [
-            column((p) => Expanded(
-                  child: SideViewScene(
-                    layers: withHourStars(crossingLayers('fen', 0.6), p),
-                    overlay: hourWash(p),
-                    moving: false,
-                    height: 220,
+      child: Column(children: [for (final p in DayPhase.values) scene(p)]),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Row(
+              children: [
+                column(
+                  (p) => Expanded(
+                    child: SideViewScene(
+                      layers: withHourStars(crossingLayers('fen', 0.6), p),
+                      overlay: hourWash(p),
+                      moving: false,
+                      height: 220,
+                    ),
                   ),
-                )),
-            column((p) => Expanded(
-                  child: SeaSideScene(
-                    waters: SeaWaters.open,
-                    crew: _crew,
-                    phase: p,
-                    moving: false,
-                    height: 220,
+                ),
+                column(
+                  (p) => Expanded(
+                    child: SeaSideScene(
+                      waters: SeaWaters.open,
+                      crew: _crew,
+                      phase: p,
+                      moving: false,
+                      height: 220,
+                    ),
                   ),
-                )),
-          ]),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() async {
       final boundary =

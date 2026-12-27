@@ -24,12 +24,14 @@ import 'support/pump.dart';
 
 /// The shipped factions: the names and words the dialog shows.
 final Map<String, Faction> _factions = parseFactions(
-    jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-        as Map<String, dynamic>);
+  jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
+      as Map<String, dynamic>,
+);
 
 void main() {
-  testWidgets('the Character tab\'s signs and the codex, in French',
-      (tester) async {
+  testWidgets('the Character tab\'s signs and the codex, in French', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 1400));
     SharedPreferences.setMockInitialValues({'app_language': 'fr'});
     final container = ProviderContainer();
@@ -37,14 +39,17 @@ void main() {
     final notifier = container.read(playerSessionProvider.notifier);
     container.read(appLanguageProvider);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() async {
       await container
           .read(gameDbProvider(factionsSchema).notifier)
           .whenLoaded();
       await container.read(gameDbProvider(signsSchema).notifier).whenLoaded();
     });
-    await tester.runAsync(() => notifier.loadSession(baseSession().copyWith(
+    await tester.runAsync(
+      () => notifier.loadSession(
+        baseSession().copyWith(
           alignmentScore: -12,
           heldSigns: const [
             HeldSign(signId: 'inked_strike_ember', rarity: SignRarity.rare),
@@ -55,34 +60,46 @@ void main() {
           patronFavour: const {'crows': 4, choirPatronId: 1},
           patronsMet: const ['crows', choirPatronId],
           signPatronsThisLife: const ['crows', pitPatronId],
-        )));
+        ),
+      ),
+    );
 
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: Column(children: [SignsSection(), ClansCodex()]),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(children: [SignsSection(), ClansCodex()]),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.pump();
 
     expect(find.text('Sang de Titan\u00a0: 1'), findsOneWidget);
     expect(find.text('Poings de braise'), findsOneWidget);
     // Rare: Fire, and its strike share 8% x 1.5 = 12%.
     expect(
-        find.text('Les faces Attaque prennent l’élément Feu.'), findsOneWidget);
-    expect(find.text('Les faces Attaque infligent +12\u00a0% de dégâts.'),
-        findsOneWidget);
+      find.text('Les faces Attaque prennent l’élément Feu.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Les faces Attaque infligent +12\u00a0% de dégâts.'),
+      findsOneWidget,
+    );
     // The vow is silent at -12; the pact counts its fights down.
-    expect(find.text('Silencieux\u00a0: votre alignement est sous 0.'),
-        findsOneWidget);
+    expect(
+      find.text('Silencieux\u00a0: votre alignement est sous 0.'),
+      findsOneWidget,
+    );
     expect(find.textContaining('les 2\u00a0prochains combats'), findsOneWidget);
     // The codex: the factions met, their favour, and the Choir closed off.
     expect(
-        find.text(_factions['crows']!.nameFor(AppLanguage.fr)), findsOneWidget);
+      find.text(_factions['crows']!.nameFor(AppLanguage.fr)),
+      findsOneWidget,
+    );
     expect(find.text('Clan · Faveur 4 · niveau 1'), findsOneWidget);
     expect(find.text('Fermé pour vous dans cette vie'), findsOneWidget);
     expect(tester.takeException(), isNull, reason: 'fits 360 px');

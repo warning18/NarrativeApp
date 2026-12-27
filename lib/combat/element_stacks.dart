@@ -109,8 +109,12 @@ class StackEvent {
 /// [bonus] damage it adds (a shatter, a storm's critical, a boss's shock),
 /// and the [events] it set off, in order.
 class StackOutcome {
-  const StackOutcome(this.effects,
-      {this.bonus = 0, this.events = const [], this.crit = false});
+  const StackOutcome(
+    this.effects, {
+    this.bonus = 0,
+    this.events = const [],
+    this.crit = false,
+  });
   final List<StatusEffect> effects;
   final int bonus;
   final List<StackEvent> events;
@@ -120,19 +124,22 @@ class StackOutcome {
 }
 
 List<StatusEffect> _without(
-        List<StatusEffect> effects, Set<StatusEffectType> types) =>
-    [
-      for (final e in effects)
-        if (!types.contains(e.type)) e,
-    ];
+  List<StatusEffect> effects,
+  Set<StatusEffectType> types,
+) => [
+  for (final e in effects)
+    if (!types.contains(e.type)) e,
+];
 
 List<StatusEffect> _withStacks(
-        List<StatusEffect> effects, StatusEffectType type, int stacks) =>
-    [
-      ..._without(effects, {type}),
-      if (stacks > 0)
-        StatusEffect(type: type, remainingTurns: 1 << 20, magnitude: stacks),
-    ];
+  List<StatusEffect> effects,
+  StatusEffectType type,
+  int stacks,
+) => [
+  ..._without(effects, {type}),
+  if (stacks > 0)
+    StatusEffect(type: type, remainingTurns: 1 << 20, magnitude: stacks),
+];
 
 /// What a hit of [element] that dealt [landed] does to the stacks of the
 /// fighter it struck ([effects]): [power] stacks (a skill's `dot` power),
@@ -220,11 +227,13 @@ StackOutcome stackAfterHit(
         events.add(StackEvent(StackEventKind.shockResisted, amount: extra));
       } else {
         next = applyStatusEffect(
-            next,
-            const StatusEffect(
-                type: StatusEffectType.stun,
-                remainingTurns: 1,
-                source: statusSourceElectricity));
+          next,
+          const StatusEffect(
+            type: StatusEffectType.stun,
+            remainingTurns: 1,
+            source: statusSourceElectricity,
+          ),
+        );
         events.add(const StackEvent(StackEventKind.shocked));
       }
     } else {

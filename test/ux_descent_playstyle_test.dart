@@ -21,14 +21,23 @@ void main() {
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
     mockTts();
-    SharedPreferences.setMockInitialValues(
-        {'app_language': 'en', 'tutorial_enabled': false});
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'en',
+      'tutorial_enabled': false,
+    });
     usePhone(tester, const Size(412, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: TowerNight(
-                child: RaceProfessionScreen(
-                    descent: descent, onChosen: (r, p) async {})))));
+          home: TowerNight(
+            child: RaceProfessionScreen(
+              descent: descent,
+              onChosen: (r, p) async {},
+            ),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 25, realMs: 60);
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 20, realMs: 60);
@@ -40,12 +49,14 @@ void main() {
     return find.textContaining(words, findRichText: true).evaluate().isNotEmpty;
   }
 
-  testWidgets('a Descent: the Tracker reads the trail, the Inker strikes twice',
-      (tester) async {
-    await boot(tester, descent: true);
-    expect(await says(tester, 'ranger', 'Reads the trail'), isTrue);
-    expect(await says(tester, 'rogue', 'each blow strikes twice'), isTrue);
-  });
+  testWidgets(
+    'a Descent: the Tracker reads the trail, the Inker strikes twice',
+    (tester) async {
+      await boot(tester, descent: true);
+      expect(await says(tester, 'ranger', 'Reads the trail'), isTrue);
+      expect(await says(tester, 'rogue', 'each blow strikes twice'), isTrue);
+    },
+  );
 
   testWidgets('the Tower keeps its own lines', (tester) async {
     await boot(tester, descent: false);

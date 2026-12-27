@@ -17,19 +17,25 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(String calling, int rules) => towerStart(
-      seed: 7,
-      raceId: 'human',
-      professionId: calling,
-      rules: rules,
-      data: data);
+    seed: 7,
+    raceId: 'human',
+    professionId: calling,
+    rules: rules,
+    data: data,
+  );
 
   /// The late wall's share of [calling]'s foes on [floor]: rules 14's
   /// band scale over rules 13's, the same floor.
   double wallOn(String calling, int floor) {
     final r14 = start(calling, 14).copyWith(floor: floor);
     final r13 = start(calling, 13).copyWith(floor: floor);
-    final base = towerFloorsFor(r14.seed, data.enemies,
-        events: r14.events, heat: r14.heat, rules: r14.rules)[floor - 1];
+    final base = towerFloorsFor(
+      r14.seed,
+      data.enemies,
+      events: r14.events,
+      heat: r14.heat,
+      rules: r14.rules,
+    )[floor - 1];
     return towerCallingBandFloorOf(r14, base).foeScale /
         towerCallingBandFloorOf(r13, base).foeScale;
   }
@@ -53,24 +59,32 @@ void main() {
         final expected = floor == wall
             ? 0.93
             : floor >= from && floor < wall
-                ? before
-                : 1.0;
-        expect(wallOn(calling, floor), closeTo(expected, 1e-9),
-            reason: '$calling floor $floor');
+            ? before
+            : 1.0;
+        expect(
+          wallOn(calling, floor),
+          closeTo(expected, 1e-9),
+          reason: '$calling floor $floor',
+        );
       }
     }
     for (var floor = 1; floor <= 30; floor++) {
-      expect(wallOn('cleric', floor), closeTo(1.0, 1e-9),
-          reason: 'cleric floor $floor');
+      expect(
+        wallOn('cleric', floor),
+        closeTo(1.0, 1e-9),
+        reason: 'cleric floor $floor',
+      );
     }
   });
 
   test('a climb begun on rules 13 keeps its numbers', () {
     for (final calling in ['warrior', 'mage', 'rogue', 'ranger', 'cleric']) {
       for (var floor = 1; floor <= 30; floor++) {
-        expect(towerLateWallScaleOf(start(calling, 13).copyWith(floor: floor)),
-            1.0,
-            reason: '$calling floor $floor');
+        expect(
+          towerLateWallScaleOf(start(calling, 13).copyWith(floor: floor)),
+          1.0,
+          reason: '$calling floor $floor',
+        );
       }
     }
   });

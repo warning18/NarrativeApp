@@ -25,8 +25,11 @@ void main() {
     test('not met before the target enemy has been killed', () {
       final session = baseSession();
       expect(allObjectivesMet('q_first_blood', killQuest, session), isFalse);
-      final status =
-          objectiveStatusesFor('q_first_blood', killQuest, session).single;
+      final status = objectiveStatusesFor(
+        'q_first_blood',
+        killQuest,
+        session,
+      ).single;
       expect(status.met, isFalse);
       expect(status.current, 0);
       expect(status.required, 1);
@@ -53,20 +56,24 @@ void main() {
       final before = baseSession().copyWith(
         enemyKillCounts: {'demon_imp': 2},
         questKillBaselines: {
-          'q_charge': {'demon_imp': 2}
+          'q_charge': {'demon_imp': 2},
         },
       );
       expect(allObjectivesMet('q_charge', quest, before), isFalse);
-      final tormentor = before
-          .copyWith(enemyKillCounts: {'demon_imp': 2, 'demon_tormentor': 1});
+      final tormentor = before.copyWith(
+        enemyKillCounts: {'demon_imp': 2, 'demon_tormentor': 1},
+      );
       expect(allObjectivesMet('q_charge', quest, tormentor), isTrue);
-      expect(killTargetsOf(quest['objectives'][0] as Map<String, dynamic>),
-          ['demon_imp', 'demon_tormentor']);
+      expect(killTargetsOf(quest['objectives'][0] as Map<String, dynamic>), [
+        'demon_imp',
+        'demon_tormentor',
+      ]);
     });
 
     test('a kill against a different enemy does not satisfy it', () {
-      final session =
-          baseSession().copyWith(enemyKillCounts: {'rat_matriarch': 5});
+      final session = baseSession().copyWith(
+        enemyKillCounts: {'rat_matriarch': 5},
+      );
       expect(allObjectivesMet('q_first_blood', killQuest, session), isFalse);
     });
 
@@ -81,13 +88,13 @@ void main() {
           },
         ],
       };
-      final twoKills = baseSession().copyWith(enemyKillCounts: {
-        'harbor_rat': 2,
-      });
+      final twoKills = baseSession().copyWith(
+        enemyKillCounts: {'harbor_rat': 2},
+      );
       expect(allObjectivesMet('q_nest', quest, twoKills), isFalse);
-      final threeKills = baseSession().copyWith(enemyKillCounts: {
-        'harbor_rat': 3,
-      });
+      final threeKills = baseSession().copyWith(
+        enemyKillCounts: {'harbor_rat': 3},
+      );
       expect(allObjectivesMet('q_nest', quest, threeKills), isTrue);
     });
   });
@@ -207,8 +214,9 @@ void main() {
           },
         ],
       };
-      final onlyKillDone =
-          baseSession().copyWith(enemyKillCounts: {'inquisition_soldier': 1});
+      final onlyKillDone = baseSession().copyWith(
+        enemyKillCounts: {'inquisition_soldier': 1},
+      );
       expect(allObjectivesMet('q_multi', quest, onlyKillDone), isFalse);
 
       final bothDone = baseSession().copyWith(
@@ -235,8 +243,9 @@ void main() {
           },
         ],
       };
-      final session =
-          baseSession().copyWith(grandfatheredQuestIds: ['q_legacy']);
+      final session = baseSession().copyWith(
+        grandfatheredQuestIds: ['q_legacy'],
+      );
       expect(allObjectivesMet('q_legacy', quest, session), isTrue);
       final status = objectiveStatusesFor('q_legacy', quest, session).single;
       expect(status.met, isTrue);
@@ -254,8 +263,9 @@ void main() {
           },
         ],
       };
-      final session =
-          baseSession().copyWith(grandfatheredQuestIds: ['q_legacy']);
+      final session = baseSession().copyWith(
+        grandfatheredQuestIds: ['q_legacy'],
+      );
       expect(allObjectivesMet('q_other', quest, session), isFalse);
     });
   });

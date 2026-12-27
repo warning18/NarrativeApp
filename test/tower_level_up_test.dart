@@ -20,18 +20,20 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/providers/tower_level_up_session.dart';
 import 'package:narrative_data_app/providers/training_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      events: 0,
-      rules: 1);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    events: 0,
+    rules: 1,
+  );
   TowerRun won(TowerRun run) =>
       towerAfterFight(run, data, won: true, healthLeft: run.health);
 
@@ -51,15 +53,15 @@ void main() {
     final after = towerHeroOf(run, data);
     for (final MapEntry(:key, :value) in offer[2].gains.entries) {
       int of(dynamic h) => switch (key) {
-            'strength' => h.strength,
-            'dexterity' => h.dexterity,
-            'constitution' => h.constitution,
-            'intelligence' => h.intelligence,
-            'wisdom' => h.wisdom,
-            'perception' => h.perception,
-            'luck' => h.luck,
-            _ => h.charisma,
-          } as int;
+        'strength' => h.strength,
+        'dexterity' => h.dexterity,
+        'constitution' => h.constitution,
+        'intelligence' => h.intelligence,
+        'wisdom' => h.wisdom,
+        'perception' => h.perception,
+        'luck' => h.luck,
+        _ => h.charisma,
+      } as int;
       expect(of(after) - of(before), value, reason: key);
     }
     expect(after.trainingTaken, {offer[2].pathId: 1});
@@ -67,20 +69,23 @@ void main() {
     expect(towerTakeStatPick(run, data, 0), same(run));
   });
 
-  test('the cards come after the picks; one left waiting goes to the calling',
-      () {
-    final run = won(start(8));
-    final offer = towerStatPickOffer(run, data);
-    final picked = towerPick(run, data, null);
-    expect(picked.statPicks, [0], reason: 'the calling');
-    expect(picked.floor, 2);
-    expect(towerHeroOf(picked, data).trainingTaken, {offer[0].pathId: 1});
-  });
+  test(
+    'the cards come after the picks; one left waiting goes to the calling',
+    () {
+      final run = won(start(8));
+      final offer = towerStatPickOffer(run, data);
+      final picked = towerPick(run, data, null);
+      expect(picked.statPicks, [0], reason: 'the calling');
+      expect(picked.floor, 2);
+      expect(towerHeroOf(picked, data).trainingTaken, {offer[0].pathId: 1});
+    },
+  );
 
   test('the save keeps the picks; an old save takes the calling\'s', () {
     final run = towerTakeStatPick(won(start(3)), data, 1);
     final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(again.statPicks, [1]);
     expect(towerHeroOf(again, data).strength, towerHeroOf(run, data).strength);
     // A save from before v1.857 (no picks): brought up to date as it loads
@@ -92,39 +97,54 @@ void main() {
     expect(loaded.toJson()['picks'], [0]);
   });
 
-  test('the bot takes its picks the story\'s way, and none is left waiting',
-      () {
-    final run = playTowerRun(seed: 11, data: data, events: 0, rules: 1);
-    expect(towerPendingPicks(run), 0);
-    expect(run.statPicks.length,
-        greaterThanOrEqualTo(towerLevelAfter(run.floorsCleared - 1) - 1));
-  });
+  test(
+    'the bot takes its picks the story\'s way, and none is left waiting',
+    () {
+      final run = playTowerRun(seed: 11, data: data, events: 0, rules: 1);
+      expect(towerPendingPicks(run), 0);
+      expect(
+        run.statPicks.length,
+        greaterThanOrEqualTo(towerLevelAfter(run.floorsCleared - 1) - 1),
+      );
+    },
+  );
 
-  testWidgets('the main game\'s Level Up takes the Tower\'s pick',
-      (tester) async {
-    const story = '{"raceId":"elf","professionId":"mage","gold":321,'
+  testWidgets('the main game\'s Level Up takes the Tower\'s pick', (
+    tester,
+  ) async {
+    const story =
+        '{"raceId":"elf","professionId":"mage","gold":321,'
         '"level":4,"maxHealth":40,"currentHealth":40}';
     SharedPreferences.setMockInitialValues({'player_session': story});
     usePhone(tester, const Size(420, 1600));
-    final paths = trainingPathsFrom(jsonDecode(
-            File('assets/gamedata/training_paths.json').readAsStringSync())
-        as Map<String, dynamic>);
+    final paths = trainingPathsFrom(
+      jsonDecode(File('assets/gamedata/training_paths.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
     final run = won(start(5));
     final offer = towerStatPickOffer(run, data);
     final levelUp = TowerLevelUpSession(run, data);
     final nav = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(ProviderScope(
-      overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
-      child: MaterialApp(
-          navigatorKey: nav, home: const Scaffold(body: Text('the floor'))),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [trainingPathsProvider.overrideWith((ref) async => paths)],
+        child: MaterialApp(
+          navigatorKey: nav,
+          home: const Scaffold(body: Text('the floor')),
+        ),
+      ),
+    );
     // Opened the way the floor opens it (tower_floor_screen.dart).
-    nav.currentState!.push(MaterialPageRoute<void>(
+    nav.currentState!.push(
+      MaterialPageRoute<void>(
         builder: (_) =>
-            levelUp.wrap(const LevelUpScreen(doneLabelKey: 'tower_continue'))));
+            levelUp.wrap(const LevelUpScreen(doneLabelKey: 'tower_continue')),
+      ),
+    );
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(find.byKey(const Key('stat_pick_offer_1')), findsOneWidget);
@@ -135,7 +155,8 @@ void main() {
     await tester.tap(find.byKey(const Key('stat_pick_take')));
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 20));
     }
     expect(levelUp.run.statPicks, [1]);

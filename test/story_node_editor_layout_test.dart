@@ -14,6 +14,7 @@ import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_node_editor_screen.dart';
+
 import 'support/pump.dart';
 
 class _Repository extends StoryRepository {
@@ -26,12 +27,14 @@ class _Repository extends StoryRepository {
 }
 
 void main() {
-  testWidgets('a long node id fits the destination fields at 412 px',
-      (tester) async {
+  testWidgets('a long node id fits the destination fields at 412 px', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 1800));
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -49,17 +52,22 @@ void main() {
         },
       ],
     });
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        storyRepositoryProvider.overrideWithValue(_Repository(story)),
-      ],
-      child: MaterialApp(home: StoryNodeEditorScreen(node: node)),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          storyRepositoryProvider.overrideWithValue(_Repository(story)),
+        ],
+        child: MaterialApp(home: StoryNodeEditorScreen(node: node)),
+      ),
+    );
     await tester.pumpAndSettle();
     // The advanced options hold the fail and lose destinations.
     final advanced = find.text('Advanced options');
-    await tester.scrollUntilVisible(advanced, 300,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      advanced,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(advanced);
     await tester.pumpAndSettle();
     expect(find.text(longest), findsWidgets);

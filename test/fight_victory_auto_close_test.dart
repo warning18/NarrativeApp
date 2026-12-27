@@ -16,36 +16,47 @@ import 'package:narrative_data_app/providers/aftermath_provider.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map<String, dynamic>;
+            as Map<String, dynamic>)[id]
+        as Map<String, dynamic>;
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   Future<({NavigatorState navigator, ProviderContainer container})> start(
-      WidgetTester tester) async {
+    WidgetTester tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(390, 844));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'gold': 100,
-          'level': 5,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'gold': 100,
+              'level': 5,
+            }),
+          ),
+    );
     return (
       navigator: tester.state<NavigatorState>(find.byType(Navigator).first),
       container: container,
@@ -54,10 +65,15 @@ void main() {
 
   /// Opens a fight, wins it (edit mode's shortcut) and takes the chest.
   Future<Future<bool?>> winAndTake(
-      WidgetTester tester, NavigatorState navigator) async {
-    final result = navigator.push(MaterialPageRoute<bool>(
+    WidgetTester tester,
+    NavigatorState navigator,
+  ) async {
+    final result = navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) =>
-            FightScreen(enemyId: 'harbor_rat', enemy: _enemy('harbor_rat'))));
+            FightScreen(enemyId: 'harbor_rat', enemy: _enemy('harbor_rat')),
+      ),
+    );
     await settleApp(tester);
     await tester.tap(find.text('Enter Battle'));
     await settleApp(tester);
@@ -78,28 +94,32 @@ void main() {
   }
 
   testWidgets(
-      'a won fight returns on its own once the spoils are taken, or on a tap',
-      (tester) async {
-    final (:navigator, :container) = await start(tester);
-    final result = await winAndTake(tester, navigator);
-    // The rewards are on screen a moment.
-    expect(find.byType(FightScreen), findsOneWidget);
-    expect(find.textContaining('Victory'), findsWidgets);
-    await tester
-        .pump(victoryAutoLeaveDelay + const Duration(milliseconds: 300));
-    await settleApp(tester);
-    expect(find.byType(FightScreen), findsNothing);
-    expect(await result, isTrue);
-    // The rewards go on to the next scene.
-    expect(container.read(lastFightOutcomeProvider)!.spoils,
-        startsWith('Victory'));
+    'a won fight returns on its own once the spoils are taken, or on a tap',
+    (tester) async {
+      final (:navigator, :container) = await start(tester);
+      final result = await winAndTake(tester, navigator);
+      // The rewards are on screen a moment.
+      expect(find.byType(FightScreen), findsOneWidget);
+      expect(find.textContaining('Victory'), findsWidgets);
+      await tester.pump(
+        victoryAutoLeaveDelay + const Duration(milliseconds: 300),
+      );
+      await settleApp(tester);
+      expect(find.byType(FightScreen), findsNothing);
+      expect(await result, isTrue);
+      // The rewards go on to the next scene.
+      expect(
+        container.read(lastFightOutcomeProvider)!.spoils,
+        startsWith('Victory'),
+      );
 
-    // A tap leaves at once.
-    final again = await winAndTake(tester, navigator);
-    expect(find.byType(FightScreen), findsOneWidget);
-    await tester.tapAt(const Offset(195, 400));
-    await settleApp(tester);
-    expect(find.byType(FightScreen), findsNothing);
-    expect(await again, isTrue);
-  });
+      // A tap leaves at once.
+      final again = await winAndTake(tester, navigator);
+      expect(find.byType(FightScreen), findsOneWidget);
+      await tester.tapAt(const Offset(195, 400));
+      await settleApp(tester);
+      expect(find.byType(FightScreen), findsNothing);
+      expect(await again, isTrue);
+    },
+  );
 }

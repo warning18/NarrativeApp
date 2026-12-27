@@ -27,37 +27,46 @@ const _armed = {
 
 /// What each foe's bar says it would lose, by its full health.
 Map<int, int> _shown(WidgetTester tester) => {
-      for (final bar in fightBars(tester)) bar.max: bar.pending,
-    };
+  for (final bar in fightBars(tester)) bar.max: bar.pending,
+};
 
 /// Each foe's health now, by its full health.
 Map<int, int> _left(WidgetTester tester) => {
-      for (final bar in fightBars(tester)) bar.max: bar.current,
-    };
+  for (final bar in fightBars(tester)) bar.max: bar.current,
+};
 
 /// Plays a round and returns what was shown and what was dealt, foe by foe,
 /// the one aimed at first (the hero's own bar left out), and whether a plate
 /// said "?" (the sure loss only).
 Future<({List<int> shown, List<int> dealt, bool unsure})> _round(
-    WidgetTester tester, DecFight fight) async {
+  WidgetTester tester,
+  DecFight fight,
+) async {
   await fight.roll();
   final shown = _shown(tester), before = _left(tester);
   final healths = shown.keys.where((h) => h != 400).toList();
-  final unsure =
-      find.byKey(const Key('fight_plate_unsure')).evaluate().isNotEmpty;
+  final unsure = find
+      .byKey(const Key('fight_plate_unsure'))
+      .evaluate()
+      .isNotEmpty;
   // The die says what the bar of the foe it aims at says; under a "?" the
   // bar tells the half a resistance would leave of it.
   final aimed = shown[healths.first]!;
   if (unsure) {
     final blow = int.parse(fight.strike!.split(' ').first);
-    expect(aimed, inInclusiveRange(blow ~/ 2, (blow + 1) ~/ 2),
-        reason: 'the die says $blow');
+    expect(
+      aimed,
+      inInclusiveRange(blow ~/ 2, (blow + 1) ~/ 2),
+      reason: 'the die says $blow',
+    );
   } else {
     expect(
-        find.byWidgetPredicate((w) =>
-            w is Text && RegExp('(^| )$aimed(\$| )').hasMatch(w.data ?? '')),
-        findsWidgets,
-        reason: 'the die says $aimed');
+      find.byWidgetPredicate(
+        (w) => w is Text && RegExp('(^| )$aimed(\$| )').hasMatch(w.data ?? ''),
+      ),
+      findsWidgets,
+      reason: 'the die says $aimed',
+    );
   }
   await fight.confirm();
   final after = _left(tester);
@@ -69,26 +78,29 @@ Future<({List<int> shown, List<int> dealt, bool unsure})> _round(
 }
 
 void main() {
-  testWidgets('a weakness is counted, a resistance once it is known',
-      (tester) async {
+  testWidgets('a weakness is counted, a resistance once it is known', (
+    tester,
+  ) async {
     final unsureShown = <int>{};
     for (final (key, factor) in [
       (null, 1.0),
       ('weakTo', 3.0),
-      ('resists', 0.5)
+      ('resists', 0.5),
     ]) {
-      final fight = await enterDecFight(tester,
-          professionId: 'warrior',
-          faces: [_light],
-          foes: [
-            sturdyFoe({
-              'weakTo': <String>[],
-              'resists': <String>[],
-              if (key != null) key: ['Light'],
-              'damage': 1,
-            })
-          ],
-          session: _armed);
+      final fight = await enterDecFight(
+        tester,
+        professionId: 'warrior',
+        faces: [_light],
+        foes: [
+          sturdyFoe({
+            'weakTo': <String>[],
+            'resists': <String>[],
+            if (key != null) key: ['Light'],
+            'damage': 1,
+          }),
+        ],
+        session: _armed,
+      );
       final first = await _round(tester, fight);
       final second = await _round(tester, fight);
       // A resistance nobody knows yet is not given away: the same half and
@@ -96,8 +108,11 @@ void main() {
       expect(first.unsure, factor != 3.0, reason: '$key');
       if (first.unsure) unsureShown.add(first.shown.single);
       if (factor == 1.0) {
-        expect(first.shown.single, lessThan(first.dealt.single),
-            reason: 'the sure loss, never more than dealt');
+        expect(
+          first.shown.single,
+          lessThan(first.dealt.single),
+          reason: 'the sure loss, never more than dealt',
+        );
       } else {
         expect(first.shown, first.dealt, reason: '$key');
       }
@@ -109,54 +124,66 @@ void main() {
   });
 
   testWidgets('a raised guard is counted', (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'warrior',
-        faces: [slashFace],
-        foes: [
-          sturdyFoe({
-            'damage': 4,
-            'skillMoves': [always('brace')],
-          })
-        ],
-        session: _armed);
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [slashFace],
+      foes: [
+        sturdyFoe({
+          'damage': 4,
+          'skillMoves': [always('brace')],
+        }),
+      ],
+      session: _armed,
+    );
     final open = await _round(tester, fight);
     expect(open.shown, open.dealt);
     final guarded = await _round(tester, fight);
-    expect(guarded.dealt.single, lessThan(open.dealt.single),
-        reason: 'the guard took a part');
+    expect(
+      guarded.dealt.single,
+      lessThan(open.dealt.single),
+      reason: 'the guard took a part',
+    );
     expect(guarded.shown, guarded.dealt);
     await fight.end();
   });
 
-  testWidgets('a pack: its guard\'s cover and a Cleave on the others',
-      (tester) async {
-    final fight = await enterDecFight(tester,
-        professionId: 'warrior',
-        faces: [
-          {
-            ..._light,
-            'keywords': ['Cleave']
-          }
-        ],
-        foes: [
-          sturdyFoe({'damage': 1, 'maxHealth': 900, 'weakTo': <String>[]}),
-          sturdyFoe({
-            'damage': 1,
-            'maxHealth': 800,
-            'weakTo': ['Light'],
-          }),
-          sturdyFoe({'damage': 1, 'maxHealth': 700, 'weakTo': <String>[]}),
-        ],
-        modifiers: const EncounterModifiers(
-            tower: true,
-            calmOpening: true,
-            towerFloor: 20,
-            forcedSquad: [null, null, SquadRole.guard]),
-        session: _armed);
+  testWidgets('a pack: its guard\'s cover and a Cleave on the others', (
+    tester,
+  ) async {
+    final fight = await enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [
+        {
+          ..._light,
+          'keywords': ['Cleave'],
+        },
+      ],
+      foes: [
+        sturdyFoe({'damage': 1, 'maxHealth': 900, 'weakTo': <String>[]}),
+        sturdyFoe({
+          'damage': 1,
+          'maxHealth': 800,
+          'weakTo': ['Light'],
+        }),
+        sturdyFoe({'damage': 1, 'maxHealth': 700, 'weakTo': <String>[]}),
+      ],
+      modifiers: const EncounterModifiers(
+        tower: true,
+        calmOpening: true,
+        towerFloor: 20,
+        forcedSquad: [null, null, SquadRole.guard],
+      ),
+      session: _armed,
+    );
     final played = await _round(tester, fight);
     expect(played.dealt, hasLength(3));
-    expect(played.dealt, everyElement(greaterThan(0)),
-        reason: 'the Cleave reached every foe');
+    expect(
+      played.dealt,
+      everyElement(greaterThan(0)),
+      reason: 'the Cleave reached every foe',
+    );
     // Light not tried yet: the sure loss, exact on the foe weak to it.
     expect(played.unsure, isTrue);
     for (final (i, shown) in played.shown.indexed) {
@@ -172,35 +199,41 @@ void main() {
   group('KO is promised only on a foe that will fall', () {
     bool ko(WidgetTester tester) => find
         .byWidgetPredicate(
-            (w) => w is Text && RegExp(r'(^| )\d+ KO$').hasMatch(w.data ?? ''))
+          (w) => w is Text && RegExp(r'(^| )\d+ KO$').hasMatch(w.data ?? ''),
+        )
         .evaluate()
         .isNotEmpty;
 
-    Future<DecFight> against(WidgetTester tester, Map<String, dynamic> face,
-            Map<String, dynamic> foe) =>
-        enterDecFight(tester,
-            professionId: 'warrior',
-            faces: [face],
-            foes: [
-              sturdyFoe({
-                'weakTo': <String>[],
-                'resists': <String>[],
-                'damage': 1,
-                ...foe,
-              })
-            ],
-            session: _armed);
+    Future<DecFight> against(
+      WidgetTester tester,
+      Map<String, dynamic> face,
+      Map<String, dynamic> foe,
+    ) => enterDecFight(
+      tester,
+      professionId: 'warrior',
+      faces: [face],
+      foes: [
+        sturdyFoe({
+          'weakTo': <String>[],
+          'resists': <String>[],
+          'damage': 1,
+          ...foe,
+        }),
+      ],
+      session: _armed,
+    );
 
     // The one foe's health and what the blow says it takes. (The floor
     // scales the health a foe is given: read from its bar; the blow, from the
     // number the die says, its bar only tells what it surely loses.)
     (int, int) foe(WidgetTester tester, DecFight fight) => (
-          _left(tester).entries.firstWhere((e) => e.key != 400).value,
-          int.parse(fight.strike!.split(' ').first),
-        );
+      _left(tester).entries.firstWhere((e) => e.key != 400).value,
+      int.parse(fight.strike!.split(' ').first),
+    );
 
-    testWidgets('an element not tried on it yet may be resisted',
-        (tester) async {
+    testWidgets('an element not tried on it yet may be resisted', (
+      tester,
+    ) async {
       // The one resists, the other does not: the same screen for both.
       for (final resists in [true, false]) {
         final fight = await against(tester, _light, {
@@ -232,8 +265,10 @@ void main() {
         'resists': ['Light'],
       });
       await fight.roll();
-      expect(foe(tester, fight).$2 / 2,
-          greaterThanOrEqualTo(foe(tester, fight).$1));
+      expect(
+        foe(tester, fight).$2 / 2,
+        greaterThanOrEqualTo(foe(tester, fight).$1),
+      );
       expect(ko(tester), isTrue);
       await fight.confirm();
       expect(fight.won, isTrue);
@@ -253,8 +288,10 @@ void main() {
     });
 
     testWidgets('left under a tenth of its health, it falls', (tester) async {
-      final fight =
-          await against(tester, slashFace, {'kind': 'undead', 'maxHealth': 17});
+      final fight = await against(tester, slashFace, {
+        'kind': 'undead',
+        'maxHealth': 17,
+      });
       await fight.roll();
       final (health, blow) = foe(tester, fight);
       expect(blow, lessThan(health));

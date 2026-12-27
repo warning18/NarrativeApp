@@ -12,6 +12,7 @@ import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/widgets/journey_fx.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
 import 'package:narrative_data_app/widgets/level_ladder.dart';
+
 import 'support/open_game.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -40,8 +41,9 @@ void main() {
     await settleApp(tester);
   }
 
-  testWidgets('four rungs a tap apart; the world pulls back and dives in',
-      (tester) async {
+  testWidgets('four rungs a tap apart; the world pulls back and dives in', (
+    tester,
+  ) async {
     await openInTheBeggar(tester, const Size(412, 915));
     // In the room: the four rungs in order, left to right.
     for (final name in ['world', 'town', 'district', 'room']) {
@@ -94,12 +96,16 @@ void main() {
     await press(tester, find.byKey(const Key('journey_full_map')));
     expect(find.byType(FullMapScreen), findsOneWidget);
     expect(
-        tester
-            .widget<LevelLadder>(find.descendant(
-                of: find.byType(FullMapScreen),
-                matching: find.byType(LevelLadder)))
-            .lit,
-        LadderRung.world);
+      tester
+          .widget<LevelLadder>(
+            find.descendant(
+              of: find.byType(FullMapScreen),
+              matching: find.byType(LevelLadder),
+            ),
+          )
+          .lit,
+      LadderRung.world,
+    );
     await press(tester, rung('town').last);
     expect(find.byType(FullMapScreen), findsNothing);
     expect(town, findsOneWidget);
@@ -163,8 +169,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('no Town rung on the World where the place has no town plan',
-      (tester) async {
+  testWidgets('no Town rung on the World where the place has no town plan', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(412, 915));

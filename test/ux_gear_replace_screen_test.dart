@@ -51,33 +51,45 @@ void main() {
   /// A loot table (rules 4) whose card 0 is the gear [id].
   TowerRun table(String id) {
     final start = towerStart(
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 4,
-        data: data,
-        events: 0);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 4,
+      data: data,
+      events: 0,
+    );
     final hero = towerHeroOf(start, data);
-    final run = towerAfterFight(start, data,
-        won: true,
-        healthLeft: hero.currentHealth,
-        potionsLeft: start.potions,
-        maxHealthBefore: hero.maxHealth);
+    final run = towerAfterFight(
+      start,
+      data,
+      won: true,
+      healthLeft: hero.currentHealth,
+      potionsLeft: start.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
     expect(run.table, TowerTableKind.loot);
-    final withOffer = run.copyWith(offer: [
-      TowerReward(TowerRewardKind.gear, id: id),
-      ...run.offer.skip(1),
-    ]);
+    final withOffer = run.copyWith(
+      offer: [
+        TowerReward(TowerRewardKind.gear, id: id),
+        ...run.offer.skip(1),
+      ],
+    );
     // The worn piece: an old friend's gift, read back from the saved run.
     final json =
         jsonDecode(jsonEncode(withOffer.toJson())) as Map<String, dynamic>;
-    json['startGear'] =
-        TowerReward(TowerRewardKind.gear, id: _worn(data)).toJson();
+    json['startGear'] = TowerReward(
+      TowerRewardKind.gear,
+      id: _worn(data),
+    ).toJson();
     return TowerRun.fromJson(json);
   }
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, double w, String lang) async {
+    WidgetTester tester,
+    TowerRun run,
+    double w,
+    String lang,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -86,14 +98,21 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(w, 860));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settle(tester, 30);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -115,12 +134,13 @@ void main() {
       for (final MapEntry(:key, :value) in data.items.entries)
         if ((value as Map)['equipSlot'] == 'Weapon' &&
             towerGearScore(key, data) > score)
-          key
+          key,
     ].first;
   }
 
-  testWidgets('a better weapon: the replace question, Change, then Replace',
-      (tester) async {
+  testWidgets('a better weapon: the replace question, Change, then Replace', (
+    tester,
+  ) async {
     final c = await boot(tester, table(weaponAbove()), 412, 'en');
     await tester.tap(find.byKey(const Key('tower_card_0')));
     await settle(tester, 4);
@@ -155,12 +175,14 @@ void main() {
     final c = await boot(tester, table(weaponAbove()), 360, 'fr');
     // (the hand's cards lean: a point of the first card as drawn, inside the
     // hand's box).
-    final c0 =
-        tester.renderObject<RenderBox>(find.byKey(const Key('tower_card_0')));
+    final c0 = tester.renderObject<RenderBox>(
+      find.byKey(const Key('tower_card_0')),
+    );
     // (inside the first card's own strip, left of the next card: the fan
     // keeps its lean inside the hand since 2.10.519).
     await tester.tapAt(
-        c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)));
+      c0.localToGlobal(Offset(c0.size.width * 0.15, c0.size.height / 2)),
+    );
     await settle(tester, 4);
     await tester.ensureVisible(find.byKey(const Key('tower_take')));
     await tester.pump();
@@ -172,12 +194,15 @@ void main() {
     await settle(tester, 12);
     final after = c.read(towerProvider).value!.run!;
     expect(after.pendingGear, isNull);
-    expect(towerHeroOf(after, data).equippedItemIds,
-        isNot(contains(weaponAbove())));
+    expect(
+      towerHeroOf(after, data).equippedItemIds,
+      isNot(contains(weaponAbove())),
+    );
   });
 
-  testWidgets('an empty slot: put on at once, nothing asked (#1944)',
-      (tester) async {
+  testWidgets('an empty slot: put on at once, nothing asked (#1944)', (
+    tester,
+  ) async {
     String? foot;
     for (final MapEntry(:key, :value) in data.items.entries) {
       if ((value as Map)['equipSlot'] == 'Foot' &&

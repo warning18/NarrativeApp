@@ -55,17 +55,18 @@ void main() {
       for (var floor = 2; floor < 29; floor++) {
         if (floor % 5 == 0) continue;
         final start = towerStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                events: towerEventsLive,
-                data: data)
-            .copyWith(floor: floor);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          data: data,
+        ).copyWith(floor: floor);
         final run = start.copyWith(health: towerHeroOf(start, data).maxHealth);
         final landed = towerPick(
-            towerAfterFight(run, data, won: true, healthLeft: run.health),
-            data,
-            null);
+          towerAfterFight(run, data, won: true, healthLeft: run.health),
+          data,
+          null,
+        );
         if (towerStoreKindOf(landed) == TowerEventKind.bargain) return landed;
       }
     }
@@ -78,13 +79,13 @@ void main() {
     for (var seed = 1; seed < 400; seed++) {
       for (var floor = 2; floor < 28; floor++) {
         final run = towerStart(
-                seed: seed,
-                raceId: 'human',
-                professionId: 'warrior',
-                events: towerEventsLive,
-                rules: 4,
-                data: data)
-            .copyWith(floor: floor);
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          events: towerEventsLive,
+          rules: 4,
+          data: data,
+        ).copyWith(floor: floor);
         if (towerEventKindOf(run) == kind) {
           return run.copyWith(health: towerHeroOf(run, data).maxHealth);
         }
@@ -94,8 +95,12 @@ void main() {
   }
 
   Future<ProviderContainer> boot(
-      WidgetTester tester, TowerRun run, double width, String lang,
-      {double height = 860}) async {
+    WidgetTester tester,
+    TowerRun run,
+    double width,
+    String lang, {
+    double height = 860,
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -104,15 +109,22 @@ void main() {
       'tutorial_enabled': false,
     });
     usePhone(tester, Size(width, height));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: shotKey,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: shotKey,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await _settle(tester, 30);
     await dismissPopins(tester);
     return ProviderScope.containerOf(
-        tester.element(find.byType(TowerFloorScreen)));
+      tester.element(find.byType(TowerFloorScreen)),
+    );
   }
 
   Future<void> shot(WidgetTester tester, String name) async {
@@ -133,41 +145,49 @@ void main() {
       TowerEventKind.shortcut,
       'tower_shortcut_take',
       'tower_shortcut_decline',
-      'tower_shortcut_decline'
+      'tower_shortcut_decline',
     ),
     (
       TowerEventKind.parley,
       'tower_parley_talk',
       'tower_parley_fight',
-      'tower_parley_forgo'
+      'tower_parley_forgo',
     ),
     (
       TowerEventKind.bargain,
       'tower_bargain_accept',
       'tower_bargain_refuse',
-      'tower_bargain_refuse'
+      'tower_bargain_refuse',
     ),
   ]) {
     for (final lang in ['fr', 'en']) {
-      testWidgets('${kind.name} at 360x640 ($lang): both answers pinned',
-          (tester) async {
+      testWidgets('${kind.name} at 360x640 ($lang): both answers pinned', (
+        tester,
+      ) async {
         await boot(tester, floorOf(kind), 360, lang, height: 640);
-        final modal =
-            tester.getRect(find.byKey(const Key('tower_event_modal')));
+        final modal = tester.getRect(
+          find.byKey(const Key('tower_event_modal')),
+        );
         for (final k in [a, b, last]) {
           final r = tester.getRect(find.byKey(Key(k)).first);
-          expect(r.top >= modal.top && r.bottom <= modal.bottom, isTrue,
-              reason: '$k at $r, modal $modal');
+          expect(
+            r.top >= modal.top && r.bottom <= modal.bottom,
+            isTrue,
+            reason: '$k at $r, modal $modal',
+          );
         }
         expect(
-            find.byKey(const Key('tower_event_scroll_fade')), findsOneWidget);
+          find.byKey(const Key('tower_event_scroll_fade')),
+          findsOneWidget,
+        );
         await shot(tester, 'pin-${kind.name}-$lang-640');
       });
     }
   }
 
-  testWidgets('a tall screen shows the card whole, without the fade',
-      (tester) async {
+  testWidgets('a tall screen shows the card whole, without the fade', (
+    tester,
+  ) async {
     await boot(tester, floorOf(TowerEventKind.parley), 412, 'en');
     expect(find.byKey(const Key('tower_parley_fight')), findsOneWidget);
     expect(find.byKey(const Key('tower_event_scroll_fade')), findsNothing);

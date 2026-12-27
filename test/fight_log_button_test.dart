@@ -40,22 +40,30 @@ Future<void> _enter(WidgetTester tester) async {
     }),
   });
   usePhone(tester, const Size(412, 860));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['heal_die'],
-        'equippedDiceId': 'heal_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['heal_die'],
+            'equippedDiceId': 'heal_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -63,14 +71,18 @@ Future<void> _enter(WidgetTester tester) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -78,8 +90,9 @@ Future<void> _enter(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('no log block in play mode; the history icon opens it',
-      (tester) async {
+  testWidgets('no log block in play mode; the history icon opens it', (
+    tester,
+  ) async {
     await _enter(tester);
     expect(find.byKey(const Key('fight_log_button')), findsOneWidget);
     expect(find.byIcon(Icons.unfold_more), findsNothing);
@@ -87,7 +100,7 @@ void main() {
     expect(tiles, findsWidgets);
     final tops = {
       for (final e in tiles.evaluate())
-        tester.getTopLeft(find.byWidget(e.widget)).dy.round()
+        tester.getTopLeft(find.byWidget(e.widget)).dy.round(),
     };
     expect(tops, hasLength(1), reason: 'one row of tiles');
 

@@ -15,17 +15,18 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/pump.dart';
 
 TownRuler _ruler(String place, String clan, int color) => TownRuler(
-      placeId: place,
-      cityId: 'saltmouth',
-      clanId: clan,
-      source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
-      color: color,
-      accent: shadeColor(color),
-      isDistrict: true,
-    );
+  placeId: place,
+  cityId: 'saltmouth',
+  clanId: clan,
+  source: clan.isEmpty ? TownRulerSource.none : TownRulerSource.own,
+  color: color,
+  accent: shadeColor(color),
+  isDistrict: true,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,24 +50,26 @@ void main() {
     expect(rulers['gate']!.accent, isNot(rulers['wharf']!.accent));
   });
 
-  testWidgets(
-      'the city plan paints with the rulers and repaints when they '
+  testWidgets('the city plan paints with the rulers and repaints when they '
       'change hands', (tester) async {
     usePhone(tester, const Size(390, 760));
     Widget plan(Map<String, CityChartRuler> rulers) => MaterialApp(
-          home: Scaffold(
-            body: CityChartView(
-              chart: chart,
-              look: MapLook.night,
-              animate: false,
-              rulers: rulers,
-            ),
-          ),
-        );
+      home: Scaffold(
+        body: CityChartView(
+          chart: chart,
+          look: MapLook.night,
+          animate: false,
+          rulers: rulers,
+        ),
+      ),
+    );
     CityChartPainter painter() => tester
-        .widgetList<CustomPaint>(find.descendant(
+        .widgetList<CustomPaint>(
+          find.descendant(
             of: find.byKey(const Key('city_chart')),
-            matching: find.byType(CustomPaint)))
+            matching: find.byType(CustomPaint),
+          ),
+        )
         .map((c) => c.painter)
         .whereType<CityChartPainter>()
         .first;
@@ -74,8 +77,9 @@ void main() {
     await tester.pumpWidget(plan(const {}));
     final bare = painter();
     expect(bare.rulers, isEmpty);
-    final rulers = cityChartRulersOf(
-        chart, {'wharf': _ruler('wharf', 'crows', 0xFFB0303F)});
+    final rulers = cityChartRulersOf(chart, {
+      'wharf': _ruler('wharf', 'crows', 0xFFB0303F),
+    });
     await tester.pumpWidget(plan(rulers));
     await tester.pump(const Duration(milliseconds: 300));
     final tinted = painter();
@@ -84,24 +88,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('the world chart\'s towns take the tint of the town they stand in',
-      () async {
-    SharedPreferences.setMockInitialValues({});
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
-    // Listened to, so the tables behind it load (the story, the geography,
-    // the clans, the plans).
-    final sub = container.listen(landmarkRulersProvider, (_, __) {});
-    addTearDown(sub.close);
-    await container.read(storyDataProvider.future);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    final tints = container.read(landmarkRulersProvider);
-    // At the start: Candlehold is the Dominion's, Emberwick the Compact's.
-    expect(tints['candlehold']?.clanId, 'dominion');
-    expect(tints['emberwick']?.clanId, 'compact');
-    // Never a neutral town.
-    expect(tints.values.where((r) => r.isNeutral), isEmpty);
-    // A landmark that is no town is not tinted.
-    expect(tints.containsKey('crash'), isFalse);
-  });
+  test(
+    'the world chart\'s towns take the tint of the town they stand in',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      // Listened to, so the tables behind it load (the story, the geography,
+      // the clans, the plans).
+      final sub = container.listen(landmarkRulersProvider, (_, __) {});
+      addTearDown(sub.close);
+      await container.read(storyDataProvider.future);
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      final tints = container.read(landmarkRulersProvider);
+      // At the start: Candlehold is the Dominion's, Emberwick the Compact's.
+      expect(tints['candlehold']?.clanId, 'dominion');
+      expect(tints['emberwick']?.clanId, 'compact');
+      // Never a neutral town.
+      expect(tints.values.where((r) => r.isNeutral), isEmpty);
+      // A landmark that is no town is not tinted.
+      expect(tints.containsKey('crash'), isFalse);
+    },
+  );
 }

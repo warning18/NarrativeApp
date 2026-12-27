@@ -25,12 +25,17 @@ void main() {
       expect(towerR8HeatFoeScale, 1.035);
       // Pyre and Ash keep their factors; Ash's still replaces Embers' up
       // high.
-      expect(towerHeatScaleOf(4, 12, rules: 8),
-          closeTo(towerR8HeatFoeScale * towerRetuneHeatPyreFoeScale, 1e-12));
       expect(
-          towerHeatScaleOf(5, 12, rules: 8),
-          closeTo(
-              towerRetuneHeatAshFoeScale * towerRetuneHeatPyreFoeScale, 1e-12));
+        towerHeatScaleOf(4, 12, rules: 8),
+        closeTo(towerR8HeatFoeScale * towerRetuneHeatPyreFoeScale, 1e-12),
+      );
+      expect(
+        towerHeatScaleOf(5, 12, rules: 8),
+        closeTo(
+          towerRetuneHeatAshFoeScale * towerRetuneHeatPyreFoeScale,
+          1e-12,
+        ),
+      );
       expect(towerHeatScaleOf(5, 5, rules: 8), towerR8HeatFoeScale);
     });
 
@@ -41,20 +46,27 @@ void main() {
       expect(towerEliteChanceOf(3, 10, .12, rules: 8), .12);
       expect(towerEliteChanceOf(3, towerTop, .12, rules: 8), .12);
       // Flame's healing is the same on every rules.
-      expect(towerRecoveryShareFor(3, rules: 8, floor: 12),
-          towerRecoveryShareFor(3, rules: 7, floor: 12));
+      expect(
+        towerRecoveryShareFor(3, rules: 8, floor: 12),
+        towerRecoveryShareFor(3, rules: 7, floor: 12),
+      );
     });
 
-    test(
-        'the floors of a climb on rules 8: more Elites at Flame, the same '
+    test('the floors of a climb on rules 8: more Elites at Flame, the same '
         'below', () {
-      List<TowerFloor> of(int seed, int heat, int rules) =>
-          towerFloorsFor(seed, data.enemies,
-              events: towerEventsLive, heat: heat, rules: rules);
+      List<TowerFloor> of(int seed, int heat, int rules) => towerFloorsFor(
+        seed,
+        data.enemies,
+        events: towerEventsLive,
+        heat: heat,
+        rules: rules,
+      );
       var seven = 0, eight = 0;
       for (var seed = 1; seed <= 100; seed++) {
-        expect([for (final f in of(seed, 2, 8)) f.elite],
-            [for (final f in of(seed, 2, 7)) f.elite]);
+        expect(
+          [for (final f in of(seed, 2, 8)) f.elite],
+          [for (final f in of(seed, 2, 7)) f.elite],
+        );
         seven += of(seed, 3, 7).where((f) => f.elite).length;
         eight += of(seed, 3, 8).where((f) => f.elite).length;
       }

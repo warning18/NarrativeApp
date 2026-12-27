@@ -20,27 +20,29 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/fight_entrance.dart';
 import 'package:narrative_data_app/widgets/fight_spoils_strip.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map<String, dynamic>;
+            as Map<String, dynamic>)[id]
+        as Map<String, dynamic>;
 
 Widget _entrance({bool reduced = false}) => MaterialApp(
-      home: MediaQuery(
-        data: MediaQueryData(disableAnimations: reduced),
-        child: const Scaffold(
-          body: FightEntrance(
-            enemyId: 'rat_matriarch',
-            name: 'Rat Matriarch',
-            line: 'A rat grown vast on plague and spoiled grain.',
-            boss: true,
-            child: Center(child: Text('the setup')),
-          ),
-        ),
+  home: MediaQuery(
+    data: MediaQueryData(disableAnimations: reduced),
+    child: const Scaffold(
+      body: FightEntrance(
+        enemyId: 'rat_matriarch',
+        name: 'Rat Matriarch',
+        line: 'A rat grown vast on plague and spoiled grain.',
+        boss: true,
+        child: Center(child: Text('the setup')),
       ),
-    );
+    ),
+  ),
+);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -83,13 +85,21 @@ void main() {
   });
 
   testWidgets('the spoils count up and the items drop in', (tester) async {
-    const spoils = FightSpoils(gold: 120, xp: 45, items: [
-      SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
-      SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
-    ]);
-    await tester.pumpWidget(const MaterialApp(
+    const spoils = FightSpoils(
+      gold: 120,
+      xp: 45,
+      items: [
+        SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
+        SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
+      ],
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
-            body: FightSpoilsStrip(spoils: spoils, goldLabel: 'Gold'))));
+          body: FightSpoilsStrip(spoils: spoils, goldLabel: 'Gold'),
+        ),
+      ),
+    );
     expect(find.text('+0 Gold'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 350));
     final mid = find.byKey(const Key('fight_spoils_gold'));
@@ -103,23 +113,37 @@ void main() {
     expect(find.byTooltip('Knuckle Wrap'), findsOneWidget);
   });
 
-  testWidgets('with reduced motion the spoils are whole at once',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(
+  testWidgets('with reduced motion the spoils are whole at once', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
         home: MediaQuery(
-            data: MediaQueryData(disableAnimations: true),
-            child: Scaffold(
-                body: FightSpoilsStrip(
-                    spoils: FightSpoils(gold: 9, xp: 3), goldLabel: 'Gold')))));
+          data: MediaQueryData(disableAnimations: true),
+          child: Scaffold(
+            body: FightSpoilsStrip(
+              spoils: FightSpoils(gold: 9, xp: 3),
+              goldLabel: 'Gold',
+            ),
+          ),
+        ),
+      ),
+    );
     expect(find.text('+9 Gold'), findsOneWidget);
     expect(find.text('+3 XP'), findsOneWidget);
   });
 
   testWidgets('an empty haul draws nothing', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(
+      const MaterialApp(
         home: Scaffold(
-            body: FightSpoilsStrip(
-                spoils: FightSpoils(gold: 0, xp: 0), goldLabel: 'Gold'))));
+          body: FightSpoilsStrip(
+            spoils: FightSpoils(gold: 0, xp: 0),
+            goldLabel: 'Gold',
+          ),
+        ),
+      ),
+    );
     expect(find.byKey(const Key('fight_spoils_strip')), findsNothing);
   });
 
@@ -127,31 +151,45 @@ void main() {
     Future<NavigatorState> start(WidgetTester tester) async {
       mockTts();
       usePhone(tester, const Size(390, 844));
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: const MyApp()));
+          child: const MyApp(),
+        ),
+      );
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': ['starter_die'],
-            'equippedDiceId': 'starter_die',
-            'gold': 100,
-            'level': 5,
-          })));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': ['starter_die'],
+                'equippedDiceId': 'starter_die',
+                'gold': 100,
+                'level': 5,
+              }),
+            ),
+      );
       return tester.state<NavigatorState>(find.byType(Navigator).first);
     }
 
-    testWidgets('a boss opens on its card, an ordinary foe does not',
-        (tester) async {
+    testWidgets('a boss opens on its card, an ordinary foe does not', (
+      tester,
+    ) async {
       final navigator = await start(tester);
-      navigator.push(MaterialPageRoute<bool>(
+      navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-              enemyId: 'rat_matriarch', enemy: _enemy('rat_matriarch'))));
+            enemyId: 'rat_matriarch',
+            enemy: _enemy('rat_matriarch'),
+          ),
+        ),
+      );
       await settleApp(tester);
       expect(find.byKey(const Key('fight_entrance_card')), findsOneWidget);
       expect(find.byKey(const Key('fight_entrance_name')), findsOneWidget);
@@ -161,9 +199,12 @@ void main() {
       navigator.pop();
       await settleApp(tester);
 
-      navigator.push(MaterialPageRoute<bool>(
+      navigator.push(
+        MaterialPageRoute<bool>(
           builder: (_) =>
-              FightScreen(enemyId: 'harbor_rat', enemy: _enemy('harbor_rat'))));
+              FightScreen(enemyId: 'harbor_rat', enemy: _enemy('harbor_rat')),
+        ),
+      );
       await settleApp(tester);
       expect(find.byKey(const Key('fight_entrance_card')), findsNothing);
       await tester.tap(find.text('Enter Battle'));
@@ -171,15 +212,18 @@ void main() {
       expect(find.byKey(const Key('fight_spoils_strip')), findsNothing);
       await tester.tap(find.byTooltip('Win this fight (edit mode)'));
       await settleApp(tester);
-      for (var i = 0;
-          i < 80 &&
-              find.byKey(const Key('fight_spoils_strip')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 80 &&
+            find.byKey(const Key('fight_spoils_strip')).evaluate().isEmpty;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 250));
         if (find.text('Take').evaluate().isNotEmpty &&
             tester
                     .widget<FilledButton>(
-                        find.widgetWithText(FilledButton, 'Take'))
+                      find.widgetWithText(FilledButton, 'Take'),
+                    )
                     .onPressed !=
                 null) {
           await tester.tap(find.text('Take'));
@@ -191,43 +235,58 @@ void main() {
     });
   });
 
-  testWidgets('pictures of the card and the strip (UX_SHOTS=<folder>)',
-      (tester) async {
+  testWidgets('pictures of the card and the strip (UX_SHOTS=<folder>)', (
+    tester,
+  ) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
     usePhone(tester, const Size(720, 900), pixelRatio: 2);
     final key = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Column(children: [
-            SizedBox(
-                height: 330,
-                child: Stack(children: [
-                  const Positioned.fill(
-                      child: ColoredBox(color: Colors.black12)),
-                  FightEntrance(
-                    enemyId: 'rat_matriarch',
-                    name: 'Rat Matriarch',
-                    line: entranceLine(
-                        _enemy('rat_matriarch')['description'] as String),
-                    boss: true,
-                    child: const SizedBox.expand(),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 330,
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: ColoredBox(color: Colors.black12),
+                      ),
+                      FightEntrance(
+                        enemyId: 'rat_matriarch',
+                        name: 'Rat Matriarch',
+                        line: entranceLine(
+                          _enemy('rat_matriarch')['description'] as String,
+                        ),
+                        boss: true,
+                        child: const SizedBox.expand(),
+                      ),
+                    ],
                   ),
-                ])),
-            const SizedBox(height: 12),
-            const FightSpoilsStrip(
-                spoils: FightSpoils(gold: 120, xp: 45, items: [
-                  SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
-                  SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
-                  SpoilItem('material_timber', 'Material', 'Timber'),
-                ]),
-                goldLabel: 'Gold'),
-          ]),
+                ),
+                const SizedBox(height: 12),
+                const FightSpoilsStrip(
+                  spoils: FightSpoils(
+                    gold: 120,
+                    xp: 45,
+                    items: [
+                      SpoilItem('potion_minor', 'Potion', 'Minor Potion'),
+                      SpoilItem('thug_knuckle_wrap', 'Armor', 'Knuckle Wrap'),
+                      SpoilItem('material_timber', 'Material', 'Timber'),
+                    ],
+                  ),
+                  goldLabel: 'Gold',
+                ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(() async {
       final boundary =

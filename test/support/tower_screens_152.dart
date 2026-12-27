@@ -79,15 +79,22 @@ class Rig152 {
     tester.platformDispatcher.textScaleFactorTestValue = 1.0;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(ProviderScope(overrides: [
-      if (fightSeed != null)
-        fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
-    ], child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          if (fightSeed != null)
+            fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+        ],
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await settle(12);
-    container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appLanguageProvider.notifier).setLanguage(lang));
+      () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+    );
     await settle(4);
   }
 
@@ -164,8 +171,9 @@ class Rig152 {
     final start = main.pixels;
     for (var i = 1; i <= pages; i++) {
       if (main.pixels >= main.maxScrollExtent - 1) break;
-      main.jumpTo(min(
-          main.maxScrollExtent, main.pixels + main.viewportDimension * 0.85));
+      main.jumpTo(
+        min(main.maxScrollExtent, main.pixels + main.viewportDimension * 0.85),
+      );
       await tester.pump(const Duration(milliseconds: 200));
       await shot('$name-scroll$i');
     }
@@ -186,7 +194,9 @@ class Rig152 {
         if (o.size.width > 0 && plain.trim().isNotEmpty) {
           try {
             final r = MatrixUtils.transformRect(
-                o.getTransformTo(null), Offset.zero & o.size);
+              o.getTransformTo(null),
+              Offset.zero & o.size,
+            );
             if (r.right > view.right + 1 || r.left < view.left - 1) {
               found.add('SIDEWAYS text outside the window: "$plain" $r');
             }
@@ -203,7 +213,9 @@ class Rig152 {
       final box = e.renderObject;
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final r = MatrixUtils.transformRect(
-          box.getTransformTo(null), Offset.zero & box.size);
+        box.getTransformTo(null),
+        Offset.zero & box.size,
+      );
       final label = find
           .descendant(of: find.byWidget(e.widget), matching: find.byType(Text))
           .evaluate()
@@ -211,7 +223,8 @@ class Rig152 {
           .join('/');
       if (r.height < 40 || r.width < 40) {
         found.add(
-            'SMALL button "$label" ${r.width.round()}x${r.height.round()}');
+          'SMALL button "$label" ${r.width.round()}x${r.height.round()}',
+        );
       }
       final onScreen = r.overlaps(view);
       final visible = onScreen ? r.intersect(view) : Rect.zero;
@@ -226,9 +239,9 @@ class Rig152 {
 
   /// All the texts on the screen, for the log.
   String texts([int n = 40]) => [
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String t when t.isNotEmpty) t
-      ].take(n).join(' | ');
+    for (final e in find.byType(Text).evaluate())
+      if ((e.widget as Text).data case final String t when t.isNotEmpty) t,
+  ].take(n).join(' | ');
 
   void flush() {
     final out = File('$root/_overflow.txt');
@@ -244,8 +257,9 @@ class Rig152 {
     }
     out.writeAsStringSync(sb.toString(), mode: FileMode.append);
     File('$root/_audit.txt').writeAsStringSync(
-        audits.isEmpty ? '[$code] nothing\n' : '${audits.join('\n')}\n',
-        mode: FileMode.append);
+      audits.isEmpty ? '[$code] nothing\n' : '${audits.join('\n')}\n',
+      mode: FileMode.append,
+    );
   }
 }
 
@@ -257,26 +271,30 @@ final TowerData data152 = towerDataFromAssets();
 String arrivalSeen152(TowerRun run) => '${run.seed}:${run.floor}';
 
 /// The prefs of a saved run (and, unless [arrival], the pop-in already seen).
-Map<String, Object> runPrefs152(TowerRun run,
-        {bool arrival = false, Map<String, Object> more = const {}}) =>
-    {
-      towerRunPrefsKey: jsonEncode(run.toJson()),
-      if (!arrival) 'tower_arrival_seen': arrivalSeen152(run),
-      ...more,
-    };
+Map<String, Object> runPrefs152(
+  TowerRun run, {
+  bool arrival = false,
+  Map<String, Object> more = const {},
+}) => {
+  towerRunPrefsKey: jsonEncode(run.toJson()),
+  if (!arrival) 'tower_arrival_seen': arrivalSeen152(run),
+  ...more,
+};
 
-TowerRun climb152(int seed,
-        {String race = 'human',
-        String calling = 'warrior',
-        int events = towerEventsLive,
-        int rules = towerRulesLive}) =>
-    towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: calling,
-        events: events,
-        rules: rules,
-        data: data152);
+TowerRun climb152(
+  int seed, {
+  String race = 'human',
+  String calling = 'warrior',
+  int events = towerEventsLive,
+  int rules = towerRulesLive,
+}) => towerStart(
+  seed: seed,
+  raceId: race,
+  professionId: calling,
+  events: events,
+  rules: rules,
+  data: data152,
+);
 
 /// [run] won on [floor] and its tables left: the next landing (the helper of
 /// tower_store_cards_test).
@@ -289,12 +307,19 @@ TowerRun landing152(TowerRun base, int floor) {
 
 /// The first landing (seed, floor) whose event is a [kind] still to be
 /// answered (a store open for a merchant or bargain).
-TowerRun? findEvent152(TowerEventKind kind, List<int> floors,
-    {int seeds = 300, String race = 'human', String calling = 'warrior'}) {
+TowerRun? findEvent152(
+  TowerEventKind kind,
+  List<int> floors, {
+  int seeds = 300,
+  String race = 'human',
+  String calling = 'warrior',
+}) {
   for (var seed = 1; seed < seeds; seed++) {
     for (final floor in floors) {
-      final run =
-          landing152(climb152(seed, race: race, calling: calling), floor);
+      final run = landing152(
+        climb152(seed, race: race, calling: calling),
+        floor,
+      );
       final view = towerEventOf(run, data152);
       if (view == null || view.kind != kind) continue;
       if (kind == TowerEventKind.merchant || kind == TowerEventKind.bargain) {

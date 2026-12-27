@@ -155,8 +155,9 @@ const _ready = {
 };
 
 void main() {
-  final geo =
-      Geography.parse(geography: _json('assets/gamedata/geography.json'));
+  final geo = Geography.parse(
+    geography: _json('assets/gamedata/geography.json'),
+  );
   final story = _json('assets/Cleaned_Narrative_DAG.json');
   String locationOf(String scene) =>
       (story[scene] as Map<String, dynamic>)['location'] as String;
@@ -171,15 +172,20 @@ void main() {
         if (geo.place(locationOf(scene))?.isBuilding != true) scene,
     ];
     expect(
-        _interiorScenes.toSet().intersection(_waiting.keys.toSet()), isEmpty);
+      _interiorScenes.toSet().intersection(_waiting.keys.toSet()),
+      isEmpty,
+    );
     expect(outside, isEmpty);
     // The waiting ones name buildings that exist, and stand in the same
     // place for now.
     for (final MapEntry(:key, :value) in _waiting.entries) {
       expect(story.containsKey(key), isTrue, reason: key);
       expect(geo.place(value)?.isBuilding, isTrue, reason: value);
-      expect(geo.locationOf(value)?.id, geo.locationOf(locationOf(key))?.id,
-          reason: key);
+      expect(
+        geo.locationOf(value)?.id,
+        geo.locationOf(locationOf(key))?.id,
+        reason: key,
+      );
     }
     expect(_interiorScenes.length + _waiting.length, 101);
   });
@@ -193,14 +199,20 @@ void main() {
       // now, not the Quarter's alone).
       final home = geo.placeOfLandmark(landmarkOfScene(scene)?.id);
       expect(home, isNotNull, reason: scene);
-      expect(geo.pathOf(building).map((p) => p.id), contains(home!.id),
-          reason: '$scene: $building is outside ${home.id}');
+      expect(
+        geo.pathOf(building).map((p) => p.id),
+        contains(home!.id),
+        reason: '$scene: $building is outside ${home.id}',
+      );
       // Its way already stands in the building's district (the crownings
       // left the Lantern Cliff for the Lantern Hall).
       final district = geo.ancestorAt(building, GeoLevel.district)!;
       final plan = plans[geo.locationOf(building)!.id]!;
-      expect(plan.building(plan.anchors[scene] ?? '')?.district, district.id,
-          reason: scene);
+      expect(
+        plan.building(plan.anchors[scene] ?? '')?.district,
+        district.id,
+        reason: scene,
+      );
     }
     // The cliff seats nobody any more: no scene is seated against the
     // story's own place.
@@ -215,9 +227,13 @@ void main() {
       if (spot == null) continue;
       final here = geo.place(value['location'] as String?);
       expect(here?.isBuilding, isTrue, reason: '$key has a spot outdoors');
-      expect(planOf(here!).has(spot), isTrue,
-          reason: '$key: "$spot" is not a spot of ${here.id} '
-              '(${planOf(here).anchors.keys})');
+      expect(
+        planOf(here!).has(spot),
+        isTrue,
+        reason:
+            '$key: "$spot" is not a spot of ${here.id} '
+            '(${planOf(here).anchors.keys})',
+      );
       spots++;
     }
     expect(spots, greaterThan(40));
@@ -228,19 +244,23 @@ void main() {
     for (final b in geo.places.values.where((p) => p.isBuilding)) {
       expect(geoBuildingKinds, contains(b.kind), reason: b.id);
       expect(
-          RoomKind.of(RoomKind.resolve(b.kind, b.name)), isNot(RoomKind.plain),
-          reason: b.id);
-      expect(used.contains(b.id) || _waiting.containsValue(b.id), isTrue,
-          reason: '${b.id} holds no scene');
+        RoomKind.of(RoomKind.resolve(b.kind, b.name)),
+        isNot(RoomKind.plain),
+        reason: b.id,
+      );
+      expect(
+        used.contains(b.id) || _waiting.containsValue(b.id),
+        isTrue,
+        reason: '${b.id} holds no scene',
+      );
       // In a city with districts, a building stands in one of them.
       final parent = geo.place(b.parent)!;
       expect(
-          parent.level == GeoLevel.district ||
-              !geo
-                  .childrenOf(parent.id)
-                  .any((c) => c.level == GeoLevel.district),
-          isTrue,
-          reason: b.id);
+        parent.level == GeoLevel.district ||
+            !geo.childrenOf(parent.id).any((c) => c.level == GeoLevel.district),
+        isTrue,
+        reason: b.id,
+      );
     }
   });
 
@@ -252,8 +272,10 @@ void main() {
 
     final throne = geo.place(locationOf('7520_vane'))!;
     expect(throne.id, 'candlehold_throne_room');
-    expect(geo.ancestorAt(throne.id, GeoLevel.district)?.id,
-        'candlehold_lantern_hall');
+    expect(
+      geo.ancestorAt(throne.id, GeoLevel.district)?.id,
+      'candlehold_lantern_hall',
+    );
     expect(spotOf('7520_vane'), 'throne');
     expect(planOf(throne).has('throne'), isTrue);
 

@@ -25,25 +25,28 @@ import '../../data/tower/tower_enemy_name.dart';
 bool towerHasMapScrap(TowerRun run) => run.mapUntil >= run.floor;
 
 PixelGlyphs? _eventGlyph(TowerEventKind? kind) => switch (kind) {
-      TowerEventKind.test => PixelGlyphs.towerSetback,
-      TowerEventKind.rival => PixelGlyphs.towerRival,
-      TowerEventKind.shortcut => PixelGlyphs.towerShortcut,
-      TowerEventKind.parley => PixelGlyphs.towerParley,
-      TowerEventKind.merchant => PixelGlyphs.towerMerchant,
-      TowerEventKind.bargain => PixelGlyphs.towerBargain,
-      null => null,
-    };
+  TowerEventKind.test => PixelGlyphs.towerSetback,
+  TowerEventKind.rival => PixelGlyphs.towerRival,
+  TowerEventKind.shortcut => PixelGlyphs.towerShortcut,
+  TowerEventKind.parley => PixelGlyphs.towerParley,
+  TowerEventKind.merchant => PixelGlyphs.towerMerchant,
+  TowerEventKind.bargain => PixelGlyphs.towerBargain,
+  null => null,
+};
 
 /// Opens the scrap over the floor.
 Future<void> showTowerMapScrap(
-        BuildContext context, TowerRun run, TowerData data) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.78),
-      builder: (_) => TowerMapScrapSheet(run: run, data: data),
-    );
+  BuildContext context,
+  TowerRun run,
+  TowerData data,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  constraints: BoxConstraints(
+    maxHeight: MediaQuery.sizeOf(context).height * 0.78,
+  ),
+  builder: (_) => TowerMapScrapSheet(run: run, data: data),
+);
 
 class TowerMapScrapSheet extends ConsumerWidget {
   const TowerMapScrapSheet({super.key, required this.run, required this.data});
@@ -52,13 +55,13 @@ class TowerMapScrapSheet extends ConsumerWidget {
   final TowerData data;
 
   String _event(WidgetRef ref, TowerEventKind kind) => switch (kind) {
-        TowerEventKind.test => tr(ref, 'tower_scrap_test'),
-        TowerEventKind.rival => tr(ref, 'tower_scrap_rival'),
-        TowerEventKind.shortcut => tr(ref, 'tower_scrap_shortcut'),
-        TowerEventKind.parley => tr(ref, 'tower_scrap_parley'),
-        TowerEventKind.merchant => tr(ref, 'tower_scrap_merchant'),
-        TowerEventKind.bargain => tr(ref, 'tower_scrap_bargain'),
-      };
+    TowerEventKind.test => tr(ref, 'tower_scrap_test'),
+    TowerEventKind.rival => tr(ref, 'tower_scrap_rival'),
+    TowerEventKind.shortcut => tr(ref, 'tower_scrap_shortcut'),
+    TowerEventKind.parley => tr(ref, 'tower_scrap_parley'),
+    TowerEventKind.merchant => tr(ref, 'tower_scrap_merchant'),
+    TowerEventKind.bargain => tr(ref, 'tower_scrap_bargain'),
+  };
 
   String _door(WidgetRef ref, String id) {
     final key = 'tower_door_kind_${_doorGroup(id)}';
@@ -67,121 +70,158 @@ class TowerMapScrapSheet extends ConsumerWidget {
 
   /// The door ids the forks draw, to the kinds the door step names.
   static String _doorGroup(String id) => switch (id) {
-        'merchant' || 'bargain' => 'market',
-        'test' || 'parley' || 'rival' || 'shortcut' => 'event',
-        _ => id,
-      };
+    'merchant' || 'bargain' => 'market',
+    'test' || 'parley' || 'rival' || 'shortcut' => 'event',
+    _ => id,
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final enemies =
         ref.watch(localizedDbProvider(enemiesSchema)).value ?? const {};
     final lines = towerMapScrapOf(run, data);
-    String foes(List<String> ids) => {
-          for (final id in ids) towerEnemyName(enemies[id], id),
-        }.join(', ');
+    String foes(List<String> ids) =>
+        {for (final id in ids) towerEnemyName(enemies[id], id)}.join(', ');
     return SafeArea(
       key: const Key('tower_map_scrap'),
       child: Padding(
         // Clear of the iron sheet's frame (16 at its top and sides).
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(tr(ref, 'tower_ware_map'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              tr(ref, 'tower_ware_map'),
               style: const TextStyle(
-                  fontFamily: InkFonts.display, fontSize: 18, color: inkPaper)),
-          const SizedBox(height: 2),
-          Text(
+                fontFamily: InkFonts.display,
+                fontSize: 18,
+                color: inkPaper,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
               tr(ref, 'tower_scrap_reach').replaceAll('{n}', '${lines.length}'),
               style: const TextStyle(
-                  fontFamily: InkFonts.prose, fontSize: 12, color: inkGrey)),
-          const SizedBox(height: 10),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(children: [
-                for (final l in lines)
-                  Container(
-                    key: Key('tower_map_line_${l.floor}'),
-                    margin: const EdgeInsets.only(bottom: 3),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                        color: inkDeep.withValues(alpha: 0.82),
-                        border: Border(
+                fontFamily: InkFonts.prose,
+                fontSize: 12,
+                color: inkGrey,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    for (final l in lines)
+                      Container(
+                        key: Key('tower_map_line_${l.floor}'),
+                        margin: const EdgeInsets.only(bottom: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: inkDeep.withValues(alpha: 0.82),
+                          border: Border(
                             left: BorderSide(
-                                color: l.kind == TowerFloorKind.fight
-                                    ? Colors.transparent
-                                    : inkRed,
-                                width: 3),
+                              color: l.kind == TowerFloorKind.fight
+                                  ? Colors.transparent
+                                  : inkRed,
+                              width: 3,
+                            ),
                             bottom: BorderSide(
-                                color: inkSlate.withValues(alpha: 0.7)))),
-                    child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
+                              color: inkSlate.withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
                               width: 30,
-                              child: Text('${l.floor}',
-                                  style: const TextStyle(
-                                      fontFamily: InkFonts.display,
-                                      fontSize: 17,
-                                      color: inkPaper))),
-                          Expanded(
-                            child: Column(
+                              child: Text(
+                                '${l.floor}',
+                                style: const TextStyle(
+                                  fontFamily: InkFonts.display,
+                                  fontSize: 17,
+                                  color: inkPaper,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                      [
-                                        tr(ref, 'tower_scrap_${l.kind.name}'),
-                                        if (l.elite)
-                                          tr(ref, 'tower_scrap_elite'),
-                                      ].join(' · '),
-                                      style: TextStyle(
-                                          fontFamily: InkFonts.prose,
-                                          fontSize: 13,
-                                          color:
-                                              l.kind == TowerFloorKind.fight &&
-                                                      !l.elite
-                                                  ? inkPaper
-                                                  : inkGold)),
-                                  Text(foes(l.enemyIds),
-                                      style: const TextStyle(
-                                          fontFamily: InkFonts.prose,
-                                          fontSize: 11,
-                                          height: 1.2,
-                                          color: inkGrey)),
+                                    [
+                                      tr(ref, 'tower_scrap_${l.kind.name}'),
+                                      if (l.elite) tr(ref, 'tower_scrap_elite'),
+                                    ].join(' · '),
+                                    style: TextStyle(
+                                      fontFamily: InkFonts.prose,
+                                      fontSize: 13,
+                                      color:
+                                          l.kind == TowerFloorKind.fight &&
+                                              !l.elite
+                                          ? inkPaper
+                                          : inkGold,
+                                    ),
+                                  ),
+                                  Text(
+                                    foes(l.enemyIds),
+                                    style: const TextStyle(
+                                      fontFamily: InkFonts.prose,
+                                      fontSize: 11,
+                                      height: 1.2,
+                                      color: inkGrey,
+                                    ),
+                                  ),
                                   if (l.event != null &&
                                       _event(ref, l.event!).isNotEmpty)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 3),
-                                      child: Row(children: [
-                                        if (_eventGlyph(l.event) case final g?)
-                                          PixelGlyph(g, size: IconSize.s16),
-                                        const SizedBox(width: 4),
-                                        Text(_event(ref, l.event!),
+                                      child: Row(
+                                        children: [
+                                          if (_eventGlyph(l.event)
+                                              case final g?)
+                                            PixelGlyph(g, size: IconSize.s16),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            _event(ref, l.event!),
                                             style: const TextStyle(
-                                                fontFamily: InkFonts.prose,
-                                                fontSize: 11,
-                                                color: inkSand)),
-                                      ]),
+                                              fontFamily: InkFonts.prose,
+                                              fontSize: 11,
+                                              color: inkSand,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   if (l.doors.isNotEmpty)
                                     Padding(
                                       padding: const EdgeInsets.only(top: 3),
                                       child: Text(
-                                          '${tr(ref, 'tower_scrap_doors')}: '
-                                          '${l.doors.map((d) => _door(ref, d)).join(' · ')}',
-                                          style: const TextStyle(
-                                              fontFamily: InkFonts.prose,
-                                              fontSize: 11,
-                                              color: inkSand)),
+                                        '${tr(ref, 'tower_scrap_doors')}: '
+                                        '${l.doors.map((d) => _door(ref, d)).join(' · ')}',
+                                        style: const TextStyle(
+                                          fontFamily: InkFonts.prose,
+                                          fontSize: 11,
+                                          color: inkSand,
+                                        ),
+                                      ),
                                     ),
-                                ]),
-                          ),
-                        ]),
-                  ),
-              ]),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ]),
+          ],
+        ),
       ),
     );
   }
@@ -206,18 +246,22 @@ class TowerMapScrapChip extends ConsumerWidget {
         margin: const EdgeInsets.only(top: 6),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
-            color: inkBlack,
-            border: Border.all(color: inkSand, width: 1.5)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s16),
-          const SizedBox(width: 6),
-          Text(tr(ref, 'tower_scrap_chip'),
-              style: Theme.of(context)
-                  .textTheme
-                  .labelLarge
-                  ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper)),
-        ]),
+          borderRadius: BorderRadius.circular(4),
+          color: inkBlack,
+          border: Border.all(color: inkSand, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const PixelGlyph(PixelGlyphs.towerWareMap32, size: IconSize.s16),
+            const SizedBox(width: 6),
+            Text(
+              tr(ref, 'tower_scrap_chip'),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(fontFamily: InkFonts.prose, color: inkPaper),
+            ),
+          ],
+        ),
       ),
     );
   }

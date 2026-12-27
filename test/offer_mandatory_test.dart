@@ -27,8 +27,11 @@ const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
 /// A real session with [offers] waiting (none drawn yet) and the tables
 /// an offer is drawn from loaded.
-Future<ProviderContainer> _container(WidgetTester tester,
-    {required int offers, List<String> flags = const []}) async {
+Future<ProviderContainer> _container(
+  WidgetTester tester, {
+  required int offers,
+  List<String> flags = const [],
+}) async {
   usePhone(tester, const Size(400, 800));
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   final container = ProviderContainer();
@@ -36,8 +39,9 @@ Future<ProviderContainer> _container(WidgetTester tester,
   // The session's own load from the (empty) prefs ends before ours.
   final notifier = container.read(playerSessionProvider.notifier);
   container.read(appLanguageProvider);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   await tester.runAsync(() async {
     for (final schema in [
       factionsSchema,
@@ -56,24 +60,30 @@ Future<ProviderContainer> _container(WidgetTester tester,
       await container.read(gameDbProvider(schema).notifier).whenLoaded();
     }
   });
-  await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+  await tester.runAsync(
+    () => notifier.loadSession(
+      PlayerSession.fromJson({
         ...baseSession().toJson(),
         'characterName': 'Ash',
         'raceId': 'human',
         'professionId': 'warrior',
         'unlockedSkillIds': ['warrior_shield_bash', 'bulwark_stance'],
       }).copyWith(
-          pendingOffers: List.filled(offers, _level),
-          clearClanOffer: true,
-          flags: flags)));
+        pendingOffers: List.filled(offers, _level),
+        clearClanOffer: true,
+        flags: flags,
+      ),
+    ),
+  );
   return container;
 }
 
 /// Lets the tables load and the dialogs settle (real async in between).
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 4; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     for (var j = 0; j < 8; j++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -101,135 +111,168 @@ Future<void> _takeGift(WidgetTester tester, ProviderContainer container) async {
 
 void main() {
   testWidgets(
-      'after a level-up the offer opens on its own; outside and back keep '
-      'it; a gift taken closes it', (tester) async {
-    final container = await _container(tester, offers: 1);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => ElevatedButton(
-              key: const Key('level'),
-              onPressed: () => showLevelUpDialog(context, ref, newLevel: 2),
-              child: const Text('Level'),
+    'after a level-up the offer opens on its own; outside and back keep '
+    'it; a gift taken closes it',
+    (tester) async {
+      final container = await _container(tester, offers: 1);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => ElevatedButton(
+                  key: const Key('level'),
+                  onPressed: () => showLevelUpDialog(context, ref, newLevel: 2),
+                  child: const Text('Level'),
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ));
-    await tester.tap(find.byKey(const Key('level')));
-    await _settle(tester);
-    await tester.tap(find.byKey(const Key('level_up_close')));
-    await _settle(tester);
-    expect(find.byType(OfferDialog), findsOneWidget,
-        reason: 'the offer follows the level-up on its own');
-
-    // A tap outside and the system back leave it, the offer kept.
-    final offer = container.read(playerSessionProvider).clanOffer;
-    expect(offer, isNotNull);
-    await tester.tapAt(const Offset(2, 2));
-    await _settle(tester);
-    expect(find.byType(OfferDialog), findsOneWidget);
-    await tester.binding.handlePopRoute();
-    await _settle(tester);
-    expect(find.byType(OfferDialog), findsOneWidget);
-    expect(container.read(playerSessionProvider).clanOffer, offer);
-    expect(find.text('Later'), findsNothing);
-    expect(find.byIcon(Icons.close), findsNothing, reason: 'no close button');
-
-    await _takeGift(tester, container);
-    expect(find.byType(OfferDialog), findsNothing);
-    expect(container.read(playerSessionProvider).pendingOffers, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-      'three offers from an older save come one after another at launch '
-      'until none waits', (tester) async {
-    final container = await _container(tester, offers: 3);
-    await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(
-          body: OfferAutopilot(child: Text('Journey', key: Key('journey'))),
-        ),
-      ),
-    ));
-    await _settle(tester);
-    for (var left = 3; left > 0; left--) {
-      expect(find.byType(OfferDialog), findsOneWidget,
-          reason: '$left offer(s) waiting: one is on the table');
+      );
+      await tester.tap(find.byKey(const Key('level')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('level_up_close')));
+      await _settle(tester);
       expect(
-          container.read(playerSessionProvider).pendingOffers, hasLength(left));
+        find.byType(OfferDialog),
+        findsOneWidget,
+        reason: 'the offer follows the level-up on its own',
+      );
+
+      // A tap outside and the system back leave it, the offer kept.
+      final offer = container.read(playerSessionProvider).clanOffer;
+      expect(offer, isNotNull);
+      await tester.tapAt(const Offset(2, 2));
+      await _settle(tester);
+      expect(find.byType(OfferDialog), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await _settle(tester);
+      expect(find.byType(OfferDialog), findsOneWidget);
+      expect(container.read(playerSessionProvider).clanOffer, offer);
+      expect(find.text('Later'), findsNothing);
+      expect(find.byIcon(Icons.close), findsNothing, reason: 'no close button');
+
       await _takeGift(tester, container);
-    }
-    expect(container.read(playerSessionProvider).pendingOffers, isEmpty);
-    expect(find.byType(OfferDialog), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(OfferDialog), findsNothing);
+      expect(container.read(playerSessionProvider).pendingOffers, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
-      'before the clans open on the ladder, nothing opens; once '
+    'three offers from an older save come one after another at launch '
+    'until none waits',
+    (tester) async {
+      final container = await _container(tester, offers: 3);
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            home: Scaffold(
+              body: OfferAutopilot(child: Text('Journey', key: Key('journey'))),
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+      for (var left = 3; left > 0; left--) {
+        expect(
+          find.byType(OfferDialog),
+          findsOneWidget,
+          reason: '$left offer(s) waiting: one is on the table',
+        );
+        expect(
+          container.read(playerSessionProvider).pendingOffers,
+          hasLength(left),
+        );
+        await _takeGift(tester, container);
+      }
+      expect(container.read(playerSessionProvider).pendingOffers, isEmpty);
+      expect(find.byType(OfferDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('before the clans open on the ladder, nothing opens; once '
       'they do, the waiting offers come', (tester) async {
-    final container =
-        await _container(tester, offers: 2, flags: const [featureLadderFlag]);
+    final container = await _container(
+      tester,
+      offers: 2,
+      flags: const [featureLadderFlag],
+    );
     final notifier = container.read(playerSessionProvider.notifier);
-    expect(container.read(playerSessionProvider).featureOpen(GameFeature.clans),
-        isFalse);
+    expect(
+      container.read(playerSessionProvider).featureOpen(GameFeature.clans),
+      isFalse,
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        home: Scaffold(
-          body: OfferAutopilot(child: Text('Journey', key: Key('journey'))),
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          home: Scaffold(
+            body: OfferAutopilot(child: Text('Journey', key: Key('journey'))),
+          ),
         ),
       ),
-    ));
+    );
     await _settle(tester);
     expect(find.byType(OfferDialog), findsNothing);
-    expect(container.read(playerSessionProvider).pendingOffers, hasLength(2),
-        reason: 'they wait for the clans');
+    expect(
+      container.read(playerSessionProvider).pendingOffers,
+      hasLength(2),
+      reason: 'they wait for the clans',
+    );
 
     // The clans come (the ladder's rung reached): the offers open.
-    await tester.runAsync(() => notifier.loadSession(
-        container.read(playerSessionProvider).copyWith(flags: const [])));
+    await tester.runAsync(
+      () => notifier.loadSession(
+        container.read(playerSessionProvider).copyWith(flags: const []),
+      ),
+    );
     await _settle(tester);
     expect(find.byType(OfferDialog), findsOneWidget);
   });
 
-  testWidgets(
-      'a level-up in a fight left at once still brings its offer, over '
+  testWidgets('a level-up in a fight left at once still brings its offer, over '
       'the home screen', (tester) async {
     final container = await _container(tester, offers: 1);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: ElevatedButton(
-              key: const Key('fight'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => Scaffold(
-                  body: Consumer(
-                    builder: (context, ref, _) => ElevatedButton(
-                      key: const Key('level'),
-                      onPressed: () =>
-                          showLevelUpDialog(context, ref, newLevel: 2),
-                      child: const Text('Level'),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                key: const Key('fight'),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => Scaffold(
+                      body: Consumer(
+                        builder: (context, ref, _) => ElevatedButton(
+                          key: const Key('level'),
+                          onPressed: () =>
+                              showLevelUpDialog(context, ref, newLevel: 2),
+                          child: const Text('Level'),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              )),
-              child: const Text('Fight'),
+                child: const Text('Fight'),
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byKey(const Key('fight')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('level')));

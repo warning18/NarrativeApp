@@ -37,8 +37,7 @@ void main() {
       (15, false, 'fr', calling, 640.0),
   ];
   for (final (floor, descent, lang, calling, height) in cases) {
-    testWidgets(
-        '${descent ? 'depth' : 'floor'} $floor, $lang, $calling: '
+    testWidgets('${descent ? 'depth' : 'floor'} $floor, $lang, $calling: '
         'fits 360x${height.round()}', (tester) async {
       rootBundle.clear();
       InkSprites.reset();
@@ -48,7 +47,11 @@ void main() {
       TowerRun run;
       if (descent) {
         final start = descentStart(
-            seed: 9, raceId: 'human', professionId: calling, data: data);
+          seed: 9,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+        );
         final map = descentMapOfRun(start);
         final path = [map.entry.id];
         while (path.length < floor) {
@@ -57,13 +60,13 @@ void main() {
         run = start.copyWith(floor: floor, path: path);
       } else {
         run = towerStart(
-                seed: 9,
-                raceId: 'human',
-                professionId: calling,
-                data: data,
-                events: 0,
-                rules: 26)
-            .copyWith(floor: floor);
+          seed: 9,
+          raceId: 'human',
+          professionId: calling,
+          data: data,
+          events: 0,
+          rules: 26,
+        ).copyWith(floor: floor);
       }
       SharedPreferences.setMockInitialValues({
         towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -93,16 +96,21 @@ void main() {
       await settle(12);
       await tapKey('menu_tower');
       await tapKey('tower_continue');
-      final fight = find.byWidgetPredicate((w) => switch (w.key) {
-            ValueKey<String>(:final value) => value == 'tower_fight' ||
+      final fight = find.byWidgetPredicate(
+        (w) => switch (w.key) {
+          ValueKey<String>(:final value) =>
+            value == 'tower_fight' ||
                 (value.startsWith('tower_fight_') &&
                     !value.startsWith('tower_fight_faces_')),
-            _ => false,
-          });
-      for (var i = 0;
-          i < 12 &&
-              find.byKey(const Key('fight_enter_battle')).evaluate().isEmpty;
-          i++) {
+          _ => false,
+        },
+      );
+      for (
+        var i = 0;
+        i < 12 &&
+            find.byKey(const Key('fight_enter_battle')).evaluate().isEmpty;
+        i++
+      ) {
         if (fight.evaluate().isNotEmpty) {
           await tester.ensureVisible(fight.first);
           await tester.pump();
@@ -119,17 +127,22 @@ void main() {
         await wait(20);
       }
       await wait(60);
-      expect(find.byKey(const Key('colossus_dice_zone')), findsOneWidget,
-          reason: [
-            for (final e in find.byType(Text).evaluate())
-              if ((e.widget as Text).data case final String t when t.isNotEmpty)
-                t
-          ].take(30).join(' | '));
+      expect(
+        find.byKey(const Key('colossus_dice_zone')),
+        findsOneWidget,
+        reason: [
+          for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String t when t.isNotEmpty)
+              t,
+        ].take(30).join(' | '),
+      );
       expect(tester.takeException(), isNull, reason: 'before the roll');
       // Roll once the hero's turn is on (a giant may act first).
-      for (var i = 0;
-          i < 12 && find.byKey(const Key('colossus_keep')).evaluate().isEmpty;
-          i++) {
+      for (
+        var i = 0;
+        i < 12 && find.byKey(const Key('colossus_keep')).evaluate().isEmpty;
+        i++
+      ) {
         for (final k in ['colossus_foe_tap', 'colossus_roll']) {
           final f = find.byKey(Key(k));
           if (f.evaluate().isNotEmpty) {
@@ -141,38 +154,54 @@ void main() {
       expect(find.byKey(const Key('colossus_keep')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'the die rolled');
       // The hero stands clear of Reroll.
-      final heroFig = find.byWidgetPredicate((w) =>
-          w is Image &&
-          w.image is AssetImage &&
-          (w.image as AssetImage).assetName ==
-              'assets/visuals/colossus/hero_back.png');
+      final heroFig = find.byWidgetPredicate(
+        (w) =>
+            w is Image &&
+            w.image is AssetImage &&
+            (w.image as AssetImage).assetName ==
+                'assets/visuals/colossus/hero_back.png',
+      );
       final reroll = find.byKey(const Key('colossus_reroll'));
       if (heroFig.evaluate().isNotEmpty && reroll.evaluate().isNotEmpty) {
         final h = tester.getRect(heroFig.first);
         final r = tester.getRect(reroll.first);
-        expect(h.overlaps(r), isFalse,
-            reason: 'the hero $h stands behind Reroll $r');
+        expect(
+          h.overlaps(r),
+          isFalse,
+          reason: 'the hero $h stands behind Reroll $r',
+        );
       }
       // Every arts chip whole on screen.
-      final chips = find.byWidgetPredicate((w) => switch (w.key) {
-            ValueKey<String>(:final value) =>
-              value.startsWith('fury_chip_') && value != 'fury_chip_sheet',
-            _ => false,
-          });
+      final chips = find.byWidgetPredicate(
+        (w) => switch (w.key) {
+          ValueKey<String>(:final value) =>
+            value.startsWith('fury_chip_') && value != 'fury_chip_sheet',
+          _ => false,
+        },
+      );
       for (final e in chips.evaluate()) {
         final r = tester.getRect(find.byWidget(e.widget).first);
-        expect(r.left >= 0 && r.right <= 360 && r.bottom <= height, isTrue,
-            reason: '${e.widget.key} at $r runs off the screen');
+        expect(
+          r.left >= 0 && r.right <= 360 && r.bottom <= height,
+          isTrue,
+          reason: '${e.widget.key} at $r runs off the screen',
+        );
         // Its words never drawn under 10 dp (QA: shrunk past reading).
         final words = find.descendant(
-            of: find.byWidget(e.widget), matching: find.byType(Text));
+          of: find.byWidget(e.widget),
+          matching: find.byType(Text),
+        );
         final text = words.evaluate().first;
         final drawn = tester.getRect(words.first).height;
         final laid = (text.renderObject! as RenderBox).size.height;
         final size = (text.widget as Text).style?.fontSize ?? 14;
-        expect(size * drawn / laid, greaterThanOrEqualTo(9.99),
-            reason: '${e.widget.key} words drawn at '
-                '${(size * drawn / laid).toStringAsFixed(1)} dp');
+        expect(
+          size * drawn / laid,
+          greaterThanOrEqualTo(9.99),
+          reason:
+              '${e.widget.key} words drawn at '
+              '${(size * drawn / laid).toStringAsFixed(1)} dp',
+        );
       }
       await tester.pumpWidget(const SizedBox());
     });

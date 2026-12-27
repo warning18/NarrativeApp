@@ -126,8 +126,11 @@ Rect? _rectIn(RenderObject? me, String? target) {
 }
 
 /// The first line of [ids] still to be said.
-String? _nextOf(TowerDiscoveryState d, Set<String> ids,
-    {bool needsTarget = false}) {
+String? _nextOf(
+  TowerDiscoveryState d,
+  Set<String> ids, {
+  bool needsTarget = false,
+}) {
   if (!towerDiscoveryOn) return null;
   for (final id in d.pending) {
     if (!ids.contains(id)) continue;
@@ -159,13 +162,14 @@ void towerVicaNewVisit() => towerVicaToldOn = _shown = _shownOn = null;
 /// the fire, where she shows the double-tap once, after the Gear is known and
 /// when nothing newer waits.
 class TowerVicaGuide extends ConsumerStatefulWidget {
-  const TowerVicaGuide(
-      {super.key,
-      this.ids = towerVicaFloorIds,
-      this.heroHint = false,
-      this.bag = false,
-      this.fills = const {},
-      this.floorKey});
+  const TowerVicaGuide({
+    super.key,
+    this.ids = towerVicaFloorIds,
+    this.heroHint = false,
+    this.bag = false,
+    this.fills = const {},
+    this.floorKey,
+  });
 
   /// Words set in a line's text ('{stat}' of the setback's).
   final Map<String, String> fills;
@@ -195,11 +199,13 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
   void initState() {
     super.initState();
     if (!widget.heroHint) return;
-    SharedPreferences.getInstance().then((p) {
-      if (mounted && !(p.getBool(towerInventoryHintKey) ?? false)) {
-        setState(() => _heroDue = true);
-      }
-    }).catchError((_) {});
+    SharedPreferences.getInstance()
+        .then((p) {
+          if (mounted && !(p.getBool(towerInventoryHintKey) ?? false)) {
+            setState(() => _heroDue = true);
+          }
+        })
+        .catchError((_) {});
   }
 
   void _measure(String? target) {
@@ -258,19 +264,24 @@ class _GuideState extends ConsumerState<TowerVicaGuide> {
         size: box.biggest,
         target: _rect,
         title: named.isNotEmpty ? named : tr(ref, 'practice_coach_name'),
-        portrait:
-            guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
+        portrait: guidePortraitAsset(
+          ref.watch(playerSessionProvider).alignmentLabel,
+        ),
         text: widget.fills.entries.fold(
-            tr(ref,
-                id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id)),
-            (t, f) => t.replaceAll(f.key, f.value)),
+          tr(
+            ref,
+            id == 'hero' && widget.bag ? 'tower_bag_hint' : _textKeyOf(id),
+          ),
+          (t, f) => t.replaceAll(f.key, f.value),
+        ),
         counter: '',
         nextLabel: _gestureIds.contains(id) ? '' : tr(ref, 'tower_vica_ok'),
         skipLabel: '',
         onNext: done,
         onSkip: done,
-        stepKey:
-            Key(id == 'hero' ? 'tower_inventory_hint' : 'tower_reveal_$id'),
+        stepKey: Key(
+          id == 'hero' ? 'tower_inventory_hint' : 'tower_reveal_$id',
+        ),
         nextKey: const Key('tower_vica_ok'),
       ),
     );
@@ -310,8 +321,11 @@ class _DockState extends ConsumerState<TowerVicaDock> {
   Widget build(BuildContext context) {
     final d = ref.watch(towerDiscoveryProvider);
     final id = widget.calm
-        ? _nextOf(d, widget.tipUp ? const {'facetip'} : towerVicaFightIds,
-            needsTarget: true)
+        ? _nextOf(
+            d,
+            widget.tipUp ? const {'facetip'} : towerVicaFightIds,
+            needsTarget: true,
+          )
         : null;
     if (id != _id || id != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -339,9 +353,10 @@ class _DockState extends ConsumerState<TowerVicaDock> {
           return const SizedBox.shrink();
         }
         return _Dock(
-            id: id,
-            target: rect,
-            onDone: () => ref.read(towerDiscoveryProvider.notifier).told(id));
+          id: id,
+          target: rect,
+          onDone: () => ref.read(towerDiscoveryProvider.notifier).told(id),
+        );
       },
       child: const SizedBox.shrink(),
     );
@@ -361,88 +376,104 @@ class _Dock extends ConsumerWidget {
     final pad = MediaQuery.paddingOf(context);
     const dog = vicaDogSize * 0.86;
     final alignment = vicaAlignmentOfSit(
-        guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel));
-    return Stack(children: [
-      Positioned.fromRect(
-        rect: target.inflate(4),
-        child: IgnorePointer(
-          child: DecoratedBox(
-            key: const Key('tower_vica_light'),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Palette.goldDark, width: 3),
+      guidePortraitAsset(ref.watch(playerSessionProvider).alignmentLabel),
+    );
+    return Stack(
+      children: [
+        Positioned.fromRect(
+          rect: target.inflate(4),
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const Key('tower_vica_light'),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Palette.goldDark, width: 3),
+              ),
             ),
           ),
         ),
-      ),
-      Positioned(
-        top: pad.top + 4,
-        left: 6,
-        // Clear of the feedback button, top right of every screen.
-        right: 50,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          IgnorePointer(
-            child: SizedBox(
-              width: dog,
-              height: dog,
-              child: FittedBox(
-                child: VicaDog(
-                    alignment: alignment,
-                    walking: false,
-                    delta: Offset.zero,
-                    gait: 0),
-              ),
-            ),
-          ),
-          const SizedBox(width: 2),
-          Expanded(
-            child: Material(
-              key: Key('tower_reveal_$id'),
-              color: Palette.practiceParchment,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: const BorderSide(color: Palette.practiceEdge, width: 2.5),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 8, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                        named.isNotEmpty
-                            ? named
-                            : tr(ref, 'practice_coach_name'),
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelMedium
-                            ?.copyWith(
-                                color: Palette.practiceEdge,
-                                fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 2),
-                    Text(tr(ref, _textKeyOf(id)),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Palette.practiceInk, height: 1.2)),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton(
-                        key: const Key('tower_vica_ok'),
-                        onPressed: onDone,
-                        style: FilledButton.styleFrom(
-                            backgroundColor: Palette.practiceGreen,
-                            foregroundColor: Palette.apolloCream,
-                            visualDensity: VisualDensity.compact,
-                            minimumSize: const Size(56, 32)),
-                        child: Text(tr(ref, 'tower_vica_ok')),
-                      ),
+        Positioned(
+          top: pad.top + 4,
+          left: 6,
+          // Clear of the feedback button, top right of every screen.
+          right: 50,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              IgnorePointer(
+                child: SizedBox(
+                  width: dog,
+                  height: dog,
+                  child: FittedBox(
+                    child: VicaDog(
+                      alignment: alignment,
+                      walking: false,
+                      delta: Offset.zero,
+                      gait: 0,
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: Material(
+                  key: Key('tower_reveal_$id'),
+                  color: Palette.practiceParchment,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(
+                      color: Palette.practiceEdge,
+                      width: 2.5,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 8, 6),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          named.isNotEmpty
+                              ? named
+                              : tr(ref, 'practice_coach_name'),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: Palette.practiceEdge,
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          tr(ref, _textKeyOf(id)),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Palette.practiceInk,
+                                height: 1.2,
+                              ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: FilledButton(
+                            key: const Key('tower_vica_ok'),
+                            onPressed: onDone,
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Palette.practiceGreen,
+                              foregroundColor: Palette.apolloCream,
+                              visualDensity: VisualDensity.compact,
+                              minimumSize: const Size(56, 32),
+                            ),
+                            child: Text(tr(ref, 'tower_vica_ok')),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ]),
-      ),
-    ]);
+        ),
+      ],
+    );
   }
 }

@@ -31,8 +31,11 @@ void main() {
       expect(carverStarterFor('mage', 'price'), isFalse);
       carverCoreOverride = false;
       addTearDown(() => carverCoreOverride = null);
-      expect(carverStarterFor('warrior', 'price'), isFalse,
-          reason: 'the core is off');
+      expect(
+        carverStarterFor('warrior', 'price'),
+        isFalse,
+        reason: 'the core is off',
+      );
       carverCoreOverride = true;
       carverStartersOnly = {'feet'};
       addTearDown(() => carverStartersOnly = null);
@@ -41,8 +44,9 @@ void main() {
     });
   });
 
-  testWidgets('Blood Price carves the last notch for health, once a round',
-      (tester) async {
+  testWidgets('Blood Price carves the last notch for health, once a round', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     carverStartersOverride = true;
     addTearDown(() {

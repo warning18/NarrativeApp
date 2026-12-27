@@ -13,13 +13,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/screens/race_profession_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
 Future<void> _until(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 40 && finder.evaluate().isEmpty; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pump();
   }
   expect(finder, findsWidgets);
@@ -32,19 +34,24 @@ Future<void> _open(WidgetTester tester, {bool french = false}) async {
   await loadAppFonts();
   SharedPreferences.setMockInitialValues({});
   usePhone(tester, const Size(360, 1600));
-  await tester.pumpWidget(ProviderScope(
-    child: MaterialApp(
-      theme: buildAppTheme(const ColorScheme.light()),
-      home: const RaceProfessionScreen(),
+  await tester.pumpWidget(
+    ProviderScope(
+      child: MaterialApp(
+        theme: buildAppTheme(const ColorScheme.light()),
+        home: const RaceProfessionScreen(),
+      ),
     ),
-  ));
+  );
   await tester.pump();
   if (french) {
     final container = ProviderScope.containerOf(
-        tester.element(find.byType(RaceProfessionScreen)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+      tester.element(find.byType(RaceProfessionScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
   }
   await _until(tester, find.byKey(const Key('choice_card_human')));
 }
@@ -58,17 +65,22 @@ void _namesWhole(WidgetTester tester, Iterable<String> ids) {
     expect(rect.right, lessThanOrEqualTo(360), reason: id);
     final name = find.byKey(Key('choice_name_$id'));
     final paragraph = tester.renderObject<RenderParagraph>(
-        find.descendant(of: name, matching: find.byType(RichText)));
-    expect(paragraph.didExceedMaxLines, isFalse,
-        reason: '$id: "${paragraph.text.toPlainText()}" is cut short');
+      find.descendant(of: name, matching: find.byType(RichText)),
+    );
+    expect(
+      paragraph.didExceedMaxLines,
+      isFalse,
+      reason: '$id: "${paragraph.text.toPlainText()}" is cut short',
+    );
   }
 }
 
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('at 360 px in French, both steps show five whole names',
-      (tester) async {
+  testWidgets('at 360 px in French, both steps show five whole names', (
+    tester,
+  ) async {
     await _open(tester, french: true);
     await _until(tester, find.text('Enfant du Néant'));
     _namesWhole(tester, _races);
@@ -79,8 +91,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a picked card opens with the clans that will court you',
-      (tester) async {
+  testWidgets('a picked card opens with the clans that will court you', (
+    tester,
+  ) async {
     await _open(tester);
     await tester.tap(find.byKey(const Key('choice_card_human')));
     await tester.pump();
@@ -98,20 +111,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('compare sets two peoples side by side and picks one',
-      (tester) async {
+  testWidgets('compare sets two peoples side by side and picks one', (
+    tester,
+  ) async {
     await _open(tester);
-    final compareWords = tester.widget<Text>(find.descendant(
+    final compareWords = tester.widget<Text>(
+      find.descendant(
         of: find.byKey(const Key('rp_compare')),
-        matching: find.text('Compare')));
+        matching: find.text('Compare'),
+      ),
+    );
     expect(compareWords.style?.color, isNotNull);
     await tester.tap(find.byKey(const Key('rp_compare')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('compare_pick_dwarf')), findsWidgets);
     // The chips' words are drawn in a real colour, never the pale default.
-    final chipWords = tester.widget<Text>(find.descendant(
+    final chipWords = tester.widget<Text>(
+      find.descendant(
         of: find.byKey(const Key('compare_with_elf')),
-        matching: find.text('Elf')));
+        matching: find.text('Elf'),
+      ),
+    );
     expect(chipWords.style?.color, isNotNull);
     await tester.tap(find.byKey(const Key('compare_with_elf')));
     await tester.pumpAndSettle();

@@ -33,27 +33,26 @@ import 'qa_smoke_harness.dart';
 /// A save with something in it: level 12, a full purse, and the items with
 /// the longest names (French) in the bag, the boots worn.
 PlayerSession _rich() => PlayerSession.fromJson({
-      'raceId': 'human',
-      'professionId': 'warrior',
-      'level': 12,
-      'gold': 48250,
-      'ownedDiceIds': ['starter_die'],
-      'equippedDiceId': 'starter_die',
-      'inventoryItemIds': [
-        'boots_tearwalker',
-        'spellbook_sundering_roar',
-        'void_banner',
-        'spellbook_venom_hex',
-        'quest_sealed_letter',
-        'spellbook_smite_the_wicked',
-      ],
-      'equippedItemIds': ['boots_tearwalker'],
-    });
+  'raceId': 'human',
+  'professionId': 'warrior',
+  'level': 12,
+  'gold': 48250,
+  'ownedDiceIds': ['starter_die'],
+  'equippedDiceId': 'starter_die',
+  'inventoryItemIds': [
+    'boots_tearwalker',
+    'spellbook_sundering_roar',
+    'void_banner',
+    'spellbook_venom_hex',
+    'quest_sealed_letter',
+    'spellbook_smite_the_wicked',
+  ],
+  'equippedItemIds': ['boots_tearwalker'],
+});
 
-Iterable<String> _ids(String table) =>
-    (jsonDecode(File('assets/gamedata/$table.json').readAsStringSync())
-            as Map<String, dynamic>)
-        .keys;
+Iterable<String> _ids(String table) => (jsonDecode(
+  File('assets/gamedata/$table.json').readAsStringSync(),
+) as Map<String, dynamic>).keys;
 
 Future<void> _loadTables(ProviderContainer container) async {
   for (final schema in [shopsSchema, itemsSchema, diceSchema]) {
@@ -64,68 +63,102 @@ Future<void> _loadTables(ProviderContainer container) async {
 void main() {
   setUpAll(loadSmokeFonts);
 
-  testWidgets('the screens with no real-font check read on a phone',
-      (tester) async {
+  testWidgets('the screens with no real-font check read on a phone', (
+    tester,
+  ) async {
     await runSmoke(tester, [
       const SmokeCase('main_menu', MainMenuScreen(), bare: true),
       SmokeCase('camp', const CampScreen(), session: _rich(), bare: true),
-      SmokeCase('character', const CharacterScreen(),
-          session: _rich(), bare: true),
+      SmokeCase(
+        'character',
+        const CharacterScreen(),
+        session: _rich(),
+        bare: true,
+      ),
       SmokeCase('harbor', const HarborScreen(), session: _rich(), bare: true),
       SmokeCase('ship', const ShipScreen(), session: _rich(), bare: true),
       SmokeCase('journal', const JournalScreen(), session: _rich(), bare: true),
-      SmokeCase('achievements', const AchievementsScreen(),
-          session: _rich(), bare: true),
-      SmokeCase('inventory', const InventoryScreen(),
-          session: _rich(), bare: true),
-      SmokeCase('clans_politics', const ClansPoliticsScreen(play: true),
-          session: _rich(), bare: true),
-      SmokeCase('level_up', const LevelUpScreen(),
-          session: _rich(), bare: true),
+      SmokeCase(
+        'achievements',
+        const AchievementsScreen(),
+        session: _rich(),
+        bare: true,
+      ),
+      SmokeCase(
+        'inventory',
+        const InventoryScreen(),
+        session: _rich(),
+        bare: true,
+      ),
+      SmokeCase(
+        'clans_politics',
+        const ClansPoliticsScreen(play: true),
+        session: _rich(),
+        bare: true,
+      ),
+      SmokeCase(
+        'level_up',
+        const LevelUpScreen(),
+        session: _rich(),
+        bare: true,
+      ),
     ]);
     // A shop's page, every shop; a port, every port; every companion: on the
     // smallest phone, where it is tightest.
-    await runSmoke(tester, [
-      for (final id in _ids('shops'))
+    await runSmoke(
+      tester,
+      [
+        for (final id in _ids('shops'))
+          SmokeCase(
+            'shop_$id',
+            Consumer(
+              builder: (context, ref, _) {
+                final shops = ref.watch(localizedDbProvider(shopsSchema)).value;
+                final shop = shops?[id];
+                return shop is Map<String, dynamic>
+                    ? ShopDetailScreen(shopId: id, shop: shop)
+                    : const SizedBox.shrink();
+              },
+            ),
+            session: _rich(),
+            prepare: _loadTables,
+            bare: true,
+          ),
+        for (final id in _ids('ports'))
+          SmokeCase(
+            'port_$id',
+            PortScreen(portId: id),
+            session: _rich(),
+            prepare: _loadTables,
+            bare: true,
+          ),
+        for (final id in _ids('companions'))
+          SmokeCase(
+            'companion_$id',
+            CompanionPage(companionId: id),
+            session: _rich(),
+            bare: true,
+          ),
         SmokeCase(
-          'shop_$id',
-          Consumer(builder: (context, ref, _) {
-            final shops = ref.watch(localizedDbProvider(shopsSchema)).value;
-            final shop = shops?[id];
-            return shop is Map<String, dynamic>
-                ? ShopDetailScreen(shopId: id, shop: shop)
-                : const SizedBox.shrink();
-          }),
+          'death',
+          const DeathScreen(
+            lostItemIds: [
+              'boots_tearwalker',
+              'spellbook_sundering_roar',
+              'void_banner',
+            ],
+            xpEarned: 12840,
+            nodesVisited: 312,
+            skillsLost: 4,
+            signsLost: 2,
+            killerName: 'The Inquisition High Warden of the Ashen Quarter',
+          ),
           session: _rich(),
           prepare: _loadTables,
           bare: true,
         ),
-      for (final id in _ids('ports'))
-        SmokeCase('port_$id', PortScreen(portId: id),
-            session: _rich(), prepare: _loadTables, bare: true),
-      for (final id in _ids('companions'))
-        SmokeCase('companion_$id', CompanionPage(companionId: id),
-            session: _rich(), bare: true),
-      SmokeCase(
-        'death',
-        const DeathScreen(
-          lostItemIds: [
-            'boots_tearwalker',
-            'spellbook_sundering_roar',
-            'void_banner',
-          ],
-          xpEarned: 12840,
-          nodesVisited: 312,
-          skillsLost: 4,
-          signsLost: 2,
-          killerName: 'The Inquisition High Warden of the Ashen Quarter',
-        ),
-        session: _rich(),
-        prepare: _loadTables,
-        bare: true,
-      ),
-    ], sizes: const [
-      Size(320, 568)
-    ]);
+      ],
+      sizes: const [Size(320, 568)],
+    );
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

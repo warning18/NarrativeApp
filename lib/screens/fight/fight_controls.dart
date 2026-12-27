@@ -22,7 +22,9 @@ extension _FightControls on _FightScreenState {
         },
         child: Padding(
           padding: const EdgeInsets.only(
-              top: _stripReachTop, bottom: 5 + _stripReachBottom),
+            top: _stripReachTop,
+            bottom: 5 + _stripReachBottom,
+          ),
           child: SizedBox(
             width: 32,
             height: 32,
@@ -35,8 +37,11 @@ extension _FightControls on _FightScreenState {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: scheme.outlineVariant),
                     ),
-                    child: Icon(Icons.history,
-                        size: IconSize.s16, color: scheme.onSurfaceVariant),
+                    child: Icon(
+                      Icons.history,
+                      size: IconSize.s16,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 if (unread)
@@ -48,7 +53,9 @@ extension _FightControls on _FightScreenState {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Palette.orange52),
+                        shape: BoxShape.circle,
+                        color: Palette.orange52,
+                      ),
                     ),
                   ),
               ],
@@ -82,9 +89,11 @@ extension _FightControls on _FightScreenState {
                   for (final entry in recent)
                     Row(
                       children: [
-                        Icon(_logIcon(entry.kind),
-                            size: IconSize.inline,
-                            color: _logColor(context, entry.kind)),
+                        Icon(
+                          _logIcon(entry.kind),
+                          size: IconSize.inline,
+                          color: _logColor(context, entry.kind),
+                        ),
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
@@ -103,13 +112,18 @@ extension _FightControls on _FightScreenState {
                       ],
                     ),
                   if (recent.isEmpty)
-                    Text(tr(ref, 'battle_log_title'),
-                        style: const TextStyle(fontSize: 11)),
+                    Text(
+                      tr(ref, 'battle_log_title'),
+                      style: const TextStyle(fontSize: 11),
+                    ),
                 ],
               ),
             ),
-            Icon(Icons.unfold_more,
-                size: IconSize.s16, color: colorScheme.outline),
+            Icon(
+              Icons.unfold_more,
+              size: IconSize.s16,
+              color: colorScheme.outline,
+            ),
           ],
         ),
       ),
@@ -118,18 +132,18 @@ extension _FightControls on _FightScreenState {
 
   /// The strings' key of a Rime passive's name (its sentence is `_tip`).
   String _rimePassiveKey(DrawerRimeSkill s) => switch (s) {
-        DrawerRimeSkill.brittle => 'rime_brittle',
-        DrawerRimeSkill.rimeBite => 'rime_bite',
-        DrawerRimeSkill.glassShards => 'rime_glass_shards',
-        DrawerRimeSkill.absoluteZero => 'rime_absolute_zero',
-      };
+    DrawerRimeSkill.brittle => 'rime_brittle',
+    DrawerRimeSkill.rimeBite => 'rime_bite',
+    DrawerRimeSkill.glassShards => 'rime_glass_shards',
+    DrawerRimeSkill.absoluteZero => 'rime_absolute_zero',
+  };
 
   /// The strings' key of a Drawer starter's name (its sentence is `_tip`).
   String _starterKey(DrawerStarter s) => switch (s) {
-        DrawerStarter.brimmingHand => 'drawer_starter_brimming_hand',
-        DrawerStarter.openVein => 'drawer_starter_open_vein',
-        DrawerStarter.twoHands => 'drawer_starter_two_hands',
-      };
+    DrawerStarter.brimmingHand => 'drawer_starter_brimming_hand',
+    DrawerStarter.openVein => 'drawer_starter_open_vein',
+    DrawerStarter.twoHands => 'drawer_starter_two_hands',
+  };
 
   /// The Drawer's three starters in one sheet: icon, name, sentence, and
   /// whether it is still to use this round.
@@ -152,29 +166,39 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(tr(ref, 'drawer_starters_title'),
-                    style: theme.textTheme.titleMedium),
-                Text(tr(ref, 'drawer_starter_kind'),
-                    style: theme.textTheme.labelSmall),
+                Text(
+                  tr(ref, 'drawer_starters_title'),
+                  style: theme.textTheme.titleMedium,
+                ),
+                Text(
+                  tr(ref, 'drawer_starter_kind'),
+                  style: theme.textTheme.labelSmall,
+                ),
                 for (final s in DrawerStarter.values) ...[
                   const SizedBox(height: 12),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    DrawerStarterIcon(s, size: 32),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DrawerStarterIcon(s, size: 32),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
                               '${tr(ref, _starterKey(s))} · '
                               '${tr(ref, used[s]! ? 'drawer_starter_used' : 'drawer_starter_ready')}',
-                              style: theme.textTheme.titleSmall),
-                          Text(tr(ref, '${_starterKey(s)}_tip'),
-                              style: theme.textTheme.bodyMedium),
-                        ],
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              tr(ref, '${_starterKey(s)}_tip'),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
                 ],
               ],
             ),
@@ -200,15 +224,18 @@ extension _FightControls on _FightScreenState {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  RimePassiveIcon(s, size: 32),
-                  const SizedBox(width: 10),
-                  Text(tr(ref, key), style: theme.textTheme.titleMedium),
-                ]),
+                Row(
+                  children: [
+                    RimePassiveIcon(s, size: 32),
+                    const SizedBox(width: 10),
+                    Text(tr(ref, key), style: theme.textTheme.titleMedium),
+                  ],
+                ),
                 const SizedBox(height: 2),
                 Text(
-                    '${tr(ref, 'rime_passive_unlocked')} ${rimeSkillFloors[s]}',
-                    style: theme.textTheme.labelSmall),
+                  '${tr(ref, 'rime_passive_unlocked')} ${rimeSkillFloors[s]}',
+                  style: theme.textTheme.labelSmall,
+                ),
                 const SizedBox(height: 8),
                 Text(tr(ref, '${key}_tip'), style: theme.textTheme.bodyMedium),
               ],
@@ -252,8 +279,10 @@ extension _FightControls on _FightScreenState {
     return _inkSheet<void>(
       context: context,
       builder: (sheetContext) {
-        final title = Text(trFor(lang, 'battle_log_title'),
-            style: Theme.of(sheetContext).textTheme.titleMedium);
+        final title = Text(
+          trFor(lang, 'battle_log_title'),
+          style: Theme.of(sheetContext).textTheme.titleMedium,
+        );
         // On the strip the sheet scrolls itself: the lines, newest first, take
         // the room they need (an empty log shows no scrollbar or chevron).
         if (onStrip) {
@@ -263,9 +292,11 @@ extension _FightControls on _FightScreenState {
               title,
               const SizedBox(height: 8),
               if (_log.isEmpty)
-                Text(trFor(lang, 'battle_log_empty'),
-                    key: const Key('battle_log_empty'),
-                    style: Theme.of(sheetContext).textTheme.bodyMedium)
+                Text(
+                  trFor(lang, 'battle_log_empty'),
+                  key: const Key('battle_log_empty'),
+                  style: Theme.of(sheetContext).textTheme.bodyMedium,
+                )
               else
                 for (final entry in _log.reversed) lineOf(sheetContext, entry),
             ],
@@ -301,9 +332,9 @@ extension _FightControls on _FightScreenState {
   /// two Expanded buttons beside the potions were too narrow, and "Relancer"
   /// broke in the middle of the word (#891).
   Widget _oneLine(String text) => FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(text, maxLines: 1, softWrap: false),
-      );
+    fit: BoxFit.scaleDown,
+    child: Text(text, maxLines: 1, softWrap: false),
+  );
 
   /// Mana and spells on the first line; potion/antidote, reroll and confirm
   /// (or roll) on the second -- everything the player can press, in one
@@ -325,7 +356,8 @@ extension _FightControls on _FightScreenState {
     }
     if (_quick) return _buildQuickBar();
     final rollsLeft = _rollCap - _rollCount;
-    final allLocked = acting.isNotEmpty &&
+    final allLocked =
+        acting.isNotEmpty &&
         acting.every((a) => _lockedActorIds.contains(a.id));
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
@@ -382,11 +414,16 @@ extension _FightControls on _FightScreenState {
                     count: session.inventoryItemIds
                         .where((id) => id == fireballScrollId)
                         .length,
-                    tooltip:
-                        fireballScroll.nameFor(ref.watch(appLanguageProvider)),
+                    tooltip: fireballScroll.nameFor(
+                      ref.watch(appLanguageProvider),
+                    ),
                     enabled: !_rolling && !_over && !_foesBusy,
-                    onTap: () => _castSpell(fireballScroll, skills, items,
-                        scrollItemId: fireballScrollId),
+                    onTap: () => _castSpell(
+                      fireballScroll,
+                      skills,
+                      items,
+                      scrollItemId: fireballScrollId,
+                    ),
                   ),
                 ],
                 if (_party.first.statusEffects.isNotEmpty) ...[
@@ -404,7 +441,8 @@ extension _FightControls on _FightScreenState {
                 if (_awaitingDecision) ...[
                   Expanded(
                     child: OutlinedButton.icon(
-                      onPressed: (_rolling ||
+                      onPressed:
+                          (_rolling ||
                               _foePhase ||
                               _foeTurn ||
                               rollsLeft <= 0 ||
@@ -412,8 +450,9 @@ extension _FightControls on _FightScreenState {
                           ? null
                           : () => _rollDice(dice, skills, items),
                       icon: const Icon(Icons.refresh, size: IconSize.s16),
-                      label:
-                          _oneLine('${tr(ref, 'reroll_button')} ($rollsLeft)'),
+                      label: _oneLine(
+                        '${tr(ref, 'reroll_button')} ($rollsLeft)',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -432,7 +471,8 @@ extension _FightControls on _FightScreenState {
                 ] else
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: (!anyDieAvailable ||
+                      onPressed:
+                          (!anyDieAvailable ||
                               _rolling ||
                               _settlingRound ||
                               _landing ||
@@ -452,8 +492,8 @@ extension _FightControls on _FightScreenState {
                         widget.modifiers.autoFirstRoll
                             ? tr(ref, 'fight_auto_rolling')
                             : acting.length > 1
-                                ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
-                                : tr(ref, 'roll_dice_button'),
+                            ? '${tr(ref, 'roll_dice_button')} (${acting.length}×)'
+                            : tr(ref, 'roll_dice_button'),
                       ),
                     ),
                   ),
@@ -494,16 +534,21 @@ extension _FightControls on _FightScreenState {
             child: Stack(
               children: [
                 Center(
-                    child: Icon(icon,
-                        size: IconSize.s16,
-                        color: inked ? inkPaper : Palette.good)),
+                  child: Icon(
+                    icon,
+                    size: IconSize.s16,
+                    color: inked ? inkPaper : Palette.good,
+                  ),
+                ),
                 Positioned(
                   right: 2,
                   bottom: 1,
                   child: Text(
                     '$count',
                     style: const TextStyle(
-                        fontSize: 10, fontWeight: FontWeight.bold),
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -563,31 +608,30 @@ extension _FightControls on _FightScreenState {
               child: known.isEmpty && !_drawer
                   ? const SizedBox.shrink()
                   : known.isEmpty
-                      ? Text(
-                          tr(ref, 'no_spells_hint'),
-                          maxLines: 2,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        )
-                      : Align(
-                          alignment: Alignment.centerRight,
-                          // On a narrow phone the button shrinks to the room
-                          // left of the meter and the glyphs, never overflows.
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerRight,
-                            child: SpellsButton(
-                              key: const Key('spells_button'),
-                              label: tr(ref, 'spells_button_label'),
-                              castable: castable,
-                              known: known.length,
-                              color: manaColor,
-                              onTap: _foesBusy || _over
-                                  ? null
-                                  : () =>
-                                      _openSpellsPanel(known, skills, items),
-                            ),
-                          ),
+                  ? Text(
+                      tr(ref, 'no_spells_hint'),
+                      maxLines: 2,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    )
+                  : Align(
+                      alignment: Alignment.centerRight,
+                      // On a narrow phone the button shrinks to the room
+                      // left of the meter and the glyphs, never overflows.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: SpellsButton(
+                          key: const Key('spells_button'),
+                          label: tr(ref, 'spells_button_label'),
+                          castable: castable,
+                          known: known.length,
+                          color: manaColor,
+                          onTap: _foesBusy || _over
+                              ? null
+                              : () => _openSpellsPanel(known, skills, items),
                         ),
+                      ),
+                    ),
             ),
           ],
         );
@@ -607,8 +651,9 @@ extension _FightControls on _FightScreenState {
     // Without the meter on screen the list rises from the lower third. Places
     // are the overlay's, never the screen's (the app lies between the bars).
     final manaRect = _stripFirstRow();
-    final top =
-        manaRect == null ? overlaySizeOf(context).height * 0.66 : manaRect.top;
+    final top = manaRect == null
+        ? overlaySizeOf(context).height * 0.66
+        : manaRect.top;
     // The new pages open it downward: its top edge under the mana row, over
     // the die strip (the foes, their plates, the hero's plate and the meter
     // stay in sight); the old pages keep it rising from the meter.
@@ -643,86 +688,91 @@ extension _FightControls on _FightScreenState {
       barrierColor: Colors.transparent,
       transitionDuration: Motion.fast,
       transitionBuilder: (c, anim, _, child) => FadeTransition(
-          opacity: anim,
-          child: SlideTransition(
-              position: Tween(begin: const Offset(0, 0.06), end: Offset.zero)
-                  .animate(anim),
-              child: child)),
+        opacity: anim,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0, 0.06),
+            end: Offset.zero,
+          ).animate(anim),
+          child: child,
+        ),
+      ),
       pageBuilder: (dialogContext, _, __) {
         final scheme = Theme.of(dialogContext).colorScheme;
         Widget rowOf(SpellSpec spell, bool compact) => SpellRow(
-              key: Key('spell_row_${spell.id}'),
-              infoKey: Key('spell_info_${spell.id}'),
-              compact: compact,
-              name: spell.nameFor(lang),
-              cost: _spellCost(spell),
-              color: look == null
-                  ? spellEffectColor(spell.effect)
-                  : spellEffectColorOnIron(spell.effect),
-              enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
-              affordable: _canPaySpell(spell),
-              // What it does, by sign and number, beside its price.
-              // (The story's page keeps its list as it was: no effect, the
-              // old padding.)
-              effect: !widget.modifiers.tower
-                  ? null
-                  : switch (spell.effect) {
-                      SpellEffectKind.damage => (
-                          (z, c) => Icon(Icons.bolt, size: z, color: c),
-                          '${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.heal => (
-                          (z, c) => Icon(Icons.favorite, size: z, color: c),
-                          '+${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.block => (
-                          (z, c) =>
-                              Icon(Icons.shield_outlined, size: z, color: c),
-                          '+${_spellAmountNow(spell, items)}'
-                        ),
-                      SpellEffectKind.status => (
-                          (z, c) => Icon(Icons.sick, size: z, color: c),
-                          ''
-                        ),
-                      // The game's own sign for cleansing: the antidote's (the ring's).
-                      SpellEffectKind.cleanse => (
-                          (z, c) => Icon(Icons.healing, size: z, color: c),
-                          ''
-                        ),
-                    },
-              needsLabel:
-                  '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
-              // Ink one drop short: Open Nib pays it in health,
-              // said on the row (the December review).
-              blood: _mana < _spellCost(spell) && _veinPays(spell)
-                  ? tr(ref, 'spell_blood_cost')
-                      .replaceAll('{n}', '$drawerVeinHealth')
-                  : null,
-              onCast: () {
-                Navigator.of(dialogContext).pop();
-                _castSpell(spell, skills, items);
-              },
-              onHold: (held) {
-                _update(() => _poolPreview = held && _drawer ? spell : null);
-              },
-              onInfo: () {
-                if (!down) {
-                  _showSpellSheet(spell, items);
-                  return;
-                }
-                // One frame at a time: the list steps aside for the sheet and
-                // comes back when it closes.
-                Navigator.of(dialogContext).pop();
-                _showSpellSheet(spell, items).then((_) {
-                  if (mounted && !_over && !_foesBusy) {
-                    _openSpellsPanel(known, skills, items);
-                  }
-                });
-              },
-            );
+          key: Key('spell_row_${spell.id}'),
+          infoKey: Key('spell_info_${spell.id}'),
+          compact: compact,
+          name: spell.nameFor(lang),
+          cost: _spellCost(spell),
+          color: look == null
+              ? spellEffectColor(spell.effect)
+              : spellEffectColorOnIron(spell.effect),
+          enabled: _canPaySpell(spell) && !_rolling && !_over && !_foesBusy,
+          affordable: _canPaySpell(spell),
+          // What it does, by sign and number, beside its price.
+          // (The story's page keeps its list as it was: no effect, the
+          // old padding.)
+          effect: !widget.modifiers.tower
+              ? null
+              : switch (spell.effect) {
+                  SpellEffectKind.damage => (
+                    (z, c) => Icon(Icons.bolt, size: z, color: c),
+                    '${_spellAmountNow(spell, items)}',
+                  ),
+                  SpellEffectKind.heal => (
+                    (z, c) => Icon(Icons.favorite, size: z, color: c),
+                    '+${_spellAmountNow(spell, items)}',
+                  ),
+                  SpellEffectKind.block => (
+                    (z, c) => Icon(Icons.shield_outlined, size: z, color: c),
+                    '+${_spellAmountNow(spell, items)}',
+                  ),
+                  SpellEffectKind.status => (
+                    (z, c) => Icon(Icons.sick, size: z, color: c),
+                    '',
+                  ),
+                  // The game's own sign for cleansing: the antidote's (the ring's).
+                  SpellEffectKind.cleanse => (
+                    (z, c) => Icon(Icons.healing, size: z, color: c),
+                    '',
+                  ),
+                },
+          needsLabel: '${tr(ref, 'spell_needs_label')} ${_spellCost(spell)}',
+          // Ink one drop short: Open Nib pays it in health,
+          // said on the row (the December review).
+          blood: _mana < _spellCost(spell) && _veinPays(spell)
+              ? tr(
+                  ref,
+                  'spell_blood_cost',
+                ).replaceAll('{n}', '$drawerVeinHealth')
+              : null,
+          onCast: () {
+            Navigator.of(dialogContext).pop();
+            _castSpell(spell, skills, items);
+          },
+          onHold: (held) {
+            _update(() => _poolPreview = held && _drawer ? spell : null);
+          },
+          onInfo: () {
+            if (!down) {
+              _showSpellSheet(spell, items);
+              return;
+            }
+            // One frame at a time: the list steps aside for the sheet and
+            // comes back when it closes.
+            Navigator.of(dialogContext).pop();
+            _showSpellSheet(spell, items).then((_) {
+              if (mounted && !_over && !_foesBusy) {
+                _openSpellsPanel(known, skills, items);
+              }
+            });
+          },
+        );
         // Two columns from four spells (one while the text is large: the names
         // would be cut); the old page's list stays one.
-        final twoCols = down &&
+        final twoCols =
+            down &&
             known.length >= 4 &&
             MediaQuery.textScalerOf(dialogContext).scale(14) <= 14 * 1.15;
         final scroller = Scrollbar(
@@ -736,34 +786,45 @@ extension _FightControls on _FightScreenState {
                   // The mana, where the strip's own meter lies under the list.
                   if (down)
                     Padding(
-                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
-                        child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Row(
-                                key: const Key('spells_mana'),
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(manaIcon,
-                                      size: IconSize.s16, color: manaColor),
-                                  const SizedBox(width: 3),
-                                  Text('$_mana/$_maxMana',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 13,
-                                          color:
-                                              _mana >= _maxMana && _maxMana > 0
-                                                  ? inkGold
-                                                  : manaColor)),
-                                ]))),
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 2),
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          key: const Key('spells_mana'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              manaIcon,
+                              size: IconSize.s16,
+                              color: manaColor,
+                            ),
+                            const SizedBox(width: 3),
+                            Text(
+                              '$_mana/$_maxMana',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                                color: _mana >= _maxMana && _maxMana > 0
+                                    ? inkGold
+                                    : manaColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   if (twoCols)
                     for (var i = 0; i < known.length; i += 2)
-                      Row(children: [
-                        Expanded(child: rowOf(known[i], true)),
-                        Expanded(
+                      Row(
+                        children: [
+                          Expanded(child: rowOf(known[i], true)),
+                          Expanded(
                             child: i + 1 < known.length
                                 ? rowOf(known[i + 1], true)
-                                : const SizedBox.shrink()),
-                      ])
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      )
                   else
                     for (final spell in known) rowOf(spell, false),
                 ],
@@ -771,86 +832,107 @@ extension _FightControls on _FightScreenState {
             ),
           ),
         );
-        return Stack(children: [
-          Positioned(
-            left: 12,
-            right: 12,
-            top: down ? downTop : null,
-            bottom: down ? 6 : overlaySizeOf(dialogContext).height - top + 6,
-            child: Material(
-              key: const Key('spells_panel'),
-              color: look == null ? scheme.surface : inkPopupFill,
-              elevation: look == null ? 3 : 0,
-              borderRadius: look == null ? BorderRadius.circular(14) : null,
-              shape: look == null ? null : InkPopupBorder(pixel: look.pixel),
-              clipBehavior: Clip.antiAlias,
-              child: Container(
-                decoration: look == null
-                    ? BoxDecoration(
-                        border:
-                            Border.all(color: manaColor.withValues(alpha: 0.7)),
-                        borderRadius: BorderRadius.circular(14),
-                      )
-                    : null,
-                padding: look == null
-                    ? const EdgeInsets.symmetric(vertical: 6)
-                    // The ring's drawn edge at the sides; above and below
-                    // the paper's own 6, the rows' padding keeping the
-                    // words clear: the list stands no taller than the
-                    // paper did, so the foe's health above stays in sight.
-                    : EdgeInsets.symmetric(
-                        horizontal: (InkPopupBorder(pixel: look.pixel)
-                                .dimensions as EdgeInsets)
-                            .left,
-                        vertical: 6),
-                // A long list stays on screen: it scrolls under the page's
-                // top, its bar shown so one knows there is more.
-                child: down
-                    ? Padding(
-                        // The frame's drawn ring clips what lies under it: the
-                        // viewport stands inside it.
-                        padding: EdgeInsets.symmetric(
+        return Stack(
+          children: [
+            Positioned(
+              left: 12,
+              right: 12,
+              top: down ? downTop : null,
+              bottom: down ? 6 : overlaySizeOf(dialogContext).height - top + 6,
+              child: Material(
+                key: const Key('spells_panel'),
+                color: look == null ? scheme.surface : inkPopupFill,
+                elevation: look == null ? 3 : 0,
+                borderRadius: look == null ? BorderRadius.circular(14) : null,
+                shape: look == null ? null : InkPopupBorder(pixel: look.pixel),
+                clipBehavior: Clip.antiAlias,
+                child: Container(
+                  decoration: look == null
+                      ? BoxDecoration(
+                          border: Border.all(
+                            color: manaColor.withValues(alpha: 0.7),
+                          ),
+                          borderRadius: BorderRadius.circular(14),
+                        )
+                      : null,
+                  padding: look == null
+                      ? const EdgeInsets.symmetric(vertical: 6)
+                      // The ring's drawn edge at the sides; above and below
+                      // the paper's own 6, the rows' padding keeping the
+                      // words clear: the list stands no taller than the
+                      // paper did, so the foe's health above stays in sight.
+                      : EdgeInsets.symmetric(
+                          horizontal:
+                              (InkPopupBorder(pixel: look.pixel).dimensions
+                                      as EdgeInsets)
+                                  .left,
+                          vertical: 6,
+                        ),
+                  // A long list stays on screen: it scrolls under the page's
+                  // top, its bar shown so one knows there is more.
+                  child: down
+                      ? Padding(
+                          // The frame's drawn ring clips what lies under it: the
+                          // viewport stands inside it.
+                          padding: EdgeInsets.symmetric(
                             vertical: look == null
                                 ? 0
                                 : max(
                                     0.0,
-                                    InkPopupBorder(pixel: look.pixel).inset -
-                                        6)),
-                        child: _FadeAtFoot(sign: true, child: scroller))
-                    : ConstrainedBox(
-                        constraints:
-                            BoxConstraints(maxHeight: max(120.0, top - 24)),
-                        child: scroller),
+                                    InkPopupBorder(pixel: look.pixel).inset - 6,
+                                  ),
+                          ),
+                          child: _FadeAtFoot(sign: true, child: scroller),
+                        )
+                      : ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: max(120.0, top - 24),
+                          ),
+                          child: scroller,
+                        ),
+                ),
               ),
             ),
-          ),
-          // The way out sits on the frame's top edge, in the meter row's free
-          // middle (the list covers the button that opened it).
-          if (down)
-            Positioned(
+            // The way out sits on the frame's top edge, in the meter row's free
+            // middle (the list covers the button that opened it).
+            if (down)
+              Positioned(
                 top: downTop - 40,
                 left: _closeLeft(
-                    overlaySizeOf(dialogContext).width, downTop - 40, rings),
+                  overlaySizeOf(dialogContext).width,
+                  downTop - 40,
+                  rings,
+                ),
                 width: 48,
                 height: 48,
                 child: IconButton(
-                    key: const Key('spells_close'),
-                    tooltip: tr(ref, 'close_button'),
-                    padding: EdgeInsets.zero,
-                    alignment: const Alignment(0, 0.5),
-                    onPressed: () => Navigator.of(dialogContext).pop(),
-                    icon: const DecoratedBox(
-                        decoration: BoxDecoration(
-                            color: Color(0xFF0E1018),
-                            shape: BoxShape.circle,
-                            border: Border.fromBorderSide(BorderSide(
-                                color: Color(0xFF6B7F8C), width: 2))),
-                        child: SizedBox(
-                            width: 30,
-                            height: 30,
-                            child: Icon(Icons.close,
-                                size: IconSize.s16, color: Colors.white70))))),
-        ]);
+                  key: const Key('spells_close'),
+                  tooltip: tr(ref, 'close_button'),
+                  padding: EdgeInsets.zero,
+                  alignment: const Alignment(0, 0.5),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  icon: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xFF0E1018),
+                      shape: BoxShape.circle,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Color(0xFF6B7F8C), width: 2),
+                      ),
+                    ),
+                    child: SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: Icon(
+                        Icons.close,
+                        size: IconSize.s16,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
       },
     ).whenComplete(() {
       if (mounted) _update(() => _poolPreview = null);
@@ -860,30 +942,48 @@ extension _FightControls on _FightScreenState {
   /// What a tap on a mark, a tag or a sign says: on the new pages over the die
   /// strip (same place and frame as the spells list), the scene untouched;
   /// elsewhere the centred card.
-  void _fightNotice(BuildContext c,
-      {required IconData icon, required String message, Duration? duration}) {
+  void _fightNotice(
+    BuildContext c, {
+    required IconData icon,
+    required String message,
+    Duration? duration,
+  }) {
     if (!(_simple || _colossus != null)) {
-      showImmersiveNotice(c,
-          icon: icon,
-          message: message,
-          duration: duration ?? const Duration(milliseconds: 2200));
+      showImmersiveNotice(
+        c,
+        icon: icon,
+        message: message,
+        duration: duration ?? const Duration(milliseconds: 2200),
+      );
       return;
     }
     _fightNoticeShow(icon, message);
   }
 
   void _fightNoticeShow(IconData icon, String message) {
-    unawaited(_openStripSheet<void>(
-        builder: (c, close) =>
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(
-                  padding: const EdgeInsets.only(top: 2, right: 12),
-                  child: Icon(icon, size: IconSize.s16, color: Colors.white70)),
-              Expanded(
-                  child: Text(message,
-                      style: const TextStyle(
-                          fontSize: 15, height: 1.3, color: Colors.white))),
-            ])));
+    unawaited(
+      _openStripSheet<void>(
+        builder: (c, close) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 2, right: 12),
+              child: Icon(icon, size: IconSize.s16, color: Colors.white70),
+            ),
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 15,
+                  height: 1.3,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Where a sheet over the die strip starts: 4 dp under the mana row, and
@@ -921,7 +1021,11 @@ extension _FightControls on _FightScreenState {
       // A short screen has its gauge on the ledge above the strip: the strip
       // starts with the dice, and the list may cover them from its top.
       return Rect.fromLTWH(
-          r.left, r.top, r.width, overlaySizeOf(context).height < 700 ? 0 : 44);
+        r.left,
+        r.top,
+        r.width,
+        overlaySizeOf(context).height < 700 ? 0 : 44,
+      );
     }
     return null;
   }
@@ -933,8 +1037,10 @@ extension _FightControls on _FightScreenState {
   /// (the overlay's) and returns the result, or null to just close.
   Future<T?> _openStripSheet<T>({
     required Widget Function(
-            BuildContext dialogContext, void Function([T?]) close)
-        builder,
+      BuildContext dialogContext,
+      void Function([T?]) close,
+    )
+    builder,
     T? Function(Offset overlayPoint)? pickAt,
     String? label,
   }) {
@@ -943,16 +1049,19 @@ extension _FightControls on _FightScreenState {
     final stripBox = _stripKey.currentContext?.findRenderObject();
     final stripBottom =
         stripBox is RenderBox && stripBox.attached && stripBox.hasSize
-            ? rectOnOverlay(context, stripBox).bottom
-            : double.infinity;
+        ? rectOnOverlay(context, stripBox).bottom
+        : double.infinity;
     // A dialog route does not carry the page's theme: the sheet's words wear
     // it again (the ink pages' light-on-dark text).
     final base = Theme.of(context);
     final pageTheme = look == null
         ? base
         : base.copyWith(
-            textTheme: base.textTheme
-                .apply(bodyColor: inkPopupText, displayColor: inkPopupText));
+            textTheme: base.textTheme.apply(
+              bodyColor: inkPopupText,
+              displayColor: inkPopupText,
+            ),
+          );
     // Measured now: the tree is not walked while the sheet builds.
     final rings = _ringsRect();
     return showGeneralDialog<T>(
@@ -971,85 +1080,108 @@ extension _FightControls on _FightScreenState {
             ? 0.0
             : max(0.0, InkPopupBorder(pixel: look.pixel).inset - 6);
         return Theme(
-            data: pageTheme,
-            child: Stack(children: [
+          data: pageTheme,
+          child: Stack(
+            children: [
               if (pickAt != null)
                 Positioned.fill(
-                    child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapUp: (d) => close(pickAt(d.localPosition)))),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) => close(pickAt(d.localPosition)),
+                  ),
+                ),
               Positioned(
-                  left: 12,
-                  right: 12,
-                  top: at,
-                  child: ConstrainedBox(
-                      // Fills the strip: nothing of the strip shows under a short
-                      // sheet.
-                      constraints: BoxConstraints(
-                          minHeight: min(max(80.0, size.height - at - 6),
-                              max(80.0, stripBottom - at)),
-                          maxHeight: max(80.0, size.height - at - 6)),
-                      child: Material(
-                          key: const Key('strip_sheet'),
-                          color: look == null
-                              ? Theme.of(dialogContext).colorScheme.surface
-                              : inkPopupFill,
-                          shape: look == null
-                              ? null
-                              : InkPopupBorder(pixel: look.pixel),
-                          clipBehavior: Clip.antiAlias,
-                          child: Padding(
-                              // Close to the frame: the sheet has little room.
-                              padding: EdgeInsets.fromLTRB(
-                                  look == null
-                                      ? 8
-                                      : (InkPopupBorder(pixel: look.pixel)
-                                                  .dimensions as EdgeInsets)
-                                              .left +
-                                          8,
-                                  ringV + 8,
-                                  look == null
-                                      ? 8
-                                      : (InkPopupBorder(pixel: look.pixel)
-                                                  .dimensions as EdgeInsets)
-                                              .right +
-                                          8,
-                                  ringV + 4),
-                              child: _FadeAtFoot(
-                                  sign: true,
-                                  child: Scrollbar(
-                                      thumbVisibility: true,
-                                      child: SingleChildScrollView(
-                                          // Clear of the scrollbar's thumb.
-                                          padding:
-                                              const EdgeInsets.only(right: 8),
-                                          child: Builder(
-                                              builder: (inner) =>
-                                                  builder(inner, close))))))))),
+                left: 12,
+                right: 12,
+                top: at,
+                child: ConstrainedBox(
+                  // Fills the strip: nothing of the strip shows under a short
+                  // sheet.
+                  constraints: BoxConstraints(
+                    minHeight: min(
+                      max(80.0, size.height - at - 6),
+                      max(80.0, stripBottom - at),
+                    ),
+                    maxHeight: max(80.0, size.height - at - 6),
+                  ),
+                  child: Material(
+                    key: const Key('strip_sheet'),
+                    color: look == null
+                        ? Theme.of(dialogContext).colorScheme.surface
+                        : inkPopupFill,
+                    shape: look == null
+                        ? null
+                        : InkPopupBorder(pixel: look.pixel),
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      // Close to the frame: the sheet has little room.
+                      padding: EdgeInsets.fromLTRB(
+                        look == null
+                            ? 8
+                            : (InkPopupBorder(pixel: look.pixel).dimensions
+                                          as EdgeInsets)
+                                      .left +
+                                  8,
+                        ringV + 8,
+                        look == null
+                            ? 8
+                            : (InkPopupBorder(pixel: look.pixel).dimensions
+                                          as EdgeInsets)
+                                      .right +
+                                  8,
+                        ringV + 4,
+                      ),
+                      child: _FadeAtFoot(
+                        sign: true,
+                        child: Scrollbar(
+                          thumbVisibility: true,
+                          child: SingleChildScrollView(
+                            // Clear of the scrollbar's thumb.
+                            padding: const EdgeInsets.only(right: 8),
+                            child: Builder(
+                              builder: (inner) => builder(inner, close),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Positioned(
-                  top: at - 40,
-                  left: _closeLeft(size.width, at - 40, rings),
-                  width: 48,
-                  height: 48,
-                  child: IconButton(
-                      key: const Key('strip_sheet_close'),
-                      tooltip: tr(ref, 'close_button'),
-                      padding: EdgeInsets.zero,
-                      alignment: const Alignment(0, 0.5),
-                      onPressed: close,
-                      icon: const DecoratedBox(
-                          decoration: BoxDecoration(
-                              color: Color(0xFF0E1018),
-                              shape: BoxShape.circle,
-                              border: Border.fromBorderSide(BorderSide(
-                                  color: Color(0xFF6B7F8C), width: 2))),
-                          child: SizedBox(
-                              width: 30,
-                              height: 30,
-                              child: Icon(Icons.close,
-                                  size: IconSize.s16,
-                                  color: Colors.white70))))),
-            ]));
+                top: at - 40,
+                left: _closeLeft(size.width, at - 40, rings),
+                width: 48,
+                height: 48,
+                child: IconButton(
+                  key: const Key('strip_sheet_close'),
+                  tooltip: tr(ref, 'close_button'),
+                  padding: EdgeInsets.zero,
+                  alignment: const Alignment(0, 0.5),
+                  onPressed: close,
+                  icon: const DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xFF0E1018),
+                      shape: BoxShape.circle,
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Color(0xFF6B7F8C), width: 2),
+                      ),
+                    ),
+                    child: SizedBox(
+                      width: 30,
+                      height: 30,
+                      child: Icon(
+                        Icons.close,
+                        size: IconSize.s16,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
       },
     );
   }
@@ -1066,10 +1198,11 @@ extension _FightControls on _FightScreenState {
   }) {
     if (!(_simple || _colossus != null)) {
       return showInkSheet<T>(
-          context: context,
-          builder: builder,
-          scrollControlled: scrollControlled,
-          maxWidth: maxWidth);
+        context: context,
+        builder: builder,
+        scrollControlled: scrollControlled,
+        maxWidth: maxWidth,
+      );
     }
     return _openStripSheet<T>(builder: (c, close) => builder(c));
   }
@@ -1078,8 +1211,8 @@ extension _FightControls on _FightScreenState {
   /// the new pages, a bottom sheet elsewhere.
   Future<T?> _hereSheet<T>(WidgetBuilder builder) =>
       (_simple || _colossus != null)
-          ? _openStripSheet<T>(builder: (c, close) => builder(c))
-          : showModalBottomSheet<T>(context: context, builder: builder);
+      ? _openStripSheet<T>(builder: (c, close) => builder(c))
+      : showModalBottomSheet<T>(context: context, builder: builder);
 
   /// Where the close button of a sheet over the die strip stands (its left
   /// edge): in the middle, the meter row's free part; on the giants' page at
@@ -1090,8 +1223,8 @@ extension _FightControls on _FightScreenState {
         // On a short screen the potion stands at the right edge: the button
         // keeps left of it, right of the calling's line.
         : overlaySizeOf(context).height < 700
-            ? width * 0.66
-            : width - 12 - 56;
+        ? width * 0.66
+        : width - 12 - 56;
     // The potion and antidote rings: where the button's box would stand on
     // them (a narrow phone, the giant's page; #1966), it moves 8 left of them.
     if (rings == null || !Rect.fromLTWH(placed, top, 48, 48).overlaps(rings)) {
@@ -1146,23 +1279,26 @@ extension _FightControls on _FightScreenState {
                   : tr(ref, 'ash_well_label'),
               key: const Key('ash_well_label'),
               style: TextStyle(
-                  fontSize: 10,
-                  fontStyle: FontStyle.italic,
-                  color: manaColor.withValues(alpha: 0.85)),
+                fontSize: 10,
+                fontStyle: FontStyle.italic,
+                color: manaColor.withValues(alpha: 0.85),
+              ),
             ),
             const SizedBox(width: 4),
           ],
           Text(
             '$_mana/$_maxMana',
             style: TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 12,
-                // A full pool says so in gold (no word) on the new pages.
-                color: (_simple || _colossus != null) &&
-                        _maxMana > 0 &&
-                        _mana >= _maxMana
-                    ? inkGold
-                    : manaColor),
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              // A full pool says so in gold (no word) on the new pages.
+              color:
+                  (_simple || _colossus != null) &&
+                      _maxMana > 0 &&
+                      _mana >= _maxMana
+                  ? inkGold
+                  : manaColor,
+            ),
           ),
           if (_drawer && _maxMana <= 10) ...[
             const SizedBox(width: 4),
@@ -1180,8 +1316,9 @@ extension _FightControls on _FightScreenState {
                 margin: const EdgeInsets.only(right: 2),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color:
-                      i < _mana ? manaColor : manaColor.withValues(alpha: 0.2),
+                  color: i < _mana
+                      ? manaColor
+                      : manaColor.withValues(alpha: 0.2),
                 ),
               ),
           ],
@@ -1196,7 +1333,7 @@ extension _FightControls on _FightScreenState {
     return switch (i) {
       0 => 1,
       1 => starterSecondFloor,
-      _ => starterThirdFloor
+      _ => starterThirdFloor,
     };
   }
 
@@ -1204,7 +1341,9 @@ extension _FightControls on _FightScreenState {
   /// it) until their floor, then ready or used ([m]: an icon and, where the
   /// starter has a state, whether it is used).
   List<CoreStarterSpec> _coreStarters(
-      String calling, Map<String, (IconData, bool?)> m) {
+    String calling,
+    Map<String, (IconData, bool?)> m,
+  ) {
     return [
       for (final id in starterOrder[calling] ?? const <String>[])
         if (m[id] != null)
@@ -1216,8 +1355,8 @@ extension _FightControls on _FightScreenState {
             state: !starterOpen(calling, id)
                 ? StarterState.locked
                 : (m[id]!.$2 ?? false)
-                    ? StarterState.used
-                    : StarterState.ready,
+                ? StarterState.used
+                : StarterState.ready,
           ),
     ];
   }
@@ -1229,9 +1368,9 @@ extension _FightControls on _FightScreenState {
       'rogue' => {'quick': _edgeApi?.quickUsed() ?? false},
       'cleric' => {'ward': _fireApi?.wardUsed() ?? false},
       _ => {
-          'breath': _aimApi?.breathUsed() ?? false,
-          'patience': _aimApi?.patienceUsed() ?? false,
-        },
+        'breath': _aimApi?.breathUsed() ?? false,
+        'patience': _aimApi?.patienceUsed() ?? false,
+      },
     };
     final ready = [
       for (final id in ids)
@@ -1244,8 +1383,11 @@ extension _FightControls on _FightScreenState {
   }
 
   /// The sheet that names a calling's three starters (its (i)).
-  Future<void> _showCoreStarters(String calling, String titleKey,
-      {String? rule}) {
+  Future<void> _showCoreStarters(
+    String calling,
+    String titleKey, {
+    String? rule,
+  }) {
     return _inkSheet<void>(
       context: context,
       scrollControlled: false,
@@ -1264,33 +1406,43 @@ extension _FightControls on _FightScreenState {
                   Text(rule, style: theme.textTheme.bodyMedium),
                   const SizedBox(height: 12),
                 ],
-                Text(tr(ref, 'drawer_starters_title'),
-                    style: theme.textTheme.titleMedium),
+                Text(
+                  tr(ref, 'drawer_starters_title'),
+                  style: theme.textTheme.titleMedium,
+                ),
                 for (final id in starterOrder[calling] ?? const <String>[]) ...[
                   const SizedBox(height: 12),
-                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    CoreStarterPicture(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CoreStarterPicture(
                         CoreStarterSpec(
-                            calling: calling,
-                            id: id,
-                            icon: Icons.help_outline,
-                            state: StarterState.ready),
-                        size: 32),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
+                          calling: calling,
+                          id: id,
+                          icon: Icons.help_outline,
+                          state: StarterState.ready,
+                        ),
+                        size: 32,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
                               '${tr(ref, 'starter_${calling}_$id')} · '
                               '${starterOpen(calling, id) ? tr(ref, 'drawer_starter_ready') : tr(ref, 'starter_locked').replaceAll('{n}', '${_starterFloor(calling, id)}')}',
-                              style: theme.textTheme.titleSmall),
-                          Text(tr(ref, 'starter_${calling}_${id}_tip'),
-                              style: theme.textTheme.bodyMedium),
-                        ],
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              tr(ref, 'starter_${calling}_${id}_tip'),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ]),
+                    ],
+                  ),
                 ],
               ],
             ),
@@ -1313,17 +1465,19 @@ extension _FightControls on _FightScreenState {
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
             tr(ref, 'core_sleeps_line').replaceAll(
-                '{core}',
-                tr(
-                    ref,
-                    ref.read(playerSessionProvider).professionId ==
-                            inkerCallingId
-                        ? 'edge_label'
-                        : 'aim_label')),
+              '{core}',
+              tr(
+                ref,
+                ref.read(playerSessionProvider).professionId == inkerCallingId
+                    ? 'edge_label'
+                    : 'aim_label',
+              ),
+            ),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: Theme.of(context).colorScheme.onSurfaceVariant),
+              fontStyle: FontStyle.italic,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ];
@@ -1332,8 +1486,8 @@ extension _FightControls on _FightScreenState {
     final tick = _inker
         ? _inkerTick
         : _kindler
-            ? _kindlerTick
-            : _trackerTick;
+        ? _kindlerTick
+        : _trackerTick;
     final heroes = _party.where((m) => m.isPlayer);
     return [
       if (heroes.isNotEmpty)
@@ -1342,98 +1496,109 @@ extension _FightControls on _FightScreenState {
           value: () => _inker
               ? _inkerEdge
               : _kindler
-                  ? _core.fire
-                  : _trackerAim,
+              ? _core.fire
+              : _trackerAim,
           label: tr(
-                  ref,
-                  _inker
-                      ? 'edge_label'
-                      : _kindler
-                          ? 'fire_label'
-                          : 'aim_label')
-              .toUpperCase(),
+            ref,
+            _inker
+                ? 'edge_label'
+                : _kindler
+                ? 'fire_label'
+                : 'aim_label',
+          ).toUpperCase(),
           color: _inker
               ? Palette.edgeSteel
               : _kindler
-                  ? Palette.flame.shade900
-                  : Palette.aimGreen,
+              ? Palette.flame.shade900
+              : Palette.aimGreen,
           anchor: _memberAimKey(heroes.first.id),
           middle: !FigureAnchors.hasSprite(_figureKey(heroes.first.id)),
         ),
       PayoffFlare(
-          trigger: _payoffFlare,
-          enabled: _effectsOn,
-          child: ValueListenableBuilder<int>(
-            valueListenable: tick,
-            builder: (context, _, __) {
-              if (_inker) {
-                return CoreBar(
-                  onDark: TowerPanelStyle.of(context),
-                  title: tr(ref, 'edge_label'),
-                  pip: CorePip.dagger,
-                  count: _inkerEdge,
-                  top: inkerEdgeTop,
-                  color: Palette.edgeSteel,
-                  readyLabel: tr(ref, 'edge_ready'),
-                  captions: _startersCaption(
-                      'rogue', const ['quick', 'twist', 'lowblow']),
-                  starters: _coreStarters('rogue', {
-                    'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
-                    'twist': (Icons.content_cut, null),
-                    'lowblow': (Icons.trending_down, null),
-                  }),
-                  onInfo: () => _showCoreStarters('rogue', 'edge_label'),
-                );
-              }
-              if (_kindler) {
-                final cap = _fireApi?.cap() ?? 0;
-                return CoreBar(
-                  onDark: TowerPanelStyle.of(context),
-                  title: tr(ref, 'fire_label'),
-                  pip: CorePip.flame,
-                  count: _core.fire.clamp(0, cap),
-                  top: cap,
-                  color: Palette.flame.shade900,
-                  showCount: true,
-                  readyLabel: tr(ref, 'fire_full'),
-                  captions: [
-                    if (_core.fire > 0) tr(ref, 'fire_hint'),
-                    ..._startersCaption(
-                        'cleric', const ['ward', 'coals', 'sanctuary']),
-                  ],
-                  starters: _coreStarters('cleric', {
-                    'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
-                    'coals': (Icons.local_fire_department_outlined, null),
-                    'sanctuary': (Icons.add_circle_outline, null),
-                  }),
-                  onInfo: () => _showCoreStarters('cleric', 'fire_label'),
-                );
-              }
+        trigger: _payoffFlare,
+        enabled: _effectsOn,
+        child: ValueListenableBuilder<int>(
+          valueListenable: tick,
+          builder: (context, _, __) {
+            if (_inker) {
               return CoreBar(
                 onDark: TowerPanelStyle.of(context),
-                title: tr(ref, 'aim_label'),
-                pip: CorePip.reticle,
-                count: _trackerAim,
-                top: trackerAimTop,
-                color: Palette.aimGreen,
-                // Only while the face on the table would fire it (#1814): the
-                // next strike to land scatters a full Aim.
-                readyLabel:
-                    _trackerShotOnTable() ? tr(ref, 'aim_called_shot') : null,
-                warn: (_aimApi?.nextScatters() ?? false)
-                    ? tr(ref, 'aim_scatter_warn')
-                    : null,
-                captions: _startersCaption(
-                    'ranger', const ['breath', 'hobble', 'patience']),
-                starters: _coreStarters('ranger', {
-                  'breath': (Icons.air, _aimApi?.breathUsed()),
-                  'hobble': (Icons.call_split, null),
-                  'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
+                title: tr(ref, 'edge_label'),
+                pip: CorePip.dagger,
+                count: _inkerEdge,
+                top: inkerEdgeTop,
+                color: Palette.edgeSteel,
+                readyLabel: tr(ref, 'edge_ready'),
+                captions: _startersCaption('rogue', const [
+                  'quick',
+                  'twist',
+                  'lowblow',
+                ]),
+                starters: _coreStarters('rogue', {
+                  'quick': (Icons.back_hand_outlined, _edgeApi?.quickUsed()),
+                  'twist': (Icons.content_cut, null),
+                  'lowblow': (Icons.trending_down, null),
                 }),
-                onInfo: () => _showCoreStarters('ranger', 'aim_label'),
+                onInfo: () => _showCoreStarters('rogue', 'edge_label'),
               );
-            },
-          )),
+            }
+            if (_kindler) {
+              final cap = _fireApi?.cap() ?? 0;
+              return CoreBar(
+                onDark: TowerPanelStyle.of(context),
+                title: tr(ref, 'fire_label'),
+                pip: CorePip.flame,
+                count: _core.fire.clamp(0, cap),
+                top: cap,
+                color: Palette.flame.shade900,
+                showCount: true,
+                readyLabel: tr(ref, 'fire_full'),
+                captions: [
+                  if (_core.fire > 0) tr(ref, 'fire_hint'),
+                  ..._startersCaption('cleric', const [
+                    'ward',
+                    'coals',
+                    'sanctuary',
+                  ]),
+                ],
+                starters: _coreStarters('cleric', {
+                  'ward': (Icons.shield_outlined, _fireApi?.wardUsed()),
+                  'coals': (Icons.local_fire_department_outlined, null),
+                  'sanctuary': (Icons.add_circle_outline, null),
+                }),
+                onInfo: () => _showCoreStarters('cleric', 'fire_label'),
+              );
+            }
+            return CoreBar(
+              onDark: TowerPanelStyle.of(context),
+              title: tr(ref, 'aim_label'),
+              pip: CorePip.reticle,
+              count: _trackerAim,
+              top: trackerAimTop,
+              color: Palette.aimGreen,
+              // Only while the face on the table would fire it (#1814): the
+              // next strike to land scatters a full Aim.
+              readyLabel: _trackerShotOnTable()
+                  ? tr(ref, 'aim_called_shot')
+                  : null,
+              warn: (_aimApi?.nextScatters() ?? false)
+                  ? tr(ref, 'aim_scatter_warn')
+                  : null,
+              captions: _startersCaption('ranger', const [
+                'breath',
+                'hobble',
+                'patience',
+              ]),
+              starters: _coreStarters('ranger', {
+                'breath': (Icons.air, _aimApi?.breathUsed()),
+                'hobble': (Icons.call_split, null),
+                'patience': (Icons.hourglass_empty, _aimApi?.patienceUsed()),
+              }),
+              onInfo: () => _showCoreStarters('ranger', 'aim_label'),
+            );
+          },
+        ),
+      ),
       const SizedBox(height: 4),
     ];
   }
@@ -1444,11 +1609,7 @@ extension _FightControls on _FightScreenState {
     final api = _furyApi;
     if (api == null) return 0;
     return (_carverPriceOn && api.canPayPrice() ? 1 : 0) +
-        [
-          'brace',
-          'shoulderIn',
-          'ram',
-        ].where(api.isArtUnlocked).length;
+        ['brace', 'shoulderIn', 'ram'].where(api.isArtUnlocked).length;
   }
 
   /// Whether the giants' page draws the arts on two rows: four chips on a
@@ -1462,7 +1623,10 @@ extension _FightControls on _FightScreenState {
   /// [child], scaled down to its slot's width when [fit] (never up).
   Widget _fitIf(bool fit, Widget child) => fit
       ? FittedBox(
-          fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: child)
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: child,
+        )
       : child;
 
   /// The Carver's Fury bar and chips (widgets/fury_meter.dart; carver_core.dart's
@@ -1524,7 +1688,8 @@ extension _FightControls on _FightScreenState {
                   onUse: () => api.useArt(art.$1),
                 ),
         ];
-        final price = chips.isNotEmpty &&
+        final price =
+            chips.isNotEmpty &&
                 api != null &&
                 _carverPriceOn &&
                 api.canPayPrice()
@@ -1543,21 +1708,25 @@ extension _FightControls on _FightScreenState {
             // The giants' page: never under 10 dp of text (a chip's 11 drawn
             // at 10/11 at least); what would need more goes to a second row.
             return LayoutBuilder(
-                builder: (context, box) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: ConstrainedBox(
-                        constraints:
-                            BoxConstraints(maxWidth: box.maxWidth * 11 / 10),
-                        child: Wrap(
-                            key: const Key('fury_arts_rows'),
-                            runSpacing: 2,
-                            children: row))));
+              builder: (context, box) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: box.maxWidth * 11 / 10),
+                  child: Wrap(
+                    key: const Key('fury_arts_rows'),
+                    runSpacing: 2,
+                    children: row,
+                  ),
+                ),
+              ),
+            );
           }
           return FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(children: row));
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(children: row),
+          );
         }
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -1568,25 +1737,27 @@ extension _FightControls on _FightScreenState {
               runSpacing: 6,
               children: [
                 PayoffFlare(
-                    trigger: _payoffFlare,
-                    enabled: _effectsOn,
-                    // The meter alone in its slot (the Tower's and giants'
-                    // pages): a long word after the notches ("LOURD…") draws
-                    // it a little smaller rather than past the slot.
-                    child: _fitIf(
-                        part == 'meter',
-                        FuryMeter(
-                          onDark: TowerPanelStyle.of(context),
-                          fury: fury,
-                          overflow: _carverOverflow,
-                          spend: spend,
-                          gain: _furyGainPreview ? furyMax - fury : 0,
-                          title: tr(ref, 'fury_label').toUpperCase(),
-                          heavyLabel: tr(ref, 'fury_heavy'),
-                          overLabel: tr(ref, 'fury_over'),
-                          line: line,
-                          lineHot: hot,
-                        ))),
+                  trigger: _payoffFlare,
+                  enabled: _effectsOn,
+                  // The meter alone in its slot (the Tower's and giants'
+                  // pages): a long word after the notches ("LOURD…") draws
+                  // it a little smaller rather than past the slot.
+                  child: _fitIf(
+                    part == 'meter',
+                    FuryMeter(
+                      onDark: TowerPanelStyle.of(context),
+                      fury: fury,
+                      overflow: _carverOverflow,
+                      spend: spend,
+                      gain: _furyGainPreview ? furyMax - fury : 0,
+                      title: tr(ref, 'fury_label').toUpperCase(),
+                      heavyLabel: tr(ref, 'fury_heavy'),
+                      overLabel: tr(ref, 'fury_over'),
+                      line: line,
+                      lineHot: hot,
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 8),
                 if (price != null && part == null) price,
               ],
@@ -1598,8 +1769,9 @@ extension _FightControls on _FightScreenState {
               // page they are one row that scrolls.
               if (scrollArts)
                 SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(children: arts))
+                  scrollDirection: Axis.horizontal,
+                  child: Row(children: arts),
+                )
               else
                 Wrap(runSpacing: 6, children: arts),
             ],
@@ -1624,9 +1796,11 @@ extension _FightControls on _FightScreenState {
       onDark: TowerPanelStyle.of(context),
       // Two rows of arts on the giants' page: a thin tap margin, so both
       // rows stand whole in the strip (each chip as tall as on the page).
-      tapPad:
-          _colossus != null ? (_colossusArtRows ? 3 : 9) : (_simple ? 7 : 0),
-      compact: (_simple || _colossus != null) &&
+      tapPad: _colossus != null
+          ? (_colossusArtRows ? 3 : 9)
+          : (_simple ? 7 : 0),
+      compact:
+          (_simple || _colossus != null) &&
           MediaQuery.sizeOf(context).width < 400,
       key: Key('fury_chip_$keyName'),
       infoKey: Key('fury_info_$keyName'),
@@ -1637,11 +1811,15 @@ extension _FightControls on _FightScreenState {
       short: short,
       onUse: onUse,
       // The new pages: a dimmed art says why at a tap (Core's artDud reason).
-      onDisabledTap: (_simple || _colossus != null) &&
+      onDisabledTap:
+          (_simple || _colossus != null) &&
               !enabled &&
               tipKey.startsWith('bastion_dud')
-          ? () =>
-              _fightNotice(context, icon: Icons.block, message: tr(ref, tipKey))
+          ? () => _fightNotice(
+              context,
+              icon: Icons.block,
+              message: tr(ref, tipKey),
+            )
           : null,
       onHold: (held) => _update(() {
         _furySpendPreview = held && !gain ? cost : 0;
@@ -1668,13 +1846,16 @@ extension _FightControls on _FightScreenState {
                 Text(name, style: theme.textTheme.titleMedium),
                 if (cost > 0)
                   Text(
-                      '${tr(ref, 'fury_costs')} $cost ${tr(ref, 'fury_label')}',
-                      style: theme.textTheme.labelSmall),
+                    '${tr(ref, 'fury_costs')} $cost ${tr(ref, 'fury_label')}',
+                    style: theme.textTheme.labelSmall,
+                  ),
                 const SizedBox(height: 8),
                 Text(tr(ref, tipKey), style: theme.textTheme.bodyMedium),
                 const SizedBox(height: 6),
-                Text(tr(ref, 'fury_once_round'),
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  tr(ref, 'fury_once_round'),
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
@@ -1694,7 +1875,8 @@ extension _FightControls on _FightScreenState {
       if (_mana >= cost) {
         spend = cost;
         final left = _mana - cost;
-        line = '$_mana→$left '
+        line =
+            '$_mana→$left '
             '${tr(ref, left == 0 ? 'pool_empty' : 'pool_dry')}';
       } else {
         line = '${tr(ref, 'pool_need')} $cost';
@@ -1736,23 +1918,34 @@ extension _FightControls on _FightScreenState {
               children: [
                 Row(
                   children: [
-                    Icon(spellEffectIcon(spell.effect),
-                        color: color, size: IconSize.s32),
+                    Icon(
+                      spellEffectIcon(spell.effect),
+                      color: color,
+                      size: IconSize.s32,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Text(spell.nameFor(lang),
-                          style: theme.textTheme.titleMedium),
+                      child: Text(
+                        spell.nameFor(lang),
+                        style: theme.textTheme.titleMedium,
+                      ),
                     ),
                     const Icon(manaIcon, size: IconSize.s16, color: manaColor),
                     const SizedBox(width: 2),
-                    Text('${_spellCost(spell)}',
-                        style: const TextStyle(
-                            fontWeight: FontWeight.bold, color: manaColor)),
+                    Text(
+                      '${_spellCost(spell)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: manaColor,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(spell.descriptionFor(lang),
-                    style: theme.textTheme.bodyMedium),
+                Text(
+                  spell.descriptionFor(lang),
+                  style: theme.textTheme.bodyMedium,
+                ),
                 const SizedBox(height: 6),
                 Text(
                   '${trFor(lang, spellEffectLabelKey(spell.effect))}'
@@ -1813,36 +2006,47 @@ class _FadeAtFootState extends State<_FadeAtFoot> {
   }
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-        NotificationListener<ScrollMetricsNotification>(
-            onNotification: (n) => _read(n.metrics),
-            child: NotificationListener<ScrollNotification>(
-                onNotification: (n) => _read(n.metrics), child: widget.child)),
-        if (_more)
-          Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 12,
-              child: IgnorePointer(
-                  child: DecoratedBox(
-                      key: const Key('spells_fade'),
-                      decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                            inkPopupFill.withValues(alpha: 0.1),
-                            inkPopupFill,
-                          ]))))),
-        if (_more && widget.sign)
-          const Positioned(
-              right: 2,
-              bottom: 0,
-              child: IgnorePointer(
-                  child: Icon(Icons.keyboard_arrow_down,
-                      key: Key('sheet_more'),
-                      size: IconSize.s16,
-                      color: inkGold))),
-      ]);
+  Widget build(BuildContext context) => Stack(
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _read(n.metrics),
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (n) => _read(n.metrics),
+          child: widget.child,
+        ),
+      ),
+      if (_more)
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 12,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              key: const Key('spells_fade'),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [inkPopupFill.withValues(alpha: 0.1), inkPopupFill],
+                ),
+              ),
+            ),
+          ),
+        ),
+      if (_more && widget.sign)
+        const Positioned(
+          right: 2,
+          bottom: 0,
+          child: IgnorePointer(
+            child: Icon(
+              Icons.keyboard_arrow_down,
+              key: Key('sheet_more'),
+              size: IconSize.s16,
+              color: inkGold,
+            ),
+          ),
+        ),
+    ],
+  );
 }

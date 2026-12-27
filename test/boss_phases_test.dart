@@ -25,7 +25,7 @@ void main() {
     'enemyName': 'Boss',
     'damage': 20,
     'skillMoves': [
-      {'skillID': 'fireball', 'condition': 'Chance', 'chance': 30}
+      {'skillID': 'fireball', 'condition': 'Chance', 'chance': 30},
     ],
     'phases': [
       {
@@ -44,7 +44,7 @@ void main() {
         'message': 'It stops pretending to have a shape.',
         'damageMultiplier': 1.15,
         'addMoves': [
-          {'skillID': 'void_blast', 'condition': 'Chance', 'chance': 45}
+          {'skillID': 'void_blast', 'condition': 'Chance', 'chance': 45},
         ],
       },
     ],
@@ -69,8 +69,10 @@ void main() {
       expect(phases.last.nameFor(AppLanguage.fr), 'Acculé');
       expect(phases.first.nameFor(AppLanguage.fr), 'Smoke');
       expect(phases.last.messageFor(AppLanguage.fr), 'Il revient plus fort.');
-      expect(phases.first.messageFor(AppLanguage.fr),
-          'It stops pretending to have a shape.');
+      expect(
+        phases.first.messageFor(AppLanguage.fr),
+        'It stops pretending to have a shape.',
+      );
     });
   });
 
@@ -108,7 +110,7 @@ void main() {
         healthThresholdPercent: 30,
         name: 'x',
         addMoves: [
-          {'skillID': 'shadow_step', 'condition': 'Always'}
+          {'skillID': 'shadow_step', 'condition': 'Always'},
         ],
         replaceMoves: true,
       );
@@ -118,15 +120,20 @@ void main() {
     });
 
     test('a phase without moves leaves the record as it is', () {
-      expect(identical(enemyDataInPhase(twoPhases, phases.last), twoPhases),
-          isTrue);
+      expect(
+        identical(enemyDataInPhase(twoPhases, phases.last), twoPhases),
+        isTrue,
+      );
     });
   });
 
   group('healthAfterPhaseHeal', () {
     test('heals a share of max health, never past it', () {
-      const phase =
-          BossPhase(healthThresholdPercent: 25, name: 'x', healPercent: 15);
+      const phase = BossPhase(
+        healthThresholdPercent: 25,
+        name: 'x',
+        healPercent: 15,
+      );
       expect(healthAfterPhaseHeal(phase, 20, 200), 50);
       expect(healthAfterPhaseHeal(phase, 195, 200), 200);
       const none = BossPhase(healthThresholdPercent: 25, name: 'x');
@@ -147,21 +154,36 @@ void main() {
         phased++;
         var lastThreshold = 101;
         for (final phase in phases) {
-          expect(phase.healthThresholdPercent, inInclusiveRange(1, 99),
-              reason: '${entry.key}: threshold');
-          expect(phase.healthThresholdPercent, lessThan(lastThreshold),
-              reason: '${entry.key}: thresholds must be distinct');
+          expect(
+            phase.healthThresholdPercent,
+            inInclusiveRange(1, 99),
+            reason: '${entry.key}: threshold',
+          );
+          expect(
+            phase.healthThresholdPercent,
+            lessThan(lastThreshold),
+            reason: '${entry.key}: thresholds must be distinct',
+          );
           lastThreshold = phase.healthThresholdPercent;
           expect(phase.name, isNotEmpty, reason: '${entry.key}: name');
           expect(phase.nameFr, isNotEmpty, reason: '${entry.key}: nameFr');
           expect(phase.message, isNotEmpty, reason: '${entry.key}: message');
-          expect(phase.messageFr, isNotEmpty,
-              reason: '${entry.key}: messageFr');
-          expect(phase.damageMultiplier, inInclusiveRange(1.0, 1.3),
-              reason: '${entry.key}: a phase enrage stays modest');
+          expect(
+            phase.messageFr,
+            isNotEmpty,
+            reason: '${entry.key}: messageFr',
+          );
+          expect(
+            phase.damageMultiplier,
+            inInclusiveRange(1.0, 1.3),
+            reason: '${entry.key}: a phase enrage stays modest',
+          );
           for (final move in phase.addMoves) {
-            expect(skills.containsKey(move['skillID']), isTrue,
-                reason: '${entry.key}: unknown skill ${move['skillID']}');
+            expect(
+              skills.containsKey(move['skillID']),
+              isTrue,
+              reason: '${entry.key}: unknown skill ${move['skillID']}',
+            );
           }
         }
       }
@@ -176,8 +198,11 @@ void main() {
       }..remove('');
       for (final id in bossIds) {
         expect(enemies.containsKey(id), isTrue, reason: id);
-        expect(parseBossPhases(enemies[id] as Map<String, dynamic>), isNotEmpty,
-            reason: '$id has no phases');
+        expect(
+          parseBossPhases(enemies[id] as Map<String, dynamic>),
+          isNotEmpty,
+          reason: '$id has no phases',
+        );
         expect(isBossEnemy(id, enemies[id] as Map<String, dynamic>), isTrue);
       }
     });

@@ -11,9 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:narrative_data_app/widgets/painted_fx.dart';
 
 void main() {
-  final skills =
-      jsonDecode(File('assets/gamedata/skills.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final skills = jsonDecode(
+    File('assets/gamedata/skills.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final foeOnly = [
     for (final e in skills.entries)
       if ((e.value as Map)['enemyOnly'] == true) e.key,
@@ -37,8 +37,11 @@ void main() {
       strips.addAll(paintedAssetsFor(fx!));
     }
     for (final strip in strips) {
-      expect(File('assets/visuals/pixel_fx/$strip.png').existsSync(), isTrue,
-          reason: strip);
+      expect(
+        File('assets/visuals/pixel_fx/$strip.png').existsSync(),
+        isTrue,
+        reason: strip,
+      );
     }
   });
 

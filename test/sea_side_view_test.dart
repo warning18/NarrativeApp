@@ -15,25 +15,32 @@ void main() {
     expect(seaParticles(SeaWaters.drowned, SeaWeather.fog), SideParticles.fog);
     expect(seaParticles(SeaWaters.ashen, SeaWeather.calm), SideParticles.ash);
     expect(
-        seaParticles(SeaWaters.ashen, SeaWeather.squall), SideParticles.rain);
-    expect(seaParticles(SeaWaters.shallows, SeaWeather.tailwind),
-        SideParticles.none);
+      seaParticles(SeaWaters.ashen, SeaWeather.squall),
+      SideParticles.rain,
+    );
+    expect(
+      seaParticles(SeaWaters.shallows, SeaWeather.tailwind),
+      SideParticles.none,
+    );
   });
 
   for (final waters in SeaWaters.values) {
     for (final weather in SeaWeather.values) {
-      testWidgets('the ${waters.name} sea in ${weather.name} paints',
-          (tester) async {
-        await tester.pumpWidget(MaterialApp(
-          home: Scaffold(
-            body: SeaSideScene(
-              waters: waters,
-              weather: weather,
-              flying: waters == SeaWaters.abyss,
-              beside: const Icon(Icons.sailing),
+      testWidgets('the ${waters.name} sea in ${weather.name} paints', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SeaSideScene(
+                waters: waters,
+                weather: weather,
+                flying: waters == SeaWaters.abyss,
+                beside: const Icon(Icons.sailing),
+              ),
             ),
           ),
-        ));
+        );
         for (var i = 0; i < 3; i++) {
           await tester.pump(const Duration(milliseconds: 300));
         }
@@ -58,17 +65,20 @@ void main() {
     SeaMeeting(SeaMeetingKind.harbour),
   ];
   for (final meeting in meetings) {
-    testWidgets('the sea meets ${meeting.kind.name} ${meeting.id ?? ''}',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SeaSideScene(
-            waters: SeaWaters.open,
-            meeting: meeting,
-            moving: meeting.kind != SeaMeetingKind.harbour,
+    testWidgets('the sea meets ${meeting.kind.name} ${meeting.id ?? ''}', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SeaSideScene(
+              waters: SeaWaters.open,
+              meeting: meeting,
+              moving: meeting.kind != SeaMeetingKind.harbour,
+            ),
           ),
         ),
-      ));
+      );
       for (var i = 0; i < 3; i++) {
         await tester.pump(const Duration(milliseconds: 300));
       }

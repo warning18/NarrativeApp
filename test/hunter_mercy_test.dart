@@ -68,8 +68,11 @@ void main() {
   });
 
   test('the back-stab: the same hunter, striking first', () {
-    final node =
-        betrayalAmbushNode('vigil_spearman_halvard', enemies, Random(1));
+    final node = betrayalAmbushNode(
+      'vigil_spearman_halvard',
+      enemies,
+      Random(1),
+    );
     final choice = node.choices.single;
     expect(choice.triggerEnemyId, 'vigil_spearman_halvard');
     expect(choice.forcedCondition, 'ambush');
@@ -79,77 +82,92 @@ void main() {
 
   test('a hunter spared or betraying comes no more as an ordinary one', () {
     expect(
-        rivalHunterPool(
-            enemies: enemies,
-            clanId: 'vigil',
-            chapter: 4,
-            gone: {'vigil_spearman_halvard'}),
-        ['vigil_candlebearer_ysel']);
+      rivalHunterPool(
+        enemies: enemies,
+        clanId: 'vigil',
+        chapter: 4,
+        gone: {'vigil_spearman_halvard'},
+      ),
+      ['vigil_candlebearer_ysel'],
+    );
   });
 
-  test('in the session: spared, the standing and the betrayal\'s countdown',
-      () async {
-    SharedPreferences.setMockInitialValues({});
-    final notifier = PlayerSessionNotifier();
-    await Future<void>.delayed(const Duration(milliseconds: 200));
-    await notifier.loadSession(baseSession().copyWith(alignmentScore: 0));
-    final before = notifier.state.politics.standingOf('vigil', data);
-    // Far apart: find a seed that betrays.
-    var seed = 0;
-    while (Random(seed).nextDouble() >= betrayalChance(-100, 0)) {
-      seed++;
-    }
-    final betrays = await notifier.settleHunter('vigil_spearman_halvard',
+  test(
+    'in the session: spared, the standing and the betrayal\'s countdown',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final notifier = PlayerSessionNotifier();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await notifier.loadSession(baseSession().copyWith(alignmentScore: 0));
+      final before = notifier.state.politics.standingOf('vigil', data);
+      // Far apart: find a seed that betrays.
+      var seed = 0;
+      while (Random(seed).nextDouble() >= betrayalChance(-100, 0)) {
+        seed++;
+      }
+      final betrays = await notifier.settleHunter(
+        'vigil_spearman_halvard',
         hunterClan: 'vigil',
         alignment: -100,
         spared: true,
         data: data,
-        random: Random(seed));
-    expect(betrays, isTrue);
-    expect(notifier.state.politics.standingOf('vigil', data),
-        before + spareStanding);
-    final roads = pendingBetrayals(notifier.state.flags).values.single;
-    String? due;
-    for (var i = 0; i < roads; i++) {
-      due = await notifier.tickBetrayals();
-    }
-    expect(due, 'vigil_spearman_halvard');
-    expect(notifier.state.flags, contains(betrayerFlag(due!)));
-    expect(pendingBetrayals(notifier.state.flags), isEmpty);
-    // Finished: the standing falls.
-    final mire = notifier.state.politics.standingOf('mire', data);
-    await notifier.settleHunter('mire_returned_sedge',
+        random: Random(seed),
+      );
+      expect(betrays, isTrue);
+      expect(
+        notifier.state.politics.standingOf('vigil', data),
+        before + spareStanding,
+      );
+      final roads = pendingBetrayals(notifier.state.flags).values.single;
+      String? due;
+      for (var i = 0; i < roads; i++) {
+        due = await notifier.tickBetrayals();
+      }
+      expect(due, 'vigil_spearman_halvard');
+      expect(notifier.state.flags, contains(betrayerFlag(due!)));
+      expect(pendingBetrayals(notifier.state.flags), isEmpty);
+      // Finished: the standing falls.
+      final mire = notifier.state.politics.standingOf('mire', data);
+      await notifier.settleHunter(
+        'mire_returned_sedge',
         hunterClan: 'mire',
         alignment: 0,
         spared: false,
         data: data,
-        random: Random(1));
-    expect(notifier.state.politics.standingOf('mire', data),
-        mire + finishStanding);
-  });
+        random: Random(1),
+      );
+      expect(
+        notifier.state.politics.standingOf('mire', data),
+        mire + finishStanding,
+      );
+    },
+  );
 
   test('in the simulator, how often', () {
     final runs = int.tryParse(Platform.environment['MERCY_RUNS'] ?? '');
     if (runs == null) return;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
-    final summaries = simulatePlaythroughs(story,
-        tables: tables,
-        gameConfig: _table('game_config'),
-        plan: [
-          for (var i = 0; i < runs; i++)
-            (
-              strategy: SimStrategy.values[i % 4],
-              raceId: null,
-              professionId: null
-            ),
-        ],
-        seed: 17);
+    final summaries = simulatePlaythroughs(
+      story,
+      tables: tables,
+      gameConfig: _table('game_config'),
+      plan: [
+        for (var i = 0; i < runs; i++)
+          (
+            strategy: SimStrategy.values[i % 4],
+            raceId: null,
+            professionId: null,
+          ),
+      ],
+      seed: 17,
+    );
     var spared = 0, finished = 0, betrayed = 0, withHunters = 0;
     for (final r in summaries) {
       spared += r.mercy.spared;
@@ -159,9 +177,11 @@ void main() {
     }
     final met = spared + finished;
     // ignore: avoid_print
-    print('rival hunters beaten: $met in $withHunters of $runs runs; '
-        'spared $spared (${(100 * spared / max(1, met)).toStringAsFixed(0)}%), '
-        'finished $finished; betrayed $betrayed '
-        '(${(100 * betrayed / max(1, spared)).toStringAsFixed(0)}% of the spared)');
+    print(
+      'rival hunters beaten: $met in $withHunters of $runs runs; '
+      'spared $spared (${(100 * spared / max(1, met)).toStringAsFixed(0)}%), '
+      'finished $finished; betrayed $betrayed '
+      '(${(100 * betrayed / max(1, spared)).toStringAsFixed(0)}% of the spared)',
+    );
   });
 }

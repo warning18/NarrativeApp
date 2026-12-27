@@ -14,7 +14,10 @@ import 'port_screen.dart' show launchExpedition;
 /// the expedition that finds it, sailed to first when it sets out from
 /// another port. Only for a [HeardOfPlace.setsOut] place.
 Future<void> setOutToHeardOf(
-    BuildContext context, WidgetRef ref, HeardOfPlace place) async {
+  BuildContext context,
+  WidgetRef ref,
+  HeardOfPlace place,
+) async {
   if (!place.setsOut) return;
   final expeditionId = place.expeditionId;
   if (expeditionId == null) {
@@ -24,8 +27,9 @@ Future<void> setOutToHeardOf(
     await travelToPlace(context, ref, node);
     return;
   }
-  final zones =
-      await ref.read(gameDbRepositoryProvider(zonesSchema)).loadRecords();
+  final zones = await ref
+      .read(gameDbRepositoryProvider(zonesSchema))
+      .loadRecords();
   final zone = zones[expeditionId];
   if (zone is! Map<String, dynamic> || !context.mounted) return;
   final portId = place.expeditionPortId;

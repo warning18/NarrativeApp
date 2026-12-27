@@ -8,19 +8,16 @@ import 'package:narrative_data_app/data/story_plates.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 void main() {
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
-  final clans =
-      (jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-              as Map<String, dynamic>)
-          .keys
-          .toSet();
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final clans = (jsonDecode(
+    File('assets/gamedata/factions.json').readAsStringSync(),
+  ) as Map<String, dynamic>).keys.toSet();
   final subclanClans = {
-    for (final MapEntry(:key, :value)
-        in (jsonDecode(File('assets/gamedata/subclans.json').readAsStringSync())
-                as Map<String, dynamic>)
-            .entries)
+    for (final MapEntry(:key, :value) in (jsonDecode(
+      File('assets/gamedata/subclans.json').readAsStringSync(),
+    ) as Map<String, dynamic>).entries)
       key: (value as Map)['clan']?.toString() ?? '',
   };
   final choices = [
@@ -33,8 +30,11 @@ void main() {
   test('every clan a choice shows is a clan; hidden choices show none', () {
     var withClan = 0;
     for (final choice in choices) {
-      final clan =
-          choiceClanOf(choice, subclanClans: subclanClans, clans: clans);
+      final clan = choiceClanOf(
+        choice,
+        subclanClans: subclanClans,
+        clans: clans,
+      );
       if (clan.isEmpty) continue;
       withClan++;
       expect(clans, contains(clan), reason: choice.text);
@@ -51,7 +51,9 @@ void main() {
       counts[choiceWeightOf(choice)] = counts[choiceWeightOf(choice)]! + 1;
     }
     expect(
-        counts[ChoiceWeight.plain], greaterThan(counts[ChoiceWeight.major]!));
+      counts[ChoiceWeight.plain],
+      greaterThan(counts[ChoiceWeight.major]!),
+    );
     expect(counts[ChoiceWeight.weighty], greaterThan(0));
     expect(counts[ChoiceWeight.major], greaterThan(0));
   });
@@ -61,23 +63,34 @@ void main() {
         StoryChoice.fromJson({'text': 't', 'next_id': 'n', ...extra});
     expect(choiceWeightOf(choice({})), ChoiceWeight.plain);
     expect(
-        choiceWeightOf(choice({
-          'flagsToAdd': ['x']
-        })),
-        ChoiceWeight.plain);
+      choiceWeightOf(
+        choice({
+          'flagsToAdd': ['x'],
+        }),
+      ),
+      ChoiceWeight.plain,
+    );
     expect(choiceWeightOf(choice({'alignmentMod': -1})), ChoiceWeight.weighty);
     expect(
-        choiceWeightOf(choice({
-          'approvalMods': {'vica': 2}
-        })),
-        ChoiceWeight.weighty);
+      choiceWeightOf(
+        choice({
+          'approvalMods': {'vica': 2},
+        }),
+      ),
+      ChoiceWeight.weighty,
+    );
     expect(
-        choiceWeightOf(choice({
-          'approvalMods': {'vica': -5}
-        })),
-        ChoiceWeight.major);
-    expect(choiceWeightOf(choice({'grantsBannerPieceId': 'heirloom_shroud'})),
-        ChoiceWeight.major);
+      choiceWeightOf(
+        choice({
+          'approvalMods': {'vica': -5},
+        }),
+      ),
+      ChoiceWeight.major,
+    );
+    expect(
+      choiceWeightOf(choice({'grantsBannerPieceId': 'heirloom_shroud'})),
+      ChoiceWeight.major,
+    );
     final standing = choice({
       'politics': {
         'standing': {'crows': 1, 'vigil': -2},
@@ -88,7 +101,7 @@ void main() {
     final claim = choice({
       'politics': {
         'claim': 'mire',
-        'standing': {'crows': 3}
+        'standing': {'crows': 3},
       },
     });
     expect(choiceClanOf(claim), 'mire');
@@ -109,9 +122,9 @@ void main() {
     expect(questClanOf({'clan': 'mire', 'faction': 'crows'}), 'mire');
     expect(questClanOf({'faction': 'crows'}), 'crows');
     expect(questClanOf({}), '');
-    final quests =
-        jsonDecode(File('assets/gamedata/quests.json').readAsStringSync())
-            as Map;
+    final quests = jsonDecode(
+      File('assets/gamedata/quests.json').readAsStringSync(),
+    ) as Map;
     for (final quest in quests.values.cast<Map<String, dynamic>>()) {
       final clan = questClanOf(quest);
       if (clan.isNotEmpty) expect(clans, contains(clan), reason: '$quest');

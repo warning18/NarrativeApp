@@ -33,8 +33,11 @@ void main() {
     await expectLater(first, throwsA(anything));
     await Future<void>.delayed(Duration.zero);
     final second = InkSprites.of('assets/visuals/does_not_exist.png');
-    expect(identical(first, second), isFalse,
-        reason: 'the failure stayed in the cache');
+    expect(
+      identical(first, second),
+      isFalse,
+      reason: 'the failure stayed in the cache',
+    );
     await expectLater(second, throwsA(anything));
   });
 }

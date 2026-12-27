@@ -40,12 +40,12 @@ class NoticeBoardPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-        appBar: AppBar(title: Text(tr(ref, 'service_bounty_board'))),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: const [BountyBoard()],
-        ),
-      );
+    appBar: AppBar(title: Text(tr(ref, 'service_bounty_board'))),
+    body: ListView(
+      padding: const EdgeInsets.all(16),
+      children: const [BountyBoard()],
+    ),
+  );
 }
 
 /// Opens the sheet of [service]; the notice board, which only opens the
@@ -55,8 +55,9 @@ Future<void> showTownServiceSheet(BuildContext context, TownService service) {
       service.opens.first.action == TownServiceAction.bountyBoard) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-          builder: (_) => const NoticeBoardPage(),
-          settings: const RouteSettings(name: 'notice_board')),
+        builder: (_) => const NoticeBoardPage(),
+        settings: const RouteSettings(name: 'notice_board'),
+      ),
     );
   }
   return showInkSheet<void>(
@@ -77,9 +78,11 @@ class _TownServiceSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final ink = InkColors.of(context);
-    final shops = ref.watch(localizedDbProvider(shopsSchema)).value ??
+    final shops =
+        ref.watch(localizedDbProvider(shopsSchema)).value ??
         const <String, dynamic>{};
-    final ports = ref.watch(localizedDbProvider(portsSchema)).value ??
+    final ports =
+        ref.watch(localizedDbProvider(portsSchema)).value ??
         const <String, dynamic>{};
     final busy =
         ref.watch(combatActiveProvider) || ref.watch(expeditionActiveProvider);
@@ -150,17 +153,19 @@ class _TownServiceSheet extends ConsumerWidget {
           children: [
             SheetHeader(
               icon: CityChartPainter.serviceIcon(service.kind),
-              title: _templeName(ref, service) ??
+              title:
+                  _templeName(ref, service) ??
                   _townServiceName(ref, service.kind),
               titleKey: const Key('town_service_title'),
             ),
             if (service.opens.isEmpty)
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(tr(ref, 'service_nothing_yet'),
-                    key: const Key('town_service_nothing'),
-                    style:
-                        theme.textTheme.bodyMedium?.copyWith(color: ink.ash)),
+                child: Text(
+                  tr(ref, 'service_nothing_yet'),
+                  key: const Key('town_service_nothing'),
+                  style: theme.textTheme.bodyMedium?.copyWith(color: ink.ash),
+                ),
               )
             else
               for (final open in service.opens) row(open),
@@ -192,25 +197,30 @@ class _TempleRows extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.all(12),
         child: Text(
-            own(keeper?.templeLineHuntedFor(lang), 'temple_refused_hunted'),
-            key: const Key('temple_refused')),
+          own(keeper?.templeLineHuntedFor(lang), 'temple_refused_hunted'),
+          key: const Key('temple_refused'),
+        ),
       );
     }
     String why(TempleBlock? block, int price) => switch (block) {
-          TempleBlock.busy => tr(ref, 'rest_blocked_hint'),
-          TempleBlock.poor => tr(ref, 'temple_too_poor'),
-          TempleBlock.mendedToday => tr(ref, 'temple_mended_today'),
-          _ => tr(ref, 'temple_price').replaceAll('{gold}', '$price'),
-        };
-    Future<void> buy(Future<bool> Function(PlayerSessionNotifier n) act,
-        String done, RemarkKind kind) async {
+      TempleBlock.busy => tr(ref, 'rest_blocked_hint'),
+      TempleBlock.poor => tr(ref, 'temple_too_poor'),
+      TempleBlock.mendedToday => tr(ref, 'temple_mended_today'),
+      _ => tr(ref, 'temple_price').replaceAll('{gold}', '$price'),
+    };
+    Future<void> buy(
+      Future<bool> Function(PlayerSessionNotifier n) act,
+      String done,
+      RemarkKind kind,
+    ) async {
       final messenger = ScaffoldMessenger.maybeOf(host);
       final text = tr(ref, done);
       final bought = await act(ref.read(playerSessionProvider.notifier));
       // A companion's word on it (Core's speakUpOnMoment), over the sheet
       // while its ref still lives; then the sheet closes.
-      final remark =
-          bought && context.mounted ? speakUpOnMoment(ref, kind) : null;
+      final remark = bought && context.mounted
+          ? speakUpOnMoment(ref, kind)
+          : null;
       if (remark != null && context.mounted) {
         await showCompanionRemarks(context, ref, [remark]);
       }
@@ -221,8 +231,9 @@ class _TempleRows extends ConsumerWidget {
     final data = ref.read(clanDataProvider);
     final chapter = ref.read(reachedChapterProvider);
     final keeperLine = offer.isNeutral ? '' : keeper?.templeLineFor(lang) ?? '';
-    final blessingTitle =
-        offer.isNeutral ? '' : keeper?.blessingNameFor(lang) ?? '';
+    final blessingTitle = offer.isNeutral
+        ? ''
+        : keeper?.blessingNameFor(lang) ?? '';
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -230,12 +241,12 @@ class _TempleRows extends ConsumerWidget {
         if (keeperLine.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Text(keeperLine,
-                key: const Key('temple_keeper_line'),
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(fontStyle: FontStyle.italic)),
+            child: Text(
+              keeperLine,
+              key: const Key('temple_keeper_line'),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontStyle: FontStyle.italic),
+            ),
           ),
         if (offer.mendOffered)
           SheetRow(
@@ -250,9 +261,10 @@ class _TempleRows extends ConsumerWidget {
             ],
             enabled: offer.canMend,
             onTap: () => buy(
-                (n) => n.templeMend(offer.clanId, data: data, chapter: chapter),
-                'temple_mend_result',
-                RemarkKind.templeMended),
+              (n) => n.templeMend(offer.clanId, data: data, chapter: chapter),
+              'temple_mend_result',
+              RemarkKind.templeMended,
+            ),
           ),
         SheetRow(
           key: const Key('temple_bless'),
@@ -263,8 +275,9 @@ class _TempleRows extends ConsumerWidget {
               ? tr(ref, 'temple_blessing_name')
               : blessingTitle,
           label: blessingTitle.isEmpty ? null : tr(ref, 'temple_blessing_name'),
-          titleKey:
-              blessingTitle.isEmpty ? null : const Key('temple_bless_title'),
+          titleKey: blessingTitle.isEmpty
+              ? null
+              : const Key('temple_bless_title'),
           price: offer.blessingBlock == null ? offer.blessingPrice : null,
           lines: [
             if (offer.blessingBlock != null)
@@ -277,9 +290,10 @@ class _TempleRows extends ConsumerWidget {
           ],
           enabled: offer.canBless,
           onTap: () => buy(
-              (n) => n.templeBless(offer.clanId, data: data, chapter: chapter),
-              'temple_blessing_result',
-              RemarkKind.templeBlessed),
+            (n) => n.templeBless(offer.clanId, data: data, chapter: chapter),
+            'temple_blessing_result',
+            RemarkKind.templeBlessed,
+          ),
         ),
       ],
     );

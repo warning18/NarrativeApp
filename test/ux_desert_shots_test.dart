@@ -16,6 +16,7 @@ import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/desert_pictures.dart';
 import 'package:narrative_data_app/widgets/side_view/kit_hour.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -33,8 +34,7 @@ void main() {
         final b =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
         final image = await b.toImage(pixelRatio: 2);
-        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
+        bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
             .asUint8List();
       });
       return bytes;
@@ -42,22 +42,25 @@ void main() {
 
     Future<void> show(double width, DayPhase phase, bool painted) async {
       usePhone(tester, Size(width, 190));
-      final layers =
-          painted ? crossingLayers('desert', 0.5) : desertLayers(progress: 0.5);
-      await tester.pumpWidget(RepaintBoundary(
-        key: key,
-        child: Directionality(
-          textDirection: TextDirection.ltr,
-          child: SideViewScene(
-            height: 190,
-            layers: withHourStars(layers, phase),
-            overlay: hourWash(phase),
-            actors: desertActors(figures: 2),
-            particles: SideParticles.shimmer,
-            intensity: 0.6,
+      final layers = painted
+          ? crossingLayers('desert', 0.5)
+          : desertLayers(progress: 0.5);
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SideViewScene(
+              height: 190,
+              layers: withHourStars(layers, phase),
+              overlay: hourWash(phase),
+              actors: desertActors(figures: 2),
+              particles: SideParticles.shimmer,
+              intensity: 0.6,
+            ),
           ),
         ),
-      ));
+      );
     }
 
     for (final width in [360.0, 412.0]) {
@@ -69,8 +72,9 @@ void main() {
           await show(width, phase, painted);
           for (final (i, seconds) in [0.1, 4.0, 4.0].indexed) {
             await tester.pump(Duration(milliseconds: (seconds * 1000).round()));
-            File('$shots/desert-${width.round()}-$name-${painted ? 'painted' : 'today'}-$i.png')
-                .writeAsBytesSync(await grab());
+            File(
+              '$shots/desert-${width.round()}-$name-${painted ? 'painted' : 'today'}-$i.png',
+            ).writeAsBytesSync(await grab());
           }
         }
       }

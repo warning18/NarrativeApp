@@ -6,51 +6,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
 
 import 'package:narrative_data_app/data/cliff_town.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/camp_town_section.dart';
+
 import 'support/pump.dart';
 
 void main() {
   setUpAll(TestWidgetsFlutterBinding.ensureInitialized);
 
-  testWidgets('a tap on a built building shows its name and what it gives',
-      (tester) async {
+  testWidgets('a tap on a built building shows its name and what it gives', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(360, 740));
-    final houses =
-        json.decode(File('assets/gamedata/houses.json').readAsStringSync())
-            as Map<String, dynamic>;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: CampTownSection(
-              houses: houses,
-              shops: const {},
-              zones: const {},
-              achievements: const {},
+    final houses = json.decode(
+      File('assets/gamedata/houses.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CampTownSection(
+                houses: houses,
+                shops: const {},
+                zones: const {},
+                achievements: const {},
+              ),
             ),
           ),
         ),
       ),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(CampTownSection)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'gold': 0,
-          'builtHouseIds': ['hammersmith'],
-        })));
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CampTownSection)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'gold': 0,
+              'builtHouseIds': ['hammersmith'],
+            }),
+          ),
+    );
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
 

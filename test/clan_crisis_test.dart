@@ -28,8 +28,10 @@ void main() {
     relations: _table('relations'),
     titles: _table('titles'),
   );
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final enemies = _table('enemies');
   final world = CoastWorld(data: data, chapter: 4, geography: geography);
 
@@ -42,33 +44,36 @@ void main() {
   }
 
   PoliticsState play(StoryChoice choice, PoliticsState state) =>
-      applyStoryPolitics(choice.politics!,
-              cause: 'story:crisis',
-              politics: state,
-              flags: const [],
-              world: world)
-          .politics;
+      applyStoryPolitics(
+        choice.politics!,
+        cause: 'story:crisis',
+        politics: state,
+        flags: const [],
+        world: world,
+      ).politics;
 
   // The Compact your patron, down to Emberwick, its seat; the Dominion
   // far stronger and at war with it.
   PoliticsState threatened() {
     var state = at({'compact': 30}).copyWith(
-        power: {
-          'compact': 20
-        },
-        helped: [
-          'compact',
-          'dominion'
-        ],
-        // The Penitents' war kept out (wave 18 step 2 gives them land).
-        relationSteps: {
-          relationKey('dominion', 'compact'): 2,
-          relationKey('dominion', 'penitents'): 4,
-        });
+      power: {'compact': 20},
+      helped: ['compact', 'dominion'],
+      // The Penitents' war kept out (wave 18 step 2 gives them land).
+      relationSteps: {
+        relationKey('dominion', 'compact'): 2,
+        relationKey('dominion', 'penitents'): 4,
+      },
+    );
     for (final place in placesOf('compact', geography, state)) {
       if (place != 'emberwick') {
-        state = givePlace(state, place, 'crows',
-            cause: 'event', data: data, geography: geography);
+        state = givePlace(
+          state,
+          place,
+          'crows',
+          cause: 'event',
+          data: data,
+          geography: geography,
+        );
       }
     }
     return state;
@@ -91,45 +96,68 @@ void main() {
     expect(mainClanOf(state), 'compact');
     // Chapter 6: seats fall to war only at the turns of chapters 6 and 7
     // (seatWarFromChapter, clan_power.dart).
-    final turn = territoryTurn(state,
-        data: data, geography: geography, chapter: 6, protect: 'compact');
+    final turn = territoryTurn(
+      state,
+      data: data,
+      geography: geography,
+      chapter: 6,
+      protect: 'compact',
+    );
     expect(holderOf('emberwick', geography, turn.state), 'compact');
-    expect(turn.state.crisis,
-        {'clan': 'compact', 'attacker': 'dominion', 'place': 'emberwick'});
+    expect(turn.state.crisis, {
+      'clan': 'compact',
+      'attacker': 'dominion',
+      'place': 'emberwick',
+    });
     // Without you to ask, it falls at once.
-    final bare =
-        territoryTurn(state, data: data, geography: geography, chapter: 6);
+    final bare = territoryTurn(
+      state,
+      data: data,
+      geography: geography,
+      chapter: 6,
+    );
     expect(holderOf('emberwick', geography, bare.state), 'dominion');
     expect(bare.state.fallen, contains('compact'));
     expect(bare.state.fellTo['compact'], 'dominion');
   });
 
   test('the crisis scene: defend, pay, refuse (Narrative\'s words)', () {
-    final state = territoryTurn(threatened(),
-            data: data, geography: geography, chapter: 6, protect: 'compact')
-        .state;
-    final node = buildCrisisNode(state,
-        data: data,
-        geography: geography,
-        enemies: enemies,
-        chapter: 4,
-        gold: 500,
-        random: Random(1))!;
+    final state = territoryTurn(
+      threatened(),
+      data: data,
+      geography: geography,
+      chapter: 6,
+      protect: 'compact',
+    ).state;
+    final node = buildCrisisNode(
+      state,
+      data: data,
+      geography: geography,
+      enemies: enemies,
+      chapter: 4,
+      gold: 500,
+      random: Random(1),
+    )!;
     expect(isClanCrisisNode(node.id), isTrue);
     expect(node.contextNote, contains('sends for you'));
     expect(node.description, contains('Emberwick'));
-    expect(node.choices.map((c) => c.text),
-        ['Defend Emberwick', 'Pay 160 gold', 'Refuse']);
+    expect(node.choices.map((c) => c.text), [
+      'Defend Emberwick',
+      'Pay 160 gold',
+      'Refuse',
+    ]);
     final defender = node.choices.first.triggerEnemyId!;
     expect((enemies[defender] as Map)['hunterClan'], 'dominion');
     // Too poor to pay: no such choice.
-    final poor = buildCrisisNode(state,
-        data: data,
-        geography: geography,
-        enemies: enemies,
-        chapter: 4,
-        gold: 10,
-        random: Random(1))!;
+    final poor = buildCrisisNode(
+      state,
+      data: data,
+      geography: geography,
+      enemies: enemies,
+      chapter: 4,
+      gold: 10,
+      random: Random(1),
+    )!;
     expect(poor.choices.map((c) => c.text), isNot(contains('Pay 160 gold')));
 
     // Held: the crisis over, the attacker weaker, the clan stronger.
@@ -138,9 +166,13 @@ void main() {
     expect(holderOf('emberwick', geography, held), 'compact');
     expect(powerOf(held, 'compact', data), powerOf(state, 'compact', data) + 5);
     expect(
-        powerOf(held, 'dominion', data), powerOf(state, 'dominion', data) - 10);
-    expect(held.standingOf('compact', data),
-        state.standingOf('compact', data) + defendStanding);
+      powerOf(held, 'dominion', data),
+      powerOf(state, 'dominion', data) - 10,
+    );
+    expect(
+      held.standingOf('compact', data),
+      state.standingOf('compact', data) + defendStanding,
+    );
     // Paid: the gold goes (the choice's), the seat stands.
     expect(node.choices[1].goldMod, -160);
     final paid = play(node.choices[1], state);
@@ -155,16 +187,22 @@ void main() {
   });
 
   PoliticsState fallenState() {
-    final state = territoryTurn(threatened(),
-            data: data, geography: geography, chapter: 6, protect: 'compact')
-        .state;
-    final node = buildCrisisNode(state,
-        data: data,
-        geography: geography,
-        enemies: enemies,
-        chapter: 4,
-        gold: 0,
-        random: Random(1))!;
+    final state = territoryTurn(
+      threatened(),
+      data: data,
+      geography: geography,
+      chapter: 6,
+      protect: 'compact',
+    ).state;
+    final node = buildCrisisNode(
+      state,
+      data: data,
+      geography: geography,
+      enemies: enemies,
+      chapter: 4,
+      gold: 0,
+      random: Random(1),
+    )!;
     return play(node.choices.last, state);
   }
 
@@ -172,12 +210,17 @@ void main() {
     // Sworn to the Compact when it fell.
     final state = at({'compact': 70}, fallenState());
     expect(state.swornFactionId, 'compact');
-    final node = buildFallNode(state,
-        data: data, geography: geography, gold: 200, random: Random(1))!;
+    final node = buildFallNode(
+      state,
+      data: data,
+      geography: geography,
+      gold: 200,
+      random: Random(1),
+    )!;
     expect(node.contextNote, 'The banner comes down.');
     expect(node.choices.map((c) => c.text), [
       'Bend the knee to The Lantern Dominion',
-      'Stay of The Cinder Compact'
+      'Stay of The Cinder Compact',
     ]);
     expect(node.choices.first.goldMod, -40);
     final knelt = play(node.choices.first, state);
@@ -189,8 +232,13 @@ void main() {
 
   test('the fall: stay of the fallen clan until a banner of your own', () {
     final state = fallenState();
-    final node = buildFallNode(state,
-        data: data, geography: geography, gold: 0, random: Random(1))!;
+    final node = buildFallNode(
+      state,
+      data: data,
+      geography: geography,
+      gold: 0,
+      random: Random(1),
+    )!;
     final stayed = play(node.choices.last, state);
     expect(stayed.fallenOf, 'compact');
     expect(pendingFall(stayed), isNull);
@@ -199,12 +247,16 @@ void main() {
     expect(at({'vigil': 80}, stayed).swornFactionId, '');
     // The winner hunts you, whatever its power.
     final hunted = updateNemesis(
-        stayed.copyWith(power: {...stayed.power, 'dominion': 5}), data,
-        chapter: 5);
+      stayed.copyWith(power: {...stayed.power, 'dominion': 5}),
+      data,
+      chapter: 5,
+    );
     expect(hunted.nemesis, 'dominion');
     // Still fallen, no banner: it holds.
     expect(
-        settleFallenLoyalty(stayed, bannerRaised: false).fallenOf, 'compact');
+      settleFallenLoyalty(stayed, bannerRaised: false).fallenOf,
+      'compact',
+    );
     // The banner raised: it pledges to your Host, and you are free.
     final free = settleFallenLoyalty(stayed, bannerRaised: true);
     expect(free.fallenOf, '');
@@ -220,7 +272,8 @@ void main() {
       fallenWinner: 'dominion',
     );
     final back = PoliticsState.fromJson(
-        jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(state.toJson())) as Map<String, dynamic>,
+    );
     expect(back.crisis, state.crisis);
     expect(back.fellTo, state.fellTo);
     expect(back.fallenOf, 'compact');

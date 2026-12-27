@@ -26,11 +26,12 @@ import 'support/pump.dart';
 const _header = 90.0;
 
 Widget _panel(String label, {double height = 70}) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: InkPaperPanel(
-          key: ValueKey(label),
-          child: SizedBox(height: height, child: Text(label))),
-    );
+  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+  child: InkPaperPanel(
+    key: ValueKey(label),
+    child: SizedBox(height: height, child: Text(label)),
+  ),
+);
 
 /// The pixels of [image] (rawRgba) inside [rect] that are not [bg]-dark.
 int _lit(ByteData data, int width, Rect rect) {
@@ -54,36 +55,45 @@ void main() {
     final key = GlobalKey();
     final scroll = ScrollController();
     final fade = ValueNotifier<double>(1);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: RepaintBoundary(
-      key: key,
-      child: WeatherScope(
-        id: 'caps',
-        kind: WeatherKind.snow,
-        fall: 1,
-        child: Material(
-          color: inkBlack,
-          child: Column(children: [
-            // A fixed header the list scrolls under.
-            const SizedBox(height: _header),
-            Expanded(
-              child: ListView(controller: scroll, children: [
-                _panel('a'),
-                _panel('b'),
-                // Hidden two ways, and half faded.
-                Opacity(opacity: 0, child: _panel('faded_out')),
-                Offstage(child: _panel('offstage')),
-                ValueListenableBuilder<double>(
-                    valueListenable: fade,
-                    builder: (_, o, __) =>
-                        Opacity(opacity: o, child: _panel('half'))),
-                for (var i = 0; i < 6; i++) _panel('p$i'),
-              ]),
+          key: key,
+          child: WeatherScope(
+            id: 'caps',
+            kind: WeatherKind.snow,
+            fall: 1,
+            child: Material(
+              color: inkBlack,
+              child: Column(
+                children: [
+                  // A fixed header the list scrolls under.
+                  const SizedBox(height: _header),
+                  Expanded(
+                    child: ListView(
+                      controller: scroll,
+                      children: [
+                        _panel('a'),
+                        _panel('b'),
+                        // Hidden two ways, and half faded.
+                        Opacity(opacity: 0, child: _panel('faded_out')),
+                        Offstage(child: _panel('offstage')),
+                        ValueListenableBuilder<double>(
+                          valueListenable: fade,
+                          builder: (_, o, __) =>
+                              Opacity(opacity: o, child: _panel('half')),
+                        ),
+                        for (var i = 0; i < 6; i++) _panel('p$i'),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ]),
+          ),
         ),
       ),
-    )));
+    );
     // The snow's cap grows over a minute or so.
     for (var i = 0; i < 90; i++) {
       await tester.pump(const Duration(milliseconds: 500));
@@ -94,8 +104,9 @@ void main() {
     SnowPiece pieceOf(String label) {
       final e = find
           .descendant(
-              of: find.byKey(ValueKey(label)),
-              matching: find.byType(InkWeatherPiece))
+            of: find.byKey(ValueKey(label)),
+            matching: find.byType(InkWeatherPiece),
+          )
           .evaluate()
           .first;
       return (e as StatefulElement).state as SnowPiece;

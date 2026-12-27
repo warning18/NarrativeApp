@@ -13,6 +13,7 @@ import 'package:narrative_data_app/widgets/fight_sprites.dart';
 import 'package:narrative_data_app/widgets/side_view/desert_kit.dart';
 import 'package:narrative_data_app/widgets/side_view/side_sprite.dart';
 import 'package:narrative_data_app/widgets/side_view/side_view.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -22,8 +23,13 @@ void main() {
     final rec = ui.PictureRecorder();
     final canvas = Canvas(rec);
     SideSprites.paint(canvas, 4, 30, 60, t, moving: moving, east: east);
-    return rec.endRecording().toImage(240, 260).then(
-        (img) async => (await img.toByteData())!.buffer.asUint8List().toList());
+    return rec
+        .endRecording()
+        .toImage(240, 260)
+        .then(
+          (img) async =>
+              (await img.toByteData())!.buffer.asUint8List().toList(),
+        );
   }
 
   testWidgets('the ronin loads, walks, stands and turns', (tester) async {
@@ -42,8 +48,9 @@ void main() {
     expect(a!.any((v) => v != 0), isTrue);
   });
 
-  testWidgets('before the images are in, nothing is painted and no error',
-      (tester) async {
+  testWidgets('before the images are in, nothing is painted and no error', (
+    tester,
+  ) async {
     SideSprites.reset();
     final rec = ui.PictureRecorder();
     expect(SideSprites.paint(Canvas(rec), 4, 30, 60, 0), isFalse);
@@ -54,15 +61,17 @@ void main() {
     SideSprites.reset();
     await tester.runAsync(() => SideSprites.preload(rootBundle));
     for (final moving in [true, false]) {
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SideViewScene(
-            layers: desertLayers(progress: 0.3),
-            actors: desertActors(moving: moving),
-            moving: moving,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SideViewScene(
+              layers: desertLayers(progress: 0.3),
+              actors: desertActors(moving: moving),
+              moving: moving,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
     }
@@ -77,19 +86,21 @@ void main() {
     usePhone(tester, const Size(780, 420));
     for (final moving in [true, false]) {
       final key = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: RepaintBoundary(
-            key: key,
-            child: SideViewScene(
-              layers: desertLayers(progress: 0.3),
-              actors: desertActors(moving: moving),
-              moving: moving,
-              height: 190,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: RepaintBoundary(
+              key: key,
+              child: SideViewScene(
+                layers: desertLayers(progress: 0.3),
+                actors: desertActors(moving: moving),
+                moving: moving,
+                height: 190,
+              ),
             ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 500));
       await tester.runAsync(() async {
         final boundary =
@@ -109,9 +120,11 @@ void main() {
       }
       for (final n in ['walk', 'stand']) {
         for (final side in ['east', 'west']) {
-          expect(File('assets/visuals/heroes/${c}_${n}_$side.png').existsSync(),
-              isTrue,
-              reason: '$c $n $side');
+          expect(
+            File('assets/visuals/heroes/${c}_${n}_$side.png').existsSync(),
+            isTrue,
+            reason: '$c $n $side',
+          );
         }
       }
     }
@@ -120,23 +133,27 @@ void main() {
     for (final c in ['dwarf', 'orc']) {
       for (final n in ['walk', 'stand']) {
         for (final side in ['east', 'west']) {
-          expect(File('assets/visuals/heroes/${c}_${n}_$side.png').existsSync(),
-              isTrue,
-              reason: '$c $n $side');
+          expect(
+            File('assets/visuals/heroes/${c}_${n}_$side.png').existsSync(),
+            isTrue,
+            reason: '$c $n $side',
+          );
         }
       }
     }
     expect(heroWalkName('', ''), 'ronin');
   });
 
-  testWidgets('asking for a hero loads their walk and paints it',
-      (tester) async {
+  testWidgets('asking for a hero loads their walk and paints it', (
+    tester,
+  ) async {
     SideSprites.reset();
     SideSprites.setHero('mage');
     // Let the images decode (real time, not the test's clock).
     for (var i = 0; i < 20 && !SideSprites.loaded; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
     }
     expect(SideSprites.loaded, isTrue);
     final a = await tester.runAsync(() => frame(0.0));

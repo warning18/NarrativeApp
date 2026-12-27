@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/world_map.dart' show MapLook;
 import 'package:narrative_data_app/widgets/city_chart/city_chart.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_painter.dart';
 import 'package:narrative_data_app/widgets/city_chart/city_chart_view.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -26,34 +27,39 @@ void main() {
   });
 
   CityChartPainter painter(WidgetTester tester) => tester
-      .widgetList<CustomPaint>(find.descendant(
+      .widgetList<CustomPaint>(
+        find.descendant(
           of: find.byKey(const Key('city_chart')),
-          matching: find.byType(CustomPaint)))
+          matching: find.byType(CustomPaint),
+        ),
+      )
       .map((c) => c.painter)
       .whereType<CityChartPainter>()
       .first;
 
   Widget plan(DayPhase phase) => MaterialApp(
-        home: Scaffold(
-          body: CityChartView(
-            chart: chart,
-            look: MapLook.night,
-            animate: false,
-            phase: phase,
-            services: [
-              CityChartService(
-                  id: 'tavern',
-                  kind: 'tavern',
-                  at: chart.districts.first.centre,
-                  district: chart.districts.first.id,
-                  opens: true),
-            ],
+    home: Scaffold(
+      body: CityChartView(
+        chart: chart,
+        look: MapLook.night,
+        animate: false,
+        phase: phase,
+        services: [
+          CityChartService(
+            id: 'tavern',
+            kind: 'tavern',
+            at: chart.districts.first.centre,
+            district: chart.districts.first.id,
+            opens: true,
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 
-  testWidgets('every part of the day paints, and a change repaints',
-      (tester) async {
+  testWidgets('every part of the day paints, and a change repaints', (
+    tester,
+  ) async {
     usePhone(tester, const Size(390, 760));
     await tester.pumpWidget(plan(DayPhase.day));
     final day = painter(tester);
@@ -68,41 +74,48 @@ void main() {
     }
   });
 
-  testWidgets('pictures of the four parts of the day (UX_SHOTS=<folder>)',
-      (tester) async {
+  testWidgets('pictures of the four parts of the day (UX_SHOTS=<folder>)', (
+    tester,
+  ) async {
     final dir = Platform.environment['UX_SHOTS'];
     if (dir == null) return;
     usePhone(tester, const Size(780, 1200), pixelRatio: 2);
     final key = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Column(children: [
-            for (final row in [
-              [DayPhase.dawn, DayPhase.day],
-              [DayPhase.dusk, DayPhase.night],
-            ])
-              Expanded(
-                child: Row(children: [
-                  for (final phase in row)
-                    Expanded(
-                      child: CityChartView(
-                        chart: chart,
-                        look: MapLook.night,
-                        animate: false,
-                        controls: false,
-                        cards: false,
-                        phase: phase,
-                        focus: chart.districts[1].id,
-                      ),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Column(
+              children: [
+                for (final row in [
+                  [DayPhase.dawn, DayPhase.day],
+                  [DayPhase.dusk, DayPhase.night],
+                ])
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (final phase in row)
+                          Expanded(
+                            child: CityChartView(
+                              chart: chart,
+                              look: MapLook.night,
+                              animate: false,
+                              controls: false,
+                              cards: false,
+                              phase: phase,
+                              focus: chart.districts[1].id,
+                            ),
+                          ),
+                      ],
                     ),
-                ]),
-              ),
-          ]),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() async {
       final boundary =

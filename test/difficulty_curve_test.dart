@@ -7,8 +7,10 @@ void main() {
   group('chapterDifficultyMultiplier', () {
     test('chapter 1 is the baseline and each chapter adds the step', () {
       expect(chapterDifficultyMultiplier(1), 1.0);
-      expect(chapterDifficultyMultiplier(2),
-          closeTo(1.15 * chapterTwoTeeth, 1e-9));
+      expect(
+        chapterDifficultyMultiplier(2),
+        closeTo(1.15 * chapterTwoTeeth, 1e-9),
+      );
       expect(chapterDifficultyMultiplier(3), closeTo(1.30, 1e-9));
       expect(chapterDifficultyMultiplier(6), closeTo(1.75, 1e-9));
     });
@@ -18,8 +20,9 @@ void main() {
       expect(damageShareOf(1.3), closeTo(1.15, 1e-9));
       expect(damageShareOf(1.6), closeTo(1.3, 1e-9));
       expect(
-          damageShareOf(chapterDifficultyMultiplier(4) * zoneTierMultiplier(3)),
-          closeTo(1 + (1.45 * 1.2 - 1) / 2, 1e-9));
+        damageShareOf(chapterDifficultyMultiplier(4) * zoneTierMultiplier(3)),
+        closeTo(1 + (1.45 * 1.2 - 1) / 2, 1e-9),
+      );
     });
 
     test('a chapter below 1 (unknown node) is treated as chapter 1', () {
@@ -29,8 +32,10 @@ void main() {
 
     test('rewards climb more gently than difficulty', () {
       for (var chapter = 2; chapter <= 6; chapter++) {
-        expect(chapterRewardMultiplier(chapter),
-            lessThan(chapterDifficultyMultiplier(chapter)));
+        expect(
+          chapterRewardMultiplier(chapter),
+          lessThan(chapterDifficultyMultiplier(chapter)),
+        );
         expect(chapterRewardMultiplier(chapter), greaterThan(1.0));
       }
       expect(chapterRewardMultiplier(1), 1.0);
@@ -50,33 +55,41 @@ void main() {
       expect(enemyDamageBaseMultiplier(99), enemyDamageFloorByChapter.last);
       const beforeLift = [1.25, 2.00, 2.74, 2.74, 2.88, 2.16, 2.09, 2.02];
       for (var i = 0; i < beforeLift.length; i++) {
-        expect(enemyDamageFloorByChapter[i],
-            closeTo(beforeLift[i] * (i == 0 ? 1.0 : 1.15), 1e-9),
-            reason: 'chapter ${i + 1}');
+        expect(
+          enemyDamageFloorByChapter[i],
+          closeTo(beforeLift[i] * (i == 0 ? 1.0 : 1.15), 1e-9),
+          reason: 'chapter ${i + 1}',
+        );
       }
       // Chapter 1 still teaches: it is lighter than the middle chapters.
       expect(
-          enemyHealthBaseMultiplier(1), lessThan(enemyHealthBaseMultiplier(2)));
+        enemyHealthBaseMultiplier(1),
+        lessThan(enemyHealthBaseMultiplier(2)),
+      );
       final curve = difficultyCurveFor(chapter: 1);
       expect(curve.health, closeTo(enemyHealthFloorByChapter[0], 1e-9));
       expect(curve.damage, closeTo(enemyDamageFloorByChapter[0], 1e-9));
       final later = difficultyCurveFor(chapter: 3, zoneMultiplier: 1.2);
-      expect(later.health,
-          closeTo(enemyHealthFloorByChapter[2] * 1.30 * 1.2, 1e-9));
       expect(
-          later.damage,
-          closeTo(
-              enemyDamageFloorByChapter[2] * damageShareOf(1.30 * 1.2), 1e-9));
+        later.health,
+        closeTo(enemyHealthFloorByChapter[2] * 1.30 * 1.2, 1e-9),
+      );
+      expect(
+        later.damage,
+        closeTo(enemyDamageFloorByChapter[2] * damageShareOf(1.30 * 1.2), 1e-9),
+      );
     });
 
     test('the ordinary-damage lift leaves bosses alone', () {
       for (var chapter = 2; chapter <= 8; chapter++) {
         expect(
-            difficultyCurveFor(chapter: chapter, isBoss: true).damage,
-            closeTo(
-                bossDamageBaseMultiplierFor(chapter) *
-                    damageShareOf(chapterDifficultyMultiplier(chapter)),
-                1e-9));
+          difficultyCurveFor(chapter: chapter, isBoss: true).damage,
+          closeTo(
+            bossDamageBaseMultiplierFor(chapter) *
+                damageShareOf(chapterDifficultyMultiplier(chapter)),
+            1e-9,
+          ),
+        );
       }
     });
 
@@ -89,9 +102,12 @@ void main() {
       expect(bossHealthBaseMultiplier, lessThan(enemyHealthBaseMultiplier(2)));
       expect(bossDamageBaseMultiplier, lessThan(enemyDamageBaseMultiplier(1)));
       expect(
-          difficultyCurveFor(chapter: 4, isBoss: true).health,
-          closeTo(
-              bossHealthBaseMultiplier * chapterDifficultyMultiplier(4), 1e-9));
+        difficultyCurveFor(chapter: 4, isBoss: true).health,
+        closeTo(
+          bossHealthBaseMultiplier * chapterDifficultyMultiplier(4),
+          1e-9,
+        ),
+      );
     });
 
     // v1.896 (#895): the void stalker's chapter and chapters 5 on take a
@@ -101,8 +117,10 @@ void main() {
         expect(bossDamageBaseMultiplierFor(chapter), bossDamageBaseMultiplier);
       }
       for (final chapter in [3, 5, 6, 7, 8, 9]) {
-        expect(bossDamageBaseMultiplierFor(chapter),
-            lessThan(bossDamageBaseMultiplier));
+        expect(
+          bossDamageBaseMultiplierFor(chapter),
+          lessThan(bossDamageBaseMultiplier),
+        );
       }
     });
 
@@ -113,21 +131,26 @@ void main() {
       final plus = difficultyCurveFor(chapter: 1, newGamePlusCycle: 2);
       final base = difficultyCurveFor(chapter: 1);
       expect(
-          plus.health / base.health, closeTo(newGamePlusMultiplier(2), 1e-9));
+        plus.health / base.health,
+        closeTo(newGamePlusMultiplier(2), 1e-9),
+      );
       expect(
-          plus.damage / base.damage, closeTo(newGamePlusMultiplier(2), 1e-9));
+        plus.damage / base.damage,
+        closeTo(newGamePlusMultiplier(2), 1e-9),
+      );
     });
 
     test('isBossEnemy reads phases and the solo-only list', () {
       expect(isBossEnemy('harbor_rat', {'maxHealth': 10}), isFalse);
       expect(isBossEnemy('void_sovereign', {}), isTrue);
       expect(
-          isBossEnemy('bone_warden', {
-            'phases': [
-              {'healthThreshold': 50}
-            ]
-          }),
-          isTrue);
+        isBossEnemy('bone_warden', {
+          'phases': [
+            {'healthThreshold': 50},
+          ],
+        }),
+        isTrue,
+      );
       expect(isBossEnemy('bone_warden', {'phases': []}), isFalse);
     });
   });
@@ -170,8 +193,10 @@ void main() {
     });
 
     test('zoneBoss guarantees Gold, pays half again, and is flagged', () {
-      final boss =
-          EncounterModifiers.zoneBoss(chapter: 3, difficultyMultiplier: 1.2);
+      final boss = EncounterModifiers.zoneBoss(
+        chapter: 3,
+        difficultyMultiplier: 1.2,
+      );
       expect(boss.isZoneBoss, isTrue);
       expect(boss.chestTierFloor, ChestTier.gold);
       expect(boss.rewardMultiplier, 1.5);

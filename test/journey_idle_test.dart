@@ -12,12 +12,14 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart'
     show debugJourneyMapsTicking;
 import 'package:narrative_data_app/widgets/journey_fx.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 final _fx = find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter is JourneyFxPainter);
+  (w) => w is CustomPaint && w.painter is JourneyFxPainter,
+);
 
 Future<ProviderContainer> _openJourney(WidgetTester tester) async {
   mockTts();
@@ -33,8 +35,9 @@ Future<ProviderContainer> _openJourney(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the map holds its frame once nothing on it moves (v1.209)',
-      (tester) async {
+  testWidgets('the map holds its frame once nothing on it moves (v1.209)', (
+    tester,
+  ) async {
     final container = await _openJourney(tester);
     container.read(homeTabIndexProvider.notifier).state = journeyTabIndex;
     await settleApp(tester);

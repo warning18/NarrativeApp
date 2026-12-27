@@ -17,25 +17,38 @@ void main() {
         expect(slots.length, n);
         final half = layout.height / 2;
         for (final s in slots) {
-          expect(s.at.dx.abs() + s.tile / 2, lessThanOrEqualTo(w / 2 + 1),
-              reason: 'inside the width');
-          expect(s.at.dy.abs() + s.tile / 2, lessThanOrEqualTo(half),
-              reason: 'inside the height');
+          expect(
+            s.at.dx.abs() + s.tile / 2,
+            lessThanOrEqualTo(w / 2 + 1),
+            reason: 'inside the width',
+          );
+          expect(
+            s.at.dy.abs() + s.tile / 2,
+            lessThanOrEqualTo(half),
+            reason: 'inside the height',
+          );
           // The die's room: no plate inside its box.
           final d = s.at.distance - s.tile / 2;
-          expect(d, greaterThanOrEqualTo(layout.die / 2 - 4),
-              reason: 'the die keeps its room');
+          expect(
+            d,
+            greaterThanOrEqualTo(layout.die / 2 - 4),
+            reason: 'the die keeps its room',
+          );
         }
         for (var i = 0; i < n; i++) {
           for (var j = i + 1; j < n; j++) {
             final a = slots[i], b = slots[j];
-            final gap = (a.at - b.at).distance -
+            final gap =
+                (a.at - b.at).distance -
                 (a.tile + b.tile) / 2 * math.sqrt2 / 1.0;
             // Plates are squares: they may not overlap on both axes.
             final dx = (a.at.dx - b.at.dx).abs() - (a.tile + b.tile) / 2;
             final dy = (a.at.dy - b.at.dy).abs() - (a.tile + b.tile) / 2;
-            expect(dx >= -0.5 || dy >= -0.5, isTrue,
-                reason: 'plates $i and $j overlap (gap $gap)');
+            expect(
+              dx >= -0.5 || dy >= -0.5,
+              isTrue,
+              reason: 'plates $i and $j overlap (gap $gap)',
+            );
           }
         }
       });

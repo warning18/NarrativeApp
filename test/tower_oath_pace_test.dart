@@ -12,19 +12,20 @@ import 'package:narrative_data_app/data/tower/tower_clans_open.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed, {bool pace = true}) => towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'rogue',
-        clanPool: towerStartClanPool,
-        data: data,
-        events: 0,
-        rules: 1,
-      ).copyWith(clanOathPace: pace);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'rogue',
+    clanPool: towerStartClanPool,
+    data: data,
+    events: 0,
+    rules: 1,
+  ).copyWith(clanOathPace: pace);
   TowerReward gift(String clan) =>
       TowerReward(TowerRewardKind.skill, id: 'x', clan: clan);
 
@@ -33,7 +34,8 @@ void main() {
     final run = start(1);
     expect(run.toJson()['oathPace'], isTrue);
     final back = TowerRun.fromJson(
-        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+    );
     expect(back.clanOathPace, isTrue);
     final old = Map<String, dynamic>.from(run.toJson())..remove('oathPace');
     expect(TowerRun.fromJson(old).clanOathPace, isFalse);
@@ -49,15 +51,18 @@ void main() {
 
   test('the skills keep today\'s standing, up to 6 (the dice at 5)', () {
     final run = start(3).copyWith(
-        floor: 5, taken: {1: gift('mire'), 2: gift('mire'), 3: gift('mire')});
+      floor: 5,
+      taken: {1: gift('mire'), 2: gift('mire'), 3: gift('mire')},
+    );
     expect(towerStandingOf(run, data)['mire'], towerOathStep);
     expect(towerOathStandingOf(run, data)['mire'], towerOathStepFast);
   });
 
   test('a climb without it: the oath at 6, at today\'s pace', () {
-    final one = start(3, pace: false).copyWith(floor: 3, taken: {
-      1: gift('mire'),
-    });
+    final one = start(
+      3,
+      pace: false,
+    ).copyWith(floor: 3, taken: {1: gift('mire')});
     expect(towerOathStandingOf(one, data), towerStandingOf(one, data));
     expect(towerOathStepOf(one), towerOathStep);
     expect(towerOathDue(one, data), isEmpty);
@@ -67,10 +72,11 @@ void main() {
     var run = start(11).copyWith(floor: 2, taken: {1: gift('mire')});
     run = towerAfterFight(run, data, won: true, healthLeft: run.health);
     expect(
-        run.offer
-            .where((r) => r.kind == TowerRewardKind.clanOath)
-            .map((r) => r.id),
-        contains('mire'));
+      run.offer
+          .where((r) => r.kind == TowerRewardKind.clanOath)
+          .map((r) => r.id),
+      contains('mire'),
+    );
   });
 
   test('the fourth clans: four heroes, one each', () {
@@ -85,14 +91,20 @@ void main() {
       final before = towerClanPoolOf(race, calling, data, fourth: false);
       expect(before, hasLength(3), reason: key);
       expect(before, isNot(contains(value)), reason: key);
-      expect(towerClanPoolOf(race, calling, data).toSet(), {...before, value},
-          reason: key);
+      expect(towerClanPoolOf(race, calling, data).toSet(), {
+        ...before,
+        value,
+      }, reason: key);
     }
   });
 
   test('the bot begins its climbs with it, as the app does', () {
-    final run =
-        playTowerRun(seed: 4, data: data, raceId: 'elf', professionId: 'rogue');
+    final run = playTowerRun(
+      seed: 4,
+      data: data,
+      raceId: 'elf',
+      professionId: 'rogue',
+    );
     expect(run.clanOathPace, isTrue);
   });
 }

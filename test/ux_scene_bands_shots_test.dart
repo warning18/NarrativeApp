@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/fonts.dart';
 import 'support/open_game.dart';
 import 'support/pump.dart';
@@ -33,8 +34,9 @@ void main() {
     for (final dark in [true, false]) {
       for (final width in [360.0, 412.0]) {
         for (final entry in nodes.entries) {
-          SharedPreferences.setMockInitialValues(
-              {if (dark) 'app_theme_mode': 'dark'});
+          SharedPreferences.setMockInitialValues({
+            if (dark) 'app_theme_mode': 'dark',
+          });
           usePhone(tester, Size(width, 780));
           await tester.pumpWidget(const SizedBox());
           final container = await openGame(tester);
@@ -51,7 +53,8 @@ void main() {
           }
           await tester.pump(const Duration(seconds: 2));
           final boundary = tester.firstRenderObject<RenderRepaintBoundary>(
-              find.byType(RepaintBoundary));
+            find.byType(RepaintBoundary),
+          );
           late List<int> bytes;
           await tester.runAsync(() async {
             final image = await boundary.toImage(pixelRatio: 2);
@@ -60,8 +63,9 @@ void main() {
                 .asUint8List();
           });
           Directory(shots!).createSync(recursive: true);
-          File('$shots/${entry.key}-${dark ? 'dark' : 'light'}-${width.round()}-$tag.png')
-              .writeAsBytesSync(bytes);
+          File(
+            '$shots/${entry.key}-${dark ? 'dark' : 'light'}-${width.round()}-$tag.png',
+          ).writeAsBytesSync(bytes);
         }
       }
     }

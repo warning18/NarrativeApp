@@ -10,8 +10,9 @@ import 'package:narrative_data_app/data/weather_effects.dart';
 void main() {
   late Map<String, dynamic> skills;
   setUpAll(() {
-    skills = jsonDecode(File('assets/gamedata/skills.json').readAsStringSync())
-        as Map<String, dynamic>;
+    skills = jsonDecode(
+      File('assets/gamedata/skills.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
   });
   tearDown(() {
     burnOverride = null;
@@ -23,14 +24,18 @@ void main() {
   Map<String, dynamic> skill(String id, [int tier = 0]) =>
       applySkillTier(skills[id] as Map<String, dynamic>, tier);
 
-  StatusEffect? fire(String id,
-          {int tier = 0, int base = 10, int dealt = 10}) =>
-      burnForStrike(
-          faceType: 'Skill',
-          element: 'Fire',
-          skill: skill(id, tier),
-          baseDamage: base,
-          dealt: dealt);
+  StatusEffect? fire(
+    String id, {
+    int tier = 0,
+    int base = 10,
+    int dealt = 10,
+  }) => burnForStrike(
+    faceType: 'Skill',
+    element: 'Fire',
+    skill: skill(id, tier),
+    baseDamage: base,
+    dealt: dealt,
+  );
 
   test('Burn is live (v2.10.326); switched off, nothing burns', () {
     expect(burnLive, isTrue);
@@ -41,34 +46,45 @@ void main() {
     expect(skill('mage_emberwife_coal')['damageMultiplier'], 1.5);
   });
 
-  test('the more a skill hits, the less it burns (10 × (2 − m) %, 2 turns)',
-      () {
-    burnOverride = true;
-    // Base 25: Forgeheart (m 1.0, +1) 10 % of 26 = 3; Fireball (m 1.5, +1)
-    // 5 % = 1; Meteor (m 1.8, +4) the floor, 2 % of 29 = 1.
-    expect(fire('dwarf_forgeheart', base: 25)!.magnitude, 3);
-    expect(fire('fireball', base: 25)!.magnitude, 1);
-    expect(fire('mage_meteor', base: 25)!.magnitude, 1);
-    expect(fire('fireball')!.remainingTurns, burnTurns);
-    // A level adds a quarter, as to its damageMod.
-    expect(fire('dwarf_forgeheart', base: 25, tier: 2)!.magnitude, 4);
-    // A Fire heal (no strike) never burns; nothing dealt, no burn.
-    expect(fire('cauterize_wound'), isNull);
-    expect(fire('fireball', dealt: 0), isNull);
-    expect(statusEffectTypeFromString('Burn'), StatusEffectType.burn);
-  });
+  test(
+    'the more a skill hits, the less it burns (10 × (2 − m) %, 2 turns)',
+    () {
+      burnOverride = true;
+      // Base 25: Forgeheart (m 1.0, +1) 10 % of 26 = 3; Fireball (m 1.5, +1)
+      // 5 % = 1; Meteor (m 1.8, +4) the floor, 2 % of 29 = 1.
+      expect(fire('dwarf_forgeheart', base: 25)!.magnitude, 3);
+      expect(fire('fireball', base: 25)!.magnitude, 1);
+      expect(fire('mage_meteor', base: 25)!.magnitude, 1);
+      expect(fire('fireball')!.remainingTurns, burnTurns);
+      // A level adds a quarter, as to its damageMod.
+      expect(fire('dwarf_forgeheart', base: 25, tier: 2)!.magnitude, 4);
+      // A Fire heal (no strike) never burns; nothing dealt, no burn.
+      expect(fire('cauterize_wound'), isNull);
+      expect(fire('fireball', dealt: 0), isNull);
+      expect(statusEffectTypeFromString('Burn'), StatusEffectType.burn);
+    },
+  );
 
   test('a plain Fire face or a spell burns 5 % of the base', () {
     burnOverride = true;
     for (final type in ['Attack', 'Spell']) {
       final b = burnForStrike(
-          faceType: type, element: 'Fire', baseDamage: 40, dealt: 12)!;
+        faceType: type,
+        element: 'Fire',
+        baseDamage: 40,
+        dealt: 12,
+      )!;
       expect([b.magnitude, b.remainingTurns], [2, 2], reason: type);
     }
     expect(
-        burnForStrike(
-            faceType: 'Attack', element: 'Water', baseDamage: 40, dealt: 12),
-        isNull);
+      burnForStrike(
+        faceType: 'Attack',
+        element: 'Water',
+        baseDamage: 40,
+        dealt: 12,
+      ),
+      isNull,
+    );
   });
 
   test('Ember Coal and Scorched Hymn trade their hit for a big burn', () {
@@ -93,9 +109,15 @@ void main() {
   test('another Fire hit keeps the bigger burn and starts the turns again', () {
     burnOverride = true;
     const big = StatusEffect(
-        type: StatusEffectType.burn, remainingTurns: 2, magnitude: 10);
+      type: StatusEffectType.burn,
+      remainingTurns: 2,
+      magnitude: 10,
+    );
     const small = StatusEffect(
-        type: StatusEffectType.burn, remainingTurns: 2, magnitude: 2);
+      type: StatusEffectType.burn,
+      remainingTurns: 2,
+      magnitude: 2,
+    );
     var effects = tickStatusEffects(burnAfterStrike(const [], big));
     expect(burnTurnsLeft(effects), 1);
     effects = burnAfterStrike(effects, small);
@@ -108,9 +130,15 @@ void main() {
     burnOverride = true;
     final start = [
       const StatusEffect(
-          type: StatusEffectType.poison, remainingTurns: 3, magnitude: 1),
+        type: StatusEffectType.poison,
+        remainingTurns: 3,
+        magnitude: 1,
+      ),
       const StatusEffect(
-          type: StatusEffectType.burn, remainingTurns: 2, magnitude: 4),
+        type: StatusEffectType.burn,
+        remainingTurns: 2,
+        magnitude: 4,
+      ),
     ];
     for (final element in ['Water', 'Ice']) {
       final out = burnAfterHit(start, element, 5);
@@ -124,40 +152,50 @@ void main() {
     burnOverride = true;
     burnSkyOverride = false;
     const effects = [
-      StatusEffect(type: StatusEffectType.burn, remainingTurns: 2, magnitude: 4)
+      StatusEffect(
+        type: StatusEffectType.burn,
+        remainingTurns: 2,
+        magnitude: 4,
+      ),
     ];
     final rain = WeatherEffects.of(WeatherKind.rain);
     final off = nextTickFor(effects, StatusEffectType.burn, sky: rain);
     expect([off.base, off.amount, off.turnsLeft, off.reasons], [4, 4, 2, []]);
     burnSkyOverride = true;
     final wet = nextTickFor(effects, StatusEffectType.burn, sky: rain);
-    expect([
-      wet.base,
-      wet.amount,
-      wet.reasons
-    ], [
-      4,
-      3,
-      ['weather_rain']
-    ]);
     expect(
-        nextTickFor(effects, StatusEffectType.burn,
-                sky: WeatherEffects.of(WeatherKind.ash))
-            .amount,
-        5);
+      [wet.base, wet.amount, wet.reasons],
+      [
+        4,
+        3,
+        ['weather_rain'],
+      ],
+    );
+    expect(
+      nextTickFor(
+        effects,
+        StatusEffectType.burn,
+        sky: WeatherEffects.of(WeatherKind.ash),
+      ).amount,
+      5,
+    );
     // A legendary fire ignores the sky.
     const legend = [
       StatusEffect(
-          type: StatusEffectType.burn,
-          remainingTurns: 2,
-          magnitude: 4,
-          ignoresWeather: true)
+        type: StatusEffectType.burn,
+        remainingTurns: 2,
+        magnitude: 4,
+        ignoresWeather: true,
+      ),
     ];
     expect(nextTickFor(legend, StatusEffectType.burn, sky: rain).amount, 4);
     // Poison never reads the sky.
     const poison = [
       StatusEffect(
-          type: StatusEffectType.poison, remainingTurns: 3, magnitude: 4),
+        type: StatusEffectType.poison,
+        remainingTurns: 3,
+        magnitude: 4,
+      ),
     ];
     expect(nextTickFor(poison, StatusEffectType.poison, sky: rain).amount, 4);
   });
@@ -166,7 +204,11 @@ void main() {
     burnOverride = true;
     burnSkyOverride = true;
     const burning = [
-      StatusEffect(type: StatusEffectType.burn, remainingTurns: 2, magnitude: 4)
+      StatusEffect(
+        type: StatusEffectType.burn,
+        remainingTurns: 2,
+        magnitude: 4,
+      ),
     ];
     final storm = WeatherEffects.of(WeatherKind.rain, storm: true);
     expect(storm.storm, isTrue);
@@ -174,22 +216,32 @@ void main() {
     expect(burnDamageFor(stormDouse(burning, storm)), 0);
     // So the tip promises the one tick that comes, not both (#1826).
     expect(
-        nextTickFor(burning, StatusEffectType.burn, sky: storm).doused, isTrue);
+      nextTickFor(burning, StatusEffectType.burn, sky: storm).doused,
+      isTrue,
+    );
     expect(
-        nextTickFor(burning, StatusEffectType.burn, sky: storm).turnsLeft, 1);
+      nextTickFor(burning, StatusEffectType.burn, sky: storm).turnsLeft,
+      1,
+    );
     expect(
-        nextTickFor(burning, StatusEffectType.burn,
-                sky: WeatherEffects.of(WeatherKind.rain))
-            .turnsLeft,
-        2);
-    expect(stormDouse(burning, WeatherEffects.of(WeatherKind.rain)),
-        same(burning));
+      nextTickFor(
+        burning,
+        StatusEffectType.burn,
+        sky: WeatherEffects.of(WeatherKind.rain),
+      ).turnsLeft,
+      2,
+    );
+    expect(
+      stormDouse(burning, WeatherEffects.of(WeatherKind.rain)),
+      same(burning),
+    );
     const legend = [
       StatusEffect(
-          type: StatusEffectType.burn,
-          remainingTurns: 2,
-          magnitude: 4,
-          ignoresWeather: true)
+        type: StatusEffectType.burn,
+        remainingTurns: 2,
+        magnitude: 4,
+        ignoresWeather: true,
+      ),
     ];
     expect(stormDouse(legend, storm), same(legend));
     expect(nextTickFor(legend, StatusEffectType.burn, sky: storm).turnsLeft, 2);
@@ -208,37 +260,53 @@ void main() {
   test('a foe burns the hero as the hero burns a foe (the same rule)', () {
     burnOverride = true;
     // A foe's Fireball: strike base 10 + 1, 5 % a turn, 2 turns.
-    final burnt = burnAfterFoeBlow(const [],
-        skillId: 'fireball',
-        element: 'Fire',
-        skill: skill('fireball'),
-        foeDamage: 30,
-        dealt: 20);
+    final burnt = burnAfterFoeBlow(
+      const [],
+      skillId: 'fireball',
+      element: 'Fire',
+      skill: skill('fireball'),
+      foeDamage: 30,
+      dealt: 20,
+    );
     expect([burnDamageFor(burnt), burnTurnsLeft(burnt)], [2, 2]);
     // A plain blow never burns; a Water blow puts the burn out.
     expect(
-        burnAfterFoeBlow(const [],
-            skillId: '', element: 'Fire', foeDamage: 30, dealt: 20),
-        isEmpty);
+      burnAfterFoeBlow(
+        const [],
+        skillId: '',
+        element: 'Fire',
+        foeDamage: 30,
+        dealt: 20,
+      ),
+      isEmpty,
+    );
     expect(
-        burnDamageFor(burnAfterFoeBlow(burnt,
-            skillId: 'cleric_tidal_wash',
-            element: 'Water',
-            foeDamage: 30,
-            dealt: 5)),
-        0);
+      burnDamageFor(
+        burnAfterFoeBlow(
+          burnt,
+          skillId: 'cleric_tidal_wash',
+          element: 'Water',
+          foeDamage: 30,
+          dealt: 5,
+        ),
+      ),
+      0,
+    );
     // A fighter who plays a Water or Ice skill puts out their own burn.
     expect(burnDamageFor(selfDouse(burnt, 'Ice')), 0);
     expect(selfDouse(burnt, 'Earth'), same(burnt));
     // The sweep can turn the foes' side off alone.
     burnFoesOverride = false;
     expect(
-        burnAfterFoeBlow(const [],
-            skillId: 'fireball',
-            element: 'Fire',
-            skill: skill('fireball'),
-            foeDamage: 30,
-            dealt: 20),
-        isEmpty);
+      burnAfterFoeBlow(
+        const [],
+        skillId: 'fireball',
+        element: 'Fire',
+        skill: skill('fireball'),
+        foeDamage: 30,
+        dealt: 20,
+      ),
+      isEmpty,
+    );
   });
 }

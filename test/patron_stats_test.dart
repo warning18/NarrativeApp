@@ -53,13 +53,15 @@ void main() {
   test('what a level gives', () {
     // A gift every other level (patronGiftEvery), none between.
     expect(patronGiftEvery, 2);
-    expect(
-        patronLevelGains(at({'mire': 15}), level: 2).stats, {'dexterity': 1});
+    expect(patronLevelGains(at({'mire': 15}), level: 2).stats, {
+      'dexterity': 1,
+    });
     expect(patronLevelGains(at({'mire': 15}), level: 3).stats, isEmpty);
     expect(patronLevelGains(at({'mire': 15}), level: 3).maxHealth, 0);
     // Trusted: the first stat and the second in turn, gift by gift.
-    expect(
-        patronLevelGains(at({'mire': 30}), level: 2).stats, {'dexterity': 1});
+    expect(patronLevelGains(at({'mire': 30}), level: 2).stats, {
+      'dexterity': 1,
+    });
     expect(patronLevelGains(at({'mire': 30}), level: 4).stats, {'luck': 1});
     final sworn = patronLevelGains(at({'vigil': 70}), level: 4);
     expect(sworn.stats, {'perception': 1});
@@ -67,25 +69,31 @@ void main() {
     expect(patronLevelGains(PoliticsState.empty, level: 2).stats, isEmpty);
     // The Open Hand: +1 to the strongest.
     expect(
-        patronLevelGains(PoliticsState.empty,
-                level: 2, stats: {'strength': 4, 'wisdom': 9}, openHand: true)
-            .stats,
-        {'wisdom': 1});
+      patronLevelGains(
+        PoliticsState.empty,
+        level: 2,
+        stats: {'strength': 4, 'wisdom': 9},
+        openHand: true,
+      ).stats,
+      {'wisdom': 1},
+    );
   });
 
-  test(
-      'four levels reached Trusted with the Dominion: two gifts, +1 Charisma, '
+  test('four levels reached Trusted with the Dominion: two gifts, +1 Charisma, '
       '+1 Strength', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = PlayerSessionNotifier();
     await Future<void>.delayed(const Duration(milliseconds: 200));
     final start = baseSession();
     await notifier.loadSession(
-        start.copyWith(level: 1, currentXP: 0, politics: at({'dominion': 40})));
+      start.copyWith(level: 1, currentXP: 0, politics: at({'dominion': 40})),
+    );
     final before = notifier.state;
     // Level 1 to 5: the gifts of levels 2 and 4.
     final leveled = await notifier.applyCombatResult(
-        hpAfter: before.currentHealth, xpGain: 1000);
+      hpAfter: before.currentHealth,
+      xpGain: 1000,
+    );
     expect(leveled, isTrue);
     final after = notifier.state;
     expect(after.strength, before.strength + 1);
@@ -104,28 +112,32 @@ void main() {
   test('in the simulator, by patron', () {
     final runs = int.tryParse(Platform.environment['PATRON_RUNS'] ?? '');
     if (runs == null) return;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
     Map<String, ({int runs, int won, int fights, int level})> byPatron(
-        bool on) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: _table('game_config'),
-          plan: [
-            for (var i = 0; i < runs; i++)
-              (
-                strategy: SimStrategy.values[i % 4],
-                raceId: null,
-                professionId: null,
-              ),
-          ],
-          seed: 13,
-          clashOff: on ? const {} : const {'passives'});
+      bool on,
+    ) {
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: _table('game_config'),
+        plan: [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: SimStrategy.values[i % 4],
+              raceId: null,
+              professionId: null,
+            ),
+        ],
+        seed: 13,
+        clashOff: on ? const {} : const {'passives'},
+      );
       final out = <String, ({int runs, int won, int fights, int level})>{};
       for (final r in summaries) {
         for (final key in [r.patron.isEmpty ? '(none)' : r.patron, 'all']) {

@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 
@@ -29,22 +30,30 @@ void main() {
   final data = towerDataFromAssets();
   const v = towerPeacefulEvents;
 
-  TowerRun start(int seed,
-          {List<String> perks = const [], String friend = '', int heat = 0}) =>
-      towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: v,
-          perks: perks,
-          friend: friend,
-          heat: heat,
-          data: data,
-          rules: 1);
+  TowerRun start(
+    int seed, {
+    List<String> perks = const [],
+    String friend = '',
+    int heat = 0,
+  }) => towerStart(
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    events: v,
+    perks: perks,
+    friend: friend,
+    heat: heat,
+    data: data,
+    rules: 1,
+  );
 
   /// [seed]'s run climbing [floor], at full health.
-  TowerRun at(int seed, int floor,
-      {List<String> perks = const [], int heat = 0}) {
+  TowerRun at(
+    int seed,
+    int floor, {
+    List<String> perks = const [],
+    int heat = 0,
+  }) {
     final run = start(seed, perks: perks, heat: heat).copyWith(floor: floor);
     return run.copyWith(health: towerHeroOf(run, data).maxHealth);
   }
@@ -55,49 +64,44 @@ void main() {
   /// A floor of [kind] on [floor], for the coin table.
   TowerFloor floorOf(int floor, TowerFloorKind kind, {bool elite = false}) =>
       TowerFloor(
-          floor: floor,
-          kind: kind,
-          chapter: 1,
-          extra: 1,
-          enemyIds: const [],
-          elite: elite);
+        floor: floor,
+        kind: kind,
+        chapter: 1,
+        extra: 1,
+        enemyIds: const [],
+        elite: elite,
+      );
 
   group('earning', () {
     test('the fixed table: per band, the Elite\'s bonus, none at the top', () {
       const f = TowerFloorKind.fight;
-      expect([
-        for (final n in [1, 9, 11, 19, 21, 29]) towerCoinsFor(floorOf(n, f))
-      ], [
-        1,
-        1,
-        2,
-        2,
-        3,
-        3
-      ]);
-      expect([
-        for (final n in [3, 13, 23]) towerCoinsFor(floorOf(n, f, elite: true))
-      ], [
-        2,
-        4,
-        6
-      ]);
-      expect([
-        for (final n in [5, 15, 25])
-          towerCoinsFor(floorOf(n, TowerFloorKind.warden))
-      ], [
-        3,
-        6,
-        9
-      ]);
-      expect([
-        for (final n in [10, 20, 30])
-          towerCoinsFor(floorOf(n, TowerFloorKind.boss))
-      ], [
-        5,
-        10,
-        0
-      ]);
+      expect(
+        [
+          for (final n in [1, 9, 11, 19, 21, 29]) towerCoinsFor(floorOf(n, f)),
+        ],
+        [1, 1, 2, 2, 3, 3],
+      );
+      expect(
+        [
+          for (final n in [3, 13, 23])
+            towerCoinsFor(floorOf(n, f, elite: true)),
+        ],
+        [2, 4, 6],
+      );
+      expect(
+        [
+          for (final n in [5, 15, 25])
+            towerCoinsFor(floorOf(n, TowerFloorKind.warden)),
+        ],
+        [3, 6, 9],
+      );
+      expect(
+        [
+          for (final n in [10, 20, 30])
+            towerCoinsFor(floorOf(n, TowerFloorKind.boss)),
+        ],
+        [5, 10, 0],
+      );
     });
 
     test('a floor won pays its coins; met again, or the top, none', () {
@@ -129,32 +133,39 @@ void main() {
 
   group('spending', () {
     /// [seed]'s floor-5 boon table, with [coins] in hand.
-    TowerRun boonTable(int seed,
-            {int coins = 30, List<String> perks = const []}) =>
-        win(at(seed, 5, perks: perks)).copyWith(coins: coins);
+    TowerRun boonTable(
+      int seed, {
+      int coins = 30,
+      List<String> perks = const [],
+    }) => win(at(seed, 5, perks: perks)).copyWith(coins: coins);
 
-    test('the reroll draws: 15 a floor, then the last repeats (a known limit)',
-        () {
-      for (final floor in [1, 7, 30]) {
-        final draws = [
-          for (var n = 0; n < towerRerollDrawsPerFloor; n++)
-            towerRerollDrawOf(floor, n),
-        ];
-        // Distinct, inside the floor's 16 indices, clear of the stall's
-        // boon (the 16th) and of the next floor's.
-        expect(draws.toSet(), hasLength(towerRerollDrawsPerFloor));
-        expect(
-            draws.every((d) => d >= floor * 16 && d < floor * 16 + 15), isTrue);
-        // From the 15th reroll on, the same draw (documented on
-        // towerRerollDrawsPerFloor); the price then is already 31 coins.
-        for (var n = towerRerollDrawsPerFloor; n < 40; n++) {
-          expect(towerRerollDrawOf(floor, n), draws.last);
+    test(
+      'the reroll draws: 15 a floor, then the last repeats (a known limit)',
+      () {
+        for (final floor in [1, 7, 30]) {
+          final draws = [
+            for (var n = 0; n < towerRerollDrawsPerFloor; n++)
+              towerRerollDrawOf(floor, n),
+          ];
+          // Distinct, inside the floor's 16 indices, clear of the stall's
+          // boon (the 16th) and of the next floor's.
+          expect(draws.toSet(), hasLength(towerRerollDrawsPerFloor));
+          expect(
+            draws.every((d) => d >= floor * 16 && d < floor * 16 + 15),
+            isTrue,
+          );
+          // From the 15th reroll on, the same draw (documented on
+          // towerRerollDrawsPerFloor); the price then is already 31 coins.
+          for (var n = towerRerollDrawsPerFloor; n < 40; n++) {
+            expect(towerRerollDrawOf(floor, n), draws.last);
+          }
         }
-      }
-      expect(
+        expect(
           towerRerollPrice + towerRerollStep * (towerRerollDrawsPerFloor - 1),
-          31);
-    });
+          31,
+        );
+      },
+    );
 
     test('reroll: 3, then 5, 7 on the same table; a new draw; never short', () {
       final table = boonTable(3);
@@ -191,8 +202,9 @@ void main() {
       final withOath = gifts.copyWith(offer: [oath, ...gifts.offer]);
       final rerolled = towerReroll(withOath, data);
       expect(rerolled.offer.first, oath);
-      expect(rerolled.offer.where((c) => c.kind == TowerRewardKind.clanOath),
-          [oath]);
+      expect(rerolled.offer.where((c) => c.kind == TowerRewardKind.clanOath), [
+        oath,
+      ]);
       expect(rerolled.offer.skip(1).every((c) => c.clan.isNotEmpty), isTrue);
     });
 
@@ -207,18 +219,23 @@ void main() {
       // One a table.
       expect(towerCanBanish(banished, 0), isFalse);
       // Never offered again: the offer's taken ids hold it.
-      expect(towerHeroView(banished, towerHeroOf(banished, data)).takenIds,
-          contains(id));
+      expect(
+        towerHeroView(banished, towerHeroOf(banished, data)).takenIds,
+        contains(id),
+      );
       // Five a run.
-      final five =
-          table.copyWith(banished: {1: 'a', 2: 'b', 3: 'c', 4: 'd', 6: 'e'});
+      final five = table.copyWith(
+        banished: {1: 'a', 2: 'b', 3: 'c', 4: 'd', 6: 'e'},
+      );
       expect(towerCanBanish(five, 0), isFalse);
       // Short of coins, an oath, a rank-up: nothing.
       expect(towerCanBanish(table.copyWith(coins: 3), 0), isFalse);
-      final odd = table.copyWith(offer: [
-        const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
-        TowerReward(TowerRewardKind.rankUp, id: table.offer.first.id),
-      ]);
+      final odd = table.copyWith(
+        offer: [
+          const TowerReward(TowerRewardKind.clanOath, id: 'mire'),
+          TowerReward(TowerRewardKind.rankUp, id: table.offer.first.id),
+        ],
+      );
       expect(towerCanBanish(odd, 0), isFalse);
       expect(towerCanBanish(odd, 1), isFalse);
       expect(identical(towerBanish(odd, 0), odd), isTrue);
@@ -241,13 +258,16 @@ void main() {
       expect(boon.stallOffer.length, 3);
       // A boon floor's three: a skill (or its rank-up), a die, a spell.
       expect(
-          boon.stallOffer.map((c) => c.kind),
-          everyElement(isIn(const {
+        boon.stallOffer.map((c) => c.kind),
+        everyElement(
+          isIn(const {
             TowerRewardKind.skill,
             TowerRewardKind.rankUp,
             TowerRewardKind.die,
-            TowerRewardKind.spell
-          })));
+            TowerRewardKind.spell,
+          }),
+        ),
+      );
       expect(boon.bought[10], ['salve', towerStallBoonId]);
       // Once a stall.
       expect(identical(towerBuy(boon, data, towerStallBoonId), boon), isTrue);
@@ -265,9 +285,10 @@ void main() {
           expect([for (final s in hero.knownSpells) s.id], contains(card.id));
         default:
           expect(
-              hero.unlockedSkillIds.contains(card.id) ||
-                  hero.skillTiers.isNotEmpty,
-              isTrue);
+            hero.unlockedSkillIds.contains(card.id) ||
+                hero.skillTiers.isNotEmpty,
+            isTrue,
+          );
       }
       // Never offered again.
       expect(towerHeroView(taken, hero).takenIds, contains(card.id));
@@ -291,7 +312,9 @@ void main() {
 
   group('perks', () {
     final full = TowerProgress(
-        marks: 1000, unlocked: {for (final u in towerUnlocks) u.id});
+      marks: 1000,
+      unlocked: {for (final u in towerUnlocks) u.id},
+    );
 
     test('bought with marks once the tree is full, one worn', () {
       expect(towerPerks.map((p) => p.id), [
@@ -302,10 +325,12 @@ void main() {
         'second_wind',
         'keen_eye',
         'free_hand',
-        'fourth_card'
+        'fourth_card',
       ]);
-      expect([for (final p in towerPerks) p.cost],
-          [40, 40, 45, 50, 50, 55, 55, 70]);
+      expect(
+        [for (final p in towerPerks) p.cost],
+        [40, 40, 45, 50, 50, 55, 55, 70],
+      );
       expect(towerPerks.fold<int>(0, (n, p) => n + p.cost), 405);
       expect(towerPerkSlots, 1);
       // The tree not full: not for sale.
@@ -325,23 +350,26 @@ void main() {
       expect(three.worn, ['purse']);
       expect(three.wornPerks, ['purse']);
       // One at most, owned ones only.
-      expect(three.wear(['fourth_card', 'purse', 'keen_eye']).worn,
-          ['fourth_card']);
+      expect(three.wear(['fourth_card', 'purse', 'keen_eye']).worn, [
+        'fourth_card',
+      ]);
       expect(three.wear(['free_hand', 'purse']).worn, ['purse']);
       expect(three.wear(['free_hand']).worn, isEmpty);
       // Toggled: in place of the one worn, or off.
       expect(three.toggleWorn('fourth_card').worn, ['fourth_card']);
       expect(three.toggleWorn('purse').worn, isEmpty);
-      expect(
-          three.toggleWorn('purse').toggleWorn('keen_eye').worn, ['keen_eye']);
+      expect(three.toggleWorn('purse').toggleWorn('keen_eye').worn, [
+        'keen_eye',
+      ]);
       expect(three.toggleWorn('free_hand').worn, ['purse']);
       // Short of marks, an unknown id: nothing.
       expect(full.copyWith(marks: 39).canBuyPerk('purse'), isFalse);
       expect(full.copyWith(marks: 40).canBuyPerk('purse'), isTrue);
       expect(full.canBuyPerk('whetstone'), isFalse);
       // A run wears one at most: the first known.
-      expect(
-          start(1, perks: ['purse', 'keen_eye', 'free_hand']).perks, ['purse']);
+      expect(start(1, perks: ['purse', 'keen_eye', 'free_hand']).perks, [
+        'purse',
+      ]);
       expect(start(1, perks: ['nope', 'keen_eye']).perks, ['keen_eye']);
       expect(start(1, perks: ['purse', 'nope']).perks, ['purse']);
     });
@@ -357,9 +385,11 @@ void main() {
       final deep = start(1, perks: [towerPerkDeepPockets]);
       expect(towerBagCapOf(plain), 5);
       expect(towerBagCapOf(deep), 6);
-      final landing =
-          towerPick(win(at(3, 10, perks: [towerPerkDeepPockets])), data, null)
-              .copyWith(coins: 20, potions: 5);
+      final landing = towerPick(
+        win(at(3, 10, perks: [towerPerkDeepPockets])),
+        data,
+        null,
+      ).copyWith(coins: 20, potions: 5);
       expect(towerBuy(landing, data, 'potions').potions, 6);
     });
 
@@ -370,8 +400,12 @@ void main() {
         final plain = at(seed, 12);
         final early = at(seed, 12, perks: [towerPerkEarlyWord]);
         final hero = towerHeroOf(plain, data);
-        bool hasOath(TowerRun run) => towerRunOfferFor(run, data, 12, hero)
-            .any((c) => c.kind == TowerRewardKind.clanOath);
+        bool hasOath(TowerRun run) => towerRunOfferFor(
+          run,
+          data,
+          12,
+          hero,
+        ).any((c) => c.kind == TowerRewardKind.clanOath);
         expect(hasOath(plain), isFalse, reason: 'seed $seed');
         expect(hasOath(early), isTrue, reason: 'seed $seed');
       }
@@ -383,8 +417,11 @@ void main() {
       final standing = towerStandingOf(run, data);
       final ripple = towerClanRipple('mire', data.clans);
       for (final clan in run.clanPool) {
-        expect(standing[clan], (ripple[clan] ?? 0).clamp(0, towerOathStep),
-            reason: clan);
+        expect(
+          standing[clan],
+          (ripple[clan] ?? 0).clamp(0, towerOathStep),
+          reason: clan,
+        );
       }
       expect(standing['mire'], towerGiftStanding);
       // Not in the pool: the one the seed points to. Not worn: none.
@@ -392,8 +429,10 @@ void main() {
       expect(drawn.clanPool, contains(drawn.friend));
       expect(start(1, friend: 'mire').friend, '');
       // Saved.
-      expect(TowerRun.fromJson(jsonDecode(jsonEncode(run.toJson()))).friend,
-          'mire');
+      expect(
+        TowerRun.fromJson(jsonDecode(jsonEncode(run.toJson()))).friend,
+        'mire',
+      );
     });
 
     test('Second wind: health back after a warden or a boss', () {
@@ -401,24 +440,42 @@ void main() {
         final plain = at(3, floor);
         final wind = at(3, floor, perks: [towerPerkSecondWind]);
         final hurt = plain.health ~/ 3;
-        final a = towerAfterFight(plain.copyWith(health: hurt), data,
-            won: true, healthLeft: hurt);
-        final b = towerAfterFight(wind.copyWith(health: hurt), data,
-            won: true, healthLeft: hurt);
+        final a = towerAfterFight(
+          plain.copyWith(health: hurt),
+          data,
+          won: true,
+          healthLeft: hurt,
+        );
+        final b = towerAfterFight(
+          wind.copyWith(health: hurt),
+          data,
+          won: true,
+          healthLeft: hurt,
+        );
         final max = towerHeroOf(a, data).maxHealth;
-        expect(b.health - a.health, (max * towerSecondWindShare).round(),
-            reason: 'floor $floor');
+        expect(
+          b.health - a.health,
+          (max * towerSecondWindShare).round(),
+          reason: 'floor $floor',
+        );
       }
       // An ordinary floor: nothing more.
       final plain = at(3, 7), wind = at(3, 7, perks: [towerPerkSecondWind]);
       final hurt = plain.health ~/ 3;
       expect(
-          towerAfterFight(wind.copyWith(health: hurt), data,
-                  won: true, healthLeft: hurt)
-              .health,
-          towerAfterFight(plain.copyWith(health: hurt), data,
-                  won: true, healthLeft: hurt)
-              .health);
+        towerAfterFight(
+          wind.copyWith(health: hurt),
+          data,
+          won: true,
+          healthLeft: hurt,
+        ).health,
+        towerAfterFight(
+          plain.copyWith(health: hurt),
+          data,
+          won: true,
+          healthLeft: hurt,
+        ).health,
+      );
     });
 
     test('Keen eye: the first boon\'s skill a rarity up, no other table', () {
@@ -434,20 +491,25 @@ void main() {
         final a = plain.offer.where((c) => c.kind == TowerRewardKind.skill);
         final b = keen.offer.where((c) => c.kind == TowerRewardKind.skill);
         if (a.isEmpty || b.isEmpty) continue;
-        expect(step(b.first), greaterThanOrEqualTo(step(a.first)),
-            reason: 'seed $seed');
+        expect(
+          step(b.first),
+          greaterThanOrEqualTo(step(a.first)),
+          reason: 'seed $seed',
+        );
         plainSum += step(a.first);
         keenSum += step(b.first);
         // The second boon table: as without.
-        expect(win(at(seed, 10, perks: [towerPerkKeenEye])).offer,
-            win(at(seed, 10)).offer);
+        expect(
+          win(at(seed, 10, perks: [towerPerkKeenEye])).offer,
+          win(at(seed, 10)).offer,
+        );
       }
       expect(keenSum, greaterThan(plainSum));
     });
 
     test('Free hand: the climb\'s first reroll costs nothing', () {
-      final table =
-          win(at(3, 5, perks: [towerPerkFreeHand])).copyWith(coins: 0);
+      final table = win(at(3, 5, perks: [towerPerkFreeHand]))
+          .copyWith(coins: 0);
       expect(towerRerollPriceOf(table), 0);
       final free = towerReroll(table, data);
       expect(free.rerolls, {5: 1});
@@ -461,10 +523,16 @@ void main() {
         for (final floor in [5, 10, 15]) {
           final plain = win(at(seed, floor));
           final four = win(at(seed, floor, perks: [towerPerkFourthCard]));
-          expect(four.offer.take(plain.offer.length), plain.offer,
-              reason: 'seed $seed f$floor');
-          expect(four.offer.length, plain.offer.length + (floor < 15 ? 1 : 0),
-              reason: 'seed $seed f$floor');
+          expect(
+            four.offer.take(plain.offer.length),
+            plain.offer,
+            reason: 'seed $seed f$floor',
+          );
+          expect(
+            four.offer.length,
+            plain.offer.length + (floor < 15 ? 1 : 0),
+            reason: 'seed $seed f$floor',
+          );
         }
       }
     });
@@ -472,21 +540,27 @@ void main() {
 
   group('bonuses and looks', () {
     TowerRun won(int heat) => TowerRun(
-        seed: 1,
-        raceId: 'human',
-        professionId: 'warrior',
-        health: 1,
-        status: TowerStatus.won,
-        heat: heat);
+      seed: 1,
+      raceId: 'human',
+      professionId: 'warrior',
+      health: 1,
+      status: TowerStatus.won,
+      heat: heat,
+    );
 
     test('a first win of all taken at Embers: its +30 and the Heat\'s +20', () {
       const fresh = TowerProgress();
-      expect(fresh.firstWinBonusOf(won(1)),
-          towerFirstWinMarks + towerFirstHeatWinMarks);
+      expect(
+        fresh.firstWinBonusOf(won(1)),
+        towerFirstWinMarks + towerFirstHeatWinMarks,
+      );
       final after = fresh.afterRun(won(1));
       expect(after.firstWinBonusOf(won(1)), 0, reason: 'once');
-      expect(after.firstWinBonusOf(won(0)), 0,
-          reason: 'the first win is paid already');
+      expect(
+        after.firstWinBonusOf(won(0)),
+        0,
+        reason: 'the first win is paid already',
+      );
       expect(after.firstWinBonusOf(won(2)), towerFirstHeatWinMarks);
     });
 
@@ -501,12 +575,13 @@ void main() {
       expect(heat1.afterRun(won(1)).marks - heat1.marks, won(1).marks);
       // A climb lost: no bonus.
       const dead = TowerRun(
-          seed: 1,
-          raceId: 'human',
-          professionId: 'warrior',
-          health: 0,
-          status: TowerStatus.dead,
-          floor: 30);
+        seed: 1,
+        raceId: 'human',
+        professionId: 'warrior',
+        health: 0,
+        status: TowerStatus.dead,
+        floor: 30,
+      );
       expect(fresh.firstWinBonusOf(dead), 0);
       // A save from before with a win: the plain climb's bonus is not
       // paid again.
@@ -516,10 +591,17 @@ void main() {
     });
 
     test('trims: 10 marks once the tree is full; Ash\'s earned', () {
-      expect(towerTrims.map((t) => t.id),
-          ['moth', 'stitch', 'brass', 'bone', 'lamp']);
+      expect(towerTrims.map((t) => t.id), [
+        'moth',
+        'stitch',
+        'brass',
+        'bone',
+        'lamp',
+      ]);
       final full = TowerProgress(
-          marks: 25, unlocked: {for (final u in towerUnlocks) u.id});
+        marks: 25,
+        unlocked: {for (final u in towerUnlocks) u.id},
+      );
       expect(const TowerProgress(marks: 25).canBuyTrim('moth'), isFalse);
       final moth = full.buyTrim('moth');
       expect(moth.marks, 15);
@@ -542,15 +624,15 @@ void main() {
 
   group('the save', () {
     test('a run\'s coins and perks round-trip; an old run has none', () {
-      final run =
-          win(at(3, 5, perks: [towerPerkOldFriend, towerPerkPurse])).copyWith(
-        coins: 12,
-        coinsEarned: 30,
-        rerolls: {5: 2},
-        banished: {3: 'x'},
-        stallBoons: {10: const TowerReward(TowerRewardKind.spell, id: 'y')},
-        stallOffer: const [TowerReward(TowerRewardKind.die, id: 'z')],
-      );
+      final run = win(at(3, 5, perks: [towerPerkOldFriend, towerPerkPurse]))
+          .copyWith(
+            coins: 12,
+            coinsEarned: 30,
+            rerolls: {5: 2},
+            banished: {3: 'x'},
+            stallBoons: {10: const TowerReward(TowerRewardKind.spell, id: 'y')},
+            stallOffer: const [TowerReward(TowerRewardKind.die, id: 'z')],
+          );
       final json = jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>;
       final loaded = TowerRun.fromJson(json);
       expect(loaded.coins, 12);
@@ -564,16 +646,18 @@ void main() {
       expect(jsonEncode(loaded.toJson()), jsonEncode(json));
       // A run saved before coins: none of it.
       final old = Map<String, dynamic>.of(json)
-        ..removeWhere((k, _) => const {
-              'coins',
-              'coinsEarned',
-              'rerolls',
-              'banished',
-              'perks',
-              'friend',
-              'stallBoons',
-              'stallOffer'
-            }.contains(k));
+        ..removeWhere(
+          (k, _) => const {
+            'coins',
+            'coinsEarned',
+            'rerolls',
+            'banished',
+            'perks',
+            'friend',
+            'stallBoons',
+            'stallOffer',
+          }.contains(k),
+        );
       final before = TowerRun.fromJson(old);
       expect(before.coins, 0);
       expect(before.perks, isEmpty);
@@ -581,43 +665,49 @@ void main() {
       expect(before.banished, isEmpty);
       expect(before.stallBoons, isEmpty);
       // A plain run writes none of the new keys.
-      expect(start(1).toJson().keys,
-          isNot(anyOf(contains('coins'), contains('perks'))));
+      expect(
+        start(1).toJson().keys,
+        isNot(anyOf(contains('coins'), contains('perks'))),
+      );
     });
 
-    test('the record\'s perks and trims round-trip; an old record has none',
-        () {
-      final progress = TowerProgress(
-              marks: 500, unlocked: {for (final u in towerUnlocks) u.id})
-          .buyPerk('purse')
-          .buyPerk('fourth_card')
-          .buyTrim('bone');
-      final loaded =
-          TowerProgress.fromJson(jsonDecode(jsonEncode(progress.toJson())));
-      expect(loaded.perks, {'purse', 'fourth_card'});
-      expect(loaded.worn, ['purse']);
-      expect(loaded.trims, {'bone'});
-      expect(loaded.trim, 'bone');
-      expect(loaded.marks, progress.marks);
-      // A save from the two-slot build wearing two: the first only.
-      final two = TowerProgress.fromJson({
-        'marks': 0,
-        'unlocked': [for (final u in towerUnlocks) u.id],
-        'perks': ['keen_eye', 'second_wind'],
-        'worn': ['keen_eye', 'second_wind'],
-      });
-      expect(two.perks, {'keen_eye', 'second_wind'});
-      expect(two.worn, ['keen_eye']);
-      expect(two.wornPerks, ['keen_eye']);
-      expect(two.toJson()['worn'], ['keen_eye']);
-      expect(two.toggleWorn('second_wind').worn, ['second_wind']);
-      final old = TowerProgress.fromJson({'marks': 12, 'wins': 0});
-      expect(old.perks, isEmpty);
-      expect(old.worn, isEmpty);
-      expect(old.trims, isEmpty);
-      expect(old.trim, isNull);
-      expect(const TowerProgress().toJson().keys,
-          isNot(anyOf(contains('perks'), contains('worn'), contains('trims'))));
-    });
+    test(
+      'the record\'s perks and trims round-trip; an old record has none',
+      () {
+        final progress = TowerProgress(
+          marks: 500,
+          unlocked: {for (final u in towerUnlocks) u.id},
+        ).buyPerk('purse').buyPerk('fourth_card').buyTrim('bone');
+        final loaded = TowerProgress.fromJson(
+          jsonDecode(jsonEncode(progress.toJson())),
+        );
+        expect(loaded.perks, {'purse', 'fourth_card'});
+        expect(loaded.worn, ['purse']);
+        expect(loaded.trims, {'bone'});
+        expect(loaded.trim, 'bone');
+        expect(loaded.marks, progress.marks);
+        // A save from the two-slot build wearing two: the first only.
+        final two = TowerProgress.fromJson({
+          'marks': 0,
+          'unlocked': [for (final u in towerUnlocks) u.id],
+          'perks': ['keen_eye', 'second_wind'],
+          'worn': ['keen_eye', 'second_wind'],
+        });
+        expect(two.perks, {'keen_eye', 'second_wind'});
+        expect(two.worn, ['keen_eye']);
+        expect(two.wornPerks, ['keen_eye']);
+        expect(two.toJson()['worn'], ['keen_eye']);
+        expect(two.toggleWorn('second_wind').worn, ['second_wind']);
+        final old = TowerProgress.fromJson({'marks': 12, 'wins': 0});
+        expect(old.perks, isEmpty);
+        expect(old.worn, isEmpty);
+        expect(old.trims, isEmpty);
+        expect(old.trim, isNull);
+        expect(
+          const TowerProgress().toJson().keys,
+          isNot(anyOf(contains('perks'), contains('worn'), contains('trims'))),
+        );
+      },
+    );
   });
 }

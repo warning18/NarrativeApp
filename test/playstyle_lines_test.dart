@@ -27,8 +27,11 @@ void main() {
         expect(en.length, lessThanOrEqualTo(60), reason: '${entry.key}: $en');
         expect(fr.length, lessThanOrEqualTo(60), reason: '${entry.key}: $fr');
         // French: a no-break space before a colon or semicolon.
-        expect(RegExp('[^ ][:;!?]').hasMatch(fr), isFalse,
-            reason: '${entry.key}: $fr');
+        expect(
+          RegExp('[^ ][:;!?]').hasMatch(fr),
+          isFalse,
+          reason: '${entry.key}: $fr',
+        );
       }
     });
   }
@@ -55,9 +58,11 @@ void main() {
     expect(bonus(professions, 'rogue', 'Luck'), greaterThan(0));
     expect(bonus(professions, 'cleric', 'MaxHealth'), greaterThan(0));
     for (final heavier in ['warrior', 'rogue', 'cleric']) {
-      expect(bonus(professions, 'ranger', 'MaxHealth'),
-          lessThan(bonus(professions, heavier, 'MaxHealth')),
-          reason: heavier);
+      expect(
+        bonus(professions, 'ranger', 'MaxHealth'),
+        lessThan(bonus(professions, heavier, 'MaxHealth')),
+        reason: heavier,
+      );
     }
     expect((professions['mage'] as Map)['startingSpellIds'], isNotEmpty);
   });

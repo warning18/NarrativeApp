@@ -10,15 +10,18 @@ import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('a warrior sees its Fury, and a foe its execute line',
-      (tester) async {
+  testWidgets('a warrior sees its Fury, and a foe its execute line', (
+    tester,
+  ) async {
     await enterFight(tester, 'warrior');
     // Its Fury is an icon on the hero's card (the redesigned slots), at 0;
     // the foe's health bar carries the execute line.
     expect(
-        find.byWidgetPredicate(
-            (w) => '${w.key}'.startsWith("[<'fight_effect_fury_")),
-        findsOneWidget);
+      find.byWidgetPredicate(
+        (w) => '${w.key}'.startsWith("[<'fight_effect_fury_"),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('execute_tick')), findsOneWidget);
     // Round 1: no Tide mark yet, nor its warning.
     expect(find.byKey(const Key('fight_tide_mark')), findsNothing);
@@ -29,9 +32,11 @@ void main() {
     await pumpFor(tester, 40);
     await settle(tester);
     expect(
-        find.byWidgetPredicate(
-            (w) => '${w.key}'.startsWith("[<'fight_effect_fury_")),
-        findsOneWidget);
+      find.byWidgetPredicate(
+        (w) => '${w.key}'.startsWith("[<'fight_effect_fury_"),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

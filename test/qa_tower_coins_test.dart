@@ -47,22 +47,24 @@ void main() {
 
   TowerRun start(int seed, {String clan = '', List<String> perks = const []}) =>
       towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          clanId: clan,
-          perks: perks,
-          events: towerEventsLive,
-          data: data,
-          rules: 2);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        clanId: clan,
+        perks: perks,
+        events: towerEventsLive,
+        data: data,
+        rules: 2,
+      );
 
   /// [run] on [floor] at full health, the floor fought and won: its table.
   TowerRun table(TowerRun run, int floor) {
     final on = run.copyWith(
-        floor: floor,
-        status: TowerStatus.climbing,
-        offer: const [],
-        health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth);
+      floor: floor,
+      status: TowerStatus.climbing,
+      offer: const [],
+      health: towerHeroOf(run.copyWith(floor: floor), data).maxHealth,
+    );
     return towerAfterFight(on, data, won: true, healthLeft: on.health);
   }
 
@@ -71,12 +73,15 @@ void main() {
   /// (lib/data/tower/tower_levelup_loot.dart, towerDealTable).
   TowerRun pass(TowerRun run) => towerPick(run, data, null);
 
-  test(
-      'a floor pays 1, 2 or 3 by band, an Elite as much again, a warden '
+  test('a floor pays 1, 2 or 3 by band, an Elite as much again, a warden '
       '3 / 6 / 9, a boss 5 / 10, the top nothing', () {
     for (var seed = 1; seed <= 60; seed++) {
-      final floors =
-          towerFloorsFor(seed, data.enemies, events: towerEventsLive, heat: 0);
+      final floors = towerFloorsFor(
+        seed,
+        data.enemies,
+        events: towerEventsLive,
+        heat: 0,
+      );
       for (final f in floors) {
         if (f.floor == towerTop) {
           expect(towerCoinsFor(f), 0, reason: 'the top pays coins');
@@ -89,8 +94,11 @@ void main() {
           _ => 1,
         };
         final elite = f.elite || f.elitePack ? 1 : 0;
-        expect(towerCoinsFor(f), band * (base + elite),
-            reason: 'seed $seed floor ${f.floor}');
+        expect(
+          towerCoinsFor(f),
+          band * (base + elite),
+          reason: 'seed $seed floor ${f.floor}',
+        );
       }
     }
     // The shape of the table, read straight off the changelog.
@@ -102,8 +110,7 @@ void main() {
     expect(towerCoinsFor(plain[24]), anyOf(9, 18)); // floor 25, a warden
   });
 
-  test(
-      'a reroll costs 3, then 5, 7, 9 on the same table, 3 on a new one; '
+  test('a reroll costs 3, then 5, 7, 9 on the same table, 3 on a new one; '
       'a banish 4, one a table, five a run; no marks change', () {
     var run = start(3);
     final paid = <int>[];
@@ -117,9 +124,13 @@ void main() {
       expect(run.table, TowerTableKind.loot, reason: 'floor $floor');
       expect(run.offer, isNotEmpty, reason: 'floor $floor loot');
       for (var i = 0; i < run.offer.length; i++) {
-        expect(towerCanBanish(run, i), isFalse,
-            reason: 'floor $floor: the loot card ${run.offer[i].kind.name} '
-                'can be banished');
+        expect(
+          towerCanBanish(run, i),
+          isFalse,
+          reason:
+              'floor $floor: the loot card ${run.offer[i].kind.name} '
+              'can be banished',
+        );
       }
       expect(towerRerollPriceOf(run), 3, reason: 'floor $floor loot');
       // Then its Level Up table (skills, dice, spells): the one the rerolls
@@ -141,8 +152,10 @@ void main() {
         // Paid for: the table is the Level Up's still, drawn again.
         expect(run.table, TowerTableKind.levelUp);
         expect(
-            [for (final c in run.offer) '${c.kind.name}:${c.id}'], isNot(shown),
-            reason: 'floor $floor: a reroll paid for the same cards');
+          [for (final c in run.offer) '${c.kind.name}:${c.id}'],
+          isNot(shown),
+          reason: 'floor $floor: a reroll paid for the same cards',
+        );
       }
       // A banish: 4, once a table, five in all.
       final index = [
@@ -150,9 +163,9 @@ void main() {
           if (const {
             TowerRewardKind.skill,
             TowerRewardKind.die,
-            TowerRewardKind.spell
+            TowerRewardKind.spell,
           }.contains(run.offer[i].kind))
-            i
+            i,
       ];
       final before = run.coins;
       if (index.isNotEmpty && banished < 5) {
@@ -161,30 +174,39 @@ void main() {
         expect(before - run.coins, 4, reason: 'floor $floor banish');
         expect(run.banishedIds, contains(id));
         banished++;
-        expect(run.offer.any((c) => c.id == id), isFalse,
-            reason: 'floor $floor: the banished card is still on the table');
+        expect(
+          run.offer.any((c) => c.id == id),
+          isFalse,
+          reason: 'floor $floor: the banished card is still on the table',
+        );
         // One a table: no card left on it can be banished.
         expect(
-            run.offer.any((c) => const {
-                  TowerRewardKind.skill,
-                  TowerRewardKind.die,
-                  TowerRewardKind.spell
-                }.contains(c.kind)),
-            isTrue,
-            reason: 'floor $floor: nothing left to try a second banish on');
+          run.offer.any(
+            (c) => const {
+              TowerRewardKind.skill,
+              TowerRewardKind.die,
+              TowerRewardKind.spell,
+            }.contains(c.kind),
+          ),
+          isTrue,
+          reason: 'floor $floor: nothing left to try a second banish on',
+        );
         for (var i = 0; i < run.offer.length; i++) {
           expect(towerCanBanish(run, i), isFalse, reason: 'a second banish');
         }
       } else if (index.isNotEmpty) {
-        expect(towerCanBanish(run, index.first), isFalse,
-            reason: 'a sixth banish on floor $floor');
+        expect(
+          towerCanBanish(run, index.first),
+          isFalse,
+          reason: 'a sixth banish on floor $floor',
+        );
       }
       expect(run.marks, marks, reason: 'a coin spent moved the marks');
     }
     expect(tables, 6);
     expect(banished, 5);
     expect(paid, [
-      for (var i = 0; i < 6; i++) ...[3, 5, 7, 9]
+      for (var i = 0; i < 6; i++) ...[3, 5, 7, 9],
     ]);
   });
 
@@ -241,29 +263,43 @@ void main() {
       expect(p.cost, inInclusiveRange(40, 70), reason: p.id);
     }
     expect(
-        [for (final p in towerPerks) p.cost], [40, 40, 45, 50, 50, 55, 55, 70]);
-    final partway =
-        TowerProgress(marks: 1000, unlocked: {towerUnlocks.first.id});
+      [for (final p in towerPerks) p.cost],
+      [40, 40, 45, 50, 50, 55, 55, 70],
+    );
+    final partway = TowerProgress(
+      marks: 1000,
+      unlocked: {towerUnlocks.first.id},
+    );
     for (final p in towerPerks) {
-      expect(partway.canBuyPerk(p.id), isFalse,
-          reason: '${p.id} sold before the tree is full');
+      expect(
+        partway.canBuyPerk(p.id),
+        isFalse,
+        reason: '${p.id} sold before the tree is full',
+      );
     }
     var progress = TowerProgress(
-        marks: 1000, unlocked: {for (final u in towerUnlocks) u.id});
+      marks: 1000,
+      unlocked: {for (final u in towerUnlocks) u.id},
+    );
     for (final p in towerPerks) {
       final before = progress.marks;
       progress = progress.buyPerk(p.id);
       expect(before - progress.marks, p.cost, reason: p.id);
-      expect(progress.wornPerks.length, lessThanOrEqualTo(1),
-          reason: 'two perks worn after buying ${p.id}');
+      expect(
+        progress.wornPerks.length,
+        lessThanOrEqualTo(1),
+        reason: 'two perks worn after buying ${p.id}',
+      );
     }
     expect(progress.perks, hasLength(8));
     // A new run wears one, whatever is asked.
-    expect(
-        start(1, perks: ['purse', 'keen_eye', 'free_hand']).perks, ['purse']);
+    expect(start(1, perks: ['purse', 'keen_eye', 'free_hand']).perks, [
+      'purse',
+    ]);
     // Worn through a save: still one.
     final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(progress.toJson())) as Map<String, dynamic>,
+    );
     expect(back.wornPerks.length, lessThanOrEqualTo(1));
   });
 
@@ -274,13 +310,16 @@ void main() {
     for (final rules in [2, towerRulesLive]) {
       for (final heat in [0, 3]) {
         for (var seed = 1; seed <= (rules == 2 ? 150 : 60); seed++) {
-          coinsOf.add(playTowerRun(
+          coinsOf.add(
+            playTowerRun(
               seed: seed,
               data: data,
               progress: towerAllUnlocked,
               events: towerEventsLive,
               heat: heat,
-              rules: rules));
+              rules: rules,
+            ),
+          );
         }
       }
     }
@@ -297,14 +336,16 @@ void main() {
         final base = const {5, 15, 25}.contains(f)
             ? 3
             : const {10, 20}.contains(f)
-                ? 5
-                : 1;
+            ? 5
+            : 1;
         add('floors', band * (base + 1));
       }
       // Fresher doors and Bargains (v2.10.151): a Cache door and a
       // Cup-Factor's coins.
-      add('cache doors',
-          run.doors.where((d) => d == 'cache').length * towerCacheCoins.last);
+      add(
+        'cache doors',
+        run.doors.where((d) => d == 'cache').length * towerCacheCoins.last,
+      );
       for (final f in run.bargainTaken) {
         if (run.bargainDeals[f]?.startsWith('broker') ?? false) {
           add('broker', towerBrokerCoins[towerBandOf(f)]);
@@ -312,8 +353,10 @@ void main() {
       }
       // The floor's extras (towerFloorCoinsOf): the Elite door's coins, and
       // with Hexborn a coin for a hexed floor (every floor, at most).
-      add('elite doors',
-          run.doors.where((d) => d == 'elite').length * towerDoorEliteCoins);
+      add(
+        'elite doors',
+        run.doors.where((d) => d == 'elite').length * towerDoorEliteCoins,
+      );
       if (towerHoldsRare(run, towerRareHexborn)) {
         add('hexborn', run.floorsCleared);
       }
@@ -344,43 +387,60 @@ void main() {
       }
       final ceiling = by.values.fold<int>(0, (a, b) => a + b);
       expect(run.coins, greaterThanOrEqualTo(0), reason: 'seed ${run.seed}');
-      expect(run.coinsEarned, inInclusiveRange(0, ceiling),
-          reason: 'seed ${run.seed} (rules ${run.rules}, Heat ${run.heat}): '
-              'more coins than its sources pay: $by');
-      expect(run.coins, lessThanOrEqualTo(run.coinsEarned),
-          reason: 'seed ${run.seed}: coins from nowhere');
+      expect(
+        run.coinsEarned,
+        inInclusiveRange(0, ceiling),
+        reason:
+            'seed ${run.seed} (rules ${run.rules}, Heat ${run.heat}): '
+            'more coins than its sources pay: $by',
+      );
+      expect(
+        run.coins,
+        lessThanOrEqualTo(run.coinsEarned),
+        reason: 'seed ${run.seed}: coins from nowhere',
+      );
       // What follows is held on the rules it was written for (the live
       // rules' marks and records have their own guards).
       if (run.rules != 2) continue;
       // The marks are the floors', the Heat's and the stores', never the coins'.
-      expect(run.marksEarned,
-          towerMarksOf(run.heightCleared, run.refused.length, heat: run.heat),
-          reason: 'seed ${run.seed}');
+      expect(
+        run.marksEarned,
+        towerMarksOf(run.heightCleared, run.refused.length, heat: run.heat),
+        reason: 'seed ${run.seed}',
+      );
       // The end: marks banked, no coin kept, the next run starts at none.
       final after = towerAllUnlocked.afterRun(run);
       // Banked: the run's marks and the first win's bonus, nothing of coins.
       expect(
-          after.marks,
-          towerAllUnlocked.marks +
-              run.marks +
-              towerFirstWinBonusOf(run, towerAllUnlocked.heatWon),
-          reason: 'seed ${run.seed}');
+        after.marks,
+        towerAllUnlocked.marks +
+            run.marks +
+            towerFirstWinBonusOf(run, towerAllUnlocked.heatWon),
+        reason: 'seed ${run.seed}',
+      );
       // The record keeps the climb's rule, never a coin: the coin sink's
       // flag (a rule since v2.10.201, tower_coin_sink.dart; a bool in the
       // last climb's replay) is the one place the word is written.
       expect(run.coinSink, isTrue, reason: 'seed ${run.seed}');
       final saved = jsonEncode(after.toJson());
-      expect('"coinSink"'.allMatches(saved), hasLength(1),
-          reason: 'seed ${run.seed}');
-      expect(saved.replaceFirst('"coinSink":true', ''), isNot(contains('coin')),
-          reason: 'seed ${run.seed}');
+      expect(
+        '"coinSink"'.allMatches(saved),
+        hasLength(1),
+        reason: 'seed ${run.seed}',
+      );
+      expect(
+        saved.replaceFirst('"coinSink":true', ''),
+        isNot(contains('coin')),
+        reason: 'seed ${run.seed}',
+      );
       final next = towerStart(
-          seed: run.seed + 1,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: towerEventsLive,
-          data: data,
-          rules: 2);
+        seed: run.seed + 1,
+        raceId: 'human',
+        professionId: 'warrior',
+        events: towerEventsLive,
+        data: data,
+        rules: 2,
+      );
       expect(next.coins, 0);
     }
     // The ceiling counts every source a climb can earn from, and the climbs
@@ -389,8 +449,11 @@ void main() {
     // (The bot takes no Cache door and refuses no table in these climbs:
     // those two are counted for a climb that does.)
     for (final source in ['floors', 'purses', 'broker', 'hoards']) {
-      expect(paidBy[source] ?? 0, greaterThan(0),
-          reason: 'no climb earned from the $source: $paidBy');
+      expect(
+        paidBy[source] ?? 0,
+        greaterThan(0),
+        reason: 'no climb earned from the $source: $paidBy',
+      );
     }
     // About 50 a climb with every unlock, 80 in a won one (the changelog),
     // on the rules those figures were written for.
@@ -405,16 +468,20 @@ void main() {
     // does), on rules 2: these climbs have no Empty Face. A won climb
     // 99.37, inside its band below (300 climbs, 101 won).
     expect(mean, inInclusiveRange(51, 96), reason: 'a climb earns $mean coins');
-    expect(wonMean, inInclusiveRange(55, 120),
-        reason: 'a won climb earns $wonMean coins');
+    expect(
+      wonMean,
+      inInclusiveRange(55, 120),
+      reason: 'a won climb earns $wonMean coins',
+    );
   }, timeout: const Timeout(Duration(minutes: 5)));
 
-  testWidgets('a floor won on the real screens pays its coins into the save',
-      (tester) async {
+  testWidgets('a floor won on the real screens pays its coins into the save', (
+    tester,
+  ) async {
     mockTts();
-    final foes =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final foes = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final run = start(5);
     final floor1 = towerFloorsFor(5, data.enemies, events: towerEventsLive)[0];
     SharedPreferences.setMockInitialValues({
@@ -427,9 +494,12 @@ void main() {
       }),
     });
     usePhone(tester, const Size(412, 860));
-    await tester.pumpWidget(ProviderScope(overrides: [
-      fightRandomProvider.overrideWithValue(() => Random(7)),
-    ], child: const MyApp()));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    );
 
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
@@ -438,7 +508,8 @@ void main() {
       final f = find.byKey(Key(key));
       for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
         final lists = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         if (lists.evaluate().isEmpty) break;
         await tester.drag(lists.first, const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 100));
@@ -475,7 +546,8 @@ void main() {
       await FightPageDriver.of(tester).playOn();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
     }
     expect(end.won, isTrue, reason: 'floor 1 was not won');
     expect(await end.leave(), isTrue, reason: 'the won fight cannot be left');
@@ -487,10 +559,13 @@ void main() {
     expect(paid, anyOf(1, 2), reason: 'an ordinary floor 1 pays 1, an Elite 2');
     // Killed and opened again: the coins are still in the run.
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         key: UniqueKey(),
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settle(10);
     expect((await saved())['coins'], paid);
   }, timeout: const Timeout(Duration(minutes: 5)));

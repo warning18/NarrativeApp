@@ -24,12 +24,16 @@ void main() {
     towerPouchOverride = null;
     towerLootPouchOverride = null;
   });
-  _slice('360 Tower climbs on the live rules: no problem found',
-      pouches: false);
+  _slice(
+    '360 Tower climbs on the live rules: no problem found',
+    pouches: false,
+  );
   // Rules 7's pouches are off in the app until their screen ships; the climbs
   // are checked with them on too, so that they are sound the day they are.
-  _slice('360 Tower climbs with the pouches on: no problem found',
-      pouches: true);
+  _slice(
+    '360 Tower climbs with the pouches on: no problem found',
+    pouches: true,
+  );
 }
 
 void _slice(String name, {required bool pouches}) {
@@ -43,22 +47,29 @@ void _slice(String name, {required bool pouches}) {
       for (final heat in const [0, 3, 5]) {
         for (final policy in const ['greedy', 'random', 'refuse']) {
           for (final unlocks in const ['none', 'all']) {
-            final progress =
-                unlocks == 'all' ? towerAllUnlocked : const TowerProgress();
+            final progress = unlocks == 'all'
+                ? towerAllUnlocked
+                : const TowerProgress();
             final callings = progress.professions.toList()..sort();
-            final rec = jsonDecode(jsonEncode(sweepClimb(
-                seed,
-                heat,
-                policy,
-                unlocks,
-                progress,
-                callings[seed % callings.length],
-                data,
-                seed % 4 == 0))) as Map<String, dynamic>;
+            final rec = jsonDecode(
+              jsonEncode(
+                sweepClimb(
+                  seed,
+                  heat,
+                  policy,
+                  unlocks,
+                  progress,
+                  callings[seed % callings.length],
+                  data,
+                  seed % 4 == 0,
+                ),
+              ),
+            ) as Map<String, dynamic>;
             climbs++;
             floors += (rec['floorReached'] as int?) ?? 0;
             if (rec['status'] == 'won') won++;
-            final id = 'seed $seed heat $heat $policy $unlocks '
+            final id =
+                'seed $seed heat $heat $policy $unlocks '
                 '${rec['calling']}';
             if (rec['error'] != null) problems.add('$id: ${rec['error']}');
             for (final p in (rec['problems'] as List)) {
@@ -72,7 +83,9 @@ void _slice(String name, {required bool pouches}) {
     expect(floors / climbs, greaterThan(5), reason: 'the climbs went nowhere');
     expect(problems, isEmpty, reason: '\n${problems.take(12).join('\n')}');
     // ignore: avoid_print
-    print('SLICE $climbs climbs, $won won, ${(floors / climbs).round()} '
-        'floors on average');
+    print(
+      'SLICE $climbs climbs, $won won, ${(floors / climbs).round()} '
+      'floors on average',
+    );
   }, timeout: const Timeout(Duration(minutes: 3)));
 }

@@ -112,16 +112,16 @@ class PerkEffects {
   /// [gear] with the perks that act like gear laid over it: damage, crit,
   /// dodge and block, and the last stand (a second wind).
   GearEffects over(GearEffects gear) => GearEffects(
-        attackDamage: gear.attackDamage + attackDamage,
-        armor: gear.armor,
-        critChance: gear.critChance + critChance,
-        dodgeChance: gear.dodgeChance + dodgeChance,
-        blockChance: gear.blockChance + blockChance,
-        lifestealPercent: gear.lifestealPercent,
-        thornsPercent: gear.thornsPercent,
-        manaOnHit: gear.manaOnHit,
-        secondWind: gear.secondWind || secondWind,
-      );
+    attackDamage: gear.attackDamage + attackDamage,
+    armor: gear.armor,
+    critChance: gear.critChance + critChance,
+    dodgeChance: gear.dodgeChance + dodgeChance,
+    blockChance: gear.blockChance + blockChance,
+    lifestealPercent: gear.lifestealPercent,
+    thornsPercent: gear.thornsPercent,
+    manaOnHit: gear.manaOnHit,
+    secondWind: gear.secondWind || secondWind,
+  );
 }
 
 PerkEffects perkEffectsFor(Map<String, int> ranks) {
@@ -146,6 +146,6 @@ PerkEffects perkEffectsFor(Map<String, int> ranks) {
 
 /// Perks that can still be taken with [ranks].
 List<Perk> perksAvailable(Map<String, int> ranks) => [
-      for (final perk in Perk.values)
-        if ((ranks[perk.name] ?? 0) < perkInfo[perk]!.maxRank) perk,
-    ];
+  for (final perk in Perk.values)
+    if ((ranks[perk.name] ?? 0) < perkInfo[perk]!.maxRank) perk,
+];

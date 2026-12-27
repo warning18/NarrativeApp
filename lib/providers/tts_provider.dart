@@ -18,11 +18,9 @@ class TtsNotifier extends StateNotifier<bool> {
       // app says it plays audio on purpose: read-aloud does, like a
       // podcast, lowering other apps' sound while it speaks.
       _tts.setSharedInstance(true);
-      _tts.setIosAudioCategory(
-        IosTextToSpeechAudioCategory.playback,
-        const [IosTextToSpeechAudioCategoryOptions.duckOthers],
-        IosTextToSpeechAudioMode.spokenAudio,
-      );
+      _tts.setIosAudioCategory(IosTextToSpeechAudioCategory.playback, const [
+        IosTextToSpeechAudioCategoryOptions.duckOthers,
+      ], IosTextToSpeechAudioMode.spokenAudio);
     }
   }
 
@@ -42,5 +40,6 @@ class TtsNotifier extends StateNotifier<bool> {
   }
 }
 
-final ttsProvider =
-    StateNotifierProvider<TtsNotifier, bool>((ref) => TtsNotifier());
+final ttsProvider = StateNotifierProvider<TtsNotifier, bool>(
+  (ref) => TtsNotifier(),
+);

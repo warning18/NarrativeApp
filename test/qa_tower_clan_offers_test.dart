@@ -33,130 +33,181 @@ import 'package:narrative_data_app/data/tower/tower_clans.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
   final data = towerDataFromAssets();
-  final runs = playTowerBatch(List.generate(200, (i) => i + 1), data,
-      events: 0, rules: 2);
+  final runs = playTowerBatch(
+    List.generate(200, (i) => i + 1),
+    data,
+    events: 0,
+    rules: 2,
+  );
 
-  test('standing comes from the gifts taken, within 0 to 6; oaths only at 6',
-      () {
-    var gifts = 0;
-    var oaths = 0;
-    for (final run in runs) {
-      // The climbs play the oath's pace of a climb begun now (v2.10.447).
-      expect(run.clanOathPace, towerClanOathPaceOn, reason: 'seed ${run.seed}');
-      final floors = {...run.taken.keys, ...run.levelUps.keys}.toList()..sort();
-      // The cards of each floor, in the order they were taken: the floor's
-      // own (on rules 2 an oath, always dealt before the floor's Level Up
-      // cards are taken), then its Level Up cards (a level refused, or
-      // spent on an oath, holds none).
-      final cards = <(int, TowerReward)>[
-        for (final f in floors) ...[
-          if (run.taken[f] case final card?) (f, card),
-          for (final card in run.levelUps[f] ?? const <TowerReward?>[])
-            if (card != null) (f, card),
-        ],
-      ];
-      // On rules 2 every clan's card is one or the other: no oath among the
-      // Level Up cards, nothing but an oath as the floor's own.
-      for (final f in run.levelUps.keys) {
-        for (final card in run.levelUps[f]!) {
-          expect(card?.kind, isNot(TowerRewardKind.clanOath),
-              reason: 'seed ${run.seed}, floor $f: an oath as a Level Up card');
-        }
-      }
-      for (final MapEntry(key: f, value: card) in run.taken.entries) {
-        expect(card.kind, TowerRewardKind.clanOath,
-            reason: 'seed ${run.seed}, floor $f: ${card.kind.name} taken as '
-                'the floor\'s own card on rules 2');
-      }
-      final seen = <TowerReward>[];
-      var sworn = 0;
-      for (final (f, card) in cards) {
-        if (card.kind == TowerRewardKind.clanOath) {
-          // The standing before this floor's card.
-          // A climb with the oath at its own pace (v2.10.447): each gift
-          // counts double towards the oath, due at 4 (towerOathStandingOf).
-          final step = towerOathStepOf(run);
-          final before = run.clanOathPace
-              ? towerStandingFrom(seen, data.clans,
-                  scale: towerOathPaceFactor, cap: step)
-              : towerStandingFrom(seen, data.clans);
-          final pool = {for (final c in run.clanPool) c: before[c] ?? 0};
-          // From towerPityOathFloor (#1153), with none at the step: the oath
-          // of the highest-standing clan.
-          if (f >= towerPityOathFloor && !pool.values.any((v) => v >= step)) {
-            expect(card.id, towerPityOathClan(run.clanPool, pool),
-                reason: 'seed ${run.seed}, floor $f: the floor-15 oath of '
-                    '${card.id} at standing $pool');
-          } else {
-            expect(before[card.id] ?? 0, step,
-                reason: 'seed ${run.seed}, floor $f: the oath of ${card.id} '
-                    'was taken at standing ${before[card.id]}');
+  test(
+    'standing comes from the gifts taken, within 0 to 6; oaths only at 6',
+    () {
+      var gifts = 0;
+      var oaths = 0;
+      for (final run in runs) {
+        // The climbs play the oath's pace of a climb begun now (v2.10.447).
+        expect(
+          run.clanOathPace,
+          towerClanOathPaceOn,
+          reason: 'seed ${run.seed}',
+        );
+        final floors = {...run.taken.keys, ...run.levelUps.keys}.toList()
+          ..sort();
+        // The cards of each floor, in the order they were taken: the floor's
+        // own (on rules 2 an oath, always dealt before the floor's Level Up
+        // cards are taken), then its Level Up cards (a level refused, or
+        // spent on an oath, holds none).
+        final cards = <(int, TowerReward)>[
+          for (final f in floors) ...[
+            if (run.taken[f] case final card?) (f, card),
+            for (final card in run.levelUps[f] ?? const <TowerReward?>[])
+              if (card != null) (f, card),
+          ],
+        ];
+        // On rules 2 every clan's card is one or the other: no oath among the
+        // Level Up cards, nothing but an oath as the floor's own.
+        for (final f in run.levelUps.keys) {
+          for (final card in run.levelUps[f]!) {
+            expect(
+              card?.kind,
+              isNot(TowerRewardKind.clanOath),
+              reason: 'seed ${run.seed}, floor $f: an oath as a Level Up card',
+            );
           }
-          sworn++;
-          oaths++;
-        } else if (card.clan.isNotEmpty) {
-          gifts++;
         }
-        seen.add(card);
-        for (final v in towerStandingFrom(seen, data.clans).values) {
-          expect(v, inInclusiveRange(0, towerOathStep),
-              reason: 'seed ${run.seed}, floor $f: standing $v');
+        for (final MapEntry(key: f, value: card) in run.taken.entries) {
+          expect(
+            card.kind,
+            TowerRewardKind.clanOath,
+            reason:
+                'seed ${run.seed}, floor $f: ${card.kind.name} taken as '
+                'the floor\'s own card on rules 2',
+          );
+        }
+        final seen = <TowerReward>[];
+        var sworn = 0;
+        for (final (f, card) in cards) {
+          if (card.kind == TowerRewardKind.clanOath) {
+            // The standing before this floor's card.
+            // A climb with the oath at its own pace (v2.10.447): each gift
+            // counts double towards the oath, due at 4 (towerOathStandingOf).
+            final step = towerOathStepOf(run);
+            final before = run.clanOathPace
+                ? towerStandingFrom(
+                    seen,
+                    data.clans,
+                    scale: towerOathPaceFactor,
+                    cap: step,
+                  )
+                : towerStandingFrom(seen, data.clans);
+            final pool = {for (final c in run.clanPool) c: before[c] ?? 0};
+            // From towerPityOathFloor (#1153), with none at the step: the oath
+            // of the highest-standing clan.
+            if (f >= towerPityOathFloor && !pool.values.any((v) => v >= step)) {
+              expect(
+                card.id,
+                towerPityOathClan(run.clanPool, pool),
+                reason:
+                    'seed ${run.seed}, floor $f: the floor-15 oath of '
+                    '${card.id} at standing $pool',
+              );
+            } else {
+              expect(
+                before[card.id] ?? 0,
+                step,
+                reason:
+                    'seed ${run.seed}, floor $f: the oath of ${card.id} '
+                    'was taken at standing ${before[card.id]}',
+              );
+            }
+            sworn++;
+            oaths++;
+          } else if (card.clan.isNotEmpty) {
+            gifts++;
+          }
+          seen.add(card);
+          for (final v in towerStandingFrom(seen, data.clans).values) {
+            expect(
+              v,
+              inInclusiveRange(0, towerOathStep),
+              reason: 'seed ${run.seed}, floor $f: standing $v',
+            );
+          }
+        }
+        expect(
+          sworn,
+          lessThanOrEqualTo(1),
+          reason: 'seed ${run.seed}: $sworn oaths in a run',
+        );
+        expect(
+          run.clanIds.length,
+          sworn,
+          reason:
+              'seed ${run.seed}: sworn clans ${run.clanIds} but $sworn '
+              'oaths taken',
+        );
+        // The cards with no clan move nothing.
+        final onlyGifts = [
+          for (final (_, card) in cards)
+            if (card.clan.isNotEmpty) card,
+        ];
+        expect(towerStandingOf(run, data), {
+          for (final c in run.clanPool)
+            c: towerStandingFrom(onlyGifts, data.clans)[c] ?? 0,
+        }, reason: 'seed ${run.seed}: a card with no clan moved standing');
+        if (run.clanIds.isNotEmpty) {
+          expect(
+            towerLeadingClan(run, data),
+            run.mainClanId,
+            reason: 'seed ${run.seed}: the sworn clan does not lead',
+          );
         }
       }
-      expect(sworn, lessThanOrEqualTo(1),
-          reason: 'seed ${run.seed}: $sworn oaths in a run');
-      expect(run.clanIds.length, sworn,
-          reason: 'seed ${run.seed}: sworn clans ${run.clanIds} but $sworn '
-              'oaths taken');
-      // The cards with no clan move nothing.
-      final onlyGifts = [
-        for (final (_, card) in cards)
-          if (card.clan.isNotEmpty) card
-      ];
       expect(
-          towerStandingOf(run, data),
-          {
-            for (final c in run.clanPool)
-              c: towerStandingFrom(onlyGifts, data.clans)[c] ?? 0
-          },
-          reason: 'seed ${run.seed}: a card with no clan moved standing');
-      if (run.clanIds.isNotEmpty) {
-        expect(towerLeadingClan(run, data), run.mainClanId,
-            reason: 'seed ${run.seed}: the sworn clan does not lead');
-      }
-    }
-    expect(gifts, greaterThan(100),
-        reason: 'gifts taken in 200 climbs: $gifts');
-    expect(oaths, greaterThan(0), reason: 'no oath sworn in 200 climbs');
-  });
+        gifts,
+        greaterThan(100),
+        reason: 'gifts taken in 200 climbs: $gifts',
+      );
+      expect(oaths, greaterThan(0), reason: 'no oath sworn in 200 climbs');
+    },
+  );
 
   test('a card refused is a floor with no card, and it pays a mark', () {
     var refusals = 0;
     for (final run in runs) {
       for (final f in run.refused) {
-        expect(run.taken.containsKey(f), isFalse,
-            reason: 'seed ${run.seed}: floor $f was refused and taken');
+        expect(
+          run.taken.containsKey(f),
+          isFalse,
+          reason: 'seed ${run.seed}: floor $f was refused and taken',
+        );
       }
       refusals += run.refused.length;
       expect(
-          run.marksEarned, towerMarksOf(run.heightCleared, run.refused.length),
-          reason: 'seed ${run.seed}: marks');
+        run.marksEarned,
+        towerMarksOf(run.heightCleared, run.refused.length),
+        reason: 'seed ${run.seed}: marks',
+      );
     }
     // One more refusal is exactly one more mark, whatever the height.
     for (final h in [0, 1, 5, 12, 30]) {
-      expect(towerMarksOf(h, 1) - towerMarksOf(h, 0), 1,
-          reason: '"Not now" at height $h');
+      expect(
+        towerMarksOf(h, 1) - towerMarksOf(h, 0),
+        1,
+        reason: '"Not now" at height $h',
+      );
     }
     // The bot never refuses, so none here: the rule above is what pays.
     expect(refusals, greaterThanOrEqualTo(0));
   });
 
-  test(
-      'old saves load: no clan on any card, standing 0; one still going is '
+  test('old saves load: no clan on any card, standing 0; one still going is '
       'closed as a retreat', () {
     // A save from before the clans' offers is a rules-1 climb (no "rules" in
     // its JSON, its gifts in "taken"): the app still reads it
@@ -167,15 +218,16 @@ void main() {
     for (var seed = 1; seed <= 20 && ended == null; seed++) {
       TowerRun? midway;
       final run = playTowerRun(
-          seed: seed,
-          data: data,
-          events: 0,
-          rules: 1,
-          // The climb as it stood at a table, a clan's card already taken
-          // (the hook only reads: the bot plays as it does without it).
-          onTable: (at, _) {
-            if (at.taken.values.any((c) => c.clan.isNotEmpty)) midway ??= at;
-          });
+        seed: seed,
+        data: data,
+        events: 0,
+        rules: 1,
+        // The climb as it stood at a table, a clan's card already taken
+        // (the hook only reads: the bot plays as it does without it).
+        onTable: (at, _) {
+          if (at.taken.values.any((c) => c.clan.isNotEmpty)) midway ??= at;
+        },
+      );
       if (midway == null ||
           !run.taken.values.any((c) => c.clan.isNotEmpty) ||
           (run.status != TowerStatus.dead && run.status != TowerStatus.won)) {
@@ -217,8 +269,11 @@ void main() {
       expect(old.floor, withClans.floor);
       expect(old.taken.length, withClans.taken.length);
       expect(old.taken.values.every((c) => c.clan.isEmpty), isTrue);
-      expect(towerStandingOf(old, data).values.every((v) => v == 0), isTrue,
-          reason: 'an old save has standing with a clan');
+      expect(
+        towerStandingOf(old, data).values.every((v) => v == 0),
+        isTrue,
+        reason: 'an old save has standing with a clan',
+      );
       // It reads and saves back as itself.
       expect(jsonDecode(jsonEncode(old.toJson())), json);
       // As the app loads it (v2.10.179): a climb still going is closed as a
@@ -239,7 +294,9 @@ void main() {
         expect(retired.refused, old.refused);
         expect(retired.taken.length, old.taken.length);
         expect(
-            towerStandingOf(retired, data).values.every((v) => v == 0), isTrue);
+          towerStandingOf(retired, data).values.every((v) => v == 0),
+          isTrue,
+        );
         expect(jsonDecode(jsonEncode(retired.toJson())), {
           ...json,
           'status': TowerStatus.abandoned.name,

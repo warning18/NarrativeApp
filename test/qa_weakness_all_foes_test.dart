@@ -20,16 +20,18 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
-  testWidgets('weaknesses show from the start, resistances are learned',
-      (tester) async {
+  testWidgets('weaknesses show from the start, resistances are learned', (
+    tester,
+  ) async {
     mockTts();
-    final all =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final all = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     // A few foes that between them carry every element as a weakness and as
     // a resistance (a greedy cover of the data), so the pass stays short.
     final foes = <String, Set<String>>{};
@@ -43,10 +45,13 @@ void main() {
     final todo = {for (final s in foes.values) ...s};
     final picked = <String>[];
     while (todo.isNotEmpty) {
-      final best = foes.entries.reduce((a, b) =>
-          a.value.intersection(todo).length >= b.value.intersection(todo).length
-              ? a
-              : b);
+      final best = foes.entries.reduce(
+        (a, b) =>
+            a.value.intersection(todo).length >=
+                b.value.intersection(todo).length
+            ? a
+            : b,
+      );
       if (best.value.intersection(todo).isEmpty) break;
       picked.add(best.key);
       todo.removeAll(best.value);
@@ -57,27 +62,37 @@ void main() {
 
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(390, 844));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
-    Future<void> session(Map<String, int> kills) => tester.runAsync(() => c
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'enemyKillCounts': kills,
-        })));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
+    Future<void> session(Map<String, int> kills) => tester.runAsync(
+      () => c
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'enemyKillCounts': kills,
+            }),
+          ),
+    );
 
     int marks(String kind) => find
         .byWidgetPredicate(
-            (w) => w.key.toString().contains('fight_mark_${kind}_'))
+          (w) => w.key.toString().contains('fight_mark_${kind}_'),
+        )
         .evaluate()
         .length;
     final problems = <String>[];
@@ -90,14 +105,18 @@ void main() {
         await session(met ? {id: 1} : <String, int>{});
         tester
             .state<NavigatorState>(find.byType(Navigator).first)
-            .push(MaterialPageRoute<bool>(
+            .push(
+              MaterialPageRoute<bool>(
                 builder: (_) => FightScreen(
-                      enemyId: id,
-                      enemy: {...data, 'skillMoves': const <dynamic>[]},
-                      modifiers: const EncounterModifiers(
-                          forcedCondition: BattlefieldCondition.ambush,
-                          forcedGoal: FightGoal.slay),
-                    )));
+                  enemyId: id,
+                  enemy: {...data, 'skillMoves': const <dynamic>[]},
+                  modifiers: const EncounterModifiers(
+                    forcedCondition: BattlefieldCondition.ambush,
+                    forcedGoal: FightGoal.slay,
+                  ),
+                ),
+              ),
+            );
         await settleApp(tester);
         await tester.tapAt(const Offset(4, 300));
         await settleApp(tester);

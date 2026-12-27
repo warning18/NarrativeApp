@@ -36,38 +36,44 @@ const OfferTicket _level = OfferTicket(source: OfferSource.level);
 
 /// The Emberwives (Compact) with a skill, the Ember Sisters (Penitents)
 /// with a strike sign, and the Wayfarer with a perk rank.
-const ClanOffer _offer = ClanOffer(ticket: _level, suitors: [
-  Suitor(
-    factionId: 'compact',
-    subclanId: 'emberwives',
-    firstMeeting: true,
-    gift: OfferGift(
+const ClanOffer _offer = ClanOffer(
+  ticket: _level,
+  suitors: [
+    Suitor(
+      factionId: 'compact',
+      subclanId: 'emberwives',
+      firstMeeting: true,
+      gift: OfferGift(
         kind: GiftKind.skill,
         id: 'warrior_iron_stance',
-        rarity: SignRarity.rare),
-  ),
-  Suitor(
-    factionId: 'penitents',
-    subclanId: 'ember_sisters',
-    greetingIndex: 1,
-    gift: OfferGift(
+        rarity: SignRarity.rare,
+      ),
+    ),
+    Suitor(
+      factionId: 'penitents',
+      subclanId: 'ember_sisters',
+      greetingIndex: 1,
+      gift: OfferGift(
         kind: GiftKind.sign,
         id: 'lettered_strike_spark_letter',
-        rarity: SignRarity.rare),
-  ),
-  Suitor(
-    factionId: wayfarerId,
-    gift: OfferGift(kind: GiftKind.perk, id: 'keenEye'),
-  ),
-]);
+        rarity: SignRarity.rare,
+      ),
+    ),
+    Suitor(
+      factionId: wayfarerId,
+      gift: OfferGift(kind: GiftKind.perk, id: 'keenEye'),
+    ),
+  ],
+);
 
 final _shotKey = GlobalKey();
 
 Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -78,19 +84,22 @@ Future<void> _shot(WidgetTester tester, String name) async {
   });
 }
 
-Future<ProviderContainer> _open(WidgetTester tester,
-    {required ClanOffer offer,
-    required bool french,
-    Size size = const Size(360, 860),
-    bool nested = false}) async {
+Future<ProviderContainer> _open(
+  WidgetTester tester, {
+  required ClanOffer offer,
+  required bool french,
+  Size size = const Size(360, 860),
+  bool nested = false,
+}) async {
   usePhone(tester, size);
   SharedPreferences.setMockInitialValues({if (french) 'app_language': 'fr'});
   final container = ProviderContainer();
   addTearDown(container.dispose);
   final notifier = container.read(playerSessionProvider.notifier);
   container.read(appLanguageProvider);
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 200)),
+  );
   await tester.runAsync(() async {
     for (final schema in [
       factionsSchema,
@@ -109,7 +118,9 @@ Future<ProviderContainer> _open(WidgetTester tester,
       await container.read(gameDbProvider(schema).notifier).whenLoaded();
     }
   });
-  await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+  await tester.runAsync(
+    () => notifier.loadSession(
+      PlayerSession.fromJson({
         ...baseSession().toJson(),
         'raceId': 'human',
         'professionId': 'warrior',
@@ -122,7 +133,9 @@ Future<ProviderContainer> _open(WidgetTester tester,
         activeTitleId: 'coal_guard',
         // The Inquisition's foe: "the Marked" holds.
         politics: const PoliticsState(marks: {'inquisition': SubclanMark.foe}),
-      )));
+      ),
+    ),
+  );
 
   final home = Scaffold(
     body: Consumer(
@@ -140,27 +153,35 @@ Future<ProviderContainer> _open(WidgetTester tester,
   // [nested]: the hero with the offer is held by a scope below the app's
   // (as the Tower's detached session is); the app's own hero has none.
   final root = nested
-      ? ProviderContainer(overrides: [
-          playerSessionProvider.overrideWith((ref) =>
-              PlayerSessionNotifier.detached(
-                  PlayerSession.fromJson(baseSession().toJson()))),
-        ])
+      ? ProviderContainer(
+          overrides: [
+            playerSessionProvider.overrideWith(
+              (ref) => PlayerSessionNotifier.detached(
+                PlayerSession.fromJson(baseSession().toJson()),
+              ),
+            ),
+          ],
+        )
       : container;
   if (nested) addTearDown(root.dispose);
-  await tester.pumpWidget(UncontrolledProviderScope(
-    container: root,
-    child: MaterialApp(
-      theme: buildAppTheme(const ColorScheme.dark()),
-      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-      home: nested
-          ? UncontrolledProviderScope(container: container, child: home)
-          : home,
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: root,
+      child: MaterialApp(
+        theme: buildAppTheme(const ColorScheme.dark()),
+        builder: (context, child) =>
+            RepaintBoundary(key: _shotKey, child: child),
+        home: nested
+            ? UncontrolledProviderScope(container: container, child: home)
+            : home,
+      ),
     ),
-  ));
+  );
   await tester.tap(find.byKey(const Key('open')));
   for (var i = 0; i < 3; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await tester.pumpAndSettle();
   }
   return container;
@@ -174,48 +195,63 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-const ClanOffer _hand = ClanOffer(ticket: _level, suitors: [
-  Suitor(
-    factionId: 'compact',
-    subclanId: 'emberwives',
-    gift: OfferGift(
+const ClanOffer _hand = ClanOffer(
+  ticket: _level,
+  suitors: [
+    Suitor(
+      factionId: 'compact',
+      subclanId: 'emberwives',
+      gift: OfferGift(
         kind: GiftKind.skill,
         id: 'warrior_iron_stance',
-        rarity: SignRarity.rare),
-  ),
-  Suitor(
-    factionId: 'penitents',
-    subclanId: 'ember_sisters',
-    gift: OfferGift(
+        rarity: SignRarity.rare,
+      ),
+    ),
+    Suitor(
+      factionId: 'penitents',
+      subclanId: 'ember_sisters',
+      gift: OfferGift(
         kind: GiftKind.sign,
         id: 'lettered_strike_spark_letter',
-        rarity: SignRarity.epic),
-  ),
-  Suitor(
-    factionId: 'vigil',
-    gift: OfferGift(
+        rarity: SignRarity.epic,
+      ),
+    ),
+    Suitor(
+      factionId: 'vigil',
+      gift: OfferGift(
         kind: GiftKind.sign,
         id: 'lettered_strike_spark_letter',
-        rarity: SignRarity.heroic),
-  ),
-]);
+        rarity: SignRarity.heroic,
+      ),
+    ),
+  ],
+);
 
-const ClanOffer _clans = ClanOffer(ticket: _level, suitors: [
-  Suitor(
-    factionId: 'dominion',
-    gift: OfferGift(
-        kind: GiftKind.skill, id: 'fireball', rarity: SignRarity.rare),
-  ),
-  Suitor(
-    factionId: 'mire',
-    gift: OfferGift(
-        kind: GiftKind.skill, id: 'ranger_multi_shot', rarity: SignRarity.epic),
-  ),
-  Suitor(
-    factionId: wayfarerId,
-    gift: OfferGift(kind: GiftKind.object, id: 'helm_iron_cap'),
-  ),
-]);
+const ClanOffer _clans = ClanOffer(
+  ticket: _level,
+  suitors: [
+    Suitor(
+      factionId: 'dominion',
+      gift: OfferGift(
+        kind: GiftKind.skill,
+        id: 'fireball',
+        rarity: SignRarity.rare,
+      ),
+    ),
+    Suitor(
+      factionId: 'mire',
+      gift: OfferGift(
+        kind: GiftKind.skill,
+        id: 'ranger_multi_shot',
+        rarity: SignRarity.epic,
+      ),
+    ),
+    Suitor(
+      factionId: wayfarerId,
+      gift: OfferGift(kind: GiftKind.object, id: 'helm_iron_cap'),
+    ),
+  ],
+);
 
 void main() {
   final shots = Platform.environment['UX_SHOTS'];
@@ -224,8 +260,13 @@ void main() {
     if (shots != null) await loadAppFonts();
   });
 
-  Future<void> run(WidgetTester tester, String name, ClanOffer offer,
-      {required double width, List<String> taps = const []}) async {
+  Future<void> run(
+    WidgetTester tester,
+    String name,
+    ClanOffer offer, {
+    required double width,
+    List<String> taps = const [],
+  }) async {
     await _open(tester, offer: offer, french: false, size: Size(width, 900));
     await _shot(tester, '$name-rest');
     for (final id in taps) {
@@ -244,16 +285,31 @@ void main() {
 
   for (final width in [360.0, 412.0]) {
     testWidgets('mixed $width', skip: shots == null, (tester) async {
-      await run(tester, 'mixed-${width.toInt()}', _offer,
-          width: width, taps: ['compact', 'wayfarer']);
+      await run(
+        tester,
+        'mixed-${width.toInt()}',
+        _offer,
+        width: width,
+        taps: ['compact', 'wayfarer'],
+      );
     });
     testWidgets('clans $width', skip: shots == null, (tester) async {
-      await run(tester, 'clans-${width.toInt()}', _clans,
-          width: width, taps: ['mire']);
+      await run(
+        tester,
+        'clans-${width.toInt()}',
+        _clans,
+        width: width,
+        taps: ['mire'],
+      );
     });
     testWidgets('tiers $width', skip: shots == null, (tester) async {
-      await run(tester, 'tiers-${width.toInt()}', _hand,
-          width: width, taps: ['penitents']);
+      await run(
+        tester,
+        'tiers-${width.toInt()}',
+        _hand,
+        width: width,
+        taps: ['penitents'],
+      );
     });
   }
 }

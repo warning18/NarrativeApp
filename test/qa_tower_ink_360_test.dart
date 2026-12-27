@@ -35,7 +35,7 @@ void main() {
     expectTowerStages(play, floors: 3, placeSkill: true);
     expect([
       for (final l in play.trace)
-        if (l.contains('FINDING plates')) l
+        if (l.contains('FINDING plates')) l,
     ], isEmpty);
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

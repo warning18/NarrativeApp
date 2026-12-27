@@ -21,8 +21,10 @@ void main() {
     expect(house['unlocksCraft'], isTrue);
     expect(workCategoryOf(skillwrightHouseId, house), WorkCategory.workshops);
     // Its own field matches what it gives.
-    expect(workCategoryOf(skillwrightHouseId, {...house}..remove('category')),
-        WorkCategory.workshops);
+    expect(
+      workCategoryOf(skillwrightHouseId, {...house}..remove('category')),
+      WorkCategory.workshops,
+    );
     expect(skillCraftOpen(const []), isFalse);
     expect(skillCraftOpen(const [skillwrightHouseId]), isTrue);
   });

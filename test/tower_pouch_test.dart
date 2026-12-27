@@ -23,6 +23,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_rules4.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 import 'support/tower_worn.dart';
@@ -43,27 +44,31 @@ void main() {
     towerGearPouchOverride = null;
   });
 
-  TowerRun start(
-          {int seed = 7,
-          int rules = 7,
-          List<String> pool = towerStartClanPool,
-          String professionId = 'warrior'}) =>
-      towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: professionId,
-          clanPool: pool,
-          events: towerEventsLive,
-          rules: rules,
-          data: data);
+  TowerRun start({
+    int seed = 7,
+    int rules = 7,
+    List<String> pool = towerStartClanPool,
+    String professionId = 'warrior',
+  }) => towerStart(
+    seed: seed,
+    raceId: 'human',
+    professionId: professionId,
+    clanPool: pool,
+    events: towerEventsLive,
+    rules: rules,
+    data: data,
+  );
 
   TowerRun win(TowerRun run) {
     final hero = towerHeroOf(run, data);
-    return towerAfterFight(run, data,
-        won: true,
-        healthLeft: hero.maxHealth,
-        potionsLeft: run.potions,
-        maxHealthBefore: hero.maxHealth);
+    return towerAfterFight(
+      run,
+      data,
+      won: true,
+      healthLeft: hero.maxHealth,
+      potionsLeft: run.potions,
+      maxHealthBefore: hero.maxHealth,
+    );
   }
 
   /// [run] played on (fights won, the first pouch opened, its first card
@@ -114,12 +119,15 @@ void main() {
         tables++;
         if (pouches.any((p) => p.isGamble)) gambles++;
         expect(
-            pouches.where((p) => !p.isGamble).map((p) => p.kind),
-            everyElement(isIn(const [
+          pouches.where((p) => !p.isGamble).map((p) => p.kind),
+          everyElement(
+            isIn(const [
               TowerPouchKind.gear,
               TowerPouchKind.supplies,
               TowerPouchKind.purse,
-            ])));
+            ]),
+          ),
+        );
         // Nothing is picked at the pouch step.
         expect(identical(towerPick(run, data, 0), run), isTrue);
         expect(identical(towerPick(run, data, null), run), isTrue);
@@ -134,7 +142,9 @@ void main() {
       expect(gear.pouch, 'gear');
       expect(towerGearPouchFewer, 1);
       expect(
-          gear.offer, hasLength(towerLootCardsOf(run) - towerGearPouchFewer));
+        gear.offer,
+        hasLength(towerLootCardsOf(run) - towerGearPouchFewer),
+      );
       expect(gear.offer, hasLength(2));
       expect(gear.offer.every((c) => c.kind == TowerRewardKind.gear), isTrue);
       expect(gear.offer.map((c) => c.id).toSet(), hasLength(2));
@@ -147,44 +157,52 @@ void main() {
       final equipped = towerEquip(taken, data);
       expect(equipped.pendingGear, isNull);
       expect(equipped.pouch, isNull);
-      expect(towerHeroOf(equipped, data).equippedItemIds,
-          contains(gear.offer[0].id));
+      expect(
+        towerHeroOf(equipped, data).equippedItemIds,
+        contains(gear.offer[0].id),
+      );
     });
 
-    test('Gear: the first piece at the table\'s tier, the next a tier under',
-        () {
-      String rarity(String id) =>
-          (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
-      var under = 0, dealt = 0;
-      for (var seed = 1; seed <= 40; seed++) {
-        TowerRun? run = start(seed: seed, professionId: 'mage');
-        for (var from = 1; from <= 13; from += 4) {
-          run = toStep(run!, TowerTableKind.loot, from: from);
-          if (run == null) break;
-          final at = indexOf(run, TowerPouchKind.gear);
-          // A Gamble pouch in the Gear pouch's place.
-          if (at < 0) continue;
-          final tier = towerPouchesOf(run, data)[at].tier;
-          final lower = (tier - towerGearPouchTierDrop).clamp(0, tier);
-          final offer = towerOpenPouch(run, data, at).offer;
-          // An iron table up high may have no common left to deal (as
-          // built too: the chest's age-out); nothing to read then.
-          if (offer.isEmpty) continue;
-          dealt++;
-          expect(gearRaritiesFor(ChestTier.values[tier]),
+    test(
+      'Gear: the first piece at the table\'s tier, the next a tier under',
+      () {
+        String rarity(String id) =>
+            (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
+        var under = 0, dealt = 0;
+        for (var seed = 1; seed <= 40; seed++) {
+          TowerRun? run = start(seed: seed, professionId: 'mage');
+          for (var from = 1; from <= 13; from += 4) {
+            run = toStep(run!, TowerTableKind.loot, from: from);
+            if (run == null) break;
+            final at = indexOf(run, TowerPouchKind.gear);
+            // A Gamble pouch in the Gear pouch's place.
+            if (at < 0) continue;
+            final tier = towerPouchesOf(run, data)[at].tier;
+            final lower = (tier - towerGearPouchTierDrop).clamp(0, tier);
+            final offer = towerOpenPouch(run, data, at).offer;
+            // An iron table up high may have no common left to deal (as
+            // built too: the chest's age-out); nothing to read then.
+            if (offer.isEmpty) continue;
+            dealt++;
+            expect(
+              gearRaritiesFor(ChestTier.values[tier]),
               contains(rarity(offer.first.id)),
-              reason: 'seed $seed floor ${run.floor}');
-          for (final c in offer.skip(1)) {
-            expect(gearRaritiesFor(ChestTier.values[lower]),
+              reason: 'seed $seed floor ${run.floor}',
+            );
+            for (final c in offer.skip(1)) {
+              expect(
+                gearRaritiesFor(ChestTier.values[lower]),
                 contains(rarity(c.id)),
-                reason: 'seed $seed floor ${run.floor}');
-            if (lower < tier) under++;
+                reason: 'seed $seed floor ${run.floor}',
+              );
+              if (lower < tier) under++;
+            }
           }
         }
-      }
-      expect(dealt, greaterThan(60));
-      expect(under, greaterThan(0), reason: 'some tables above wooden');
-    });
+        expect(dealt, greaterThan(60));
+        expect(under, greaterThan(0), reason: 'some tables above wooden');
+      },
+    );
 
     test('the Gear pouch switched off: Supplies and Purse only', () {
       expect(towerGearPouchLive, isTrue);
@@ -198,43 +216,55 @@ void main() {
       }
       towerGearPouchOverride = true;
       expect(
-          indexOf(win(start()), TowerPouchKind.gear), greaterThanOrEqualTo(0));
+        indexOf(win(start()), TowerPouchKind.gear),
+        greaterThanOrEqualTo(0),
+      );
     });
 
-    test(
-        'Supplies: two bundles and a piece of gear; Purse: two pieces and the '
+    test('Supplies: two bundles and a piece of gear; Purse: two pieces and the '
         'large purse with its catch', () {
       expect(towerSuppliesGear, isTrue);
       expect(towerPursePieces, 2);
       final run = win(start(professionId: 'mage'));
-      final supplies =
-          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.supplies));
+      final supplies = towerOpenPouch(
+        run,
+        data,
+        indexOf(run, TowerPouchKind.supplies),
+      );
       expect(supplies.offer, hasLength(3));
-      expect(supplies.offer.take(2).map((c) => c.kind),
-          everyElement(TowerRewardKind.bundle));
+      expect(
+        supplies.offer.take(2).map((c) => c.kind),
+        everyElement(TowerRewardKind.bundle),
+      );
       expect(supplies.offer.take(2).map((c) => c.id).toSet(), hasLength(2));
       expect(supplies.offer.last.kind, TowerRewardKind.gear);
-      final purse =
-          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.purse));
+      final purse = towerOpenPouch(
+        run,
+        data,
+        indexOf(run, TowerPouchKind.purse),
+      );
       expect(purse.offer, hasLength(3));
-      expect(purse.offer.take(2).map((c) => c.kind),
-          everyElement(TowerRewardKind.gear));
+      expect(
+        purse.offer.take(2).map((c) => c.kind),
+        everyElement(TowerRewardKind.gear),
+      );
       expect(purse.offer.take(2).map((c) => c.id).toSet(), hasLength(2));
       expect(purse.offer.last.kind, TowerRewardKind.purse);
       expect(purse.offer.last.id, towerPurseCatchId);
       final hero = towerHeroOf(purse, data);
       final large = towerPick(purse, data, 2);
       expect(large.coins, purse.coins + purse.offer.last.amount);
-      expect(large.health,
-          purse.health - (hero.maxHealth * towerPurseCatchShare).round());
+      expect(
+        large.health,
+        purse.health - (hero.maxHealth * towerPurseCatchShare).round(),
+      );
       // A piece taken from the Purse waits to be equipped, as the Gear
       // pouch's.
       final piece = towerPick(towerAllWorn(purse, data), data, 0);
       expect(piece.pendingGear?.itemId, purse.offer[0].id);
     });
 
-    test(
-        'the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
+    test('the Supplies\' piece at the table\'s tier, the Purse\'s a tier '
         'under', () {
       String rarity(String id) =>
           (data.items[id] as Map)['rarity']?.toString() ?? 'Common';
@@ -249,20 +279,28 @@ void main() {
           if (s < 0 || p < 0) continue;
           final tier = towerPouchesOf(run, data)[s].tier;
           final lower = (tier - towerPurseGearDrop).clamp(0, tier);
-          final piece = towerOpenPouch(run, data, s)
-              .offer
-              .where((c) => c.kind == TowerRewardKind.gear);
+          final piece = towerOpenPouch(
+            run,
+            data,
+            s,
+          ).offer.where((c) => c.kind == TowerRewardKind.gear);
           for (final c in piece) {
             expect(
-                gearRaritiesFor(ChestTier.values[tier]), contains(rarity(c.id)),
-                reason: 'seed $seed floor ${run.floor}');
+              gearRaritiesFor(ChestTier.values[tier]),
+              contains(rarity(c.id)),
+              reason: 'seed $seed floor ${run.floor}',
+            );
           }
-          for (final c in towerOpenPouch(run, data, p)
-              .offer
-              .where((c) => c.kind == TowerRewardKind.gear)) {
-            expect(gearRaritiesFor(ChestTier.values[lower]),
-                contains(rarity(c.id)),
-                reason: 'seed $seed floor ${run.floor}');
+          for (final c in towerOpenPouch(
+            run,
+            data,
+            p,
+          ).offer.where((c) => c.kind == TowerRewardKind.gear)) {
+            expect(
+              gearRaritiesFor(ChestTier.values[lower]),
+              contains(rarity(c.id)),
+              reason: 'seed $seed floor ${run.floor}',
+            );
             if (lower < tier) under++;
           }
         }
@@ -272,8 +310,11 @@ void main() {
 
     test('the bot takes the Purse\'s piece when it is an upgrade', () {
       final run = win(start(professionId: 'mage'));
-      final purse =
-          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.purse));
+      final purse = towerOpenPouch(
+        run,
+        data,
+        indexOf(run, TowerPouchKind.purse),
+      );
       final hero = towerHeroOf(purse, data);
       final i = towerBotPurseChoice(purse, hero, data: data)!;
       final loot = towerBotLootChoice(purse, hero, data);
@@ -283,12 +324,14 @@ void main() {
         expect(purse.offer[i].kind, TowerRewardKind.purse);
       }
       // Without the data, a purse as before.
-      expect(purse.offer[towerBotPurseChoice(purse, hero)!].kind,
-          TowerRewardKind.purse);
+      expect(
+        purse.offer[towerBotPurseChoice(purse, hero)!].kind,
+        TowerRewardKind.purse,
+      );
     });
 
     TowerRun gambleStep() {
-      for (var seed = 1;; seed++) {
+      for (var seed = 1; ; seed++) {
         final run = win(start(seed: seed));
         if (towerPouchesOf(run, data).any((p) => p.isGamble)) return run;
       }
@@ -297,11 +340,16 @@ void main() {
     test('Gamble, one face down among two face up (the default)', () {
       expect(towerGambleLayout, TowerGambleLayout.oneAmongTwo);
       final run = gambleStep();
-      final open =
-          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gamble));
+      final open = towerOpenPouch(
+        run,
+        data,
+        indexOf(run, TowerPouchKind.gamble),
+      );
       expect(open.offer, hasLength(3));
-      expect(open.offer.where((c) => c.kind == TowerRewardKind.gamble),
-          hasLength(1));
+      expect(
+        open.offer.where((c) => c.kind == TowerRewardKind.gamble),
+        hasLength(1),
+      );
       expect(open.gambleOutcome, isNotNull);
       expect(open.gambleOutcomes, isEmpty);
     });
@@ -309,26 +357,34 @@ void main() {
     test('Gamble, three face down: each its own outcome, each read', () {
       towerGambleLayoutOverride = TowerGambleLayout.threeFaceDown;
       final run = gambleStep();
-      final open =
-          towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gamble));
+      final open = towerOpenPouch(
+        run,
+        data,
+        indexOf(run, TowerPouchKind.gamble),
+      );
       expect(
-          open.offer.map((c) => c.kind), everyElement(TowerRewardKind.gamble));
+        open.offer.map((c) => c.kind),
+        everyElement(TowerRewardKind.gamble),
+      );
       expect(open.gambleOutcomes, hasLength(3));
       final hero = towerHeroOf(open, data)..perception = towerGambleHintKind;
       for (var i = 0; i < 3; i++) {
         expect(towerGambleHintAt(open, hero, i), TowerGambleHint.kind);
       }
       // A Hoard taken pays its coins, whichever card it lay under.
-      final rigged = open.copyWith(gambleOutcomes: const [
-        TowerGambleOutcome.dud,
-        TowerGambleOutcome.hoard,
-        TowerGambleOutcome.dud,
-      ]);
+      final rigged = open.copyWith(
+        gambleOutcomes: const [
+          TowerGambleOutcome.dud,
+          TowerGambleOutcome.hoard,
+          TowerGambleOutcome.dud,
+        ],
+      );
       expect(towerPick(rigged, data, 1).coins, greaterThan(rigged.coins));
       expect(towerPick(rigged, data, 0).coins, rigged.coins);
       // Saved and read back.
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(open.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(open.toJson())) as Map<String, dynamic>,
+      );
       expect(back.gambleOutcomes, open.gambleOutcomes);
     });
   });
@@ -339,8 +395,10 @@ void main() {
       final pouches = towerPouchesOf(run, data);
       expect(pouches.map((p) => p.id), towerStartClanPool);
       expect(pouches.every((p) => p.kind == TowerPouchKind.clan), isTrue);
-      final two =
-          toStep(start(pool: const ['mire', 'vigil']), TowerTableKind.levelUp)!;
+      final two = toStep(
+        start(pool: const ['mire', 'vigil']),
+        TowerTableKind.levelUp,
+      )!;
       expect(towerPouchesOf(two, data).map((p) => p.id), ['vigil', 'mire']);
     });
 
@@ -348,16 +406,20 @@ void main() {
       var courted = 0, stranger = 0, n = 0;
       for (var seed = 1; seed <= 150; seed++) {
         final run = toStep(
-            start(seed: seed, pool: towerClans), TowerTableKind.levelUp)!;
+          start(seed: seed, pool: towerClans),
+          TowerTableKind.levelUp,
+        )!;
         // Court the Vigil: three of its cards taken before.
-        final wooed = run.copyWith(levelUps: {
-          ...run.levelUps,
-          0: const [
-            TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'vigil'),
-            TowerReward(TowerRewardKind.statPick, id: 'y', clan: 'vigil'),
-            TowerReward(TowerRewardKind.statPick, id: 'z', clan: 'vigil'),
-          ],
-        });
+        final wooed = run.copyWith(
+          levelUps: {
+            ...run.levelUps,
+            0: const [
+              TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'vigil'),
+              TowerReward(TowerRewardKind.statPick, id: 'y', clan: 'vigil'),
+              TowerReward(TowerRewardKind.statPick, id: 'z', clan: 'vigil'),
+            ],
+          },
+        );
         final standing = towerStandingOf(wooed, data);
         expect(standing['vigil'], greaterThan(0));
         final pouches = towerPouchesOf(wooed, data);
@@ -376,7 +438,9 @@ void main() {
       final skillShare = <String, List<int>>{};
       for (var seed = 1; seed <= 60; seed++) {
         final run = toStep(
-            start(seed: seed, pool: towerClans), TowerTableKind.levelUp)!;
+          start(seed: seed, pool: towerClans),
+          TowerTableKind.levelUp,
+        )!;
         final pouches = towerPouchesOf(run, data);
         for (var i = 0; i < pouches.length; i++) {
           final open = towerOpenPouch(run, data, i);
@@ -384,24 +448,33 @@ void main() {
           expect(open.offer, isNotEmpty);
           expect(open.offer.length, lessThanOrEqualTo(3));
           expect(open.offer.every((c) => c.clan == pouches[i].id), isTrue);
-          expect(open.offer.map((c) => c.id).toSet(),
-              hasLength(open.offer.length));
+          expect(
+            open.offer.map((c) => c.id).toSet(),
+            hasLength(open.offer.length),
+          );
           final skills = open.offer
-              .where((c) =>
-                  c.kind == TowerRewardKind.skill ||
-                  c.kind == TowerRewardKind.rankUp ||
-                  c.kind == TowerRewardKind.spell)
+              .where(
+                (c) =>
+                    c.kind == TowerRewardKind.skill ||
+                    c.kind == TowerRewardKind.rankUp ||
+                    c.kind == TowerRewardKind.spell,
+              )
               .length;
           if (pouches[i].hasGift) {
-            expect(skills, greaterThanOrEqualTo(1),
-                reason: 'seed $seed ${pouches[i].id}');
+            expect(
+              skills,
+              greaterThanOrEqualTo(1),
+              reason: 'seed $seed ${pouches[i].id}',
+            );
           }
           (skillShare[pouches[i].id] ??= [0, 0])
             ..[0] += skills
             ..[1] += open.offer.length;
           // No gamble and no rules 4 stat pick on the Level Up.
           expect(
-              open.offer.any((c) => c.kind == TowerRewardKind.gamble), isFalse);
+            open.offer.any((c) => c.kind == TowerRewardKind.gamble),
+            isFalse,
+          );
           expect(open.gambleOutcome, isNull);
         }
       }
@@ -410,49 +483,62 @@ void main() {
       expect(share('dominion'), greaterThan(share('compact')));
     });
 
-    test('a stat card of the clan\'s stats; a gear card only when none else',
-        () {
-      expect(towerPouchGearCard, isFalse);
-      var gear = 0, cards = 0;
-      for (var seed = 1; seed <= 120; seed++) {
-        final run = toStep(
-            start(seed: seed, pool: towerClans), TowerTableKind.levelUp)!;
-        final pouches = towerPouchesOf(run, data);
-        for (var i = 0; i < pouches.length; i++) {
-          final spec = towerClanPouchSpecs[pouches[i].id]!;
-          for (final c in towerOpenPouch(run, data, i).offer) {
-            cards++;
-            if (c.kind == TowerRewardKind.statPick) {
-              expect(spec.stats, contains(c.id));
+    test(
+      'a stat card of the clan\'s stats; a gear card only when none else',
+      () {
+        expect(towerPouchGearCard, isFalse);
+        var gear = 0, cards = 0;
+        for (var seed = 1; seed <= 120; seed++) {
+          final run = toStep(
+            start(seed: seed, pool: towerClans),
+            TowerTableKind.levelUp,
+          )!;
+          final pouches = towerPouchesOf(run, data);
+          for (var i = 0; i < pouches.length; i++) {
+            final spec = towerClanPouchSpecs[pouches[i].id]!;
+            for (final c in towerOpenPouch(run, data, i).offer) {
+              cards++;
+              if (c.kind == TowerRewardKind.statPick) {
+                expect(spec.stats, contains(c.id));
+              }
+              if (c.kind == TowerRewardKind.gear) gear++;
             }
-            if (c.kind == TowerRewardKind.gear) gear++;
           }
         }
-      }
-      expect(cards, greaterThan(0));
-      // A gear card only when the pouch has no skill and no stat card left
-      // to deal (as built, by its weight: about a third of the cards).
-      expect(gear, lessThan(cards / 50),
-          reason: 'the gear is the loot\'s Gear pouch');
-    });
+        expect(cards, greaterThan(0));
+        // A gear card only when the pouch has no skill and no stat card left
+        // to deal (as built, by its weight: about a third of the cards).
+        expect(
+          gear,
+          lessThan(cards / 50),
+          reason: 'the gear is the loot\'s Gear pouch',
+        );
+      },
+    );
 
     test('the clan\'s die from standing 5, about a quarter of the time', () {
       towerPouchOathPaceOverride = 1.0;
       var dies = 0, n = 0;
       for (var seed = 1; seed <= 200; seed++) {
-        final run = toStep(start(seed: seed, professionId: 'warrior'),
-            TowerTableKind.levelUp)!;
-        final courted = run.copyWith(levelUps: {
-          ...run.levelUps,
-          0: const [
-            TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'mire'),
-            TowerReward(TowerRewardKind.statPick, id: 'y', clan: 'mire'),
-            TowerReward(TowerRewardKind.statPick, id: 'z', clan: 'mire'),
-          ],
-        });
+        final run = toStep(
+          start(seed: seed, professionId: 'warrior'),
+          TowerTableKind.levelUp,
+        )!;
+        final courted = run.copyWith(
+          levelUps: {
+            ...run.levelUps,
+            0: const [
+              TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'mire'),
+              TowerReward(TowerRewardKind.statPick, id: 'y', clan: 'mire'),
+              TowerReward(TowerRewardKind.statPick, id: 'z', clan: 'mire'),
+            ],
+          },
+        );
         if (courted.clanIds.isNotEmpty) continue;
-        final at =
-            towerPouchesOf(courted, data).indexWhere((p) => p.id == 'mire');
+        final at = towerPouchesOf(
+          courted,
+          data,
+        ).indexWhere((p) => p.id == 'mire');
         final pouch = towerPouchesOf(courted, data)[at];
         expect(pouch.standing, greaterThanOrEqualTo(towerPouchDieStanding));
         final die = towerClanDieOf('mire', data.dice)!;
@@ -460,12 +546,17 @@ void main() {
         n++;
         if (open.offer.any((c) => c.kind == TowerRewardKind.die)) {
           dies++;
-          expect(open.offer.last,
-              TowerReward(TowerRewardKind.die, id: die, clan: 'mire'));
+          expect(
+            open.offer.last,
+            TowerReward(TowerRewardKind.die, id: die, clan: 'mire'),
+          );
         }
         // Below standing 5: never.
-        final cold = towerOpenPouch(run, data,
-            towerPouchesOf(run, data).indexWhere((p) => p.id == 'mire'));
+        final cold = towerOpenPouch(
+          run,
+          data,
+          towerPouchesOf(run, data).indexWhere((p) => p.id == 'mire'),
+        );
         expect(cold.offer.any((c) => c.kind == TowerRewardKind.die), isFalse);
       }
       expect(dies / n, closeTo(towerPouchDieChance, .1));
@@ -475,8 +566,11 @@ void main() {
   group('the stat card', () {
     test('its stat\'s cap (3) only, never the climb\'s', () {
       final hero = towerHeroOf(start(), data);
-      const card =
-          TowerReward(TowerRewardKind.statPick, id: 'dexterity', clan: 'mire');
+      const card = TowerReward(
+        TowerRewardKind.statPick,
+        id: 'dexterity',
+        clan: 'mire',
+      );
       final dex = hero.dexterity;
       for (var i = 0; i < 3; i++) {
         expect(towerNudgeOn(hero, card, data, rules: 7), 'dexterity');
@@ -484,8 +578,11 @@ void main() {
       expect(towerNudgeOn(hero, card, data, rules: 7), isNull);
       expect(hero.dexterity, dex + 3);
       expect(towerStatCardPointsOf(hero, 'dexterity'), 3);
-      expect(hero.pickedPoints.values.fold<int>(0, (n, p) => n + p), 0,
-          reason: 'not in the climb cap');
+      expect(
+        hero.pickedPoints.values.fold<int>(0, (n, p) => n + p),
+        0,
+        reason: 'not in the climb cap',
+      );
       // Given nothing by itself (towerApplyReward): its nudge is its point.
       final before = hero.dexterity;
       towerApplyReward(hero, card, data);
@@ -494,45 +591,60 @@ void main() {
 
     test('at most 4 a climb; a capped stat is dealt as another card', () {
       final run = toStep(start(pool: towerClans), TowerTableKind.levelUp)!;
-      final full = run.copyWith(levelUps: {
-        ...run.levelUps,
-        0: [
-          for (final s in ['luck', 'luck', 'perception', 'perception'])
-            TowerReward(TowerRewardKind.statPick, id: s, clan: 'compact'),
-        ],
-      });
+      final full = run.copyWith(
+        levelUps: {
+          ...run.levelUps,
+          0: [
+            for (final s in ['luck', 'luck', 'perception', 'perception'])
+              TowerReward(TowerRewardKind.statPick, id: s, clan: 'compact'),
+          ],
+        },
+      );
       expect(towerStatCardsTaken(full), towerStatCardCap);
       for (var i = 0; i < towerPouchesOf(full, data).length; i++) {
         expect(
-            towerOpenPouch(full, data, i)
-                .offer
-                .any((c) => c.kind == TowerRewardKind.statPick),
-            isFalse);
+          towerOpenPouch(
+            full,
+            data,
+            i,
+          ).offer.any((c) => c.kind == TowerRewardKind.statPick),
+          isFalse,
+        );
       }
     });
   });
 
   group('the calling pass', () {
-    test('Gear: a rogue\'s and a warrior\'s pouch three pieces, the others two',
-        () {
-      for (final (calling, fewer) in const [
-        ('cleric', 1),
-        ('mage', 1),
-        ('ranger', 1),
-        ('rogue', 0),
-        ('warrior', 0),
-      ]) {
-        expect(towerGearPouchFewerOf(calling), fewer, reason: calling);
-        final run = win(start(professionId: calling));
-        final gear =
-            towerOpenPouch(run, data, indexOf(run, TowerPouchKind.gear));
-        expect(gear.offer, hasLength(towerLootCardsOf(run) - fewer),
-            reason: calling);
-        expect(
-            gear.offer.map((c) => c.id).toSet(), hasLength(gear.offer.length),
-            reason: calling);
-      }
-    });
+    test(
+      'Gear: a rogue\'s and a warrior\'s pouch three pieces, the others two',
+      () {
+        for (final (calling, fewer) in const [
+          ('cleric', 1),
+          ('mage', 1),
+          ('ranger', 1),
+          ('rogue', 0),
+          ('warrior', 0),
+        ]) {
+          expect(towerGearPouchFewerOf(calling), fewer, reason: calling);
+          final run = win(start(professionId: calling));
+          final gear = towerOpenPouch(
+            run,
+            data,
+            indexOf(run, TowerPouchKind.gear),
+          );
+          expect(
+            gear.offer,
+            hasLength(towerLootCardsOf(run) - fewer),
+            reason: calling,
+          );
+          expect(
+            gear.offer.map((c) => c.id).toSet(),
+            hasLength(gear.offer.length),
+            reason: calling,
+          );
+        }
+      },
+    );
 
     test('Gear: a warrior\'s first piece a tier under the table\'s too', () {
       expect(towerGearPouchFirstDropOf('warrior'), 1);
@@ -551,9 +663,11 @@ void main() {
           final lower = (tier - 1).clamp(0, tier);
           final offer = towerOpenPouch(run, data, at).offer;
           for (final c in offer) {
-            expect(gearRaritiesFor(ChestTier.values[lower]),
-                contains(rarity(c.id)),
-                reason: 'seed $seed floor ${run.floor}');
+            expect(
+              gearRaritiesFor(ChestTier.values[lower]),
+              contains(rarity(c.id)),
+              reason: 'seed $seed floor ${run.floor}',
+            );
           }
           if (lower < tier && offer.isNotEmpty) under++;
         }
@@ -561,40 +675,48 @@ void main() {
       expect(under, greaterThan(0), reason: 'a table above wooden is read');
     });
 
-    test('a cleric\'s, a mage\'s, a ranger\'s stat card: never its damage stat',
-        () {
-      expect(towerStatCardOffDamageStat, {'cleric', 'mage', 'ranger'});
-      final dealt = <String, Set<String>>{};
-      for (final calling in towerStatCardOffDamageStat
-          .followedBy(const ['rogue', 'warrior'])) {
-        for (var seed = 1; seed <= 40; seed++) {
-          final run = toStep(
+    test(
+      'a cleric\'s, a mage\'s, a ranger\'s stat card: never its damage stat',
+      () {
+        expect(towerStatCardOffDamageStat, {'cleric', 'mage', 'ranger'});
+        final dealt = <String, Set<String>>{};
+        for (final calling in towerStatCardOffDamageStat.followedBy(const [
+          'rogue',
+          'warrior',
+        ])) {
+          for (var seed = 1; seed <= 40; seed++) {
+            final run = toStep(
               start(seed: seed, pool: towerClans, professionId: calling),
-              TowerTableKind.levelUp);
-          if (run == null) continue;
-          final damage = towerHeroOf(run, data).preferredStat;
-          final pouches = towerPouchesOf(run, data);
-          for (var i = 0; i < pouches.length; i++) {
-            for (final c in towerOpenPouch(run, data, i).offer) {
-              if (c.kind != TowerRewardKind.statPick) continue;
-              (dealt[calling] ??= {}).add(c.id);
-              expect(towerStatCardGives(calling, damage, c.id), isTrue,
-                  reason: '$calling seed $seed');
-              if (towerStatCardOffDamageStat.contains(calling)) {
-                expect(c.id, isNot(damage), reason: '$calling seed $seed');
+              TowerTableKind.levelUp,
+            );
+            if (run == null) continue;
+            final damage = towerHeroOf(run, data).preferredStat;
+            final pouches = towerPouchesOf(run, data);
+            for (var i = 0; i < pouches.length; i++) {
+              for (final c in towerOpenPouch(run, data, i).offer) {
+                if (c.kind != TowerRewardKind.statPick) continue;
+                (dealt[calling] ??= {}).add(c.id);
+                expect(
+                  towerStatCardGives(calling, damage, c.id),
+                  isTrue,
+                  reason: '$calling seed $seed',
+                );
+                if (towerStatCardOffDamageStat.contains(calling)) {
+                  expect(c.id, isNot(damage), reason: '$calling seed $seed');
+                }
               }
             }
           }
         }
-      }
-      // The others keep theirs: a rogue's Dexterity, a warrior's Strength.
-      expect(dealt['rogue'], contains('dexterity'));
-      expect(dealt['warrior'], contains('strength'));
-      // The three still find the clans' other stats.
-      for (final calling in towerStatCardOffDamageStat) {
-        expect(dealt[calling], isNotEmpty, reason: calling);
-      }
-    });
+        // The others keep theirs: a rogue's Dexterity, a warrior's Strength.
+        expect(dealt['rogue'], contains('dexterity'));
+        expect(dealt['warrior'], contains('strength'));
+        // The three still find the clans' other stats.
+        for (final calling in towerStatCardOffDamageStat) {
+          expect(dealt[calling], isNotEmpty, reason: calling);
+        }
+      },
+    );
   });
 
   group('the moves', () {
@@ -607,8 +729,10 @@ void main() {
       final picked = towerPick(open, data, 0);
       expect(picked.levelUps[run.floor]!.last, open.offer[0]);
       expect(picked.pouch, isNull);
-      expect(towerStandingOf(picked, data)[clan],
-          greaterThan(towerStandingOf(run, data)[clan]!));
+      expect(
+        towerStandingOf(picked, data)[clan],
+        greaterThan(towerStandingOf(run, data)[clan]!),
+      );
       // Not now: the level spent and a mark.
       final refused = towerPick(open, data, null);
       expect(refused.levelUps[run.floor]!.last, isNull);
@@ -628,121 +752,141 @@ void main() {
       for (final table in [TowerTableKind.loot, TowerTableKind.levelUp]) {
         final run = toStep(start(), table)!;
         TowerRun reload(TowerRun r) => TowerRun.fromJson(
-            jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>);
+          jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
+        );
         final step = reload(run);
         expect(step.atPouchStep, isTrue);
         expect(towerPouchesOf(step, data), towerPouchesOf(run, data));
         final open = towerOpenPouch(run, data, 1);
-        expect(towerOpenPouch(step, data, 1).offer, open.offer,
-            reason: 'the same cards on a reload');
+        expect(
+          towerOpenPouch(step, data, 1).offer,
+          open.offer,
+          reason: 'the same cards on a reload',
+        );
         final card = reload(open);
         expect(card.pouch, open.pouch);
         expect(card.offer, open.offer);
         expect(card.atPouchStep, isFalse);
-        expect(towerPick(card, data, 0).toJson(),
-            towerPick(open, data, 0).toJson());
+        expect(
+          towerPick(card, data, 0).toJson(),
+          towerPick(open, data, 0).toJson(),
+        );
       }
     });
 
     test('the bot climbs with pouches', () {
       for (var seed = 1; seed <= 6; seed++) {
         final run = playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            rules: 7);
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          events: towerEventsLive,
+          rules: 7,
+        );
         expect(run.isOver, isTrue);
         expect(run.pouches, isTrue);
         expect(run.offer, isEmpty);
         expect(
-            run.levelUps.values
-                .expand((l) => l)
-                .whereType<TowerReward>()
-                .every((c) => c.clan.isNotEmpty),
-            isTrue);
+          run.levelUps.values
+              .expand((l) => l)
+              .whereType<TowerReward>()
+              .every((c) => c.clan.isNotEmpty),
+          isTrue,
+        );
       }
     });
   });
 
   group('the bot and QA\'s hooks', () {
-    test('K6: the bot opens the pouch of the best card, then lower standing',
-        () {
-      var ties = 0;
-      for (var seed = 1; seed <= 60; seed++) {
-        final run = toStep(
-            start(seed: seed, pool: towerClans), TowerTableKind.levelUp)!;
-        final hero = towerHeroOf(run, data);
-        final pouches = towerPouchesOf(run, data, hero: hero);
-        final ranks = <int>[], values = <double>[];
-        for (var i = 0; i < pouches.length; i++) {
-          final open = towerOpenPouch(run, data, i, hero: hero);
-          final c = towerBotPouchCardChoice(open, hero, data)!;
-          ranks.add(towerBotPouchRank(open.offer[c], hero, data, run.rules));
-          values.add(towerBotPouchCardValue(open.offer[c], data));
-        }
-        final bot = towerBotPouchIndex(run, data)!;
-        final best = ranks.reduce((a, b) => a < b ? a : b);
-        expect(ranks[bot], best, reason: 'seed $seed');
-        final tied = [
-          for (var i = 0; i < ranks.length; i++)
-            if (ranks[i] == best) i,
-        ];
-        if (tied.length > 1) ties++;
-        for (final i in tied) {
-          expect(values[bot], greaterThanOrEqualTo(values[i]));
-          if (values[i] == values[bot]) {
-            expect(
-                pouches[bot].standing, lessThanOrEqualTo(pouches[i].standing));
+    test(
+      'K6: the bot opens the pouch of the best card, then lower standing',
+      () {
+        var ties = 0;
+        for (var seed = 1; seed <= 60; seed++) {
+          final run = toStep(
+            start(seed: seed, pool: towerClans),
+            TowerTableKind.levelUp,
+          )!;
+          final hero = towerHeroOf(run, data);
+          final pouches = towerPouchesOf(run, data, hero: hero);
+          final ranks = <int>[], values = <double>[];
+          for (var i = 0; i < pouches.length; i++) {
+            final open = towerOpenPouch(run, data, i, hero: hero);
+            final c = towerBotPouchCardChoice(open, hero, data)!;
+            ranks.add(towerBotPouchRank(open.offer[c], hero, data, run.rules));
+            values.add(towerBotPouchCardValue(open.offer[c], data));
           }
+          final bot = towerBotPouchIndex(run, data)!;
+          final best = ranks.reduce((a, b) => a < b ? a : b);
+          expect(ranks[bot], best, reason: 'seed $seed');
+          final tied = [
+            for (var i = 0; i < ranks.length; i++)
+              if (ranks[i] == best) i,
+          ];
+          if (tied.length > 1) ties++;
+          for (final i in tied) {
+            expect(values[bot], greaterThanOrEqualTo(values[i]));
+            if (values[i] == values[bot]) {
+              expect(
+                pouches[bot].standing,
+                lessThanOrEqualTo(pouches[i].standing),
+              );
+            }
+          }
+          expect(towerBotOpenPouch(run, data).pouch, pouches[bot].id);
         }
-        expect(towerBotOpenPouch(run, data).pouch, pouches[bot].id);
-      }
-      expect(ties, greaterThan(0));
-    });
+        expect(ties, greaterThan(0));
+      },
+    );
 
-    test('pouchChoice: told each pouch step; the bot\'s index plays the same',
-        () {
-      for (var seed = 1; seed <= 3; seed++) {
-        var steps = 0;
-        TowerRun play({TowerPouchChoice? pouchChoice}) => playTowerRun(
+    test(
+      'pouchChoice: told each pouch step; the bot\'s index plays the same',
+      () {
+        for (var seed = 1; seed <= 3; seed++) {
+          var steps = 0;
+          TowerRun play({TowerPouchChoice? pouchChoice}) => playTowerRun(
             seed: seed,
             data: data,
             progress: towerAllUnlocked,
             events: towerEventsLive,
             rules: 7,
-            pouchChoice: pouchChoice);
-        final mine = play(pouchChoice: (run, pouches, bot) {
-          steps++;
-          expect(run.atPouchStep, isTrue);
-          expect(pouches, towerPouchesOf(run, data));
-          expect(bot, towerBotPouchIndex(run, data));
-          return bot;
-        });
-        expect(steps, greaterThan(0));
-        expect(jsonEncode(mine.toJson()), jsonEncode(play().toJson()));
-      }
-    });
+            pouchChoice: pouchChoice,
+          );
+          final mine = play(
+            pouchChoice: (run, pouches, bot) {
+              steps++;
+              expect(run.atPouchStep, isTrue);
+              expect(pouches, towerPouchesOf(run, data));
+              expect(bot, towerBotPouchIndex(run, data));
+              return bot;
+            },
+          );
+          expect(steps, greaterThan(0));
+          expect(jsonEncode(mine.toJson()), jsonEncode(play().toJson()));
+        }
+      },
+    );
 
     test('pouchChoice forces the pouch opened: never the Gear pouch', () {
       for (var seed = 1; seed <= 3; seed++) {
         final opened = <TowerPouchKind>[];
         final run = playTowerRun(
-            seed: seed,
-            data: data,
-            progress: towerAllUnlocked,
-            events: towerEventsLive,
-            rules: 7,
-            pouchChoice: (run, pouches, bot) {
-              final purse =
-                  pouches.indexWhere((p) => p.kind == TowerPouchKind.purse);
-              final i = purse >= 0
-                  ? purse
-                  : pouches
-                      .indexWhere((p) => p.kind == TowerPouchKind.supplies);
-              if (i >= 0) opened.add(pouches[i].kind);
-              return i;
-            });
+          seed: seed,
+          data: data,
+          progress: towerAllUnlocked,
+          events: towerEventsLive,
+          rules: 7,
+          pouchChoice: (run, pouches, bot) {
+            final purse = pouches.indexWhere(
+              (p) => p.kind == TowerPouchKind.purse,
+            );
+            final i = purse >= 0
+                ? purse
+                : pouches.indexWhere((p) => p.kind == TowerPouchKind.supplies);
+            if (i >= 0) opened.add(pouches[i].kind);
+            return i;
+          },
+        );
         expect(run.isOver, isTrue);
         expect(run.loot, isNotEmpty);
         expect(opened, isNotEmpty);
@@ -750,12 +894,15 @@ void main() {
         // No Gear pouch, still gear: the Purse's and the Supplies' pieces
         // (towerPursePieces, towerSuppliesGear), and purses.
         expect(
-            run.loot.values.map((c) => c.kind),
-            everyElement(isIn(const [
+          run.loot.values.map((c) => c.kind),
+          everyElement(
+            isIn(const [
               TowerRewardKind.purse,
               TowerRewardKind.bundle,
               TowerRewardKind.gear,
-            ])));
+            ]),
+          ),
+        );
       }
     });
   });
@@ -770,17 +917,28 @@ void main() {
       towerPouchOathPaceOverride = towerPouchOathPaceAsBuilt;
       expect(gained(), towerGiftStanding);
       // Two cards at .5 are one gift's standing.
-      final twice = picked.copyWith(levelUps: {
-        ...picked.levelUps,
-        0: const [TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'mire')],
-      });
+      final twice = picked.copyWith(
+        levelUps: {
+          ...picked.levelUps,
+          0: const [
+            TowerReward(TowerRewardKind.statPick, id: 'x', clan: 'mire'),
+          ],
+        },
+      );
       expect(
-          towerStandingFrom(towerStandingCardsOf(twice), data.clans,
-              scale: .5)['mire'],
-          towerStandingFrom(towerStandingCardsOf(twice), data.clans)['mire']! ~/
-              2);
-      expect(towerPouchOathPace, lessThan(towerPouchOathPaceAsBuilt),
-          reason: 'the user\'s call: slowed');
+        towerStandingFrom(
+          towerStandingCardsOf(twice),
+          data.clans,
+          scale: .5,
+        )['mire'],
+        towerStandingFrom(towerStandingCardsOf(twice), data.clans)['mire']! ~/
+            2,
+      );
+      expect(
+        towerPouchOathPace,
+        lessThan(towerPouchOathPaceAsBuilt),
+        reason: 'the user\'s call: slowed',
+      );
     });
 
     test('better gift first: the first skill card is the better', () {
@@ -793,26 +951,32 @@ void main() {
         final hero = towerHeroOf(run, data);
         for (var i = 0; i < pouches.length; i++) {
           if (!pouches[i].hasGift) continue;
-          final gifts = towerClanSkillsFor(pouches[i].id,
-              raceId: run.raceId,
-              professionId: run.professionId,
-              standing: pouches[i].standing,
-              unlocked: hero.unlockedSkillIds,
-              skills: data.skills,
-              tables: data.clans);
+          final gifts = towerClanSkillsFor(
+            pouches[i].id,
+            raceId: run.raceId,
+            professionId: run.professionId,
+            standing: pouches[i].standing,
+            unlocked: hero.unlockedSkillIds,
+            skills: data.skills,
+            tables: data.clans,
+          );
           final first = towerOpenPouch(run, data, i).offer.firstWhere(
-              (c) => c.kind == TowerRewardKind.skill,
-              orElse: () => const TowerReward(TowerRewardKind.die));
+            (c) => c.kind == TowerRewardKind.skill,
+            orElse: () => const TowerReward(TowerRewardKind.die),
+          );
           if (first.kind != TowerRewardKind.skill || gifts.contains(first.id)) {
             continue;
           }
           swapped++;
           final worst = gifts
               .map(
-                  (g) => simSkillScore(data.skills[g] as Map<String, dynamic>?))
+                (g) => simSkillScore(data.skills[g] as Map<String, dynamic>?),
+              )
               .reduce((a, b) => a < b ? a : b);
-          expect(simSkillScore(data.skills[first.id] as Map<String, dynamic>?),
-              greaterThan(worst));
+          expect(
+            simSkillScore(data.skills[first.id] as Map<String, dynamic>?),
+            greaterThan(worst),
+          );
         }
       }
       expect(swapped, greaterThan(0));

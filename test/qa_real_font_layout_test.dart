@@ -16,6 +16,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/level_up_dialog.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/overflow.dart';
@@ -34,45 +35,57 @@ void main() {
 
   for (final size in const [Size(360, 640), Size(320, 568)]) {
     for (final french in [false, true]) {
-      testWidgets(
-          'the level-up pop-up fits ${size.width.toInt()} px '
+      testWidgets('the level-up pop-up fits ${size.width.toInt()} px '
           '${french ? 'in French' : 'in English'}', (tester) async {
         final overflows = _collectOverflows(tester);
         usePhone(tester, size);
-        SharedPreferences.setMockInitialValues(
-            {if (french) 'app_language': 'fr'});
-        await tester.pumpWidget(ProviderScope(
-          child: MaterialApp(
-            theme: buildAppTheme(ColorScheme.fromSeed(
-                seedColor: Colors.amber, brightness: Brightness.dark)),
-            home: Consumer(
-              builder: (context, ref, _) => Scaffold(
-                body: Center(
-                  child: ElevatedButton(
-                    key: const Key('open'),
-                    onPressed: () =>
-                        showLevelUpDialog(context, ref, newLevel: 14),
-                    child: const Text('Open'),
+        SharedPreferences.setMockInitialValues({
+          if (french) 'app_language': 'fr',
+        });
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: buildAppTheme(
+                ColorScheme.fromSeed(
+                  seedColor: Colors.amber,
+                  brightness: Brightness.dark,
+                ),
+              ),
+              home: Consumer(
+                builder: (context, ref, _) => Scaffold(
+                  body: Center(
+                    child: ElevatedButton(
+                      key: const Key('open'),
+                      onPressed: () =>
+                          showLevelUpDialog(context, ref, newLevel: 14),
+                      child: const Text('Open'),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ));
+        );
         final container = ProviderScope.containerOf(
-            tester.element(find.byKey(const Key('open'))));
+          tester.element(find.byKey(const Key('open'))),
+        );
         container.read(appLanguageProvider);
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 200)));
+          () => Future<void>.delayed(const Duration(milliseconds: 200)),
+        );
         // The widest value a row shows: "120 / 120".
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'statPoints': 3,
-              'currentHealth': 120,
-              'maxHealth': 120,
-              'baseDamage': 12,
-            })));
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(
+                PlayerSession.fromJson({
+                  'statPoints': 3,
+                  'currentHealth': 120,
+                  'maxHealth': 120,
+                  'baseDamage': 12,
+                }),
+              ),
+        );
         await tester.pump();
         await tester.tap(find.byKey(const Key('open')));
         // The medal's rays turn for ever: step by hand rather than settle.
@@ -94,34 +107,41 @@ void main() {
     (Size(844, 480), true, 'a tablet gets the rail'),
     (Size(360, 640), false, 'a phone keeps the bar'),
   ]) {
-    testWidgets('home at ${c.$1.width.toInt()}x${c.$1.height.toInt()}: ${c.$3}',
-        (tester) async {
-      final overflows = _collectOverflows(tester);
-      SharedPreferences.setMockInitialValues({});
-      usePhone(tester, c.$1);
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(
-          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await tester.pumpWidget(const ProviderScope(child: MyApp()));
-      for (var i = 0; i < 3; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final edit = find.byKey(const Key('menu_edit_mode'));
-      await tester.ensureVisible(edit);
-      await tester.pump();
-      await tester.tap(edit);
-      for (var i = 0; i < 5; i++) {
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 100)));
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(
-          find.byKey(const Key('home_nav_rail')).evaluate().isNotEmpty, c.$2);
-      expect(find.byType(NavigationBar).evaluate().isNotEmpty, !c.$2);
-      expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
-    });
+    testWidgets(
+      'home at ${c.$1.width.toInt()}x${c.$1.height.toInt()}: ${c.$3}',
+      (tester) async {
+        final overflows = _collectOverflows(tester);
+        SharedPreferences.setMockInitialValues({});
+        usePhone(tester, c.$1);
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            const FakeAccessibilityFeatures(disableAnimations: true);
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await tester.pumpWidget(const ProviderScope(child: MyApp()));
+        for (var i = 0; i < 3; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        final edit = find.byKey(const Key('menu_edit_mode'));
+        await tester.ensureVisible(edit);
+        await tester.pump();
+        await tester.tap(edit);
+        for (var i = 0; i < 5; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 100)),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(
+          find.byKey(const Key('home_nav_rail')).evaluate().isNotEmpty,
+          c.$2,
+        );
+        expect(find.byType(NavigationBar).evaluate().isNotEmpty, !c.$2);
+        expect(overflows, isEmpty, reason: overflows.toSet().join('\n'));
+      },
+    );
   }
 }

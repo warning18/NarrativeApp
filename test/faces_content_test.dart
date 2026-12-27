@@ -41,31 +41,33 @@ void main() {
     }
   });
 
-  test('conditioned states use known factions and subclans, in both languages',
-      () {
-    final problems = <String>[];
-    npcs.forEach((id, raw) {
-      for (final s in (raw as Map<String, dynamic>)['states'] as List) {
-        final state = s as Map<String, dynamic>;
-        final cond = state['conditions'] as Map<String, dynamic>?;
-        if (cond == null) continue;
-        for (final key in ['standingAtLeast', 'standingAtMost']) {
-          for (final f in ((cond[key] ?? const {}) as Map).keys) {
-            if (!factions.containsKey(f)) problems.add('$id: faction $f');
+  test(
+    'conditioned states use known factions and subclans, in both languages',
+    () {
+      final problems = <String>[];
+      npcs.forEach((id, raw) {
+        for (final s in (raw as Map<String, dynamic>)['states'] as List) {
+          final state = s as Map<String, dynamic>;
+          final cond = state['conditions'] as Map<String, dynamic>?;
+          if (cond == null) continue;
+          for (final key in ['standingAtLeast', 'standingAtMost']) {
+            for (final f in ((cond[key] ?? const {}) as Map).keys) {
+              if (!factions.containsKey(f)) problems.add('$id: faction $f');
+            }
+          }
+          for (final sc in ((cond['marks'] ?? const {}) as Map).keys) {
+            if (!subclans.containsKey(sc)) problems.add('$id: subclan $sc');
+          }
+          if ((state['line'] as String? ?? '').isEmpty ||
+              (state['line_fr'] as String? ?? '').isEmpty) {
+            problems.add('$id: a conditioned line lacks a language');
+          }
+          if ((state['flag'] as String? ?? '').isEmpty && cond.isEmpty) {
+            problems.add('$id: a state with no flag and no condition');
           }
         }
-        for (final sc in ((cond['marks'] ?? const {}) as Map).keys) {
-          if (!subclans.containsKey(sc)) problems.add('$id: subclan $sc');
-        }
-        if ((state['line'] as String? ?? '').isEmpty ||
-            (state['line_fr'] as String? ?? '').isEmpty) {
-          problems.add('$id: a conditioned line lacks a language');
-        }
-        if ((state['flag'] as String? ?? '').isEmpty && cond.isEmpty) {
-          problems.add('$id: a state with no flag and no condition');
-        }
-      }
-    });
-    expect(problems, isEmpty);
-  });
+      });
+      expect(problems, isEmpty);
+    },
+  );
 }

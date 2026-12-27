@@ -38,30 +38,38 @@ Future<void> _enter(WidgetTester tester, {required int perception}) async {
             'faceName': 'Strike',
             'type': 'Attack',
             'value': 10,
-            'element': 'None'
+            'element': 'None',
           },
         ],
       },
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['info_die'],
-        'equippedDiceId': 'info_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'perception': perception,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['info_die'],
+            'equippedDiceId': 'info_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'perception': perception,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -70,14 +78,18 @@ Future<void> _enter(WidgetTester tester, {required int perception}) async {
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);
@@ -105,49 +117,56 @@ Future<void> _longPress(WidgetTester tester, Finder chip) async {
 }
 
 void main() {
-  testWidgets('the chips explain themselves, and a read blow shows on the bar',
-      (tester) async {
-    await _enter(tester, perception: 30);
+  testWidgets(
+    'the chips explain themselves, and a read blow shows on the bar',
+    (tester) async {
+      await _enter(tester, perception: 30);
 
-    await _shot(tester, 'fight-incoming-estimate');
-    // The round, the momentum and the condition each open a pop-in on a tap.
-    Finder tile(String label) =>
-        find.byWidgetPredicate((w) => w is FightStatusTile && w.label == label);
-    Future<void> open(String label) async {
-      await tester.tap(tile(label));
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+      await _shot(tester, 'fight-incoming-estimate');
+      // The round, the momentum and the condition each open a pop-in on a tap.
+      Finder tile(String label) => find.byWidgetPredicate(
+        (w) => w is FightStatusTile && w.label == label,
+      );
+      Future<void> open(String label) async {
+        await tester.tap(tile(label));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
 
-    Future<void> close() async {
-      await tester.tapAt(const Offset(5, 5));
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+      Future<void> close() async {
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
 
-    await open('Round');
-    expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
-    expect(find.textContaining('the Tide rises'), findsOneWidget);
-    await close();
-    await open('Momentum');
-    expect(find.textContaining('sure critical'), findsOneWidget);
-    await close();
-    await open('High Ground');
-    expect(find.textContaining('Tide rises'), findsNothing);
-    expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
-    await close();
+      await open('Round');
+      expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
+      expect(find.textContaining('the Tide rises'), findsOneWidget);
+      await close();
+      await open('Momentum');
+      expect(find.textContaining('sure critical'), findsOneWidget);
+      await close();
+      await open('High Ground');
+      expect(find.textContaining('Tide rises'), findsNothing);
+      expect(find.byKey(const Key('fight_effect_popin')), findsOneWidget);
+      await close();
 
-    // The foe's telegraphed blow, read in full (Perception 30), is on the
-    // bar of the one it is aimed at, as "-N", and says so on a long press.
-    final bar = find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key as ValueKey<String>).value.startsWith('incoming_'));
-    expect(bar, findsOneWidget);
-    final text = tester
-        .widgetList<Text>(find.descendant(of: bar, matching: find.byType(Text)))
-        .last
-        .data!;
-    expect(text, matches(RegExp(r'^-\d+$')));
-    await tester.pump(const Duration(seconds: 3));
-    await _longPress(tester, bar);
-    expect(find.textContaining('after armour and block'), findsOneWidget);
-  });
+      // The foe's telegraphed blow, read in full (Perception 30), is on the
+      // bar of the one it is aimed at, as "-N", and says so on a long press.
+      final bar = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key as ValueKey<String>).value.startsWith('incoming_'),
+      );
+      expect(bar, findsOneWidget);
+      final text = tester
+          .widgetList<Text>(
+            find.descendant(of: bar, matching: find.byType(Text)),
+          )
+          .last
+          .data!;
+      expect(text, matches(RegExp(r'^-\d+$')));
+      await tester.pump(const Duration(seconds: 3));
+      await _longPress(tester, bar);
+      expect(find.textContaining('after armour and block'), findsOneWidget);
+    },
+  );
 }

@@ -13,6 +13,7 @@ import 'package:narrative_data_app/combat/gear_effects.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/item_detail_view.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 
@@ -36,37 +37,41 @@ Future<void> _open(
   Brightness brightness = Brightness.dark,
 }) async {
   usePhone(tester, const Size(390 * 2, 844 * 2), pixelRatio: 2);
-  await tester.pumpWidget(MaterialApp(
-    theme: buildAppTheme(brightness == Brightness.dark
-        ? const ColorScheme.dark()
-        : const ColorScheme.light()),
-    builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
-    home: Builder(
-      builder: (context) => Scaffold(
-        body: Center(
-          child: TextButton(
-            onPressed: () => showItemDetailsSheet(
-              context,
-              itemId: id,
-              item: items[id] as Map<String, dynamic>,
-              language: language,
-              equipped: equipped,
-              equippedId: equippedId,
-              equippedName: equipped?['itemName']?.toString(),
-              priceLine: 'Cost: ${(items[id] as Map)['cost']}',
-              itemSet: itemSet,
-              setPiecesWorn: setWorn,
-              unmetRequirement: unmet,
-              isWorn: isWorn,
-              actionLabel: 'Equip',
-              onAction: () {},
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: buildAppTheme(
+        brightness == Brightness.dark
+            ? const ColorScheme.dark()
+            : const ColorScheme.light(),
+      ),
+      builder: (context, child) => RepaintBoundary(key: _shotKey, child: child),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => showItemDetailsSheet(
+                context,
+                itemId: id,
+                item: items[id] as Map<String, dynamic>,
+                language: language,
+                equipped: equipped,
+                equippedId: equippedId,
+                equippedName: equipped?['itemName']?.toString(),
+                priceLine: 'Cost: ${(items[id] as Map)['cost']}',
+                itemSet: itemSet,
+                setPiecesWorn: setWorn,
+                unmetRequirement: unmet,
+                isWorn: isWorn,
+                actionLabel: 'Equip',
+                onAction: () {},
+              ),
+              child: const Text('open'),
             ),
-            child: const Text('open'),
           ),
         ),
       ),
     ),
-  ));
+  );
   await tester.tap(find.text('open'));
   await tester.pumpAndSettle();
 }
@@ -75,8 +80,9 @@ Future<void> _shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['UX_SHOTS'];
   if (dir == null) return;
   // The pixel icon decodes off the frame loop.
-  await tester
-      .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 300)),
+  );
   await tester.pump();
   await tester.runAsync(() async {
     final boundary =
@@ -102,8 +108,13 @@ void main() {
     final worn = {...(items['spear_t10'] as Map<String, dynamic>)}
       ..['itemName'] = 'Iron Spear'
       ..['attackDamage'] = 1;
-    await _open(tester,
-        id: 'spear_t10', items: items, equipped: worn, equippedId: 'spear_t10');
+    await _open(
+      tester,
+      id: 'spear_t10',
+      items: items,
+      equipped: worn,
+      equippedId: 'spear_t10',
+    );
     expect(find.text('Skybreaker Lance'), findsOneWidget);
     expect(find.byKey(const Key('item_art')), findsOneWidget);
     expect(find.byKey(const Key('item_rarity_tag')), findsOneWidget);
@@ -118,33 +129,46 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('nothing worn says so; the worn item is not compared to itself',
-      (tester) async {
+  testWidgets('nothing worn says so; the worn item is not compared to itself', (
+    tester,
+  ) async {
     await _open(tester, id: 'spear_t10', items: items);
     expect(find.text('Nothing worn in this slot yet'), findsOneWidget);
     expect(find.byKey(const Key('item_hero_delta')), findsNothing);
     await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
 
-    await _open(tester,
-        id: 'spear_t10', items: items, isWorn: true, equipped: null);
+    await _open(
+      tester,
+      id: 'spear_t10',
+      items: items,
+      isWorn: true,
+      equipped: null,
+    );
     expect(find.text('Equipped'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('armor, elements, set and an unmet requirement', (tester) async {
-    final set = sets.values.firstWhere((s) => s.itemIds.any((id) =>
-        (items[id] as Map?)?['armor'] != null &&
-        ((items[id] as Map)['armor'] as num) > 0));
-    final id = set.itemIds
-        .firstWhere((id) => ((items[id] as Map?)?['armor'] as num? ?? 0) > 0);
-    await _open(tester,
-        id: id,
-        items: items,
-        itemSet: set,
-        setWorn: 1,
-        unmet: 'STR 12',
-        language: AppLanguage.fr);
+    final set = sets.values.firstWhere(
+      (s) => s.itemIds.any(
+        (id) =>
+            (items[id] as Map?)?['armor'] != null &&
+            ((items[id] as Map)['armor'] as num) > 0,
+      ),
+    );
+    final id = set.itemIds.firstWhere(
+      (id) => ((items[id] as Map?)?['armor'] as num? ?? 0) > 0,
+    );
+    await _open(
+      tester,
+      id: id,
+      items: items,
+      itemSet: set,
+      setWorn: 1,
+      unmet: 'STR 12',
+      language: AppLanguage.fr,
+    );
     expect(find.byKey(const Key('item_hero_armor')), findsOneWidget);
     expect(find.byKey(const Key('item_set')), findsOneWidget);
     expect(find.text('Équiper'), findsNothing); // the caller's label
@@ -154,8 +178,9 @@ void main() {
   });
 
   testWidgets('a potion has no stat cards and still reads', (tester) async {
-    final id =
-        items.keys.firstWhere((k) => (items[k] as Map)['itemType'] == 'Potion');
+    final id = items.keys.firstWhere(
+      (k) => (items[k] as Map)['itemType'] == 'Potion',
+    );
     await _open(tester, id: id, items: items, brightness: Brightness.light);
     expect(find.byKey(const Key('item_hero_attackDamage')), findsNothing);
     expect(find.byKey(const Key('item_compare_line')), findsNothing);

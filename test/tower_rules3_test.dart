@@ -18,6 +18,7 @@ import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 import 'support/tower_defaults.dart';
 import 'support/tower_old_rules.dart';
@@ -72,26 +73,35 @@ void main() {
     for (var i = 0; i < floors && run.status == TowerStatus.climbing; i++) {
       final hero = towerHeroOf(run, data);
       final floor = towerFloorOf(run, data);
-      out.add('f${floor.floor} lvl ${hero.level} '
-          'pending ${towerLevelUpsPending(run)} '
-          'extra ${floor.extraFor(run.professionId).toStringAsFixed(4)}');
-      run = towerAfterFight(run, data,
-          won: true,
-          healthLeft: (hero.currentHealth * .6).round(),
-          potionsLeft: run.potions,
-          maxHealthBefore: hero.maxHealth);
+      out.add(
+        'f${floor.floor} lvl ${hero.level} '
+        'pending ${towerLevelUpsPending(run)} '
+        'extra ${floor.extraFor(run.professionId).toStringAsFixed(4)}',
+      );
+      run = towerAfterFight(
+        run,
+        data,
+        won: true,
+        healthLeft: (hero.currentHealth * .6).round(),
+        potionsLeft: run.potions,
+        maxHealthBefore: hero.maxHealth,
+      );
       final after = towerHeroOf(run, data);
-      out.add('  won: lvl ${after.level} max ${after.maxHealth} '
-          'hp ${run.health} xp ${towerXpOf(run)} coins ${run.coins}');
+      out.add(
+        '  won: lvl ${after.level} max ${after.maxHealth} '
+        'hp ${run.health} xp ${towerXpOf(run)} coins ${run.coins}',
+      );
       for (var g = 0; run.status == TowerStatus.choosing && g < 10; g++) {
         out.add('  ${run.table?.name}: ${run.offer.map(gift).join(' ')}');
         run = towerPick(run, data, 0);
       }
       final h = towerHeroOf(run, data);
-      out.add('  str ${h.strength} dex ${h.dexterity} '
-          'con ${h.constitution} int ${h.intelligence} wis ${h.wisdom} '
-          'per ${h.perception} max ${h.maxHealth} hp ${run.health} '
-          'potions ${run.potions}');
+      out.add(
+        '  str ${h.strength} dex ${h.dexterity} '
+        'con ${h.constitution} int ${h.intelligence} wis ${h.wisdom} '
+        'per ${h.perception} max ${h.maxHealth} hp ${run.health} '
+        'potions ${run.potions}',
+      );
     }
     return out;
   }
@@ -99,19 +109,21 @@ void main() {
   /// A whole bot climb, as the pins read it.
   String climb(int seed, int rules, TowerProgress progress) {
     final r = playTowerRun(
-        seed: seed,
-        data: data,
-        progress: progress,
-        events: towerEventsLive,
-        rules: rules);
+      seed: seed,
+      data: data,
+      progress: progress,
+      events: towerEventsLive,
+      rules: rules,
+    );
     final ups = rules >= 2 ? towerLevelUpsTaken(r) : r.statPicks.length;
     return '${r.rules} ${r.status.name} ${r.floorReached} ${r.floorsCleared} '
         '$ups ${r.coinsEarned} ${r.health} ${r.marks}';
   }
 
   group('a rules-2 climb saved before rules 3', () {
-    final run =
-        TowerRun.fromJson(jsonDecode(_rules2Save) as Map<String, dynamic>);
+    final run = TowerRun.fromJson(
+      jsonDecode(_rules2Save) as Map<String, dynamic>,
+    );
 
     test('loads on rules 2, every field kept', () {
       expect(run.rules, 2);
@@ -123,14 +135,17 @@ void main() {
       expect(towerXpOf(run), 2 + 16);
       expect(towerHeroOf(run, data).level, 5);
       expect(towerLevelUpsPending(run), 0);
-      expect(towerRulesScaleOf(run.rules, run.professionId, floor: 7),
-          towerRulesScaleOf(2, run.professionId));
+      expect(
+        towerRulesScaleOf(run.rules, run.professionId, floor: 7),
+        towerRulesScaleOf(2, run.professionId),
+      );
       // Saved again, still rules 2.
       expect(
-          TowerRun.fromJson(
-                  jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>)
-              .rules,
-          2);
+        TowerRun.fromJson(
+          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+        ).rules,
+        2,
+      );
     });
 
     test('its next floors play as on v2.10.27', () {
@@ -190,20 +205,26 @@ void main() {
   group('rules 1 and 3', () {
     test('a save without the field is rules 1', () {
       final old = towerStart(
-          seed: 12,
-          raceId: 'human',
-          professionId: 'warrior',
-          data: data,
-          events: 0,
-          rules: 1);
+        seed: 12,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        events: 0,
+        rules: 1,
+      );
       expect(old.rules, 1);
       final json = old.toJson()..remove('rules');
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(json)) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(json)) as Map<String, dynamic>,
+      );
       expect(back.rules, 1);
       // Rules 1: the spoils chest and the stat picks, no Tower XP.
-      final after =
-          towerAfterFight(back, data, won: true, healthLeft: back.health);
+      final after = towerAfterFight(
+        back,
+        data,
+        won: true,
+        healthLeft: back.health,
+      );
       expect(after.spoils[1], isNotNull);
       expect(after.xp, isEmpty);
       expect(towerPendingPicks(after), greaterThan(0));
@@ -212,15 +233,17 @@ void main() {
     test('a rules-3 climb keeps its rules saved and loaded', () {
       expect(towerSurvivalRules, 3);
       final run = towerStart(
-          seed: 4,
-          raceId: 'human',
-          professionId: 'rogue',
-          rules: 3,
-          data: data,
-          events: 0);
+        seed: 4,
+        raceId: 'human',
+        professionId: 'rogue',
+        rules: 3,
+        data: data,
+        events: 0,
+      );
       expect(run.rules, 3);
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>,
+      );
       expect(back.rules, 3);
       expect(towerXpOf(back), 0);
       // The same seed's foes: harder on rules 3 than on rules 2 on floor 1.
@@ -233,13 +256,14 @@ void main() {
       // towerHeroOf keeps the heroes it built: the same seed, race and
       // unlocks on rules 2 and 3 give two heroes.
       TowerRun of(int rules) => towerStart(
-          seed: 30,
-          raceId: 'human',
-          professionId: 'mage',
-          unlocksOwned: 10,
-          rules: rules,
-          data: data,
-          events: 0);
+        seed: 30,
+        raceId: 'human',
+        professionId: 'mage',
+        unlocksOwned: 10,
+        rules: rules,
+        data: data,
+        events: 0,
+      );
       final two = towerHeroOf(of(2), data).maxHealth;
       final three = towerHeroOf(of(3), data).maxHealth;
       expect(three, greaterThan(two));

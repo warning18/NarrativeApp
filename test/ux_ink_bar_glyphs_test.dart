@@ -68,13 +68,14 @@ Set<int> _cmap(Uint8List bytes) {
 void main() {
   test('a health bar\'s text only uses glyphs the display font has', () {
     final font = _cmap(
-        File('assets/fonts/IMFellEnglishSC-Regular.ttf').readAsBytesSync());
+      File('assets/fonts/IMFellEnglishSC-Regular.ttf').readAsBytesSync(),
+    );
     final texts = <String>[
       for (final (c, a, m) in [
         (89, 84, 89),
         (18, 11, 18),
         (0, 0, 7),
-        (5, 0, 250)
+        (5, 0, 250),
       ]) ...[
         inkBarText(c, a, m),
         inkBarText(c, a, m, ghost: true),
@@ -83,9 +84,11 @@ void main() {
     ];
     for (final text in texts) {
       for (final rune in text.runes) {
-        expect(font.contains(rune), isTrue,
-            reason:
-                'U+${rune.toRadixString(16)} in "$text" is not in the face');
+        expect(
+          font.contains(rune),
+          isTrue,
+          reason: 'U+${rune.toRadixString(16)} in "$text" is not in the face',
+        );
       }
     }
   });

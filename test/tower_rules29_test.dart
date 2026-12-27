@@ -25,39 +25,46 @@ void main() {
   final data = towerDataFromAssets();
   TowerRun start({int seed = 1, int rules = towerStretchWeatherRules}) =>
       towerStart(
-          seed: seed,
-          data: data,
-          raceId: 'human',
-          professionId: 'warrior',
-          rules: rules);
+        seed: seed,
+        data: data,
+        raceId: 'human',
+        professionId: 'warrior',
+        rules: rules,
+      );
   TowerRun at(TowerRun run, int floor) =>
       run.copyWith(floor: floor, status: TowerStatus.climbing);
 
-  test('live and the newest; a climb begun before and the Descent keep theirs',
-      () {
-    // Rules 30 (the Descent's correction) is live and the newest: rules 29
-    // holds for every climb from it (tower_rules30_test.dart).
-    expect(towerRulesLive, greaterThanOrEqualTo(towerStretchWeatherRules));
-    expect(towerRulesMax, greaterThanOrEqualTo(towerStretchWeatherRules));
-    expect(towerConditionTold(start(rules: towerRulesLive)), isTrue);
-    expect(towerSkiesAhead(start(rules: towerRulesLive)), isNotEmpty);
-    expect(towerDescentRules, lessThan(towerStretchWeatherRules));
-    // A climb begun on rules 28, saved and loaded, draws the sky it drew.
-    for (var floor = 1; floor <= towerTop; floor++) {
-      expect(towerSkyFor(7, floor, rules: 28).kind,
-          towerSpellSkyFor(7, floor).kind);
-    }
-    final run = TowerRun.fromJson(start(rules: 28).toJson());
-    expect(run.rules, 28);
-    expect(towerConditionTold(run), isFalse);
-    expect(towerSkiesAhead(run), isEmpty);
-    for (var floor = 1; floor <= towerTop; floor++) {
-      final on = at(run, floor);
-      expect(towerConditionOf(on, towerFloorOf(on, data)), isNull);
-      expect(towerFightWeatherOf(on, towerFloorOf(on, data))!.effects.pair,
-          isNull);
-    }
-  });
+  test(
+    'live and the newest; a climb begun before and the Descent keep theirs',
+    () {
+      // Rules 30 (the Descent's correction) is live and the newest: rules 29
+      // holds for every climb from it (tower_rules30_test.dart).
+      expect(towerRulesLive, greaterThanOrEqualTo(towerStretchWeatherRules));
+      expect(towerRulesMax, greaterThanOrEqualTo(towerStretchWeatherRules));
+      expect(towerConditionTold(start(rules: towerRulesLive)), isTrue);
+      expect(towerSkiesAhead(start(rules: towerRulesLive)), isNotEmpty);
+      expect(towerDescentRules, lessThan(towerStretchWeatherRules));
+      // A climb begun on rules 28, saved and loaded, draws the sky it drew.
+      for (var floor = 1; floor <= towerTop; floor++) {
+        expect(
+          towerSkyFor(7, floor, rules: 28).kind,
+          towerSpellSkyFor(7, floor).kind,
+        );
+      }
+      final run = TowerRun.fromJson(start(rules: 28).toJson());
+      expect(run.rules, 28);
+      expect(towerConditionTold(run), isFalse);
+      expect(towerSkiesAhead(run), isEmpty);
+      for (var floor = 1; floor <= towerTop; floor++) {
+        final on = at(run, floor);
+        expect(towerConditionOf(on, towerFloorOf(on, data)), isNull);
+        expect(
+          towerFightWeatherOf(on, towerFloorOf(on, data))!.effects.pair,
+          isNull,
+        );
+      }
+    },
+  );
 
   test('a sky holds five floors, changes after a guardian, half clear', () {
     var clear = 0;
@@ -67,9 +74,11 @@ void main() {
       for (var stretch = 0; stretch < 6; stretch++) {
         final kinds = {
           for (var i = 1; i <= towerSkyStretch; i++)
-            towerSkyFor(seed, stretch * towerSkyStretch + i,
-                    rules: towerStretchWeatherRules)
-                .kind
+            towerSkyFor(
+              seed,
+              stretch * towerSkyStretch + i,
+              rules: towerStretchWeatherRules,
+            ).kind,
         };
         expect(kinds, hasLength(1));
         final kind = kinds.single;
@@ -88,7 +97,7 @@ void main() {
   test('each weather gives one thing and takes one, told with its numbers', () {
     for (final kind in {
       WeatherKind.clear,
-      for (final palette in towerSpellPalettes) ...palette.keys
+      for (final palette in towerSpellPalettes) ...palette.keys,
     }) {
       final sky = WeatherEffects.towerPair(kind);
       if (kind == WeatherKind.clear) {
@@ -97,9 +106,12 @@ void main() {
         continue;
       }
       final pair = sky.pair!;
-      final touched = [pair.heal, pair.strikes, pair.foes, pair.fire]
-          .where((f) => f != 1)
-          .length;
+      final touched = [
+        pair.heal,
+        pair.strikes,
+        pair.foes,
+        pair.fire,
+      ].where((f) => f != 1).length;
       expect(touched + (pair.hides ? 1 : 0), 2, reason: '$kind');
       expect(pair.good.$1, isNot(pair.bad.$1));
       for (final lang in [AppLanguage.en, AppLanguage.fr]) {
@@ -115,17 +127,22 @@ void main() {
     expect(WeatherEffects.towerPair(WeatherKind.fog).foeBlow(40), 38);
     // The potion too, before a shrine.
     expect(
-        healDealt(
-            source: HealSource.potion,
-            raw: 20,
-            sky: WeatherEffects.towerPair(WeatherKind.ash).healFactor,
-            shrine: true),
-        24);
+      healDealt(
+        source: HealSource.potion,
+        raw: 20,
+        sky: WeatherEffects.towerPair(WeatherKind.ash).healFactor,
+        shrine: true,
+      ),
+      24,
+    );
     // Snow no longer eases the foes besides.
     expect(
-        const TowerFightWeather(sky: TowerSky(WeatherKind.snow), pairs: true)
-            .foeScale,
-        1);
+      const TowerFightWeather(
+        sky: TowerSky(WeatherKind.snow),
+        pairs: true,
+      ).foeScale,
+      1,
+    );
   });
 
   test('the condition is known before the fight, a quarter of them', () {
@@ -138,8 +155,11 @@ void main() {
         final floor = towerFloorOf(run, data);
         final condition = towerConditionOf(run, floor);
         expect(towerConditionOf(run, floor), condition);
-        final modifiers = floor.modifiersFor(run.professionId,
-            condition: condition, conditionTold: towerConditionTold(run));
+        final modifiers = floor.modifiersFor(
+          run.professionId,
+          condition: condition,
+          conditionTold: towerConditionTold(run),
+        );
         expect(modifiers.forcedCondition, condition);
         expect(modifiers.conditionTold, isTrue);
         if (floor.ambush) {
@@ -150,23 +170,27 @@ void main() {
         if (modifiers.noAmbush) {
           expect(condition, isNot(BattlefieldCondition.ambush));
         }
-        final told = towerFloorEffectsOf(run, data)
-            .where((e) => e.kind == TowerFloorEffectKind.condition);
-        expect(told.map((e) => e.nameKey),
-            [if (condition != null) conditionLabelKey(condition)]);
+        final told = towerFloorEffectsOf(
+          run,
+          data,
+        ).where((e) => e.kind == TowerFloorEffectKind.condition);
+        expect(told.map((e) => e.nameKey), [
+          if (condition != null) conditionLabelKey(condition),
+        ]);
         fights++;
         if (condition != null) seen[condition] = (seen[condition] ?? 0) + 1;
       }
     }
     expect(seen.values.fold(0, (a, b) => a + b) / fights, closeTo(0.25, 0.02));
     expect(
-        seen.keys,
-        containsAll([
-          BattlefieldCondition.ambush,
-          BattlefieldCondition.dark,
-          BattlefieldCondition.highGround,
-          BattlefieldCondition.shrine,
-        ]));
+      seen.keys,
+      containsAll([
+        BattlefieldCondition.ambush,
+        BattlefieldCondition.dark,
+        BattlefieldCondition.highGround,
+        BattlefieldCondition.shrine,
+      ]),
+    );
   });
 
   test('a floor fought again after a fall draws its condition anew', () {
@@ -211,7 +235,7 @@ void main() {
     // The fight as the app opens it.
     final records = {
       for (final e in data.enemies.entries)
-        e.key: (e.value as Map).cast<String, dynamic>()
+        e.key: (e.value as Map).cast<String, dynamic>(),
     };
     final met = <String, Set<int>>{};
     for (var seed = 1; seed <= 300; seed++) {
@@ -221,8 +245,11 @@ void main() {
         for (var f = 1; f <= towerTop; f++) {
           final here = at(run, f);
           final floor = towerFloorOf(here, data);
-          final plan =
-              towerFightScreen(here, floor, records).modifiers.forcedAnomaly;
+          final plan = towerFightScreen(
+            here,
+            floor,
+            records,
+          ).modifiers.forcedAnomaly;
           final certain = towerFightWeatherOf(here, floor)!.stormCertain;
           for (final spans in [towerSkiesAhead(run), towerSkiesAhead(here)]) {
             final span = spans.firstWhere((s) => s.from <= f && f <= s.until);
@@ -248,8 +275,11 @@ void main() {
 
   test('whole climbs play on rules 29 and load again', () {
     for (var seed = 1; seed <= 4; seed++) {
-      final run =
-          playTowerRun(seed: seed, data: data, rules: towerStretchWeatherRules);
+      final run = playTowerRun(
+        seed: seed,
+        data: data,
+        rules: towerStretchWeatherRules,
+      );
       expect(run.rules, towerStretchWeatherRules);
       expect(TowerRun.fromJson(run.toJson()).rules, run.rules);
     }

@@ -101,17 +101,17 @@ void main() {
     final enemies = _data('enemies');
     final quests = _data('quests');
     List<StoryNode>? detour(int seed) => SubNodeEngine.maybeGenerate(
-          random: Random(seed),
-          chapter: 3,
-          shops: shops,
-          enemies: enemies,
-          quests: quests,
-          unlockedShopIds: const [],
-          unlockedEnemyIds: const [],
-          unlockedQuestIds: const [],
-          completedQuestIds: const [],
-          triggerChance: 1,
-        );
+      random: Random(seed),
+      chapter: 3,
+      shops: shops,
+      enemies: enemies,
+      quests: quests,
+      unlockedShopIds: const [],
+      unlockedEnemyIds: const [],
+      unlockedQuestIds: const [],
+      completedQuestIds: const [],
+      triggerChance: 1,
+    );
     SubNodeEngine.resetFlavorMemory();
     final first = [for (var seed = 0; seed < 20; seed++) _shape(detour(seed))];
     // The recent-lines memory is full of the first pass now; the chains
@@ -128,56 +128,74 @@ void main() {
       'q_evil_only': {'chapter': 4, 'requiredAlignment': 'Evil'},
       'q_next_chapter': {'chapter': 5, 'requiredAlignment': 'Good'},
     };
-    List<String> pool(String alignment,
-            {List<String> unlocked = const [],
-            List<String> completed = const []}) =>
-        SubNodeEngine.filterQuestPool(
-          quests: quests,
-          chapter: 4,
-          unlockedQuestIds: unlocked,
-          completedQuestIds: completed,
-          alignmentLabel: alignment,
-        );
+    List<String> pool(
+      String alignment, {
+      List<String> unlocked = const [],
+      List<String> completed = const [],
+    }) => SubNodeEngine.filterQuestPool(
+      quests: quests,
+      chapter: 4,
+      unlockedQuestIds: unlocked,
+      completedQuestIds: completed,
+      alignmentLabel: alignment,
+    );
 
     test('a Neutral character is never offered an aligned recruit quest', () {
       expect(pool('Neutral'), unorderedEquals(['q_open', 'q_untagged']));
     });
 
     test('the Good get the Good quest, the Evil the Evil one, never both', () {
-      expect(pool('Good'),
-          unorderedEquals(['q_open', 'q_untagged', 'q_good_only']));
-      expect(pool('Evil'),
-          unorderedEquals(['q_open', 'q_untagged', 'q_evil_only']));
+      expect(
+        pool('Good'),
+        unorderedEquals(['q_open', 'q_untagged', 'q_good_only']),
+      );
+      expect(
+        pool('Evil'),
+        unorderedEquals(['q_open', 'q_untagged', 'q_evil_only']),
+      );
     });
 
     test('unlocked, completed and other-chapter quests stay out', () {
-      expect(pool('Good', unlocked: ['q_open'], completed: ['q_good_only']),
-          ['q_untagged']);
+      expect(pool('Good', unlocked: ['q_open'], completed: ['q_good_only']), [
+        'q_untagged',
+      ]);
       expect(pool('Good'), isNot(contains('q_next_chapter')));
     });
 
     test('the shipped recruit quests carry the gate their nodes carry', () {
       final shipped = jsonDecode(
-              File('assets/gamedata/quests.json').existsSync()
-                  ? File('assets/gamedata/quests.json').readAsStringSync()
-                  : File('../assets/gamedata/quests.json').readAsStringSync())
-          as Map<String, dynamic>;
+        File('assets/gamedata/quests.json').existsSync()
+            ? File('assets/gamedata/quests.json').readAsStringSync()
+            : File('../assets/gamedata/quests.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       expect(
-          SubNodeEngine.questMeetsAlignment(
-              shipped['q_ch4_tobins_vigil'] as Map<String, dynamic>, 'Evil'),
-          isFalse);
+        SubNodeEngine.questMeetsAlignment(
+          shipped['q_ch4_tobins_vigil'] as Map<String, dynamic>,
+          'Evil',
+        ),
+        isFalse,
+      );
       expect(
-          SubNodeEngine.questMeetsAlignment(
-              shipped['q_ch4_tobins_vigil'] as Map<String, dynamic>, 'Good'),
-          isTrue);
+        SubNodeEngine.questMeetsAlignment(
+          shipped['q_ch4_tobins_vigil'] as Map<String, dynamic>,
+          'Good',
+        ),
+        isTrue,
+      );
       expect(
-          SubNodeEngine.questMeetsAlignment(
-              shipped['q_ch5_malriks_cut'] as Map<String, dynamic>, 'Neutral'),
-          isFalse);
+        SubNodeEngine.questMeetsAlignment(
+          shipped['q_ch5_malriks_cut'] as Map<String, dynamic>,
+          'Neutral',
+        ),
+        isFalse,
+      );
       expect(
-          SubNodeEngine.questMeetsAlignment(
-              shipped['q_ch5_malriks_cut'] as Map<String, dynamic>, 'Evil'),
-          isTrue);
+        SubNodeEngine.questMeetsAlignment(
+          shipped['q_ch5_malriks_cut'] as Map<String, dynamic>,
+          'Evil',
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -272,21 +290,25 @@ void main() {
   });
 
   group('maxPackSizeFor / filterPackPool', () {
-    test('packs are pairs through chapter 2 and up to three from chapter 3',
-        () {
-      expect(SubNodeEngine.maxPackSizeFor(1), 2);
-      expect(SubNodeEngine.maxPackSizeFor(2), 2);
-      expect(SubNodeEngine.maxPackSizeFor(3), 3);
-      expect(SubNodeEngine.maxPackSizeFor(5), 3);
-    });
+    test(
+      'packs are pairs through chapter 2 and up to three from chapter 3',
+      () {
+        expect(SubNodeEngine.maxPackSizeFor(1), 2);
+        expect(SubNodeEngine.maxPackSizeFor(2), 2);
+        expect(SubNodeEngine.maxPackSizeFor(3), 3);
+        expect(SubNodeEngine.maxPackSizeFor(5), 3);
+      },
+    );
 
-    test('a pack never outnumbers the party, and is never smaller than a pair',
-        () {
-      expect(SubNodeEngine.maxPackSizeFor(5, partySize: 1), 2);
-      expect(SubNodeEngine.maxPackSizeFor(5, partySize: 2), 2);
-      expect(SubNodeEngine.maxPackSizeFor(5, partySize: 3), 3);
-      expect(SubNodeEngine.maxPackSizeFor(2, partySize: 3), 2);
-    });
+    test(
+      'a pack never outnumbers the party, and is never smaller than a pair',
+      () {
+        expect(SubNodeEngine.maxPackSizeFor(5, partySize: 1), 2);
+        expect(SubNodeEngine.maxPackSizeFor(5, partySize: 2), 2);
+        expect(SubNodeEngine.maxPackSizeFor(5, partySize: 3), 3);
+        expect(SubNodeEngine.maxPackSizeFor(2, partySize: 3), 2);
+      },
+    );
 
     test('only packEligible, non-solo-only enemies may form a pack', () {
       final enemies = {
@@ -332,9 +354,10 @@ void main() {
         description: 'pack',
         choices: [
           StoryChoice(
-              text: 'Fight',
-              nextId: '',
-              triggerEnemyIds: ['harbor_rat', 'street_bandit']),
+            text: 'Fight',
+            nextId: '',
+            triggerEnemyIds: ['harbor_rat', 'street_bandit'],
+          ),
         ],
       );
       const rest = StoryNode(
@@ -380,7 +403,7 @@ Map<String, dynamic> _data(String name) =>
 /// What a detour chain is, leaving its wording aside: each node's choices'
 /// fights, gold and checks.
 List<String> _shape(List<StoryNode>? chain) => [
-      for (final node in chain ?? const <StoryNode>[])
-        for (final c in node.choices)
-          '${c.allTriggerEnemyIds.join('+')}|${c.goldMod}|${c.checkAbility}',
-    ];
+  for (final node in chain ?? const <StoryNode>[])
+    for (final c in node.choices)
+      '${c.allTriggerEnemyIds.join('+')}|${c.goldMod}|${c.checkAbility}',
+];

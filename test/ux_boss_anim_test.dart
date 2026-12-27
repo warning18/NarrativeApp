@@ -12,27 +12,13 @@ import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
 void main() {
   test('the idle breathes 0..7 then back, the attack runs once', () {
-    expect([
-      for (var i = 0; i < 16; i++)
-        bossIdleFrameAt(Duration(milliseconds: i * 1000 ~/ 6 + 1))
-    ], [
-      0,
-      1,
-      2,
-      3,
-      4,
-      5,
-      6,
-      7,
-      6,
-      5,
-      4,
-      3,
-      2,
-      1,
-      0,
-      1
-    ]);
+    expect(
+      [
+        for (var i = 0; i < 16; i++)
+          bossIdleFrameAt(Duration(milliseconds: i * 1000 ~/ 6 + 1)),
+      ],
+      [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0, 1],
+    );
     expect(bossAttackFrameAt(Duration.zero), 0);
     expect(bossAttackFrameAt(const Duration(milliseconds: 250)), 2);
     expect(bossAttackFrameAt(const Duration(milliseconds: 799)), 7);
@@ -51,17 +37,22 @@ void main() {
     expect(bossAnimAsset('slum_thug', 'idle'), isNull);
   });
 
-  testWidgets('the figure plays the strips and falls back to the still',
-      (tester) async {
+  testWidgets('the figure plays the strips and falls back to the still', (
+    tester,
+  ) async {
     InkSprites.reset();
     Widget figure(String id, {bool attacking = false}) => MaterialApp(
-        home: Material(
-            child: Center(
-                child: BossAnimFigure(
-                    asset: 'assets/visuals/boss_south/$id.png',
-                    enemyId: id,
-                    attacking: attacking,
-                    height: 200))));
+      home: Material(
+        child: Center(
+          child: BossAnimFigure(
+            asset: 'assets/visuals/boss_south/$id.png',
+            enemyId: id,
+            attacking: attacking,
+            height: 200,
+          ),
+        ),
+      ),
+    );
     await tester.pumpWidget(figure('claimant_morrow'));
     await tester.runAsync(() async {
       for (var i = 0; i < 60; i++) {
@@ -72,8 +63,11 @@ void main() {
         }
       }
     });
-    expect(find.byKey(const Key('boss_anim_figure')), findsOneWidget,
-        reason: 'the strips loaded: the figure animates');
+    expect(
+      find.byKey(const Key('boss_anim_figure')),
+      findsOneWidget,
+      reason: 'the strips loaded: the figure animates',
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpWidget(figure('claimant_morrow', attacking: true));
     await tester.pump(const Duration(milliseconds: 100));

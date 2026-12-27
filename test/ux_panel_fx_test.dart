@@ -34,20 +34,31 @@ import 'support/todays_fight_page.dart';
 import 'support/tower_data.dart';
 
 /// The real app on a Tower fight at 412 wide: the app's container.
-Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
-    {int seed = 5, int? floor, int events = 0, int? rules}) async {
+Future<ProviderContainer> _bootFight(
+  WidgetTester tester,
+  GlobalKey key, {
+  int seed = 5,
+  int? floor,
+  int events = 0,
+  int? rules,
+}) async {
   await tester.runAsync(loadAppFonts);
   mockTts();
   final data = towerDataFromAssets();
   var run = rules == null
       ? towerStart(
-          seed: seed, raceId: 'human', professionId: 'warrior', data: data)
+          seed: seed,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: data,
+        )
       : towerStart(
           seed: seed,
           raceId: 'human',
           professionId: 'warrior',
           rules: rules,
-          data: data);
+          data: data,
+        );
   if (floor != null) run = run.copyWith(floor: floor, events: events, crest: 0);
   SharedPreferences.setMockInitialValues({
     towerRunPrefsKey: jsonEncode(run.toJson()),
@@ -55,7 +66,11 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   });
   usePhone(tester, const Size(412, 860));
   await tester.pumpWidget(
-      RepaintBoundary(key: key, child: const ProviderScope(child: MyApp())));
+    RepaintBoundary(
+      key: key,
+      child: const ProviderScope(child: MyApp()),
+    ),
+  );
   Future<void> settle([int n = 8]) =>
       settleRounds(tester, rounds: n, realMs: 40);
 
@@ -70,7 +85,8 @@ Future<ProviderContainer> _bootFight(WidgetTester tester, GlobalKey key,
   await settle(12);
   final c = ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
   await tester.runAsync(
-      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+    () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+  );
   await settle(4);
   await tapKey('menu_tower');
   await tapKey('tower_continue');
@@ -91,30 +107,31 @@ void main() {
   // The Tower fight on the real app at 412 wide; the test publishes the fight's
   // own events and the screen plays them, and with UX_SHOTS it also saves
   // dense frames (every 20 ms) of each effect from a frozen clock.
-  testWidgets('the fight screen plays the fight events on its panels',
-      (tester) async {
+  testWidgets('the fight screen plays the fight events on its panels', (
+    tester,
+  ) async {
     final key = GlobalKey();
     final c = await _bootFight(tester, key);
     expect(tester.takeException(), isNull);
 
     // The fight's events play on the panel they landed on.
     final events = c.read(fightEventsProvider);
-    FightHitEvent hit(
-            {String element = 'None',
-            bool crit = false,
-            FightTarget? target,
-            FightHitKind kind = FightHitKind.strike,
-            String? skillId}) =>
-        FightHitEvent(
-          kind: kind,
-          target: target ?? const FightTarget(FightSide.foe, 0, 'enemy_0'),
-          amount: 9,
-          power: crit ? 1.6 : 1.0,
-          crit: crit,
-          element: element,
-          skillId: skillId,
-          round: 1,
-        );
+    FightHitEvent hit({
+      String element = 'None',
+      bool crit = false,
+      FightTarget? target,
+      FightHitKind kind = FightHitKind.strike,
+      String? skillId,
+    }) => FightHitEvent(
+      kind: kind,
+      target: target ?? const FightTarget(FightSide.foe, 0, 'enemy_0'),
+      amount: 9,
+      power: crit ? 1.6 : 1.0,
+      crit: crit,
+      element: element,
+      skillId: skillId,
+      round: 1,
+    );
     panelFx.clear();
     events.hit(hit());
     expect(panelFx.active.last.skill, PanelFxSkill.basic);
@@ -125,27 +142,34 @@ void main() {
     expect(panelFx.active.last.strong, isTrue);
     events.hit(hit(element: 'Fire', kind: FightHitKind.spell));
     expect(panelFx.active.last.skill, PanelFxSkill.fire);
-    events.hit(hit(
+    events.hit(
+      hit(
         kind: FightHitKind.foeMove,
-        target: const FightTarget(FightSide.party, 0, 'player')));
+        target: const FightTarget(FightSide.party, 0, 'player'),
+      ),
+    );
     expect(panelFx.active.last.onFoe, isFalse);
     expect(panelFx.active.last.skill, PanelFxSkill.basic);
-    events.tick(const FightStatusTickEvent(
+    events.tick(
+      const FightStatusTickEvent(
         target: FightTarget(FightSide.foe, 0, 'enemy_0'),
         amount: 3,
         status: StatusEffectType.poison,
-        round: 1));
+        round: 1,
+      ),
+    );
     expect(panelFx.active.last.kind, PanelFxKind.tick);
     expect(panelFx.active.length, 5);
     // The panel shifts a pixel or two at most, and a big hit shakes the screen.
     panelFx.clear();
     panelFx.frozenMs = 0;
     panelFx.play(
-        skill: PanelFxSkill.fire,
-        onFoe: true,
-        index: 0,
-        count: 1,
-        strong: true);
+      skill: PanelFxSkill.fire,
+      onFoe: true,
+      index: 0,
+      count: 1,
+      strong: true,
+    );
     for (var ms = 0.0; ms < 1200; ms += 10) {
       panelFx.frozenMs = ms;
       expect(panelFx.panelOffset(true).dx.abs(), lessThanOrEqualTo(2));
@@ -170,25 +194,26 @@ void main() {
           panelFx.clear();
           panelFx.frozenMs = ms.toDouble();
           panelFx.play(
-              skill: skill,
-              onFoe: true,
-              index: 0,
-              count: 1,
-              strong: strong,
-              crit: skill == PanelFxSkill.basic && strong,
-              text:
-                  '-${skill == PanelFxSkill.basic ? (strong ? 27 : 12) : 14}');
+            skill: skill,
+            onFoe: true,
+            index: 0,
+            count: 1,
+            strong: strong,
+            crit: skill == PanelFxSkill.basic && strong,
+            text: '-${skill == PanelFxSkill.basic ? (strong ? 27 : 12) : 14}',
+          );
           if (skill == PanelFxSkill.poison) {
             panelFx.previewPoison.add(0);
             for (final at in const [900.0, 1800.0]) {
               panelFx.play(
-                  skill: PanelFxSkill.poison,
-                  kind: PanelFxKind.tick,
-                  onFoe: true,
-                  index: 0,
-                  count: 1,
-                  text: '-3',
-                  delayMs: at);
+                skill: PanelFxSkill.poison,
+                kind: PanelFxKind.tick,
+                onFoe: true,
+                index: 0,
+                count: 1,
+                text: '-3',
+                delayMs: at,
+              );
             }
           }
           await tester.pump(const Duration(milliseconds: 1));
@@ -196,8 +221,9 @@ void main() {
             final render =
                 key.currentContext!.findRenderObject() as RenderRepaintBoundary;
             final image = await render.toImage(pixelRatio: 1);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$dir/${ms.toString().padLeft(4, '0')}.png')
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });
@@ -207,8 +233,9 @@ void main() {
     panelFx.clear();
   });
 
-  testWidgets('a real rival floor stands the two fighters side by side',
-      (tester) async {
+  testWidgets('a real rival floor stands the two fighters side by side', (
+    tester,
+  ) async {
     final key = GlobalKey();
     // Seed 1, floor 2: the floor's event is a rival's (rules 21: from rules
     // 22 a rival needs floor 4 and a reason).
@@ -234,39 +261,43 @@ void main() {
     }
   });
 
-  testWidgets('with tremble off or reduce-motion on, no panel moves',
-      (tester) async {
+  testWidgets('with tremble off or reduce-motion on, no panel moves', (
+    tester,
+  ) async {
     panelFx.frozenMs = 120;
     panelFx.play(
-        skill: PanelFxSkill.basic,
-        onFoe: true,
-        index: 0,
-        count: 1,
-        strong: true);
+      skill: PanelFxSkill.basic,
+      onFoe: true,
+      index: 0,
+      count: 1,
+      strong: true,
+    );
     Offset shown(WidgetTester t) {
       final box = t.renderObject<RenderBox>(find.byKey(const Key('probe')));
       return box.localToGlobal(Offset.zero);
     }
 
     Widget app({required bool tremble, bool reduce = false}) => ProviderScope(
-          key: UniqueKey(),
-          overrides: [
-            trembleEnabledProvider.overrideWith(
-                (ref) => PersistedFlagNotifier('t', defaultValue: tremble)),
-          ],
-          child: MediaQuery(
-            data: MediaQueryData(disableAnimations: reduce),
-            child: const Directionality(
-              textDirection: TextDirection.ltr,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: PanelFxShake(
-                    foe: true,
-                    child: SizedBox(key: Key('probe'), width: 4, height: 4)),
-              ),
+      key: UniqueKey(),
+      overrides: [
+        trembleEnabledProvider.overrideWith(
+          (ref) => PersistedFlagNotifier('t', defaultValue: tremble),
+        ),
+      ],
+      child: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduce),
+        child: const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: PanelFxShake(
+              foe: true,
+              child: SizedBox(key: Key('probe'), width: 4, height: 4),
             ),
           ),
-        );
+        ),
+      ),
+    );
     await tester.pumpWidget(app(tremble: true));
     final moved = shown(tester);
     expect(moved.dx, isNot(0), reason: 'a strong blow moves the panel');

@@ -15,15 +15,17 @@ import 'package:narrative_data_app/screens/tower/ink/ink_weather.dart';
 import 'support/pump.dart';
 
 Widget _panel(String label) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: InkPaperPanel(
-          key: ValueKey(label),
-          child: SizedBox(height: 120, child: Text(label))),
-    );
+  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+  child: InkPaperPanel(
+    key: ValueKey(label),
+    child: SizedBox(height: 120, child: Text(label)),
+  ),
+);
 
 void main() {
-  testWidgets('ash, dust, leaves and frost keep to their piece\'s box',
-      (tester) async {
+  testWidgets('ash, dust, leaves and frost keep to their piece\'s box', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 640));
     final scroll = ScrollController();
     final tilt = ValueNotifier<double>(0);
@@ -33,23 +35,28 @@ void main() {
       (WeatherKind.ash, TowerSeason.winter),
     ]) {
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(
+        MaterialApp(
           home: WeatherScope(
-        id: 'inline_${kind.name}',
-        kind: kind,
-        season: season,
-        fall: 1,
-        child: Material(
-          color: inkBlack,
-          child: ValueListenableBuilder<double>(
-            valueListenable: tilt,
-            builder: (_, a, child) => Transform.rotate(angle: a, child: child),
-            child: ListView(controller: scroll, children: [
-              for (var i = 0; i < 6; i++) _panel('p$i'),
-            ]),
+            id: 'inline_${kind.name}',
+            kind: kind,
+            season: season,
+            fall: 1,
+            child: Material(
+              color: inkBlack,
+              child: ValueListenableBuilder<double>(
+                valueListenable: tilt,
+                builder: (_, a, child) =>
+                    Transform.rotate(angle: a, child: child),
+                child: ListView(
+                  controller: scroll,
+                  children: [for (var i = 0; i < 6; i++) _panel('p$i')],
+                ),
+              ),
+            ),
           ),
         ),
-      )));
+      );
       // Long enough for the leaves and the frost to come.
       for (var i = 0; i < 160; i++) {
         await tester.pump(const Duration(milliseconds: 500));
@@ -58,7 +65,7 @@ void main() {
       for (final (offset, angle) in const [
         (0.0, 0.0),
         (90.0, 0.0),
-        (90.0, 0.06)
+        (90.0, 0.06),
       ]) {
         scroll.jumpTo(offset);
         tilt.value = angle;
@@ -68,22 +75,34 @@ void main() {
           if (!host.hasSize) continue;
           // The host's box: the piece's own render box, in global terms.
           final hostRect = MatrixUtils.transformRect(
-              host.getTransformTo(null), Offset.zero & host.size);
+            host.getTransformTo(null),
+            Offset.zero & host.size,
+          );
           void visit(RenderObject o) {
             if (o is RenderCustomPaint) {
               final name = '${o.painter.runtimeType}';
               if (name == 'InkSkyPainter' || name == '_SettlePainter') {
                 final r = MatrixUtils.transformRect(
-                    o.getTransformTo(null), Offset.zero & o.size);
+                  o.getTransformTo(null),
+                  Offset.zero & o.size,
+                );
                 checked++;
                 // Over the host's own box (a tilt turns both the same way:
                 // compare their sizes and where they start, in the host).
                 final inHost = MatrixUtils.transformRect(
-                    o.getTransformTo(host), Offset.zero & o.size);
-                expect(inHost.left, closeTo(0, 0.5),
-                    reason: '$name ${kind.name} ${season.name} left');
-                expect(inHost.top, closeTo(0, 0.5),
-                    reason: '$name ${kind.name} ${season.name} top');
+                  o.getTransformTo(host),
+                  Offset.zero & o.size,
+                );
+                expect(
+                  inHost.left,
+                  closeTo(0, 0.5),
+                  reason: '$name ${kind.name} ${season.name} left',
+                );
+                expect(
+                  inHost.top,
+                  closeTo(0, 0.5),
+                  reason: '$name ${kind.name} ${season.name} top',
+                );
                 expect(inHost.width, closeTo(host.size.width, 0.5));
                 expect(inHost.height, closeTo(host.size.height, 0.5));
                 expect(r.overlaps(hostRect), isTrue);
@@ -95,8 +114,11 @@ void main() {
           visit(host);
         }
       }
-      expect(checked, greaterThan(10),
-          reason: '${kind.name} ${season.name}: painters seen');
+      expect(
+        checked,
+        greaterThan(10),
+        reason: '${kind.name} ${season.name}: painters seen',
+      );
     }
     expect(tester.takeException(), isNull);
   });

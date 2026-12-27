@@ -22,14 +22,16 @@ Map<String, dynamic> _json(String path) =>
 void main() {
   group('drawing the conditions', () {
     List<ChapterConditionId> run(int seed) => [
-          for (var c = 2; c <= 6; c++)
-            chapterConditionFor(seed: seed, chapter: c)!.id,
-        ];
+      for (var c = 2; c <= 6; c++)
+        chapterConditionFor(seed: seed, chapter: c)!.id,
+    ];
 
     test('a run always meets the same conditions', () {
       expect(run(42), run(42));
-      expect(chapterConditionFor(seed: 7, chapter: 4),
-          same(chapterConditionFor(seed: 7, chapter: 4)));
+      expect(
+        chapterConditionFor(seed: 7, chapter: 4),
+        same(chapterConditionFor(seed: 7, chapter: 4)),
+      );
     });
 
     test('five different conditions a run; none outside chapters 2 to 6', () {
@@ -44,8 +46,11 @@ void main() {
       for (var seed = 1; seed < 500; seed++) {
         for (var c = 2; c <= 6; c++) {
           final condition = chapterConditionFor(seed: seed, chapter: c)!;
-          expect(condition.chapters, contains(c),
-              reason: '${condition.nameEn} in chapter $c, seed $seed');
+          expect(
+            condition.chapters,
+            contains(c),
+            reason: '${condition.nameEn} in chapter $c, seed $seed',
+          );
         }
       }
       ChapterCondition of(ChapterConditionId id) =>
@@ -68,11 +73,12 @@ void main() {
 
     test('an old save without a seed draws from its character', () {
       int seed(int runSeed) => conditionSeedFor(
-          runSeed: runSeed,
-          characterName: 'Ada',
-          raceId: 'elf',
-          professionId: 'ranger',
-          cycle: 0);
+        runSeed: runSeed,
+        characterName: 'Ada',
+        raceId: 'elf',
+        professionId: 'ranger',
+        cycle: 0,
+      );
       expect(seed(0), seed(0));
       expect(seed(0), isNot(0));
       expect(seed(12345), 12345);
@@ -98,43 +104,51 @@ void main() {
       expect(conditionedPrice(0, 2), 0);
       expect(conditionedPrice(1, 0.5), 1);
       expect(
-          conditionedPrice(
-              provisionPrice(3), of(ChapterConditionId.leanSeason).rationPrice),
-          2 * provisionPrice(3));
+        conditionedPrice(
+          provisionPrice(3),
+          of(ChapterConditionId.leanSeason).rationPrice,
+        ),
+        2 * provisionPrice(3),
+      );
       expect(percentChange(1.25), '+25');
       expect(percentChange(0.8), '−20');
     });
 
-    test('every condition changes something, and says so in both languages',
-        () {
-      for (final c in chapterConditions) {
-        final changes = c.shopPrice != 1 ||
-            c.rationPrice != 1 ||
-            c.roadEventOdds != 1 ||
-            c.championShare != 0.4 ||
-            c.stormShift != 0 ||
-            c.expeditionPay != 1;
-        expect(changes, isTrue, reason: c.nameEn);
-        for (final text in [
-          c.nameEn,
-          c.nameFr,
-          c.effectEn,
-          c.effectFr,
-          c.arrivalEn,
-          c.arrivalFr
-        ]) {
-          expect(text.trim(), isNotEmpty, reason: c.nameEn);
+    test(
+      'every condition changes something, and says so in both languages',
+      () {
+        for (final c in chapterConditions) {
+          final changes =
+              c.shopPrice != 1 ||
+              c.rationPrice != 1 ||
+              c.roadEventOdds != 1 ||
+              c.championShare != 0.4 ||
+              c.stormShift != 0 ||
+              c.expeditionPay != 1;
+          expect(changes, isTrue, reason: c.nameEn);
+          for (final text in [
+            c.nameEn,
+            c.nameFr,
+            c.effectEn,
+            c.effectFr,
+            c.arrivalEn,
+            c.arrivalFr,
+          ]) {
+            expect(text.trim(), isNotEmpty, reason: c.nameEn);
+          }
+          expect(c.championShare + c.shrineShare, lessThanOrEqualTo(1));
         }
-        expect(c.championShare + c.shrineShare, lessThanOrEqualTo(1));
-      }
-    });
+      },
+    );
 
     test('contested roads hold more events, mostly champions', () {
       final raw = _json('assets/Cleaned_Narrative_DAG.json');
       final story = StoryData({
         for (final entry in raw.entries)
           entry.key: StoryNode.fromJson(
-              entry.key, entry.value as Map<String, dynamic>),
+            entry.key,
+            entry.value as Map<String, dynamic>,
+          ),
       });
       final roads = [
         for (final node in story.nodes.values)
@@ -166,8 +180,10 @@ void main() {
       }
 
       expect(events(condition: contested), greaterThan(events() * 1.3));
-      expect(events(condition: contested, kind: RoadEventKind.champion),
-          greaterThan(events(kind: RoadEventKind.champion) * 2));
+      expect(
+        events(condition: contested, kind: RoadEventKind.champion),
+        greaterThan(events(kind: RoadEventKind.champion) * 2),
+      );
     });
 
     test('storm season brings storms; fair winds keep them away', () {
@@ -176,13 +192,12 @@ void main() {
         var n = 0;
         for (var seed = 0; seed < 400; seed++) {
           n += buildVoyage(
-                  random: Random(seed),
-                  length: 4,
-                  enemyShips: ships,
-                  chapter: 4,
-                  stormShift: shift)
-              .where((e) => e.kind == kind)
-              .length;
+            random: Random(seed),
+            length: 4,
+            enemyShips: ships,
+            chapter: 4,
+            stormShift: shift,
+          ).where((e) => e.kind == kind).length;
         }
         return n;
       }
@@ -191,8 +206,9 @@ void main() {
       final base = days(0, SeaEventKind.storm);
       expect(days(storm, SeaEventKind.storm), greaterThan(base * 1.3));
       expect(
-          days(of(ChapterConditionId.fairWinds).stormShift, SeaEventKind.storm),
-          lessThan(base * 0.5));
+        days(of(ChapterConditionId.fairWinds).stormShift, SeaEventKind.storm),
+        lessThan(base * 0.5),
+      );
       // Storm season's calm days are rare, as it says, not gone.
       final calm = days(0, SeaEventKind.calm);
       expect(days(storm, SeaEventKind.calm), greaterThan(0));

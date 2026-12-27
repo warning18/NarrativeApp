@@ -55,23 +55,23 @@ extension GameFeatureInfo on GameFeature {
 
   /// The story's flag that opens it, '' when it opens by deed alone.
   String get flag => switch (this) {
-        GameFeature.chest => 'feat_chest',
-        GameFeature.placeRules => 'feat_place_rules',
-        GameFeature.conditions => 'feat_conditions',
-        GameFeature.levelUp => '',
-        GameFeature.quests => 'feat_quests',
-        GameFeature.inventory => 'feat_inventory',
-        GameFeature.skills => 'feat_skills',
-        GameFeature.politics => 'feat_politics',
-        GameFeature.clans => 'feat_clans',
-      };
+    GameFeature.chest => 'feat_chest',
+    GameFeature.placeRules => 'feat_place_rules',
+    GameFeature.conditions => 'feat_conditions',
+    GameFeature.levelUp => '',
+    GameFeature.quests => 'feat_quests',
+    GameFeature.inventory => 'feat_inventory',
+    GameFeature.skills => 'feat_skills',
+    GameFeature.politics => 'feat_politics',
+    GameFeature.clans => 'feat_clans',
+  };
 
   /// The chapter it belongs to: open in any case once the story is past
   /// it.
   int get chapter => switch (this) {
-        GameFeature.politics || GameFeature.clans => 2,
-        _ => 1,
-      };
+    GameFeature.politics || GameFeature.clans => 2,
+    _ => 1,
+  };
 }
 
 GameFeature? gameFeatureNamed(String? id) =>
@@ -97,25 +97,28 @@ bool featureUnlocked(GameFeature feature, LadderState state) {
 
 /// Every open feature, in the ladder's order.
 List<GameFeature> unlockedFeatures(LadderState state) => [
-      for (final f in GameFeature.values)
-        if (featureUnlocked(f, state)) f,
-    ];
+  for (final f in GameFeature.values)
+    if (featureUnlocked(f, state)) f,
+];
 
 /// The features open and not yet told of ([acknowledged]: their ids), in
 /// the ladder's order; none off the ladder.
 List<GameFeature> newlyUnlockedFeatures(
-        LadderState state, Iterable<String> acknowledged) =>
-    !state.flags.contains(featureLadderFlag)
-        ? const []
-        : [
-            for (final f in unlockedFeatures(state))
-              if (!acknowledged.contains(f.id)) f,
-          ];
+  LadderState state,
+  Iterable<String> acknowledged,
+) => !state.flags.contains(featureLadderFlag)
+    ? const []
+    : [
+        for (final f in unlockedFeatures(state))
+          if (!acknowledged.contains(f.id)) f,
+      ];
 
 /// The flags a won fight sets on the ladder ([tutorial]: the lesson,
 /// which sets none): the chest's, then, a fight later, the place rules'.
-List<String> ladderFlagsForWin(Iterable<String> flags,
-    {required bool tutorial}) {
+List<String> ladderFlagsForWin(
+  Iterable<String> flags, {
+  required bool tutorial,
+}) {
   if (tutorial || !flags.contains(featureLadderFlag)) return const [];
   if (!flags.contains(GameFeature.chest.flag)) {
     return [GameFeature.chest.flag];
@@ -144,14 +147,17 @@ String? trainerSkillFor({
   required Map<String, dynamic> skills,
   Iterable<String> known = const [],
 }) {
-  final branches = [
-    for (final t in trees.values)
-      if (t is Map &&
-          t['professionId'] == professionId &&
-          (t['raceId']?.toString() ?? '').isEmpty)
-        t,
-  ]..sort((a, b) =>
-      ((a['order'] as num?) ?? 0).compareTo((b['order'] as num?) ?? 0));
+  final branches =
+      [
+        for (final t in trees.values)
+          if (t is Map &&
+              t['professionId'] == professionId &&
+              (t['raceId']?.toString() ?? '').isEmpty)
+            t,
+      ]..sort(
+        (a, b) =>
+            ((a['order'] as num?) ?? 0).compareTo((b['order'] as num?) ?? 0),
+      );
   for (final branch in branches) {
     for (final id in (branch['skillIds'] as List?) ?? const []) {
       final skill = skills[id];

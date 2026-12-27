@@ -17,31 +17,47 @@ void main() {
     ('Chiquenaude de givre', '\u22126 santé'),
   ]) {
     testWidgets('"$name", $price: the price is drawn whole', (tester) async {
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(
+        MaterialApp(
           theme: ThemeData(fontFamily: 'Spectral'),
           home: Material(
-              child: Center(
-                  child: SizedBox(
-                      width: 340,
-                      child: SpellRow(
-                          name: name,
-                          cost: 1,
-                          color: Colors.purple,
-                          enabled: true,
-                          affordable: true,
-                          needsLabel: 'needs 1',
-                          onCast: () {},
-                          onHold: (_) {},
-                          onInfo: () {},
-                          blood: price))))));
-      final text = tester.renderObject<RenderParagraph>(find.descendant(
+            child: Center(
+              child: SizedBox(
+                width: 340,
+                child: SpellRow(
+                  name: name,
+                  cost: 1,
+                  color: Colors.purple,
+                  enabled: true,
+                  affordable: true,
+                  needsLabel: 'needs 1',
+                  onCast: () {},
+                  onHold: (_) {},
+                  onInfo: () {},
+                  blood: price,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
           of: find.byKey(const Key('spell_blood_cost')),
-          matching: find.byType(RichText)));
-      expect(text.didExceedMaxLines, isFalse,
-          reason: 'cut to ${text.size.width.round()} px, needs '
-              '${text.getMaxIntrinsicWidth(double.infinity).round()}');
-      expect(text.size.width,
-          greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - 1));
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(
+        text.didExceedMaxLines,
+        isFalse,
+        reason:
+            'cut to ${text.size.width.round()} px, needs '
+            '${text.getMaxIntrinsicWidth(double.infinity).round()}',
+      );
+      expect(
+        text.size.width,
+        greaterThanOrEqualTo(text.getMaxIntrinsicWidth(double.infinity) - 1),
+      );
     });
   }
 }

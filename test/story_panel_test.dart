@@ -14,8 +14,9 @@ void main() {
   test('the four corners keep their size, whatever the panel', () {
     for (final tier in CardTier.values) {
       final slices = frameSlices(tier, const Size(300, 120), k);
-      final corners =
-          slices.where((s) => s.src.width == 12 && s.src.height == 12);
+      final corners = slices.where(
+        (s) => s.src.width == 12 && s.src.height == 12,
+      );
       expect(corners.length, 4, reason: tier.name);
       for (final c in corners) {
         expect(c.dst.width, 12 * k);
@@ -24,13 +25,12 @@ void main() {
     }
   });
 
-  test(
-      'an ornament keeps its size on a wide panel, and is left out of a narrow one',
-      () {
+  test('an ornament keeps its size on a wide panel, and is left out of a narrow one', () {
     // The gem on top of the rare frame: 14 art pixels.
     final wide = frameSlices(CardTier.rare, const Size(300, 120), k);
-    final gem = wide
-        .where((s) => s.src.left == 45 && s.src.right == 59 && s.src.top == 0);
+    final gem = wide.where(
+      (s) => s.src.left == 45 && s.src.right == 59 && s.src.top == 0,
+    );
     expect(gem.length, 1);
     expect(gem.single.dst.width, 14 * k);
     expect(gem.single.dst.center.dx, 150);
@@ -42,8 +42,11 @@ void main() {
   });
 
   test('the legendary leaves sit on a tall panel only', () {
-    bool leaves(Size size) => frameSlices(CardTier.legendary, size, k)
-        .any((s) => s.src.top == 25 && s.src.bottom == 44);
+    bool leaves(Size size) => frameSlices(
+      CardTier.legendary,
+      size,
+      k,
+    ).any((s) => s.src.top == 25 && s.src.bottom == 44);
     expect(leaves(const Size(300, 260)), isTrue);
     expect(leaves(const Size(300, 80)), isFalse);
   });
@@ -53,8 +56,11 @@ void main() {
       for (final size in const [Size(300, 260), Size(120, 70), Size(52, 52)]) {
         final slices = frameSlices(tier, size, k);
         for (final s in slices) {
-          expect(s.dst.left, greaterThanOrEqualTo(-0.001),
-              reason: '$tier $size');
+          expect(
+            s.dst.left,
+            greaterThanOrEqualTo(-0.001),
+            reason: '$tier $size',
+          );
           expect(s.dst.top, greaterThanOrEqualTo(-0.001));
           expect(s.dst.right, lessThanOrEqualTo(size.width + 0.001));
           expect(s.dst.bottom, lessThanOrEqualTo(size.height + 0.001));
@@ -63,60 +69,78 @@ void main() {
     }
   });
 
-  testWidgets('a frame loads, wraps its child and shows the plate and the gem',
-      (tester) async {
-    await tester.runAsync(StoryFrames.instance.preload);
-    expect(StoryFrames.instance.imageFor(CardTier.rare)?.width, 104);
-    // Art's deep re-tone is in the bundle, so every tier loads the dim art.
-    for (final tier in CardTier.values) {
-      expect(StoryFrames.instance.dim[tier], isTrue, reason: tier.name);
-    }
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: SizedBox(
-            width: 280,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              StoryFrame(tier: CardTier.rare, child: Text('Framed words')),
-              SizedBox(height: 8),
-              StoryPlate(
-                  title: 'The Salt Crows',
-                  color: Color(0xFFB0303F),
-                  child: Text('Plate words')),
-              SizedBox(height: 8),
-              StoryGem('+6', Color(0xFFE8C170), label: 'GOLD'),
-            ]),
+  testWidgets(
+    'a frame loads, wraps its child and shows the plate and the gem',
+    (tester) async {
+      await tester.runAsync(StoryFrames.instance.preload);
+      expect(StoryFrames.instance.imageFor(CardTier.rare)?.width, 104);
+      // Art's deep re-tone is in the bundle, so every tier loads the dim art.
+      for (final tier in CardTier.values) {
+        expect(StoryFrames.instance.dim[tier], isTrue, reason: tier.name);
+      }
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 280,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    StoryFrame(
+                      tier: CardTier.rare,
+                      child: Text('Framed words'),
+                    ),
+                    SizedBox(height: 8),
+                    StoryPlate(
+                      title: 'The Salt Crows',
+                      color: Color(0xFFB0303F),
+                      child: Text('Plate words'),
+                    ),
+                    SizedBox(height: 8),
+                    StoryGem('+6', Color(0xFFE8C170), label: 'GOLD'),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
-      ),
-    ));
-    expect(find.text('Framed words'), findsOneWidget);
-    expect(find.text('The Salt Crows'), findsOneWidget);
-    expect(find.text('Plate words'), findsOneWidget);
-    expect(find.text('+6'), findsOneWidget);
-    expect(find.text('GOLD'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      );
+      expect(find.text('Framed words'), findsOneWidget);
+      expect(find.text('The Salt Crows'), findsOneWidget);
+      expect(find.text('Plate words'), findsOneWidget);
+      expect(find.text('+6'), findsOneWidget);
+      expect(find.text('GOLD'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('a weight picks the frame: none, the clan accent, the rich metal',
-      (tester) async {
-    await tester.runAsync(StoryFrames.instance.preload);
-    Widget of(ChoiceWeight w) => MaterialApp(
-          home: Scaffold(
-            body: storyWeightFrame(
-                weight: w,
-                clan: const Color(0xFF2F62B5),
-                child: const Text('words')),
+  testWidgets(
+    'a weight picks the frame: none, the clan accent, the rich metal',
+    (tester) async {
+      await tester.runAsync(StoryFrames.instance.preload);
+      Widget of(ChoiceWeight w) => MaterialApp(
+        home: Scaffold(
+          body: storyWeightFrame(
+            weight: w,
+            clan: const Color(0xFF2F62B5),
+            child: const Text('words'),
           ),
-        );
-    await tester.pumpWidget(of(ChoiceWeight.plain));
-    expect(find.byType(StoryFrame), findsNothing);
-    await tester.pumpWidget(of(ChoiceWeight.weighty));
-    expect(tester.widget<StoryFrame>(find.byType(StoryFrame)).tier,
-        CardTier.common);
-    await tester.pumpWidget(of(ChoiceWeight.major));
-    expect(
-        tester.widget<StoryFrame>(find.byType(StoryFrame)).tier, CardTier.epic);
-    expect(tester.takeException(), isNull);
-  });
+        ),
+      );
+      await tester.pumpWidget(of(ChoiceWeight.plain));
+      expect(find.byType(StoryFrame), findsNothing);
+      await tester.pumpWidget(of(ChoiceWeight.weighty));
+      expect(
+        tester.widget<StoryFrame>(find.byType(StoryFrame)).tier,
+        CardTier.common,
+      );
+      await tester.pumpWidget(of(ChoiceWeight.major));
+      expect(
+        tester.widget<StoryFrame>(find.byType(StoryFrame)).tier,
+        CardTier.epic,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

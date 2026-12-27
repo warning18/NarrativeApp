@@ -72,17 +72,19 @@ void main() {
     expect(markupSlip('No markup, one * star and **two** done.'), '');
     expect(markupSlip('**One** here.\n\nAnd **another** there.'), '');
     expect(markupSlip('Pay **forty crowns by dusk.'), contains('unclosed'));
-    expect(markupSlip('**A bold run\n\nthat crosses** a paragraph.'),
-        contains('unclosed'));
+    expect(
+      markupSlip('**A bold run\n\nthat crosses** a paragraph.'),
+      contains('unclosed'),
+    );
     expect(markupSlip('An **** empty one.'), contains('empty'));
     expect(markupSlip('A ** spaced** run.'), contains('space'));
     expect(markupSlip('A **spaced ** run.'), contains('space'));
   });
 
   test('quests.json: every ** closes, and only in the text a quest tells', () {
-    final quests =
-        jsonDecode(File('assets/gamedata/quests.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final quests = jsonDecode(
+      File('assets/gamedata/quests.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final found = <String>[];
     for (final quest in quests.entries) {
       for (final hit in _strings(quest.value, const [])) {
@@ -100,9 +102,9 @@ void main() {
   });
 
   test('the story: every ** closes, and none sits in a choice text', () {
-    final story =
-        jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final story = jsonDecode(
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final found = <String>[];
     for (final node in story.entries) {
       for (final hit in _strings(node.value, const [])) {

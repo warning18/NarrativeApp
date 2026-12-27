@@ -34,12 +34,13 @@ void main() {
     await loadSmokeFonts();
   });
 
-  final shops =
-      jsonDecode(File('assets/gamedata/shops.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final shops = jsonDecode(
+    File('assets/gamedata/shops.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
 
-  testWidgets('every shop page shows French item types, none in English',
-      (tester) async {
+  testWidgets('every shop page shows French item types, none in English', (
+    tester,
+  ) async {
     final raw = <String>[];
     await runSmoke(
       tester,
@@ -48,7 +49,9 @@ void main() {
           SmokeCase(
             'shop_types_$id',
             ShopDetailScreen(
-                shopId: id, shop: shops[id] as Map<String, dynamic>),
+              shopId: id,
+              shop: shops[id] as Map<String, dynamic>,
+            ),
             session: PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -63,7 +66,8 @@ void main() {
             bare: true,
             after: (tester) async {
               final container = ProviderScope.containerOf(
-                  tester.element(find.byType(ShopDetailScreen)));
+                tester.element(find.byType(ShopDetailScreen)),
+              );
               if (container.read(appLanguageProvider) != AppLanguage.fr) return;
               for (final w in tester.widgetList<Text>(find.byType(Text))) {
                 final t = w.data ?? w.textSpan?.toPlainText() ?? '';

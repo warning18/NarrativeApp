@@ -22,16 +22,25 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun start(int seed) => descentStart(
-      seed: seed, raceId: 'human', professionId: 'warrior', data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
 
   /// [run] at a table: its pouch opened, else its first card taken (its gear
   /// worn if better, as the bot does).
   TowerRun take(TowerRun run) => run.atPouchStep
       ? towerBotOpenPouch(run, data)
       : towerBotGear(
-          towerPick(run, data, run.offer.isEmpty ? null : 0,
-              hero: towerHeroOf(run, data)),
-          data);
+          towerPick(
+            run,
+            data,
+            run.offer.isEmpty ? null : 0,
+            hero: towerHeroOf(run, data),
+          ),
+          data,
+        );
 
   /// [run] played down to its end: every fight won with the health it has,
   /// the first card of every table, the way down drawn by [pickWay].
@@ -41,14 +50,19 @@ void main() {
       if (descentNeedsRoute(run)) {
         final ways = descentWaysOf(run);
         run = descentStep(
-            run, ways[(pickWay ?? (_, __) => 0)(run, ways.length)].id);
+          run,
+          ways[(pickWay ?? (_, __) => 0)(run, ways.length)].id,
+        );
       } else if (run.status == TowerStatus.climbing) {
         run = towerAfterFight(run, data, won: true, healthLeft: run.health);
       } else if (run.status == TowerStatus.choosing) {
         run = take(run);
       }
-      expect(identical(run, before), isFalse,
-          reason: 'stuck at depth ${run.floor} (${run.status.name})');
+      expect(
+        identical(run, before),
+        isFalse,
+        reason: 'stuck at depth ${run.floor} (${run.status.name})',
+      );
     }
     return run;
   }
@@ -66,7 +80,11 @@ void main() {
     expect(towerTopOf(run), descentDepths);
     // The Tower's start, as it was.
     final tower = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
+      seed: 3,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
     expect(tower.isDescent, isFalse);
     expect(tower.path, isEmpty);
     expect(towerTopOf(tower), towerTop);
@@ -76,8 +94,10 @@ void main() {
   test('a descent walks its map down to the heart and wins', () {
     for (final seed in [1, 2, 3, 11]) {
       final map = descentMapOf(seed);
-      final run = walk(start(seed),
-          pickWay: (run, ways) => (run.seed + run.floor) % ways);
+      final run = walk(
+        start(seed),
+        pickWay: (run, ways) => (run.seed + run.floor) % ways,
+      );
       expect(run.status, TowerStatus.won, reason: 'seed $seed');
       expect(run.path.length, descentDepths);
       expect(descentPathValid(map, run.path), isTrue);
@@ -122,19 +142,21 @@ void main() {
       final fights = {
         for (final n in nodes)
           n.id: towerFloorOf(
-              start(7).copyWith(floor: depth, path: [
-                for (var d = 1; d < depth; d++) 'd${d}l1',
-                n.id,
-              ]),
-              data),
+            start(7).copyWith(
+              floor: depth,
+              path: [for (var d = 1; d < depth; d++) 'd${d}l1', n.id],
+            ),
+            data,
+          ),
       };
       // The same node from two runs: the same foes.
       final again = towerFloorOf(
-          start(7).copyWith(floor: depth, path: [
-            for (var d = 1; d < depth; d++) 'd${d}l0',
-            nodes.first.id,
-          ]),
-          data);
+        start(7).copyWith(
+          floor: depth,
+          path: [for (var d = 1; d < depth; d++) 'd${d}l0', nodes.first.id],
+        ),
+        data,
+      );
       expect(again.enemyIds, fights[nodes.first.id]!.enemyIds);
       shared++;
       if (fights.values.map((f) => f.enemyIds.join()).toSet().length > 1) {
@@ -153,17 +175,21 @@ void main() {
     expect(descentStandInFloor(24), 20);
     for (var d = 1; d <= descentDepths; d++) {
       if (descentSingleDepths.containsKey(d)) continue;
-      expect(towerBudgetOf(descentStandInFloor(d)).kind, TowerFloorKind.fight,
-          reason: 'depth $d');
+      expect(
+        towerBudgetOf(descentStandInFloor(d)).kind,
+        TowerFloorKind.fight,
+        reason: 'depth $d',
+      );
     }
     // An elite node fights tougher than an ordinary one of its depth.
     final map = descentMapOf(9);
-    final elite =
-        map.nodes.values.firstWhere((n) => n.kind == DescentNodeKind.elite);
-    final run = start(9).copyWith(floor: elite.depth, path: [
-      for (var d = 1; d < elite.depth; d++) 'd${d}l1',
-      elite.id,
-    ]);
+    final elite = map.nodes.values.firstWhere(
+      (n) => n.kind == DescentNodeKind.elite,
+    );
+    final run = start(9).copyWith(
+      floor: elite.depth,
+      path: [for (var d = 1; d < elite.depth; d++) 'd${d}l1', elite.id],
+    );
     expect(towerFloorOf(run, data).elite, isTrue);
   });
 
@@ -173,7 +199,8 @@ void main() {
     final mid = start(4).copyWith(floor: 3, path: ['d1l1', 'x', 'y']);
     for (final r in [start(4), mid, run]) {
       final back = TowerRun.fromJson(
-          jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(r.toJson())) as Map<String, dynamic>,
+      );
       expect(back.isDescent, isTrue);
       expect(back.path, r.path);
       expect(back.descentRules, r.descentRules);
@@ -181,48 +208,58 @@ void main() {
     }
   });
 
-  test('records: a descent counts its own, Heat opens both, the Tower stays',
-      () {
-    final won = walk(start(1));
-    expect(won.status, TowerStatus.won);
-    final dead = towerFightLost(start(2));
-    var progress =
-        const TowerProgress(bestFloor: 12, runs: 4, wins: 1, heatWon: 0);
-    progress = progress.afterRun(dead);
-    expect(progress.bestFloor, 12);
-    expect(progress.bestDepth, 1);
-    expect(progress.descentRuns, 1);
-    expect(progress.descentWins, 0);
-    expect(progress.runs, 5);
-    // A first descent win pays its first-win bonus, though the Tower's
-    // heat 0 is won already.
-    expect(progress.firstWinBonusOf(won), towerFirstWinMarks);
-    final after = progress.afterRun(won);
-    expect(after.marks - progress.marks, won.marks + towerFirstWinMarks);
-    expect(after.bestDepth, descentDepths);
-    expect(after.bestFloor, 12);
-    expect(after.descentWins, 1);
-    expect(after.wins, 2);
-    expect(after.descentHeatWon, 0);
-    expect(after.heatWon, 0);
-    expect(after.firstWinBonusOf(won), 0);
-    // Saved and read back.
-    final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>);
-    expect(back.bestDepth, descentDepths);
-    expect(back.descentRuns, 2);
-    expect(back.descentWins, 1);
-    expect(back.descentHeatWon, 0);
-    // A save from before holds none.
-    final old = TowerProgress.fromJson(
+  test(
+    'records: a descent counts its own, Heat opens both, the Tower stays',
+    () {
+      final won = walk(start(1));
+      expect(won.status, TowerStatus.won);
+      final dead = towerFightLost(start(2));
+      var progress = const TowerProgress(
+        bestFloor: 12,
+        runs: 4,
+        wins: 1,
+        heatWon: 0,
+      );
+      progress = progress.afterRun(dead);
+      expect(progress.bestFloor, 12);
+      expect(progress.bestDepth, 1);
+      expect(progress.descentRuns, 1);
+      expect(progress.descentWins, 0);
+      expect(progress.runs, 5);
+      // A first descent win pays its first-win bonus, though the Tower's
+      // heat 0 is won already.
+      expect(progress.firstWinBonusOf(won), towerFirstWinMarks);
+      final after = progress.afterRun(won);
+      expect(after.marks - progress.marks, won.marks + towerFirstWinMarks);
+      expect(after.bestDepth, descentDepths);
+      expect(after.bestFloor, 12);
+      expect(after.descentWins, 1);
+      expect(after.wins, 2);
+      expect(after.descentHeatWon, 0);
+      expect(after.heatWon, 0);
+      expect(after.firstWinBonusOf(won), 0);
+      // Saved and read back.
+      final back = TowerProgress.fromJson(
+        jsonDecode(jsonEncode(after.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.bestDepth, descentDepths);
+      expect(back.descentRuns, 2);
+      expect(back.descentWins, 1);
+      expect(back.descentHeatWon, 0);
+      // A save from before holds none.
+      final old = TowerProgress.fromJson(
         jsonDecode(jsonEncode(const TowerProgress(runs: 3).toJson()))
-            as Map<String, dynamic>);
-    expect(old.bestDepth, 0);
-    expect(old.descentRuns, 0);
-    expect(old.descentHeatWon, -1);
-    expect(
-        jsonEncode(const TowerProgress().toJson()), isNot(contains('descent')));
-  });
+            as Map<String, dynamic>,
+      );
+      expect(old.bestDepth, 0);
+      expect(old.descentRuns, 0);
+      expect(old.descentHeatWon, -1);
+      expect(
+        jsonEncode(const TowerProgress().toJson()),
+        isNot(contains('descent')),
+      );
+    },
+  );
 
   test('the switch is on (v2.10.256), behind the first win', () {
     expect(descentLive, isTrue);
@@ -232,11 +269,16 @@ void main() {
     addTearDown(() => descentOverride = held);
     expect(descentOn, isTrue);
     // The start screen shows it only once the discovery opens it.
-    expect(towerFeatureUnlocked(TowerFeature.descent, const TowerProgress()),
-        isFalse);
     expect(
-        towerFeatureUnlocked(
-            TowerFeature.descent, const TowerProgress(runs: 1, wins: 1)),
-        isTrue);
+      towerFeatureUnlocked(TowerFeature.descent, const TowerProgress()),
+      isFalse,
+    );
+    expect(
+      towerFeatureUnlocked(
+        TowerFeature.descent,
+        const TowerProgress(runs: 1, wins: 1),
+      ),
+      isTrue,
+    );
   });
 }

@@ -20,12 +20,14 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/story_text.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 final _story = () {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -40,35 +42,47 @@ void main() {
     });
 
     test('[PAGE] cuts the scene and is not shown', () {
-      expect(splitNarrationPages('Calm.\n\n[PAGE]\n\nThe wall came in.'),
-          ['Calm.', 'The wall came in.']);
+      expect(splitNarrationPages('Calm.\n\n[PAGE]\n\nThe wall came in.'), [
+        'Calm.',
+        'The wall came in.',
+      ]);
       expect(splitNarrationPages('A [PAGE] B [PAGE] C'), ['A', 'B', 'C']);
     });
 
     test('[EPILOGUE] opens a page of its own and stays as its heading', () {
-      expect(splitNarrationPages('The end. [EPILOGUE] After.'),
-          ['The end.', '[EPILOGUE] After.']);
-      expect(splitNarrationPages('La fin. [ÉPILOGUE] Après.'),
-          ['La fin.', '[ÉPILOGUE] Après.']);
+      expect(splitNarrationPages('The end. [EPILOGUE] After.'), [
+        'The end.',
+        '[EPILOGUE] After.',
+      ]);
+      expect(splitNarrationPages('La fin. [ÉPILOGUE] Après.'), [
+        'La fin.',
+        '[ÉPILOGUE] Après.',
+      ]);
       // A page that already opens on it is not cut again.
       expect(splitNarrationPages('[EPILOGUE] After.'), ['[EPILOGUE] After.']);
     });
 
     test(
-        'the recording script of a paged scene has no marker, in both languages',
-        () {
-      final node = _story.nodeFor('6010_record')!;
-      expect(node.description, contains(pageBreakMarker));
-      for (final french in [false, true]) {
-        final script = nodeNarrationScript(node,
-            french: french, personalize: (text) => text, variations: false);
-        expect(script.any((p) => p.contains(pageBreakMarker)), isFalse);
-        // The same words read-aloud asks for: the scene, marker removed.
-        final text =
-            node.descriptionFor(french).replaceAll(pageBreakMarker, '');
-        expect(script, narrationParagraphs(storyBodyFor(text)));
-      }
-    });
+      'the recording script of a paged scene has no marker, in both languages',
+      () {
+        final node = _story.nodeFor('6010_record')!;
+        expect(node.description, contains(pageBreakMarker));
+        for (final french in [false, true]) {
+          final script = nodeNarrationScript(
+            node,
+            french: french,
+            personalize: (text) => text,
+            variations: false,
+          );
+          expect(script.any((p) => p.contains(pageBreakMarker)), isFalse);
+          // The same words read-aloud asks for: the scene, marker removed.
+          final text = node
+              .descriptionFor(french)
+              .replaceAll(pageBreakMarker, '');
+          expect(script, narrationParagraphs(storyBodyFor(text)));
+        }
+      },
+    );
 
     test('empty pages are dropped', () {
       expect(splitNarrationPages('[PAGE] A [PAGE][PAGE] B [PAGE]'), ['A', 'B']);
@@ -81,12 +95,16 @@ void main() {
         for (final text in [node.description, node.descriptionFr!]) {
           final pages = splitNarrationPages(text);
           expect(pages, hasLength(2), reason: id);
-          expect(pages.first,
-              anyOf(startsWith('[JOURNEY’S END]'), startsWith('[FIN')),
-              reason: id);
-          expect(pages.last,
-              anyOf(startsWith('[EPILOGUE]'), startsWith('[ÉPILOGUE]')),
-              reason: id);
+          expect(
+            pages.first,
+            anyOf(startsWith('[JOURNEY’S END]'), startsWith('[FIN')),
+            reason: id,
+          );
+          expect(
+            pages.last,
+            anyOf(startsWith('[EPILOGUE]'), startsWith('[ÉPILOGUE]')),
+            reason: id,
+          );
         }
         // Its one way on (begin again) is still the node's.
         expect(node.choices.single.isEnding, isTrue, reason: id);
@@ -94,16 +112,17 @@ void main() {
     });
   });
 
-  test(
-      'a scene read in one go (the recording preview, an expedition beat) '
+  test('a scene read in one go (the recording preview, an expedition beat) '
       'shows no [PAGE]', () {
     final node = _story.nodeFor('6010_record')!;
     for (final text in [node.description, node.descriptionFr!]) {
       expect(text, contains(pageBreakMarker));
       final shown = storyBodyFor(joinedNarration(text));
       expect(shown, isNot(contains(pageBreakMarker)));
-      expect(stripStoryMarkup(joinedNarration(text)),
-          isNot(contains(pageBreakMarker)));
+      expect(
+        stripStoryMarkup(joinedNarration(text)),
+        isNot(contains(pageBreakMarker)),
+      );
     }
   });
 
@@ -121,10 +140,10 @@ void main() {
     });
   });
 
-  testWidgets(
-      'the ending 7005 at 320 px: the first page ends on Continue, the '
-      'epilogue page shows the way on; a save reopens on the first page',
-      (tester) async {
+  testWidgets('the ending 7005 at 320 px: the first page ends on Continue, the '
+      'epilogue page shows the way on; a save reopens on the first page', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(320, 640));
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -146,11 +165,14 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await settleApp(tester);
     }
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     await tester.tap(find.byKey(const Key('menu_continue')));
     for (var i = 0; i < 6; i++) {
       await settleApp(tester);
@@ -177,8 +199,10 @@ void main() {
     expect(shown('It was the Shroud that did it'), findsNothing);
     expect(card, findsNothing);
     expect(cont, findsOneWidget);
-    expect(find.descendant(of: cont, matching: find.text('Continue')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: cont, matching: find.text('Continue')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
 
     await tester.tap(cont);

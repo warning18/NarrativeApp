@@ -38,8 +38,11 @@ void main() {
     };
     want.forEach((depth, name) {
       final path = descentPlate(depth);
-      expect(path, 'assets/visuals/descent/descent_$name.png',
-          reason: 'depth $depth');
+      expect(
+        path,
+        'assets/visuals/descent/descent_$name.png',
+        reason: 'depth $depth',
+      );
       expect(sizeOf(path), (180, 320), reason: path);
     });
   });
@@ -54,29 +57,46 @@ void main() {
       'descent_waking_finger',
       'descent_gardener',
     ]) {
-      expect(EnemyIcons.pathFor(id), 'assets/icons/enemies/$id.png',
-          reason: '$id is no longer borrowed');
+      expect(
+        EnemyIcons.pathFor(id),
+        'assets/icons/enemies/$id.png',
+        reason: '$id is no longer borrowed',
+      );
       expect(sizeOf(EnemyIcons.pathFor(id)), (32, 32), reason: id);
     }
   });
 
-  testWidgets('the Gardener breathes, and stands still without motion',
-      (tester) async {
+  testWidgets('the Gardener breathes, and stands still without motion', (
+    tester,
+  ) async {
     usePhone(tester, const Size(412, 800));
-    await tester.pumpWidget(const MaterialApp(
-        home: Scaffold(body: Center(child: DescentGardenerFigure()))));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: Center(child: DescentGardenerFigure())),
+      ),
+    );
     expect(find.byKey(const Key('descent_gardener_figure_0')), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byKey(const Key('descent_gardener_figure_1')), findsOneWidget,
-        reason: 'the next frame');
+    expect(
+      find.byKey(const Key('descent_gardener_figure_1')),
+      findsOneWidget,
+      reason: 'the next frame',
+    );
 
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(const MediaQuery(
+    await tester.pumpWidget(
+      const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
         child: MaterialApp(
-            home: Scaffold(body: Center(child: DescentGardenerFigure())))));
+          home: Scaffold(body: Center(child: DescentGardenerFigure())),
+        ),
+      ),
+    );
     await tester.pump(const Duration(seconds: 2));
-    expect(find.byKey(const Key('descent_gardener_figure_0')), findsOneWidget,
-        reason: 'no animation asked: frame 0');
+    expect(
+      find.byKey(const Key('descent_gardener_figure_0')),
+      findsOneWidget,
+      reason: 'no animation asked: frame 0',
+    );
   });
 }

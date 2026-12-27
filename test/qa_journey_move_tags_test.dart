@@ -15,6 +15,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/choice_card.dart';
+
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -22,29 +23,42 @@ import 'support/mocks.dart';
 /// The Journey at scene [scene] as a player stands there: a new human
 /// warrior with [flags], the stored city plans, in English.
 Future<void> _openAt(
-    WidgetTester tester, String scene, List<String> flags) async {
+  WidgetTester tester,
+  String scene,
+  List<String> flags,
+) async {
   mockTts();
   SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
   usePhone(tester, const Size(412, 915));
   await tester.pumpWidget(
-      ProviderScope(overrides: [storedCityPlans], child: const MyApp()));
+    ProviderScope(overrides: [storedCityPlans], child: const MyApp()),
+  );
   await settleApp(tester);
   await tester.tap(find.byKey(const Key('menu_edit_mode')));
   await settleApp(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() =>
-      container.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'gold': 100,
-        'flags': ['journey_first_shown', ...flags],
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   await tester.runAsync(
-      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+    () => container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(AppLanguage.en),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'gold': 100,
+            'flags': ['journey_first_shown', ...flags],
+          }),
+        ),
+  );
+  await tester.runAsync(
+    () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+  );
   await settleApp(tester);
   await tester.tap(find.text('Journey'));
   await settleApp(tester);
@@ -60,19 +74,24 @@ Future<void> _openAt(
 }
 
 void main() {
-  testWidgets('125: the way home shows its price on its pin and its row',
-      (tester) async {
+  testWidgets('125: the way home shows its price on its pin and its row', (
+    tester,
+  ) async {
     await _openAt(tester, '125', ['casino_rescue', 'saved_woman']);
-    final pin = find.byWidgetPredicate((w) =>
-        w is ChoiceTagChip &&
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('journey_pin_tag_'));
+    final pin = find.byWidgetPredicate(
+      (w) =>
+          w is ChoiceTagChip &&
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('journey_pin_tag_'),
+    );
     expect(pin, findsOneWidget);
     expect((tester.widget(pin) as ChoiceTagChip).tag.label, '15 gold');
-    final row = find.byWidgetPredicate((w) =>
-        w is ChoiceTagChip &&
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith('journey_row_tag_'));
+    final row = find.byWidgetPredicate(
+      (w) =>
+          w is ChoiceTagChip &&
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith('journey_row_tag_'),
+    );
     expect(row, findsOneWidget);
     expect((tester.widget(row) as ChoiceTagChip).tag.label, '15 gold');
     await tester.pumpWidget(const SizedBox());

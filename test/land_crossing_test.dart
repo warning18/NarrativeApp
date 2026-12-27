@@ -56,8 +56,11 @@ void main() {
       expect(route.nameFr, isNotEmpty, reason: id);
       expect(route.roads, isNotEmpty, reason: id);
       expect(landTerrains, contains(route.terrain), reason: id);
-      expect(_json('assets/gamedata/biomes.json').keys, contains(route.biome),
-          reason: id);
+      expect(
+        _json('assets/gamedata/biomes.json').keys,
+        contains(route.biome),
+        reason: id,
+      );
       for (final road in route.roads) {
         expect(roads.containsKey(road), isTrue, reason: '$id: $road');
       }
@@ -85,9 +88,11 @@ void main() {
         final where = '${event.id}.${choice.id}';
         expect(choice.textFr, isNotEmpty, reason: where);
         if (choice.isFight) {
-          expect(_json('assets/gamedata/enemies.json'),
-              contains(choice.fightEnemyId),
-              reason: where);
+          expect(
+            _json('assets/gamedata/enemies.json'),
+            contains(choice.fightEnemyId),
+            reason: where,
+          );
           expect(choice.success.noteFr, isNotEmpty, reason: where);
           expect(choice.fail.noteFr, isNotEmpty, reason: where);
         } else if (choice.hasCheck) {
@@ -110,17 +115,25 @@ void main() {
         expect(drawn[i], isNot(drawn[i - 1]), reason: 'seed $seed');
       }
     }
-    expect(drawCrossing(crash, events.keys, random: Random(3)),
-        drawCrossing(crash, events.keys, random: Random(3)));
+    expect(
+      drawCrossing(crash, events.keys, random: Random(3)),
+      drawCrossing(crash, events.keys, random: Random(3)),
+    );
   });
 
   test('health is the hull: run out, the party is carried back wounded', () {
-    expect(afterLandStep(health: 50, maxHealth: 100, change: -20),
-        (health: 30, failed: false));
-    expect(afterLandStep(health: 95, maxHealth: 100, change: 20),
-        (health: 100, failed: false));
+    expect(afterLandStep(health: 50, maxHealth: 100, change: -20), (
+      health: 30,
+      failed: false,
+    ));
+    expect(afterLandStep(health: 95, maxHealth: 100, change: 20), (
+      health: 100,
+      failed: false,
+    ));
     expect(
-        afterLandStep(health: 10, maxHealth: 100, change: -10).failed, isTrue);
+      afterLandStep(health: 10, maxHealth: 100, change: -10).failed,
+      isTrue,
+    );
     // At most half, never better off than at departure, at least a quarter.
     expect(turnBackHealth(140, departureHealth: 140), 70);
     expect(turnBackHealth(140, departureHealth: 50), 50);
@@ -133,113 +146,143 @@ void main() {
   test('a headless walk takes the most health, and pays only what it has', () {
     int none(String _) => 0;
     final spring = events['spring']!;
-    expect(pickLandChoice(spring, modifierFor: none, gold: 0, chapter: 1).id,
-        'rest');
+    expect(
+      pickLandChoice(spring, modifierFor: none, gold: 0, chapter: 1).id,
+      'rest',
+    );
     final scavengers = events['scavengers']!;
     // Throwing them a purse costs nothing in health, when there is one.
     expect(
-        pickLandChoice(scavengers, modifierFor: none, gold: 100, chapter: 1).id,
-        'pay');
+      pickLandChoice(scavengers, modifierFor: none, gold: 100, chapter: 1).id,
+      'pay',
+    );
     expect(
-        pickLandChoice(scavengers, modifierFor: none, gold: 0, chapter: 1).id,
-        'slip');
+      pickLandChoice(scavengers, modifierFor: none, gold: 0, chapter: 1).id,
+      'slip',
+    );
     // The scavengers are a real fight (v1.305.0): a walk with no player
     // never stops for the battle screen.
     expect(scavengers.choices.first.fightEnemyId, 'wreck_scavenger');
     for (var gold = 0; gold < 50; gold += 10) {
       expect(
-          pickLandChoice(scavengers,
-                  modifierFor: (_) => 10, gold: gold, chapter: 1)
-              .isFight,
-          isFalse);
+        pickLandChoice(
+          scavengers,
+          modifierFor: (_) => 10,
+          gold: gold,
+          chapter: 1,
+        ).isFight,
+        isFalse,
+      );
     }
   });
 
-  test(
-      'a rested party almost always makes the crash crossing; a spent one '
+  test('a rested party almost always makes the crash crossing; a spent one '
       'is carried back able to set out again', () {
     var arrived = 0;
     for (var seed = 0; seed < 1000; seed++) {
-      final result = resolveCrossing(crash, events,
-          health: 140,
-          maxHealth: 140,
-          gold: 0,
-          modifierFor: (_) => 1,
-          random: Random(seed));
+      final result = resolveCrossing(
+        crash,
+        events,
+        health: 140,
+        maxHealth: 140,
+        gold: 0,
+        modifierFor: (_) => 1,
+        random: Random(seed),
+      );
       expect(result.days, greaterThanOrEqualTo(crash.days));
       if (result.arrived) arrived++;
     }
     expect(arrived, greaterThan(950));
 
-    final spent = resolveCrossing(crash, events,
-        health: 1,
-        maxHealth: 140,
-        gold: 0,
-        modifierFor: (_) => 0,
-        random: Random(1));
+    final spent = resolveCrossing(
+      crash,
+      events,
+      health: 1,
+      maxHealth: 140,
+      gold: 0,
+      modifierFor: (_) => 0,
+      random: Random(1),
+    );
     if (!spent.arrived) {
       expect(spent.health, turnBackHealth(140, departureHealth: 1));
     }
   });
 
-  test('the second leg, the Sleeper to the White Wells, is drawn and crossed',
-      () {
-    final wells = landRouteFor(routes, 'sleeper_to_wells')!;
-    expect(wells.from, 'sleeper');
-    expect(wells.to, 'wells');
-    var arrived = 0;
-    for (var seed = 0; seed < 500; seed++) {
-      final result = resolveCrossing(wells, events,
+  test(
+    'the second leg, the Sleeper to the White Wells, is drawn and crossed',
+    () {
+      final wells = landRouteFor(routes, 'sleeper_to_wells')!;
+      expect(wells.from, 'sleeper');
+      expect(wells.to, 'wells');
+      var arrived = 0;
+      for (var seed = 0; seed < 500; seed++) {
+        final result = resolveCrossing(
+          wells,
+          events,
           health: 140,
           maxHealth: 140,
           gold: 30,
           modifierFor: (_) => 1,
-          random: Random(seed));
-      expect(result.events, hasLength(wells.days));
-      if (result.arrived) arrived++;
-    }
-    expect(arrived, greaterThan(475));
-  });
-
-  test('chapter 3\'s main quest crosses the road from the camp to the Quarter',
-      () {
-    final story = _json('assets/Cleaned_Narrative_DAG.json');
-    final quest = StoryChoice.fromJson(Map<String, dynamic>.from(
-        (story['3001_camp']['choices'] as List).first as Map));
-    expect(quest.mainQuest, isTrue);
-    expect(quest.landRouteId, 'camp_to_quarter');
-  });
-
-  test('every way from the Sleeper into the White Wells crosses the second leg',
-      () {
-    final story = _json('assets/Cleaned_Narrative_DAG.json');
-    for (final nodeId in ['1140', '1140_spotted']) {
-      for (final raw in (story[nodeId]['choices'] as List)) {
-        final choice = StoryChoice.fromJson(Map<String, dynamic>.from(raw));
-        if (choice.nextId != '1200') continue;
-        expect(choice.landRouteId, 'sleeper_to_wells', reason: nodeId);
+          random: Random(seed),
+        );
+        expect(result.events, hasLength(wells.days));
+        if (result.arrived) arrived++;
       }
-    }
-  });
+      expect(arrived, greaterThan(475));
+    },
+  );
 
-  test('the second leg, the Sleeper to the White Wells, is drawn and crossed',
-      () {
-    final wells = landRouteFor(routes, 'sleeper_to_wells')!;
-    expect(wells.from, 'sleeper');
-    expect(wells.to, 'wells');
-    var arrived = 0;
-    for (var seed = 0; seed < 500; seed++) {
-      final result = resolveCrossing(wells, events,
+  test(
+    'chapter 3\'s main quest crosses the road from the camp to the Quarter',
+    () {
+      final story = _json('assets/Cleaned_Narrative_DAG.json');
+      final quest = StoryChoice.fromJson(
+        Map<String, dynamic>.from(
+          (story['3001_camp']['choices'] as List).first as Map,
+        ),
+      );
+      expect(quest.mainQuest, isTrue);
+      expect(quest.landRouteId, 'camp_to_quarter');
+    },
+  );
+
+  test(
+    'every way from the Sleeper into the White Wells crosses the second leg',
+    () {
+      final story = _json('assets/Cleaned_Narrative_DAG.json');
+      for (final nodeId in ['1140', '1140_spotted']) {
+        for (final raw in (story[nodeId]['choices'] as List)) {
+          final choice = StoryChoice.fromJson(Map<String, dynamic>.from(raw));
+          if (choice.nextId != '1200') continue;
+          expect(choice.landRouteId, 'sleeper_to_wells', reason: nodeId);
+        }
+      }
+    },
+  );
+
+  test(
+    'the second leg, the Sleeper to the White Wells, is drawn and crossed',
+    () {
+      final wells = landRouteFor(routes, 'sleeper_to_wells')!;
+      expect(wells.from, 'sleeper');
+      expect(wells.to, 'wells');
+      var arrived = 0;
+      for (var seed = 0; seed < 500; seed++) {
+        final result = resolveCrossing(
+          wells,
+          events,
           health: 140,
           maxHealth: 140,
           gold: 30,
           modifierFor: (_) => 1,
-          random: Random(seed));
-      expect(result.events, hasLength(wells.days));
-      if (result.arrived) arrived++;
-    }
-    expect(arrived, greaterThan(475));
-  });
+          random: Random(seed),
+        );
+        expect(result.events, hasLength(wells.days));
+        if (result.arrived) arrived++;
+      }
+      expect(arrived, greaterThan(475));
+    },
+  );
 
   test('every way out of the wreck toward the Sleeper crosses the desert', () {
     final story = _json('assets/Cleaned_Narrative_DAG.json');
@@ -260,45 +303,55 @@ void main() {
     expect(ways, greaterThan(0));
   });
 
-  testWidgets('the crossing screen plays a day at a time to the far side',
-      (tester) async {
+  testWidgets('the crossing screen plays a day at a time to the far side', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     late WidgetRef ref;
     bool? arrived;
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home: Consumer(builder: (context, r, _) {
-          ref = r;
-          return Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () async {
-                  arrived = await Navigator.of(context).push<bool>(
-                      MaterialPageRoute(
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, r, _) {
+              ref = r;
+              return Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () async {
+                      arrived = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
                           builder: (_) => LandCrossingScreen(
-                              route: crash,
-                              events: events,
-                              random: Random(4))));
-                },
-                child: const Text('go'),
-              ),
-            ),
-          );
-        }),
+                            route: crash,
+                            events: events,
+                            random: Random(4),
+                          ),
+                        ),
+                      );
+                    },
+                    child: const Text('go'),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ),
-    ));
+    );
     await tester.runAsync(() async {
       ref.read(playerSessionProvider.notifier);
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await ref
           .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'maxHealth': 1000,
-            'currentHealth': 1000,
-            'gold': 50,
-          }));
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'maxHealth': 1000,
+              'currentHealth': 1000,
+              'gold': 50,
+            }),
+          );
     });
     // The scene keeps moving, so the screen never settles: a bounded wait.
     Future<void> settle() async {
@@ -313,11 +366,13 @@ void main() {
     expect(find.byKey(const Key('crossing_health')), findsOneWidget);
 
     for (var day = 0; day < crash.days; day++) {
-      final choice = find.byWidgetPredicate((w) =>
-          w is FilledButton &&
-          w.key is ValueKey<String> &&
-          (w.key as ValueKey<String>).value.startsWith('crossing_choice_') &&
-          w.onPressed != null);
+      final choice = find.byWidgetPredicate(
+        (w) =>
+            w is FilledButton &&
+            w.key is ValueKey<String> &&
+            (w.key as ValueKey<String>).value.startsWith('crossing_choice_') &&
+            w.onPressed != null,
+      );
       await tester.runAsync(() async {
         await tester.tap(choice.first);
         await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -328,7 +383,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 1000));
       }
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
       await settle();
       if (day < crash.days - 1) {
         await tester.tap(find.byKey(const Key('crossing_next')));
@@ -355,47 +411,59 @@ void main() {
       'events': {'scavengers': 1},
     });
 
-    Future<bool?> fight(WidgetTester tester, bool? won,
-        {bool retreat = false}) async {
+    Future<bool?> fight(
+      WidgetTester tester,
+      bool? won, {
+      bool retreat = false,
+    }) async {
       // The fight on the road opens with the map's jolt (v1.812).
       var sawJolt = false;
       SharedPreferences.setMockInitialValues({});
       late WidgetRef ref;
       bool? arrived;
-      await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
-          home: Consumer(builder: (context, r, _) {
-            ref = r;
-            return Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () async {
-                    arrived = await Navigator.of(context).push<bool>(
-                        MaterialPageRoute(
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, r, _) {
+                ref = r;
+                return Scaffold(
+                  body: Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () async {
+                        arrived = await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
                             builder: (_) => LandCrossingScreen(
-                                route: ambush,
-                                events: events,
-                                random: Random(1))));
-                  },
-                  child: const Text('go'),
-                ),
-              ),
-            );
-          }),
+                              route: ambush,
+                              events: events,
+                              random: Random(1),
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('go'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(() async {
         ref.read(playerSessionProvider.notifier);
         await Future<void>.delayed(const Duration(milliseconds: 200));
         await ref
             .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson({
-              'raceId': 'human',
-              'professionId': 'warrior',
-              'maxHealth': 100,
-              'currentHealth': 80,
-              'gold': 50,
-            }));
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'maxHealth': 100,
+                'currentHealth': 80,
+                'gold': 50,
+              }),
+            );
       });
       Future<void> settle() async {
         for (var i = 0; i < 4; i++) {
@@ -414,24 +482,29 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       sawJolt = find
           .byWidgetPredicate(
-              (w) => w is CustomPaint && w.painter is JourneyJoltPainter)
+            (w) => w is CustomPaint && w.painter is JourneyJoltPainter,
+          )
           .evaluate()
           .isNotEmpty;
       await settle();
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 300)));
+        () => Future<void>.delayed(const Duration(milliseconds: 300)),
+      );
       await settle();
       expect(sawJolt, isTrue, reason: 'the jolt plays before the fight');
       expect(find.byType(FightScreen), findsOneWidget);
       // The fight is dressed with the road's land (v1.825).
-      expect(tester.widget<FightScreen>(find.byType(FightScreen)).landLayers,
-          isNotNull);
+      expect(
+        tester.widget<FightScreen>(find.byType(FightScreen)).landLayers,
+        isNotNull,
+      );
       // The fight's own end, as FightScreen leaves it.
       if (retreat) ref.read(lastFightRetreatedProvider.notifier).state = true;
       Navigator.of(tester.element(find.byType(FightScreen))).pop(won);
       await settle();
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await settle();
       if (won == null && !retreat) return arrived;
       expect(ref.read(lastFightRetreatedProvider), isFalse);
@@ -444,17 +517,24 @@ void main() {
       return arrived;
     }
 
-    testWidgets('a check is rolled on the die under the choices',
-        (tester) async {
+    testWidgets('a check is rolled on the die under the choices', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
-      await tester.pumpWidget(ProviderScope(
-        child: MaterialApp(
-          home: LandCrossingScreen(
-              route: ambush, events: events, random: Random(1)),
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: LandCrossingScreen(
+              route: ambush,
+              events: events,
+              random: Random(1),
+            ),
+          ),
         ),
-      ));
+      );
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump(const Duration(milliseconds: 150));
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('crossing_choice_slip')));
@@ -469,20 +549,23 @@ void main() {
       }
       for (var i = 0; i < 3; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 150)));
+          () => Future<void>.delayed(const Duration(milliseconds: 150)),
+        );
         await tester.pump(const Duration(milliseconds: 150));
       }
       // Then the outcome, the die set down beside it with the sum.
       // (Next on a road that goes on, Done where this day ends it.)
       expect(
-          find.byKey(const Key('crossing_next')).evaluate().length +
-              find.byKey(const Key('crossing_done')).evaluate().length,
-          1);
+        find.byKey(const Key('crossing_next')).evaluate().length +
+            find.byKey(const Key('crossing_done')).evaluate().length,
+        1,
+      );
       expect(find.byKey(const Key('crossing_choice_slip')), findsNothing);
       expect(find.byKey(const Key('crossing_roll')), findsOneWidget);
       expect(find.textContaining('DC'), findsOneWidget);
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
     });
 
     testWidgets('won, the road goes on', (tester) async {
@@ -508,19 +591,25 @@ void main() {
       'terrain': 'ruins',
       'events': {'ash_squall': 1},
     });
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(
-        home:
-            LandCrossingScreen(route: ruins, events: events, random: Random(1)),
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: LandCrossingScreen(
+            route: ruins,
+            events: events,
+            random: Random(1),
+          ),
+        ),
       ),
-    ));
+    );
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 150));
     }
     expect(find.byKey(const Key('crossing_scene')), findsOneWidget);
     // Let the session finish loading before the test ends.
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -531,16 +620,22 @@ void main() {
     expect(crossingIsStorm(null), isFalse);
     // A storm brings its own: dust in the desert, ash among the ruins.
     expect(
-        crossingParticles(terrain: 'desert', storm: true), SideParticles.dust);
+      crossingParticles(terrain: 'desert', storm: true),
+      SideParticles.dust,
+    );
     expect(crossingParticles(terrain: 'ruins', storm: true), SideParticles.ash);
     // Else the sky's, else the terrain's.
     expect(
-        crossingParticles(
-            terrain: 'ruins', storm: false, sky: WeatherKind.rain),
-        SideParticles.rain);
-    expect(crossingParticles(terrain: 'desert', storm: false),
-        SideParticles.shimmer);
+      crossingParticles(terrain: 'ruins', storm: false, sky: WeatherKind.rain),
+      SideParticles.rain,
+    );
     expect(
-        crossingParticles(terrain: 'ruins', storm: false), SideParticles.ash);
+      crossingParticles(terrain: 'desert', storm: false),
+      SideParticles.shimmer,
+    );
+    expect(
+      crossingParticles(terrain: 'ruins', storm: false),
+      SideParticles.ash,
+    );
   });
 }

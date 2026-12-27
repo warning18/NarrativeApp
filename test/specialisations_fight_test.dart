@@ -48,37 +48,49 @@ Future<void> _playAttackRound(WidgetTester tester, List<String> specIds) async {
   });
   usePhone(tester, const Size(600, 1600));
 
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['spec_test_die'],
-        'equippedDiceId': 'spec_test_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'specIds': specIds,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['spec_test_die'],
+            'equippedDiceId': 'spec_test_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'specIds': specIds,
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
     'skillMoves': <dynamic>[],
   };
   final navigator = tester.state<NavigatorState>(find.byType(Navigator).first);
-  navigator.push(MaterialPageRoute<bool>(
+  navigator.push(
+    MaterialPageRoute<bool>(
       builder: (_) => FightScreen(
-            enemyId: 'slum_thug',
-            enemy: thug,
-            modifiers: const EncounterModifiers(
-                forcedCondition: BattlefieldCondition.highGround,
-                forcedGoal: FightGoal.slay),
-          )));
+        enemyId: 'slum_thug',
+        enemy: thug,
+        modifiers: const EncounterModifiers(
+          forcedCondition: BattlefieldCondition.highGround,
+          forcedGoal: FightGoal.slay,
+        ),
+      ),
+    ),
+  );
   await settle(tester);
   await tester.tap(find.text('Enter Battle'));
   await settle(tester);

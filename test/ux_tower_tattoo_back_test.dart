@@ -14,33 +14,42 @@ import 'package:narrative_data_app/screens/tower/tower_tattoo_back.dart';
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('the tiles decode and the back is a band of ink on cream',
-      (tester) async {
+  testWidgets('the tiles decode and the back is a band of ink on cream', (
+    tester,
+  ) async {
     usePhone(tester, const Size(300, 420));
     expect(towerTattooBack.value, isTrue, reason: 'on by default');
     late TowerTattooTiles tiles;
     await tester.runAsync(() async => tiles = await TowerTattooTiles.load());
     expect([
       for (final i in [tiles.band, tiles.corner, tiles.cap, tiles.spine])
-        i.width
+        i.width,
     ], everyElement(16));
     expect(tiles.yantra1.width, 22);
     expect(tiles.yantra2.width, 28);
     final key = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: Scaffold(
-            backgroundColor: const Color(0xFF05060A),
-            body: Center(
-                child: RepaintBoundary(
-                    key: key,
-                    child: const TowerCardBack(
-                        height: 262,
-                        band: Color(0xFFC9A24B),
-                        halo: false,
-                        emblem: SizedBox(width: 98, height: 50)))))));
+          backgroundColor: const Color(0xFF05060A),
+          body: Center(
+            child: RepaintBoundary(
+              key: key,
+              child: const TowerCardBack(
+                height: 262,
+                band: Color(0xFFC9A24B),
+                halo: false,
+                emblem: SizedBox(width: 98, height: 50),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 200));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await tester.pump(const Duration(milliseconds: 200));
     late ui.Image image;
     late List<int> px;
@@ -48,8 +57,7 @@ void main() {
       final box =
           key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       image = await box.toImage(pixelRatio: 1);
-      px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!
-          .buffer
+      px = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!.buffer
           .asUint8List();
     });
     int at(int x, int y) {

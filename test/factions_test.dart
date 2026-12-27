@@ -8,14 +8,11 @@ import 'package:narrative_data_app/data/factions.dart';
 import 'package:narrative_data_app/data/signs.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
-Map<String, dynamic> _faction(String kind,
-        {int start = 0, List<String> subclans = const []}) =>
-    {
-      'kind': kind,
-      'name': 'N',
-      'startStanding': start,
-      'subclans': subclans,
-    };
+Map<String, dynamic> _faction(
+  String kind, {
+  int start = 0,
+  List<String> subclans = const [],
+}) => {'kind': kind, 'name': 'N', 'startStanding': start, 'subclans': subclans};
 
 /// Four clans: red allied with blue (7), red and green rivals (2), blue
 /// and gold trading (6), gold and green at war (2); a tribe with no
@@ -52,8 +49,15 @@ final ClanData _data = ClanData.fromTables(
 );
 
 StandingResult _change(PoliticsState state, String id, num delta) =>
-    applyStandingChange(state, id, delta, 'offer',
-        data: _data, chapter: 2, day: 9);
+    applyStandingChange(
+      state,
+      id,
+      delta,
+      'offer',
+      data: _data,
+      chapter: 2,
+      day: 9,
+    );
 
 void main() {
   group('tiers', () {
@@ -116,11 +120,16 @@ void main() {
       expect(_data.relations.steps, hasLength(7));
       expect(_data.relations.pair('blue', 'red')!.reason, 'Kin');
       expect(
-          _data.relations.history.single.yearFor(AppLanguage.fr), '600 av. D.');
-      expect(patronsFromFactions(_data.factions)['choir']!.kind,
-          PatronKind.otherworld);
-      expect(parsePatrons({'_newKinds': <String, dynamic>{}, 'x': {}}).keys,
-          ['x']);
+        _data.relations.history.single.yearFor(AppLanguage.fr),
+        '600 av. D.',
+      );
+      expect(
+        patronsFromFactions(_data.factions)['choir']!.kind,
+        PatronKind.otherworld,
+      );
+      expect(parsePatrons({'_newKinds': <String, dynamic>{}, 'x': {}}).keys, [
+        'x',
+      ]);
     });
 
     test('allies are steps 6 and 7, rivals 1 to 3', () {
@@ -176,8 +185,11 @@ void main() {
     });
 
     test('a preview moves nothing', () {
-      expect(standingPreview(PoliticsState.empty, 'red', 10, data: _data),
-          {'red': 10, 'blue': 2.5, 'green': -5});
+      expect(standingPreview(PoliticsState.empty, 'red', 10, data: _data), {
+        'red': 10,
+        'blue': 2.5,
+        'green': -5,
+      });
       expect(_change(PoliticsState.empty, 'nobody', 6).changed, isFalse);
       expect(_change(PoliticsState.empty, 'red', 0).changed, isFalse);
     });
@@ -194,9 +206,13 @@ void main() {
 
   group('the banner', () {
     test('reaching 61 swears, costs the rivals 20 and caps them at 25', () {
-      var state = setStandingValue(PoliticsState.empty, 'green', 50, 'edit',
-              data: _data)
-          .state;
+      var state = setStandingValue(
+        PoliticsState.empty,
+        'green',
+        50,
+        'edit',
+        data: _data,
+      ).state;
       state = setStandingValue(state, 'red', 56, 'edit', data: _data).state;
       expect(state.swornFactionId, '');
       final result = _change(state, 'red', 6);
@@ -235,9 +251,13 @@ void main() {
     });
 
     test('the change\'s own faction swears before an ally reaching it', () {
-      var state =
-          setStandingValue(PoliticsState.empty, 'blue', 60, 'edit', data: _data)
-              .state;
+      var state = setStandingValue(
+        PoliticsState.empty,
+        'blue',
+        60,
+        'edit',
+        data: _data,
+      ).state;
       state = _change(state, 'red', 61).state;
       // Blue would reach 75.25 by the ripple, but red is the one sworn.
       expect(state.swornFactionId, 'red');
@@ -259,8 +279,10 @@ void main() {
       state = _change(state, 'red', 70).state;
       expect(state.swornFactionId, 'red');
       // A save from before the rule, with the Choir sworn, is released.
-      const old =
-          PoliticsState(standings: {'choir': 80}, swornFactionId: 'choir');
+      const old = PoliticsState(
+        standings: {'choir': 80},
+        swornFactionId: 'choir',
+      );
       final fixed = _change(old, 'gold', 1);
       expect(fixed.state.swornFactionId, '');
       expect(fixed.released, 'choir');
@@ -268,9 +290,13 @@ void main() {
     });
 
     test('Edit Mode sets a value with no ripple, the banner still holds', () {
-      var state =
-          setStandingValue(PoliticsState.empty, 'red', 40, 'edit', data: _data)
-              .state;
+      var state = setStandingValue(
+        PoliticsState.empty,
+        'red',
+        40,
+        'edit',
+        data: _data,
+      ).state;
       expect(state.standingOf('blue', _data), 0);
       expect(state.standingOf('green', _data), -10);
       state = setStandingValue(state, 'red', 80, 'edit', data: _data).state;
@@ -286,9 +312,15 @@ void main() {
   group('the log', () {
     test('each change is dated, with its cause and every delta', () {
       var state = _change(PoliticsState.empty, 'red', 6).state;
-      state = applyStandingChange(state, 'gold', -4, 'sea:Brig sunk',
-              data: _data, chapter: 3, day: 21)
-          .state;
+      state = applyStandingChange(
+        state,
+        'gold',
+        -4,
+        'sea:Brig sunk',
+        data: _data,
+        chapter: 3,
+        day: 21,
+      ).state;
       expect(state.standingLog, hasLength(2));
       final first = state.standingLog.first;
       expect(first.chapter, 2);
@@ -327,8 +359,14 @@ void main() {
   group('marks', () {
     test('friend, none or foe, logged under the clan', () {
       final result = setSubclanMark(
-          PoliticsState.empty, 'red_a', SubclanMark.foe, 'intrigue',
-          data: _data, chapter: 4, day: 30);
+        PoliticsState.empty,
+        'red_a',
+        SubclanMark.foe,
+        'intrigue',
+        data: _data,
+        chapter: 4,
+        day: 30,
+      );
       expect(result.changed, isTrue);
       expect(result.state.markOf('red_a'), SubclanMark.foe);
       expect(result.state.markOf('red_b'), SubclanMark.none);
@@ -338,12 +376,20 @@ void main() {
       expect(entry.mark, SubclanMark.foe);
       expect(entry.deltas, isEmpty);
       final again = setSubclanMark(
-          result.state, 'red_a', SubclanMark.foe, 'intrigue',
-          data: _data);
+        result.state,
+        'red_a',
+        SubclanMark.foe,
+        'intrigue',
+        data: _data,
+      );
       expect(again.changed, isFalse);
       final cleared = setSubclanMark(
-          result.state, 'red_a', SubclanMark.none, 'edit',
-          data: _data);
+        result.state,
+        'red_a',
+        SubclanMark.none,
+        'edit',
+        data: _data,
+      );
       expect(cleared.state.marks, isEmpty);
       expect(nextSubclanMark(SubclanMark.none), SubclanMark.friend);
       expect(nextSubclanMark(SubclanMark.friend), SubclanMark.foe);
@@ -354,8 +400,15 @@ void main() {
   group('relations', () {
     test('a shift moves a pair, logs it and changes the ripple', () {
       final result = shiftRelation(
-          PoliticsState.empty, 'blue', 'green', -2, 'intrigue',
-          data: _data, chapter: 3, day: 12);
+        PoliticsState.empty,
+        'blue',
+        'green',
+        -2,
+        'intrigue',
+        data: _data,
+        chapter: 3,
+        day: 12,
+      );
       final state = result.state;
       expect(state.relationStep('green', 'blue', _data), 2);
       expect(rivalsOf('blue', state, _data), ['green']);
@@ -363,28 +416,60 @@ void main() {
       expect([entry.from, entry.to, entry.chapter, entry.day], [4, 2, 3, 12]);
       expect(_change(state, 'blue', 4).deltas['green'], -2);
       // Within 1..7.
-      final capped = shiftRelation(state, 'blue', 'green', -5, 'x',
-          data: _data, chapter: 3);
+      final capped = shiftRelation(
+        state,
+        'blue',
+        'green',
+        -5,
+        'x',
+        data: _data,
+        chapter: 3,
+      );
       expect(capped.state.relationStep('blue', 'green', _data), 1);
       expect(
-          shiftRelation(capped.state, 'blue', 'green', -1, 'x', data: _data)
-              .changed,
-          isFalse);
+        shiftRelation(
+          capped.state,
+          'blue',
+          'green',
+          -1,
+          'x',
+          data: _data,
+        ).changed,
+        isFalse,
+      );
       // Back to where it opened: no override kept.
       final back = shiftRelation(state, 'green', 'blue', 2, 'x', data: _data);
       expect(back.state.relationSteps, isEmpty);
     });
 
     test('the snapshot per chapter replays the table', () {
-      var state = shiftRelation(PoliticsState.empty, 'red', 'blue', -1, 'a',
-              data: _data, chapter: 2)
-          .state;
-      state =
-          shiftRelation(state, 'red', 'blue', -2, 'b', data: _data, chapter: 4)
-              .state;
-      state =
-          shiftRelation(state, 'gold', 'green', 3, 'c', data: _data, chapter: 4)
-              .state;
+      var state = shiftRelation(
+        PoliticsState.empty,
+        'red',
+        'blue',
+        -1,
+        'a',
+        data: _data,
+        chapter: 2,
+      ).state;
+      state = shiftRelation(
+        state,
+        'red',
+        'blue',
+        -2,
+        'b',
+        data: _data,
+        chapter: 4,
+      ).state;
+      state = shiftRelation(
+        state,
+        'gold',
+        'green',
+        3,
+        'c',
+        data: _data,
+        chapter: 4,
+      ).state;
       String key(String a, String b) => relationKey(a, b);
       expect(relationsAtChapter(state, 1, _data)[key('red', 'blue')], 7);
       expect(relationsAtChapter(state, 2, _data)[key('red', 'blue')], 6);
@@ -396,14 +481,24 @@ void main() {
     });
 
     test('while sworn, a pair turned rival is capped at once', () {
-      var state =
-          setStandingValue(PoliticsState.empty, 'gold', 50, 'edit', data: _data)
-              .state;
+      var state = setStandingValue(
+        PoliticsState.empty,
+        'gold',
+        50,
+        'edit',
+        data: _data,
+      ).state;
       state = _change(state, 'red', 70).state;
       expect(state.swornFactionId, 'red');
       expect(state.standingOf('gold', _data), 50);
-      final result =
-          shiftRelation(state, 'red', 'gold', -4, 'war', data: _data);
+      final result = shiftRelation(
+        state,
+        'red',
+        'gold',
+        -4,
+        'war',
+        data: _data,
+      );
       expect(result.state.standingOf('gold', _data), swornRivalCap);
       expect(result.standing!.cause, 'sworn_cap');
     });
@@ -412,12 +507,22 @@ void main() {
   group('the save', () {
     test('a round trip keeps everything; an old save reads empty', () {
       var state = _change(PoliticsState.empty, 'red', 70).state;
-      state = setSubclanMark(state, 'red_b', SubclanMark.friend, 'offer',
-              data: _data)
-          .state;
-      state =
-          shiftRelation(state, 'gold', 'green', 1, 'x', data: _data, chapter: 5)
-              .state;
+      state = setSubclanMark(
+        state,
+        'red_b',
+        SubclanMark.friend,
+        'offer',
+        data: _data,
+      ).state;
+      state = shiftRelation(
+        state,
+        'gold',
+        'green',
+        1,
+        'x',
+        data: _data,
+        chapter: 5,
+      ).state;
       final back = PoliticsState.fromJson(state.toJson());
       expect(back.standings, state.standings);
       expect(back.marks, state.marks);
@@ -437,16 +542,19 @@ void main() {
     test('the stage reached and the outcome come from flags', () {
       expect(intrigueStageFrom(const [], 'hooded'), 0);
       expect(
-          intrigueStageFrom(const [
-            'intrigue_hooded_stage_2',
-            'intrigue_hooded_stage_4',
-            'intrigue_other_stage_6',
-          ], 'hooded'),
-          4);
+        intrigueStageFrom(const [
+          'intrigue_hooded_stage_2',
+          'intrigue_hooded_stage_4',
+          'intrigue_other_stage_6',
+        ], 'hooded'),
+        4,
+      );
       expect(intrigueStageFrom(const ['intrigue_hooded_stage=5'], 'hooded'), 5);
       expect(intrigueStageFrom(const ['intrigue_hooded_stage_9'], 'hooded'), 0);
-      expect(intrigueOutcomeFrom(const ['intrigue_hooded_outcome_1'], 'hooded'),
-          1);
+      expect(
+        intrigueOutcomeFrom(const ['intrigue_hooded_outcome_1'], 'hooded'),
+        1,
+      );
       final intrigue = Intrigue.fromJson('hooded', {
         'name': 'The Hooded Lantern',
         'factions': ['red', 'blue'],

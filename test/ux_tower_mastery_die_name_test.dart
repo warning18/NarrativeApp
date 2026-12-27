@@ -13,21 +13,32 @@ import 'package:narrative_data_app/screens/tower/tower_offer_view.dart'
 
 void main() {
   for (final language in AppLanguage.values) {
-    testWidgets('a mastery die is named, not spelled (${language.name})',
-        (tester) async {
+    testWidgets('a mastery die is named, not spelled (${language.name})', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       final names = <String, String>{};
-      await tester.pumpWidget(ProviderScope(
-          child: MaterialApp(home: Consumer(builder: (context, ref, _) {
-        for (final die in towerMasteryDice.values) {
-          names[die.id] = towerDieName(ref, die.id);
-        }
-        return const SizedBox();
-      }))));
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() =>
-          container.read(appLanguageProvider.notifier).setLanguage(language));
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Consumer(
+              builder: (context, ref, _) {
+                for (final die in towerMasteryDice.values) {
+                  names[die.id] = towerDieName(ref, die.id);
+                }
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () =>
+            container.read(appLanguageProvider.notifier).setLanguage(language),
+      );
       await tester.pump();
       for (final die in towerMasteryDice.values) {
         expect(names[die.id], trFor(language, die.nameKey), reason: die.id);

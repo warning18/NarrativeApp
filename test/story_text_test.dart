@@ -15,43 +15,54 @@ import 'package:narrative_data_app/data/story_markup.dart';
 import 'package:narrative_data_app/providers/story_text_provider.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/story_text.dart';
+
 import 'support/pump.dart';
 
 const _text =
     'Aurel Vane held **forty crowns** for the Lantern Dominion.\n\nIn Saltmouth, nobody asked why.';
 
-ProviderContainer _container() => ProviderContainer(overrides: [
-      storyNameMatcherProvider.overrideWith((ref, french) => StoryNameMatcher({
-            'Aurel Vane': StoryNameKind.person,
-            'Saltmouth': StoryNameKind.place,
-            'Lantern Dominion': StoryNameKind.clan,
-          })),
-    ]);
+ProviderContainer _container() => ProviderContainer(
+  overrides: [
+    storyNameMatcherProvider.overrideWith(
+      (ref, french) => StoryNameMatcher({
+        'Aurel Vane': StoryNameKind.person,
+        'Saltmouth': StoryNameKind.place,
+        'Lantern Dominion': StoryNameKind.clan,
+      }),
+    ),
+  ],
+);
 
-Widget _app(String? key,
-        {String text = _text, required ProviderContainer container}) =>
-    UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: StoryText(
-              text: text,
-              style: const TextStyle(fontSize: 17),
-              revealKey: key,
-              firstSentenceBold: false,
-            ),
-          ),
+Widget _app(
+  String? key, {
+  String text = _text,
+  required ProviderContainer container,
+}) => UncontrolledProviderScope(
+  container: container,
+  child: MaterialApp(
+    theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+    home: Scaffold(
+      body: SingleChildScrollView(
+        child: StoryText(
+          text: text,
+          style: const TextStyle(fontSize: 17),
+          revealKey: key,
+          firstSentenceBold: false,
         ),
       ),
-    );
+    ),
+  ),
+);
 
 /// The spans of the story text, with their colours.
 List<TextSpan> _spans(WidgetTester tester) {
   final out = <TextSpan>[];
-  for (final r in tester.widgetList<RichText>(find.descendant(
-      of: find.byType(StoryText), matching: find.byType(RichText)))) {
+  for (final r in tester.widgetList<RichText>(
+    find.descendant(
+      of: find.byType(StoryText),
+      matching: find.byType(RichText),
+    ),
+  )) {
     r.text.visitChildren((s) {
       if (s is TextSpan && s.text != null) out.add(s);
       return true;
@@ -63,26 +74,36 @@ List<TextSpan> _spans(WidgetTester tester) {
 bool _hidden(TextSpan s) => s.style?.color == Colors.transparent;
 
 void main() {
-  testWidgets('paragraphs, bold facts and the names in their colours',
-      (tester) async {
+  testWidgets('paragraphs, bold facts and the names in their colours', (
+    tester,
+  ) async {
     final c = _container();
     addTearDown(c.dispose);
     await tester.pumpWidget(_app(null, container: c));
     final ink = InkColors.of(tester.element(find.byType(StoryText)));
     // Two paragraphs, a gap between them.
     expect(
-        find.descendant(
-            of: find.byType(StoryText), matching: find.byType(RichText)),
-        findsNWidgets(2));
+      find.descendant(
+        of: find.byType(StoryText),
+        matching: find.byType(RichText),
+      ),
+      findsNWidgets(2),
+    );
     final spans = _spans(tester);
     TextSpan span(String text) => spans.firstWhere((s) => s.text == text);
     expect(span('forty crowns').style?.fontWeight, FontWeight.w700);
-    expect(span('Aurel Vane').style?.color,
-        storyNameColor(StoryNameKind.person, ink));
-    expect(span('Saltmouth').style?.color,
-        storyNameColor(StoryNameKind.place, ink));
-    expect(span('Lantern Dominion').style?.color,
-        storyNameColor(StoryNameKind.clan, ink));
+    expect(
+      span('Aurel Vane').style?.color,
+      storyNameColor(StoryNameKind.person, ink),
+    );
+    expect(
+      span('Saltmouth').style?.color,
+      storyNameColor(StoryNameKind.place, ink),
+    );
+    expect(
+      span('Lantern Dominion').style?.color,
+      storyNameColor(StoryNameKind.clan, ink),
+    );
     // One colour for each kind, and none the same as another.
     expect({
       for (final k in StoryNameKind.values) storyNameColor(k, ink),
@@ -92,8 +113,9 @@ void main() {
     expect(spans.any(_hidden), isFalse);
   });
 
-  testWidgets('the typewriter writes the text out; a tap shows it all',
-      (tester) async {
+  testWidgets('the typewriter writes the text out; a tap shows it all', (
+    tester,
+  ) async {
     storyTypewriterOn = true;
     addTearDown(() => storyTypewriterOn = false);
     final container = _container();
@@ -128,8 +150,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a Continue pressed too early shows the rest first',
-      (tester) async {
+  testWidgets('a Continue pressed too early shows the rest first', (
+    tester,
+  ) async {
     storyTypewriterOn = true;
     addTearDown(() => storyTypewriterOn = false);
     final container = _container();
@@ -167,13 +190,16 @@ void main() {
       ('PixelifySans', ['PixelifySans-Regular.ttf']),
       (
         'Spectral',
-        ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+        ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
       ),
     ]) {
       final loader = FontLoader(family);
       for (final f in files) {
-        loader.addFont(Future.value(
-            ByteData.sublistView(File('assets/fonts/$f').readAsBytesSync())));
+        loader.addFont(
+          Future.value(
+            ByteData.sublistView(File('assets/fonts/$f').readAsBytesSync()),
+          ),
+        );
       }
       await loader.load();
     }
@@ -185,34 +211,39 @@ void main() {
     final key = GlobalKey();
     final c = _container();
     addTearDown(c.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: c,
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
-          theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
-          home: const Scaffold(
-            body: Padding(
-              padding: EdgeInsets.all(18),
-              child: StoryText(
-                text: long,
-                style: TextStyle(
-                    fontFamily: 'Spectral', fontSize: 17, height: 1.55),
-                revealKey: 'shot',
-                firstSentenceBold: false,
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: c,
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            theme: buildAppTheme(ColorScheme.fromSeed(seedColor: Colors.brown)),
+            home: const Scaffold(
+              body: Padding(
+                padding: EdgeInsets.all(18),
+                child: StoryText(
+                  text: long,
+                  style: TextStyle(
+                    fontFamily: 'Spectral',
+                    fontSize: 17,
+                    height: 1.55,
+                  ),
+                  revealKey: 'shot',
+                  firstSentenceBold: false,
+                ),
               ),
             ),
           ),
         ),
       ),
-    ));
+    );
     Future<void> save(String name) => tester.runAsync(() async {
-          final boundary =
-              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-          final image = await boundary.toImage(pixelRatio: 2);
-          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-          File('$dir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
-        });
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: 2);
+      final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+      File('$dir/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
     await tester.pump(const Duration(milliseconds: 500));
     await save('story-text-writing');
     await tester.pump(const Duration(seconds: 5));

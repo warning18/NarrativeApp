@@ -18,7 +18,7 @@ final forgeModifiersProvider = Provider<List<ForgeModifier>>((ref) {
     holderTier: holder.isEmpty
         ? null
         : ref
-            .watch(politicsProvider)
-            .tierOf(holder, ref.watch(clanDataProvider)),
+              .watch(politicsProvider)
+              .tierOf(holder, ref.watch(clanDataProvider)),
   );
 });

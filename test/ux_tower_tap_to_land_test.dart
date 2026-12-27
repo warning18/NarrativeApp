@@ -30,57 +30,79 @@ void main() {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (c) async => 1);
-    SharedPreferences.setMockInitialValues(
-        {'app_language': 'en', 'tutorial_enabled': false});
+          const MethodChannel('flutter_tts'),
+          (c) async => 1,
+        );
+    SharedPreferences.setMockInitialValues({
+      'app_language': 'en',
+      'tutorial_enabled': false,
+    });
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(412, 860);
     addTearDown(t.view.reset);
-    await t.pumpWidget(ProviderScope(
+    await t.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     Future<void> settle([int n = 8]) async {
       for (var i = 0; i < n; i++) {
         await t.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 30)));
+          () => Future<void>.delayed(const Duration(milliseconds: 30)),
+        );
         await t.pump(const Duration(milliseconds: 100));
       }
     }
 
     await settle();
-    final container =
-        ProviderScope.containerOf(t.element(find.byType(MaterialApp)));
-    await t.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 900,
-          'currentHealth': 900,
-        })));
+    final container = ProviderScope.containerOf(
+      t.element(find.byType(MaterialApp)),
+    );
+    await t.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 900,
+              'currentHealth': 900,
+            }),
+          ),
+    );
     final enemy = {
-      ...jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())[
-          'slum_thug'] as Map<String, dynamic>,
+      ...jsonDecode(
+            File('assets/gamedata/enemies.json').readAsStringSync(),
+          )['slum_thug']
+          as Map<String, dynamic>,
       'maxHealth': 900,
     };
     final navigator = t.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => TowerNight(
+          floor: 5,
+          frames: false,
+          child: FightPlateOverride(
+            asset: 'assets/visuals/tower_ink/tower_ward5.png',
+            boardStage: FightStage.hall,
             floor: 5,
-            frames: false,
-            child: FightPlateOverride(
-                asset: 'assets/visuals/tower_ink/tower_ward5.png',
-                boardStage: FightStage.hall,
-                floor: 5,
-                child: FightScreen(
-                    enemyId: 'slum_thug',
-                    enemy: enemy,
-                    modifiers: const EncounterModifiers(
-                        tower: true,
-                        forcedStage: FightStage.hall,
-                        forcedGoal: FightGoal.slay))))));
+            child: FightScreen(
+              enemyId: 'slum_thug',
+              enemy: enemy,
+              modifiers: const EncounterModifiers(
+                tower: true,
+                forcedStage: FightStage.hall,
+                forcedGoal: FightGoal.slay,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await settle();
     await t.tap(find.text('Enter Battle').last);
     await settle(12);
@@ -91,22 +113,25 @@ void main() {
     await FightPageDriver.of(t).roll();
     for (var i = 0; i < 4; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 2)));
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
       await t.pump(const Duration(milliseconds: 50));
     }
     await t.tapAt(const Offset(206, 560));
     var ms = 0;
     while (!FightPageDriver.of(t).canConfirm && ms < 4000) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 2)));
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
       await t.pump(const Duration(milliseconds: 50));
       ms += 50;
     }
     expect(FightPageDriver.of(t).canConfirm, isTrue);
     expect(ms, lessThan(1000), reason: 'landed after $ms ms more');
     // And it still plays out: Confirm resolves the round.
-    await t
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await t.pump(const Duration(milliseconds: 700));
     expect(t.takeException(), isNull);
   });

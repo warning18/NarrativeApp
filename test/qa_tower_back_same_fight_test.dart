@@ -49,7 +49,11 @@ TowerRun _tower(int floor, {bool ambush = false}) {
 TowerRun _descent() {
   for (var seed = 1; seed < 100; seed++) {
     final run = descentStart(
-        seed: seed, raceId: 'human', professionId: 'warrior', data: data152);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data152,
+    );
     final map = descentMapOfRun(run);
     for (final id in map.entry.next) {
       if (map.nodes[id]!.kind == DescentNodeKind.fight) {
@@ -62,7 +66,7 @@ TowerRun _descent() {
 
 class _Play {
   _Play(this.tester)
-      : rig = Rig152(tester, '/tmp/qa_back_same', AppLanguage.en);
+    : rig = Rig152(tester, '/tmp/qa_back_same', AppLanguage.en);
   final WidgetTester tester;
   final Rig152 rig;
 
@@ -71,26 +75,31 @@ class _Play {
 
   /// Everything written on the fight's page.
   List<String> words() => [
-        for (final e in find
+    for (final e
+        in find
             .descendant(
-                of: find.byType(FightScreen), matching: find.byType(Text))
+              of: find.byType(FightScreen),
+              matching: find.byType(Text),
+            )
             .evaluate())
-          if ((e.widget as Text).data ??
-                  (e.widget as Text).textSpan?.toPlainText() ??
-                  ''
-              case final String t when t.trim().isNotEmpty)
-            t,
-      ]..sort();
+      if ((e.widget as Text).data ??
+              (e.widget as Text).textSpan?.toPlainText() ??
+              ''
+          case final String t when t.trim().isNotEmpty)
+        t,
+  ]..sort();
 
   /// From the fire (or the floor's page) to the first page of the fight.
   Future<void> open() async {
     for (var i = 0; i < 12 && !inFight; i++) {
-      final way = keyed((k) =>
-          k == 'tower_foe_banner' ||
-          k == 'tower_fight' ||
-          (k.startsWith('tower_fight_') &&
-              !k.startsWith('tower_fight_faces_') &&
-              !k.startsWith('tower_fight_no_ink_')));
+      final way = keyed(
+        (k) =>
+            k == 'tower_foe_banner' ||
+            k == 'tower_fight' ||
+            (k.startsWith('tower_fight_') &&
+                !k.startsWith('tower_fight_faces_') &&
+                !k.startsWith('tower_fight_no_ink_')),
+      );
       if (way.evaluate().isNotEmpty) {
         await tester.ensureVisible(way.first);
         await tester.pump();
@@ -98,32 +107,35 @@ class _Play {
       }
       await rig.settle(10);
     }
-    expect(inFight, isTrue,
-        reason: 'the fight did not open. Keys ${[
-          for (final e
-              in keyed((k) => k.startsWith('tower_') && !k.contains('ladder'))
-                  .evaluate())
-            '${e.widget.key}'
-        ].take(30)} On screen: ${[
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String t) t
-        ].take(30).join(' | ')}');
+    expect(
+      inFight,
+      isTrue,
+      reason:
+          'the fight did not open. Keys ${[for (final e in keyed((k) => k.startsWith('tower_') && !k.contains('ladder')).evaluate()) '${e.widget.key}'].take(30)} On screen: ${[for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String t) t].take(30).join(' | ')}',
+    );
     // The foes' opening throw, an ambush's first blows.
     if (!rig.has('fight_enter_battle')) await ready();
   }
 
   /// Until the player may roll.
   Future<void> ready() async {
-    expect(await FightPageDriver.wait(tester, (p) => p.canRoll), isTrue,
-        reason: 'Roll never came');
+    expect(
+      await FightPageDriver.wait(tester, (p) => p.canRoll),
+      isTrue,
+      reason: 'Roll never came',
+    );
     await rig.settle(10);
   }
 
   Future<void> back() async {
     await tester.binding.handlePopRoute();
     await rig.settle(12);
-    expect(inFight, isFalse,
-        reason: 'Back before the first roll does not leave the fight');
+    expect(
+      inFight,
+      isFalse,
+      reason: 'Back before the first roll does not leave the fight',
+    );
   }
 
   /// What the climb holds, as saved.
@@ -165,8 +177,9 @@ void main() {
     ('an ambush', () => _tower(8, ambush: true)),
     ('the Descent', _descent),
   ]) {
-    testWidgets('$name: Back before the first roll changes nothing',
-        (tester) async {
+    testWidgets('$name: Back before the first roll changes nothing', (
+      tester,
+    ) async {
       final saved = run();
       final play = _Play(tester);
       Future<void> boot() async {
@@ -185,8 +198,11 @@ void main() {
       if (name == 'an ambush' && !play.rig.has('fight_enter_battle')) {
         // Opened straight on the fight, an ambush's first blows begin it:
         // from there Back is refused.
-        expect(play.holds(), contains('begun true'),
-            reason: 'the ambush struck and the fight is not begun');
+        expect(
+          play.holds(),
+          contains('begun true'),
+          reason: 'the ambush struck and the fight is not begun',
+        );
         await tester.binding.handlePopRoute();
         await play.rig.settle(12);
         expect(play.inFight, isTrue, reason: 'Back left an ambush that struck');
@@ -202,12 +218,17 @@ void main() {
         expect(play.words(), first, reason: 'the fight opened again, back $i');
       }
       final again = await play.round();
-      for (final (i, step)
-          in ['before the roll', 'the roll', 'the round'].indexed) {
+      for (final (i, step) in [
+        'before the roll',
+        'the roll',
+        'the round',
+      ].indexed) {
         expect(again[i], control[i], reason: '$name, $step');
       }
-      debugPrint('SAME $name (${saved.seed}, ${saved.floor}): ${first.take(8)}'
-          ' | ${control[1].take(10)}');
+      debugPrint(
+        'SAME $name (${saved.seed}, ${saved.floor}): ${first.take(8)}'
+        ' | ${control[1].take(10)}',
+      );
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     }, timeout: const Timeout(Duration(minutes: 3)));

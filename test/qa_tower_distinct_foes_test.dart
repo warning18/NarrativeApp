@@ -19,13 +19,15 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
 void main() {
-  testWidgets('a Tower floor with the same foe twice starts its fight',
-      (tester) async {
+  testWidgets('a Tower floor with the same foe twice starts its fight', (
+    tester,
+  ) async {
     mockTts();
     final data = towerDataFromAssets();
     const seed = 2;
@@ -33,24 +35,27 @@ void main() {
     final foes = towerFloorsFor(seed, data.enemies)[floorNo - 1].enemyIds;
     // The premise: this floor repeats a foe (if the generator changes, pick
     // another seed and floor from the batch).
-    expect(foes.toSet().length, lessThan(foes.length),
-        reason: 'seed $seed floor $floorNo no longer repeats a foe: $foes');
+    expect(
+      foes.toSet().length,
+      lessThan(foes.length),
+      reason: 'seed $seed floor $floorNo no longer repeats a foe: $foes',
+    );
 
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            data: data,
-            events: 0,
-            rules: 2)
-        .copyWith(floor: floorNo);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+      events: 0,
+      rules: 2,
+    ).copyWith(floor: floorNo);
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
     });
-    final enemies =
-        jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final enemies = jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     expect(enemies.keys, containsAll(foes.toSet()));
 
     usePhone(tester, const Size(412, 860));
@@ -63,7 +68,8 @@ void main() {
       final f = find.byKey(Key(key));
       for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
         final vertical = find.byWidgetPredicate(
-            (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+          (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+        );
         if (vertical.evaluate().isEmpty) break;
         await tester.drag(vertical.first, const Offset(0, -200));
         await tester.pump(const Duration(milliseconds: 100));
@@ -81,8 +87,12 @@ void main() {
     await settle(10);
     await tapKey('tower_fight');
     await settle(20);
-    expect(find.byType(FightScreen), findsOneWidget,
-        reason: 'Fight on floor $floorNo ($foes) did nothing: the launcher '
-            'gave up on a floor with a repeated foe');
+    expect(
+      find.byType(FightScreen),
+      findsOneWidget,
+      reason:
+          'Fight on floor $floorNo ($foes) did nothing: the launcher '
+          'gave up on a floor with a repeated foe',
+    );
   });
 }

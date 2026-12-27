@@ -33,31 +33,45 @@ void main() {
     'ranger': 'Bought with 25 marks',
   };
 
-  Future<void> boot(WidgetTester tester, String lang, double width,
-      {Map<String, String> lockMap = locks,
-      bool clans = false,
-      String? chosen}) async {
+  Future<void> boot(
+    WidgetTester tester,
+    String lang,
+    double width, {
+    Map<String, String> lockMap = locks,
+    bool clans = false,
+    String? chosen,
+  }) async {
     rootBundle.clear();
     InkSprites.reset();
     await tester.runAsync(loadAppFonts);
     mockTts();
-    SharedPreferences.setMockInitialValues(
-        {'app_language': lang, 'tutorial_enabled': false});
+    SharedPreferences.setMockInitialValues({
+      'app_language': lang,
+      'tutorial_enabled': false,
+    });
     usePhone(tester, Size(width, 860));
     // Clans from the hero: a rule since v2.10.201, kept off for the suite
     // (flutter_test_config.dart); on here for the tiles that show it.
     towerClansOpenOverride = clans;
     addTearDown(() => towerClansOpenOverride = false);
     final List<Override> overrides = [];
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: overrides,
         child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
-                debugShowCheckedModeBanner: false,
-                home: TowerNight(
-                    child: RaceProfessionScreen(
-                        locks: lockMap, onChosen: (r, p) async {}))))));
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerNight(
+              child: RaceProfessionScreen(
+                locks: lockMap,
+                onChosen: (r, p) async {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 25, realMs: 60);
     // The people first: the doll stands on the dwarf; one step to the elf.
     await tester.tap(find.byIcon(Icons.chevron_right).first);
@@ -79,8 +93,9 @@ void main() {
     });
   }
 
-  testWidgets('the five callings are drawn as the chosen people; a tap picks',
-      (tester) async {
+  testWidgets('the five callings are drawn as the chosen people; a tap picks', (
+    tester,
+  ) async {
     await boot(tester, 'en', 412);
     expect(find.byKey(const Key('rp_callings_row')), findsOneWidget);
     for (final c in callings) {
@@ -88,17 +103,20 @@ void main() {
       expect(tile, findsOneWidget, reason: c);
       // Drawn as the elf (the chosen people's own doll file).
       final image = find.descendant(
-          of: tile,
-          matching: find.byWidgetPredicate((w) =>
+        of: tile,
+        matching: find.byWidgetPredicate(
+          (w) =>
               w is Image &&
               w.image is AssetImage &&
-              (w.image as AssetImage).assetName.contains('elf_${c}_')));
+              (w.image as AssetImage).assetName.contains('elf_${c}_'),
+        ),
+      );
       expect(image, findsOneWidget, reason: c);
     }
     // The picture's order: Warrior, Mage, Rogue, Cleric, Ranger.
     final xs = [
       for (final c in ['warrior', 'mage', 'rogue', 'cleric', 'ranger'])
-        tester.getTopLeft(find.byKey(Key('rp_calling_tile_$c'))).dx
+        tester.getTopLeft(find.byKey(Key('rp_calling_tile_$c'))).dx,
     ];
     expect([...xs]..sort(), xs);
     await shot(tester, 'step2-elf-412-en');
@@ -106,20 +124,24 @@ void main() {
     await tester.tap(find.byKey(const Key('rp_calling_tile_mage')));
     await settleRounds(tester, rounds: 8, realMs: 40);
     expect(
-        find.descendant(
-            of: find.byKey(const Key('rp_doll_choose')),
-            matching: find.text('Choose the Drawer')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byKey(const Key('rp_doll_choose')),
+        matching: find.text('Choose the Drawer'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a calling not open keeps its padlock and cannot be chosen',
-      (tester) async {
+  testWidgets('a calling not open keeps its padlock and cannot be chosen', (
+    tester,
+  ) async {
     await boot(tester, 'en', 412);
     await tester.tap(find.byKey(const Key('rp_calling_tile_cleric')));
     await settleRounds(tester, rounds: 8, realMs: 40);
-    final choose =
-        tester.widget<FilledButton>(find.byKey(const Key('rp_doll_choose')));
+    final choose = tester.widget<FilledButton>(
+      find.byKey(const Key('rp_doll_choose')),
+    );
     expect(choose.onPressed, isNull);
     expect(find.byIcon(Icons.lock), findsWidgets);
     await shot(tester, 'step2-elf-412-en-locked');
@@ -127,10 +149,11 @@ void main() {
     await tester.tap(find.byKey(const Key('rp_calling_tile_warrior')));
     await settleRounds(tester, rounds: 8, realMs: 40);
     expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('rp_doll_choose')))
-            .onPressed,
-        isNotNull);
+      tester
+          .widget<FilledButton>(find.byKey(const Key('rp_doll_choose')))
+          .onPressed,
+      isNotNull,
+    );
   });
 
   testWidgets('every calling open: no padlock on any tile', (tester) async {

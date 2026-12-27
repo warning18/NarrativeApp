@@ -11,19 +11,21 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 
 void main() {
-  TowerKiller killer(int floor,
-          {String foeKind = 'beast',
-          String element = '',
-          String tick = '',
-          bool hexed = false}) =>
-      TowerKiller(
-          floor: floor,
-          foeId: 'x',
-          cause: TowerDeathCause.values.first,
-          foeKind: foeKind,
-          element: element,
-          tick: tick,
-          hexed: hexed);
+  TowerKiller killer(
+    int floor, {
+    String foeKind = 'beast',
+    String element = '',
+    String tick = '',
+    bool hexed = false,
+  }) => TowerKiller(
+    floor: floor,
+    foeId: 'x',
+    cause: TowerDeathCause.values.first,
+    foeKind: foeKind,
+    element: element,
+    tick: tick,
+    hexed: hexed,
+  );
 
   test('every key the picker can return, in English and French', () {
     final keys = [
@@ -45,18 +47,33 @@ void main() {
     expect(towerDeathGroupsOf(killer(5)), ['warden']);
     expect(towerDeathGroupsOf(killer(10)), ['boss']);
     expect(towerDeathGroupsOf(killer(2)), ['early']);
-    expect(towerDeathGroupsOf(killer(7, element: 'Fire')),
-        ['fire', 'beast', 'generic']);
-    expect(towerDeathGroupsOf(killer(12)),
-        ['physical', 'beast', 'mid', 'generic']);
-    expect(towerDeathGroupsOf(killer(22, tick: 'poison', hexed: true)),
-        ['poison', 'hex', 'top', 'generic']);
+    expect(towerDeathGroupsOf(killer(7, element: 'Fire')), [
+      'fire',
+      'beast',
+      'generic',
+    ]);
+    expect(towerDeathGroupsOf(killer(12)), [
+      'physical',
+      'beast',
+      'mid',
+      'generic',
+    ]);
+    expect(towerDeathGroupsOf(killer(22, tick: 'poison', hexed: true)), [
+      'poison',
+      'hex',
+      'top',
+      'generic',
+    ]);
     // The same seed and floor: the same line.
     final k = killer(13, element: 'Ice', foeKind: 'undead');
     expect(towerDeathLineKeyOf(k, 41), towerDeathLineKeyOf(k, 41));
     final seen = {for (var s = 0; s < 200; s++) towerDeathLineKeyOf(k, s)};
-    expect(seen.map((key) => key.split('_')[2]).toSet(),
-        {'ice', 'undead', 'mid', 'generic'});
+    expect(seen.map((key) => key.split('_')[2]).toSet(), {
+      'ice',
+      'undead',
+      'mid',
+      'generic',
+    });
     for (final key in seen) {
       expect(hasStringKey(key), isTrue, reason: key);
     }
@@ -65,9 +82,12 @@ void main() {
   test('the facts are saved with the record', () {
     final k = killer(14, element: 'Void', tick: '', hexed: true);
     final back = TowerKiller.fromJson(
-        jsonDecode(jsonEncode(k.toJson())) as Map<String, dynamic>)!;
-    expect([back.foeKind, back.element, back.tick, back.hexed],
-        ['beast', 'Void', '', true]);
+      jsonDecode(jsonEncode(k.toJson())) as Map<String, dynamic>,
+    )!;
+    expect(
+      [back.foeKind, back.element, back.tick, back.hexed],
+      ['beast', 'Void', '', true],
+    );
     // A record saved before: no facts, the generic pool still fits.
     final old = TowerKiller.fromJson(const {'floor': 14, 'foe': 'x'})!;
     expect(old.foeKind, isEmpty);

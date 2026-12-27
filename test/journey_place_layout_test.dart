@@ -15,7 +15,10 @@ void main() {
   test('a way out sits at the edge in its true direction', () {
     // East, then south-west.
     final p = journeyPlaceLayout(
-        area: area, here: here, bearings: [0, math.pi * 3 / 4, null]);
+      area: area,
+      here: here,
+      bearings: [0, math.pi * 3 / 4, null],
+    );
     expect(p[0].dy, closeTo(here.dy, 0.01));
     expect(p[0].dx, closeTo(area.width - 34, 0.01));
     expect(p[1].dx, lessThan(here.dx));
@@ -30,7 +33,10 @@ void main() {
   test('the ways in a place ring the party, all on the map, none stacked', () {
     for (final count in [1, 3, 6, 7, 13, 17]) {
       final p = journeyPlaceLayout(
-          area: area, here: here, bearings: List<double?>.filled(count, null));
+        area: area,
+        here: here,
+        bearings: List<double?>.filled(count, null),
+      );
       for (final q in p) {
         expect(q.dx, inInclusiveRange(0, area.width), reason: '$count');
         expect(q.dy, inInclusiveRange(0, area.height), reason: '$count');
@@ -38,8 +44,11 @@ void main() {
       }
       for (var i = 0; i < p.length; i++) {
         for (var j = i + 1; j < p.length; j++) {
-          expect((p[i] - p[j]).distance, greaterThan(30),
-              reason: '$count ways: $i and $j');
+          expect(
+            (p[i] - p[j]).distance,
+            greaterThan(30),
+            reason: '$count ways: $i and $j',
+          );
         }
       }
       // Not all above the party: every way round, not just up.
@@ -51,7 +60,10 @@ void main() {
 
   test('ways in the place keep clear of the ways out', () {
     final p = journeyPlaceLayout(
-        area: area, here: here, bearings: [-math.pi / 2, null, null, null]);
+      area: area,
+      here: here,
+      bearings: [-math.pi / 2, null, null, null],
+    );
     for (final q in p.skip(1)) {
       final a = math.atan2((q - here).dy, (q - here).dx);
       expect((a - -math.pi / 2).abs(), greaterThan(0.2));
@@ -68,12 +80,15 @@ void main() {
       final p = journeyPlaceLayout(area: area, here: here, bearings: bearings);
       final exits = [
         for (var i = 0; i < bearings.length; i++)
-          if (bearings[i] != null) p[i]
+          if (bearings[i] != null) p[i],
       ];
       for (var i = 0; i < exits.length; i++) {
         for (var j = i + 1; j < exits.length; j++) {
-          expect((exits[i] - exits[j]).distance, greaterThan(30),
-              reason: '$bearings: $i and $j');
+          expect(
+            (exits[i] - exits[j]).distance,
+            greaterThan(30),
+            reason: '$bearings: $i and $j',
+          );
         }
       }
     }
@@ -87,7 +102,10 @@ void main() {
     const map = Size(328, 220);
     const party = Offset(164, 110);
     final centres = journeyPlaceLayout(
-        area: map, here: party, bearings: [-0.4, -0.4, -0.4]);
+      area: map,
+      here: party,
+      bearings: [-0.4, -0.4, -0.4],
+    );
     const name = Size(112, 46);
     final marks = [
       for (final c in centres) Rect.fromCircle(center: c, radius: 22),
@@ -104,7 +122,7 @@ void main() {
       );
       final named = [
         for (var i = 0; i < spots.length; i++)
-          if (spots[i] != null) i
+          if (spots[i] != null) i,
       ];
       // The way picked is always named; the rest where they fit.
       if (keep != null) expect(named, contains(keep));
@@ -122,24 +140,33 @@ void main() {
         }
         for (final other in named) {
           if (other != i) {
-            expect(spot.overlaps(spots[other]!), isFalse,
-                reason: '$i and $other');
+            expect(
+              spot.overlaps(spots[other]!),
+              isFalse,
+              reason: '$i and $other',
+            );
           }
         }
       }
     }
     // With room, a name goes under its mark, centred.
     final alone = journeyLabelSpots(
-        area: map, centres: const [party], radius: 22, labels: const [name]);
+      area: map,
+      centres: const [party],
+      radius: 22,
+      labels: const [name],
+    );
     expect(alone.single!.topCenter, party + const Offset(0, 26));
     // A mark shown without its name keeps none.
     expect(
-        journeyLabelSpots(
-            area: map,
-            centres: const [party],
-            radius: 22,
-            labels: const [null]),
-        [null]);
+      journeyLabelSpots(
+        area: map,
+        centres: const [party],
+        radius: 22,
+        labels: const [null],
+      ),
+      [null],
+    );
   });
 
   test('what each place is drawn as', () {

@@ -24,6 +24,7 @@ import 'package:narrative_data_app/data/nemesis.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -81,8 +82,9 @@ void main() {
     final to = int.tryParse(Platform.environment['CLAN_POWER_TO'] ?? '') ?? 50;
     Directory(out).createSync(recursive: true);
 
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -100,7 +102,9 @@ void main() {
       titles: tables['titles']!,
     );
     final geography = Geography.parse(
-        geography: tables['geography']!, biomes: tables['biomes']!);
+      geography: tables['geography']!,
+      biomes: tables['biomes']!,
+    );
     final gameConfig = _table('game_config');
     final professions = tables['professions']!.keys.toList()..sort();
     final races = tables['races']!.keys.toList()..sort();
@@ -116,23 +120,21 @@ void main() {
       final seed = 7000 + r;
       final cache = <int, _Snap>{};
       _Snap at(int k) => cache.putIfAbsent(
-            k,
-            () => _Snap(
-                k,
-                simulatePlaythroughs(story,
-                        tables: tables,
-                        gameConfig: gameConfig,
-                        plan: [
-                          (
-                            strategy: strategy,
-                            raceId: raceId,
-                            professionId: professionId
-                          )
-                        ],
-                        seed: seed,
-                        maxSteps: k)
-                    .first),
-          );
+        k,
+        () => _Snap(
+          k,
+          simulatePlaythroughs(
+            story,
+            tables: tables,
+            gameConfig: gameConfig,
+            plan: [
+              (strategy: strategy, raceId: raceId, professionId: professionId),
+            ],
+            seed: seed,
+            maxSteps: k,
+          ).first,
+        ),
+      );
 
       final full = at(1500);
       final total = full.run.steps;
@@ -159,11 +161,10 @@ void main() {
       final reached = arrival.keys.where((n) => n >= 2).toList()..sort();
 
       String sig(PoliticsState p) => jsonEncode([
-            [for (final id in clans) powerOf(p, id, data)],
-            p.fallen,
-            p.control.entries.map((e) => '${e.key}:${e.value}').toList()
-              ..sort(),
-          ]);
+        [for (final id in clans) powerOf(p, id, data)],
+        p.fallen,
+        p.control.entries.map((e) => '${e.key}:${e.value}').toList()..sort(),
+      ]);
 
       // Every step in (lo, hi] where power or places moved, one by one.
       final events = <Map<String, dynamic>>[];
@@ -176,8 +177,9 @@ void main() {
             for (final id in b.politics.fallen)
               if (!a.politics.fallen.contains(id)) id,
           ];
-          final newChoices =
-              b.run.choicesTaken.skip(a.run.choicesTaken.length).toList();
+          final newChoices = b.run.choicesTaken
+              .skip(a.run.choicesTaken.length)
+              .toList();
           events.add({
             'step': hi,
             'chapter': chapter,
@@ -188,28 +190,32 @@ void main() {
                     powerOf(a.politics, id, data))
                   id: fell.contains(id)
                       ? {
-                          'fall': powerOf(b.politics, id, data) -
-                              powerOf(a.politics, id, data)
+                          'fall':
+                              powerOf(b.politics, id, data) -
+                              powerOf(a.politics, id, data),
                         }
                       : (powerOf(b.politics, id, data) -
-                                      powerOf(a.politics, id, data) <
-                                  0 &&
-                              a.politics.nemesis == id &&
-                              b.politics.nemesis.isEmpty
-                          ? {
-                              'nemesis_broken': powerOf(b.politics, id, data) -
-                                  powerOf(a.politics, id, data)
-                            }
-                          : _split(
-                              powerOf(b.politics, id, data) -
-                                  powerOf(a.politics, id, data),
-                              dq,
-                              dof)),
+                                        powerOf(a.politics, id, data) <
+                                    0 &&
+                                a.politics.nemesis == id &&
+                                b.politics.nemesis.isEmpty
+                            ? {
+                                'nemesis_broken':
+                                    powerOf(b.politics, id, data) -
+                                    powerOf(a.politics, id, data),
+                              }
+                            : _split(
+                                powerOf(b.politics, id, data) -
+                                    powerOf(a.politics, id, data),
+                                dq,
+                                dof,
+                              )),
             },
             'places': {
               for (final e in holdings(geography, b.politics).entries)
                 if (holdings(geography, a.politics)[e.key] != e.value)
-                  e.key: '${holdings(geography, a.politics)[e.key] ?? ''}'
+                  e.key:
+                      '${holdings(geography, a.politics)[e.key] ?? ''}'
                       '->${e.value}',
             },
           });
@@ -235,17 +241,24 @@ void main() {
           final value = powerOf(s, id, data) + holdingPower * places;
           holding[id] = holdingPower * places;
           if (isMainClan(id, data) && !s.helped.contains(id)) {
-            final floor = (data.faction(id)!.startPower - neglectFloor)
-                .clamp(0, maxPower);
+            final floor = (data.faction(id)!.startPower - neglectFloor).clamp(
+              0,
+              maxPower,
+            );
             if (value > floor) {
-              final lower =
-                  (value - neglectPower) < floor ? floor : value - neglectPower;
+              final lower = (value - neglectPower) < floor
+                  ? floor
+                  : value - neglectPower;
               neglect[id] = lower - value;
             }
           }
         }
-        final turn =
-            territoryTurn(s, data: data, geography: geography, chapter: n);
+        final turn = territoryTurn(
+          s,
+          data: data,
+          geography: geography,
+          chapter: n,
+        );
         s = updateNemesis(turn.state, data, chapter: n);
         final delta = <String, Map<String, int>>{};
         final dq = at(j).quests - at(j - 1).quests;
@@ -261,8 +274,9 @@ void main() {
             if (g != 0) 'neglect': g,
             if (other != 0)
               (after.fallen.contains(id) && !before.fallen.contains(id)
-                  ? 'fall'
-                  : 'turn_other'): other,
+                      ? 'fall'
+                      : 'turn_other'):
+                  other,
             if (extra != 0) ..._split(extra, dq, dof),
           };
           if (m.isNotEmpty) delta[id] = m;
@@ -276,7 +290,7 @@ void main() {
                 'place': c.placeId,
                 'from': c.from,
                 'to': c.to,
-                'cause': c.cause
+                'cause': c.cause,
               },
           ],
         };
@@ -299,16 +313,14 @@ void main() {
       // Snapshots: the start of a chapter is after its turn, the end just
       // before the next one's.
       Map<String, dynamic> state(PoliticsState p) => {
-            'power': {for (final id in clans) id: powerOf(p, id, data)},
-            'places': {
-              for (final id in clans) id: placesOf(id, geography, p),
-            },
-            'fallen': p.fallen,
-            'nemesis': p.nemesis,
-            'standing': {
-              for (final e in p.standings.entries) e.key: e.value.round()
-            },
-          };
+        'power': {for (final id in clans) id: powerOf(p, id, data)},
+        'places': {for (final id in clans) id: placesOf(id, geography, p)},
+        'fallen': p.fallen,
+        'nemesis': p.nemesis,
+        'standing': {
+          for (final e in p.standings.entries) e.key: e.value.round(),
+        },
+      };
       final chapters = <Map<String, dynamic>>[];
       for (var n = 1; n <= _lastChapter; n++) {
         final startK = spanStart[n];
@@ -361,15 +373,17 @@ void main() {
                 'place': c.placeId,
                 'from': c.from,
                 'to': c.to,
-                'cause': c.cause
+                'cause': c.cause,
               },
           ],
           'chapters': chapters,
         }),
       );
       // ignore: avoid_print
-      print('run $r done: ${cache.length} replays, chapters '
-          '${chapters.length}, events ${events.length}');
+      print(
+        'run $r done: ${cache.length} replays, chapters '
+        '${chapters.length}, events ${events.length}',
+      );
     }
   }, timeout: const Timeout(Duration(hours: 2)));
 }

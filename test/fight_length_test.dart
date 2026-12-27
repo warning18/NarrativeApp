@@ -11,6 +11,7 @@ import 'package:narrative_data_app/combat/fight_length.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 void main() {
@@ -55,8 +56,9 @@ void main() {
     Map<String, dynamic> table(String name) =>
         jsonDecode(File('assets/gamedata/$name.json').readAsStringSync())
             as Map<String, dynamic>;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -65,26 +67,29 @@ void main() {
     final professions = tables['professions']!.keys.toList()..sort();
     final runs =
         int.tryParse(Platform.environment['FIGHT_LENGTH_RUNS'] ?? '') ??
-            professions.length * 2;
+        professions.length * 2;
     ({
       double rounds,
       double win,
       Map<String, double> byProfession,
-      Map<String, double> winBy
-    }) measure(Set<String> off) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: table('game_config'),
-          plan: [
-            for (var i = 0; i < runs; i++)
-              (
-                strategy: SimStrategy.random,
-                raceId: null,
-                professionId: professions[i % professions.length],
-              ),
-          ],
-          seed: 11,
-          clashOff: off);
+      Map<String, double> winBy,
+    })
+    measure(Set<String> off) {
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: table('game_config'),
+        plan: [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: professions[i % professions.length],
+            ),
+        ],
+        seed: 11,
+        clashOff: off,
+      );
       var rounds = 0, won = 0, fights = 0;
       final roundsBy = <String, int>{},
           fightsBy = <String, int>{},
@@ -105,28 +110,35 @@ void main() {
         byProfession: {
           for (final p in roundsBy.keys) p: roundsBy[p]! / fightsBy[p]!,
         },
-        winBy: {
-          for (final p in wonBy.keys) p: 100 * wonBy[p]! / fightsBy[p]!,
-        },
+        winBy: {for (final p in wonBy.keys) p: 100 * wonBy[p]! / fightsBy[p]!},
       );
     }
 
-    final without =
-        measure(const {'fatigue', 'execute', 'morale', 'packBreak', 'tide'});
+    final without = measure(const {
+      'fatigue',
+      'execute',
+      'morale',
+      'packBreak',
+      'tide',
+    });
     final withRules = measure(const {});
     // ignore: avoid_print
-    print('fight length: without ${without.rounds.toStringAsFixed(1)} rounds, '
-        '${(100 * without.win).toStringAsFixed(1)}% won '
-        '${without.byProfession.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
-        ' | with ${withRules.rounds.toStringAsFixed(1)} rounds, '
-        '${(100 * withRules.win).toStringAsFixed(1)}% won '
-        '${withRules.byProfession.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
-        ' | win by profession: without '
-        '${without.winBy.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
-        ', with ${withRules.winBy.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}');
+    print(
+      'fight length: without ${without.rounds.toStringAsFixed(1)} rounds, '
+      '${(100 * without.win).toStringAsFixed(1)}% won '
+      '${without.byProfession.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
+      ' | with ${withRules.rounds.toStringAsFixed(1)} rounds, '
+      '${(100 * withRules.win).toStringAsFixed(1)}% won '
+      '${withRules.byProfession.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
+      ' | win by profession: without '
+      '${without.winBy.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}'
+      ', with ${withRules.winBy.map((k, v) => MapEntry(k, v.toStringAsFixed(1)))}',
+    );
     expect(withRules.rounds, lessThan(without.rounds));
     // The cleric's endless fights are the ones it ends.
-    expect(withRules.byProfession['cleric'],
-        lessThan(without.byProfession['cleric']!));
+    expect(
+      withRules.byProfession['cleric'],
+      lessThan(without.byProfession['cleric']!),
+    );
   });
 }

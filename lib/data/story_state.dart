@@ -137,12 +137,12 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   final factions = ref.watch(factionsProvider);
 
   String personal(String text) => personalizeNarration(
-        text,
-        name: session.characterName,
-        raceId: session.raceId,
-        professionId: session.professionId,
-        french: french,
-      );
+    text,
+    name: session.characterName,
+    raceId: session.raceId,
+    professionId: session.professionId,
+    french: french,
+  );
 
   final node = story.nodeFor(play.currentNodeId);
   final chapter = chapterOfNode(play.currentNodeId);
@@ -150,18 +150,20 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   final chapterTitle = loop?.title.isNotEmpty ?? false
       ? loop!.title
       : mapChapter == null
-          ? ''
-          : () {
-              final title = mapChapter.title(lang);
-              final split = title.indexOf(':');
-              return split < 0 ? title : title.substring(split + 1).trim();
-            }();
+      ? ''
+      : () {
+          final title = mapChapter.title(lang);
+          final split = title.indexOf(':');
+          return split < 0 ? title : title.substring(split + 1).trim();
+        }();
 
   // Where the party stands.
-  final landmark = currentLandmark(play.currentNodeId, play.history) ??
+  final landmark =
+      currentLandmark(play.currentNodeId, play.history) ??
       landmarkOfScene(play.currentNodeId);
   final place = world.placeOfNode(node) ?? world.placeOfLandmark(landmark?.id);
-  final placeName = node?.settlement?.nameFor(french) ??
+  final placeName =
+      node?.settlement?.nameFor(french) ??
       place?.nameFor(french) ??
       landmark?.name(lang) ??
       '';
@@ -173,16 +175,19 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
       if (p.id != place?.id && p.level.name != 'continent') p.nameFor(french),
     if (country != null && country.ruler.isNotEmpty)
       if (factions[country.ruler] case final ruler?)
-        trFor(lang, 'sofar_now_land')
-            .replaceAll('{land}', french ? ruler.shortFr : ruler.short),
+        trFor(
+          lang,
+          'sofar_now_land',
+        ).replaceAll('{land}', french ? ruler.shortFr : ruler.short),
     if (biome != null) biome.nameFor(french).toLowerCase(),
   ];
 
   // The threads: each quest in progress, the main one and the followed
   // one first.
   final followed = followedQuestIdOf(session);
-  final mainId =
-      loop == null ? null : _mainQuestId(loop.mainQuestTitle, quests);
+  final mainId = loop == null
+      ? null
+      : _mainQuestId(loop.mainQuestTitle, quests);
   final ids = <String>{
     if (mainId != null && session.activeQuestIds.contains(mainId)) mainId,
     if (followed != null) followed,
@@ -194,14 +199,16 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
     if (quest is! Map<String, dynamic>) continue;
     final name = quest['questName']?.toString() ?? id;
     final goal = questGoalFor(id, quest, session);
-    threads.add(StoryThread(
-      id: id,
-      name: name,
-      goal: goal.ready ? trFor(lang, 'quest_goal_ready') : goal.label,
-      main: id == mainId,
-      followed: id == followed,
-      ready: goal.ready,
-    ));
+    threads.add(
+      StoryThread(
+        id: id,
+        name: name,
+        goal: goal.ready ? trFor(lang, 'quest_goal_ready') : goal.label,
+        main: id == mainId,
+        followed: id == followed,
+        ready: goal.ready,
+      ),
+    );
   }
 
   // Who is along.
@@ -217,10 +224,11 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
       if (politics.tierOf(entry.key, clanData) case final tier
           when tier != StandingTier.unknown)
         StoryStanding(
-            entry.key,
-            french ? entry.value.shortFr : entry.value.short,
-            tier,
-            entry.value.patron.color),
+          entry.key,
+          french ? entry.value.shortFr : entry.value.short,
+          tier,
+          entry.value.patron.color,
+        ),
   ];
 
   // The echoes met so far, the latest first.
@@ -236,10 +244,15 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
 
   // Now: the chapter's hint, where the party came from and with whom,
   // and the last choice made.
-  final entries =
-      storySoFar(story, play.history, play.currentNodeId, french: french);
-  final recent =
-      entries.length <= 3 ? entries : entries.sublist(entries.length - 3);
+  final entries = storySoFar(
+    story,
+    play.history,
+    play.currentNodeId,
+    french: french,
+  );
+  final recent = entries.length <= 3
+      ? entries
+      : entries.sublist(entries.length - 3);
   JournalEntry? lastChosen;
   for (final entry in entries.reversed) {
     if (entry.choiceText != null) {
@@ -256,12 +269,15 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   if (placeName.isNotEmpty) {
     var where = from.isEmpty
         ? trFor(lang, 'sofar_now_at').replaceAll('{place}', placeName)
-        : trFor(lang, 'sofar_now_came')
-            .replaceAll('{from}', from.first)
-            .replaceAll('{place}', placeName);
+        : trFor(
+            lang,
+            'sofar_now_came',
+          ).replaceAll('{from}', from.first).replaceAll('{place}', placeName);
     if (party.isNotEmpty) {
-      where += trFor(lang, 'sofar_now_with')
-          .replaceAll('{party}', _joined(party, french));
+      where += trFor(
+        lang,
+        'sofar_now_with',
+      ).replaceAll('{party}', _joined(party, french));
     }
     sentences.add('$where.');
   }
@@ -270,7 +286,8 @@ StorySoFarState readStorySoFar(WidgetRef ref) {
   }
   if (lastChosen?.choiceText case final choice?) {
     sentences.add(
-        trFor(lang, 'sofar_now_last').replaceAll('{choice}', personal(choice)));
+      trFor(lang, 'sofar_now_last').replaceAll('{choice}', personal(choice)),
+    );
   }
 
   return StorySoFarState(

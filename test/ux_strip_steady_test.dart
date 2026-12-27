@@ -19,8 +19,7 @@ void main() {
     (const Size(384, 832), (41.0, 48.0)),
     (const Size(360, 640), (24.0, 48.0)),
   ]) {
-    testWidgets(
-        '${size.width.toInt()}x${size.height.toInt()}: the Spells '
+    testWidgets('${size.width.toInt()}x${size.height.toInt()}: the Spells '
         'button does not move between the turns', (tester) async {
       await tester.runAsync(loadAppFonts);
       rootBundle.clear();
@@ -29,22 +28,29 @@ void main() {
       simpleFightPage = true;
       addTearDown(() => simpleFightPage = was);
       final scene = await openStill(
-          tester,
-          Still('steady', (_) async {}, calling: 'mage', floor: 4, session: {
+        tester,
+        Still(
+          'steady',
+          (_) async {},
+          calling: 'mage',
+          floor: 4,
+          session: {
             'maxHealth': 900,
             'currentHealth': 900,
-            'knownSpellIds': ['spell_venom_hex', 'spell_arcane_bolt']
-          }, faces: [
-            attack()
-          ], foes: [
+            'knownSpellIds': ['spell_venom_hex', 'spell_arcane_bolt'],
+          },
+          faces: [attack()],
+          foes: [
             for (final id in ['harbor_rat', 'street_bandit'])
-              (id, foe(id, health: 300))
-          ]),
-          AppLanguage.fr,
-          '',
-          size: size,
-          bars: bars,
-          dpr: 3);
+              (id, foe(id, health: 300)),
+          ],
+        ),
+        AppLanguage.fr,
+        '',
+        size: size,
+        bars: bars,
+        dpr: 3,
+      );
       double x() =>
           tester.getCenter(keyed((k) => k == 'spells_button').first).dx;
       final home = x();
@@ -59,8 +65,11 @@ void main() {
         }
       }
       for (final e in seen.entries) {
-        expect((e.value - home).abs(), lessThan(1.5),
-            reason: '${e.key}: the button stands at ${e.value}, not $home');
+        expect(
+          (e.value - home).abs(),
+          lessThan(1.5),
+          reason: '${e.key}: the button stands at ${e.value}, not $home',
+        );
       }
     });
   }

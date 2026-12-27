@@ -24,9 +24,12 @@ import 'pump.dart';
 /// The cities' stored plans (city_plans.json), read at once: the Journey
 /// draws a city from its record only (N11, v1.794), and a widget test can't
 /// wait for the app's background read (compute) to finish.
-final storedCityPlans = cityPlanRecordsProvider.overrideWith((ref) async =>
-    cityPlanRecordsFrom(jsonDecode(File(cityPlansAssetPath).readAsStringSync())
-        as Map<String, dynamic>));
+final storedCityPlans = cityPlanRecordsProvider.overrideWith(
+  (ref) async => cityPlanRecordsFrom(
+    jsonDecode(File(cityPlansAssetPath).readAsStringSync())
+        as Map<String, dynamic>,
+  ),
+);
 
 /// The app, open on the game with [session] (a plain human warrior by
 /// default), English, in-game mode. Returns the provider container. [overrides]
@@ -42,20 +45,28 @@ Future<ProviderContainer> openGame(
     'chapterChestsGiven': [4, 5, 6, 7, 8],
   },
 }) async {
-  await tester
-      .pumpWidget(ProviderScope(overrides: overrides, child: const MyApp()));
+  await tester.pumpWidget(
+    ProviderScope(overrides: overrides, child: const MyApp()),
+  );
   await settleApp(tester);
   await tester.tap(find.byKey(const Key('menu_edit_mode')));
   await settleApp(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() =>
-      container.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson(session)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   await tester.runAsync(
-      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+    () => container
+        .read(appLanguageProvider.notifier)
+        .setLanguage(AppLanguage.en),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(PlayerSession.fromJson(session)),
+  );
+  await tester.runAsync(
+    () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+  );
   await settleApp(tester);
   return container;
 }

@@ -15,7 +15,8 @@ ItemOrigin itemOriginHere(WidgetRef ref) {
   final story = ref.read(storyDataProvider).value;
   final geography = ref.read(geographyProvider);
   final location = story?.nodeFor(play.currentNodeId)?.location ?? '';
-  final known = location.isNotEmpty &&
+  final known =
+      location.isNotEmpty &&
       (geography.isEmpty || geography.place(location) != null);
   return ItemOrigin(
     placeId: known ? location : '',

@@ -38,8 +38,9 @@ void main() {
   tearDown(() => towerPouchOverride = null);
 
   // One test for every case (a second one in a file leaks the first's state).
-  testWidgets('a rare card and the fuse card as the fourth card of a pouch',
-      (tester) async {
+  testWidgets('a rare card and the fuse card as the fourth card of a pouch', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final fuseId = (data.merges.keys.toList()..sort()).first;
@@ -54,15 +55,17 @@ void main() {
     ]) {
       for (final (name, extra) in extras) {
         final start = towerStart(
-            seed: 5,
-            raceId: 'human',
-            professionId: 'warrior',
-            rules: 7,
-            data: data);
+          seed: 5,
+          raceId: 'human',
+          professionId: 'warrior',
+          rules: 7,
+          data: data,
+        );
         final table = start.copyWith(
-            floor: 17,
-            status: TowerStatus.choosing,
-            table: TowerTableKind.levelUp);
+          floor: 17,
+          status: TowerStatus.choosing,
+          table: TowerTableKind.levelUp,
+        );
         final opened = towerOpenPouch(table, data, 0);
         expect(opened.pouch, isNotNull);
         final run = opened.copyWith(offer: [...opened.offer, extra]);
@@ -76,30 +79,40 @@ void main() {
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
         final key = GlobalKey();
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         await settleRounds(tester, rounds: 30, realMs: 20);
         final why = '$name ${lang.name}';
         expect(tester.takeException(), isNull, reason: why);
-        expect(find.byKey(const Key('tower_card_3')), findsOneWidget,
-            reason: '$why: four cards');
+        expect(
+          find.byKey(const Key('tower_card_3')),
+          findsOneWidget,
+          reason: '$why: four cards',
+        );
         if (shots != null) {
           Directory(shots).createSync(recursive: true);
           await tester.runAsync(() async {
-            final b = key.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final b =
+                key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await b.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
+            final bytes = await image.toByteData(
+              format: ui.ImageByteFormat.png,
+            );
             File('$shots/rare-$name-${lang.name}-${width.toInt()}.png')
                 .writeAsBytesSync(bytes!.buffer.asUint8List());
           });
@@ -108,41 +121,47 @@ void main() {
           // The five faces side by side, at card size.
           await tester.pumpWidget(const SizedBox());
           final sheet = GlobalKey();
-          await tester.pumpWidget(UncontrolledProviderScope(
-            container: container,
-            child: RepaintBoundary(
-              key: sheet,
-              child: MaterialApp(
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: Scaffold(
-                  backgroundColor: inkDark,
-                  body: Center(
-                    child: Consumer(
-                      builder: (context, ref, _) => Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          for (final (_, card) in extras)
-                            towerStyledCardFor(ref, run, data, card),
-                        ],
+          await tester.pumpWidget(
+            UncontrolledProviderScope(
+              container: container,
+              child: RepaintBoundary(
+                key: sheet,
+                child: MaterialApp(
+                  theme: buildAppTheme(
+                    container
+                        .read(appPaletteProvider)
+                        .schemeFor(Brightness.light),
+                  ),
+                  home: Scaffold(
+                    backgroundColor: inkDark,
+                    body: Center(
+                      child: Consumer(
+                        builder: (context, ref, _) => Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final (_, card) in extras)
+                              towerStyledCardFor(ref, run, data, card),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ));
+          );
           await settleRounds(tester, rounds: 10, realMs: 20);
           expect(tester.takeException(), isNull, reason: '$why: faces');
           if (shots != null) {
             await tester.runAsync(() async {
-              final b = sheet.currentContext!.findRenderObject()!
-                  as RenderRepaintBoundary;
+              final b =
+                  sheet.currentContext!.findRenderObject()!
+                      as RenderRepaintBoundary;
               final image = await b.toImage(pixelRatio: 2);
-              final bytes =
-                  await image.toByteData(format: ui.ImageByteFormat.png);
+              final bytes = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
               File('$shots/faces-${lang.name}-${width.toInt()}.png')
                   .writeAsBytesSync(bytes!.buffer.asUint8List());
             });

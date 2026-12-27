@@ -32,7 +32,7 @@ void main() {
         'enemyName',
         'enemyName_fr',
         'description',
-        'description_fr'
+        'description_fr',
       ]) {
         expect(foe![key].toString(), isNotEmpty, reason: '$id $key');
       }
@@ -46,12 +46,16 @@ void main() {
     }, roster);
   });
 
-  TowerRun on(int seed, DescentNode node) => descentStart(
-              seed: seed, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(floor: node.depth, path: [
-        for (var d = 1; d < node.depth; d++) 'd${d}l1',
-        node.id,
-      ]);
+  TowerRun on(int seed, DescentNode node) =>
+      descentStart(
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(
+        floor: node.depth,
+        path: [for (var d = 1; d < node.depth; d++) 'd${d}l1', node.id],
+      );
 
   test('a descent fights its own foes: the pools, the guardians', () {
     for (final seed in [1, 2, 3, 4, 5, 6, 7, 8]) {
@@ -67,13 +71,18 @@ void main() {
           expect(floor.enemyIds.single, isIn(guardians));
         } else {
           final pool = descentFoePools[descentStretchOf(node.depth)];
-          expect(floor.enemyIds.every(pool.contains), isTrue,
-              reason: 'seed $seed ${node.id}');
+          expect(
+            floor.enemyIds.every(pool.contains),
+            isTrue,
+            reason: 'seed $seed ${node.id}',
+          );
           // A pack is one pack foe, as many as the stand-in's.
           if (floor.enemyIds.length > 1) {
             expect(floor.enemyIds.toSet().length, 1);
-            expect((data.enemies[floor.enemyIds.first] as Map)['packEligible'],
-                isTrue);
+            expect(
+              (data.enemies[floor.enemyIds.first] as Map)['packEligible'],
+              isTrue,
+            );
           }
         }
         if (node.kind == DescentNodeKind.elite) {
@@ -86,8 +95,13 @@ void main() {
   test('the Tower and the story never draw them', () {
     for (var seed = 1; seed <= 60; seed++) {
       for (final heat in [0, 3]) {
-        for (final floor in towerFloorsFor(seed, data.enemies,
-            events: towerEventsLive, heat: heat, rules: towerRulesLive)) {
+        for (final floor in towerFloorsFor(
+          seed,
+          data.enemies,
+          events: towerEventsLive,
+          heat: heat,
+          rules: towerRulesLive,
+        )) {
           for (final id in floor.enemyIds) {
             expect(roster, isNot(contains(id)), reason: 'seed $seed');
           }
@@ -95,16 +109,18 @@ void main() {
       }
     }
     for (var chapter = 1; chapter <= 8; chapter++) {
-      expect(towerPoolOf(chapter, data.enemies).toSet().intersection(roster),
-          isEmpty);
       expect(
-          SubNodeEngine.filterEnemyPool(
-                  enemies: data.enemies,
-                  unlockedEnemyIds: const [],
-                  chapter: chapter)
-              .toSet()
-              .intersection(roster),
-          isEmpty);
+        towerPoolOf(chapter, data.enemies).toSet().intersection(roster),
+        isEmpty,
+      );
+      expect(
+        SubNodeEngine.filterEnemyPool(
+          enemies: data.enemies,
+          unlockedEnemyIds: const [],
+          chapter: chapter,
+        ).toSet().intersection(roster),
+        isEmpty,
+      );
     }
   });
 }

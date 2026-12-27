@@ -11,6 +11,7 @@ import 'package:narrative_data_app/gamedata/db_schema.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/dice_loadout_screen.dart';
 import 'package:narrative_data_app/screens/skills/die_slot_ring.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -71,23 +72,29 @@ void main() {
 
       final container = ProviderContainer();
       addTearDown(container.dispose);
-      await tester.pumpWidget(UncontrolledProviderScope(
-        container: container,
-        child: const MaterialApp(home: DiceLoadoutScreen()),
-      ));
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(home: DiceLoadoutScreen()),
+        ),
+      );
       await settleApp(tester);
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': [id],
-            'equippedDiceId': id,
-            'unlockedSkillIds': ['warrior_shield_bash'],
-            'diceSkillAssignments': {
-              id: {'0': 'warrior_shield_bash'},
-            },
-          })));
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': [id],
+                'equippedDiceId': id,
+                'unlockedSkillIds': ['warrior_shield_bash'],
+                'diceSkillAssignments': {
+                  id: {'0': 'warrior_shield_bash'},
+                },
+              }),
+            ),
+      );
       await settleApp(tester);
 
       expect(find.byKey(const Key('die_slot_ring')), findsOneWidget);
@@ -101,9 +108,11 @@ void main() {
         expect(rects[i].right, lessThanOrEqualTo(412), reason: 'face $i');
         // Round slots: their circles stay apart.
         for (var j = i + 1; j < n; j++) {
-          expect((rects[i].center - rects[j].center).distance,
-              greaterThanOrEqualTo(rects[i].width),
-              reason: '$i and $j');
+          expect(
+            (rects[i].center - rects[j].center).distance,
+            greaterThanOrEqualTo(rects[i].width),
+            reason: '$i and $j',
+          );
         }
       }
       // The first face at the top, the next to its right.
@@ -111,14 +120,18 @@ void main() {
       expect(rects[1].center.dx, greaterThan(rects[0].center.dx));
       // The middle names the size and the faces with a skill.
       expect(
-          find.descendant(
-              of: find.byKey(const Key('die_ring_center')),
-              matching: find.text('d$n')),
-          findsOneWidget);
+        find.descendant(
+          of: find.byKey(const Key('die_ring_center')),
+          matching: find.text('d$n'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('/$n with a skill'), findsOneWidget);
       // A tap on the last slot turns the die to it.
-      await tester.tap(find.byKey(Key('face_slot_${n - 1}')),
-          warnIfMissed: false);
+      await tester.tap(
+        find.byKey(Key('face_slot_${n - 1}')),
+        warnIfMissed: false,
+      );
       await settleApp(tester);
       expect(overflows, isEmpty, reason: overflows.join('\n'));
     });

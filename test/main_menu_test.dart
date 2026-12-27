@@ -14,6 +14,7 @@ import 'package:narrative_data_app/providers/finished_story_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/save_game_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -26,7 +27,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 150 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 150));
   }
 }
@@ -36,7 +38,8 @@ Future<void> _settle(WidgetTester tester) async {
 Future<void> _pumpUntilFound(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 30 && found.evaluate().isEmpty; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -52,8 +55,11 @@ void main() {
   test('a finished story counts once per run and ending', () async {
     final notifier = FinishedStoryNotifier();
     await Future<void>.delayed(Duration.zero);
-    final run = PlayerSession.fromJson(
-        {'raceId': 'elf', 'professionId': 'mage', 'gold': 400});
+    final run = PlayerSession.fromJson({
+      'raceId': 'elf',
+      'professionId': 'mage',
+      'gold': 400,
+    });
     await notifier.record(run, '7005');
     await notifier.record(run, '7005');
     expect(notifier.state.count, 1);
@@ -68,58 +74,78 @@ void main() {
     expect(notifier.state.count, 2);
   });
 
-  test('a story finished before 1.134 counts only when none is recorded',
-      () async {
-    final notifier = FinishedStoryNotifier();
-    final older = PlayerSession.fromJson(
-        {'raceId': 'orc', 'professionId': 'rogue', 'gold': 90});
-    final recorded = PlayerSession.fromJson(
-        {'raceId': 'elf', 'professionId': 'mage', 'gold': 400});
-    await notifier.backfill(older, '7005');
-    expect(notifier.state.count, 1);
-    expect(notifier.state.lastRun!.raceId, 'orc');
+  test(
+    'a story finished before 1.134 counts only when none is recorded',
+    () async {
+      final notifier = FinishedStoryNotifier();
+      final older = PlayerSession.fromJson({
+        'raceId': 'orc',
+        'professionId': 'rogue',
+        'gold': 90,
+      });
+      final recorded = PlayerSession.fromJson({
+        'raceId': 'elf',
+        'professionId': 'mage',
+        'gold': 400,
+      });
+      await notifier.backfill(older, '7005');
+      expect(notifier.state.count, 1);
+      expect(notifier.state.lastRun!.raceId, 'orc');
 
-    SharedPreferences.setMockInitialValues({});
-    final another = FinishedStoryNotifier();
-    await another.record(recorded, '7005');
-    await another.backfill(older, '7005');
-    expect(another.state.count, 1);
-    expect(another.state.lastRun!.raceId, 'elf', reason: 'never replaced');
-  });
+      SharedPreferences.setMockInitialValues({});
+      final another = FinishedStoryNotifier();
+      await another.record(recorded, '7005');
+      await another.backfill(older, '7005');
+      expect(another.state.count, 1);
+      expect(another.state.lastRun!.raceId, 'elf', reason: 'never replaced');
+    },
+  );
 
   test('a game is in progress once a character exists or the story moved', () {
     final fresh = PlayerSession.fromJson(const {});
-    const start =
-        StoryPlayState(currentNodeId: '0', history: [], visitedNodeIds: {'0'});
+    const start = StoryPlayState(
+      currentNodeId: '0',
+      history: [],
+      visitedNodeIds: {'0'},
+    );
     expect(hasGameInProgress(fresh, start), isFalse);
     expect(
-        hasGameInProgress(
-            PlayerSession.fromJson({'raceId': 'orc', 'professionId': 'rogue'}),
-            start),
-        isTrue);
+      hasGameInProgress(
+        PlayerSession.fromJson({'raceId': 'orc', 'professionId': 'rogue'}),
+        start,
+      ),
+      isTrue,
+    );
     expect(
-        hasGameInProgress(
-            fresh,
-            const StoryPlayState(
-                currentNodeId: '100',
-                history: ['0'],
-                visitedNodeIds: {'0', '100'})),
-        isTrue);
+      hasGameInProgress(
+        fresh,
+        const StoryPlayState(
+          currentNodeId: '100',
+          history: ['0'],
+          visitedNodeIds: {'0', '100'},
+        ),
+      ),
+      isTrue,
+    );
   });
 
-  testWidgets('New Game+ from the menu starts the next cycle of the last run',
-      (tester) async {
+  testWidgets('New Game+ from the menu starts the next cycle of the last run', (
+    tester,
+  ) async {
     mockTts();
     usePhone(tester, const Size(420, 1400));
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     expect(find.byKey(const Key('menu_new_game_plus')), findsNothing);
 
-    await tester
-        .runAsync(() => container.read(finishedStoryProvider.notifier).record(
+    await tester.runAsync(
+      () => container
+          .read(finishedStoryProvider.notifier)
+          .record(
             PlayerSession.fromJson({
               'raceId': 'elf',
               'professionId': 'mage',
@@ -127,14 +153,20 @@ void main() {
               'gold': 400,
               'ownedDiceIds': ['starter_die', 'void_die'],
             }),
-            '7005'));
+            '7005',
+          ),
+    );
     await _settle(tester);
     expect(find.byKey(const Key('menu_new_game_plus')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('menu_new_game_plus')));
     await _settle(tester);
-    await tester.tap(find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton)));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      ),
+    );
     await _settle(tester);
 
     final session = container.read(playerSessionProvider);
@@ -157,23 +189,24 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: MyApp()));
       await _settle(tester);
       return ProviderScope.containerOf(
-          tester.element(find.byType(MaterialApp)));
+        tester.element(find.byType(MaterialApp)),
+      );
     }
 
     String session(String name, {int cycle = 0}) => json.encode({
-          'raceId': 'dwarf',
-          'professionId': 'warrior',
-          'characterName': name,
-          'newGamePlusCycle': cycle,
-          'enemyKillCounts': <String, dynamic>{},
-        });
+      'raceId': 'dwarf',
+      'professionId': 'warrior',
+      'characterName': name,
+      'newGamePlusCycle': cycle,
+      'enemyKillCounts': <String, dynamic>{},
+    });
 
     String slot(String name, String nodeId, {int cycle = 0}) => json.encode({
-          'session': json.decode(session(name, cycle: cycle)),
-          'currentNodeId': nodeId,
-          'history': ['0', '100'],
-          'savedAt': '2026-09-20T18:00:00.000',
-        });
+      'session': json.decode(session(name, cycle: cycle)),
+      'currentNodeId': nodeId,
+      'history': ['0', '100'],
+      'savedAt': '2026-09-20T18:00:00.000',
+    });
 
     testWidgets('a game already on an ending offers New Game+', (tester) async {
       final container = await openMenu(tester, {
@@ -182,14 +215,19 @@ void main() {
         'autosave_story_history': json.encode(['0', '100']),
       });
       await _pumpUntilFound(
-          tester, find.byKey(const Key('menu_new_game_plus')));
+        tester,
+        find.byKey(const Key('menu_new_game_plus')),
+      );
       expect(find.byKey(const Key('menu_new_game_plus')), findsOneWidget);
-      expect(container.read(finishedStoryProvider).lastRun!.characterName,
-          'Ysolde');
+      expect(
+        container.read(finishedStoryProvider).lastRun!.characterName,
+        'Ysolde',
+      );
     });
 
-    testWidgets('a save slot on an ending offers New Game+ from that run',
-        (tester) async {
+    testWidgets('a save slot on an ending offers New Game+ from that run', (
+      tester,
+    ) async {
       final container = await openMenu(tester, {
         'player_session': session('Maren'),
         'autosave_story_node': '960',
@@ -197,11 +235,15 @@ void main() {
         'saved_game_slot_2': slot('Brann', '7005', cycle: 1),
       });
       await _pumpUntilFound(
-          tester, find.byKey(const Key('menu_new_game_plus')));
+        tester,
+        find.byKey(const Key('menu_new_game_plus')),
+      );
       expect(find.byKey(const Key('menu_new_game_plus')), findsOneWidget);
       expect(find.text('Cycle 2'), findsOneWidget);
-      expect(container.read(finishedStoryProvider).lastRun!.characterName,
-          'Brann');
+      expect(
+        container.read(finishedStoryProvider).lastRun!.characterName,
+        'Brann',
+      );
     });
 
     testWidgets('nothing on an ending: no New Game+', (tester) async {
@@ -249,8 +291,9 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('loading with no game in progress does not ask',
-        (tester) async {
+    testWidgets('loading with no game in progress does not ask', (
+      tester,
+    ) async {
       final container = await openMenu(tester, {
         'saved_game_slot_1': slot('Brann', '960'),
       });

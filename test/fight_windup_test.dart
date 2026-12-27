@@ -17,6 +17,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -29,7 +30,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -42,7 +44,8 @@ Future<void> _settle(WidgetTester tester) async {
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 150 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -57,8 +60,9 @@ bool _logShows(String text) =>
 Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
   bool enabled() {
     final button = find.ancestor(
-        of: find.text(label),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: find.text(label),
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     return button.evaluate().isNotEmpty &&
         (button.evaluate().first.widget as ButtonStyleButton).enabled;
   }
@@ -71,8 +75,9 @@ Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
 /// Whether the party's turn is open: Roll Dice there and enabled.
 bool _rollEnabled() {
   final button = find.ancestor(
-      of: find.text('Roll Dice'),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.text('Roll Dice'),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return button.evaluate().isNotEmpty &&
       (button.evaluate().first.widget as ButtonStyleButton).enabled;
 }
@@ -80,7 +85,7 @@ bool _rollEnabled() {
 Map<String, dynamic> _enemy(String id) {
   for (final path in [
     'assets/gamedata/enemies.json',
-    '../assets/gamedata/enemies.json'
+    '../assets/gamedata/enemies.json',
   ]) {
     final file = File(path);
     if (file.existsSync()) {
@@ -92,33 +97,43 @@ Map<String, dynamic> _enemy(String id) {
 }
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({
-        // The dice thrown at 4x: the tests wait a quarter of the throw (the
-        // default speed is proven by dice_speed_test).
-        'combat_dice_speed': 'quad',
-      }));
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      // The dice thrown at 4x: the tests wait a quarter of the throw (the
+      // default speed is proven by dice_speed_test).
+      'combat_dice_speed': 'quad',
+    }),
+  );
 
   testWidgets('a wind-up shows, then lands or breaks', (tester) async {
     mockTts();
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          // Not a warrior: Shield Bash stuns, and a stunned thug never
-          // winds up. The rogue's technique only weakens.
-          'professionId': 'rogue',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'gold': 100,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              // Not a warrior: Shield Bash stuns, and a stunned thug never
+              // winds up. The rogue's technique only weakens.
+              'professionId': 'rogue',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'gold': 100,
+            }),
+          ),
+    );
     // A thug that does nothing but wind up, too sturdy to break by damage.
     final thug = {
       ..._enemy('slum_thug'),
@@ -127,18 +142,23 @@ void main() {
         {'skillID': 'heavy_windup', 'condition': 'Always', 'priority': 1},
       ],
     };
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
         builder: (_) => FightScreen(
-              enemyId: 'slum_thug',
-              enemy: thug,
-              // Never an ambush, which would shift the wind-up a turn
-              // earlier; High Ground only changes Defend blocks.
-              modifiers: const EncounterModifiers(
-                  forcedCondition: BattlefieldCondition.highGround,
-                  forcedGoal: FightGoal.slay),
-            )));
+          enemyId: 'slum_thug',
+          enemy: thug,
+          // Never an ambush, which would shift the wind-up a turn
+          // earlier; High Ground only changes Defend blocks.
+          modifiers: const EncounterModifiers(
+            forcedCondition: BattlefieldCondition.highGround,
+            forcedGoal: FightGoal.slay,
+          ),
+        ),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.text('Enter Battle'));
     await _settle(tester);
@@ -148,11 +168,15 @@ void main() {
     await _pumpUntil(tester, () => _logShows('is winding up'));
 
     expect(
-        find.textContaining('is winding up', findRichText: true), findsWidgets);
+      find.textContaining('is winding up', findRichText: true),
+      findsWidgets,
+    );
     expect(
-        find.byWidgetPredicate(
-            (w) => '${w.key}'.startsWith("[<'fight_effect_windUp_")),
-        findsOneWidget);
+      find.byWidgetPredicate(
+        (w) => '${w.key}'.startsWith("[<'fight_effect_windUp_"),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Charged blow incoming!'), findsOneWidget);
 
     await _tapWhenEnabled(tester, 'Roll Dice');
@@ -164,9 +188,11 @@ void main() {
     await _pumpUntil(tester, _rollEnabled);
     await tester.tap(find.byIcon(Icons.unfold_more));
     await tester.pump(const Duration(milliseconds: 600));
-    expect(_logShows('comes crashing down') || _logShows('knocked off balance'),
-        isTrue,
-        reason: 'the wind-up neither landed nor broke');
+    expect(
+      _logShows('comes crashing down') || _logShows('knocked off balance'),
+      isTrue,
+      reason: 'the wind-up neither landed nor broke',
+    );
     await tester.tapAt(const Offset(195, 40));
     await tester.pump(const Duration(seconds: 3));
   });

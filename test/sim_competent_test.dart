@@ -15,6 +15,7 @@ import 'package:narrative_data_app/data/sim_policy.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -22,13 +23,13 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 Map<String, dynamic> _gear(String slot, {int attack = 0, int armor = 0}) => {
-      'itemType': slot == 'Weapon' ? 'Weapon' : 'Armor',
-      'isEquippable': true,
-      'equipSlot': slot,
-      'attackDamage': attack,
-      'armor': armor,
-      'cost': 10,
-    };
+  'itemType': slot == 'Weapon' ? 'Weapon' : 'Armor',
+  'isEquippable': true,
+  'equipSlot': slot,
+  'attackDamage': attack,
+  'armor': armor,
+  'cost': 10,
+};
 
 final _items = <String, dynamic>{
   'rusty_sword': _gear('Weapon', attack: 1),
@@ -51,12 +52,12 @@ final _sets = parseItemSets({
 });
 
 Map<String, dynamic> _face(String type, {int value = 1, String skill = ''}) => {
-      'type': type,
-      'value': value,
-      'linkedSkillID': skill,
-      'weight': 1.0,
-      'element': 'None',
-    };
+  'type': type,
+  'value': value,
+  'linkedSkillID': skill,
+  'weight': 1.0,
+  'element': 'None',
+};
 
 final _dice = <String, dynamic>{
   'own_die': {
@@ -130,8 +131,9 @@ SimGrowth _growth({SimPolicy policy = SimPolicy.competent}) {
 }
 
 StoryData _story() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -143,15 +145,15 @@ StoryData _story() {
 final _tables = simTables();
 
 List<SimRunSummary> _warriorRun(SimPolicy policy) => simulatePlaythroughs(
-      _story(),
-      tables: _tables,
-      gameConfig: _table('game_config'),
-      plan: const [
-        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
-      ],
-      seed: 7,
-      policy: policy,
-    );
+  _story(),
+  tables: _tables,
+  gameConfig: _table('game_config'),
+  plan: const [
+    (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
+  ],
+  seed: 7,
+  policy: policy,
+);
 
 /// A hash of the ways taken that does not change between Dart versions.
 int _stableHash(Iterable<String> parts) {
@@ -167,13 +169,18 @@ void main() {
     test('the competent player wears the best piece per slot after a loot', () {
       final g = _growth();
       g.prepareForFight(inventory: ['rusty_sword', 'leather']);
-      expect(g.character.equippedBySlot,
-          {'Weapon': 'rusty_sword', 'Top': 'leather'});
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'rusty_sword',
+        'Top': 'leather',
+      });
       // The next loot brings better pieces: each slot takes its best.
       g.prepareForFight(
-          inventory: ['rusty_sword', 'leather', 'fine_sword', 'mail']);
-      expect(
-          g.character.equippedBySlot, {'Weapon': 'fine_sword', 'Top': 'mail'});
+        inventory: ['rusty_sword', 'leather', 'fine_sword', 'mail'],
+      );
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'fine_sword',
+        'Top': 'mail',
+      });
       expect(g.character.ownedItemIds, contains('rusty_sword'));
     });
 
@@ -188,14 +195,19 @@ void main() {
       // set_blade + set_coat: 2 + 2 armor + the set's 4 attack and 1 armor
       // beat fine_sword + mail (4 attack, 3 armor).
       g.prepareForFight(
-          inventory: ['fine_sword', 'mail', 'set_blade', 'set_coat']);
-      expect(g.character.equippedBySlot,
-          {'Weapon': 'set_blade', 'Top': 'set_coat'});
+        inventory: ['fine_sword', 'mail', 'set_blade', 'set_coat'],
+      );
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'set_blade',
+        'Top': 'set_coat',
+      });
       // A sword far better than the set's bonus breaks it.
       g.prepareForFight(inventory: ['great_sword']);
       expect(g.character.equippedBySlot['Weapon'], 'great_sword');
-      expect(simLoadoutValue(['set_blade', 'set_coat'], _items, _sets),
-          greaterThan(simLoadoutValue(['fine_sword', 'mail'], _items, _sets)));
+      expect(
+        simLoadoutValue(['set_blade', 'set_coat'], _items, _sets),
+        greaterThan(simLoadoutValue(['fine_sword', 'mail'], _items, _sets)),
+      );
     });
 
     test('never wears what its stats do not allow', () {
@@ -221,8 +233,10 @@ void main() {
       expect(c.diceId, 'own_die');
       expect(c.ownedDice.keys, ['own_die']);
       g.assignSkills();
-      expect(c.diceSkillAssignments.values,
-          containsAll(['warrior_cleave', 'human_grit']));
+      expect(
+        c.diceSkillAssignments.values,
+        containsAll(['warrior_cleave', 'human_grit']),
+      );
       final left = c.visitShop(
         {
           'diceStock': ['war_die', 'mage_die'],
@@ -240,8 +254,10 @@ void main() {
       expect(c.ownedDice.keys, containsAll(['own_die', 'war_die']));
       expect(c.ownedDice.keys, isNot(contains('mage_die')));
       expect(c.diceId, 'war_die');
-      expect(c.diceSkillAssignments.values,
-          containsAll(['warrior_cleave', 'human_grit']));
+      expect(
+        c.diceSkillAssignments.values,
+        containsAll(['warrior_cleave', 'human_grit']),
+      );
       g.prepareForFight();
       expect(c.diceId, 'war_die');
     });
@@ -258,13 +274,27 @@ void main() {
       final shop = {
         'diceStock': ['war_die'],
       };
-      final left = c.visitShop(shop, _items, _dice, const {}, 200,
-          skills: _skills, itemSets: _sets);
+      final left = c.visitShop(
+        shop,
+        _items,
+        _dice,
+        const {},
+        200,
+        skills: _skills,
+        itemSets: _sets,
+      );
       expect(left, 200);
       expect(c.diceId, 'own_die');
       expect(c.ownedDice.keys, ['own_die']);
-      c.visitShop(shop, _items, _dice, const {}, 200,
-          skills: _skills, itemSets: _sets);
+      c.visitShop(
+        shop,
+        _items,
+        _dice,
+        const {},
+        200,
+        skills: _skills,
+        itemSets: _sets,
+      );
       expect(trials, 1, reason: 'the same level never re-tries a die');
     });
 
@@ -317,28 +347,40 @@ void main() {
       // The Vigil backed; the Penitents, its ally, one step from Hostile;
       // the Compact, their rival, offers the strongest gift.
       g.politics = const PoliticsState(
-          standings: {'vigil': 30, 'penitents': -24, 'compact': 0});
+        standings: {'vigil': 30, 'penitents': -24, 'compact': 0},
+      );
       const ticket = OfferTicket(source: OfferSource.level);
       const strong = Suitor(
-          factionId: 'compact',
-          gift: OfferGift(kind: GiftKind.spec, id: 'any_spec'));
+        factionId: 'compact',
+        gift: OfferGift(kind: GiftKind.spec, id: 'any_spec'),
+      );
       const weak = Suitor(
-          factionId: 'vigil',
-          gift: OfferGift(kind: GiftKind.title, id: 'any_title'));
-      final after =
-          acceptPolitics(strong, ticket, politics: g.politics, data: data)
-              .politics;
-      expect(after.tierOf('penitents', data).isAtLeast(StandingTier.resented),
-          isFalse,
-          reason: 'the Compact\'s banner would turn the Penitents Hostile');
+        factionId: 'vigil',
+        gift: OfferGift(kind: GiftKind.title, id: 'any_title'),
+      );
+      final after = acceptPolitics(
+        strong,
+        ticket,
+        politics: g.politics,
+        data: data,
+      ).politics;
+      expect(
+        after.tierOf('penitents', data).isAtLeast(StandingTier.resented),
+        isFalse,
+        reason: 'the Compact\'s banner would turn the Penitents Hostile',
+      );
       final pick = g.competentSuitor(
-          const ClanOffer(ticket: ticket, suitors: [strong, weak]), ticket);
+        const ClanOffer(ticket: ticket, suitors: [strong, weak]),
+        ticket,
+      );
       expect(pick.suitor, weak);
       expect(pick.reason, contains('compact would turn penitents Hostile'));
       // With no clan backed, the strongest gift is taken.
       g.politics = PoliticsState.empty;
       final free = g.competentSuitor(
-          const ClanOffer(ticket: ticket, suitors: [strong, weak]), ticket);
+        const ClanOffer(ticket: ticket, suitors: [strong, weak]),
+        ticket,
+      );
       expect(free.suitor, strong);
       expect(free.reason, startsWith('most power'));
     });
@@ -348,13 +390,17 @@ void main() {
       g.politics = const PoliticsState(standings: {'mire': 8, 'crows': 2});
       const ticket = OfferTicket(source: OfferSource.boss);
       const a = Suitor(
-          factionId: 'crows',
-          gift: OfferGift(kind: GiftKind.spec, id: 'spec_a'));
+        factionId: 'crows',
+        gift: OfferGift(kind: GiftKind.spec, id: 'spec_a'),
+      );
       const b = Suitor(
-          factionId: 'mire',
-          gift: OfferGift(kind: GiftKind.spec, id: 'spec_b'));
+        factionId: 'mire',
+        gift: OfferGift(kind: GiftKind.spec, id: 'spec_b'),
+      );
       final pick = g.competentSuitor(
-          const ClanOffer(ticket: ticket, suitors: [a, b]), ticket);
+        const ClanOffer(ticket: ticket, suitors: [a, b]),
+        ticket,
+      );
       expect(pick.suitor, b);
       expect(pick.reason, contains('closest clan'));
     });
@@ -386,8 +432,10 @@ void main() {
     test('the same seed plays the same run', () {
       final again = _warriorRun(SimPolicy.naive).single;
       expect(_stableHash(again.choicesTaken), _stableHash(naive.choicesTaken));
-      expect((again.finalLevel, again.finalGold, again.fightsWon, again.steps),
-          (naive.finalLevel, naive.finalGold, naive.fightsWon, naive.steps));
+      expect(
+        (again.finalLevel, again.finalGold, again.fightsWon, again.steps),
+        (naive.finalLevel, naive.finalGold, naive.fightsWon, naive.steps),
+      );
     });
 
     test('every offer is taken, its banners and reason recorded', () {
@@ -401,8 +449,10 @@ void main() {
           expect(pick.source, isNotEmpty);
         }
       }
-      expect(competent.offerPicks.map((p) => p.reason),
-          everyElement(anyOf(contains('most power'), contains('closest'))));
+      expect(
+        competent.offerPicks.map((p) => p.reason),
+        everyElement(anyOf(contains('most power'), contains('closest'))),
+      );
     });
 
     test('the competent player wears gear and owns its signature die', () {
@@ -424,11 +474,15 @@ void main() {
     test('wears a found piece when its flat attack plus armor is higher', () {
       final g = _growth(policy: SimPolicy.typical);
       g.prepareForFight(inventory: ['rusty_sword', 'leather']);
-      expect(g.character.equippedBySlot,
-          {'Weapon': 'rusty_sword', 'Top': 'leather'});
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'rusty_sword',
+        'Top': 'leather',
+      });
       g.prepareForFight(inventory: ['fine_sword', 'mail', 'rusty_sword']);
-      expect(
-          g.character.equippedBySlot, {'Weapon': 'fine_sword', 'Top': 'mail'});
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'fine_sword',
+        'Top': 'mail',
+      });
       // Nothing kept in a pack to weigh later, as the competent one does.
       expect(g.character.ownedItemIds, isEmpty);
     });
@@ -437,16 +491,19 @@ void main() {
       final g = _growth(policy: SimPolicy.typical);
       // The competent player keeps set_blade + set_coat here (see gear).
       g.prepareForFight(
-          inventory: ['fine_sword', 'mail', 'set_blade', 'set_coat']);
-      expect(
-          g.character.equippedBySlot, {'Weapon': 'fine_sword', 'Top': 'mail'});
+        inventory: ['fine_sword', 'mail', 'set_blade', 'set_coat'],
+      );
+      expect(g.character.equippedBySlot, {
+        'Weapon': 'fine_sword',
+        'Top': 'mail',
+      });
     });
 
     test('rolls a plainly better die it owns, with no trial', () {
       final g = _growth(policy: SimPolicy.typical);
       final c = g.character;
-      c.ownedDice['war_die'] =
-          ((_dice['war_die'] as Map)['faces'] as List).cast();
+      c.ownedDice['war_die'] = ((_dice['war_die'] as Map)['faces'] as List)
+          .cast();
       // The walk sets a die trial for the competent player only.
       expect(c.dieTrial, isNull);
       g.prepareForFight();
@@ -476,34 +533,22 @@ void main() {
 
   group('the typical player, whole runs (seed 7, four professions)', () {
     List<SimRunSummary> runs(SimPolicy policy) => simulatePlaythroughs(
-          _story(),
-          tables: _tables,
-          gameConfig: _table('game_config'),
-          plan: const [
-            (
-              strategy: SimStrategy.random,
-              raceId: null,
-              professionId: 'warrior'
-            ),
-            (
-              strategy: SimStrategy.favorGood,
-              raceId: null,
-              professionId: 'mage'
-            ),
-            (
-              strategy: SimStrategy.favorEvil,
-              raceId: null,
-              professionId: 'rogue'
-            ),
-            (
-              strategy: SimStrategy.maximizeGold,
-              raceId: null,
-              professionId: 'ranger'
-            ),
-          ],
-          seed: 7,
-          policy: policy,
-        );
+      _story(),
+      tables: _tables,
+      gameConfig: _table('game_config'),
+      plan: const [
+        (strategy: SimStrategy.random, raceId: null, professionId: 'warrior'),
+        (strategy: SimStrategy.favorGood, raceId: null, professionId: 'mage'),
+        (strategy: SimStrategy.favorEvil, raceId: null, professionId: 'rogue'),
+        (
+          strategy: SimStrategy.maximizeGold,
+          raceId: null,
+          professionId: 'ranger',
+        ),
+      ],
+      seed: 7,
+      policy: policy,
+    );
     // Encounters won on the first try, and tries lost, over the runs.
     ({int firstTry, int lost}) tally(List<SimRunSummary> rs) {
       var firstTry = 0, lost = 0;
@@ -525,8 +570,10 @@ void main() {
 
     test('sits between the naive and the competent player', () {
       final n = tally(naive), t = tally(typical), c = tally(competent);
-      printOnFailure('tries lost: naive ${n.lost}, typical ${t.lost}, '
-          'competent ${c.lost}');
+      printOnFailure(
+        'tries lost: naive ${n.lost}, typical ${t.lost}, '
+        'competent ${c.lost}',
+      );
       expect(t.lost, lessThan(n.lost));
       expect(t.lost, greaterThanOrEqualTo(c.lost));
     });
@@ -537,8 +584,10 @@ void main() {
         expect(r.gear, isNotEmpty);
       }
       // Some run ends on a die it bought or was given, not a starting one.
-      expect(typical.map((r) => r.die),
-          anyElement(isNot(anyOf('starter_die', 'apprentice_die', isEmpty))));
+      expect(
+        typical.map((r) => r.die),
+        anyElement(isNot(anyOf('starter_die', 'apprentice_die', isEmpty))),
+      );
       expect(typical.map((r) => r.merged), everyElement(isEmpty));
     });
   });

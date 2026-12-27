@@ -24,6 +24,7 @@ import 'package:narrative_data_app/providers/fight_random_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/tower_fight_session.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 import 'support/tower_data.dart';
@@ -31,12 +32,13 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   TowerRun run() => towerStart(
-      seed: 3,
-      raceId: 'human',
-      professionId: 'warrior',
-      clanId: 'vigil',
-      unlocksOwned: 5,
-      data: data);
+    seed: 3,
+    raceId: 'human',
+    professionId: 'warrior',
+    clanId: 'vigil',
+    unlocksOwned: 5,
+    data: data,
+  );
 
   test('the session is the Tower hero: its health, dice, potions and clan', () {
     final r = run();
@@ -58,33 +60,44 @@ void main() {
   test('the played fight rolls the Deaf Smith\'s faces (#1398)', () {
     const floor = 14;
     final base = run().copyWith(
-        floor: floor + 1,
-        store: floor,
-        freshBargains: true,
-        bargainDeals: {floor: TowerBargainDeal.smith.name});
+      floor: floor + 1,
+      store: floor,
+      freshBargains: true,
+      bargainDeals: {floor: TowerBargainDeal.smith.name},
+    );
     final faces = towerSmithDealFacesOf(towerHeroOf(base, data))!;
-    final took =
-        towerTakeFreshBargain(base, data, floor, TowerBargainDeal.smith, true);
+    final took = towerTakeFreshBargain(
+      base,
+      data,
+      floor,
+      TowerBargainDeal.smith,
+      true,
+    );
     final smithed = towerHeroOf(took, data).ownedDice[faces.die]!;
     expect(smithed, isNot(data.facesOf(faces.die)));
     // Nothing changed but rules 28's Empty Face (FaceUpgrade.blank).
     expect([
       for (final ups in TowerFightSession(base, data).start.diceUpgrades.values)
         for (final u in ups.values)
-          if (!u.blank) u
+          if (!u.blank) u,
     ], isEmpty);
     // The fight works the session's die upgrades into dice.json's faces
     // (fight_setup.dart's smithed, as in the story): the hero's faces.
     final session = TowerFightSession(took, data).start;
-    final fought =
-        smithedFaces(data.facesOf(faces.die), session.upgradesOfDie(faces.die));
-    expect([for (final f in fought) f['value']],
-        [for (final f in smithed) f['value']]);
+    final fought = smithedFaces(
+      data.facesOf(faces.die),
+      session.upgradesOfDie(faces.die),
+    );
+    expect(
+      [for (final f in fought) f['value']],
+      [for (final f in smithed) f['value']],
+    );
     expect(fought, smithed);
   });
 
-  testWidgets('a fight under it reads the Tower hero; the story save stays',
-      (tester) async {
+  testWidgets('a fight under it reads the Tower hero; the story save stays', (
+    tester,
+  ) async {
     mockTts();
     const story = {
       'raceId': 'elf',
@@ -95,15 +108,20 @@ void main() {
       'maxHealth': 40,
       'currentHealth': 40,
     };
-    SharedPreferences.setMockInitialValues(
-        {'player_session': jsonEncode(story)});
+    SharedPreferences.setMockInitialValues({
+      'player_session': jsonEncode(story),
+    });
     usePhone(tester, const Size(390, 844));
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final outer =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final outer = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     final storySession = outer.read(playerSessionProvider);
     final saved = (await tester.runAsync(SharedPreferences.getInstance))!
         .getString('player_session');
@@ -111,20 +129,27 @@ void main() {
     final r = run();
     final fight = TowerFightSession(r, data);
     final floor = towerFloorOf(r, data);
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
-        builder: (_) => fight.wrap(FightScreen(
-              enemyId: floor.enemyIds.first,
-              enemy: data.enemies[floor.enemyIds.first] as Map<String, dynamic>,
-              modifiers: floor.modifiersFor(r.professionId),
-            ))));
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
+        builder: (_) => fight.wrap(
+          FightScreen(
+            enemyId: floor.enemyIds.first,
+            enemy: data.enemies[floor.enemyIds.first] as Map<String, dynamic>,
+            modifiers: floor.modifiersFor(r.professionId),
+          ),
+        ),
+      ),
+    );
     await settleApp(tester);
     expect(find.byType(FightScreen), findsOneWidget);
 
     // Below the scope the hero is the Tower's.
-    final inner =
-        ProviderScope.containerOf(tester.element(find.byType(FightScreen)));
+    final inner = ProviderScope.containerOf(
+      tester.element(find.byType(FightScreen)),
+    );
     expect(inner.read(playerSessionProvider).maxHealth, fight.start.maxHealth);
     expect(inner.read(playerSessionProvider).raceId, 'human');
 

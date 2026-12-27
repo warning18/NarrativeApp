@@ -23,10 +23,13 @@ Map<String, dynamic> _table(String name) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   SharedPreferences.setMockInitialValues({});
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -40,13 +43,17 @@ void main() {
     test('dump', () {
       for (final z in strips.zones) {
         // ignore: avoid_print
-        print('${z.strip.name} ${z.zoneId} ${z.kit} '
-            '${z.start.toStringAsFixed(1)}..${z.end.toStringAsFixed(1)}');
+        print(
+          '${z.strip.name} ${z.zoneId} ${z.kit} '
+          '${z.start.toStringAsFixed(1)}..${z.end.toStringAsFixed(1)}',
+        );
         for (final e in z.places.entries) {
           if (geo.place(e.key)!.level == GeoLevel.building) continue;
           // ignore: avoid_print
-          print('   ${geo.place(e.key)!.level.name} ${e.key} '
-              '${e.value.toStringAsFixed(1)}');
+          print(
+            '   ${geo.place(e.key)!.level.name} ${e.key} '
+            '${e.value.toStringAsFixed(1)}',
+          );
         }
       }
     });
@@ -59,9 +66,13 @@ void main() {
             strips.positionOfNode(id) == null)
           '$id (${geo.placeOfNode(story.nodeFor(id))!.id})',
     ];
-    expect(missing, isEmpty,
-        reason: 'a place with a scene and no x: add its zone to '
-            'stripZoneOrder (region_strip.dart)');
+    expect(
+      missing,
+      isEmpty,
+      reason:
+          'a place with a scene and no x: add its zone to '
+          'stripZoneOrder (region_strip.dart)',
+    );
     // And a scene the story doesn't have has none.
     expect(strips.positionOfNode('no_such_scene'), isNull);
   });
@@ -114,8 +125,11 @@ void main() {
     expect(first('fen'), lessThan(first('frost')));
     // End to end, no gap and no overlap; the sea is a strip of its own.
     for (var i = 1; i < land.length; i++) {
-      expect(land[i].start, closeTo(land[i - 1].end, 1e-9),
-          reason: land[i].zoneId);
+      expect(
+        land[i].start,
+        closeTo(land[i - 1].end, 1e-9),
+        reason: land[i].zoneId,
+      );
     }
     expect(strips.stripOf('open_water')!.strip, StripKind.sea);
     expect(strips.positionOfPlace('the_crossing')!.strip, StripKind.sea);
@@ -127,55 +141,75 @@ void main() {
     final wells = strips.positionOfPlace('white_wells')!.x;
     expect(crash, lessThan(sleeper));
     expect(sleeper, lessThan(wells));
-    expect(sleeper - crash,
-        closeTo(worldLegPath(chart, 'crash', 'sleeper').length, 1e-9));
-    expect(wells - sleeper,
-        closeTo(worldLegPath(chart, 'sleeper', 'wells').length, 1e-9));
+    expect(
+      sleeper - crash,
+      closeTo(worldLegPath(chart, 'crash', 'sleeper').length, 1e-9),
+    );
+    expect(
+      wells - sleeper,
+      closeTo(worldLegPath(chart, 'sleeper', 'wells').length, 1e-9),
+    );
     // Across a zone's border, the road distance too.
     final saltmouth = strips.positionOfPlace('saltmouth')!.x;
-    expect(saltmouth - wells,
-        closeTo(worldLegPath(chart, 'wells', 'saltmouth').length, 1e-9));
+    expect(
+      saltmouth - wells,
+      closeTo(worldLegPath(chart, 'wells', 'saltmouth').length, 1e-9),
+    );
   });
 
-  test('a town\'s districts around it in story order; a building at its own',
-      () {
-    final town = strips.positionOfPlace('saltmouth')!.x;
-    final districts = [
-      for (final p in geo.childrenOf('saltmouth'))
-        if (p.level == GeoLevel.district) p.id,
-    ];
-    expect(districts.length, greaterThan(1));
-    int firstScene(String district) =>
-        story.nodes.keys.toList().indexWhere((id) =>
+  test(
+    'a town\'s districts around it in story order; a building at its own',
+    () {
+      final town = strips.positionOfPlace('saltmouth')!.x;
+      final districts = [
+        for (final p in geo.childrenOf('saltmouth'))
+          if (p.level == GeoLevel.district) p.id,
+      ];
+      expect(districts.length, greaterThan(1));
+      int firstScene(String district) => story.nodes.keys.toList().indexWhere(
+        (id) =>
             geo
                 .ancestorAt(
-                    geo.placeOfNode(story.nodeFor(id))?.id, GeoLevel.district)
+                  geo.placeOfNode(story.nodeFor(id))?.id,
+                  GeoLevel.district,
+                )
                 ?.id ==
-            district);
-    final byStory = [...districts]
-      ..sort((a, b) => firstScene(a).compareTo(firstScene(b)));
-    final byX = [...districts]..sort((a, b) =>
-        strips.positionOfPlace(a)!.x.compareTo(strips.positionOfPlace(b)!.x));
-    expect(byX, byStory);
-    for (final d in districts) {
-      expect((strips.positionOfPlace(d)!.x - town).abs(),
-          lessThanOrEqualTo(stripDistrictSpread + 1e-9));
-    }
-    // Every place stays inside its own zone's stretch (its kit).
-    for (final z in strips.zones) {
-      for (final e in z.places.entries) {
-        expect(e.value, inInclusiveRange(z.start, z.end), reason: e.key);
+            district,
+      );
+      final byStory = [...districts]
+        ..sort((a, b) => firstScene(a).compareTo(firstScene(b)));
+      final byX = [...districts]
+        ..sort(
+          (a, b) => strips
+              .positionOfPlace(a)!
+              .x
+              .compareTo(strips.positionOfPlace(b)!.x),
+        );
+      expect(byX, byStory);
+      for (final d in districts) {
+        expect(
+          (strips.positionOfPlace(d)!.x - town).abs(),
+          lessThanOrEqualTo(stripDistrictSpread + 1e-9),
+        );
       }
-    }
-    for (final p in geo.places.values) {
-      if (p.level != GeoLevel.building) continue;
-      final district = geo.ancestorAt(p.parent, GeoLevel.district);
-      if (district == null) continue;
-      expect(strips.positionOfPlace(p.id)!.x,
+      // Every place stays inside its own zone's stretch (its kit).
+      for (final z in strips.zones) {
+        for (final e in z.places.entries) {
+          expect(e.value, inInclusiveRange(z.start, z.end), reason: e.key);
+        }
+      }
+      for (final p in geo.places.values) {
+        if (p.level != GeoLevel.building) continue;
+        final district = geo.ancestorAt(p.parent, GeoLevel.district);
+        if (district == null) continue;
+        expect(
+          strips.positionOfPlace(p.id)!.x,
           strips.positionOfPlace(district.id)!.x,
-          reason: p.id);
-    }
-  });
+          reason: p.id,
+        );
+      }
+    },
+  );
 
   test('a move\'s path: start, the road\'s stops, end', () {
     final path = strips.pathOn('lark_wreck', 'white_wells');

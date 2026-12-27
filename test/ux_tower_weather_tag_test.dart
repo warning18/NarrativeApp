@@ -40,24 +40,30 @@ void main() {
     throw StateError('no seed for $kind on floor $floor');
   }
 
-  Future<void> boot(WidgetTester t, int seed, int floor,
-      {required String lang,
-      required double width,
-      bool weather = true}) async {
+  Future<void> boot(
+    WidgetTester t,
+    int seed,
+    int floor, {
+    required String lang,
+    required double width,
+    bool weather = true,
+  }) async {
     await t.runAsync(loadAppFonts);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-            const MethodChannel('flutter_tts'), (c) async => 1);
+          const MethodChannel('flutter_tts'),
+          (c) async => 1,
+        );
     towerWeatherOverride = weather;
     // The fight's tags, not a fork's door step (rules 12's doors, on).
     towerDoorsOverride = false;
     final run = towerStart(
-            seed: seed,
-            raceId: 'human',
-            professionId: 'warrior',
-            rules: towerWeatherRules,
-            data: data)
-        .copyWith(floor: floor, coins: 12);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: towerWeatherRules,
+      data: data,
+    ).copyWith(floor: floor, coins: 12);
     final json = jsonDecode(jsonEncode(run.toJson())) as Map<String, dynamic>;
     SharedPreferences.setMockInitialValues({
       'app_language': lang,
@@ -71,14 +77,21 @@ void main() {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = Size(width, 860);
     await t.pumpWidget(const SizedBox());
-    await t.pumpWidget(ProviderScope(
+    await t.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     for (var i = 0; i < 8; i++) {
       await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 40)));
+        () => Future<void>.delayed(const Duration(milliseconds: 40)),
+      );
       await t.pump(const Duration(milliseconds: 100));
     }
   }
@@ -109,17 +122,30 @@ void main() {
     ];
     for (final (lang, width) in [('en', 412.0), ('fr', 360.0)]) {
       for (final (name, kind, floor, storm) in scenes) {
-        await boot(t, seedFor(kind, floor, storm: storm), floor,
-            lang: lang, width: width);
-        expect(find.byKey(const Key('tower_weather_tag')), findsOneWidget,
-            reason: '$name $lang');
-        expect(find.byKey(const Key('tower_storm_tag')),
-            storm ? findsOneWidget : findsNothing,
-            reason: '$name $lang');
+        await boot(
+          t,
+          seedFor(kind, floor, storm: storm),
+          floor,
+          lang: lang,
+          width: width,
+        );
+        expect(
+          find.byKey(const Key('tower_weather_tag')),
+          findsOneWidget,
+          reason: '$name $lang',
+        );
+        expect(
+          find.byKey(const Key('tower_storm_tag')),
+          storm ? findsOneWidget : findsNothing,
+          reason: '$name $lang',
+        );
         if (lang == 'en') {
-          final tag = t.widget<Tooltip>(find.descendant(
+          final tag = t.widget<Tooltip>(
+            find.descendant(
               of: find.byKey(const Key('tower_weather_tag')),
-              matching: find.byType(Tooltip)));
+              matching: find.byType(Tooltip),
+            ),
+          );
           expect(tag.message, isNotEmpty);
           await t.tap(find.byKey(const Key('tower_weather_tag')));
           await t.pump(const Duration(milliseconds: 300));
@@ -134,8 +160,14 @@ void main() {
     expect(find.textContaining('Fire −30%'), findsOneWidget);
 
     // No weather on the climb: no tag, whatever the sky.
-    await boot(t, seedFor(WeatherKind.rain, 3), 3,
-        lang: 'en', width: 412, weather: false);
+    await boot(
+      t,
+      seedFor(WeatherKind.rain, 3),
+      3,
+      lang: 'en',
+      width: 412,
+      weather: false,
+    );
     expect(find.byKey(const Key('tower_weather_tag')), findsNothing);
     expect(find.byKey(const Key('tower_storm_tag')), findsNothing);
   });

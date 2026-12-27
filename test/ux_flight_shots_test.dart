@@ -18,6 +18,7 @@ import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/screens/land_crossing_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
@@ -26,23 +27,28 @@ Future<void> _loadFonts() async {
   for (final (family, files) in [
     (
       InkFonts.system,
-      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf']
+      ['PixelifySans-Regular.ttf', 'PixelifySans-SemiBold.ttf'],
     ),
     (
       InkFonts.prose,
-      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf']
+      ['Spectral-Regular.ttf', 'Spectral-Medium.ttf', 'Spectral-Italic.ttf'],
     ),
     (InkFonts.display, ['IMFellEnglishSC-Regular.ttf']),
   ]) {
     final loader = FontLoader(family);
     for (final file in files) {
-      loader.addFont(Future.value(
-          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync())));
+      loader.addFont(
+        Future.value(
+          ByteData.sublistView(File('assets/fonts/$file').readAsBytesSync()),
+        ),
+      );
     }
     await loader.load();
   }
-  final icons = File('/tmp/flutter/bin/cache/artifacts/material_fonts/'
-      'MaterialIcons-Regular.otf');
+  final icons = File(
+    '/tmp/flutter/bin/cache/artifacts/material_fonts/'
+    'MaterialIcons-Regular.otf',
+  );
   if (icons.existsSync()) {
     final loader = FontLoader('MaterialIcons')
       ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -50,10 +56,15 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> _shot(WidgetTester tester, String dir, String name,
-    {Finder? within}) async {
+Future<void> _shot(
+  WidgetTester tester,
+  String dir,
+  String name, {
+  Finder? within,
+}) async {
   final boundaries = tester.renderObjectList<RenderRepaintBoundary>(
-      within ?? find.byType(RepaintBoundary));
+    within ?? find.byType(RepaintBoundary),
+  );
   final b = boundaries.first;
   late Uint8List bytes;
   await tester.runAsync(() async {
@@ -109,11 +120,14 @@ void main() {
         }
       }
     }
-    for (var i = 0;
-        i < 30 && find.byType(LandCrossingScreen).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 30 && find.byType(LandCrossingScreen).evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     if (find.byType(LandCrossingScreen).evaluate().isNotEmpty) {
@@ -121,13 +135,18 @@ void main() {
         final rise = find.byKey(const ValueKey('crossing_rise'));
         // ignore: avoid_print
         print(
-            'rise $ms ms: ${rise.evaluate().isEmpty ? '-' : tester.getSize(rise.last).height}');
+          'rise $ms ms: ${rise.evaluate().isEmpty ? '-' : tester.getSize(rise.last).height}',
+        );
         if (ms == 0 || ms == 100) {
           await _shot(tester, dir, '$frame-map-under-$ms');
-          await _shot(tester, dir, '${frame++}-page-risen-$ms',
-              within: find
-                  .ancestor(of: rise, matching: find.byType(RepaintBoundary))
-                  .first);
+          await _shot(
+            tester,
+            dir,
+            '${frame++}-page-risen-$ms',
+            within: find
+                .ancestor(of: rise, matching: find.byType(RepaintBoundary))
+                .first,
+          );
         }
         await tester.pump(const Duration(milliseconds: 50));
       }

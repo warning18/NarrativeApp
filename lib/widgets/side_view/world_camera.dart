@@ -53,10 +53,10 @@ class WorldCamera {
   /// are left out); a seam is put on the border of every two neighbours
   /// whose kits differ.
   WorldCamera(Iterable<RegionStrip> zones, {this.seamHalf = worldSeamHalf})
-      : _zones = [
-          for (final z in zones)
-            if (z.strip == StripKind.land) z,
-        ] {
+    : _zones = [
+        for (final z in zones)
+          if (z.strip == StripKind.land) z,
+      ] {
     for (var i = 1; i < _zones.length; i++) {
       final a = _zones[i - 1], b = _zones[i];
       if (a.kit == b.kit) continue;
@@ -97,8 +97,11 @@ class WorldCamera {
   /// windows), or the seam between two kits. [landmark] (0 to 1) is how
   /// much of the window's landmark shows: a camera on the move shows none.
   /// Null when the strip has no land there to paint.
-  List<SideLayer>? layersAt(double x,
-      {double progress = 0.5, double landmark = 1}) {
+  List<SideLayer>? layersAt(
+    double x, {
+    double progress = 0.5,
+    double landmark = 1,
+  }) {
     final seam = seamAt(x);
     List<SideLayer>? placed(String kit) {
       final layers = _kitLayersOf(kit, progress: progress);

@@ -56,8 +56,10 @@ List<String> unseededRolls(String source) {
       final call = source.substring(at, end);
       final line = lines[lineOf(at)];
       if (!call.contains('andom:') && !line.contains('unseeded-ok')) {
-        problems.add('${lineOf(at) + 1}: ${roller.replaceAll('(', '')} '
-            'with no random:');
+        problems.add(
+          '${lineOf(at) + 1}: ${roller.replaceAll('(', '')} '
+          'with no random:',
+        );
       }
     }
   }
@@ -67,24 +69,30 @@ List<String> unseededRolls(String source) {
 void main() {
   test('the scan itself sees an unseeded roll and lets a seeded one pass', () {
     expect(
-        unseededRolls('final r = Random();\n'
-            'rollAbilityCheck(ability: "a", dc: 1, session: s);\n'
-            'resolveSkillChallenge(ability: "a", dc: 1, session: s,\n'
-            '    successesNeeded: 1, maxFailures: 1);\n'
-            'home: VoyageScreen(fromPortId: "a", toPortId: "b"),\n'
-            'LandCrossingScreen(route: r, events: e);\n'
-            'SkillChallengeScreen(ability: "a", dc: 1);'),
-        hasLength(6));
+      unseededRolls(
+        'final r = Random();\n'
+        'rollAbilityCheck(ability: "a", dc: 1, session: s);\n'
+        'resolveSkillChallenge(ability: "a", dc: 1, session: s,\n'
+        '    successesNeeded: 1, maxFailures: 1);\n'
+        'home: VoyageScreen(fromPortId: "a", toPortId: "b"),\n'
+        'LandCrossingScreen(route: r, events: e);\n'
+        'SkillChallengeScreen(ability: "a", dc: 1);',
+      ),
+      hasLength(6),
+    );
     expect(
-        unseededRolls('final r = Random(7);\n'
-            'rollAbilityCheck(ability: "a", dc: 1, session: s, random: r);\n'
-            'resolveSkillChallenge(ability: "a", dc: 1, session: s,\n'
-            '    successesNeeded: 1, maxFailures: 1, random: r);\n'
-            'VoyageScreen(fromPortId: "a", debugRandom: Random(1)),\n'
-            'LandCrossingScreen(route: r, events: e, random: Random(1));\n'
-            'SkillChallengeScreen(ability: "a", dc: 1, random: Random(1));\n'
-            'final x = Random(); // unseeded-ok: only picks a name'),
-        isEmpty);
+      unseededRolls(
+        'final r = Random(7);\n'
+        'rollAbilityCheck(ability: "a", dc: 1, session: s, random: r);\n'
+        'resolveSkillChallenge(ability: "a", dc: 1, session: s,\n'
+        '    successesNeeded: 1, maxFailures: 1, random: r);\n'
+        'VoyageScreen(fromPortId: "a", debugRandom: Random(1)),\n'
+        'LandCrossingScreen(route: r, events: e, random: Random(1));\n'
+        'SkillChallengeScreen(ability: "a", dc: 1, random: Random(1));\n'
+        'final x = Random(); // unseeded-ok: only picks a name',
+      ),
+      isEmpty,
+    );
   });
 
   test('no test file rolls a check without a seed', () {
@@ -96,8 +104,12 @@ void main() {
         found.add('${entity.path}:$problem');
       }
     }
-    expect(found, isEmpty,
-        reason: 'Seed the roll (Random(7)), or mark the line `// unseeded-ok` '
-            'with why:\n${found.join('\n')}');
+    expect(
+      found,
+      isEmpty,
+      reason:
+          'Seed the roll (Random(7)), or mark the line `// unseeded-ok` '
+          'with why:\n${found.join('\n')}',
+    );
   });
 }

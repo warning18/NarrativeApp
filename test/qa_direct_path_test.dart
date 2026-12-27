@@ -39,13 +39,20 @@ bool _plain(TowerRun run) {
 /// The first climb with one of [floors], won with half the health, that leads
 /// to a floor that is [next] (no ambush: it opens its fight by itself).
 /// [tested]: the floor won asks its test on the way up.
-TowerRun _won(List<int> floors, bool Function(TowerRun run) next,
-    {bool tested = false}) {
+TowerRun _won(
+  List<int> floors,
+  bool Function(TowerRun run) next, {
+  bool tested = false,
+}) {
   for (var seed = 1; seed <= 300; seed++) {
     final start = climb152(seed);
     for (final floor in floors) {
-      final run = towerAfterFight(start.copyWith(floor: floor), data152,
-          won: true, healthLeft: start.health ~/ 2);
+      final run = towerAfterFight(
+        start.copyWith(floor: floor),
+        data152,
+        won: true,
+        healthLeft: start.health ~/ 2,
+      );
       final up = start.copyWith(floor: floor + 1);
       if ((_eventOf(start.copyWith(floor: floor))?.kind ==
                   TowerEventKind.test) ==
@@ -68,8 +75,9 @@ void main() {
 
   // One test for every case: a figure's loading begun in one test never comes
   // to the next.
-  testWidgets('a won floor leads straight to the next fight, everyone drawn',
-      (tester) async {
+  testWidgets('a won floor leads straight to the next fight, everyone drawn', (
+    tester,
+  ) async {
     final wrong = <String>[];
     for (final (name, floors, which) in [
       ('a plain floor next', [2, 5], _plain),
@@ -77,7 +85,7 @@ void main() {
       (
         'a floor with a test after its fight next',
         [1, 2, 5, 6],
-        (TowerRun next) => _eventOf(next)?.kind == TowerEventKind.test
+        (TowerRun next) => _eventOf(next)?.kind == TowerEventKind.test,
       ),
       ('a guardian next', [4], (TowerRun next) => _eventOf(next) == null),
       ('a floor won whose test is still to roll', [1, 2], (TowerRun _) => true),
@@ -87,7 +95,8 @@ void main() {
       final rig = Rig152(tester, '/tmp/qa_direct_path', AppLanguage.en);
       await rig.boot({
         ...runPrefs152(
-            _won(floors, which, tested: name.contains('still to roll'))),
+          _won(floors, which, tested: name.contains('still to roll')),
+        ),
         'tower_auto_first_roll': false,
       }, size: const Size(384, 832));
       await rig.openTower();
@@ -143,13 +152,17 @@ void main() {
       if (old.isNotEmpty) {
         wrong.add('$name: the old floor page shows ${old.join(', ')}');
       }
-      expect(await FightPageDriver.wait(tester, (p) => p.canRoll), isTrue,
-          reason: '$name: Roll never came ($way)');
+      expect(
+        await FightPageDriver.wait(tester, (p) => p.canRoll),
+        isTrue,
+        reason: '$name: Roll never came ($way)',
+      );
       expect(rig.has('fight_enter_battle'), isFalse, reason: name);
       final fighters = [
         'simple_hero',
-        for (final e
-            in keyed((k) => k.startsWith('simple_foe_enemy_')).evaluate())
+        for (final e in keyed(
+          (k) => k.startsWith('simple_foe_enemy_'),
+        ).evaluate())
           (e.widget.key! as ValueKey<String>).value,
       ];
       expect(fighters.length, greaterThan(1), reason: name);

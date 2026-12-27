@@ -45,13 +45,18 @@ void main() {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 7,
-        data: data);
-    final run = towerAfterFight(start.copyWith(floor: 3), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 7,
+      data: data,
+    );
+    final run = towerAfterFight(
+      start.copyWith(floor: 3),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
     expect(run.atPouchStep, isTrue);
     SharedPreferences.setMockInitialValues({
       'app_language': 'en',
@@ -65,16 +70,20 @@ void main() {
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.en);
     final key = GlobalKey();
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: RepaintBoundary(
-        key: key,
-        child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: RepaintBoundary(
+          key: key,
+          child: MaterialApp(
             theme: buildAppTheme(
-                container.read(appPaletteProvider).schemeFor(Brightness.light)),
-            home: const TowerFloorScreen()),
+              container.read(appPaletteProvider).schemeFor(Brightness.light),
+            ),
+            home: const TowerFloorScreen(),
+          ),
+        ),
       ),
-    ));
+    );
     Future<void> settle([int n = 30]) =>
         settleRounds(tester, rounds: n, realMs: 20);
     Future<void> shot(String file) async {
@@ -100,18 +109,25 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_pouch_1')));
     await settle();
     // With packets each one's contents stay under it: no separate line.
-    expect(find.byKey(const Key('tower_pouch_line')),
-        towerPacketsOn ? findsNothing : findsOneWidget);
+    expect(
+      find.byKey(const Key('tower_pouch_line')),
+      towerPacketsOn ? findsNothing : findsOneWidget,
+    );
     expect(take().onPressed, isNotNull);
-    expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
-        reason: 'a tap alone does not open it');
+    expect(
+      find.byKey(const Key('tower_pouch_step')),
+      findsOneWidget,
+      reason: 'a tap alone does not open it',
+    );
     await shot('2-lifted');
     // Another pouch takes the lift.
     await tester.tap(find.byKey(const Key('tower_pouch_0')));
     await settle();
     // With packets each one's contents stay under it: no separate line.
-    expect(find.byKey(const Key('tower_pouch_line')),
-        towerPacketsOn ? findsNothing : findsOneWidget);
+    expect(
+      find.byKey(const Key('tower_pouch_line')),
+      towerPacketsOn ? findsNothing : findsOneWidget,
+    );
     await shot('3-other');
     await tester.tap(find.byKey(const Key('tower_pouch_take')));
     await settle();

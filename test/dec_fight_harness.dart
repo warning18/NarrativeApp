@@ -31,22 +31,22 @@ const manaFace = {'faceName': 'Focus', 'type': 'Mana', 'value': 1};
 
 /// A foe that only strikes, too sturdy to fall ([changes] over it).
 Map<String, dynamic> sturdyFoe([Map<String, dynamic> changes = const {}]) => {
-      ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
-      'maxHealth': 900,
-      'reaction': '',
-      'skillMoves': <dynamic>[],
-      ...changes,
-    };
+  ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
+  'maxHealth': 900,
+  'reaction': '',
+  'skillMoves': <dynamic>[],
+  ...changes,
+};
 
 /// One move a foe always makes.
 Map<String, dynamic> always(String skillId) => {
-      'skillID': skillId,
-      'condition': 'Chance',
-      'requiredElement': 'None',
-      'chance': 100,
-      'healthThreshold': 0,
-      'priority': 9,
-    };
+  'skillID': skillId,
+  'condition': 'Chance',
+  'requiredElement': 'None',
+  'chance': 100,
+  'healthThreshold': 0,
+  'priority': 9,
+};
 
 class DecFight {
   DecFight(this.tester, this.container);
@@ -97,8 +97,11 @@ Future<DecFight> enterDecFight(
   required String professionId,
   required List<Map<String, dynamic>> faces,
   required List<Map<String, dynamic>> foes,
-  EncounterModifiers modifiers =
-      const EncounterModifiers(tower: true, calmOpening: true, towerFloor: 20),
+  EncounterModifiers modifiers = const EncounterModifiers(
+    tower: true,
+    calmOpening: true,
+    towerFloor: 20,
+  ),
   Map<String, dynamic> session = const {},
   int seed = 7,
 }) async {
@@ -118,46 +121,58 @@ Future<DecFight> enterDecFight(
     }),
   });
   usePhone(tester, const Size(600, 1600));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       key: UniqueKey(),
       overrides: [fightRandomProvider.overrideWithValue(() => Random(seed))],
-      child: const MyApp()));
+      child: const MyApp(),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': professionId,
-        'ownedDiceIds': ['dec_die'],
-        'equippedDiceId': 'dec_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        ...session,
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': professionId,
+            'ownedDiceIds': ['dec_die'],
+            'equippedDiceId': 'dec_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            ...session,
+          }),
+        ),
+  );
   final fight = DecFight(tester, container);
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => TowerNight(
-              floor: 5,
-              frames: false,
-              sky: true,
-              drift: false,
-              child: FightScreen(
-                enemyId: 'foe_0',
-                enemy: foes.first,
-                additionalEnemyIds: [
-                  for (var i = 1; i < foes.length; i++) 'foe_$i',
-                ],
-                additionalEnemies: {
-                  for (var i = 1; i < foes.length; i++) 'foe_$i': foes[i],
-                },
-                modifiers: modifiers,
-                onRound: fight.rounds.add,
-                onFinished: (won) => fight.won = won,
-              ))));
+            floor: 5,
+            frames: false,
+            sky: true,
+            drift: false,
+            child: FightScreen(
+              enemyId: 'foe_0',
+              enemy: foes.first,
+              additionalEnemyIds: [
+                for (var i = 1; i < foes.length; i++) 'foe_$i',
+              ],
+              additionalEnemies: {
+                for (var i = 1; i < foes.length; i++) 'foe_$i': foes[i],
+              },
+              modifiers: modifiers,
+              onRound: fight.rounds.add,
+              onFinished: (won) => fight.won = won,
+            ),
+          ),
+        ),
+      );
   // The page before the fight, while there is one (gone in v2.10.522).
   await pumpUntil(tester, () => shows('Enter Battle') || shows('Roll Dice'));
   // A boss's entrance takes the first press (it ends it).

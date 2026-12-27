@@ -37,13 +37,13 @@ typedef WardOption = ({int roads, int cost, bool affordable});
 
 /// The three lengths, each marked affordable or not with [charges].
 List<WardOption> wardOptions(int charges) => [
-      for (final roads in wardLengths)
-        (
-          roads: roads,
-          cost: wardCostOf(roads),
-          affordable: wardCostOf(roads) <= charges,
-        ),
-    ];
+  for (final roads in wardLengths)
+    (
+      roads: roads,
+      cost: wardCostOf(roads),
+      affordable: wardCostOf(roads) <= charges,
+    ),
+];
 
 /// The clans that may be warded now: those hunting the character
 /// ([rivalHunts], warded or not; a ward set again keeps the longer).
@@ -56,10 +56,9 @@ typedef RoadWard = ({String clanId, int roadsLeft});
 
 /// The wards among [bans], for the Journey's mark.
 List<RoadWard> roadWardsOf(List<RollBan> bans) => [
-      for (final b in bans)
-        if (b.on == RollBanOn.road && b.left > 0)
-          (clanId: b.id, roadsLeft: b.left),
-    ];
+  for (final b in bans)
+    if (b.on == RollBanOn.road && b.left > 0) (clanId: b.id, roadsLeft: b.left),
+];
 
 /// The clans [bans] ward the road against now.
 Set<String> wardedClansOf(List<RollBan> bans) =>
@@ -118,12 +117,14 @@ String wardLine(
 
 /// The line when [clanId]'s ward is set: the nemesis's own when it is
 /// [nemesis].
-String wardSetLine(String clanId, AppLanguage language,
-        {required ClanData data, String nemesis = ''}) =>
-    wardLine(
-        clanId.isNotEmpty && clanId == nemesis
-            ? 'ward_set_nemesis'
-            : 'ward_set',
-        language,
-        clanId: clanId,
-        data: data);
+String wardSetLine(
+  String clanId,
+  AppLanguage language, {
+  required ClanData data,
+  String nemesis = '',
+}) => wardLine(
+  clanId.isNotEmpty && clanId == nemesis ? 'ward_set_nemesis' : 'ward_set',
+  language,
+  clanId: clanId,
+  data: data,
+);

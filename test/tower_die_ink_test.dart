@@ -9,9 +9,9 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 
 void main() {
   test('four of the six clan dice have no Ink face', () {
-    final dice =
-        jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
-            as Map<String, dynamic>;
+    final dice = jsonDecode(
+      File('assets/gamedata/dice.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final clan = {
       for (final MapEntry(:key, :value) in dice.entries)
         if (value is Map && (value['clan'] ?? '').toString().isNotEmpty)
@@ -19,11 +19,12 @@ void main() {
     };
     expect(clan.length, 6);
     expect(
-        [
-          for (final e in clan.entries)
-            if (!e.value) e.key
-        ]..sort(),
-        ['cinder_die', 'lantern_die', 'ossuary_die', 'tally_die']);
+      [
+        for (final e in clan.entries)
+          if (!e.value) e.key,
+      ]..sort(),
+      ['cinder_die', 'lantern_die', 'ossuary_die', 'tally_die'],
+    );
     expect(towerDieHasInk('no_such_die', dice), isFalse);
   });
 }

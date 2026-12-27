@@ -33,30 +33,38 @@ void main() {
     await loadSmokeFonts();
   });
 
-  testWidgets('a tap on a clan opens its details; the child\'s own tap wins',
-      (tester) async {
+  testWidgets('a tap on a clan opens its details; the child\'s own tap wins', (
+    tester,
+  ) async {
     var childTaps = 0;
     await runSmoke(
       tester,
       [
         SmokeCase(
           'clan_peek_tap',
-          Column(children: [
-            const ClanPeek(
+          Column(
+            children: [
+              const ClanPeek(
                 tapOpens: true,
                 factionId: 'dominion',
-                child: SizedBox(key: Key('plain'), width: 80, height: 80)),
-            ClanPeek(
+                child: SizedBox(key: Key('plain'), width: 80, height: 80),
+              ),
+              ClanPeek(
                 tapOpens: true,
                 factionId: 'dominion',
                 child: GestureDetector(
-                    key: const Key('acting'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => childTaps++,
-                    child: const SizedBox(width: 80, height: 80))),
-          ]),
-          session: PlayerSession.fromJson(
-              {'raceId': 'human', 'professionId': 'warrior'}),
+                  key: const Key('acting'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => childTaps++,
+                  child: const SizedBox(width: 80, height: 80),
+                ),
+              ),
+            ],
+          ),
+          session: PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+          }),
           prepare: _load,
           after: (tester) async {
             childTaps = 0;

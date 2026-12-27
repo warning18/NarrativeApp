@@ -10,8 +10,9 @@ import 'drawer_core_harness.dart';
 import 'skill_fight_harness.dart' show settle;
 
 void main() {
-  testWidgets('the Rime passives show above the mana row and read on a tap',
-      (tester) async {
+  testWidgets('the Rime passives show above the mana row and read on a tap', (
+    tester,
+  ) async {
     drawerCoreOverride = true;
     drawerRimeOverride = true;
     drawerStartersOverride = true;
@@ -29,11 +30,16 @@ void main() {
     expect(find.byKey(const Key('rime_passives')), findsOneWidget);
     expect(find.byKey(const Key('rime_passive_brittle')), findsOneWidget);
     expect(find.byKey(const Key('rime_passive_rimeBite')), findsOneWidget);
-    expect(find.byKey(const Key('rime_passive_glassShards')), findsNothing,
-        reason: 'only the passives held show');
     expect(
-        find.byKey(const Key('rime_passive_icon_brittle_16')), findsOneWidget,
-        reason: 'Art\'s icon leads the chip');
+      find.byKey(const Key('rime_passive_glassShards')),
+      findsNothing,
+      reason: 'only the passives held show',
+    );
+    expect(
+      find.byKey(const Key('rime_passive_icon_brittle_16')),
+      findsOneWidget,
+      reason: 'Art\'s icon leads the chip',
+    );
     // The Drawer's starters are three glyphs by the meter (ready / used) and
     // an (i): a tap opens one sheet naming all three.
     expect(find.byKey(const Key('starter_glyphs')), findsOneWidget);
@@ -54,6 +60,8 @@ void main() {
     expect(find.byKey(const Key('rime_passive_sheet_brittle')), findsOneWidget);
     expect(find.textContaining('takes more from every hit'), findsOneWidget);
     expect(
-        find.byKey(const Key('rime_passive_icon_brittle_32')), findsOneWidget);
+      find.byKey(const Key('rime_passive_icon_brittle_32')),
+      findsOneWidget,
+    );
   });
 }

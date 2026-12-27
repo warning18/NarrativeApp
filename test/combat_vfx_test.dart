@@ -14,6 +14,7 @@ import 'package:narrative_data_app/combat/combat_engine.dart';
 import 'package:narrative_data_app/combat/skill_vfx.dart';
 import 'package:narrative_data_app/combat/status_effect.dart';
 import 'package:narrative_data_app/widgets/combat_vfx.dart';
+
 import 'support/old_pace.dart';
 
 Map<String, dynamic> _load(String name) {
@@ -69,40 +70,59 @@ void main() {
     });
 
     test('a skill with no effect falls back on its element and use', () {
-      expect(styleForSkill({'element': 'Fire', 'damageMultiplier': 1.5}),
-          VfxStyle.flame);
-      expect(styleForSkill({'element': 'Void', 'damageMultiplier': 1.4}),
-          VfxStyle.voidRift);
-      expect(styleForSkill({'element': 'Earth', 'healAmount': 15}),
-          VfxStyle.stoneShield);
       expect(
-          styleForSkill({'element': 'None', 'healAmount': 20}), VfxStyle.heal);
+        styleForSkill({'element': 'Fire', 'damageMultiplier': 1.5}),
+        VfxStyle.flame,
+      );
+      expect(
+        styleForSkill({'element': 'Void', 'damageMultiplier': 1.4}),
+        VfxStyle.voidRift,
+      );
+      expect(
+        styleForSkill({'element': 'Earth', 'healAmount': 15}),
+        VfxStyle.stoneShield,
+      );
+      expect(
+        styleForSkill({'element': 'None', 'healAmount': 20}),
+        VfxStyle.heal,
+      );
       expect(styleForSkill(null), VfxStyle.slash);
     });
 
     test('a heal skill plays on its user, a strike on its target', () {
       expect(
-          isSupportSkill({'healAmount': 20, 'damageMultiplier': 1.0}), isTrue);
+        isSupportSkill({'healAmount': 20, 'damageMultiplier': 1.0}),
+        isTrue,
+      );
       expect(
-          isSupportSkill(
-              {'healAmount': 12, 'damageMod': 5, 'damageMultiplier': 1.8}),
-          isFalse);
+        isSupportSkill({
+          'healAmount': 12,
+          'damageMod': 5,
+          'damageMultiplier': 1.8,
+        }),
+        isFalse,
+      );
       expect(isSupportSkill({'damageMultiplier': 1.5}), isFalse);
       expect(isSupportSkill(null), isFalse);
     });
 
     test('spells, enemy moves and statuses', () {
-      expect(styleForSpell(vfx: 'bolt', element: 'Fire', effect: 'damage'),
-          VfxStyle.bolt);
       expect(
-          styleForSpell(element: 'Light', effect: 'heal'), VfxStyle.radiance);
+        styleForSpell(vfx: 'bolt', element: 'Fire', effect: 'damage'),
+        VfxStyle.bolt,
+      );
+      expect(
+        styleForSpell(element: 'Light', effect: 'heal'),
+        VfxStyle.radiance,
+      );
       expect(styleForSpell(element: 'None', effect: 'Block'), VfxStyle.shield);
       expect(styleForEnemyMove('', const {}), VfxStyle.claw);
       expect(
-          styleForEnemyMove('frigid_grip', {
-            'frigid_grip': {'vfx': 'frost'}
-          }),
-          VfxStyle.frost);
+        styleForEnemyMove('frigid_grip', {
+          'frigid_grip': {'vfx': 'frost'},
+        }),
+        VfxStyle.frost,
+      );
       expect(styleForStatus(StatusEffectType.poison), VfxStyle.poison);
       expect(styleForStatus(StatusEffectType.stun), VfxStyle.stun);
       expect(styleForStatus(StatusEffectType.weaken), VfxStyle.weaken);
@@ -141,8 +161,10 @@ void main() {
       expect(counts[VfxAccent.subclan], 10);
       expect(counts[VfxAccent.secret], 10);
       expect(vfxAccentOf(null), VfxAccent.none);
-      expect(vfxAccentOf(skills['fireball'] as Map<String, dynamic>),
-          VfxAccent.none);
+      expect(
+        vfxAccentOf(skills['fireball'] as Map<String, dynamic>),
+        VfxAccent.none,
+      );
     });
 
     test('an enemy move reports the skill it used', () {
@@ -152,7 +174,7 @@ void main() {
           'enemyName': 'Tester',
           'damage': 10,
           'skillMoves': [
-            {'skillID': 'frigid_grip', 'condition': 'Always', 'priority': 1}
+            {'skillID': 'frigid_grip', 'condition': 'Always', 'priority': 1},
           ],
         },
         skills: skills,
@@ -173,34 +195,39 @@ void main() {
   });
 
   group('layer', () {
-    testWidgets('plays every style between two cards, then goes quiet',
-        (tester) async {
+    testWidgets('plays every style between two cards, then goes quiet', (
+      tester,
+    ) async {
       final controller = CombatVfxController();
       final hero = GlobalKey();
       final foe = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        home: Stack(
-          children: [
-            Positioned(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            children: [
+              Positioned(
                 left: 20,
                 top: 300,
                 width: 160,
                 height: 70,
-                child: SizedBox(key: hero)),
-            Positioned(
+                child: SizedBox(key: hero),
+              ),
+              Positioned(
                 left: 220,
                 top: 200,
                 width: 160,
                 height: 140,
-                child: SizedBox(key: foe)),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CombatVfxLayer(controller: controller),
+                child: SizedBox(key: foe),
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CombatVfxLayer(controller: controller),
+                ),
+              ),
+            ],
+          ),
         ),
-      ));
+      );
       var i = 0;
       for (final style in VfxStyle.values) {
         controller.play(
@@ -226,34 +253,39 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('plays every clan accent over a style, then goes quiet',
-        (tester) async {
+    testWidgets('plays every clan accent over a style, then goes quiet', (
+      tester,
+    ) async {
       final controller = CombatVfxController();
       final hero = GlobalKey();
       final foe = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        home: Stack(
-          children: [
-            Positioned(
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            children: [
+              Positioned(
                 left: 20,
                 top: 300,
                 width: 160,
                 height: 70,
-                child: SizedBox(key: hero)),
-            Positioned(
+                child: SizedBox(key: hero),
+              ),
+              Positioned(
                 left: 220,
                 top: 200,
                 width: 160,
                 height: 140,
-                child: SizedBox(key: foe)),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: CombatVfxLayer(controller: controller),
+                child: SizedBox(key: foe),
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: CombatVfxLayer(controller: controller),
+                ),
+              ),
+            ],
+          ),
         ),
-      ));
+      );
       var i = 0;
       for (final accent in VfxAccent.values) {
         for (final style in [VfxStyle.impact, VfxStyle.heal, VfxStyle.flame]) {
@@ -280,28 +312,38 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('with reduced motion only the numbers are drawn',
-        (tester) async {
+    testWidgets('with reduced motion only the numbers are drawn', (
+      tester,
+    ) async {
       final controller = CombatVfxController();
       final foe = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-        home: Stack(children: [
-          Positioned(
-              left: 40,
-              top: 40,
-              width: 120,
-              height: 100,
-              child: SizedBox(key: foe)),
-          Positioned.fill(
-            child: CombatVfxLayer(controller: controller, reducedMotion: true),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Stack(
+            children: [
+              Positioned(
+                left: 40,
+                top: 40,
+                width: 120,
+                height: 100,
+                child: SizedBox(key: foe),
+              ),
+              Positioned.fill(
+                child: CombatVfxLayer(
+                  controller: controller,
+                  reducedMotion: true,
+                ),
+              ),
+            ],
           ),
-        ]),
-      ));
+        ),
+      );
       controller.play(
-          style: VfxStyle.meteor,
-          target: foe,
-          text: '-12',
-          textKind: VfxTextKind.damage);
+        style: VfxStyle.meteor,
+        target: foe,
+        text: '-12',
+        textKind: VfxTextKind.damage,
+      );
       await tester.pump(const Duration(milliseconds: 300));
       expect(tester.takeException(), isNull);
       for (var frame = 0; frame < 45; frame++) {
@@ -325,18 +367,27 @@ void main() {
       expect(of('sword_t6', 'Warforged Claymore', 21), WeaponFamily.greatsword);
       expect(of('shield_t1', 'Cracked Buckler', 0), WeaponFamily.bare);
       expect(styleForFace('Attack', null), VfxStyle.slash);
-      expect(styleForFace('Attack', null, weapon: WeaponFamily.spear),
-          VfxStyle.pierce);
-      expect(styleForFace('Attack', null, weapon: WeaponFamily.bare),
-          VfxStyle.impact);
-      expect(styleForFace('Attack', null, weapon: WeaponFamily.dagger),
-          VfxStyle.claw);
-      expect(styleForFace('Attack', null, weapon: WeaponFamily.greatsword),
-          VfxStyle.heavySlash);
+      expect(
+        styleForFace('Attack', null, weapon: WeaponFamily.spear),
+        VfxStyle.pierce,
+      );
+      expect(
+        styleForFace('Attack', null, weapon: WeaponFamily.bare),
+        VfxStyle.impact,
+      );
+      expect(
+        styleForFace('Attack', null, weapon: WeaponFamily.dagger),
+        VfxStyle.claw,
+      );
+      expect(
+        styleForFace('Attack', null, weapon: WeaponFamily.greatsword),
+        VfxStyle.heavySlash,
+      );
       // A skill face keeps its own style whatever is in hand.
       expect(
-          styleForFace('Skill', {'vfx': 'meteor'}, weapon: WeaponFamily.spear),
-          VfxStyle.meteor);
+        styleForFace('Skill', {'vfx': 'meteor'}, weapon: WeaponFamily.spear),
+        VfxStyle.meteor,
+      );
     });
 
     test('a plain strike covers little, a legendary spell a lot', () {
@@ -348,8 +399,10 @@ void main() {
       expect(meteor, greaterThan(heavy));
       expect(meteor, lessThanOrEqualTo(1.5));
       // The same style grows with its power.
-      expect(vfxExtentFor(VfxStyle.fireball, 1.3),
-          greaterThan(vfxExtentFor(VfxStyle.fireball, 0.9)));
+      expect(
+        vfxExtentFor(VfxStyle.fireball, 1.3),
+        greaterThan(vfxExtentFor(VfxStyle.fireball, 0.9)),
+      );
       // Every style has a size.
       for (final style in VfxStyle.values) {
         expect(vfxGrandeur(style), inInclusiveRange(0.5, 1.3));

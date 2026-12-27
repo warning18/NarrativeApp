@@ -19,7 +19,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   const node = TowerFloor(
-      floor: 6, kind: TowerFloorKind.fight, chapter: 1, extra: 1, enemyIds: []);
+    floor: 6,
+    kind: TowerFloorKind.fight,
+    chapter: 1,
+    extra: 1,
+    enemyIds: [],
+  );
 
   // A descent begun on rules 31 (rules 32's update has its own scales,
   // tower_rules32_test.dart).
@@ -29,13 +34,15 @@ void main() {
           raceId: 'human',
           professionId: calling,
           data: data,
-          rules: 31)
+          rules: 31,
+        )
       : descentStart(
           seed: 7,
           raceId: 'human',
           professionId: calling,
           data: data,
-          rules: rules);
+          rules: rules,
+        );
 
   double depthScale(TowerRun d, int depth) =>
       towerEmptyFaceFloorOf(d.copyWith(floor: depth), node).foeScale;
@@ -68,9 +75,10 @@ void main() {
       final d = descent(calling).copyWith(floor: 6);
       final plain = TowerRun.fromJson({...d.toJson()}..remove('emptyFace'));
       expect(
-          towerFloorOf(d, data).foeScale / towerFloorOf(plain, data).foeScale,
-          closeTo(scale, 1e-9),
-          reason: calling);
+        towerFloorOf(d, data).foeScale / towerFloorOf(plain, data).foeScale,
+        closeTo(scale, 1e-9),
+        reason: calling,
+      );
     }
   });
 
@@ -81,39 +89,46 @@ void main() {
       expect(before.descentRetune, isFalse, reason: calling);
       expect(depthScale(before, 6), closeTo(scale, 1e-9), reason: calling);
       // Saved before the flag existed, read back.
-      final saved = TowerRun.fromJson(jsonDecode(
-              jsonEncode(descent(calling).toJson()..remove('descentRetune')))
-          as Map<String, dynamic>);
+      final saved = TowerRun.fromJson(
+        jsonDecode(
+          jsonEncode(descent(calling).toJson()..remove('descentRetune')),
+        ) as Map<String, dynamic>,
+      );
       expect(saved.descentRetune, isFalse, reason: calling);
       expect(depthScale(saved, 6), closeTo(scale, 1e-9), reason: calling);
     }
     // The flag is saved and read back.
     final now = TowerRun.fromJson(
-        jsonDecode(jsonEncode(descent('warrior').toJson()))
-            as Map<String, dynamic>);
+      jsonDecode(jsonEncode(descent('warrior').toJson()))
+          as Map<String, dynamic>,
+    );
     expect(now.descentRetune, isTrue);
   });
 
   test("a Tower climb on rules 30 meets rules 29's foes", () {
     for (final calling in ['warrior', 'cleric', 'mage']) {
       final thirty = towerStart(
-          seed: 7,
-          raceId: 'human',
-          professionId: calling,
-          data: data,
-          rules: 30);
+        seed: 7,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+        rules: 30,
+      );
       final twentyNine = towerStart(
-          seed: 7,
-          raceId: 'human',
-          professionId: calling,
-          data: data,
-          rules: 29);
+        seed: 7,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+        rules: 29,
+      );
       expect(thirty.rules, 30);
       expect(thirty.descentRetune, isFalse, reason: calling);
       for (final floor in [1, 6, 12, 18, 24, 30]) {
-        expect(towerFloorOf(thirty.copyWith(floor: floor), data).foeScale,
-            towerFloorOf(twentyNine.copyWith(floor: floor), data).foeScale,
-            reason: '$calling floor $floor');
+        expect(
+          towerFloorOf(thirty.copyWith(floor: floor), data).foeScale,
+          towerFloorOf(twentyNine.copyWith(floor: floor), data).foeScale,
+          reason: '$calling floor $floor',
+        );
       }
     }
   });

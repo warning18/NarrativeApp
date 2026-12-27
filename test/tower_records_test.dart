@@ -10,6 +10,7 @@ import 'package:narrative_data_app/data/tower/tower_bot.dart';
 import 'package:narrative_data_app/data/tower/tower_progress.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
+
 import 'support/tower_data.dart';
 
 class _Climb {
@@ -75,15 +76,16 @@ void main() {
           ...switch (e) {
             TowerRivalRecord(:final floor, outrun: true) => [floor + 1],
             TowerShortcutRecord(:final floor, :final landedOn?) => [
-                for (var k = floor + 1; k < landedOn; k++) k,
-              ],
+              for (var k = floor + 1; k < landedOn; k++) k,
+            ],
             TowerParleyRecord(:final floor, passed: true) => [floor],
             _ => const <int>[],
           },
       };
       final end = c.run.status == TowerStatus.won ? towerTop : c.run.floor;
-      expect(passed, {for (var k = 1; k <= end; k++) k},
-          reason: 'seed ${c.run.seed}');
+      expect(passed, {
+        for (var k = 1; k <= end; k++) k,
+      }, reason: 'seed ${c.run.seed}');
     }
   });
 
@@ -115,13 +117,11 @@ void main() {
   test('the bosses and wardens are where the floors put them', () {
     for (final c in climbs) {
       for (final f in c.fights) {
-        expect(
-            f.kind,
-            switch (f.floor % 10) {
-              0 => TowerFloorKind.boss,
-              5 => TowerFloorKind.warden,
-              _ => TowerFloorKind.fight,
-            });
+        expect(f.kind, switch (f.floor % 10) {
+          0 => TowerFloorKind.boss,
+          5 => TowerFloorKind.warden,
+          _ => TowerFloorKind.fight,
+        });
       }
     }
   });
@@ -131,8 +131,11 @@ void main() {
       for (final f in c.fights) {
         // The calm first fight's floor 1 is none (the bot as the game,
         // v2.10.335).
-        expect(f.ambush, f.floor <= 3 && !(c.run.calmFirst && f.floor == 1),
-            reason: 'floor ${f.floor}');
+        expect(
+          f.ambush,
+          f.floor <= 3 && !(c.run.calmFirst && f.floor == 1),
+          reason: 'floor ${f.floor}',
+        );
       }
     }
     // Rules 22: none on floors 1 to 3 (and the bot rolls no condition).
@@ -151,17 +154,24 @@ void main() {
     expect(all.whereType<TowerBargainRecord>(), isNotEmpty);
     expect(all.whereType<TowerParleyRecord>(), isNotEmpty);
     expect(
-        all.whereType<TowerShortcutRecord>().where((s) => s.taken), isNotEmpty);
-    expect(all.whereType<TowerShortcutRecord>().where((s) => !s.taken),
-        isNotEmpty);
+      all.whereType<TowerShortcutRecord>().where((s) => s.taken),
+      isNotEmpty,
+    );
+    expect(
+      all.whereType<TowerShortcutRecord>().where((s) => !s.taken),
+      isNotEmpty,
+    );
     expect(all.whereType<TowerRivalRecord>(), isNotEmpty);
     for (final e in all) {
       switch (e) {
         case TowerCheckRecord():
           expect(e.roll, inInclusiveRange(1, 20));
           expect(e.ability, isNotEmpty);
-          expect(e.passed, e.roll + e.modifier >= e.dc || e.roll == 20,
-              reason: 'roll ${e.roll}+${e.modifier} vs ${e.dc}');
+          expect(
+            e.passed,
+            e.roll + e.modifier >= e.dc || e.roll == 20,
+            reason: 'roll ${e.roll}+${e.modifier} vs ${e.dc}',
+          );
           expect(e.to, e.passed ? e.floor + 1 : lessThan(e.floor + 1));
           expect(e.fell, greaterThanOrEqualTo(0));
         case TowerStoreRecord():
@@ -195,10 +205,11 @@ void main() {
       if (last.won) continue;
       if (last.shortcut) {
         expect(
-            c.events.whereType<TowerShortcutRecord>().last,
-            isA<TowerShortcutRecord>()
-                .having((s) => s.won, 'won', isFalse)
-                .having((s) => s.floor, 'floor', last.floor));
+          c.events.whereType<TowerShortcutRecord>().last,
+          isA<TowerShortcutRecord>()
+              .having((s) => s.won, 'won', isFalse)
+              .having((s) => s.floor, 'floor', last.floor),
+        );
       }
     }
   });
@@ -211,7 +222,7 @@ void main() {
       };
       expect({
         for (final f in c.fights)
-          if (f.shortcut) f.floor
+          if (f.shortcut) f.floor,
       }, taken);
     }
   });
@@ -228,8 +239,11 @@ void main() {
             rules: rules,
           );
           final hooked = climb(seed, rules: rules, unlocked: unlocked).run;
-          expect(jsonEncode(hooked.toJson()), jsonEncode(plain.toJson()),
-              reason: 'rules $rules seed $seed unlocked $unlocked');
+          expect(
+            jsonEncode(hooked.toJson()),
+            jsonEncode(plain.toJson()),
+            reason: 'rules $rules seed $seed unlocked $unlocked',
+          );
         }
       }
     }
@@ -237,20 +251,24 @@ void main() {
 
   test('playTowerBatch hands its hooks to each climb', () {
     var fights = 0, events = 0;
-    final runs = playTowerBatch([1, 2, 3], data,
-        progress: towerAllUnlocked,
-        rules: 5,
-        onFight: (_, __) => fights++,
-        onEvent: (_, __) => events++);
+    final runs = playTowerBatch(
+      [1, 2, 3],
+      data,
+      progress: towerAllUnlocked,
+      rules: 5,
+      onFight: (_, __) => fights++,
+      onEvent: (_, __) => events++,
+    );
     var expected = 0;
     for (final seed in [1, 2, 3]) {
       var n = 0;
       playTowerRun(
-          seed: seed,
-          data: data,
-          progress: towerAllUnlocked,
-          rules: 5,
-          onFight: (_, __) => n++);
+        seed: seed,
+        data: data,
+        progress: towerAllUnlocked,
+        rules: 5,
+        onFight: (_, __) => n++,
+      );
       expected += n;
     }
     expect(runs, hasLength(3));

@@ -19,8 +19,9 @@ void main() {
     ('rogue', true),
     ('ranger', false),
   ]) {
-    testWidgets('360x640 $calling, core ${sleeps ? 'asleep' : 'awake'}',
-        (tester) async {
+    testWidgets('360x640 $calling, core ${sleeps ? 'asleep' : 'awake'}', (
+      tester,
+    ) async {
       await tester.runAsync(loadAppFonts);
       rootBundle.clear();
       InkSprites.reset();
@@ -28,25 +29,24 @@ void main() {
       simpleFightPage = true;
       addTearDown(() => simpleFightPage = was);
       final scene = await openStill(
-          tester,
-          Still('sleeps', (_) async {},
-              calling: calling,
-              floor: 18,
-              descent: true,
-              coreSleeps: sleeps,
-              faces: [
-                attack()
-              ],
-              foes: [
-                (
-                  'descent_waking_finger',
-                  foe('descent_waking_finger', health: 90)
-                )
-              ]),
-          AppLanguage.en,
-          '',
-          size: const Size(360, 640),
-          bars: (24.0, 48.0));
+        tester,
+        Still(
+          'sleeps',
+          (_) async {},
+          calling: calling,
+          floor: 18,
+          descent: true,
+          coreSleeps: sleeps,
+          faces: [attack()],
+          foes: [
+            ('descent_waking_finger', foe('descent_waking_finger', health: 90)),
+          ],
+        ),
+        AppLanguage.en,
+        '',
+        size: const Size(360, 640),
+        bars: (24.0, 48.0),
+      );
       await scene.roll();
       final line = keyed((k) => k == 'fight_core_sleeps');
       final gauge = keyed((k) => k == 'compact_gauge');

@@ -22,10 +22,13 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -55,9 +58,7 @@ void main() {
     }
   });
 
-  test(
-      'the cells, the ceremony, the fall and the chart-keeper\'s thread open as the page',
-      () {
+  test('the cells, the ceremony, the fall and the chart-keeper\'s thread open as the page', () {
     for (final id in [
       '800',
       '4999_standard',
@@ -78,7 +79,7 @@ void main() {
       '820',
       '822',
       '822_lie_failed',
-      '823'
+      '823',
     ]) {
       expect(present.viewOf(id), SceneView.room, reason: id);
       expect(story.nodeFor(id)!.sceneView, isNull, reason: id);

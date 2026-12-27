@@ -15,16 +15,16 @@ void main() {
   final flavor = flavorFor(MapTheme.ashenStreets);
 
   List<StoryNode> draw({int chapter = 1, int count = 300}) => [
-        for (var seed = 0; seed < count; seed++)
-          SubNodeEngine.buildNode(
-            random: Random(seed),
-            flavor: flavor,
-            shopPool: const [],
-            enemyPool: const ['rat'],
-            packPool: const ['rat'],
-            chapter: chapter,
-          ),
-      ];
+    for (var seed = 0; seed < count; seed++)
+      SubNodeEngine.buildNode(
+        random: Random(seed),
+        flavor: flavor,
+        shopPool: const [],
+        enemyPool: const ['rat'],
+        packPool: const ['rat'],
+        chapter: chapter,
+      ),
+  ];
 
   test('a cache can be taken or gambled on', () {
     final caches = draw(chapter: 3)
@@ -37,14 +37,17 @@ void main() {
       expect(take.hasAbilityCheck, isFalse);
       expect(dig.checkAbility, 'perception');
       expect(dig.checkDC, SubNodeEngine.detourCheckDc(3));
-      expect(dig.goldMod,
-          (take.goldMod * SubNodeEngine.digDeeperMultiplier).round());
+      expect(
+        dig.goldMod,
+        (take.goldMod * SubNodeEngine.digDeeperMultiplier).round(),
+      );
     }
   });
 
   test('a rest can be traded for a purse', () {
-    final rests =
-        draw(chapter: 2).where((n) => n.choices.first.healAmount > 0).toList();
+    final rests = draw(chapter: 2)
+        .where((n) => n.choices.first.healAmount > 0)
+        .toList();
     expect(rests, isNotEmpty);
     for (final node in rests) {
       expect(node.choices.first.healAmount, SubNodeEngine.restHealFor(2));
@@ -65,12 +68,14 @@ void main() {
   });
 
   test('a sneak past a pack is harder than past one enemy', () {
-    final fights =
-        draw(chapter: 2).where((n) => n.choices.first.triggersCombat);
-    final solo = fights
-        .firstWhere((n) => n.choices.first.allTriggerEnemyIds.length == 1);
-    final pack =
-        fights.firstWhere((n) => n.choices.first.allTriggerEnemyIds.length > 1);
+    final fights = draw(chapter: 2)
+        .where((n) => n.choices.first.triggersCombat);
+    final solo = fights.firstWhere(
+      (n) => n.choices.first.allTriggerEnemyIds.length == 1,
+    );
+    final pack = fights.firstWhere(
+      (n) => n.choices.first.allTriggerEnemyIds.length > 1,
+    );
     expect(solo.choices.last.checkDC, SubNodeEngine.detourCheckDc(2));
     expect(pack.choices.last.checkDC, SubNodeEngine.detourCheckDc(2) + 2);
   });
@@ -85,36 +90,48 @@ void main() {
       avoidFightOnSuccess: true,
       forcedCondition: 'ambush',
     );
-    expect(EncounterModifiers.fromChoice(sneak).forcedCondition,
-        BattlefieldCondition.ambush);
+    expect(
+      EncounterModifiers.fromChoice(sneak).forcedCondition,
+      BattlefieldCondition.ambush,
+    );
     final round = StoryChoice.fromJson(sneak.toJson());
     expect(round.avoidFightOnSuccess, isTrue);
     expect(round.forcedCondition, 'ambush');
     expect(
-        EncounterModifiers.fromChoice(const StoryChoice(text: 'x', nextId: 'y'))
-            .forcedCondition,
-        isNull);
+      EncounterModifiers.fromChoice(const StoryChoice(text: 'x', nextId: 'y'))
+          .forcedCondition,
+      isNull,
+    );
   });
 
-  test('beaten enemies stay in the draw, new ones come three times as often',
-      () {
-    final enemies = {
-      'harbor_rat': {'minChapter': 1, 'packEligible': true},
-      'slum_thug': {'minChapter': 1, 'packEligible': true},
-    };
-    final fresh = SubNodeEngine.weightedEnemyPool(
-        enemies: enemies, unlockedEnemyIds: const [], chapter: 1);
-    expect(fresh.where((id) => id == 'harbor_rat'), hasLength(3));
-    final met = SubNodeEngine.weightedEnemyPool(
-        enemies: enemies, unlockedEnemyIds: const ['harbor_rat'], chapter: 1);
-    expect(met.where((id) => id == 'harbor_rat'), hasLength(1));
-    expect(met.where((id) => id == 'slum_thug'), hasLength(3));
-    final allMet = SubNodeEngine.weightedEnemyPool(
+  test(
+    'beaten enemies stay in the draw, new ones come three times as often',
+    () {
+      final enemies = {
+        'harbor_rat': {'minChapter': 1, 'packEligible': true},
+        'slum_thug': {'minChapter': 1, 'packEligible': true},
+      };
+      final fresh = SubNodeEngine.weightedEnemyPool(
+        enemies: enemies,
+        unlockedEnemyIds: const [],
+        chapter: 1,
+      );
+      expect(fresh.where((id) => id == 'harbor_rat'), hasLength(3));
+      final met = SubNodeEngine.weightedEnemyPool(
+        enemies: enemies,
+        unlockedEnemyIds: const ['harbor_rat'],
+        chapter: 1,
+      );
+      expect(met.where((id) => id == 'harbor_rat'), hasLength(1));
+      expect(met.where((id) => id == 'slum_thug'), hasLength(3));
+      final allMet = SubNodeEngine.weightedEnemyPool(
         enemies: enemies,
         unlockedEnemyIds: const ['harbor_rat', 'slum_thug'],
-        chapter: 1);
-    expect(allMet, isNotEmpty, reason: 'the road never runs dry');
-  });
+        chapter: 1,
+      );
+      expect(allMet, isNotEmpty, reason: 'the road never runs dry');
+    },
+  );
 
   test('the same flavor line does not come straight back round', () {
     final lines = [

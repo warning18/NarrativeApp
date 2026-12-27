@@ -32,13 +32,16 @@ void main() {
     expectTowerStages(play, floors: 3, placeSkill: true);
     final cards = [
       for (final l in play.trace)
-        if (l.startsWith('OFFER card')) l
+        if (l.startsWith('OFFER card')) l,
     ];
     expect(cards, isNotEmpty, reason: 'no offer was shown');
     for (final c in cards) {
       final m = RegExp(r'(\d+)x(\d+)').firstMatch(c)!;
-      expect(int.parse(m.group(2)!), greaterThan(int.parse(m.group(1)!)),
-          reason: 'a tarot card is taller than wide at 412: $c');
+      expect(
+        int.parse(m.group(2)!),
+        greaterThan(int.parse(m.group(1)!)),
+        reason: 'a tarot card is taller than wide at 412: $c',
+      );
     }
   }, timeout: const Timeout(Duration(minutes: 5)));
 }

@@ -83,11 +83,17 @@ void main() {
       });
 
   SmokeCase screen(String name, Widget w, {Map<String, dynamic>? more}) =>
-      SmokeCase(name, w,
-          session: save(more ?? const {}), prepare: _load, bare: true);
+      SmokeCase(
+        name,
+        w,
+        session: save(more ?? const {}),
+        prepare: _load,
+        bare: true,
+      );
 
-  testWidgets('the player\'s screens read on a phone, EN and FR',
-      (tester) async {
+  testWidgets('the player\'s screens read on a phone, EN and FR', (
+    tester,
+  ) async {
     await runSmoke(
       tester,
       [
@@ -102,15 +108,19 @@ void main() {
         screen('ship', const ShipScreen()),
         screen('main_story', const MainStoryScreen()),
         screen(
-            'npc_detail',
-            NpcDetailScreen(
-                npcId: 'aurel_vane',
-                npc: npcs['aurel_vane'] as Map<String, dynamic>)),
+          'npc_detail',
+          NpcDetailScreen(
+            npcId: 'aurel_vane',
+            npc: npcs['aurel_vane'] as Map<String, dynamic>,
+          ),
+        ),
         screen(
-            'shop_detail',
-            ShopDetailScreen(
-                shopId: shops.keys.first,
-                shop: shops[shops.keys.first] as Map<String, dynamic>)),
+          'shop_detail',
+          ShopDetailScreen(
+            shopId: shops.keys.first,
+            shop: shops[shops.keys.first] as Map<String, dynamic>,
+          ),
+        ),
       ],
       overrides: [reachedChapterProvider.overrideWithValue(5)],
       sizes: _phones,

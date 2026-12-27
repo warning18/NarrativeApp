@@ -22,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:narrative_data_app/data/sim_policy.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 /// Runs [first] .. [first] + [count] - 1 of the batch, as rows.
@@ -43,13 +44,15 @@ List<Map<String, dynamic>> _slice({
             professions[(i ~/ goals.length) % professions.length] as String?,
       ),
   ];
-  final runs = simulatePlaythroughs(simStory(),
-      tables: tables,
-      gameConfig: simGameConfig(),
-      plan: plan,
-      seed: seed,
-      policy: policy,
-      firstRun: first);
+  final runs = simulatePlaythroughs(
+    simStory(),
+    tables: tables,
+    gameConfig: simGameConfig(),
+    plan: plan,
+    seed: seed,
+    policy: policy,
+    firstRun: first,
+  );
   return [
     for (var i = 0; i < runs.length; i++)
       {
@@ -64,7 +67,8 @@ List<Map<String, dynamic>> _slice({
         'won': runs[i].fightsWon,
         'lost': runs[i].fightsLost,
         'rounds': runs[i].roundsFought,
-        'herald': (runs[i].enemiesFought['tear_herald'] ?? 0) >
+        'herald':
+            (runs[i].enemiesFought['tear_herald'] ?? 0) >
             (runs[i].enemiesLost['tear_herald'] ?? 0),
         'events': runs[i].politics.firedEvents.keys.toList()..sort(),
       },
@@ -81,21 +85,32 @@ Future<List<Map<String, dynamic>>> _batch({
   final size = (runs / cores).ceil();
   final slices = [
     for (var first = 0; first < runs; first += size)
-      Isolate.run(() => _slice(
+      Isolate.run(
+        () => _slice(
           first: first,
           count: first + size > runs ? runs - first : size,
           seed: seed,
-          policy: policy)),
+          policy: policy,
+        ),
+      ),
   ];
   return [for (final s in await Future.wait(slices)) ...s];
 }
 
 void main() {
   test('a batch in slices plays the same runs as in one piece', () async {
-    final whole =
-        _slice(first: 0, count: 4, seed: 5, policy: SimPolicy.typical);
-    final sliced =
-        await _batch(runs: 4, seed: 5, policy: SimPolicy.typical, cores: 2);
+    final whole = _slice(
+      first: 0,
+      count: 4,
+      seed: 5,
+      policy: SimPolicy.typical,
+    );
+    final sliced = await _batch(
+      runs: 4,
+      seed: 5,
+      policy: SimPolicy.typical,
+      cores: 2,
+    );
     expect(jsonEncode(sliced), jsonEncode(whole));
   });
 
@@ -105,10 +120,12 @@ void main() {
     final runs = int.parse(env['SIM_BATCH_RUNS'] ?? '100');
     final seed = int.parse(env['SIM_BATCH_SEED'] ?? '1');
     final cores = int.parse(
-        env['SIM_BATCH_CORES'] ?? '${Platform.numberOfProcessors.clamp(1, 4)}');
+      env['SIM_BATCH_CORES'] ?? '${Platform.numberOfProcessors.clamp(1, 4)}',
+    );
     final policies = [
-      for (final name
-          in (env['SIM_BATCH_POLICY'] ?? 'typical,competent').split(','))
+      for (final name in (env['SIM_BATCH_POLICY'] ?? 'typical,competent').split(
+        ',',
+      ))
         SimPolicy.values.byName(name.trim()),
     ];
     final result = <String, dynamic>{
@@ -118,8 +135,12 @@ void main() {
     };
     for (final policy in policies) {
       final watch = Stopwatch()..start();
-      result[policy.name] =
-          await _batch(runs: runs, seed: seed, policy: policy, cores: cores);
+      result[policy.name] = await _batch(
+        runs: runs,
+        seed: seed,
+        policy: policy,
+        cores: cores,
+      );
       result['${policy.name}Seconds'] = watch.elapsed.inMilliseconds / 1000;
     }
     File(out!).writeAsStringSync(jsonEncode(result));

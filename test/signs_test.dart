@@ -11,17 +11,21 @@ import 'package:narrative_data_app/data/signs.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/l10n/app_strings.dart';
 
-Patron _patron(String id, PatronKind kind,
-        {String unlockFlag = '', int? minAlignment, int? maxAlignment}) =>
-    Patron(
-      id: id,
-      name: id,
-      kind: kind,
-      greetings: const ['Well met.', 'Again.', 'Sit.'],
-      unlockFlag: unlockFlag,
-      minAlignment: minAlignment,
-      maxAlignment: maxAlignment,
-    );
+Patron _patron(
+  String id,
+  PatronKind kind, {
+  String unlockFlag = '',
+  int? minAlignment,
+  int? maxAlignment,
+}) => Patron(
+  id: id,
+  name: id,
+  kind: kind,
+  greetings: const ['Well met.', 'Again.', 'Sit.'],
+  unlockFlag: unlockFlag,
+  minAlignment: minAlignment,
+  maxAlignment: maxAlignment,
+);
 
 final Map<String, Patron> _patrons = {
   for (final p in [
@@ -84,27 +88,32 @@ final Map<String, SignDef> _signs = {
   ),
 };
 
-HeldSign _held(String id,
-        {SignRarity rarity = SignRarity.common, int level = 1}) =>
-    HeldSign(signId: id, rarity: rarity, level: level);
+HeldSign _held(
+  String id, {
+  SignRarity rarity = SignRarity.common,
+  int level = 1,
+}) => HeldSign(signId: id, rarity: rarity, level: level);
 
 void main() {
   group('rarity and level', () {
-    test('the odds start at 62/27/9/2; Luck and favour move Common\'s share',
-        () {
-      int sum(Map<SignRarity, int> odds) => odds.values.reduce((a, b) => a + b);
-      expect(signRarityOdds(), signRarityBaseOdds);
-      final lucky = signRarityOdds(luck: 5, favourLevel: 3);
-      expect(lucky[SignRarity.common], 62 - 5 - 3);
-      expect(lucky[SignRarity.rare], 27 + 5);
-      expect(lucky[SignRarity.epic], 9 + 3);
-      expect(lucky[SignRarity.heroic], 2);
-      expect(sum(lucky), 100);
-      final capped = signRarityOdds(luck: 40, favourLevel: 9);
-      expect(capped[SignRarity.rare], 27 + luckRarityCap);
-      expect(capped[SignRarity.epic], 9 + favourRarityCap);
-      expect(sum(capped), 100);
-    });
+    test(
+      'the odds start at 62/27/9/2; Luck and favour move Common\'s share',
+      () {
+        int sum(Map<SignRarity, int> odds) =>
+            odds.values.reduce((a, b) => a + b);
+        expect(signRarityOdds(), signRarityBaseOdds);
+        final lucky = signRarityOdds(luck: 5, favourLevel: 3);
+        expect(lucky[SignRarity.common], 62 - 5 - 3);
+        expect(lucky[SignRarity.rare], 27 + 5);
+        expect(lucky[SignRarity.epic], 9 + 3);
+        expect(lucky[SignRarity.heroic], 2);
+        expect(sum(lucky), 100);
+        final capped = signRarityOdds(luck: 40, favourLevel: 9);
+        expect(capped[SignRarity.rare], 27 + luckRarityCap);
+        expect(capped[SignRarity.epic], 9 + favourRarityCap);
+        expect(sum(capped), 100);
+      },
+    );
 
     test('rolls follow the odds, and a duo is never Common', () {
       final random = Random(7);
@@ -116,38 +125,42 @@ void main() {
       expect(counts[SignRarity.common]! / 20000, closeTo(0.62, 0.02));
       expect(counts[SignRarity.heroic]! / 20000, closeTo(0.02, 0.01));
       for (var seed = 0; seed < 500; seed++) {
-        expect(rollSignRarity(random: Random(seed), duo: true),
-            isNot(SignRarity.common));
+        expect(
+          rollSignRarity(random: Random(seed), duo: true),
+          isNot(SignRarity.common),
+        );
       }
     });
 
-    test('rarity and level scale a value; chances cap at 60, durations stay',
-        () {
-      expect(signPower(SignRarity.common, 1), 1);
-      expect(signPower(SignRarity.rare, 3), 3);
-      expect(signPower(SignRarity.heroic, 5), 7.5);
-      expect(signPower(SignRarity.heroic, 9), 7.5, reason: 'level caps at 5');
-      expect(_flat.scaled(SignRarity.rare, 3).value, 6);
-      expect(_flat.scaled(SignRarity.epic, 1).value, 4);
+    test(
+      'rarity and level scale a value; chances cap at 60, durations stay',
+      () {
+        expect(signPower(SignRarity.common, 1), 1);
+        expect(signPower(SignRarity.rare, 3), 3);
+        expect(signPower(SignRarity.heroic, 5), 7.5);
+        expect(signPower(SignRarity.heroic, 9), 7.5, reason: 'level caps at 5');
+        expect(_flat.scaled(SignRarity.rare, 3).value, 6);
+        expect(_flat.scaled(SignRarity.epic, 1).value, 4);
 
-      const poison = SignEffect(
-        kind: SignEffectKind.strikeStatus,
-        status: StatusEffectType.poison,
-        chance: 25,
-        duration: 2,
-        magnitude: 3,
-      );
-      final raised = poison.scaled(SignRarity.rare, 1);
-      expect(raised.chance, 38);
-      expect(raised.duration, 2);
-      expect(raised.magnitude, 3);
-      expect(poison.scaled(SignRarity.heroic, 5).chance, signChanceCap);
-      const crit = SignEffect(kind: SignEffectKind.critChance, value: 10);
-      expect(crit.scaled(SignRarity.heroic, 5).value, signChanceCap);
-      // A count or a switch is what it is.
-      const cleanse = SignEffect(kind: SignEffectKind.mendCleanse, value: 1);
-      expect(cleanse.scaled(SignRarity.heroic, 5).value, 1);
-    });
+        const poison = SignEffect(
+          kind: SignEffectKind.strikeStatus,
+          status: StatusEffectType.poison,
+          chance: 25,
+          duration: 2,
+          magnitude: 3,
+        );
+        final raised = poison.scaled(SignRarity.rare, 1);
+        expect(raised.chance, 38);
+        expect(raised.duration, 2);
+        expect(raised.magnitude, 3);
+        expect(poison.scaled(SignRarity.heroic, 5).chance, signChanceCap);
+        const crit = SignEffect(kind: SignEffectKind.critChance, value: 10);
+        expect(crit.scaled(SignRarity.heroic, 5).value, signChanceCap);
+        // A count or a switch is what it is.
+        const cleanse = SignEffect(kind: SignEffectKind.mendCleanse, value: 1);
+        expect(cleanse.scaled(SignRarity.heroic, 5).value, 1);
+      },
+    );
 
     test('a negative value reads with its own sign, never "+-"', () {
       const brand = SignEffect(kind: SignEffectKind.goldPercent, value: -10);
@@ -168,12 +181,15 @@ void main() {
       expect(guard.status, StatusEffectType.stun);
       expect(guard.inflicted!.remainingTurns, 1);
       // A guard with no status named weakens.
-      expect(SignEffect.tryParse({'kind': 'guardStatus', 'chance': 10})!.status,
-          StatusEffectType.weaken);
       expect(
-          SignEffect.tryParse({'kind': 'strikeKeyword', 'keyword': 'pierce'})!
-              .keyword,
-          FaceKeyword.pierce);
+        SignEffect.tryParse({'kind': 'guardStatus', 'chance': 10})!.status,
+        StatusEffectType.weaken,
+      );
+      expect(
+        SignEffect.tryParse({'kind': 'strikeKeyword', 'keyword': 'pierce'})!
+            .keyword,
+        FaceKeyword.pierce,
+      );
       expect(SignEffect.tryParse({'kind': 'mendCleanse'})!.value, 1);
       expect(SignEffect.tryParse({'kind': 'notAKind', 'value': 3}), isNull);
       final def = SignDef.fromJson('x', {
@@ -205,34 +221,46 @@ void main() {
 
   group('who can offer what', () {
     List<String> regular(String patronId, List<HeldSign> held) => [
-          for (final s
-              in offerableSigns(patronId, signs: _signs, held: held).regular)
-            s.id
-        ];
+      for (final s in offerableSigns(
+        patronId,
+        signs: _signs,
+        held: held,
+      ).regular)
+        s.id,
+    ];
     List<String> duos(String patronId, List<HeldSign> held) => [
-          for (final s
-              in offerableSigns(patronId, signs: _signs, held: held).duos)
-            s.id
-        ];
-    bool open(String id,
-            {Iterable<String> flags = const [],
-            int alignment = 0,
-            List<String> patronsThisLife = const []}) =>
-        patronOpen(_patrons[id]!,
-            flags: flags,
-            alignment: alignment,
-            patronsThisLife: patronsThisLife,
-            patrons: _patrons);
+      for (final s in offerableSigns(patronId, signs: _signs, held: held).duos)
+        s.id,
+    ];
+    bool open(
+      String id, {
+      Iterable<String> flags = const [],
+      int alignment = 0,
+      List<String> patronsThisLife = const [],
+    }) => patronOpen(
+      _patrons[id]!,
+      flags: flags,
+      alignment: alignment,
+      patronsThisLife: patronsThisLife,
+      patrons: _patrons,
+    );
 
     test('a patron offers its own signs, none of them held', () {
       final held = [_held('red_strike'), _held('blue_guard')];
       expect(regular('red', held), ['red_armor', 'red_guard', 'red_health']);
+      expect(regular('blue', held), [
+        'blue_armor',
+        'blue_health',
+        'blue_strike',
+      ]);
       expect(
-          regular('blue', held), ['blue_armor', 'blue_health', 'blue_strike']);
-      expect(
-          regular('red',
-              [_held('red_strike'), _held('red_guard'), _held('red_armor')]),
-          ['red_health']);
+        regular('red', [
+          _held('red_strike'),
+          _held('red_guard'),
+          _held('red_armor'),
+        ]),
+        ['red_health'],
+      );
       final all = [
         for (final id in _signs.keys)
           if (_signs[id]!.patronId == 'red' && !_signs[id]!.isDuo) _held(id),
@@ -242,12 +270,17 @@ void main() {
 
     test('a duo comes in once both its patrons have given', () {
       expect(duos('red', [_held('red_armor')]), isEmpty);
-      expect(duos('red', [_held('red_armor'), _held('blue_armor')]),
-          ['duo_red_blue']);
+      expect(duos('red', [_held('red_armor'), _held('blue_armor')]), [
+        'duo_red_blue',
+      ]);
       expect(
-          duos('red',
-              [_held('red_armor'), _held('blue_armor'), _held('duo_red_blue')]),
-          isEmpty);
+        duos('red', [
+          _held('red_armor'),
+          _held('blue_armor'),
+          _held('duo_red_blue'),
+        ]),
+        isEmpty,
+      );
     });
 
     test('a patron offers only when the story lets them', () {
@@ -268,60 +301,98 @@ void main() {
       const life = ['red', 'blue', 'green'];
       for (final id in ['gold', 'red', 'tribe']) {
         expect(
-            closedThisLife(_patrons[id]!,
-                patronsThisLife: life, patrons: _patrons),
-            isFalse,
-            reason: id);
+          closedThisLife(
+            _patrons[id]!,
+            patronsThisLife: life,
+            patrons: _patrons,
+          ),
+          isFalse,
+          reason: id,
+        );
       }
       expect(open('gold', patronsThisLife: life), isTrue);
     });
 
     test('the Choir and the Pit shut each other out for the life', () {
       expect(
-          closedThisLife(_patrons[pitPatronId]!,
-              patronsThisLife: const [choirPatronId], patrons: _patrons),
-          isTrue);
+        closedThisLife(
+          _patrons[pitPatronId]!,
+          patronsThisLife: const [choirPatronId],
+          patrons: _patrons,
+        ),
+        isTrue,
+      );
       expect(
-          closedThisLife(_patrons[choirPatronId]!,
-              patronsThisLife: const ['red', pitPatronId], patrons: _patrons),
-          isTrue);
+        closedThisLife(
+          _patrons[choirPatronId]!,
+          patronsThisLife: const ['red', pitPatronId],
+          patrons: _patrons,
+        ),
+        isTrue,
+      );
       expect(
-          otherworldClaimOf(const ['red', pitPatronId], _patrons), pitPatronId);
+        otherworldClaimOf(const ['red', pitPatronId], _patrons),
+        pitPatronId,
+      );
       expect(
-          open(pitPatronId,
-              alignment: -20, patronsThisLife: const [choirPatronId]),
-          isFalse);
+        open(
+          pitPatronId,
+          alignment: -20,
+          patronsThisLife: const [choirPatronId],
+        ),
+        isFalse,
+      );
     });
   });
 
   group('slots, vows and pacts', () {
-    test('one sign a slot: the new one keeps the level and the better rarity',
-        () {
-      var held = <HeldSign>[];
-      held =
-          takeSign(held, _signs['red_strike']!, SignRarity.epic, _signs).held;
-      held = raiseSign(held, 'red_strike')!;
-      expect(held.single.level, 2);
+    test(
+      'one sign a slot: the new one keeps the level and the better rarity',
+      () {
+        var held = <HeldSign>[];
+        held = takeSign(
+          held,
+          _signs['red_strike']!,
+          SignRarity.epic,
+          _signs,
+        ).held;
+        held = raiseSign(held, 'red_strike')!;
+        expect(held.single.level, 2);
 
-      final swap =
-          takeSign(held, _signs['blue_strike']!, SignRarity.rare, _signs);
-      expect(swap.replaced, 'red_strike');
-      expect(swap.held.single,
-          _held('blue_strike', rarity: SignRarity.epic, level: 2));
-      final better =
-          takeSign(held, _signs['blue_strike']!, SignRarity.heroic, _signs);
-      expect(better.held.single.rarity, SignRarity.heroic);
+        final swap = takeSign(
+          held,
+          _signs['blue_strike']!,
+          SignRarity.rare,
+          _signs,
+        );
+        expect(swap.replaced, 'red_strike');
+        expect(
+          swap.held.single,
+          _held('blue_strike', rarity: SignRarity.epic, level: 2),
+        );
+        final better = takeSign(
+          held,
+          _signs['blue_strike']!,
+          SignRarity.heroic,
+          _signs,
+        );
+        expect(better.held.single.rarity, SignRarity.heroic);
 
-      // Passives pile up.
-      var passives = <HeldSign>[];
-      for (final id in ['red_health', 'blue_health', 'red_armor']) {
-        final taken =
-            takeSign(passives, _signs[id]!, SignRarity.common, _signs);
-        expect(taken.replaced, isNull);
-        passives = taken.held;
-      }
-      expect(passives, hasLength(3));
-    });
+        // Passives pile up.
+        var passives = <HeldSign>[];
+        for (final id in ['red_health', 'blue_health', 'red_armor']) {
+          final taken = takeSign(
+            passives,
+            _signs[id]!,
+            SignRarity.common,
+            _signs,
+          );
+          expect(taken.replaced, isNull);
+          passives = taken.held;
+        }
+        expect(passives, hasLength(3));
+      },
+    );
 
     test('Titan\'s Blood raises a held sign up to level 5', () {
       var held = [_held('red_guard', level: 4)];
@@ -339,17 +410,24 @@ void main() {
       final silent = signEffectsFor(vow, _signs, alignment: -1);
       expect(silent.guardFlat, 0);
       expect(silent.silentVows, 1);
-      expect(alignmentShiftFor(_signs['${choirPatronId}_guard']!),
-          otherworldAlignmentShift);
-      expect(alignmentShiftFor(_signs['${pitPatronId}_guard']!),
-          -otherworldAlignmentShift);
+      expect(
+        alignmentShiftFor(_signs['${choirPatronId}_guard']!),
+        otherworldAlignmentShift,
+      );
+      expect(
+        alignmentShiftFor(_signs['${pitPatronId}_guard']!),
+        -otherworldAlignmentShift,
+      );
       expect(alignmentShiftFor(_signs['red_guard']!), 0);
     });
 
     test('a pact: the curse for three fights, then the gift for good', () {
-      var held = takeSign(const [], _signs['${pitPatronId}_strike']!,
-              SignRarity.common, _signs)
-          .held;
+      var held = takeSign(
+        const [],
+        _signs['${pitPatronId}_strike']!,
+        SignRarity.common,
+        _signs,
+      ).held;
       expect(held.single.pactFightsLeft, defaultPactFights);
       for (var fight = 0; fight < defaultPactFights; fight++) {
         final cursed = signEffectsFor(held, _signs, alignment: -20);
@@ -370,30 +448,39 @@ void main() {
       expect(heldInSlot(SignSlot.guard, held, _signs)!.signId, 'blue_guard');
       expect(heldInSlot(SignSlot.strike, const [], _signs), isNull);
       expect(
-          heldInSlot(SignSlot.passive, [_held('blue_health')], _signs), isNull);
+        heldInSlot(SignSlot.passive, [_held('blue_health')], _signs),
+        isNull,
+      );
     });
 
     test('held signs survive the save file', () {
       const held = HeldSign(
-          signId: 'pit_strike',
-          rarity: SignRarity.epic,
-          level: 3,
-          pactFightsLeft: 2);
+        signId: 'pit_strike',
+        rarity: SignRarity.epic,
+        level: 3,
+        pactFightsLeft: 2,
+      );
       expect(HeldSign.fromJson(held.toJson()), held);
-      expect(HeldSign.fromJson(const {'signId': 'x', 'level': 12}).level,
-          maxSignLevel);
+      expect(
+        HeldSign.fromJson(const {'signId': 'x', 'level': 12}).level,
+        maxSignLevel,
+      );
     });
   });
 
   group('what they add up to', () {
     test('every gift at its rarity and level, summed', () {
-      final effects = signEffectsFor([
-        _held('red_strike', rarity: SignRarity.rare, level: 2),
-        _held('red_health', rarity: SignRarity.epic),
-        _held('blue_health'),
-        _held('red_armor'),
-        _held('ghost_sign'),
-      ], _signs, alignment: 0);
+      final effects = signEffectsFor(
+        [
+          _held('red_strike', rarity: SignRarity.rare, level: 2),
+          _held('red_health', rarity: SignRarity.epic),
+          _held('blue_health'),
+          _held('red_armor'),
+          _held('ghost_sign'),
+        ],
+        _signs,
+        alignment: 0,
+      );
       expect(effects.strikeFlat, 5, reason: '2 x 1.5 x 1.5 = 4.5, rounded');
       expect(effects.maxHealth, 30);
       expect(effects.armor, 1);
@@ -441,8 +528,10 @@ void main() {
       expect(fr.first, 'Les faces Attaque infligent +15 % de dégâts.');
       expect(fr.last, contains('Faces Attaque : 30 %'));
       const pact = SignPact(curse: PactCurse.goldPercentLoss, value: 40);
-      expect(pactCurseText(pact, AppLanguage.en, fights: 2),
-          'Pact: the next 2 fights pay 40% less, then the gift.');
+      expect(
+        pactCurseText(pact, AppLanguage.en, fights: 2),
+        'Pact: the next 2 fights pay 40% less, then the gift.',
+      );
     });
   });
 }

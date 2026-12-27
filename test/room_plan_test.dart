@@ -25,17 +25,25 @@ void main() {
         expect(plan.rooms, isNotEmpty, reason: kind);
         final frame = plan.frame;
         for (final entry in plan.anchors.entries) {
-          expect(frame.contains(entry.value), isTrue,
-              reason: '$kind ${entry.key}');
+          expect(
+            frame.contains(entry.value),
+            isTrue,
+            reason: '$kind ${entry.key}',
+          );
         }
         for (final f in plan.furniture) {
-          expect(frame.inflate(10).contains(f.centre), isTrue,
-              reason: '$kind ${f.kind.name}');
+          expect(
+            frame.inflate(10).contains(f.centre),
+            isTrue,
+            reason: '$kind ${f.kind.name}',
+          );
         }
         // The floor is in a room.
-        expect(plan.rooms.any((r) => r.rect.contains(plan.anchorOf('floor'))),
-            isTrue,
-            reason: kind);
+        expect(
+          plan.rooms.any((r) => r.rect.contains(plan.anchorOf('floor'))),
+          isTrue,
+          reason: kind,
+        );
       }
       expect(RoomPlan.of(seed: 1, kind: 'something_else').kind, RoomKind.plain);
     });
@@ -51,12 +59,14 @@ void main() {
         'strongbox',
         'stairs',
         'back',
-        'front'
+        'front',
       ]) {
         expect(den.has(spot), isTrue, reason: spot);
       }
-      expect(den.furniture.where((f) => f.kind == FurnitureKind.table).length,
-          greaterThanOrEqualTo(8));
+      expect(
+        den.furniture.where((f) => f.kind == FurnitureKind.table).length,
+        greaterThanOrEqualTo(8),
+      );
       expect(den.furniture.any((f) => f.kind == FurnitureKind.cage), isTrue);
       expect(den.furniture.any((f) => f.kind == FurnitureKind.bar), isTrue);
       // An unknown spot falls to the floor.
@@ -103,24 +113,28 @@ void main() {
         final frame = plan.frame;
         final scale = 300 / frame.longestSide;
         final origin = Offset(
-            150 - frame.center.dx * scale, 150 - frame.center.dy * scale);
-        await tester.pumpWidget(MaterialApp(
-          home: Center(
-            child: SizedBox(
-              width: 300,
-              height: 300,
-              child: CustomPaint(
-                painter: RoomPlanPainter(
-                  plan: plan,
-                  scale: scale,
-                  origin: origin,
-                  palette: ChartPalette.of(MapLook.night),
-                  ember: const Color(0xFFE0762B),
+          150 - frame.center.dx * scale,
+          150 - frame.center.dy * scale,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: 300,
+                height: 300,
+                child: CustomPaint(
+                  painter: RoomPlanPainter(
+                    plan: plan,
+                    scale: scale,
+                    origin: origin,
+                    palette: ChartPalette.of(MapLook.night),
+                    ember: const Color(0xFFE0762B),
+                  ),
                 ),
               ),
             ),
           ),
-        ));
+        );
         await tester.pump();
         expect(tester.takeException(), isNull, reason: kind);
       }
@@ -128,16 +142,18 @@ void main() {
   });
 
   group('a building in the geography', () {
-    final world = Geography.parse(geography: {
-      'alster': {'level': 'location', 'parent': '', 'kind': 'city'},
-      'lower': {'level': 'district', 'parent': 'alster', 'glyph': 'slum'},
-      'beggar': {
-        'level': 'building',
-        'parent': 'lower',
-        'kind': 'den',
-        'name': 'The Blind Beggar',
+    final world = Geography.parse(
+      geography: {
+        'alster': {'level': 'location', 'parent': '', 'kind': 'city'},
+        'lower': {'level': 'district', 'parent': 'alster', 'glyph': 'slum'},
+        'beggar': {
+          'level': 'building',
+          'parent': 'lower',
+          'kind': 'den',
+          'name': 'The Blind Beggar',
+        },
       },
-    });
+    );
 
     test('stands in its district, below it, where a scene can be', () {
       final beggar = world.place('beggar')!;
@@ -146,8 +162,11 @@ void main() {
       expect(beggar.isSpot, isTrue);
       expect(beggar.kind, 'den');
       expect(world.locationOf('beggar')!.id, 'alster');
-      expect(world.pathOf('beggar').map((p) => p.id),
-          ['alster', 'lower', 'beggar']);
+      expect(world.pathOf('beggar').map((p) => p.id), [
+        'alster',
+        'lower',
+        'beggar',
+      ]);
       expect(world.childrenOf('lower').single.id, 'beggar');
       expect(geoLevelNamed('building'), GeoLevel.building);
     });
@@ -219,10 +238,12 @@ void main() {
         for (final spot in entry.value) {
           final at = plan.anchorOf(spot);
           expect(
-              plan.furniture.any(
-                  (f) => f.kind != FurnitureKind.stage && f.rect.contains(at)),
-              isFalse,
-              reason: '${entry.key} $spot');
+            plan.furniture.any(
+              (f) => f.kind != FurnitureKind.stage && f.rect.contains(at),
+            ),
+            isFalse,
+            reason: '${entry.key} $spot',
+          );
         }
       }
       // A way out from the cells leaves by the back gate, from the

@@ -22,6 +22,7 @@ import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/city_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -44,9 +45,12 @@ void main() {
     usePhone(tester, const Size(400, 860));
 
     final geo = Geography.parse(
-        geography: _table('geography'), biomes: _table('biomes'));
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+      geography: _table('geography'),
+      biomes: _table('biomes'),
+    );
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -62,17 +66,27 @@ void main() {
     await settleApp(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior'})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
+          ),
+    );
+    await tester.runAsync(
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settleApp(tester);
     container.read(storyPlayProvider.notifier).jumpTo(scene);
     for (var i = 0; i < 12; i++) {
@@ -81,11 +95,14 @@ void main() {
     expect(container.read(foundDistrictsProvider), {'white_wells_pool'});
 
     Future<void> save(String name) async {
-      final boundary = tester.renderObject<RenderRepaintBoundary>(find
-          .descendant(
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find
+            .descendant(
               of: find.byType(MaterialApp),
-              matching: find.byType(RepaintBoundary))
-          .first);
+              matching: find.byType(RepaintBoundary),
+            )
+            .first,
+      );
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);

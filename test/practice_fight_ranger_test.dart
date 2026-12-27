@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/practice_walk.dart';
 
 void main() {
-  testWidgets('the ranger\'s practice fight plays through and saves nothing',
-      (tester) => walkPractice(tester, 'ranger'));
+  testWidgets(
+    'the ranger\'s practice fight plays through and saves nothing',
+    (tester) => walkPractice(tester, 'ranger'),
+  );
 }

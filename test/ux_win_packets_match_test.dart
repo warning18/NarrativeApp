@@ -13,8 +13,9 @@ import 'package:narrative_data_app/screens/tower/tower_packet.dart'
 
 import 'support/tower_guard_runs.dart';
 
-List<String> _pictures(TowerRun run) =>
-    [for (final p in towerPouchesOf(run, guardData)) towerPacketAssetOf(p)];
+List<String> _pictures(TowerRun run) => [
+  for (final p in towerPouchesOf(run, guardData)) towerPacketAssetOf(p),
+];
 
 void main() {
   test('the win shows the very packets of the next page, floor by floor', () {
@@ -28,16 +29,19 @@ void main() {
         expect(atWin, page, reason: 'seed $seed floor $floor');
         // A level-up taken between the two (the saved run holds it) leaves
         // the table of the win alone.
-        final leveled =
-            won.copyWith(levelUps: {...won.levelUps, floor: const []});
+        final leveled = won.copyWith(
+          levelUps: {...won.levelUps, floor: const []},
+        );
         expect(_pictures(leveled), page, reason: 'seed $seed floor $floor');
         if (atWin.isEmpty) {
           withNone++;
         } else {
           withPackets++;
         }
-        if (towerPouchesOf(won, guardData)
-            .any((p) => p.kind == TowerPouchKind.gamble)) {
+        if (towerPouchesOf(
+          won,
+          guardData,
+        ).any((p) => p.kind == TowerPouchKind.gamble)) {
           withGamble++;
         }
       }

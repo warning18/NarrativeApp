@@ -54,13 +54,18 @@ void main() {
       for (final (w, h, scale) in sizes) {
         for (final clan in towerStartClanPool) {
           rootBundle.clear();
-          final run = towerStart(
-                  seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-              .copyWith(
-                  floor: 16,
-                  status: TowerStatus.choosing,
-                  table: TowerTableKind.oath,
-                  offer: [TowerReward(TowerRewardKind.clanOath, id: clan)]);
+          final run =
+              towerStart(
+                seed: 5,
+                raceId: 'human',
+                professionId: 'warrior',
+                data: data,
+              ).copyWith(
+                floor: 16,
+                status: TowerStatus.choosing,
+                table: TowerTableKind.oath,
+                offer: [TowerReward(TowerRewardKind.clanOath, id: clan)],
+              );
           SharedPreferences.setMockInitialValues({
             towerRunPrefsKey: jsonEncode(run.toJson()),
             'tutorial_enabled': false,
@@ -70,7 +75,8 @@ void main() {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await tester.pumpWidget(
-              ProviderScope(key: UniqueKey(), child: const MyApp()));
+            ProviderScope(key: UniqueKey(), child: const MyApp()),
+          );
           await settleRounds(tester, rounds: 10, realMs: 30);
           for (final k in ['menu_tower', 'tower_continue']) {
             await tester.tap(find.byKey(Key(k)));
@@ -79,9 +85,11 @@ void main() {
           final no = find.byKey(const Key('tower_oath_not_now'));
           expect(no, findsOneWidget, reason: 'no oath on screen for $clan');
           if (no.hitTestable().evaluate().isEmpty || spilled.isNotEmpty) {
-            bad.add('$clan at ${w.round()} x ${h.round()}, text x$scale: '
-                '"Not now" ${no.hitTestable().evaluate().isEmpty ? 'cannot be tapped' : 'is cramped'}, '
-                '${spilled.firstOrNull ?? ''}');
+            bad.add(
+              '$clan at ${w.round()} x ${h.round()}, text x$scale: '
+              '"Not now" ${no.hitTestable().evaluate().isEmpty ? 'cannot be tapped' : 'is cramped'}, '
+              '${spilled.firstOrNull ?? ''}',
+            );
           }
           spilled.clear();
           await tester.pumpWidget(const SizedBox());

@@ -19,14 +19,15 @@ int _dieFaceCount(Map<String, dynamic>? die) =>
 
 /// The dice of [owned] the Skillwright can recut: the d8s, in the order
 /// owned.
-List<String> weavableDice(Iterable<String> owned, Map<String, dynamic> dice) =>
-    [
-      for (final id in owned)
-        if (id != tallyDieId &&
-            _dieFaceCount(dice[id] as Map<String, dynamic>?) ==
-                _weaveInputFaces)
-          id,
-    ];
+List<String> weavableDice(
+  Iterable<String> owned,
+  Map<String, dynamic> dice,
+) => [
+  for (final id in owned)
+    if (id != tallyDieId &&
+        _dieFaceCount(dice[id] as Map<String, dynamic>?) == _weaveInputFaces)
+      id,
+];
 
 /// Whether [first] and [second] can be recut into the tally die now: the
 /// Skillwright stands ([builtHouseIds]), the two are different d8s the

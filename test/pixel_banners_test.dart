@@ -15,6 +15,7 @@ import 'package:narrative_data_app/l10n/app_strings.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/character_screen.dart';
 import 'package:narrative_data_app/widgets/pixel_banner.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -45,9 +46,9 @@ void main() {
   });
 
   test('every clan in factions.json has its main banner', () {
-    final factions =
-        json.decode(File('assets/gamedata/factions.json').readAsStringSync())
-            as Map;
+    final factions = json.decode(
+      File('assets/gamedata/factions.json').readAsStringSync(),
+    ) as Map;
     final ids = [
       for (final e in factions.entries)
         if (e.value is Map && (e.value as Map).containsKey('color'))
@@ -59,8 +60,7 @@ void main() {
     }
   });
 
-  test(
-      'the six pieces are the ids the story grants, each named in both '
+  test('the six pieces are the ids the story grants, each named in both '
       'languages', () {
     for (final id in shroudPieceIds) {
       for (final lang in AppLanguage.values) {
@@ -71,24 +71,35 @@ void main() {
     expect(trFor(AppLanguage.fr, 'banner_piece_unfound'), 'Pas encore trouvé');
   });
 
-  testWidgets('the Character tab lays the Shroud out, found pieces named',
-      (tester) async {
+  testWidgets('the Character tab lays the Shroud out, found pieces named', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 900));
-    await tester.pumpWidget(const ProviderScope(
-      child: MaterialApp(home: Scaffold(body: CharacterScreen(embedded: true))),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(CharacterScreen)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'bannerPiecesCollected': ['heirloom_shroud', 'warden_standard'],
-        })));
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Scaffold(body: CharacterScreen(embedded: true)),
+        ),
+      ),
+    );
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CharacterScreen)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'bannerPiecesCollected': ['heirloom_shroud', 'warden_standard'],
+            }),
+          ),
+    );
     for (var i = 0; i < 10; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 200)));
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     // The Shroud is on the Pages tab (v1.267).
@@ -98,10 +109,14 @@ void main() {
     expect(find.byType(PixelBanner, skipOffstage: false), findsNWidgets(6));
     // The names are a tap away (v1.269): a found piece is named, the others
     // wait unfound.
-    expect(find.byTooltip('The heirloom piece', skipOffstage: false),
-        findsOneWidget);
     expect(
-        find.byTooltip('Not yet found', skipOffstage: false), findsNWidgets(4));
+      find.byTooltip('The heirloom piece', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.byTooltip('Not yet found', skipOffstage: false),
+      findsNWidgets(4),
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -47,9 +47,7 @@ void main() {
     expect(notifier.state.history, isEmpty);
   });
 
-  test(
-      'loadState unions the restored path into the visited set without dropping later progress',
-      () {
+  test('loadState unions the restored path into the visited set without dropping later progress', () {
     final notifier = StoryPlayNotifier('100');
     notifier.choose('200');
     notifier.choose('999'); // progress beyond the checkpoint being restored
@@ -86,16 +84,19 @@ void main() {
   });
 
   test(
-      'a pre-fog-of-war autosave (no visited key) backfills from history + node',
-      () async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('autosave_story_node', '300');
-    await prefs.setString(
-        'autosave_story_history', json.encode(['100', '200']));
+    'a pre-fog-of-war autosave (no visited key) backfills from history + node',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('autosave_story_node', '300');
+      await prefs.setString(
+        'autosave_story_history',
+        json.encode(['100', '200']),
+      );
 
-    final notifier = StoryPlayNotifier('100');
-    await Future<void>.delayed(Duration.zero);
-    expect(notifier.state.currentNodeId, '300');
-    expect(notifier.state.visitedNodeIds, {'100', '200', '300'});
-  });
+      final notifier = StoryPlayNotifier('100');
+      await Future<void>.delayed(Duration.zero);
+      expect(notifier.state.currentNodeId, '300');
+      expect(notifier.state.visitedNodeIds, {'100', '200', '300'});
+    },
+  );
 }

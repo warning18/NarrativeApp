@@ -21,8 +21,12 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     const a = StoryNode(id: 'gen_a', description: 'A', choices: []);
     const b = StoryNode(id: 'gen_b', description: 'B', choices: []);
-    notifier.startExcursion([a, b], '2',
-        origin: 'Take the Stone Bridge', originFr: 'Prendre le pont');
+    notifier.startExcursion(
+      [a, b],
+      '2',
+      origin: 'Take the Stone Bridge',
+      originFr: 'Prendre le pont',
+    );
     expect(notifier.state.activeExcursionNode?.id, 'gen_a');
     expect(notifier.state.excursionOriginFor(false), 'Take the Stone Bridge');
     expect(notifier.state.excursionOriginFor(true), 'Prendre le pont');
@@ -35,8 +39,7 @@ void main() {
     expect(notifier.state.excursionOriginFor(false), isNull);
   });
 
-  test(
-      'a detour begun is saved as the scene it leads to: closed mid-detour, '
+  test('a detour begun is saved as the scene it leads to: closed mid-detour, '
       'the game reopens there, never before the choice (issue #695)', () async {
     SharedPreferences.setMockInitialValues({});
     final notifier = StoryPlayNotifier('1');
@@ -60,9 +63,10 @@ void main() {
   test('a pack slipped past leaves no trail to follow', () async {
     const pack = StoryNode(id: 'gen_1', description: 'Rats', choices: []);
     const trail = StoryNode(
-        id: 'gen_2${SubNodeEngine.huntTrailSuffix}',
-        description: 'One of them got away.',
-        choices: []);
+      id: 'gen_2${SubNodeEngine.huntTrailSuffix}',
+      description: 'One of them got away.',
+      choices: [],
+    );
     const quarry = StoryNode(id: 'gen_3', description: 'The lair', choices: []);
     const cache = StoryNode(id: 'gen_4', description: 'A cache', choices: []);
     expect(SubNodeEngine.isHuntTrail(trail), isTrue);
@@ -87,9 +91,13 @@ void main() {
       id: 'well',
       title: 'The Well',
       beats: [
-        WrittenStep(id: 'look', text: 'A well.', choices: [
-          WrittenChoice(id: 'drink', text: 'Drink', check: 'constitution'),
-        ]),
+        WrittenStep(
+          id: 'look',
+          text: 'A well.',
+          choices: [
+            WrittenChoice(id: 'drink', text: 'Drink', check: 'constitution'),
+          ],
+        ),
         WrittenStep(id: 'find', type: 'discovery', text: 'A cup.'),
       ],
     );

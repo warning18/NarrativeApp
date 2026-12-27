@@ -47,9 +47,13 @@ PlayerSession _swornTo(String clan) {
     'professionId': 'warrior',
     'unlockedSkillIds': ['warrior_shield_bash', 'human_resolve'],
   });
-  final politics =
-      setStandingValue(base.politics, clan, 70, 'edit', data: _tables.data)
-          .state;
+  final politics = setStandingValue(
+    base.politics,
+    clan,
+    70,
+    'edit',
+    data: _tables.data,
+  ).state;
   return base.copyWith(politics: politics, pendingOffers: [_level]);
 }
 
@@ -62,44 +66,59 @@ Future<PlayerSessionNotifier> _open() async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('over every clan: alone, risk-free; Not now leaves three other cards',
-      () async {
-    final clans = [
-      for (final k in _data('factions').keys)
-        if (!k.startsWith('_')) k
-    ];
-    expect(clans.length, greaterThan(8));
-    var alone = 0;
-    for (final clan in clans) {
-      SharedPreferences.setMockInitialValues({});
-      final notifier = await _open();
-      await notifier.loadSession(_swornTo(clan));
-      final c = notifier.offerContextFor(_tables);
-      for (var seed = 1; seed <= 12; seed++) {
-        final offer = drawOffer(_level, c, Random(seed));
-        if (offer == null || !offer.solo) continue;
-        alone++;
-        expect(offer.suitors, hasLength(1), reason: '$clan seed $seed');
-        final gift = offer.suitors.single;
-        expect(gift.risky, isFalse, reason: '$clan seed $seed');
-        final after = declinedOffer(offer, c, Random(seed));
-        expect(after, isNotNull, reason: '$clan seed $seed: nobody else comes');
-        expect(after!.solo, isFalse, reason: '$clan seed $seed');
-        expect(after.suitors, hasLength(3), reason: '$clan seed $seed');
-        expect(
-            after.suitors.where((s) =>
-                s.factionId == gift.factionId &&
-                s.gift.kind == gift.gift.kind &&
-                s.gift.id == gift.gift.id),
+  test(
+    'over every clan: alone, risk-free; Not now leaves three other cards',
+    () async {
+      final clans = [
+        for (final k in _data('factions').keys)
+          if (!k.startsWith('_')) k,
+      ];
+      expect(clans.length, greaterThan(8));
+      var alone = 0;
+      for (final clan in clans) {
+        SharedPreferences.setMockInitialValues({});
+        final notifier = await _open();
+        await notifier.loadSession(_swornTo(clan));
+        final c = notifier.offerContextFor(_tables);
+        for (var seed = 1; seed <= 12; seed++) {
+          final offer = drawOffer(_level, c, Random(seed));
+          if (offer == null || !offer.solo) continue;
+          alone++;
+          expect(offer.suitors, hasLength(1), reason: '$clan seed $seed');
+          final gift = offer.suitors.single;
+          expect(gift.risky, isFalse, reason: '$clan seed $seed');
+          final after = declinedOffer(offer, c, Random(seed));
+          expect(
+            after,
+            isNotNull,
+            reason: '$clan seed $seed: nobody else comes',
+          );
+          expect(after!.solo, isFalse, reason: '$clan seed $seed');
+          expect(after.suitors, hasLength(3), reason: '$clan seed $seed');
+          expect(
+            after.suitors.where(
+              (s) =>
+                  s.factionId == gift.factionId &&
+                  s.gift.kind == gift.gift.kind &&
+                  s.gift.id == gift.gift.id,
+            ),
             isEmpty,
-            reason: '$clan seed $seed: the declined gift is dealt again');
-        expect({for (final s in after.suitors) s.factionId}, hasLength(3),
-            reason: '$clan seed $seed: a clan twice');
+            reason: '$clan seed $seed: the declined gift is dealt again',
+          );
+          expect(
+            {for (final s in after.suitors) s.factionId},
+            hasLength(3),
+            reason: '$clan seed $seed: a clan twice',
+          );
+        }
       }
-    }
-    expect(alone, greaterThan(clans.length),
-        reason: 'the gift came alone for too few of the clans');
-  });
+      expect(
+        alone,
+        greaterThan(clans.length),
+        reason: 'the gift came alone for too few of the clans',
+      );
+    },
+  );
 
   test('the solo offer, Not now and a taken card survive restarts', () async {
     SharedPreferences.setMockInitialValues({});
@@ -108,8 +127,11 @@ void main() {
     // A draw that holds the gift alone.
     ClanOffer? solo;
     for (var seed = 1; seed <= 60 && solo == null; seed++) {
-      final o =
-          drawOffer(_level, notifier.offerContextFor(_tables), Random(seed));
+      final o = drawOffer(
+        _level,
+        notifier.offerContextFor(_tables),
+        Random(seed),
+      );
       if (o != null && o.solo) solo = o;
     }
     expect(solo, isNotNull);

@@ -55,17 +55,19 @@ void main() {
       expect(pickUpdateAsset(assets, '.apk')?['id'], 1);
       expect(pickUpdateAsset(assets, '.ipa')?['id'], 2);
       expect(
-          pickUpdateAsset(const [
-            {'name': 'App.IPA', 'id': 3}
-          ], '.ipa'),
-          isNotNull,
-          reason: 'whatever the case of the name');
+        pickUpdateAsset(const [
+          {'name': 'App.IPA', 'id': 3},
+        ], '.ipa'),
+        isNotNull,
+        reason: 'whatever the case of the name',
+      );
       expect(
-          pickUpdateAsset(const [
-            {'name': 'app-release.apk'}
-          ], '.ipa'),
-          isNull,
-          reason: 'a release from before iPhone builds');
+        pickUpdateAsset(const [
+          {'name': 'app-release.apk'},
+        ], '.ipa'),
+        isNull,
+        reason: 'a release from before iPhone builds',
+      );
     });
 
     test('by platform', () {

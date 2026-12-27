@@ -35,20 +35,34 @@ void main() {
 
   TowerRun loot() {
     final start = towerStart(
-        seed: 5, raceId: 'human', professionId: 'warrior', data: data);
-    return towerAfterFight(start.copyWith(floor: 4), data,
-        won: true, healthLeft: start.health);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: data,
+    );
+    return towerAfterFight(
+      start.copyWith(floor: 4),
+      data,
+      won: true,
+      healthLeft: start.health,
+    );
   }
 
   TowerRun levelUp(String calling) =>
-      towerStart(seed: 5, raceId: 'human', professionId: calling, data: data)
-          .copyWith(
-              floor: 12,
-              status: TowerStatus.choosing,
-              table: TowerTableKind.levelUp);
+      towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+      ).copyWith(
+        floor: 12,
+        status: TowerStatus.choosing,
+        table: TowerTableKind.levelUp,
+      );
 
-  testWidgets('the pouch step fits the small phones, shown and opened',
-      (tester) async {
+  testWidgets('the pouch step fits the small phones, shown and opened', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final overflows = captureOverflows();
@@ -63,7 +77,8 @@ void main() {
         (Size(360, 740), AppLanguage.en, 1.3),
         (Size(320, 568), AppLanguage.en, 1.0),
       ]) {
-        final id = '$name ${size.width.toInt()}x${size.height.toInt()} '
+        final id =
+            '$name ${size.width.toInt()}x${size.height.toInt()} '
             '${lang.name} x$scale';
         final run = make();
         expect(run.atPouchStep, isTrue, reason: id);
@@ -78,41 +93,56 @@ void main() {
         final container = ProviderContainer();
         addTearDown(container.dispose);
         await container.read(appLanguageProvider.notifier).setLanguage(lang);
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp(
-              theme: buildAppTheme(container
-                  .read(appPaletteProvider)
-                  .schemeFor(Brightness.light)),
-              home: const TowerFloorScreen()),
-        ));
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              theme: buildAppTheme(
+                container.read(appPaletteProvider).schemeFor(Brightness.light),
+              ),
+              home: const TowerFloorScreen(),
+            ),
+          ),
+        );
         Future<void> settle() => settleRounds(tester, rounds: 30, realMs: 20);
         await settle();
-        expect(find.byKey(const Key('tower_pouch_step')), findsOneWidget,
-            reason: id);
+        expect(
+          find.byKey(const Key('tower_pouch_step')),
+          findsOneWidget,
+          reason: id,
+        );
         // Every pouch whole on the screen, side to side.
         for (var i = 0; i < 4; i++) {
           final f = find.byKey(Key('tower_pouch_$i'));
           if (f.evaluate().isEmpty) break;
           final r = tester.getRect(f);
           expect(r.left, greaterThanOrEqualTo(-0.5), reason: '$id pouch $i');
-          expect(r.right, lessThanOrEqualTo(size.width + 0.5),
-              reason: '$id pouch $i');
+          expect(
+            r.right,
+            lessThanOrEqualTo(size.width + 0.5),
+            reason: '$id pouch $i',
+          );
           seen++;
         }
         await tester.tap(find.byKey(const Key('tower_pouch_0')));
         await settle();
         await openClan(tester);
         await settle();
-        expect(find.byKey(const Key('tower_pouch_opened')), findsOneWidget,
-            reason: id);
+        expect(
+          find.byKey(const Key('tower_pouch_opened')),
+          findsOneWidget,
+          reason: id,
+        );
         for (var i = 0; i < 4; i++) {
           final f = find.byKey(Key('tower_card_$i'));
           if (f.evaluate().isEmpty) break;
           final r = tester.getRect(f);
           expect(r.left, greaterThanOrEqualTo(-0.5), reason: '$id card $i');
-          expect(r.right, lessThanOrEqualTo(size.width + 0.5),
-              reason: '$id card $i');
+          expect(
+            r.right,
+            lessThanOrEqualTo(size.width + 0.5),
+            reason: '$id card $i',
+          );
         }
         expect(tester.takeException(), isNull, reason: id);
         await tester.pumpWidget(const SizedBox());

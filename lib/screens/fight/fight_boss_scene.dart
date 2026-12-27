@@ -59,7 +59,8 @@ FightSpriteSet? bossEastSprite(String enemyId) => _bossEastIds.contains(enemyId)
         id: 'boss_east_$enemyId',
         idleAsset: 'assets/visuals/boss_east/$enemyId.png',
         frameWidth: 48,
-        frameHeight: 48)
+        frameHeight: 48,
+      )
     : null;
 
 /// The heroes with a north frame (`assets/visuals/hero_north/<name>.png`), by
@@ -104,13 +105,13 @@ String? heroDollNorthAsset(String race, String calling) {
 /// sleeve or an ear.
 double heroHalfWidthPx(String race, String calling) =>
     heroDollNorthAsset(race, calling) == null
-        ? 12
-        : switch (race) {
-            'dwarf' => 22,
-            'voidkin' => 21,
-            'orc' => 15,
-            _ => 16,
-          };
+    ? 12
+    : switch (race) {
+        'dwarf' => 22,
+        'voidkin' => 21,
+        'orc' => 15,
+        _ => 16,
+      };
 
 class BossFrame {
   BossFrame(this.image, this.box, {this.dark = false});
@@ -162,20 +163,20 @@ class BossSceneFigure extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: FutureBuilder<BossFrame>(
-          future: bossFrameOf(asset),
-          builder: (context, snap) {
-            final f = snap.data;
-            if (f == null) return SizedBox(height: height);
-            final w = height * f.box.width / f.box.height;
-            return SizedBox(
-              width: w,
-              height: height,
-              child: CustomPaint(painter: _FigurePainter(f)),
-            );
-          },
-        ),
-      );
+    child: FutureBuilder<BossFrame>(
+      future: bossFrameOf(asset),
+      builder: (context, snap) {
+        final f = snap.data;
+        if (f == null) return SizedBox(height: height);
+        final w = height * f.box.width / f.box.height;
+        return SizedBox(
+          width: w,
+          height: height,
+          child: CustomPaint(painter: _FigurePainter(f)),
+        );
+      },
+    ),
+  );
 }
 
 class _FigurePainter extends CustomPainter {
@@ -186,12 +187,13 @@ class _FigurePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawImageRect(
-        frame.image,
-        frame.box,
-        Offset.zero & size,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false);
+      frame.image,
+      frame.box,
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false,
+    );
   }
 
   @override

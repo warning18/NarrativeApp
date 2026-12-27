@@ -30,8 +30,9 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
 
   // One test for every case (a second one in a file leaks the first's state).
-  testWidgets('the spare die is named in the log as the fight opens',
-      (tester) async {
+  testWidgets('the spare die is named in the log as the fight opens', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     for (final (lang, width, height) in <(String, double, double)>[
@@ -60,52 +61,66 @@ void main() {
       });
       usePhone(tester, Size(width, height));
       final key = GlobalKey();
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-          child: RepaintBoundary(key: key, child: const MyApp())));
+          child: RepaintBoundary(key: key, child: const MyApp()),
+        ),
+      );
       await loadApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': ['guard_die'],
-            'equippedDiceId': 'guard_die',
-            'maxHealth': 400,
-            'currentHealth': 400,
-          })));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': ['guard_die'],
+                'equippedDiceId': 'guard_die',
+                'maxHealth': 400,
+                'currentHealth': 400,
+              }),
+            ),
+      );
       final thug = {
         ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
         'maxHealth': 900,
       };
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
-          .push(MaterialPageRoute<bool>(
+          .push(
+            MaterialPageRoute<bool>(
               builder: (_) => FightScreen(
-                    enemyId: 'slum_thug',
-                    enemy: thug,
-                    modifiers: const EncounterModifiers(
-                      forcedCondition: BattlefieldCondition.highGround,
-                      forcedGoal: FightGoal.slay,
-                      openingDieFaces: [
-                        {
-                          'faceName': 'Strike',
-                          'type': 'Attack',
-                          'value': 9,
-                          'element': 'None',
-                          'linkedSkillID': '',
-                        },
-                      ],
-                    ),
-                  )));
+                enemyId: 'slum_thug',
+                enemy: thug,
+                modifiers: const EncounterModifiers(
+                  forcedCondition: BattlefieldCondition.highGround,
+                  forcedGoal: FightGoal.slay,
+                  openingDieFaces: [
+                    {
+                      'faceName': 'Strike',
+                      'type': 'Attack',
+                      'value': 9,
+                      'element': 'None',
+                      'linkedSkillID': '',
+                    },
+                  ],
+                ),
+              ),
+            ),
+          );
       await loadApp(tester);
-      await tester
-          .tap(find.text(lang == 'en' ? 'Enter Battle' : 'Entrer au combat'));
+      await tester.tap(
+        find.text(lang == 'en' ? 'Enter Battle' : 'Entrer au combat'),
+      );
       await settle(tester);
       await pumpUntil(
-          tester, () => shows(lang == 'en' ? 'Roll Dice' : 'Lancer les dés'));
+        tester,
+        () => shows(lang == 'en' ? 'Roll Dice' : 'Lancer les dés'),
+      );
       expect(shows('Spare die: Attack'), isTrue, reason: 'the log names it');
       expect(tester.takeException(), isNull, reason: lang);
       if (shots != null) {

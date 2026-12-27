@@ -14,12 +14,16 @@ final DbSchema zonesSchema = DbSchema(
     FieldSchema(key: 'zoneID', label: 'Zone ID', type: FieldType.text),
     FieldSchema(key: 'zoneName', label: 'Zone Name', type: FieldType.text),
     FieldSchema(
-        key: 'zoneName_fr', label: 'Zone Name (FR)', type: FieldType.text),
+      key: 'zoneName_fr',
+      label: 'Zone Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'chapter',
+      label: 'Chapter',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
       key: 'expeditionCount',
       label: 'Expeditions In This Zone',
@@ -33,11 +37,15 @@ final DbSchema zonesSchema = DbSchema(
       enumOptions: _mapThemeOptions,
     ),
     FieldSchema(
-        key: 'flavorText', label: 'Flavor Text', type: FieldType.multilineText),
+      key: 'flavorText',
+      label: 'Flavor Text',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'flavorText_fr',
-        label: 'Flavor Text (FR)',
-        type: FieldType.multilineText),
+      key: 'flavorText_fr',
+      label: 'Flavor Text (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'rewardGold',
       label: 'Reward Gold (on zone completion)',
@@ -69,8 +77,7 @@ final DbSchema zonesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'rewardFlag',
-      label:
-          'Reward Flag (empty = none) — for narrative beats short of a full item/ally, e.g. a story flag',
+      label: 'Reward Flag (empty = none) — for narrative beats short of a full item/ally, e.g. a story flag',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -107,8 +114,7 @@ final DbSchema zonesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'requiredFlags',
-      label:
-          'Required Flags (all must be set to begin; another zone\'s rewardFlag gates on that zone)',
+      label: 'Required Flags (all must be set to begin; another zone\'s rewardFlag gates on that zone)',
       type: FieldType.stringList,
     ),
     FieldSchema(
@@ -119,21 +125,18 @@ final DbSchema zonesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'isMainZone',
-      label:
-          'Main Zone (the chapter\'s main quest runs it; never offered as an expedition)',
+      label: 'Main Zone (the chapter\'s main quest runs it; never offered as an expedition)',
       type: FieldType.boolean,
       defaultValue: false,
     ),
     FieldSchema(
       key: 'discoversPlaceIds',
-      label:
-          'Discovers Places (story node ids: the first at the midpoint, the rest on clearing the zone)',
+      label: 'Discovers Places (story node ids: the first at the midpoint, the rest on clearing the zone)',
       type: FieldType.stringList,
     ),
     FieldSchema(
       key: 'kind',
-      label:
-          'Kind (clear: random events; escort: wagons whose load pays; delivery: a parcel with a deadline)',
+      label: 'Kind (clear: random events; escort: wagons whose load pays; delivery: a parcel with a deadline)',
       type: FieldType.enumeration,
       enumOptions: const ['clear', 'escort', 'delivery'],
     ),
@@ -157,7 +160,8 @@ final DbSchema zonesSchema = DbSchema(
       label: 'Location (geography)',
       type: FieldType.reference,
       referenceSchemaId: 'geography',
-      help: 'Where the expedition takes place: a place of geography.json '
+      help:
+          'Where the expedition takes place: a place of geography.json '
           '(v1.197).',
     ),
     _visualAssetFieldSchema('zones'),
@@ -175,20 +179,26 @@ final DbSchema portsSchema = DbSchema(
     FieldSchema(key: 'portID', label: 'Port ID', type: FieldType.text),
     FieldSchema(key: 'portName', label: 'Port Name', type: FieldType.text),
     FieldSchema(
-        key: 'portName_fr', label: 'Port Name (FR)', type: FieldType.text),
+      key: 'portName_fr',
+      label: 'Port Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter (the port appears on the boat\'s chart from here on)',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'chapter',
+      label: 'Chapter (the port appears on the boat\'s chart from here on)',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'zoneIds',
       label: 'Zones reachable from this port',
@@ -248,7 +258,8 @@ final DbSchema factionsSchema = DbSchema(
       label: 'Kind',
       type: FieldType.enumeration,
       enumOptions: [for (final k in PatronKind.values) k.name],
-      help: 'clan: the Dominion and the five clans, with sub-clans and a '
+      help:
+          'clan: the Dominion and the five clans, with sub-clans and a '
           'place in the relations table. tribe: met on the way, offers half '
           'as often. otherworld: the Choir and the Pit, who shut each other '
           'out for the life. lost: a dead clan (the Open Hand), with no '
@@ -264,16 +275,23 @@ final DbSchema factionsSchema = DbSchema(
       help: 'One word, for an offer\'s standing preview: Compact, Mire.',
     ),
     FieldSchema(
-        key: 'short_fr', label: 'Short name (FR)', type: FieldType.text),
+      key: 'short_fr',
+      label: 'Short name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(key: 'motto', label: 'Motto', type: FieldType.text),
     FieldSchema(key: 'motto_fr', label: 'Motto (FR)', type: FieldType.text),
     FieldSchema(
-        key: 'stands_for',
-        label: 'Stands for',
-        type: FieldType.text,
-        help: 'What the clan wants of the character, in a few words.'),
+      key: 'stands_for',
+      label: 'Stands for',
+      type: FieldType.text,
+      help: 'What the clan wants of the character, in a few words.',
+    ),
     FieldSchema(
-        key: 'stands_for_fr', label: 'Stands for (FR)', type: FieldType.text),
+      key: 'stands_for_fr',
+      label: 'Stands for (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'ruling',
       label: 'How it is ruled',
@@ -281,16 +299,20 @@ final DbSchema factionsSchema = DbSchema(
       help: 'Shown on the clan card, as written (records.dart rulingFor).',
     ),
     FieldSchema(
-        key: 'ruling_fr',
-        label: 'How it is ruled (FR)',
-        type: FieldType.multilineText),
+      key: 'ruling_fr',
+      label: 'How it is ruled (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'intro',
       label: 'Intro (the first time they come)',
       type: FieldType.multilineText,
     ),
     FieldSchema(
-        key: 'intro_fr', label: 'Intro (FR)', type: FieldType.multilineText),
+      key: 'intro_fr',
+      label: 'Intro (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'greetings',
       label: 'Greetings',
@@ -335,7 +357,8 @@ final DbSchema factionsSchema = DbSchema(
       label: 'Starting power (0 to 100)',
       type: FieldType.integer,
       defaultValue: 0,
-      help: 'How strong the clan is when the story opens (clan_power.dart): '
+      help:
+          'How strong the clan is when the story opens (clan_power.dart): '
           'Minor under 25, Rising, Dominant from 50, Ascendant from 75.',
     ),
     FieldSchema(
@@ -343,7 +366,8 @@ final DbSchema factionsSchema = DbSchema(
       label: 'Seat',
       type: FieldType.reference,
       referenceSchemaId: 'geography',
-      help: 'The place the clan gives up last; its first claim back when it '
+      help:
+          'The place the clan gives up last; its first claim back when it '
           'has fallen.',
     ),
     FieldSchema(
@@ -370,7 +394,8 @@ final DbSchema factionsSchema = DbSchema(
         'luck',
         'charisma',
       ],
-      help: 'The ability a risky gift\'s curse lowers (risky_gifts.dart); '
+      help:
+          'The ability a risky gift\'s curse lowers (risky_gifts.dart); '
           'unset: the clan never offers a risky gift.',
     ),
     FieldSchema(
@@ -438,7 +463,8 @@ final DbSchema factionsSchema = DbSchema(
       label: 'French gender and number',
       type: FieldType.enumeration,
       enumOptions: ['m', 'f', 'mp', 'fp'],
-      help: 'For the French words that agree with the name ("est tombée", '
+      help:
+          'For the French words that agree with the name ("est tombée", '
           '"tiennent").',
     ),
     FieldSchema(
@@ -470,21 +496,24 @@ final DbSchema factionsSchema = DbSchema(
       key: 'objects',
       label: 'Objects [{itemId, minTier}]',
       type: FieldType.json,
-      help: 'Items they may give, each from a standing tier (hunted, '
+      help:
+          'Items they may give, each from a standing tier (hunted, '
           'hostile, wary, unknown, known, trusted, sworn).',
     ),
     FieldSchema(
       key: 'sworn',
       label: 'Sworn boon {name, name_fr, effects}',
       type: FieldType.json,
-      help: 'Given once to the one faction the character is sworn to. '
+      help:
+          'Given once to the one faction the character is sworn to. '
           'Effects are written as signs\' effects.',
     ),
     FieldSchema(
       key: 'host',
       label: 'Host contingent {effects, line, line_fr}',
       type: FieldType.json,
-      help: 'What they bring to the last battles when they come with the '
+      help:
+          'What they bring to the last battles when they come with the '
           'Host (as its banner or an ally, see throne.dart). Effects are '
           'written as signs\' effects.',
     ),
@@ -492,7 +521,8 @@ final DbSchema factionsSchema = DbSchema(
       key: 'unlockFlag',
       label: 'Unlock flag',
       type: FieldType.text,
-      help: 'A story flag that must be set before they offer; empty for '
+      help:
+          'A story flag that must be set before they offer; empty for '
           'always.',
     ),
     FieldSchema(
@@ -529,11 +559,15 @@ final DbSchema subclansSchema = DbSchema(
     FieldSchema(key: 'name', label: 'Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(
-        key: 'line', label: 'Who they are', type: FieldType.multilineText),
+      key: 'line',
+      label: 'Who they are',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'line_fr',
-        label: 'Who they are (FR)',
-        type: FieldType.multilineText),
+      key: 'line_fr',
+      label: 'Who they are (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'color',
       label: 'Color',
@@ -564,7 +598,8 @@ final DbSchema relationsSchema = DbSchema(
       key: 'steps',
       label: 'Steps [{step, name, name_fr, color}]',
       type: FieldType.json,
-      help: 'The seven steps, 1 Blood feud to 7 Allies. 6 and 7 make '
+      help:
+          'The seven steps, 1 Blood feud to 7 Allies. 6 and 7 make '
           'allies, 1 to 3 rivals.',
     ),
     FieldSchema(
@@ -600,7 +635,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Level',
       type: FieldType.enumeration,
       enumOptions: [for (final level in GeoLevel.values) level.name],
-      help: 'continent, country, zone, location or district: the parent is '
+      help:
+          'continent, country, zone, location or district: the parent is '
           'always one level up.',
     ),
     FieldSchema(
@@ -614,7 +650,10 @@ final DbSchema geographySchema = DbSchema(
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(key: 'blurb', label: 'Blurb', type: FieldType.multilineText),
     FieldSchema(
-        key: 'blurb_fr', label: 'Blurb (FR)', type: FieldType.multilineText),
+      key: 'blurb_fr',
+      label: 'Blurb (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'biome',
       label: 'Biome (zones only)',
@@ -651,7 +690,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Fight stage (v1.241)',
       type: FieldType.enumeration,
       enumOptions: ['', for (final stage in FightStage.values) stage.name],
-      help: 'How a fight here looks and which ground anomalies it can meet. '
+      help:
+          'How a fight here looks and which ground anomalies it can meet. '
           'Empty: the stage of the land (its zone\'s biome); a place inside '
           'a building (a prison, a crypt, a cathedral) is a hall. The '
           'nearest one up the chain applies.',
@@ -661,7 +701,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Danger (v1.242)',
       type: FieldType.enumeration,
       enumOptions: ['', for (var i = 0; i <= geoMaxDanger; i++) '$i'],
-      help: '0 safe, 1 ordinary, up to $geoMaxDanger deadly. The roads to a '
+      help:
+          '0 safe, 1 ordinary, up to $geoMaxDanger deadly. The roads to a '
           'dangerous place hold events more often, and a fight there meets '
           'a ground anomaly more often. Empty: the place above it says, and '
           'with none, 1.',
@@ -671,7 +712,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Light (v1.242)',
       type: FieldType.enumeration,
       enumOptions: ['', ...geoLights],
-      help: 'The light a fight here is fought in: night and dark make the '
+      help:
+          'The light a fight here is fought in: night and dark make the '
           'Dark battlefield likelier and dim the backdrop. Empty: the place '
           'above it says, and with none, the day\'s.',
     ),
@@ -680,7 +722,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Controller (v1.242)',
       type: FieldType.reference,
       referenceSchemaId: 'factions',
-      help: 'The faction that holds this place. Its shops here price by '
+      help:
+          'The faction that holds this place. Its shops here price by '
           'the standing with it. Empty: the place above it says, and with '
           'none, the country\'s ruler.',
     ),
@@ -689,7 +732,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Tags (v1.242)',
       type: FieldType.multiEnum,
       enumOptions: geoPlaceTags,
-      help: 'What kind of place it is. A holy place favours a spring or '
+      help:
+          'What kind of place it is. A holy place favours a spring or '
           'the light, a haunted one an eclipse, a ruin falling stone. A '
           'place has its own tags and those of the places above it.',
     ),
@@ -698,7 +742,8 @@ final DbSchema geographySchema = DbSchema(
       label: 'Watches to walk here (v1.242)',
       type: FieldType.integer,
       defaultValue: 0,
-      help: 'Watches a walk to this place takes (four make a day, each '
+      help:
+          'Watches a walk to this place takes (four make a day, each '
           'costs the road\'s ration). 0: the place above it says, and with '
           'none, 2.',
     ),
@@ -706,7 +751,8 @@ final DbSchema geographySchema = DbSchema(
       key: 'landmark',
       label: 'Landmark',
       type: FieldType.text,
-      help: 'The world map\'s landmark id that lies here (world_map.dart), '
+      help:
+          'The world map\'s landmark id that lies here (world_map.dart), '
           'or empty. A district with several uses Landmarks instead.',
     ),
     FieldSchema(
@@ -719,7 +765,8 @@ final DbSchema geographySchema = DbSchema(
       key: 'doorstep',
       label: 'Doorstep scenes (buildings only, v1.542)',
       type: FieldType.stringList,
-      help: 'Story scene ids, one per line, whose location is this building '
+      help:
+          'Story scene ids, one per line, whose location is this building '
           'but which play outside it, in the street at its door. The '
           'Journey opens them on the district\'s streets at the building, '
           'not in its room.',
@@ -742,7 +789,10 @@ final DbSchema biomesSchema = DbSchema(
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(key: 'blurb', label: 'Blurb', type: FieldType.multilineText),
     FieldSchema(
-        key: 'blurb_fr', label: 'Blurb (FR)', type: FieldType.multilineText),
+      key: 'blurb_fr',
+      label: 'Blurb (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'fauna',
       label: 'Fauna [{name, name_fr, note, note_fr}]',
@@ -763,10 +813,12 @@ final DbSchema biomesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'hazards',
-      label: 'Hazards [{id, name, name_fr, text, text_fr, push, push_fr, '
+      label:
+          'Hazards [{id, name, name_fr, text, text_fr, push, push_fr, '
           'wait, wait_fr}]',
       type: FieldType.json,
-      help: 'Two. A road through the land may hold one: text is its scene '
+      help:
+          'Two. A road through the land may hold one: text is its scene '
           '(first person), push and wait the two choices.',
     ),
     FieldSchema(
@@ -798,22 +850,26 @@ final DbSchema landRoutesSchema = DbSchema(
     FieldSchema(key: 'name', label: 'Name', type: FieldType.text),
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(
-        key: 'from',
-        label: 'From (a world_roads.dart place id)',
-        type: FieldType.text),
+      key: 'from',
+      label: 'From (a world_roads.dart place id)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'to',
-        label: 'To (a world_roads.dart place id)',
-        type: FieldType.text),
+      key: 'to',
+      label: 'To (a world_roads.dart place id)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'roads',
-        label: 'Roads (world_roads.dart ids, in order)',
-        type: FieldType.stringList),
+      key: 'roads',
+      label: 'Roads (world_roads.dart ids, in order)',
+      type: FieldType.stringList,
+    ),
     FieldSchema(
-        key: 'days',
-        label: 'Days (an event a day)',
-        type: FieldType.integer,
-        defaultValue: 3),
+      key: 'days',
+      label: 'Days (an event a day)',
+      type: FieldType.integer,
+      defaultValue: 3,
+    ),
     FieldSchema(key: 'biome', label: 'Biome', type: FieldType.text),
     FieldSchema(
       key: 'terrain',
@@ -822,20 +878,22 @@ final DbSchema landRoutesSchema = DbSchema(
       enumOptions: landTerrains,
     ),
     FieldSchema(
-        key: 'chapter',
-        label: 'Chapter (its checks are one harder a chapter after the first)',
-        type: FieldType.integer,
-        defaultValue: 1),
+      key: 'chapter',
+      label: 'Chapter (its checks are one harder a chapter after the first)',
+      type: FieldType.integer,
+      defaultValue: 1,
+    ),
     FieldSchema(
       key: 'events',
       label: 'Events {land event id: draw weight}',
       type: FieldType.json,
     ),
     FieldSchema(
-        key: 'rulerOneIn',
-        label: 'Ruler one day in (the road\'s ruler\'s events; 0: never)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'rulerOneIn',
+      label: 'Ruler one day in (the road\'s ruler\'s events; 0: never)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
   ],
 );
 
@@ -854,7 +912,10 @@ final DbSchema landEventsSchema = DbSchema(
     FieldSchema(key: 'name_fr', label: 'Name (FR)', type: FieldType.text),
     FieldSchema(key: 'text', label: 'Text', type: FieldType.multilineText),
     FieldSchema(
-        key: 'text_fr', label: 'Text (FR)', type: FieldType.multilineText),
+      key: 'text_fr',
+      label: 'Text (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
       key: 'choices',
       label:
@@ -863,9 +924,10 @@ final DbSchema landEventsSchema = DbSchema(
       help: 'An outcome is {healthPct, gold, days, note, note_fr}.',
     ),
     FieldSchema(
-        key: 'ruler',
-        label: 'Ruler (a factions.json id; empty: a biome event)',
-        type: FieldType.text),
+      key: 'ruler',
+      label: 'Ruler (a factions.json id; empty: a biome event)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'band',
       label: 'Band (standing with the ruler)',

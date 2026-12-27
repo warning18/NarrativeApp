@@ -27,21 +27,26 @@ class _DiceWeaveCardState extends ConsumerState<DiceWeaveCard> {
     final theme = Theme.of(context);
     final lang = ref.watch(appLanguageProvider);
     final session = ref.watch(playerSessionProvider);
-    final dice = ref.watch(localizedDbProvider(diceSchema)).value ??
+    final dice =
+        ref.watch(localizedDbProvider(diceSchema)).value ??
         const <String, dynamic>{};
     final weavable = weavableDice(session.ownedDiceIds, dice);
     _picked.removeWhere((id) => !weavable.contains(id));
     final owned = session.ownedDiceIds.contains(tallyDieId);
-    final ready = _picked.length == 2 &&
-        canWeaveDice(_picked[0], _picked[1],
-            owned: session.ownedDiceIds,
-            builtHouseIds: session.builtHouseIds,
-            dice: dice);
+    final ready =
+        _picked.length == 2 &&
+        canWeaveDice(
+          _picked[0],
+          _picked[1],
+          owned: session.ownedDiceIds,
+          builtHouseIds: session.builtHouseIds,
+          dice: dice,
+        );
     final note = owned
         ? tr(ref, 'weave_owned')
         : weavable.length < 2
-            ? tr(ref, 'weave_need_two')
-            : tr(ref, 'weave_intro');
+        ? tr(ref, 'weave_need_two')
+        : tr(ref, 'weave_intro');
     return Card(
       key: const Key('dice_weave_card'),
       child: Padding(

@@ -58,7 +58,8 @@ enum TowerCloseKind { oneMoreHit, boss, had }
 String? towerCloseLine(WidgetRef ref, TowerRun run) {
   final close = towerCloseOf(run);
   if (close == null) return null;
-  final enemies = ref.watch(localizedDbProvider(enemiesSchema)).value ??
+  final enemies =
+      ref.watch(localizedDbProvider(enemiesSchema)).value ??
       const <String, dynamic>{};
   final name = towerEnemyName(enemies[close.foeId], close.foeId);
   final key = switch (close.kind) {
@@ -66,7 +67,8 @@ String? towerCloseLine(WidgetRef ref, TowerRun run) {
     TowerCloseKind.boss => 'tower_close_boss',
     TowerCloseKind.had => 'tower_close_had',
   };
-  return tr(ref, towerKeyFor(key, descent: run.isDescent))
-      .replaceAll('{enemy}', name)
-      .replaceAll('{n}', '${close.left}');
+  return tr(
+    ref,
+    towerKeyFor(key, descent: run.isDescent),
+  ).replaceAll('{enemy}', name).replaceAll('{n}', '${close.left}');
 }

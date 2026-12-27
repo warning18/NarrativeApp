@@ -86,15 +86,16 @@ Map<String, TowerRun> _climbs() {
 
       for (var seed = 1; seed <= 40; seed++) {
         playTowerRun(
-            seed: seed,
-            data: data152,
-            professionId: calling,
-            progress: towerAllUnlocked,
-            descent: descent,
-            pouchChoice: sweepPouchChoice,
-            onTable: (run, i) =>
-                look(towerBotGear(towerPick(run, data152, i), data152)),
-            onFight: (run, _) => look(run));
+          seed: seed,
+          data: data152,
+          professionId: calling,
+          progress: towerAllUnlocked,
+          descent: descent,
+          pouchChoice: sweepPouchChoice,
+          onTable: (run, i) =>
+              look(towerBotGear(towerPick(run, data152, i), data152)),
+          onFight: (run, _) => look(run),
+        );
       }
     }
   }
@@ -106,8 +107,11 @@ class _Diary {
   final lines = <String>[];
   final unseen = <String>[];
   final errors = <String>[];
-  Map<String, Object> toJson() =>
-      {'lines': lines, 'unseen': unseen, 'errors': errors};
+  Map<String, Object> toJson() => {
+    'lines': lines,
+    'unseen': unseen,
+    'errors': errors,
+  };
 }
 
 /// Something that happened, and the words that would tell it.
@@ -121,18 +125,26 @@ class _Happened {
 }
 
 Future<_Diary> _play(
-    WidgetTester tester, String name, TowerRun saved, AppLanguage lang) async {
+  WidgetTester tester,
+  String name,
+  TowerRun saved,
+  AppLanguage lang,
+) async {
   final diary = _Diary();
   final size = (_env['QA_PAGE_SIZE'] ?? '412x860').split('x');
   final shots = _env['QA_PAGE_SHOTS'];
-  final run =
-      saved.copyWith(health: towerHeroOf(saved, data152).maxHealth, potions: 2);
+  final run = saved.copyWith(
+    health: towerHeroOf(saved, data152).maxHealth,
+    potions: 2,
+  );
   final onError = FlutterError.onError;
   final rig = Rig152(tester, shots ?? Directory.systemTemp.path, lang)
     ..screen = name;
   rig.listen();
-  await rig.boot(runPrefs152(run),
-      size: Size(double.parse(size[0]), double.parse(size[1])));
+  await rig.boot(
+    runPrefs152(run),
+    size: Size(double.parse(size[0]), double.parse(size[1])),
+  );
   if (_env['QA_PAGE_TEXT'] case final scale?) {
     tester.platformDispatcher.textScaleFactorTestValue = double.parse(scale);
   }
@@ -157,8 +169,9 @@ Future<_Diary> _play(
     final all = target.isFoe
         ? [for (final f in now()['foes']!.split(', ')) f.split(' ').last]
         : [now()['hero']!];
-    final [left, max] =
-        all[target.isFoe ? target.index : 0].split('/').toList();
+    final [left, max] = all[target.isFoe ? target.index : 0]
+        .split('/')
+        .toList();
     return RegExp('(^|\\D)$left(\\D[^/]*)?/ ?$max(\\D|\$)');
   }
 
@@ -174,29 +187,39 @@ Future<_Diary> _play(
   final events = rig.container.read(fightEventsProvider);
   final subs = [
     events.rolled.listen((e) => note('foes elite ${e.elite} ${e.affixes}')),
-    events.hits.listen((e) => note(
+    events.hits.listen(
+      (e) => note(
         'r${e.round} ${e.source ?? '-'} ${e.kind.name} ${e.target} '
         '-${e.amount}${e.crit ? ' crit' : ''}${e.dodged ? ' dodged' : ''} '
         '${e.skillId ?? '-'} ${e.element} x${e.blows}',
-        hurt: e.amount > 0 ? e.target : null)),
-    events.ticks.listen((e) => note(
+        hurt: e.amount > 0 ? e.target : null,
+      ),
+    ),
+    events.ticks.listen(
+      (e) => note(
         'r${e.round} tick ${e.statusId} ${e.target} -${e.amount}',
-        hurt: e.amount > 0 ? e.target : null)),
-    events.statuses.listen((e) =>
-        note('r${e.round} ${e.kind.name} ${e.target} ${e.power}x${e.turns}',
-            words: switch (e.kind) {
-              FightStatusKind.burned => [label('status_burn_label')],
-              FightStatusKind.chilled => [
-                  label('status_chill_label'),
-                  label('frost_label')
-                ],
-              FightStatusKind.frozen => [label('status_frozen_label')],
-              FightStatusKind.charged => [label('status_shock_label')],
-              FightStatusKind.shocked => [label('status_shocked_label')],
-              _ => const [],
-            })),
-    events.douses
-        .listen((e) => note('r${e.round} doused ${e.target} ${e.cause}')),
+        hurt: e.amount > 0 ? e.target : null,
+      ),
+    ),
+    events.statuses.listen(
+      (e) => note(
+        'r${e.round} ${e.kind.name} ${e.target} ${e.power}x${e.turns}',
+        words: switch (e.kind) {
+          FightStatusKind.burned => [label('status_burn_label')],
+          FightStatusKind.chilled => [
+            label('status_chill_label'),
+            label('frost_label'),
+          ],
+          FightStatusKind.frozen => [label('status_frozen_label')],
+          FightStatusKind.charged => [label('status_shock_label')],
+          FightStatusKind.shocked => [label('status_shocked_label')],
+          _ => const [],
+        },
+      ),
+    ),
+    events.douses.listen(
+      (e) => note('r${e.round} doused ${e.target} ${e.cause}'),
+    ),
     events.ended.listen((e) {
       won = e.won;
       note('end won ${e.won} foes ${e.foeHealth}');
@@ -212,8 +235,10 @@ Future<_Diary> _play(
       now()['foes']!.split(', ')[foe.index].split(' ').last.startsWith('0/');
   void state(String when) {
     final s = now();
-    diary.lines.add('$when round ${s['round']} | dice ${s['dice']} | hero '
-        '${s['hero']} mana ${s['mana']} | ${s['foes']}');
+    diary.lines.add(
+      '$when round ${s['round']} | dice ${s['dice']} | hero '
+      '${s['hero']} mana ${s['mana']} | ${s['foes']}',
+    );
   }
 
   // 50 ms go by; the page is read for what has just happened. An event has
@@ -224,7 +249,8 @@ Future<_Diary> _play(
     await tester.pump(const Duration(milliseconds: 50));
     if (step % 10 == 0) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 2)));
+        () => Future<void>.delayed(const Duration(milliseconds: 2)),
+      );
     }
     step++;
     final waiting = now().isEmpty
@@ -241,7 +267,8 @@ Future<_Diary> _play(
       // A status by its name (a word, a tooltip, a spoken label), a loss by
       // the health its target shows.
       final words = [...h.words, if (h.hurt case final t?) health(t)];
-      h.seen = said.any((s) => words.any((w) => w.hasMatch(s))) ||
+      h.seen =
+          said.any((s) => words.any((w) => w.hasMatch(s))) ||
           // A foe that falls may leave the page: its going is seen.
           (h.hurt != null && h.hurt!.isFoe && fallen(h.hurt!)) ||
           // So is the blow that wins: the fight closes itself, at once with
@@ -265,11 +292,13 @@ Future<_Diary> _play(
     await rig.settle(12);
   }
   if (now().isEmpty) {
-    final with_ = find.byWidgetPredicate((w) => switch (w.key) {
-          ValueKey<String>(:final value) =>
-            value.startsWith('tower_fight') && !value.contains('faces'),
-          _ => false,
-        });
+    final with_ = find.byWidgetPredicate(
+      (w) => switch (w.key) {
+        ValueKey<String>(:final value) =>
+          value.startsWith('tower_fight') && !value.contains('faces'),
+        _ => false,
+      },
+    );
     if (with_.evaluate().isNotEmpty) {
       await tester.ensureVisible(with_.first);
       await tester.pump();
@@ -294,8 +323,9 @@ Future<_Diary> _play(
   }
 
   Future<void> press(String what, Future<bool> Function() act) async {
-    diary.lines
-        .add('press $what: ${await act() ? 'done' : 'nothing to press'}');
+    diary.lines.add(
+      'press $what: ${await act() ? 'done' : 'nothing to press'}',
+    );
     for (var i = 0; i < 12; i++) {
       await tick();
     }
@@ -334,7 +364,9 @@ Future<_Diary> _play(
       ];
       if (standing.length > 1) {
         await press(
-            'aim at foe ${standing[1]}', () => hand().aimAt(standing[1]));
+          'aim at foe ${standing[1]}',
+          () => hand().aimAt(standing[1]),
+        );
       }
     }
     if (hand().canConfirm) await hand().confirm();
@@ -356,7 +388,8 @@ Future<_Diary> _play(
   // The effects layer asks where a figure just gone stands
   // (figure_anchors.dart, _boxOf): only a debug build minds.
   diary.errors.addAll(
-      rig.errors.where((e) => !e.contains('renderObject of inactive element')));
+    rig.errors.where((e) => !e.contains('renderObject of inactive element')),
+  );
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(seconds: 5));
   // The framework's own again: a failure would wait on it for ever.
@@ -369,9 +402,10 @@ void main() {
   final folder = record ?? compare;
   if (folder == null) {
     test(
-        'the fight page is compared only with QA_PAGE_RECORD or '
-        'QA_PAGE_COMPARE',
-        () {});
+      'the fight page is compared only with QA_PAGE_RECORD or '
+      'QA_PAGE_COMPARE',
+      () {},
+    );
     return;
   }
   final lang = _env['QA_PAGE_LANG'] == 'fr' ? AppLanguage.fr : AppLanguage.en;
@@ -380,7 +414,8 @@ void main() {
     runs
       ..createSync(recursive: true)
       ..writeAsStringSync(
-          jsonEncode(_climbs().map((k, v) => MapEntry(k, v.toJson()))));
+        jsonEncode(_climbs().map((k, v) => MapEntry(k, v.toJson()))),
+      );
   }
   final cases = (jsonDecode(runs.readAsStringSync()) as Map<String, dynamic>)
       .map((k, v) => MapEntry(k, TowerRun.fromJson(v as Map<String, dynamic>)));
@@ -397,9 +432,13 @@ void main() {
       final file = File('$folder/$name.json');
       if (record != null) {
         file.writeAsStringSync(
-            const JsonEncoder.withIndent(' ').convert(diary.toJson()));
-        expect(diary.lines.any((l) => l.startsWith('end won')), isTrue,
-            reason: '$name: ${diary.errors}');
+          const JsonEncoder.withIndent(' ').convert(diary.toJson()),
+        );
+        expect(
+          diary.lines.any((l) => l.startsWith('end won')),
+          isTrue,
+          reason: '$name: ${diary.errors}',
+        );
         return;
       }
       final was = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
@@ -408,16 +447,24 @@ void main() {
         final a = i < lines.length ? lines[i] : '(nothing)';
         final b = i < diary.lines.length ? diary.lines[i] : '(nothing)';
         if (a == b) continue;
-        fail('$name: the fight is not the same from line ${i + 1} on.\n'
-            '  today:    $a\n  new page: $b\n  just before: '
-            '${i == 0 ? '-' : lines[i - 1]}');
+        fail(
+          '$name: the fight is not the same from line ${i + 1} on.\n'
+          '  today:    $a\n  new page: $b\n  just before: '
+          '${i == 0 ? '-' : lines[i - 1]}',
+        );
       }
       final before = (was['unseen'] as List).cast<String>().toSet();
-      expect(diary.unseen.where((u) => !before.contains(u)), isEmpty,
-          reason: '$name: happened with nothing on the screen for it');
+      expect(
+        diary.unseen.where((u) => !before.contains(u)),
+        isEmpty,
+        reason: '$name: happened with nothing on the screen for it',
+      );
       final known = (was['errors'] as List).cast<String>().toSet();
-      expect(diary.errors.where((e) => !known.contains(e)), isEmpty,
-          reason: '$name: errors today\'s page does not have');
+      expect(
+        diary.errors.where((e) => !known.contains(e)),
+        isEmpty,
+        reason: '$name: errors today\'s page does not have',
+      );
     }, timeout: const Timeout(Duration(minutes: 6)));
   }
 }

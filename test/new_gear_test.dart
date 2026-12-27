@@ -101,19 +101,26 @@ void main() {
       // On the fight's small scale (docs/proposals/stat-scale.md) armor
       // moves in whole points: a line never falls, and rises along it.
       for (final prefix in ['boots_', 'greaves_']) {
-        final line = [
-          for (final id in newArmorIds)
-            if (id.startsWith(prefix)) item(id),
-        ]..sort((a, b) =>
-            (a['lootChapter'] as int).compareTo(b['lootChapter'] as int));
+        final line =
+            [
+              for (final id in newArmorIds)
+                if (id.startsWith(prefix)) item(id),
+            ]..sort(
+              (a, b) =>
+                  (a['lootChapter'] as int).compareTo(b['lootChapter'] as int),
+            );
         for (var i = 1; i < line.length; i++) {
-          expect(line[i]['armor'] as int,
-              greaterThanOrEqualTo(line[i - 1]['armor'] as int),
-              reason: line[i]['id'].toString());
+          expect(
+            line[i]['armor'] as int,
+            greaterThanOrEqualTo(line[i - 1]['armor'] as int),
+            reason: line[i]['id'].toString(),
+          );
         }
         expect(
-            line.last['armor'] as int, greaterThan(line.first['armor'] as int),
-            reason: prefix);
+          line.last['armor'] as int,
+          greaterThan(line.first['armor'] as int),
+          reason: prefix,
+        );
       }
     });
   });
@@ -134,30 +141,39 @@ void main() {
         expect(piece['alignment'], '', reason: id);
         expect((piece['armor'] as num).toInt(), greaterThan(0), reason: id);
         expect((piece['cost'] as num).toInt(), greaterThan(0), reason: id);
-        expect((piece['lootChapter'] as num).toInt(), inInclusiveRange(1, 6),
-            reason: id);
+        expect(
+          (piece['lootChapter'] as num).toInt(),
+          inInclusiveRange(1, 6),
+          reason: id,
+        );
       }
     });
 
-    test('a Common or Uncommon Top stays below the Rare armor of its chapter',
-        () {
-      for (final id in newArmorIds) {
-        final piece = item(id);
-        if (piece['equipSlot'] != 'Top' || piece['rarity'] == 'Rare') continue;
-        final chapter = piece['lootChapter'] as int;
-        for (final other in items.values) {
-          final rare = other as Map<String, dynamic>;
-          if (rare['itemType'] != 'Armor' ||
-              rare['equipSlot'] != 'Top' ||
-              rare['rarity'] != 'Rare' ||
-              rare['lootChapter'] != chapter) {
+    test(
+      'a Common or Uncommon Top stays below the Rare armor of its chapter',
+      () {
+        for (final id in newArmorIds) {
+          final piece = item(id);
+          if (piece['equipSlot'] != 'Top' || piece['rarity'] == 'Rare')
             continue;
+          final chapter = piece['lootChapter'] as int;
+          for (final other in items.values) {
+            final rare = other as Map<String, dynamic>;
+            if (rare['itemType'] != 'Armor' ||
+                rare['equipSlot'] != 'Top' ||
+                rare['rarity'] != 'Rare' ||
+                rare['lootChapter'] != chapter) {
+              continue;
+            }
+            expect(
+              piece['armor'] as int,
+              lessThan(rare['armor'] as int),
+              reason: '$id vs ${rare['id']}',
+            );
           }
-          expect(piece['armor'] as int, lessThan(rare['armor'] as int),
-              reason: '$id vs ${rare['id']}');
         }
-      }
-    });
+      },
+    );
 
     test('everything that is not forged is sold somewhere', () {
       for (final id in newArmorIds) {
@@ -175,30 +191,39 @@ void main() {
 
     test('four iron pieces are forged', () {
       expect(
-          craftable,
-          containsAll([
-            'boots_iron_shod',
-            'greaves_iron',
-            'helm_iron_cap',
-            'coat_iron_scale',
-          ]));
+        craftable,
+        containsAll([
+          'boots_iron_shod',
+          'greaves_iron',
+          'helm_iron_cap',
+          'coat_iron_scale',
+        ]),
+      );
     });
 
-    test('every recipe is gold and iron ore at the Hammersmith, never stock',
-        () {
-      expect(craftable, isNotEmpty);
-      for (final id in craftable) {
-        final piece = item(id);
-        expect(piece['craftedAt'], 'hammersmith_forge', reason: id);
-        expect((piece['craftGold'] as num).toInt(), greaterThan(0), reason: id);
-        final materials = piece['craftMaterials'] as Map<String, dynamic>;
-        expect(materials.keys.toList(), ['material_iron_ore'], reason: id);
-        expect((materials['material_iron_ore'] as num).toInt(),
+    test(
+      'every recipe is gold and iron ore at the Hammersmith, never stock',
+      () {
+        expect(craftable, isNotEmpty);
+        for (final id in craftable) {
+          final piece = item(id);
+          expect(piece['craftedAt'], 'hammersmith_forge', reason: id);
+          expect(
+            (piece['craftGold'] as num).toInt(),
+            greaterThan(0),
+            reason: id,
+          );
+          final materials = piece['craftMaterials'] as Map<String, dynamic>;
+          expect(materials.keys.toList(), ['material_iron_ore'], reason: id);
+          expect(
+            (materials['material_iron_ore'] as num).toInt(),
             inInclusiveRange(1, 5),
-            reason: id);
-        expect(stocked, isNot(contains(id)), reason: '$id is also sold');
-      }
-    });
+            reason: id,
+          );
+          expect(stocked, isNot(contains(id)), reason: '$id is also sold');
+        }
+      },
+    );
   });
 
   group('spells for the martial professions', () {
@@ -233,8 +258,11 @@ void main() {
       };
       for (final id in newSpellIds) {
         final spell = spells[id] as Map<String, dynamic>;
-        expect((spell['manaCost'] as num).toInt(), inInclusiveRange(2, 4),
-            reason: id);
+        expect(
+          (spell['manaCost'] as num).toInt(),
+          inInclusiveRange(2, 4),
+          reason: id,
+        );
         expect(vfxInUse, contains(spell['vfx']), reason: id);
       }
     });
@@ -246,8 +274,11 @@ void main() {
       for (final id in newDiceIds) {
         final die = dice[id] as Map<String, dynamic>;
         expect(die['diceName'], id);
-        expect((die['cost'] as num).toInt(), inInclusiveRange(200, 300),
-            reason: id);
+        expect(
+          (die['cost'] as num).toInt(),
+          inInclusiveRange(200, 300),
+          reason: id,
+        );
         expect((die['faces'] as List).length, die['numberOfFaces']);
         final sellers = [
           for (final shopId in lateShops)
@@ -262,22 +293,27 @@ void main() {
 
   group('chapter 4-6 packs', () {
     for (final chapter in [4, 5, 6]) {
-      test('a chapter-$chapter pack can be led by a chapter-$chapter enemy',
-          () {
-        final pool = SubNodeEngine.filterEnemyPool(
-          enemies: enemies,
-          unlockedEnemyIds: const [],
-          chapter: chapter,
-        );
-        final packs =
-            SubNodeEngine.filterPackPool(enemies: enemies, enemyPool: pool);
-        final own = [
-          for (final id in packs)
-            if ((enemies[id] as Map<String, dynamic>)['minChapter'] == chapter)
-              id,
-        ];
-        expect(own, isNotEmpty);
-      });
+      test(
+        'a chapter-$chapter pack can be led by a chapter-$chapter enemy',
+        () {
+          final pool = SubNodeEngine.filterEnemyPool(
+            enemies: enemies,
+            unlockedEnemyIds: const [],
+            chapter: chapter,
+          );
+          final packs = SubNodeEngine.filterPackPool(
+            enemies: enemies,
+            enemyPool: pool,
+          );
+          final own = [
+            for (final id in packs)
+              if ((enemies[id] as Map<String, dynamic>)['minChapter'] ==
+                  chapter)
+                id,
+          ];
+          expect(own, isNotEmpty);
+        },
+      );
     }
 
     test('the new enemies are regular pack enemies with their own lines', () {
@@ -287,11 +323,17 @@ void main() {
         expect(e['hunterAlignment'], '', reason: id);
         final lines = e['encounterText'] as List;
         expect(lines.length, greaterThanOrEqualTo(2), reason: id);
-        expect((e['encounterText_fr'] as List).length, lines.length,
-            reason: id);
+        expect(
+          (e['encounterText_fr'] as List).length,
+          lines.length,
+          reason: id,
+        );
         for (final loot in e['lootTable'] as List) {
-          expect(items, contains((loot as Map<String, dynamic>)['itemID']),
-              reason: id);
+          expect(
+            items,
+            contains((loot as Map<String, dynamic>)['itemID']),
+            reason: id,
+          );
         }
       }
     });
@@ -300,15 +342,18 @@ void main() {
   group('French', () {
     test('every new record has its French name and texts', () {
       for (final id in [...newArmorIds, ...newSpellbookIds]) {
-        expect((item(id)['itemName_fr'] as String?) ?? '', isNotEmpty,
-            reason: id);
+        expect(
+          (item(id)['itemName_fr'] as String?) ?? '',
+          isNotEmpty,
+          reason: id,
+        );
       }
       for (final id in newSpellIds) {
         final spell = spells[id] as Map<String, dynamic>;
         for (final key in [
           'spellName_fr',
           'description_fr',
-          'battleMessage_fr'
+          'battleMessage_fr',
         ]) {
           expect((spell[key] as String?) ?? '', isNotEmpty, reason: '$id $key');
         }

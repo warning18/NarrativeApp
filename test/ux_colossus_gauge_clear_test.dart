@@ -31,42 +31,54 @@ void main() {
   for (final (size, bars) in phones) {
     for (final calling in ['warrior', 'rogue', 'ranger', 'cleric', 'mage']) {
       testWidgets(
-          '${size.width.toInt()}x${size.height.toInt()} $calling: the gauge '
-          'clears the hero', (tester) async {
-        await tester.runAsync(loadAppFonts);
-        rootBundle.clear();
-        InkSprites.reset();
-        final was = simpleFightPage;
-        simpleFightPage = true;
-        addTearDown(() => simpleFightPage = was);
-        final scene = await openStill(
+        '${size.width.toInt()}x${size.height.toInt()} $calling: the gauge '
+        'clears the hero',
+        (tester) async {
+          await tester.runAsync(loadAppFonts);
+          rootBundle.clear();
+          InkSprites.reset();
+          final was = simpleFightPage;
+          simpleFightPage = true;
+          addTearDown(() => simpleFightPage = was);
+          final scene = await openStill(
             tester,
-            Still('gauge', (_) async {}, calling: calling, floor: 15, faces: [
-              attack()
-            ], foes: [
-              ('tower_lantern_giant', foe('tower_lantern_giant', health: 90))
-            ]),
+            Still(
+              'gauge',
+              (_) async {},
+              calling: calling,
+              floor: 15,
+              faces: [attack()],
+              foes: [
+                ('tower_lantern_giant', foe('tower_lantern_giant', health: 90)),
+              ],
+            ),
             AppLanguage.en,
             '',
             size: size,
-            bars: bars);
-        await scene.roll();
-        final hero = tester.getRect(keyed((k) => k == 'colossus_hero').first);
-        var seen = 0;
-        for (final name in gauges) {
-          final f = keyed((k) => k == name);
-          if (f.evaluate().isEmpty) continue;
-          seen++;
-          final g = tester.getRect(f.first);
-          final over = g.intersect(hero);
-          expect(over.width > 1 && over.height > 1, isFalse,
-              reason: '$name $g lies across the hero $hero');
-        }
-        // (The cleric's Fire and the mage's Ink have no gauge line here.)
-        if (const ['warrior', 'rogue', 'ranger'].contains(calling)) {
-          expect(seen, greaterThan(0), reason: 'a gauge was found');
-        }
-      }, timeout: const Timeout(Duration(minutes: 2)));
+            bars: bars,
+          );
+          await scene.roll();
+          final hero = tester.getRect(keyed((k) => k == 'colossus_hero').first);
+          var seen = 0;
+          for (final name in gauges) {
+            final f = keyed((k) => k == name);
+            if (f.evaluate().isEmpty) continue;
+            seen++;
+            final g = tester.getRect(f.first);
+            final over = g.intersect(hero);
+            expect(
+              over.width > 1 && over.height > 1,
+              isFalse,
+              reason: '$name $g lies across the hero $hero',
+            );
+          }
+          // (The cleric's Fire and the mage's Ink have no gauge line here.)
+          if (const ['warrior', 'rogue', 'ranger'].contains(calling)) {
+            expect(seen, greaterThan(0), reason: 'a gauge was found');
+          }
+        },
+        timeout: const Timeout(Duration(minutes: 2)),
+      );
     }
   }
 }

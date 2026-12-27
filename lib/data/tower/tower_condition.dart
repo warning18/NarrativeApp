@@ -30,8 +30,8 @@ BattlefieldCondition? towerConditionOf(TowerRun run, TowerFloor floor) {
   if (!towerConditionTold(run) || floor.calm) return null;
   if (floor.ambush) return BattlefieldCondition.ambush;
   return rollBattlefieldCondition(
-      enemyCount: floor.enemyIds.length,
-      random:
-          towerRandom(run.seed, towerFightDrawOf(run), TowerStream.condition),
-      ambush: towerAmbushRollOf(run.rules, floor.floor));
+    enemyCount: floor.enemyIds.length,
+    random: towerRandom(run.seed, towerFightDrawOf(run), TowerStream.condition),
+    ambush: towerAmbushRollOf(run.rules, floor.floor),
+  );
 }

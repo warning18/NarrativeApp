@@ -52,9 +52,12 @@ void main() {
   });
 
   testWidgets('five fights, a basic player, a typical hero', (tester) async {
-    final builds = jsonDecode(File(Platform.environment['QA_FIVE_BUILDS'] ??
-            'docs/simulation/typical-player-builds.json')
-        .readAsStringSync()) as Map<String, dynamic>;
+    final builds = jsonDecode(
+      File(
+        Platform.environment['QA_FIVE_BUILDS'] ??
+            'docs/simulation/typical-player-builds.json',
+      ).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final runs = int.tryParse(Platform.environment['QA_FIVE_N'] ?? '') ?? 12;
     final ids = (Platform.environment['QA_FIVE_IDS'] ?? '')
         .split(',')
@@ -79,29 +82,38 @@ void main() {
         settleRounds(tester, rounds: n, realMs: 40);
 
     final boundary = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await settle(10);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await settle(10);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     await settle(6);
-    await tester.runAsync(() =>
-        container.read(gameDbProvider(enemiesSchema).notifier).whenLoaded());
-    final enemies = container.read(localizedDbProvider(enemiesSchema)).value ??
+    await tester.runAsync(
+      () => container.read(gameDbProvider(enemiesSchema).notifier).whenLoaded(),
+    );
+    final enemies =
+        container.read(localizedDbProvider(enemiesSchema)).value ??
         const <String, dynamic>{};
 
     bool has(String key) => find.byKey(Key(key)).evaluate().isNotEmpty;
 
     for (final id in (ids.isEmpty ? builds.keys.toList() : ids)) {
       final fight = builds[id] as Map<String, dynamic>;
-      final prof = Platform.environment['QA_FIVE_PROF'] ??
+      final prof =
+          Platform.environment['QA_FIVE_PROF'] ??
           fight['mostCommonProfession'] as String;
-      final build = (fight['byProfession'] as Map<String, dynamic>)[prof]
-          as Map<String, dynamic>;
+      final build =
+          (fight['byProfession'] as Map<String, dynamic>)[prof]
+              as Map<String, dynamic>;
       final foes = [for (final e in build['enemies'] as List) '$e'];
       for (var run = 0; run < runs; run++) {
         // Core's builds file keeps `diceSkillAssignments` of the die in use as
@@ -114,29 +126,37 @@ void main() {
             '${save['equippedDiceId']}': assigned,
           };
         }
-        await tester.runAsync(() => container
-            .read(playerSessionProvider.notifier)
-            .loadSession(PlayerSession.fromJson(save)));
+        await tester.runAsync(
+          () => container
+              .read(playerSessionProvider.notifier)
+              .loadSession(PlayerSession.fromJson(save)),
+        );
         var rounds = 0;
         final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
         bool? result;
-        unawaited(nav
-            .push<bool>(MaterialPageRoute(
-              builder: (_) => FightScreen(
-                enemyId: foes.first,
-                enemy: enemies[foes.first] as Map<String, dynamic>,
-                additionalEnemyIds: foes.skip(1).toList(),
-                additionalEnemies: {
-                  for (final f in foes.skip(1))
-                    f: enemies[f] as Map<String, dynamic>,
-                },
-                modifiers: EncounterModifiers(
-                    chapter: build['chapter'] as int, isTest: true),
-                random: Random(1000 * (int.tryParse(id) ?? 0) + run),
-                onRound: (n) => rounds = n,
-              ),
-            ))
-            .then((v) => result = v));
+        unawaited(
+          nav
+              .push<bool>(
+                MaterialPageRoute(
+                  builder: (_) => FightScreen(
+                    enemyId: foes.first,
+                    enemy: enemies[foes.first] as Map<String, dynamic>,
+                    additionalEnemyIds: foes.skip(1).toList(),
+                    additionalEnemies: {
+                      for (final f in foes.skip(1))
+                        f: enemies[f] as Map<String, dynamic>,
+                    },
+                    modifiers: EncounterModifiers(
+                      chapter: build['chapter'] as int,
+                      isTest: true,
+                    ),
+                    random: Random(1000 * (int.tryParse(id) ?? 0) + run),
+                    onRound: (n) => rounds = n,
+                  ),
+                ),
+              )
+              .then((v) => result = v),
+        );
         await settle(10);
         var outcome = 'timeout';
         for (var i = 0; i < 600 && outcome == 'timeout'; i++) {
@@ -165,46 +185,40 @@ void main() {
           }
           await tester.pump(const Duration(milliseconds: 400));
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
         }
         if (outcome == 'timeout') {
           final bytes = await tester.runAsync(() async {
-            final object = boundary.currentContext!.findRenderObject()!
-                as RenderRepaintBoundary;
+            final object =
+                boundary.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary;
             final image = await object.toImage();
             return image.toByteData(format: ui.ImageByteFormat.png);
           });
           Directory(out).createSync(recursive: true);
           File('$out/stuck_${id}_$run.png')
               .writeAsBytesSync(bytes!.buffer.asUint8List());
-          note('$id run $run: stuck. On screen: ${[
-            for (final e in find.byType(Text).evaluate())
-              if ((e.widget as Text).data case final String t when t.isNotEmpty)
-                t
-          ].take(60).join(' | ')}. Buttons: ${[
-            for (final e in find
-                .byWidgetPredicate((w) => w is ButtonStyleButton)
-                .evaluate())
-              if (e.widget is ButtonStyleButton &&
-                  (e.widget as ButtonStyleButton).enabled)
-                [
-                  for (final t in find
-                      .descendant(
-                          of: find.byWidget(e.widget),
-                          matching: find.byType(Text))
-                      .evaluate())
-                    (t.widget as Text).data
-                ].join('/')
-          ]}');
+          note(
+            '$id run $run: stuck. On screen: ${[for (final e in find.byType(Text).evaluate())
+              if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(60).join(' | ')}. Buttons: ${[
+              for (final e in find.byWidgetPredicate((w) => w is ButtonStyleButton).evaluate())
+                if (e.widget is ButtonStyleButton && (e.widget as ButtonStyleButton).enabled) [for (final t in find.descendant(of: find.byWidget(e.widget), matching: find.byType(Text)).evaluate()) (t.widget as Text).data].join('/'),
+            ]}',
+          );
         }
         // Leave the fight: chest, offers, the question of mercy, Return.
-        for (var i = 0;
-            i < 120 && find.byType(FightScreen).evaluate().isNotEmpty;
-            i++) {
+        for (
+          var i = 0;
+          i < 120 && find.byType(FightScreen).evaluate().isNotEmpty;
+          i++
+        ) {
           final dialogButtons = find.descendant(
-              of: find.byType(Dialog),
-              matching: find.byWidgetPredicate(
-                  (w) => w is ButtonStyleButton && w.enabled));
+            of: find.byType(Dialog),
+            matching: find.byWidgetPredicate(
+              (w) => w is ButtonStyleButton && w.enabled,
+            ),
+          );
           if (has('mercy_finish')) {
             await tester.tap(find.byKey(const Key('mercy_finish')));
           } else if (has('offer_confirm_accept')) {
@@ -229,7 +243,8 @@ void main() {
           } else if (has('offer_take_button')) {
             // The clans' offer after a boss: the first suitor, taken.
             final suitor = find.byWidgetPredicate(
-                (w) => w.key is Key && '${w.key}'.contains('offer_suitor_'));
+              (w) => w.key is Key && '${w.key}'.contains('offer_suitor_'),
+            );
             final take = find.byKey(const Key('offer_take_button'));
             if (!(tester.widget(take) as ButtonStyleButton).enabled &&
                 suitor.evaluate().isNotEmpty) {
@@ -254,9 +269,9 @@ void main() {
             await tester.tap(find.text('Take').last);
           } else if (find.text('Victory! Return').evaluate().isNotEmpty) {
             final b = find.ancestor(
-                of: find.text('Victory! Return'),
-                matching:
-                    find.byWidgetPredicate((w) => w is ButtonStyleButton));
+              of: find.text('Victory! Return'),
+              matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+            );
             if ((tester.widget(b.first) as ButtonStyleButton).enabled) {
               await tester.tap(find.text('Victory! Return').first);
             }
@@ -267,36 +282,14 @@ void main() {
           }
           await tester.pump(const Duration(milliseconds: 300));
           await tester.runAsync(
-              () => Future<void>.delayed(const Duration(milliseconds: 40)));
+            () => Future<void>.delayed(const Duration(milliseconds: 40)),
+          );
         }
         if (find.byType(FightScreen).evaluate().isNotEmpty) {
-          note('$id run $run: the fight did not close; popping it. Dialogs: ${{
-            for (final e in find
-                .byWidgetPredicate((w) =>
-                    '${w.runtimeType}'.contains('Dialog') ||
-                    '${w.runtimeType}'.contains('Sheet') ||
-                    '${w.runtimeType}'.contains('Loading'))
-                .evaluate())
-              '${e.widget.runtimeType}'
-          }}. In the dialog: ${[
-            for (final e in find
-                .descendant(
-                    of: find.byType(Dialog), matching: find.byType(Text))
-                .evaluate())
-              (e.widget as Text).data
-          ].take(25).join(' | ')}. Return enabled: ${[
-            for (final e in find
-                .ancestor(
-                    of: find.text('Victory! Return'),
-                    matching:
-                        find.byWidgetPredicate((w) => w is ButtonStyleButton))
-                .evaluate())
-              (e.widget as ButtonStyleButton).enabled
-          ]}. On screen: ${[
-            for (final e in find.byType(Text).evaluate())
-              if ((e.widget as Text).data case final String t when t.isNotEmpty)
-                t
-          ].take(30).join(' | ')}');
+          note(
+            '$id run $run: the fight did not close; popping it. Dialogs: ${{for (final e in find.byWidgetPredicate((w) => '${w.runtimeType}'.contains('Dialog') || '${w.runtimeType}'.contains('Sheet') || '${w.runtimeType}'.contains('Loading')).evaluate()) '${e.widget.runtimeType}'}}. In the dialog: ${[for (final e in find.descendant(of: find.byType(Dialog), matching: find.byType(Text)).evaluate()) (e.widget as Text).data].take(25).join(' | ')}. Return enabled: ${[for (final e in find.ancestor(of: find.text('Victory! Return'), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)).evaluate()) (e.widget as ButtonStyleButton).enabled]}. On screen: ${[for (final e in find.byType(Text).evaluate())
+              if ((e.widget as Text).data case final String t when t.isNotEmpty) t].take(30).join(' | ')}',
+          );
           // Whatever is still open on top of the fight (an offer) goes with it.
           nav.popUntil((route) => route.isFirst);
           await settle(4);

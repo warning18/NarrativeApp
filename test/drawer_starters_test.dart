@@ -25,11 +25,15 @@ void main() {
     });
 
     test('Two Hands: a change of element costs 1 less, once a round', () {
-      expect(drawerTwoHandsCost(3, 'Ice', used: false), 3,
-          reason: 'the fight\'s first spell');
       expect(
-          drawerTwoHandsCost(3, 'Ice', lastElement: 'Electricity', used: false),
-          2);
+        drawerTwoHandsCost(3, 'Ice', used: false),
+        3,
+        reason: 'the fight\'s first spell',
+      );
+      expect(
+        drawerTwoHandsCost(3, 'Ice', lastElement: 'Electricity', used: false),
+        2,
+      );
       expect(drawerTwoHandsCost(3, 'Ice', lastElement: 'Ice', used: false), 3);
       expect(drawerTwoHandsCost(3, 'Ice', lastElement: 'Fire', used: true), 3);
       expect(drawerTwoHandsCost(1, 'Ice', lastElement: 'Fire', used: false), 1);

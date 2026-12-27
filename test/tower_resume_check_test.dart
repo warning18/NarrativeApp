@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/screens/tower/tower_event_card.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
 import 'package:narrative_data_app/widgets/d20_roll.dart';
+
 import 'support/tower_data.dart';
 
 void main() {
@@ -24,13 +25,13 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun at(int seed, int floor, int rules) => towerStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: 'warrior',
-          events: 1,
-          rules: rules,
-          data: data)
-      .copyWith(floor: floor);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    events: 1,
+    rules: rules,
+    data: data,
+  ).copyWith(floor: floor);
 
   /// The run after [run]'s floor won and every table refused: its event
   /// resolved, as the floor screen leaves it.
@@ -122,38 +123,44 @@ void main() {
   });
 
   Widget host(Widget child) => ProviderScope(
-        child: MaterialApp(
-          home: Scaffold(body: SingleChildScrollView(child: child)),
-        ),
-      );
+    child: MaterialApp(
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    ),
+  );
 
   testWidgets('a result just made rolls once and reports it', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final result = runs.first.lastEvent!;
     var calls = 0;
-    await tester
-        .pumpWidget(host(TowerEventResultLine(result, onShown: () => calls++)));
+    await tester.pumpWidget(
+      host(TowerEventResultLine(result, onShown: () => calls++)),
+    );
     expect(tester.widget<D20Roll>(find.byType(D20Roll)).rolling, isTrue);
     await tester.pump(d20RollDuration + const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(calls, 1);
   });
 
-  testWidgets('a result read back is set down, not rolled again',
-      (tester) async {
+  testWidgets('a result read back is set down, not rolled again', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     final result = runs.first.lastEvent!;
     var calls = 0;
-    await tester.pumpWidget(host(
-        TowerEventResultLine(result, rolls: false, onShown: () => calls++)));
+    await tester.pumpWidget(
+      host(TowerEventResultLine(result, rolls: false, onShown: () => calls++)),
+    );
     expect(tester.widget<D20Roll>(find.byType(D20Roll)).rolling, isFalse);
     await tester.pump();
     // The roll line shows at once.
-    final line = tester.widget<AnimatedOpacity>(find
-        .ancestor(
+    final line = tester.widget<AnimatedOpacity>(
+      find
+          .ancestor(
             of: find.byKey(const Key('tower_event_roll_line')),
-            matching: find.byType(AnimatedOpacity))
-        .first);
+            matching: find.byType(AnimatedOpacity),
+          )
+          .first,
+    );
     expect(line.opacity, 1);
     await tester.pumpAndSettle();
     expect(calls, 0);

@@ -16,20 +16,30 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final start = descentStart(
-      seed: 4, raceId: 'human', professionId: 'warrior', data: data);
+    seed: 4,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
 
   test('a seed planted at depth 22 or 23 pays on the last depth', () {
     for (final planted in [21, 22, 23]) {
-      final run = start
-          .copyWith(floor: descentDepths, descentStops: {planted: 'seed:0'});
+      final run = start.copyWith(
+        floor: descentDepths,
+        descentStops: {planted: 'seed:0'},
+      );
       final paid = descentGiftsOn(run, descentDepths);
       expect(paid.coins - run.coins, descentSeedCoins, reason: '$planted');
     }
     // Two planted late: both pay, once each.
     final two = start.copyWith(
-        floor: descentDepths, descentStops: {22: 'seed:0', 23: 'seed:0'});
-    expect(descentGiftsOn(two, descentDepths).coins - two.coins,
-        2 * descentSeedCoins);
+      floor: descentDepths,
+      descentStops: {22: 'seed:0', 23: 'seed:0'},
+    );
+    expect(
+      descentGiftsOn(two, descentDepths).coins - two.coins,
+      2 * descentSeedCoins,
+    );
     // A seed still ripens where it always did: depth 10's on depth 13 only.
     final mid = start.copyWith(floor: 13, descentStops: {10: 'seed:0'});
     expect(descentGiftsOn(mid, 13).coins - mid.coins, descentSeedCoins);
@@ -39,9 +49,11 @@ void main() {
   test('the den\'s potion: in the bag, or drunk at once when it is full', () {
     final hero = towerHeroOf(start, data);
     final cap = towerBagCapOf(start);
-    final room = start.copyWith(floor: 6, potions: cap - 1, descentStops: {
-      5: 'den:0',
-    });
+    final room = start.copyWith(
+      floor: 6,
+      potions: cap - 1,
+      descentStops: {5: 'den:0'},
+    );
     final kept = descentGiftsOn(room, 6, data: data);
     expect(kept.potions, cap);
     expect(kept.health, room.health);

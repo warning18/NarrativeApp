@@ -19,10 +19,13 @@ TowerRun towerAllWorn(TowerRun run, TowerData data) {
       weakest[slot] = key;
     }
   }
-  return run.copyWith(stallExtra: {
-    ...run.stallExtra,
-    1: [
-      for (final id in weakest.values) TowerReward(TowerRewardKind.gear, id: id)
-    ],
-  });
+  return run.copyWith(
+    stallExtra: {
+      ...run.stallExtra,
+      1: [
+        for (final id in weakest.values)
+          TowerReward(TowerRewardKind.gear, id: id),
+      ],
+    },
+  );
 }

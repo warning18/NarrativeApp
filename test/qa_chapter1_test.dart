@@ -38,32 +38,39 @@ void main() {
     }
   }
 
-  test('the dog is Vica, and she is met at 1150_vica: no earlier scene has one',
-      () {
-    final dog = RegExp(r'\b(dog|hound|pup|puppy|chien|chienne|chiot)s?\b',
-        caseSensitive: false);
-    final seen = <String>[];
-    for (final id in chapter1) {
-      if (id == '1150_vica') continue;
-      for (final t in texts(graph[id] as Map<String, dynamic>)) {
-        if (dog.hasMatch(t)) seen.add(id);
+  test(
+    'the dog is Vica, and she is met at 1150_vica: no earlier scene has one',
+    () {
+      final dog = RegExp(
+        r'\b(dog|hound|pup|puppy|chien|chienne|chiot)s?\b',
+        caseSensitive: false,
+      );
+      final seen = <String>[];
+      for (final id in chapter1) {
+        if (id == '1150_vica') continue;
+        for (final t in texts(graph[id] as Map<String, dynamic>)) {
+          if (dog.hasMatch(t)) seen.add(id);
+        }
       }
-    }
-    expect(seen, isEmpty, reason: 'a dog before Vica is met: $seen');
-    expect(
+      expect(seen, isEmpty, reason: 'a dog before Vica is met: $seen');
+      expect(
         texts(graph['1150_vica'] as Map<String, dynamic>)
             .any((t) => t.contains('Vica')),
-        isTrue);
-  });
+        isTrue,
+      );
+    },
+  );
 
-  test(
-      'every scene a companion joins on is in the graph, and Vica joins at '
+  test('every scene a companion joins on is in the graph, and Vica joins at '
       'the White Wells', () {
     final companions = _json('assets/gamedata/companions.json');
     for (final c in companions.values) {
       for (final id in ((c as Map)['joinNodeIds'] ?? []) as List) {
-        expect(graph.containsKey(id), isTrue,
-            reason: '${c['companionID']} joins on $id, which is not a scene');
+        expect(
+          graph.containsKey(id),
+          isTrue,
+          reason: '${c['companionID']} joins on $id, which is not a scene',
+        );
       }
     }
     final vica = companions['vica'] as Map;
@@ -71,8 +78,7 @@ void main() {
     expect(chapter1, containsAll(['1150_vica', '1200']));
   });
 
-  test(
-      'a payment in chapter 1 that the story asks (pays) is shut to a purse '
+  test('a payment in chapter 1 that the story asks (pays) is shut to a purse '
       'too small, and its gold shown by its own tag, not '
       'repeated in the text', () {
     for (final id in chapter1) {

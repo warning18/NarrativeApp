@@ -10,12 +10,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('the panel effects have no line stroke', () {
-    final source =
-        File('lib/screens/fight/fight_panel_fx.dart').readAsStringSync();
-    expect(source.contains('drawLine('), isFalse,
-        reason: 'a generated line is back in the panel effects');
+    final source = File('lib/screens/fight/fight_panel_fx.dart')
+        .readAsStringSync();
+    expect(
+      source.contains('drawLine('),
+      isFalse,
+      reason: 'a generated line is back in the panel effects',
+    );
     expect(source.contains('_line('), isFalse);
-    expect(source.contains('void slash('), isFalse,
-        reason: 'the blow\'s slash strokes are back');
+    expect(
+      source.contains('void slash('),
+      isFalse,
+      reason: 'the blow\'s slash strokes are back',
+    );
   });
 }

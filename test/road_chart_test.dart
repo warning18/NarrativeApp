@@ -17,8 +17,12 @@ void main() {
   }.entries) {
     test('a route lies on chart ${entry.key} from landmark to landmark', () {
       final geography = entry.value;
-      final route =
-          chartRoadsBetween(geography, 'alster', 'wells', AppLanguage.en)!;
+      final route = chartRoadsBetween(
+        geography,
+        'alster',
+        'wells',
+        AppLanguage.en,
+      )!;
       final roads = roadRoute('alster', 'wells')!;
       // Every landmark passed, and every stop between, in order.
       expect(route.points.length, roads.places.length + roads.stops.length);
@@ -36,8 +40,12 @@ void main() {
   }
 
   test('the stop passed is the last one the party has walked by', () {
-    final route =
-        chartRoadsBetween(chartWorldB, 'crash', 'sleeper', AppLanguage.fr)!;
+    final route = chartRoadsBetween(
+      chartWorldB,
+      'crash',
+      'sleeper',
+      AppLanguage.fr,
+    )!;
     // The road to the sleeper's face passes the Dune Cairn; the French
     // names it.
     expect(route.stops.single.name, 'Le cairn des dunes');
@@ -48,16 +56,23 @@ void main() {
   });
 
   test(
-      'a route frames its bounds, and there is none between a place and itself',
-      () {
-    final route =
-        chartRoadsBetween(chartWorldB, 'alster', 'camp', AppLanguage.en)!;
-    final (low, high) = route.bounds;
-    for (final p in route.points) {
-      expect(p.dx, inInclusiveRange(low.dx, high.dx));
-      expect(p.dy, inInclusiveRange(low.dy, high.dy));
-    }
-    expect(
-        chartRoadsBetween(chartWorldB, 'camp', 'camp', AppLanguage.en), isNull);
-  });
+    'a route frames its bounds, and there is none between a place and itself',
+    () {
+      final route = chartRoadsBetween(
+        chartWorldB,
+        'alster',
+        'camp',
+        AppLanguage.en,
+      )!;
+      final (low, high) = route.bounds;
+      for (final p in route.points) {
+        expect(p.dx, inInclusiveRange(low.dx, high.dx));
+        expect(p.dy, inInclusiveRange(low.dy, high.dy));
+      }
+      expect(
+        chartRoadsBetween(chartWorldB, 'camp', 'camp', AppLanguage.en),
+        isNull,
+      );
+    },
+  );
 }

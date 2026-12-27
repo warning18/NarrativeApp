@@ -27,13 +27,12 @@ String? _assetOf(String id) {
 }
 
 void main() {
-  testWidgets('every foe is no taller than the plates were laid out for',
-      (tester) async {
-    final ids =
-        (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-                as Map)
-            .keys
-            .cast<String>();
+  testWidgets('every foe is no taller than the plates were laid out for', (
+    tester,
+  ) async {
+    final ids = (jsonDecode(
+      File('assets/gamedata/enemies.json').readAsStringSync(),
+    ) as Map).keys.cast<String>();
     final tall = <String>[];
     await tester.runAsync(() async {
       for (final id in ids) {
@@ -47,8 +46,11 @@ void main() {
         }
       }
     });
-    expect(tall, isEmpty,
-        reason: 'add the foe to foeTallPx (fight_simple.dart)');
+    expect(
+      tall,
+      isEmpty,
+      reason: 'add the foe to foeTallPx (fight_simple.dart)',
+    );
   });
 
   for (final id in foeTallPx.keys) {
@@ -60,29 +62,38 @@ void main() {
       simpleFightPage = true;
       addTearDown(() => simpleFightPage = was);
       await openStill(
-          tester,
-          Still('tops', (_) async {}, floor: 3, faces: [
-            attack()
-          ], foes: [
+        tester,
+        Still(
+          'tops',
+          (_) async {},
+          floor: 3,
+          faces: [attack()],
+          foes: [
             (id, foe(id, health: 90)),
             ('inquisition_auxiliary', foe('inquisition_auxiliary', health: 90)),
-          ]),
-          AppLanguage.fr,
-          '',
-          size: const Size(360, 640),
-          bars: (24.0, 48.0));
+          ],
+        ),
+        AppLanguage.fr,
+        '',
+        size: const Size(360, 640),
+        bars: (24.0, 48.0),
+      );
       rectOf(String k) => tester.getRect(keyed((x) => x == k).first);
       final plate = rectOf('enemy_slot_enemy_0');
       final figure = rectOf('simple_foe_enemy_0');
-      expect(plate.bottom, lessThanOrEqualTo(figure.top + 0.5),
-          reason: '$id: the plate $plate lies over its figure $figure');
+      expect(
+        plate.bottom,
+        lessThanOrEqualTo(figure.top + 0.5),
+        reason: '$id: the plate $plate lies over its figure $figure',
+      );
     });
   }
 
   // Three foes on a short screen: the middle one stands further back, and the
   // row's lowering never puts its plate over its horns.
-  testWidgets('three foes, 360x640: every plate clears its own foe',
-      (tester) async {
+  testWidgets('three foes, 360x640: every plate clears its own foe', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     rootBundle.clear();
     InkSprites.reset();
@@ -91,24 +102,33 @@ void main() {
     addTearDown(() => simpleFightPage = was);
     const ids = ['street_bandit', 'demon_imp', 'white_soldier'];
     await openStill(
-        tester,
-        Still('tops3', (_) async {},
-            floor: 23,
-            faces: [attack()],
-            foes: [for (final id in ids) (id, foe(id, health: 90))]),
-        AppLanguage.en,
-        '',
-        size: const Size(360, 640),
-        bars: (41.0, 48.0));
+      tester,
+      Still(
+        'tops3',
+        (_) async {},
+        floor: 23,
+        faces: [attack()],
+        foes: [for (final id in ids) (id, foe(id, health: 90))],
+      ),
+      AppLanguage.en,
+      '',
+      size: const Size(360, 640),
+      bars: (41.0, 48.0),
+    );
     for (var i = 0; i < 3; i++) {
-      final plate =
-          tester.getRect(keyed((x) => x == 'enemy_slot_enemy_$i').first);
-      final figure =
-          tester.getRect(keyed((x) => x == 'simple_foe_enemy_$i').first);
+      final plate = tester.getRect(
+        keyed((x) => x == 'enemy_slot_enemy_$i').first,
+      );
+      final figure = tester.getRect(
+        keyed((x) => x == 'simple_foe_enemy_$i').first,
+      );
       // The figure's box starts 12 dp over the horns (the picture shows the
       // plate's edge on them before the fix, 8 dp lower: 183).
-      expect(plate.bottom, lessThanOrEqualTo(figure.top + 12.5),
-          reason: '${ids[i]}: the plate $plate lies over its figure $figure');
+      expect(
+        plate.bottom,
+        lessThanOrEqualTo(figure.top + 12.5),
+        reason: '${ids[i]}: the plate $plate lies over its figure $figure',
+      );
     }
   });
 }

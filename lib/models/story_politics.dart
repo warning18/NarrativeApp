@@ -286,33 +286,33 @@ class StoryPolitics {
   }
 
   Map<String, dynamic> toJson() => {
-        if (standing.isNotEmpty) 'standing': Map<String, num>.of(standing),
-        if (marks.isNotEmpty) 'marks': Map<String, String>.of(marks),
-        if (relations.isNotEmpty)
-          'relations': [for (final r in relations) r.toJson()],
-        if (offerFrom.isNotEmpty) 'offerFrom': offerFrom,
-        if (intrigues.length == 1) 'intrigue': intrigues.single.toJson(),
-        if (intrigues.length > 1)
-          'intrigue': [for (final i in intrigues) i.toJson()],
-        if (remembrance > 0) 'remembrance': remembrance,
-        if (events.length == 1) 'event': events.single,
-        if (events.length > 1) 'event': List<String>.of(events),
-        if (flags.isNotEmpty) 'flags': List<String>.of(flags),
-        if (hidden) 'hidden': true,
-        if (claim.isNotEmpty) 'claim': claim,
-        if (pledges.length == 1) 'pledge': pledges.single,
-        if (pledges.length > 1) 'pledge': List<String>.of(pledges),
-        if (throneWinner.isNotEmpty) 'throneWinner': throneWinner,
-        if (muster) 'muster': true,
-        if (power.isNotEmpty) 'power': Map<String, int>.of(power),
-        if (control.isNotEmpty) 'control': Map<String, String>.of(control),
-        if (settleCrisis.isNotEmpty) 'settleCrisis': settleCrisis,
-        if (settleSiege.isNotEmpty) 'settleSiege': settleSiege,
-        if (bendKnee.isNotEmpty) 'bendKnee': bendKnee,
-        if (stayFallen.isNotEmpty) 'stayFallen': stayFallen,
-        if (breakNemesis.isNotEmpty) 'breakNemesis': breakNemesis,
-        ...extra,
-      };
+    if (standing.isNotEmpty) 'standing': Map<String, num>.of(standing),
+    if (marks.isNotEmpty) 'marks': Map<String, String>.of(marks),
+    if (relations.isNotEmpty)
+      'relations': [for (final r in relations) r.toJson()],
+    if (offerFrom.isNotEmpty) 'offerFrom': offerFrom,
+    if (intrigues.length == 1) 'intrigue': intrigues.single.toJson(),
+    if (intrigues.length > 1)
+      'intrigue': [for (final i in intrigues) i.toJson()],
+    if (remembrance > 0) 'remembrance': remembrance,
+    if (events.length == 1) 'event': events.single,
+    if (events.length > 1) 'event': List<String>.of(events),
+    if (flags.isNotEmpty) 'flags': List<String>.of(flags),
+    if (hidden) 'hidden': true,
+    if (claim.isNotEmpty) 'claim': claim,
+    if (pledges.length == 1) 'pledge': pledges.single,
+    if (pledges.length > 1) 'pledge': List<String>.of(pledges),
+    if (throneWinner.isNotEmpty) 'throneWinner': throneWinner,
+    if (muster) 'muster': true,
+    if (power.isNotEmpty) 'power': Map<String, int>.of(power),
+    if (control.isNotEmpty) 'control': Map<String, String>.of(control),
+    if (settleCrisis.isNotEmpty) 'settleCrisis': settleCrisis,
+    if (settleSiege.isNotEmpty) 'settleSiege': settleSiege,
+    if (bendKnee.isNotEmpty) 'bendKnee': bendKnee,
+    if (stayFallen.isNotEmpty) 'stayFallen': stayFallen,
+    if (breakNemesis.isNotEmpty) 'breakNemesis': breakNemesis,
+    ...extra,
+  };
 }
 
 /// Two clans moved [steps] along the relations scale (negative: towards
@@ -333,7 +333,8 @@ class RelationShiftSpec {
     final a = raw['a']?.toString().trim() ?? '';
     final b = raw['b']?.toString().trim() ?? '';
     final steps = StoryPolitics._int(
-        raw['steps'] ?? raw['step'] ?? raw['delta'] ?? raw['by']);
+      raw['steps'] ?? raw['step'] ?? raw['delta'] ?? raw['by'],
+    );
     if (a.isEmpty || b.isEmpty || steps == 0) return null;
     return RelationShiftSpec(a: a, b: b, steps: steps);
   }
@@ -357,8 +358,8 @@ class IntrigueStep {
     int? optional(Object? value) => value is num
         ? value.round()
         : value is String
-            ? int.tryParse(value.trim())
-            : null;
+        ? int.tryParse(value.trim())
+        : null;
     final stage = optional(raw['stage']);
     final outcome = optional(raw['outcome']);
     if (stage == null && outcome == null) return null;
@@ -366,8 +367,8 @@ class IntrigueStep {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        if (stage != null) 'stage': stage,
-        if (outcome != null) 'outcome': outcome,
-      };
+    'id': id,
+    if (stage != null) 'stage': stage,
+    if (outcome != null) 'outcome': outcome,
+  };
 }

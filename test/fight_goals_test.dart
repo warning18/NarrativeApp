@@ -23,21 +23,24 @@ import 'package:narrative_data_app/providers/aftermath_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/widgets/fight_effect_icons.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 Future<void> _pumpUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 150 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
 bool _enabled(String label) {
   final button = find.ancestor(
-      of: find.text(label),
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  );
   return button.evaluate().isNotEmpty &&
       (button.evaluate().first.widget as ButtonStyleButton).enabled;
 }
@@ -50,7 +53,8 @@ Future<void> _tapWhenEnabled(WidgetTester tester, String label) async {
 
 Map<String, dynamic> _enemy(String id) =>
     (jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-        as Map<String, dynamic>)[id] as Map<String, dynamic>;
+            as Map<String, dynamic>)[id]
+        as Map<String, dynamic>;
 
 Finder _holdTile(String badge) =>
     find.byWidgetPredicate((w) => w is FightStatusTile && w.badge == badge);
@@ -60,56 +64,66 @@ void main() {
     test('only an eligible fight rolls a goal, about one in four', () {
       final random = Random(7);
       final none = rollFightGoal(
-          eligible: false,
-          enemyCount: 2,
-          canYield: true,
-          random: random,
-          chance: 1.0);
+        eligible: false,
+        enemyCount: 2,
+        canYield: true,
+        random: random,
+        chance: 1.0,
+      );
       expect(none, FightGoal.slay);
 
       var goals = 0;
       const trials = 4000;
       for (var i = 0; i < trials; i++) {
         if (!rollFightGoal(
-                eligible: true, enemyCount: 2, canYield: false, random: random)
-            .isSlay) {
+          eligible: true,
+          enemyCount: 2,
+          canYield: false,
+          random: random,
+        ).isSlay) {
           goals++;
         }
       }
       expect(goals / trials, closeTo(fightGoalChance, 0.04));
     });
 
-    test('a pack holds or routs; a lone person may be subdued; a beast not',
-        () {
-      final random = Random(3);
-      final pack = {
-        for (var i = 0; i < 200; i++)
-          rollFightGoal(
-                  eligible: true,
-                  enemyCount: 3,
-                  canYield: false,
-                  random: random,
-                  chance: 1.0)
-              .kind,
-      };
-      expect(pack, {FightGoalKind.hold, FightGoalKind.rout});
-      expect(
-          rollFightGoal(
+    test(
+      'a pack holds or routs; a lone person may be subdued; a beast not',
+      () {
+        final random = Random(3);
+        final pack = {
+          for (var i = 0; i < 200; i++)
+            rollFightGoal(
               eligible: true,
-              enemyCount: 1,
-              canYield: true,
-              random: random,
-              chance: 1.0),
-          const FightGoal(FightGoalKind.subdue));
-      expect(
-          rollFightGoal(
-              eligible: true,
-              enemyCount: 1,
+              enemyCount: 3,
               canYield: false,
               random: random,
-              chance: 1.0),
-          FightGoal.slay);
-    });
+              chance: 1.0,
+            ).kind,
+        };
+        expect(pack, {FightGoalKind.hold, FightGoalKind.rout});
+        expect(
+          rollFightGoal(
+            eligible: true,
+            enemyCount: 1,
+            canYield: true,
+            random: random,
+            chance: 1.0,
+          ),
+          const FightGoal(FightGoalKind.subdue),
+        );
+        expect(
+          rollFightGoal(
+            eligible: true,
+            enemyCount: 1,
+            canYield: false,
+            random: random,
+            chance: 1.0,
+          ),
+          FightGoal.slay,
+        );
+      },
+    );
 
     test('a hold lasts four turns against a pair, five against more', () {
       expect(holdRoundsFor(2), 4);
@@ -150,20 +164,25 @@ void main() {
 
   group('doctrine', () {
     test('the Writ falls on every third round', () {
-      expect([for (var r = 1; r <= 7; r++) writSilencesRound(r)],
-          [false, false, true, false, false, true, false]);
+      expect(
+        [for (var r = 1; r <= 7; r++) writSilencesRound(r)],
+        [false, false, true, false, false, true, false],
+      );
       expect(writSilencesRound(0), isFalse);
     });
 
     test('a boss is never under a doctrine; the first faction with one is', () {
       expect(
-          doctrineForFight(factions: ['dominion'], isBoss: [true])?.factionId,
-          isNull);
+        doctrineForFight(factions: ['dominion'], isBoss: [true])?.factionId,
+        isNull,
+      );
       expect(
-          doctrineForFight(
-              factions: ['', 'crows', 'dominion'],
-              isBoss: [false, false, false])?.factionId,
-          'crows');
+        doctrineForFight(
+          factions: ['', 'crows', 'dominion'],
+          isBoss: [false, false, false],
+        )?.factionId,
+        'crows',
+      );
       expect(doctrineForFight(factions: [''], isBoss: [false]), isNull);
     });
 
@@ -188,10 +207,11 @@ void main() {
         var n = 0;
         for (var i = 0; i < 4000; i++) {
           final rolled = rollEncounterAffixes(
-              enemyIds: ['harbor_rat'],
-              isElite: false,
-              random: random,
-              tastes: tastes);
+            enemyIds: ['harbor_rat'],
+            isElite: false,
+            random: random,
+            tastes: tastes,
+          );
           if (rolled.first.contains(EnemyAffix.armored)) n++;
         }
         return n;
@@ -199,24 +219,27 @@ void main() {
 
       final plain = armored(null, 11);
       final tasted = armored([
-        [EnemyAffix.armored]
+        [EnemyAffix.armored],
       ], 11);
       expect(tasted, greaterThan(plain * 2));
     });
 
     test('every faction named by an enemy or a doctrine exists', () {
-      final factions =
-          jsonDecode(File('assets/gamedata/factions.json').readAsStringSync())
-              as Map<String, dynamic>;
-      final enemies =
-          jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-              as Map<String, dynamic>;
+      final factions = jsonDecode(
+        File('assets/gamedata/factions.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      final enemies = jsonDecode(
+        File('assets/gamedata/enemies.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       for (final entry in enemies.entries) {
         final faction =
             (entry.value as Map<String, dynamic>)['faction']?.toString() ?? '';
         if (faction.isEmpty) continue;
-        expect(factions.containsKey(faction), isTrue,
-            reason: '${entry.key}: $faction');
+        expect(
+          factions.containsKey(faction),
+          isTrue,
+          reason: '${entry.key}: $faction',
+        );
       }
       for (final id in doctrines.keys) {
         expect(factions.containsKey(id), isTrue, reason: id);
@@ -224,42 +247,56 @@ void main() {
     });
 
     test('a boss or unique has no faction, so no doctrine', () {
-      final enemies =
-          jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-              as Map<String, dynamic>;
+      final enemies = jsonDecode(
+        File('assets/gamedata/enemies.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
       // Uniques tuned one by one carry no faction in their own right.
       for (final id in ['void_sovereign', 'white_admiral', 'void_archon']) {
-        expect((enemies[id] as Map<String, dynamic>)['faction'], '',
-            reason: id);
+        expect(
+          (enemies[id] as Map<String, dynamic>)['faction'],
+          '',
+          reason: id,
+        );
       }
     });
   });
 
-  testWidgets('goals and doctrine are announced; a hold is held',
-      (tester) async {
+  testWidgets('goals and doctrine are announced; a hold is held', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(390, 844));
 
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-        child: const MyApp()));
+        child: const MyApp(),
+      ),
+    );
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-          'maxHealth': 900,
-          'currentHealth': 900,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'ownedDiceIds': ['starter_die'],
+              'equippedDiceId': 'starter_die',
+              'maxHealth': 900,
+              'currentHealth': 900,
+            }),
+          ),
+    );
 
     // Rats no blow of the party can fell, and that barely scratch.
     final rat = {
@@ -278,14 +315,15 @@ void main() {
     }
 
     FightScreen pack(FightGoal goal) => FightScreen(
-          enemyId: 'harbor_rat',
-          enemy: rat,
-          additionalEnemyIds: const ['harbor_rat'],
-          additionalEnemies: {'harbor_rat': rat},
-          modifiers: EncounterModifiers(
-              forcedGoal: goal,
-              forcedCondition: BattlefieldCondition.highGround),
-        );
+      enemyId: 'harbor_rat',
+      enemy: rat,
+      additionalEnemyIds: const ['harbor_rat'],
+      additionalEnemies: {'harbor_rat': rat},
+      modifiers: EncounterModifiers(
+        forcedGoal: goal,
+        forcedCondition: BattlefieldCondition.highGround,
+      ),
+    );
 
     // A hold, a rout and a subdue each say so before the first die.
     await pushFight(pack(const FightGoal(FightGoalKind.hold, rounds: 2)));
@@ -301,13 +339,16 @@ void main() {
     navigator().pop();
     await settleApp(tester);
 
-    await pushFight(FightScreen(
-      enemyId: 'slum_thug',
-      enemy: {..._enemy('slum_thug'), 'maxHealth': 20000, 'damage': 1},
-      modifiers: const EncounterModifiers(
+    await pushFight(
+      FightScreen(
+        enemyId: 'slum_thug',
+        enemy: {..._enemy('slum_thug'), 'maxHealth': 20000, 'damage': 1},
+        modifiers: const EncounterModifiers(
           forcedGoal: FightGoal(FightGoalKind.subdue),
-          forcedCondition: BattlefieldCondition.highGround),
-    ));
+          forcedCondition: BattlefieldCondition.highGround,
+        ),
+      ),
+    );
     expect(find.textContaining('Subdue'), findsWidgets);
     expect(find.textContaining('30'), findsWidgets);
     // The thug is a Salt Crow: the short con is announced beside it.
@@ -317,13 +358,16 @@ void main() {
     await settleApp(tester);
 
     // A plain fight shows neither banner.
-    await pushFight(FightScreen(
-      enemyId: 'harbor_rat',
-      enemy: rat,
-      modifiers: const EncounterModifiers(
+    await pushFight(
+      FightScreen(
+        enemyId: 'harbor_rat',
+        enemy: rat,
+        modifiers: const EncounterModifiers(
           forcedGoal: FightGoal.slay,
-          forcedCondition: BattlefieldCondition.highGround),
-    ));
+          forcedCondition: BattlefieldCondition.highGround,
+        ),
+      ),
+    );
     expect(find.byKey(const Key('fight_goal_banner')), findsNothing);
     expect(find.byKey(const Key('fight_doctrine_banner')), findsNothing);
     navigator().pop();
@@ -336,22 +380,30 @@ void main() {
     await tester.tap(find.text('Enter Battle'));
     await settleApp(tester);
     expect(
-        find.byWidgetPredicate((w) => w is FightStatusTile && w.badge == '1/2'),
-        findsOneWidget);
+      find.byWidgetPredicate((w) => w is FightStatusTile && w.badge == '1/2'),
+      findsOneWidget,
+    );
     expect(container.read(lastFightOutcomeProvider), isNull);
 
     await _tapWhenEnabled(tester, 'Roll Dice');
     await _tapWhenEnabled(tester, 'Confirm');
-    await _pumpUntil(tester,
-        () => _holdTile('2/2').evaluate().isNotEmpty && _enabled('Roll Dice'));
-    expect(container.read(lastFightOutcomeProvider), isNull,
-        reason: 'one turn survived of two');
+    await _pumpUntil(
+      tester,
+      () => _holdTile('2/2').evaluate().isNotEmpty && _enabled('Roll Dice'),
+    );
+    expect(
+      container.read(lastFightOutcomeProvider),
+      isNull,
+      reason: 'one turn survived of two',
+    );
     expect(_holdTile('2/2'), findsOneWidget);
 
     await _tapWhenEnabled(tester, 'Roll Dice');
     await _tapWhenEnabled(tester, 'Confirm');
     await _pumpUntil(
-        tester, () => container.read(lastFightOutcomeProvider) != null);
+      tester,
+      () => container.read(lastFightOutcomeProvider) != null,
+    );
     final outcome = container.read(lastFightOutcomeProvider);
     expect(outcome, isNotNull);
     expect(outcome!.won, isTrue);

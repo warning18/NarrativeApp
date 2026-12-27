@@ -17,26 +17,33 @@ import 'package:narrative_data_app/screens/story_player_screen.dart'
     show composeNarration, composeNarrationParts;
 
 StoryData _story() {
-  final raw =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   return StoryData({
     for (final entry in raw.entries)
-      entry.key:
-          StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      entry.key: StoryNode.fromJson(
+        entry.key,
+        entry.value as Map<String, dynamic>,
+      ),
   });
 }
 
-StoryNode _node(String id, List<Map<String, dynamic>> choices,
-        [Map<String, dynamic> extra = const {}]) =>
-    StoryNode.fromJson(
-        id, {'description': 'Scene $id.', 'choices': choices, ...extra});
+StoryNode _node(
+  String id,
+  List<Map<String, dynamic>> choices, [
+  Map<String, dynamic> extra = const {},
+]) => StoryNode.fromJson(id, {
+  'description': 'Scene $id.',
+  'choices': choices,
+  ...extra,
+});
 
 void main() {
   group('where a way really lands (v1.224)', () {
     StoryNode plain(String id, String to) => _node(id, [
-          {'text': 'On', 'next_id': to}
-        ]);
+      {'text': 'On', 'next_id': to},
+    ]);
     final story = StoryData({
       'a': plain('a', 'b'),
       'b': plain('b', 'c'),
@@ -63,15 +70,15 @@ void main() {
           {
             'text': 'On',
             'next_id': 'b',
-            'flagsToAdd': ['met']
-          }
+            'flagsToAdd': ['met'],
+          },
         ]),
         'b': _node('b', [
           {
             'text': 'On',
             'next_id': 'c',
-            'showIfFlags': ['met']
-          }
+            'showIfFlags': ['met'],
+          },
         ]),
         'c': _node('c', [
           {'text': 'Left', 'next_id': 'd'},
@@ -79,35 +86,49 @@ void main() {
         ]),
       });
       expect(
-          readThroughEnd('a',
-              nodeFor: flagged.nodeFor,
-              flags: const [],
-              hidden: (c, held) => c.isHiddenFor(held)),
-          'c');
+        readThroughEnd(
+          'a',
+          nodeFor: flagged.nodeFor,
+          flags: const [],
+          hidden: (c, held) => c.isHiddenFor(held),
+        ),
+        'c',
+      );
       // Without carrying the flag b would have no way on and be a stop.
       expect(
-          readThroughEnd('b',
-              nodeFor: flagged.nodeFor,
-              flags: const [],
-              hidden: (c, held) => c.isHiddenFor(held)),
-          'b');
+        readThroughEnd(
+          'b',
+          nodeFor: flagged.nodeFor,
+          flags: const [],
+          hidden: (c, held) => c.isHiddenFor(held),
+        ),
+        'b',
+      );
     });
 
     test('a road, a way not yet takeable and an unknown scene stop it', () {
       expect(
-          readThroughEnd('a',
-              nodeFor: story.nodeFor,
-              flags: const [],
-              travels: (from, to) => to == 'c'),
-          'b');
+        readThroughEnd(
+          'a',
+          nodeFor: story.nodeFor,
+          flags: const [],
+          travels: (from, to) => to == 'c',
+        ),
+        'b',
+      );
       expect(
-          readThroughEnd('a',
-              nodeFor: story.nodeFor,
-              flags: const [],
-              blocked: (way, held) => way.nextId == 'b'),
-          'a');
+        readThroughEnd(
+          'a',
+          nodeFor: story.nodeFor,
+          flags: const [],
+          blocked: (way, held) => way.nextId == 'b',
+        ),
+        'a',
+      );
       expect(
-          readThroughEnd('zz', nodeFor: story.nodeFor, flags: const []), 'zz');
+        readThroughEnd('zz', nodeFor: story.nodeFor, flags: const []),
+        'zz',
+      );
     });
   });
 
@@ -117,10 +138,13 @@ void main() {
           StoryChoice.fromJson({'text': 'Go', 'next_id': 'b', ...json});
       expect(isPlainGoOn(c({})), isTrue);
       expect(
-          isPlainGoOn(c({
-            'flagsToAdd': ['seen']
-          })),
-          isTrue);
+        isPlainGoOn(
+          c({
+            'flagsToAdd': ['seen'],
+          }),
+        ),
+        isTrue,
+      );
       for (final mechanic in <Map<String, dynamic>>[
         {'goldMod': 5},
         {'healAmount': -5},
@@ -142,45 +166,59 @@ void main() {
         {
           'text': 'On',
           'next_id': 'b',
-          'flagsToAdd': ['x']
-        }
+          'flagsToAdd': ['x'],
+        },
       ]);
       expect(passThroughChoiceOf(plain, const [])?.nextId, 'b');
       // A page of a scene told in two pages is a stop: the player turns it.
-      final page = _node('a', [
-        {'text': 'Continue', 'next_id': 'b'}
-      ], {
-        'page_turn': true
-      });
+      final page = _node(
+        'a',
+        [
+          {'text': 'Continue', 'next_id': 'b'},
+        ],
+        {'page_turn': true},
+      );
       expect(page.pageTurn, isTrue);
       expect(passThroughChoiceOf(page, const []), isNull);
       expect(StoryNode.fromJson('a', page.toJson()).pageTurn, isTrue);
       expect(
-          passThroughChoiceOf(
-              _node('a', [
-                {'text': 'On', 'next_id': 'b'}
-              ], {
-                'settlement': {'kind': 'town', 'name': 'Alster'}
-              }),
-              const []),
-          isNull);
+        passThroughChoiceOf(
+          _node(
+            'a',
+            [
+              {'text': 'On', 'next_id': 'b'},
+            ],
+            {
+              'settlement': {'kind': 'town', 'name': 'Alster'},
+            },
+          ),
+          const [],
+        ),
+        isNull,
+      );
       expect(
-          passThroughChoiceOf(
-              _node('a', [
-                {'text': 'On', 'next_id': 'b'}
-              ], {
-                'time_limit': 10
-              }),
-              const []),
-          isNull);
+        passThroughChoiceOf(
+          _node(
+            'a',
+            [
+              {'text': 'On', 'next_id': 'b'},
+            ],
+            {'time_limit': 10},
+          ),
+          const [],
+        ),
+        isNull,
+      );
       expect(
-          passThroughChoiceOf(
-              _node('a', [
-                {'text': 'Left', 'next_id': 'b'},
-                {'text': 'Right', 'next_id': 'c'},
-              ]),
-              const []),
-          isNull);
+        passThroughChoiceOf(
+          _node('a', [
+            {'text': 'Left', 'next_id': 'b'},
+            {'text': 'Right', 'next_id': 'c'},
+          ]),
+          const [],
+        ),
+        isNull,
+      );
     });
 
     test('a choice hidden from the party does not count as a way on', () {
@@ -189,7 +227,7 @@ void main() {
         {
           'text': 'Later',
           'next_id': 'c',
-          'showIfFlags': ['met']
+          'showIfFlags': ['met'],
         },
       ]);
       expect(passThroughChoiceOf(node, const [])?.nextId, 'b');
@@ -201,7 +239,7 @@ void main() {
       // on the road: a ration, a watch and what the road holds, never a
       // page turned.
       final leaving = _node('1200', [
-        {'text': 'On to the coast', 'next_id': '2001'}
+        {'text': 'On to the coast', 'next_id': '2001'},
       ]);
       expect(isPlainGoOn(leaving.choices.single), isTrue);
       expect(isRoadStep('1200', '2001'), isTrue);
@@ -219,17 +257,18 @@ void main() {
       }
     });
 
-    test(
-        'with the world known, a way to another district of the same city '
+    test('with the world known, a way to another district of the same city '
         'reads through; one that leaves the city is a stop (v1.209)', () {
       // A gate scene filed under the White Wells' landmark (1200) and
       // Saltmouth's wharf (2015_dockside): two landmarks, which the
       // world's places below may put in one city or two.
-      final gate = _node('1200', [
-        {'text': 'Down to the wharf', 'next_id': '2015_dockside'}
-      ], {
-        'location': 'gate'
-      });
+      final gate = _node(
+        '1200',
+        [
+          {'text': 'Down to the wharf', 'next_id': '2015_dockside'},
+        ],
+        {'location': 'gate'},
+      );
       expect(isPlainGoOn(gate.choices.single), isTrue);
       // By landmark alone, a change of landmark is the road: a stop.
       expect(isRoadStep('1200', '2015_dockside'), isTrue);
@@ -238,63 +277,86 @@ void main() {
       // city: a walk through its streets, read through.
       final story = StoryData({
         gate.id: gate,
-        '2015_dockside':
-            _node('2015_dockside', const [], {'location': 'wharf'}),
+        '2015_dockside': _node('2015_dockside', const [], {
+          'location': 'wharf',
+        }),
       });
-      final oneCity = Geography.parse(geography: {
-        'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
-        'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
-        'head': {
-          'level': 'zone',
-          'parent': 'coast',
-          'biome': 'arid_coast',
-          'name': 'Headland'
+      final oneCity = Geography.parse(
+        geography: {
+          'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
+          'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
+          'head': {
+            'level': 'zone',
+            'parent': 'coast',
+            'biome': 'arid_coast',
+            'name': 'Headland',
+          },
+          'saltmouth': {
+            'level': 'location',
+            'parent': 'head',
+            'kind': 'city',
+            'name': 'Saltmouth',
+          },
+          'gate': {'level': 'district', 'parent': 'saltmouth', 'name': 'Gate'},
+          'wharf': {
+            'level': 'district',
+            'parent': 'saltmouth',
+            'name': 'Wharf',
+          },
         },
-        'saltmouth': {
-          'level': 'location',
-          'parent': 'head',
-          'kind': 'city',
-          'name': 'Saltmouth'
-        },
-        'gate': {'level': 'district', 'parent': 'saltmouth', 'name': 'Gate'},
-        'wharf': {'level': 'district', 'parent': 'saltmouth', 'name': 'Wharf'},
-      }, biomes: const {});
+        biomes: const {},
+      );
       expect(
-          passThroughChoiceOf(gate, const [],
-              travels: (a, b) => oneCity.travelsBetween(story, a, b))?.nextId,
-          '2015_dockside');
+        passThroughChoiceOf(
+          gate,
+          const [],
+          travels: (a, b) => oneCity.travelsBetween(story, a, b),
+        )?.nextId,
+        '2015_dockside',
+      );
       // Two locations: the road, a stop.
-      final twoTowns = Geography.parse(geography: {
-        'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
-        'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
-        'head': {
-          'level': 'zone',
-          'parent': 'coast',
-          'biome': 'arid_coast',
-          'name': 'Headland'
+      final twoTowns = Geography.parse(
+        geography: {
+          'old': {'level': 'continent', 'parent': '', 'name': 'Old'},
+          'coast': {'level': 'country', 'parent': 'old', 'name': 'Coast'},
+          'head': {
+            'level': 'zone',
+            'parent': 'coast',
+            'biome': 'arid_coast',
+            'name': 'Headland',
+          },
+          'gate': {
+            'level': 'location',
+            'parent': 'head',
+            'kind': 'town',
+            'name': 'Gate',
+          },
+          'wharf': {
+            'level': 'location',
+            'parent': 'head',
+            'kind': 'village',
+            'name': 'Wharf',
+          },
         },
-        'gate': {
-          'level': 'location',
-          'parent': 'head',
-          'kind': 'town',
-          'name': 'Gate'
-        },
-        'wharf': {
-          'level': 'location',
-          'parent': 'head',
-          'kind': 'village',
-          'name': 'Wharf'
-        },
-      }, biomes: const {});
+        biomes: const {},
+      );
       expect(
-          passThroughChoiceOf(gate, const [],
-              travels: (a, b) => twoTowns.travelsBetween(story, a, b)),
-          isNull);
+        passThroughChoiceOf(
+          gate,
+          const [],
+          travels: (a, b) => twoTowns.travelsBetween(story, a, b),
+        ),
+        isNull,
+      );
       // No world at all: back to the landmarks.
       expect(
-          passThroughChoiceOf(gate, const [],
-              travels: (a, b) => Geography.empty.travelsBetween(story, a, b)),
-          isNull);
+        passThroughChoiceOf(
+          gate,
+          const [],
+          travels: (a, b) => Geography.empty.travelsBetween(story, a, b),
+        ),
+        isNull,
+      );
     });
 
     test('the story has scenes to read straight through, none a stop', () {
@@ -307,9 +369,11 @@ void main() {
       for (final node in through) {
         expect(node.settlement, isNull, reason: node.id);
         expect(isStoryEnding(node), isFalse, reason: node.id);
-        expect(story.nodeFor(passThroughChoiceOf(node, const [])!.nextId),
-            isNotNull,
-            reason: node.id);
+        expect(
+          story.nodeFor(passThroughChoiceOf(node, const [])!.nextId),
+          isNotNull,
+          reason: node.id,
+        );
       }
     });
   });
@@ -319,8 +383,7 @@ void main() {
     PlayerSession session(List<String> flags) =>
         PlayerSession.fromJson({'flags': flags});
 
-    test(
-        'a flag set on the way through a plain scene is credited to the '
+    test('a flag set on the way through a plain scene is credited to the '
         'choice the player pressed', () {
       // 5003's "Confront them" leads into 5004, read straight through,
       // whose own way on sets court_fled.
@@ -332,22 +395,28 @@ void main() {
       expect(echoCause(story, 'no_such_flag'), isNull);
     });
 
-    test(
-        'the same scene, session and story read again give the same parts; '
+    test('the same scene, session and story read again give the same parts; '
         'a new session reads afresh', () {
       final altar = story.nodeFor('5004_altar')!;
       final fled = session(['court_fled']);
       final first = composeNarrationParts(altar, fled, story, french: false);
       expect(
-          identical(
-              composeNarrationParts(altar, fled, story, french: false), first),
-          isTrue);
+        identical(
+          composeNarrationParts(altar, fled, story, french: false),
+          first,
+        ),
+        isTrue,
+      );
       // Another language, another session: composed again, and right.
       final fr = composeNarrationParts(altar, fled, story, french: true);
       expect(identical(fr, first), isFalse);
       expect(fr.echoes.single.cause, 'Les affronter');
-      final none =
-          composeNarrationParts(altar, session(const []), story, french: false);
+      final none = composeNarrationParts(
+        altar,
+        session(const []),
+        story,
+        french: false,
+      );
       expect(none.echoes, isEmpty);
       // The kept parts can't be changed by a caller.
       expect(() => first.pages.add('x'), throwsUnsupportedError);
@@ -355,10 +424,17 @@ void main() {
 
     test('a scene sets its earned lines apart, with their choice', () {
       final altar = story.nodeFor('5004_altar')!;
-      final whole =
-          composeNarration(altar, session(['court_fled']), french: false);
-      final parts = composeNarrationParts(altar, session(['court_fled']), story,
-          french: false);
+      final whole = composeNarration(
+        altar,
+        session(['court_fled']),
+        french: false,
+      );
+      final parts = composeNarrationParts(
+        altar,
+        session(['court_fled']),
+        story,
+        french: false,
+      );
       expect(parts.echoes, hasLength(1));
       final echo = parts.echoes.single;
       expect(echo.nodeId, '5004_altar');
@@ -367,14 +443,23 @@ void main() {
       expect(whole, contains(echo.line));
       expect(parts.text, isNot(contains(echo.line)));
       // In French too.
-      final fr = composeNarrationParts(altar, session(['court_fled']), story,
-          french: true);
+      final fr = composeNarrationParts(
+        altar,
+        session(['court_fled']),
+        story,
+        french: true,
+      );
       expect(fr.echoes.single.cause, 'Les affronter');
       // Without the flag there is nothing to echo.
       expect(
-          composeNarrationParts(altar, session(const []), story, french: false)
-              .echoes,
-          isEmpty);
+        composeNarrationParts(
+          altar,
+          session(const []),
+          story,
+          french: false,
+        ).echoes,
+        isEmpty,
+      );
     });
 
     test('a scene read through keeps its echoes apart, and reads whole', () {
@@ -383,11 +468,17 @@ void main() {
       final flight = story.nodeFor('5004')!;
       expect(passThroughChoiceOf(flight, const []), isNotNull);
       final parts = composeNarrationParts(
-          flight, session(['origin_board_good']), story,
-          french: false);
+        flight,
+        session(['origin_board_good']),
+        story,
+        french: false,
+      );
       expect(parts.echoes.single.flag, 'origin_board_good');
       final prelude = ScenePrelude(
-          nodeId: flight.id, body: parts.text, echoes: parts.echoes);
+        nodeId: flight.id,
+        body: parts.text,
+        echoes: parts.echoes,
+      );
       expect(prelude.body, isNot(contains(parts.echoes.single.line)));
       expect(prelude.text, contains(parts.echoes.single.line));
       expect(prelude.text, startsWith(parts.text));
@@ -400,8 +491,10 @@ void main() {
       expect(echo, isNotNull);
       expect(echo!.cause, 'Confront them');
       expect(echo.line, isNotEmpty);
-      expect(echoForKey(story, echoKey('5004_altar', 'nothing'), french: false),
-          isNull);
+      expect(
+        echoForKey(story, echoKey('5004_altar', 'nothing'), french: false),
+        isNull,
+      );
     });
   });
 }

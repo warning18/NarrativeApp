@@ -40,7 +40,7 @@ enum TowerCardStyle {
   /// Rules 10's cards: a rare rule card (gold-edged black) and the fuse card
   /// (deep red).
   rare,
-  fuse
+  fuse,
 }
 
 /// Art's ink grounds behind the picture, by kind of card (v2.10.409, the
@@ -62,14 +62,19 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
 /// takes; lines 0 when not one fits. [page]: the text style the card is drawn
 /// under, whose letter spacing counts.
 ({double size, int lines, double height}) towerPowerFit(
-    String power, double width, double height, TextScaler scaler,
-    {bool small = false, TextStyle page = const TextStyle()}) {
+  String power,
+  double width,
+  double height,
+  TextScaler scaler, {
+  bool small = false,
+  TextStyle page = const TextStyle(),
+}) {
   TextStyle styleAt(double size) => page.merge(_powerStyle(size, inkBlack));
   final base = small
       ? 8.5
       : power.length > 26
-          ? 9.0
-          : 11.0;
+      ? 9.0
+      : 11.0;
   final want = small || power.length > 26 ? 3 : 2;
   for (var size = base; size >= towerPowerMin; size -= 0.5) {
     // Under its own size, or for a long effect, a third line when it fits.
@@ -97,10 +102,10 @@ const Map<TowerCardStyle, String> towerCardGrounds = {
 /// A line's real height in [style]: the font's rounds up, a hair over its size.
 double _lineHeight(TextStyle style, TextScaler scaler) {
   final tp = TextPainter(
-      text: TextSpan(text: 'Ag', style: style),
-      textDirection: TextDirection.ltr,
-      textScaler: scaler)
-    ..layout();
+    text: TextSpan(text: 'Ag', style: style),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+  )..layout();
   final h = tp.height;
   tp.dispose();
   return h;
@@ -117,20 +122,24 @@ TextStyle _powerStyle(double size, Color ink) =>
 /// words under the hand say it again only then (2.10.520). [paneled]: the
 /// card's details lie on one of Art's panels (a wider margin); [small]: a
 /// longer card's smaller type (a spell, a fusion).
-bool towerPowerCutOnFace(BuildContext context, String power,
-    {bool paneled = true, bool small = false}) {
+bool towerPowerCutOnFace(
+  BuildContext context,
+  String power, {
+  bool paneled = true,
+  bool small = false,
+}) {
   final size = small
       ? 8.5
       : power.length > 26
-          ? 9.0
-          : 11.0;
+      ? 9.0
+      : 11.0;
   final want = small || power.length > 26 ? 3 : 2;
   final tp = TextPainter(
     text: TextSpan(
-        text: power,
-        style: DefaultTextStyle.of(context)
-            .style
-            .merge(_powerStyle(size, inkBlack))),
+      text: power,
+      style: DefaultTextStyle.of(context).style
+          .merge(_powerStyle(size, inkBlack)),
+    ),
     textAlign: TextAlign.center,
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
@@ -144,8 +153,11 @@ bool towerPowerCutOnFace(BuildContext context, String power,
 /// A material behind a card's details part, and the ink its text takes to
 /// read on it (Art's notes, art/handoff/card-panels).
 class TowerCardPanel {
-  const TowerCardPanel(this.asset, this.ink,
-      {this.padding = const EdgeInsets.fromLTRB(10, 11, 10, 8)});
+  const TowerCardPanel(
+    this.asset,
+    this.ink, {
+    this.padding = const EdgeInsets.fromLTRB(10, 11, 10, 8),
+  });
   final String asset;
   final Color ink;
 
@@ -160,20 +172,34 @@ class TowerCardPanel {
 /// gift or oath card keeps its own body.
 const Map<TowerCardStyle, TowerCardPanel> towerCardPanels = {
   TowerCardStyle.skill: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
+    'assets/visuals/tower_cards/card_panel_skill.png',
+    Palette.apolloNavy,
+  ),
   TowerCardStyle.rankUp: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_skill.png', Palette.apolloNavy),
+    'assets/visuals/tower_cards/card_panel_skill.png',
+    Palette.apolloNavy,
+  ),
   TowerCardStyle.gear: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_gear.png', Palette.apolloOutline),
+    'assets/visuals/tower_cards/card_panel_gear.png',
+    Palette.apolloOutline,
+  ),
   TowerCardStyle.bundle: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_potion.png', Palette.apolloNavy),
+    'assets/visuals/tower_cards/card_panel_potion.png',
+    Palette.apolloNavy,
+  ),
   TowerCardStyle.spell: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_spell.png', Palette.apolloCream,
-      padding: EdgeInsets.fromLTRB(10, 7, 10, 6)),
+    'assets/visuals/tower_cards/card_panel_spell.png',
+    Palette.apolloCream,
+    padding: EdgeInsets.fromLTRB(10, 7, 10, 6),
+  ),
   TowerCardStyle.die: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_die.png', Palette.apolloNavy),
+    'assets/visuals/tower_cards/card_panel_die.png',
+    Palette.apolloNavy,
+  ),
   TowerCardStyle.purse: TowerCardPanel(
-      'assets/visuals/tower_cards/card_panel_purse.png', Palette.apolloNavy),
+    'assets/visuals/tower_cards/card_panel_purse.png',
+    Palette.apolloNavy,
+  ),
 };
 
 /// The drawn size of a card (width x height); a fan scales it.
@@ -198,83 +224,94 @@ class _Look {
 }
 
 _Look _lookOf(TowerCardStyle s) => switch (s) {
-      TowerCardStyle.skill => const _Look(
-          stock: inkPaper,
-          ink: inkOnPaper,
-          edge: inkBlack,
-          band: inkBlack,
-          bandInk: inkPaper),
-      TowerCardStyle.rankUp => const _Look(
-          stock: inkPaper,
-          ink: inkOnPaper,
-          edge: inkGold,
-          edgeWidth: 4,
-          band: inkGold,
-          bandInk: inkBlack),
-      TowerCardStyle.die => const _Look(
-          stock: inkBlack,
-          ink: inkPaper,
-          edge: inkPaper,
-          band: inkPaper,
-          bandInk: inkOnPaper),
-      TowerCardStyle.spell => const _Look(
-          stock: inkViolet,
-          ink: inkPaper,
-          edge: inkPaper,
-          twin: true,
-          band: inkPaper,
-          bandInk: inkOnPaper),
-      TowerCardStyle.gift => const _Look(
-          stock: inkDark,
-          ink: inkPaper,
-          edge: inkPaper,
-          band: inkDark,
-          bandInk: inkPaper),
-      TowerCardStyle.gear => const _Look(
-          stock: inkIron,
-          ink: inkPaper,
-          edge: inkBlack,
-          edgeWidth: 4,
-          rivets: true,
-          band: inkBlack,
-          bandInk: inkPaper),
-      TowerCardStyle.bundle => const _Look(
-          stock: inkSand,
-          ink: inkOnPaper,
-          edge: inkOnPaper,
-          dashed: true,
-          band: inkOnPaper,
-          bandInk: inkPaper),
-      TowerCardStyle.statPick => const _Look(
-          stock: inkVerdigris,
-          ink: inkPaper,
-          edge: inkPaper,
-          band: inkBlack,
-          bandInk: inkPaper),
-      TowerCardStyle.rare => const _Look(
-          stock: inkBlack,
-          ink: inkPaper,
-          edge: inkGold,
-          edgeWidth: 4,
-          twin: true,
-          band: inkGold,
-          bandInk: inkBlack),
-      TowerCardStyle.fuse => const _Look(
-          stock: inkRedDeep,
-          ink: inkPaper,
-          edge: inkGold,
-          edgeWidth: 3,
-          band: inkBlack,
-          bandInk: inkPaper),
-      TowerCardStyle.purse => const _Look(
-          stock: inkBlack,
-          ink: inkPaper,
-          edge: inkGold,
-          edgeWidth: 3,
-          dashed: true,
-          band: inkGold,
-          bandInk: inkBlack),
-    };
+  TowerCardStyle.skill => const _Look(
+    stock: inkPaper,
+    ink: inkOnPaper,
+    edge: inkBlack,
+    band: inkBlack,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.rankUp => const _Look(
+    stock: inkPaper,
+    ink: inkOnPaper,
+    edge: inkGold,
+    edgeWidth: 4,
+    band: inkGold,
+    bandInk: inkBlack,
+  ),
+  TowerCardStyle.die => const _Look(
+    stock: inkBlack,
+    ink: inkPaper,
+    edge: inkPaper,
+    band: inkPaper,
+    bandInk: inkOnPaper,
+  ),
+  TowerCardStyle.spell => const _Look(
+    stock: inkViolet,
+    ink: inkPaper,
+    edge: inkPaper,
+    twin: true,
+    band: inkPaper,
+    bandInk: inkOnPaper,
+  ),
+  TowerCardStyle.gift => const _Look(
+    stock: inkDark,
+    ink: inkPaper,
+    edge: inkPaper,
+    band: inkDark,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.gear => const _Look(
+    stock: inkIron,
+    ink: inkPaper,
+    edge: inkBlack,
+    edgeWidth: 4,
+    rivets: true,
+    band: inkBlack,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.bundle => const _Look(
+    stock: inkSand,
+    ink: inkOnPaper,
+    edge: inkOnPaper,
+    dashed: true,
+    band: inkOnPaper,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.statPick => const _Look(
+    stock: inkVerdigris,
+    ink: inkPaper,
+    edge: inkPaper,
+    band: inkBlack,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.rare => const _Look(
+    stock: inkBlack,
+    ink: inkPaper,
+    edge: inkGold,
+    edgeWidth: 4,
+    twin: true,
+    band: inkGold,
+    bandInk: inkBlack,
+  ),
+  TowerCardStyle.fuse => const _Look(
+    stock: inkRedDeep,
+    ink: inkPaper,
+    edge: inkGold,
+    edgeWidth: 3,
+    band: inkBlack,
+    bandInk: inkPaper,
+  ),
+  TowerCardStyle.purse => const _Look(
+    stock: inkBlack,
+    ink: inkPaper,
+    edge: inkGold,
+    edgeWidth: 3,
+    dashed: true,
+    band: inkGold,
+    bandInk: inkBlack,
+  ),
+};
 
 class TowerStyledCard extends StatelessWidget {
   const TowerStyledCard({
@@ -407,9 +444,10 @@ class TowerStyledCard extends StatelessWidget {
   bool get _roomy => _longNote || (note != null && noteColor != null);
 
   /// The words under an effect line: smaller, dimmer, in italics.
-  TextStyle _wordsStyle(Color ink) =>
-      inkProse(small ? 7.5 : 8, ink.withValues(alpha: 0.72))
-          .copyWith(fontStyle: FontStyle.italic);
+  TextStyle _wordsStyle(Color ink) => inkProse(
+    small ? 7.5 : 8,
+    ink.withValues(alpha: 0.72),
+  ).copyWith(fontStyle: FontStyle.italic);
 
   @override
   Widget build(BuildContext context) {
@@ -425,88 +463,114 @@ class TowerStyledCard extends StatelessWidget {
     // A resting card in a hand: no kind word, no lore under the effect (the
     // picture and the frame say the kind; the card in hand says the rest).
     final atRest = cover?.rest ?? false;
-    final body = Column(children: [
-      if (hue != null) Container(height: 5, color: hue),
-      Expanded(
-        flex: big ? (_roomy ? 5 : 6) : (_roomy ? 7 : 9),
-        child: Stack(fit: StackFit.expand, children: [
-          if (ground != null)
-            Image.asset(ground!,
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-          art ??
-              Image.asset(vignette,
+    final body = Column(
+      children: [
+        if (hue != null) Container(height: 5, color: hue),
+        Expanded(
+          flex: big ? (_roomy ? 5 : 6) : (_roomy ? 7 : 9),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (ground != null)
+                Image.asset(
+                  ground!,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.none,
-                  errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: inkDark)),
-          // No corner badge (the user, 2.10.520: it said nothing the card
-          // does not): the picture takes the corner; the kind is read out.
-          Semantics(label: kind),
-          if (stamp != null)
-            Positioned(
-              right: 5,
-              top: flag == null ? 5 : null,
-              bottom: flag == null ? null : 5,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(
-                    color: inkGold,
-                    border: Border.all(color: inkBlack, width: 1.5)),
-                child:
-                    Text(stamp!, style: inkDisplay(13, inkBlack, height: 1.05)),
-              ),
-            ),
-        ]),
-      ),
-      Container(
-        color: look.band,
-        width: double.infinity,
-        // In a hand, the name keeps to what its neighbours leave of the card
-        // and may take a third line there (2.10.519).
-        padding: EdgeInsets.fromLTRB(4 + coverL * towerStyledCardWidth, 4,
-            4 + coverR * towerStyledCardWidth, 4),
-        // Whole words, shrunk before one would break in a narrow strip.
-        child: FitWordsText(name,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              art ??
+                  Image.asset(
+                    vignette,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.none,
+                    errorBuilder: (_, __, ___) =>
+                        const ColoredBox(color: inkDark),
+                  ),
+              // No corner badge (the user, 2.10.520: it said nothing the card
+              // does not): the picture takes the corner; the kind is read out.
+              Semantics(label: kind),
+              if (stamp != null)
+                Positioned(
+                  right: 5,
+                  top: flag == null ? 5 : null,
+                  bottom: flag == null ? null : 5,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: inkGold,
+                      border: Border.all(color: inkBlack, width: 1.5),
+                    ),
+                    child: Text(
+                      stamp!,
+                      style: inkDisplay(13, inkBlack, height: 1.05),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        Container(
+          color: look.band,
+          width: double.infinity,
+          // In a hand, the name keeps to what its neighbours leave of the card
+          // and may take a third line there (2.10.519).
+          padding: EdgeInsets.fromLTRB(
+            4 + coverL * towerStyledCardWidth,
+            4,
+            4 + coverR * towerStyledCardWidth,
+            4,
+          ),
+          // Whole words, shrunk before one would break in a narrow strip.
+          child: FitWordsText(
+            name,
             textAlign: TextAlign.center,
             maxLines: coverL + coverR > 0 ? 3 : 2,
             minScale: 0.6,
-            style: inkDisplay(11.5, look.bandInk, height: 1.05)),
-      ),
-      Expanded(
-        flex: (_roomy || (small && panel != null)) ? 10 : 8,
-        // The panel spans the card's whole width, whatever its words take
-        // (a resting card's shorter words left a strip of stock each side).
-        child: SizedBox(
-          width: double.infinity,
-          child: DecoratedBox(
-            decoration: panel == null
-                ? const BoxDecoration()
-                : BoxDecoration(
-                    image: DecorationImage(
+            style: inkDisplay(11.5, look.bandInk, height: 1.05),
+          ),
+        ),
+        Expanded(
+          flex: (_roomy || (small && panel != null)) ? 10 : 8,
+          // The panel spans the card's whole width, whatever its words take
+          // (a resting card's shorter words left a strip of stock each side).
+          child: SizedBox(
+            width: double.infinity,
+            child: DecoratedBox(
+              decoration: panel == null
+                  ? const BoxDecoration()
+                  : BoxDecoration(
+                      image: DecorationImage(
                         image: AssetImage(panel!.asset),
                         fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none)),
-            child: Padding(
-              // On a panel the text keeps to Art's safe area (about 8 px in from
-              // the sides and 6 from the top and bottom, in the panel's 96 px);
-              // the kind word clears the parchment's top frame (it was cut).
-              padding: panel == null
-                  ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
-                  : panel!.padding,
-              child: LayoutBuilder(builder: (context, box) {
-                final Widget words = contents != null
-                    ? Center(
-                        child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: _ContentsRow(contents!, ink)))
-                    : stats.isNotEmpty
+                        filterQuality: FilterQuality.none,
+                      ),
+                    ),
+              child: Padding(
+                // On a panel the text keeps to Art's safe area (about 8 px in from
+                // the sides and 6 from the top and bottom, in the panel's 96 px);
+                // the kind word clears the parchment's top frame (it was cut).
+                padding: panel == null
+                    ? const EdgeInsets.fromLTRB(6, 7, 6, 8)
+                    : panel!.padding,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final Widget words = contents != null
+                        ? Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: _ContentsRow(contents!, ink),
+                            ),
+                          )
+                        : stats.isNotEmpty
                         ? _StatRows(stats, statsMore, ink)
                         // The words shrink, then give lines up with an ellipsis, to
                         // stay inside their box: at French 320 with the text
                         // setting at 1.3x they ran under the standing line below.
-                        : FitWordsText(text,
+                        : FitWordsText(
+                            text,
                             textAlign: TextAlign.center,
                             fitHeight: true,
                             intrinsicSafe: true,
@@ -519,182 +583,251 @@ class TowerStyledCard extends StatelessWidget {
                             style: power != null
                                 ? _wordsStyle(ink)
                                 : inkProse(
-                                    small ? 8 : (_longNote ? 8.5 : 9.5), ink));
-                return Column(children: [
-                  if (!atRest)
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      if (kindIcon != null) ...[
-                        kindIcon!,
-                        const SizedBox(width: 3)
-                      ],
-                      Flexible(
-                        child: Text(kind.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: inkProse(8, ink.withValues(alpha: 0.75))
-                                .copyWith(
-                                    letterSpacing: small ? 0.2 : 0.6,
-                                    fontWeight: FontWeight.w700)),
-                      ),
-                    ]),
-                  if (!atRest) SizedBox(height: small ? 0 : 2),
-                  if (faces != null) ...[
-                    Text(text,
-                        textAlign: TextAlign.center,
-                        style: inkDisplay(15, ink, height: 1.05)),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(fit: BoxFit.scaleDown, child: faces),
-                      ),
-                    ),
-                  ] else if (power != null)
-                    // The effect first, on its own lines: a long one (an oath's
-                    // gain, a fusion's parts) a size down, so it is read whole.
-                    // It shares the card's room with the words and takes only the
-                    // whole lines that fit (a short panel with a note under it
-                    // overflowed by a few px), the words what it leaves.
-                    Expanded(
-                      child: LayoutBuilder(builder: (context, room) {
-                        final scaler = MediaQuery.textScalerOf(context);
-                        final (:size, :lines, height: taken) = towerPowerFit(
-                            power!, room.maxWidth, room.maxHeight - 2, scaler,
-                            small: small,
-                            page: DefaultTextStyle.of(context).style);
-                        if (lines < 1) return words;
-                        // The words give way when less than one whole line of
-                        // them is left under the effect (#1941: a two-line
-                        // effect put the italic line over the oath's row).
-                        final left = room.maxHeight - 2 - taken;
-                        final wordLine = _lineHeight(
-                            DefaultTextStyle.of(context)
-                                .style
-                                .merge(_wordsStyle(ink)),
-                            scaler);
-                        final roomForWords = left >= wordLine && !atRest;
-                        return Column(children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 2),
-                            child: Text(power!,
-                                key: const Key('tower_card_power'),
-                                textAlign: TextAlign.center,
-                                maxLines: lines,
-                                overflow: TextOverflow.ellipsis,
-                                style: _powerStyle(size, ink)),
-                          ),
-                          if (roomForWords) Expanded(child: words),
-                        ]);
-                      }),
-                    ),
-                  if (faces != null || power == null) Expanded(child: words),
-                  if (note != null)
-                    Padding(
-                      padding: EdgeInsets.only(
-                          top: noteColor == null ? 0 : 6, bottom: 3),
-                      child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (noteIcon != null) ...[
-                              noteIcon!,
-                              const SizedBox(width: 3)
+                                    small ? 8 : (_longNote ? 8.5 : 9.5),
+                                    ink,
+                                  ),
+                          );
+                    return Column(
+                      children: [
+                        if (!atRest)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (kindIcon != null) ...[
+                                kindIcon!,
+                                const SizedBox(width: 3),
+                              ],
+                              Flexible(
+                                child: Text(
+                                  kind.toUpperCase(),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      inkProse(
+                                        8,
+                                        ink.withValues(alpha: 0.75),
+                                      ).copyWith(
+                                        letterSpacing: small ? 0.2 : 0.6,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                              ),
                             ],
-                            Flexible(
-                              child: notePips == null
-                                  ? Text(note!,
-                                      textAlign: TextAlign.center,
-                                      maxLines: _longNote ? 3 : 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: inkProse(
-                                          8,
-                                          noteColor ??
-                                              ink.withValues(alpha: 0.85)))
-                                  : Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        TowerOathPips(
-                                            word: notePips!.word,
-                                            now: notePips!.now,
-                                            gain: notePips!.gain,
-                                            max: notePips!.max,
-                                            color: ink.withValues(alpha: 0.85)),
-                                        if (_longNote)
-                                          Text(
-                                              note!
-                                                  .split('\n')
-                                                  .skip(1)
-                                                  .join('\n'),
-                                              textAlign: TextAlign.center,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: inkProse(8,
-                                                  ink.withValues(alpha: 0.85))),
-                                      ],
-                                    ),
+                          ),
+                        if (!atRest) SizedBox(height: small ? 0 : 2),
+                        if (faces != null) ...[
+                          Text(
+                            text,
+                            textAlign: TextAlign.center,
+                            style: inkDisplay(15, ink, height: 1.05),
+                          ),
+                          const SizedBox(height: 4),
+                          Expanded(
+                            child: Center(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: faces,
+                              ),
                             ),
-                          ]),
-                    ),
-                  if (cost != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: Text(cost!,
-                          key: const Key('tower_card_cost'),
-                          textAlign: TextAlign.center,
-                          style: inkProse(10, inkRed)
-                              .copyWith(fontWeight: FontWeight.w800)),
-                    ),
-                  if (nudge != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: ink, width: 1.2),
-                          borderRadius: BorderRadius.circular(9)),
-                      child: Text(nudge!,
-                          style: inkProse(9.5, ink)
-                              .copyWith(fontWeight: FontWeight.w800)),
-                    ),
-                ]);
-              }),
-            ),
-          ),
-        ),
-      ),
-    ]);
-    return SizedBox(
-      width: towerStyledCardWidth,
-      height: towerStyledCardHeight,
-      child: Stack(fit: StackFit.expand, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: Padding(
-            padding: EdgeInsets.all(look.edgeWidth),
-            child: ColoredBox(color: look.stock, child: body),
-          ),
-        ),
-        IgnorePointer(child: CustomPaint(painter: _EdgePainter(look, radius))),
-        // The clan's banner, a bookmark hanging from the top edge.
-        if (flag != null)
-          Positioned(
-            top: look.edgeWidth,
-            right: 10,
-            child: Container(
-              width: 28,
-              height: 52,
-              decoration: BoxDecoration(boxShadow: [
-                BoxShadow(
-                    color: inkBlack.withValues(alpha: 0.6),
-                    blurRadius: 3,
-                    offset: const Offset(0, 2))
-              ]),
-              child: ClipRect(
-                child: FittedBox(
-                    fit: BoxFit.cover,
-                    alignment: Alignment.topCenter,
-                    child: flag),
+                          ),
+                        ] else if (power != null)
+                          // The effect first, on its own lines: a long one (an oath's
+                          // gain, a fusion's parts) a size down, so it is read whole.
+                          // It shares the card's room with the words and takes only the
+                          // whole lines that fit (a short panel with a note under it
+                          // overflowed by a few px), the words what it leaves.
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, room) {
+                                final scaler = MediaQuery.textScalerOf(context);
+                                final (
+                                  :size,
+                                  :lines,
+                                  height: taken,
+                                ) = towerPowerFit(
+                                  power!,
+                                  room.maxWidth,
+                                  room.maxHeight - 2,
+                                  scaler,
+                                  small: small,
+                                  page: DefaultTextStyle.of(context).style,
+                                );
+                                if (lines < 1) return words;
+                                // The words give way when less than one whole line of
+                                // them is left under the effect (#1941: a two-line
+                                // effect put the italic line over the oath's row).
+                                final left = room.maxHeight - 2 - taken;
+                                final wordLine = _lineHeight(
+                                  DefaultTextStyle.of(context).style
+                                      .merge(_wordsStyle(ink)),
+                                  scaler,
+                                );
+                                final roomForWords =
+                                    left >= wordLine && !atRest;
+                                return Column(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(bottom: 2),
+                                      child: Text(
+                                        power!,
+                                        key: const Key('tower_card_power'),
+                                        textAlign: TextAlign.center,
+                                        maxLines: lines,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: _powerStyle(size, ink),
+                                      ),
+                                    ),
+                                    if (roomForWords) Expanded(child: words),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        if (faces != null || power == null)
+                          Expanded(child: words),
+                        if (note != null)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              top: noteColor == null ? 0 : 6,
+                              bottom: 3,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (noteIcon != null) ...[
+                                  noteIcon!,
+                                  const SizedBox(width: 3),
+                                ],
+                                Flexible(
+                                  child: notePips == null
+                                      ? Text(
+                                          note!,
+                                          textAlign: TextAlign.center,
+                                          maxLines: _longNote ? 3 : 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: inkProse(
+                                            8,
+                                            noteColor ??
+                                                ink.withValues(alpha: 0.85),
+                                          ),
+                                        )
+                                      : Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            TowerOathPips(
+                                              word: notePips!.word,
+                                              now: notePips!.now,
+                                              gain: notePips!.gain,
+                                              max: notePips!.max,
+                                              color: ink.withValues(
+                                                alpha: 0.85,
+                                              ),
+                                            ),
+                                            if (_longNote)
+                                              Text(
+                                                note!
+                                                    .split('\n')
+                                                    .skip(1)
+                                                    .join('\n'),
+                                                textAlign: TextAlign.center,
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: inkProse(
+                                                  8,
+                                                  ink.withValues(alpha: 0.85),
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        if (cost != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text(
+                              cost!,
+                              key: const Key('tower_card_cost'),
+                              textAlign: TextAlign.center,
+                              style: inkProse(
+                                10,
+                                inkRed,
+                              ).copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        if (nudge != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: ink, width: 1.2),
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                            child: Text(
+                              nudge!,
+                              style: inkProse(
+                                9.5,
+                                ink,
+                              ).copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
-      ]),
+        ),
+      ],
+    );
+    return SizedBox(
+      width: towerStyledCardWidth,
+      height: towerStyledCardHeight,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Padding(
+              padding: EdgeInsets.all(look.edgeWidth),
+              child: ColoredBox(color: look.stock, child: body),
+            ),
+          ),
+          IgnorePointer(
+            child: CustomPaint(painter: _EdgePainter(look, radius)),
+          ),
+          // The clan's banner, a bookmark hanging from the top edge.
+          if (flag != null)
+            Positioned(
+              top: look.edgeWidth,
+              right: 10,
+              child: Container(
+                width: 28,
+                height: 52,
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: inkBlack.withValues(alpha: 0.6),
+                      blurRadius: 3,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: ClipRect(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    child: flag,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -721,27 +854,34 @@ class _StatRows extends StatelessWidget {
     return Center(
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          for (final s in stats)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 1),
-              child: Text.rich(
-                TextSpan(children: [
-                  TextSpan(text: '${s.label} ${s.value}'),
-                  if (s.delta != null && s.delta != 0)
-                    TextSpan(
-                        text:
-                            ' ${s.delta! > 0 ? '+' : '\u2212'}${s.delta!.abs()}',
-                        style: TextStyle(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final s in stats)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 1),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${s.label} ${s.value}'),
+                      if (s.delta != null && s.delta != 0)
+                        TextSpan(
+                          text:
+                              ' ${s.delta! > 0 ? '+' : '\u2212'}${s.delta!.abs()}',
+                          style: TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: s.delta! > 0 ? Palette.goodStrong : inkRed)),
-                ]),
-                style: inkProse(9.5, ink),
+                            color: s.delta! > 0 ? Palette.goodStrong : inkRed,
+                          ),
+                        ),
+                    ],
+                  ),
+                  style: inkProse(9.5, ink),
+                ),
               ),
-            ),
-          if (more > 0)
-            Text('+$more', style: inkProse(9, ink.withValues(alpha: 0.7))),
-        ]),
+            if (more > 0)
+              Text('+$more', style: inkProse(9, ink.withValues(alpha: 0.7))),
+          ],
+        ),
       ),
     );
   }
@@ -754,8 +894,10 @@ class _EdgePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size s) {
-    final rrect =
-        RRect.fromRectAndRadius(Offset.zero & s, Radius.circular(radius));
+    final rrect = RRect.fromRectAndRadius(
+      Offset.zero & s,
+      Radius.circular(radius),
+    );
     final path = Path()..addRRect(rrect);
     final p = Paint()
       ..style = PaintingStyle.stroke
@@ -776,13 +918,15 @@ class _EdgePainter extends CustomPainter {
     }
     if (look.twin) {
       canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(5, 5, s.width - 10, s.height - 10),
-              const Radius.circular(6)),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..color = look.edge.withValues(alpha: 0.7)
-            ..strokeWidth = 1);
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(5, 5, s.width - 10, s.height - 10),
+          const Radius.circular(6),
+        ),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = look.edge.withValues(alpha: 0.7)
+          ..strokeWidth = 1,
+      );
     }
     if (look.rivets) {
       final dark = Paint()..color = inkBlack;
@@ -841,82 +985,97 @@ class TowerCardBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-        valueListenable: towerTattooBack,
-        builder: (context, tattoo, _) => halo
-            ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
-            : _card(tattoo),
-      );
+    valueListenable: towerTattooBack,
+    builder: (context, tattoo, _) => halo
+        ? TowerHalo(index: tier, radius: 10, child: _card(tattoo))
+        : _card(tattoo),
+  );
 
   Widget _card(bool tattoo) => SizedBox(
-        width: towerStyledCardWidth,
-        height: height,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-              color: inkBlack,
-              border: Border.all(color: inkPaper, width: 1.5),
-              borderRadius: BorderRadius.circular(10)),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8.5),
-            child: Stack(fit: StackFit.expand, children: [
-              Padding(
-                padding: const EdgeInsets.all(7),
-                child: tattoo
-                    ? ClipRect(
-                        child: TowerTattooBack(size: Size(108, height - 14)))
-                    : DecoratedBox(
-                        decoration: BoxDecoration(
-                            border: Border.all(
-                                color: inkPaper.withValues(alpha: 0.9),
-                                width: 1)),
-                        child: ClipRect(
-                          child: CustomPaint(
-                              painter: _DiamondsPainter(
-                                  rings: _diamondRings(height - 14)),
-                              size: Size(108, height - 14)),
+    width: towerStyledCardWidth,
+    height: height,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: inkBlack,
+        border: Border.all(color: inkPaper, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8.5),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(7),
+              child: tattoo
+                  ? ClipRect(
+                      child: TowerTattooBack(size: Size(108, height - 14)),
+                    )
+                  : DecoratedBox(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: inkPaper.withValues(alpha: 0.9),
+                          width: 1,
                         ),
                       ),
-              ),
+                      child: ClipRect(
+                        child: CustomPaint(
+                          painter: _DiamondsPainter(
+                            rings: _diamondRings(height - 14),
+                          ),
+                          size: Size(108, height - 14),
+                        ),
+                      ),
+                    ),
+            ),
+            Center(
+              // On the tattoo the picture is smaller, so the band shows
+              // down its sides.
+              child: (emblem == null || !tattoo)
+                  ? emblem
+                  : Transform.scale(scale: 0.74, child: emblem),
+            ),
+            if (emblem == null)
               Center(
-                // On the tattoo the picture is smaller, so the band shows
-                // down its sides.
-                child: (emblem == null || !tattoo)
-                    ? emblem
-                    : Transform.scale(scale: 0.74, child: emblem),
+                child:
+                    emblem ??
+                    Image.asset(
+                      towerCardSealBlank,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.fill,
+                      filterQuality: FilterQuality.none,
+                    ),
               ),
-              if (emblem == null)
-                Center(
-                  child: emblem ??
-                      Image.asset(towerCardSealBlank,
-                          width: 56,
-                          height: 56,
-                          fit: BoxFit.fill,
-                          filterQuality: FilterQuality.none),
-                ),
-              if (band != null && !tattoo)
-                Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(height: 9, color: band)),
-              if (name != null)
-                Positioned(
-                  left: 7,
-                  right: 7,
-                  bottom: 7,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    color: inkPaper,
-                    alignment: Alignment.center,
-                    child: Text(name!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: inkDisplay(11.5, inkOnPaper, height: 1.05)),
+            if (band != null && !tattoo)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Container(height: 9, color: band),
+              ),
+            if (name != null)
+              Positioned(
+                left: 7,
+                right: 7,
+                bottom: 7,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  color: inkPaper,
+                  alignment: Alignment.center,
+                  child: Text(
+                    name!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: inkDisplay(11.5, inkOnPaper, height: 1.05),
                   ),
                 ),
-            ]),
-          ),
+              ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// How many rings of diamonds fill a pattern box [boxHeight] tall: 6 on a
@@ -965,18 +1124,20 @@ class _ContentsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-          key: const Key('tower_card_contents'),
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const SizedBox(width: 10),
-              entries[i].icon,
-              if (entries[i].count > 1 || entries[i].always) ...[
-                const SizedBox(width: 3),
-                Text('×${entries[i].count}',
-                    style: inkProse(15, ink)
-                        .copyWith(fontWeight: FontWeight.w700)),
-              ],
-            ],
-          ]);
+    key: const Key('tower_card_contents'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < entries.length; i++) ...[
+        if (i > 0) const SizedBox(width: 10),
+        entries[i].icon,
+        if (entries[i].count > 1 || entries[i].always) ...[
+          const SizedBox(width: 3),
+          Text(
+            '×${entries[i].count}',
+            style: inkProse(15, ink).copyWith(fontWeight: FontWeight.w700),
+          ),
+        ],
+      ],
+    ],
+  );
 }

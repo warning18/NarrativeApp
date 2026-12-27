@@ -40,40 +40,45 @@ void main() {
 
   Widget sheet(BuildContext c, double maxHeight, VoidCallback close) =>
       TowerDiePickSheet(
-          title: 'Fight with',
-          maxHeight: maxHeight,
-          current: 'd0',
-          onPick: (id) {
-            picked.add(id);
-            close();
-          },
-          dice: [
-            for (var i = 0; i < 5; i++)
-              (
-                id: 'd$i',
-                name: 'Die $i',
-                faces: faces,
-                assigned: const <String, String>{}
-              ),
-          ]);
-
-  Future<Scene> open(WidgetTester tester,
-          {bool ambush = false, Size size = const Size(384, 832)}) =>
-      openStill(
-          tester,
-          Still('direct', (_) async {},
-              floor: 12,
+        title: 'Fight with',
+        maxHeight: maxHeight,
+        current: 'd0',
+        onPick: (id) {
+          picked.add(id);
+          close();
+        },
+        dice: [
+          for (var i = 0; i < 5; i++)
+            (
+              id: 'd$i',
+              name: 'Die $i',
               faces: faces,
-              ambush: ambush,
-              onFirstRoll: () {},
-              dieSheet: sheet,
-              foes: [
-                ('street_bandit', foe('street_bandit', health: 4000)),
-              ],
-              session: hero),
-          AppLanguage.en,
-          '',
-          size: size);
+              assigned: const <String, String>{},
+            ),
+        ],
+      );
+
+  Future<Scene> open(
+    WidgetTester tester, {
+    bool ambush = false,
+    Size size = const Size(384, 832),
+  }) => openStill(
+    tester,
+    Still(
+      'direct',
+      (_) async {},
+      floor: 12,
+      faces: faces,
+      ambush: ambush,
+      onFirstRoll: () {},
+      dieSheet: sheet,
+      foes: [('street_bandit', foe('street_bandit', health: 4000))],
+      session: hero,
+    ),
+    AppLanguage.en,
+    '',
+    size: size,
+  );
 
   Future<void> close(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
@@ -88,70 +93,85 @@ void main() {
     ('an ambush', true, false),
     ('an Elite', false, true),
   ]) {
-    testWidgets('$name: the hero and the foe painted when Roll is lit',
-        (tester) async {
+    testWidgets('$name: the hero and the foe painted when Roll is lit', (
+      tester,
+    ) async {
       List<int>? firstFrame;
       resetFightFigures();
-      await tester.runAsync(() => precacheFightFigures(
+      await tester.runAsync(
+        () => precacheFightFigures(
           raceId: 'human',
           callingId: 'warrior',
-          enemyIds: const ['street_bandit']));
+          enemyIds: const ['street_bandit'],
+        ),
+      );
       final scene = await openStill(
-          tester,
-          Still('figures', (_) async {},
-              floor: 12,
-              faces: faces,
-              ambush: ambush,
-              elite: elite,
-              onFirstRoll: () {},
-              // On the page's first frame: both drawn already.
-              onFirstFrame: () => firstFrame = [
-                    for (final f in ['simple_hero', 'simple_foe_'])
-                      find
-                          .descendant(
-                              of: find.byWidgetPredicate((w) =>
-                                  w.key is ValueKey<String> &&
-                                  (w.key! as ValueKey<String>)
-                                      .value
-                                      .startsWith(f) &&
-                                  (w.key! as ValueKey<String>).value !=
-                                      'simple_foe_turn'),
-                              matching:
-                                  find.byKey(const Key('fight_figure_painted')))
-                          .evaluate()
-                          .length,
-                  ],
-              foes: [
-                ('street_bandit', foe('street_bandit', health: 4000)),
-              ],
-              session: hero),
-          AppLanguage.en,
-          '',
-          size: const Size(384, 832));
-      expect(firstFrame, [1, 1],
-          reason: '$name: the hero and the foe on the first frame');
+        tester,
+        Still(
+          'figures',
+          (_) async {},
+          floor: 12,
+          faces: faces,
+          ambush: ambush,
+          elite: elite,
+          onFirstRoll: () {},
+          // On the page's first frame: both drawn already.
+          onFirstFrame: () => firstFrame = [
+            for (final f in ['simple_hero', 'simple_foe_'])
+              find
+                  .descendant(
+                    of: find.byWidgetPredicate(
+                      (w) =>
+                          w.key is ValueKey<String> &&
+                          (w.key! as ValueKey<String>).value.startsWith(f) &&
+                          (w.key! as ValueKey<String>).value !=
+                              'simple_foe_turn',
+                    ),
+                    matching: find.byKey(const Key('fight_figure_painted')),
+                  )
+                  .evaluate()
+                  .length,
+          ],
+          foes: [('street_bandit', foe('street_bandit', health: 4000))],
+          session: hero,
+        ),
+        AppLanguage.en,
+        '',
+        size: const Size(384, 832),
+      );
+      expect(firstFrame, [
+        1,
+        1,
+      ], reason: '$name: the hero and the foe on the first frame');
       expect(scene.page.canRoll, isTrue);
       final painted = find.byKey(const Key('fight_figure_painted'));
       expect(
-          find.descendant(
-              of: find.byKey(const Key('simple_hero')), matching: painted),
-          findsOneWidget,
-          reason: '$name: the hero');
+        find.descendant(
+          of: find.byKey(const Key('simple_hero')),
+          matching: painted,
+        ),
+        findsOneWidget,
+        reason: '$name: the hero',
+      );
       expect(
-          find.descendant(
-              of: find.byWidgetPredicate((w) =>
-                  w.key is ValueKey<String> &&
-                  (w.key! as ValueKey<String>)
-                      .value
-                      .startsWith('simple_foe_') &&
-                  (w.key! as ValueKey<String>).value != 'simple_foe_turn'),
-              matching: painted),
-          findsOneWidget,
-          reason: '$name: the foe');
+        find.descendant(
+          of: find.byWidgetPredicate(
+            (w) =>
+                w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith('simple_foe_') &&
+                (w.key! as ValueKey<String>).value != 'simple_foe_turn',
+          ),
+          matching: painted,
+        ),
+        findsOneWidget,
+        reason: '$name: the foe',
+      );
       final heroBox = tester.getRect(find.byKey(const Key('simple_hero')));
       expect(
-          (Offset.zero & const Size(384, 832)).contains(heroBox.center), isTrue,
-          reason: '$name: the hero inside the screen');
+        (Offset.zero & const Size(384, 832)).contains(heroBox.center),
+        isTrue,
+        reason: '$name: the hero inside the screen',
+      );
       await close(tester);
     });
   }
@@ -165,29 +185,36 @@ void main() {
 
   for (final size in const [Size(384, 832), Size(360, 740)]) {
     testWidgets(
-        '${size.width.round()}: the mark opens five dice under the hero, '
-        'who stays in sight with his bar', (tester) async {
-      picked.clear();
-      final scene = await open(tester, size: size);
-      expect(find.byKey(const Key('fight_direct_back')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('tower_die_swap')));
-      await scene.tick(10);
-      final pick = find.byKey(const Key('tower_die_pick'));
-      expect(pick, findsOneWidget);
-      final top = tester.getTopLeft(pick).dy;
-      final heroBox = tester.getRect(find.byKey(const Key('simple_hero')));
-      expect(heroBox.bottom, lessThanOrEqualTo(top),
-          reason: 'the hero stands above the sheet');
-      // Rows of 40 dp; the five do not all fit: the list scrolls.
-      expect(tester.getSize(find.byKey(const Key('tower_die_pick_d0'))).height,
-          TowerDiePickSheet.rowHeight);
-      expect(find.byType(Scrollable), findsWidgets);
-      await tester.tap(find.byKey(const Key('tower_die_pick_d1')));
-      await scene.tick(5);
-      expect(picked, ['d1']);
-      expect(pick, findsNothing, reason: 'a pick puts the sheet away');
-      await close(tester);
-    });
+      '${size.width.round()}: the mark opens five dice under the hero, '
+      'who stays in sight with his bar',
+      (tester) async {
+        picked.clear();
+        final scene = await open(tester, size: size);
+        expect(find.byKey(const Key('fight_direct_back')), findsOneWidget);
+        await tester.tap(find.byKey(const Key('tower_die_swap')));
+        await scene.tick(10);
+        final pick = find.byKey(const Key('tower_die_pick'));
+        expect(pick, findsOneWidget);
+        final top = tester.getTopLeft(pick).dy;
+        final heroBox = tester.getRect(find.byKey(const Key('simple_hero')));
+        expect(
+          heroBox.bottom,
+          lessThanOrEqualTo(top),
+          reason: 'the hero stands above the sheet',
+        );
+        // Rows of 40 dp; the five do not all fit: the list scrolls.
+        expect(
+          tester.getSize(find.byKey(const Key('tower_die_pick_d0'))).height,
+          TowerDiePickSheet.rowHeight,
+        );
+        expect(find.byType(Scrollable), findsWidgets);
+        await tester.tap(find.byKey(const Key('tower_die_pick_d1')));
+        await scene.tick(5);
+        expect(picked, ['d1']);
+        expect(pick, findsNothing, reason: 'a pick puts the sheet away');
+        await close(tester);
+      },
+    );
   }
 
   testWidgets('a tap above the sheet puts it away', (tester) async {
@@ -201,8 +228,9 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the first roll takes the arrow and the mark away',
-      (tester) async {
+  testWidgets('the first roll takes the arrow and the mark away', (
+    tester,
+  ) async {
     final scene = await open(tester);
     expect(find.byKey(const Key('tower_die_swap')), findsOneWidget);
     await scene.roll();
@@ -216,21 +244,31 @@ void main() {
     await open(tester, ambush: true);
     final tag = find.byKey(const Key('fight_first_tag'));
     expect(tag, findsOneWidget);
-    expect(find.descendant(of: tag, matching: find.text('Foes strike first')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: tag, matching: find.text('Foes strike first')),
+      findsOneWidget,
+    );
     await close(tester);
   });
 
-  testWidgets('the entrance takes the tap: Roll waits, a tap ends it',
-      (tester) async {
+  testWidgets('the entrance takes the tap: Roll waits, a tap ends it', (
+    tester,
+  ) async {
     var under = 0;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(
+      MaterialApp(
         home: FightEntrance(
-            enemyId: 'street_bandit',
-            name: 'Bandit',
-            child: Center(
-                child: ElevatedButton(
-                    onPressed: () => under++, child: const Text('Roll'))))));
+          enemyId: 'street_bandit',
+          name: 'Bandit',
+          child: Center(
+            child: ElevatedButton(
+              onPressed: () => under++,
+              child: const Text('Roll'),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Roll'), warnIfMissed: false);
     await tester.pump();
@@ -241,31 +279,44 @@ void main() {
     expect(under, 1);
   });
 
-  testWidgets("the flag: the fight's icons at its foot, the guardian's word",
-      (tester) async {
-    await tester.pumpWidget(ProviderScope(
+  testWidgets("the flag: the fight's icons at its foot, the guardian's word", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
         child: MaterialApp(
-            home: Scaffold(
-                body: Center(
-                    child: TowerFoeBanner(
-                        foes: const [
-                          TowerFoeInfo('street_bandit', 'Bandit'),
-                          TowerFoeInfo('street_bandit', 'Bandit'),
-                        ],
-                        readable: true,
-                        onEnter: () {},
-                        guardian: true,
-                        marks: const [
-                          TowerBannerMark('elite', Icons.star, 'Elite'),
-                          TowerBannerMark('storm', Icons.thunderstorm, 'Storm'),
-                        ]))))));
+          home: Scaffold(
+            body: Center(
+              child: TowerFoeBanner(
+                foes: const [
+                  TowerFoeInfo('street_bandit', 'Bandit'),
+                  TowerFoeInfo('street_bandit', 'Bandit'),
+                ],
+                readable: true,
+                onEnter: () {},
+                guardian: true,
+                marks: const [
+                  TowerBannerMark('elite', Icons.star, 'Elite'),
+                  TowerBannerMark('storm', Icons.thunderstorm, 'Storm'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     await tester.pump();
-    final count =
-        tester.getRect(find.byKey(const Key('tower_foe_banner_count')));
-    final marks =
-        tester.getRect(find.byKey(const Key('tower_foe_banner_marks')));
-    expect(count.bottom, lessThanOrEqualTo(marks.top),
-        reason: 'the icons never cover the count');
+    final count = tester.getRect(
+      find.byKey(const Key('tower_foe_banner_count')),
+    );
+    final marks = tester.getRect(
+      find.byKey(const Key('tower_foe_banner_marks')),
+    );
+    expect(
+      count.bottom,
+      lessThanOrEqualTo(marks.top),
+      reason: 'the icons never cover the count',
+    );
     expect(find.byKey(const Key('tower_banner_mark_elite')), findsOneWidget);
     expect(find.byKey(const Key('tower_banner_mark_storm')), findsOneWidget);
     expect(find.byKey(const Key('tower_foe_banner_guardian')), findsOneWidget);

@@ -15,6 +15,7 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
+
 import 'support/pump.dart';
 
 ShipState _ship({int hull = 100, int maxHull = 100, int finsTorn = 0}) =>
@@ -24,12 +25,19 @@ ShipState _ship({int hull = 100, int maxHull = 100, int finsTorn = 0}) =>
       layers: 0,
       rooms: {
         for (final room in ShipRoom.values)
-          room:
-              RoomState(level: 2, damage: room == ShipRoom.helm ? finsTorn : 0),
+          room: RoomState(
+            level: 2,
+            damage: room == ShipRoom.helm ? finsTorn : 0,
+          ),
       },
       weapons: const [
         ShipWeapon(
-            id: 'gun', name: 'Gun', nameFr: 'Canon', damage: 5, chargeTurns: 1),
+          id: 'gun',
+          name: 'Gun',
+          nameFr: 'Canon',
+          damage: 5,
+          chargeTurns: 1,
+        ),
       ],
     );
 
@@ -38,43 +46,44 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 2000));
     Widget panel({int finsTorn = 0}) => ProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: ShipBattlePanel(
-                key: ValueKey(finsTorn),
-                player: _ship(),
-                // A beast has a body of its own, drawn from above.
-                enemy: _ship(hull: 200, maxHull: 240, finsTorn: finsTorn),
-                shipName: 'The Rusty Eel',
-                enemyName: 'The Pale Leviathan',
-                enemyShipId: 'pale_leviathan',
-                crew: const [
-                  ShipCrew(
-                    id: 'player',
-                    name: 'Ada',
-                    strength: 3,
-                    dexterity: 3,
-                    constitution: 3,
-                    wisdom: 3,
-                    health: 50,
-                    maxHealth: 50,
-                    isPlayer: true,
-                  ),
-                ],
-                foresight: false,
-                random: Random(4),
-                rules: const ShipBattleRules(seaEvents: false),
-                beast: const BeastProfile(regen: 7, diveEvery: 3, edge: 15),
-                onFinished: (_) {},
+      child: MaterialApp(
+        home: Scaffold(
+          body: ShipBattlePanel(
+            key: ValueKey(finsTorn),
+            player: _ship(),
+            // A beast has a body of its own, drawn from above.
+            enemy: _ship(hull: 200, maxHull: 240, finsTorn: finsTorn),
+            shipName: 'The Rusty Eel',
+            enemyName: 'The Pale Leviathan',
+            enemyShipId: 'pale_leviathan',
+            crew: const [
+              ShipCrew(
+                id: 'player',
+                name: 'Ada',
+                strength: 3,
+                dexterity: 3,
+                constitution: 3,
+                wisdom: 3,
+                health: 50,
+                maxHealth: 50,
+                isPlayer: true,
               ),
-            ),
+            ],
+            foresight: false,
+            random: Random(4),
+            rules: const ShipBattleRules(seaEvents: false),
+            beast: const BeastProfile(regen: 7, diveEvery: 3, edge: 15),
+            onFinished: (_) {},
           ),
-        );
+        ),
+      ),
+    );
     await tester.pumpWidget(panel());
     await tester.pump();
 
-    final sprite =
-        tester.widget<CustomPaint>(find.byKey(const Key('ship_sprite_enemy')));
+    final sprite = tester.widget<CustomPaint>(
+      find.byKey(const Key('ship_sprite_enemy')),
+    );
     expect((sprite.painter! as TopShipPainter).look, TopShipLook.paleLeviathan);
     expect(TopShipLook.paleLeviathan.beast, TopBeast.leviathan);
     for (final title in ['FINS', 'HIDE', 'JAWS', 'HEART']) {

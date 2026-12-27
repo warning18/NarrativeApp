@@ -77,13 +77,19 @@ PlayerSession _session({
 }
 
 const _voice = ElevenLabsVoiceSettings(
-    enabled: true, voiceId: defaultElevenLabsVoiceId, apiKey: 'test-key');
+  enabled: true,
+  voiceId: defaultElevenLabsVoiceId,
+  apiKey: 'test-key',
+);
 
 void main() {
   group('narration clips', () {
     test('paragraphs split on blank lines, trimmed, empties dropped', () {
-      expect(narrationParagraphs('  One.\n\nTwo.\n  \n\n Three. '),
-          ['One.', 'Two.', 'Three.']);
+      expect(narrationParagraphs('  One.\n\nTwo.\n  \n\n Three. '), [
+        'One.',
+        'Two.',
+        'Three.',
+      ]);
       expect(narrationParagraphs('Line one\nline two'), ['Line one\nline two']);
       expect(narrationParagraphs('   '), isEmpty);
     });
@@ -108,8 +114,9 @@ void main() {
 
   group('whole-story script', () {
     final nodes = [
-      for (final entry
-          in _loadJson('assets/Cleaned_Narrative_DAG.json').entries)
+      for (final entry in _loadJson(
+        'assets/Cleaned_Narrative_DAG.json',
+      ).entries)
         StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
     ];
 
@@ -130,17 +137,21 @@ void main() {
         final sessions = [
           _session(),
           _session(
-              raceId: 'voidkin',
-              professionId: 'mage',
-              activeAllyIds: ['vess'],
-              flags: allFlags),
+            raceId: 'voidkin',
+            professionId: 'mage',
+            activeAllyIds: ['vess'],
+            flags: allFlags,
+          ),
           _session(
-              raceId: 'dwarf',
-              professionId: 'cleric',
-              activeAllyIds: ['kelda', 'sable']),
-          _session(raceId: 'orc', professionId: 'rogue', activeAllyIds: [
-            'grosh',
-          ]),
+            raceId: 'dwarf',
+            professionId: 'cleric',
+            activeAllyIds: ['kelda', 'sable'],
+          ),
+          _session(
+            raceId: 'orc',
+            professionId: 'rogue',
+            activeAllyIds: ['grosh'],
+          ),
         ];
         for (final session in sessions) {
           final script = narrationScript(
@@ -155,16 +166,23 @@ void main() {
             String words(String text) =>
                 text.replaceAll(RegExp(r'\s+'), ' ').trim();
             expect(
-                words(spoken.join(' ')),
-                // The screen never shows a page-break marker either.
-                words(stripStoryMarkup(storyBodyFor(
-                        composeNarration(node, session, french: french)))
-                    .replaceAll('[PAGE]', '')),
-                reason: 'node ${node.id}');
+              words(spoken.join(' ')),
+              // The screen never shows a page-break marker either.
+              words(
+                stripStoryMarkup(
+                  storyBodyFor(composeNarration(node, session, french: french)),
+                ).replaceAll('[PAGE]', ''),
+              ),
+              reason: 'node ${node.id}',
+            );
             for (final paragraph in spoken) {
-              expect(script, contains(paragraph),
-                  reason: 'node ${node.id}, ${session.raceId} '
-                      '${session.professionId} ${session.activeAllyIds}');
+              expect(
+                script,
+                contains(paragraph),
+                reason:
+                    'node ${node.id}, ${session.raceId} '
+                    '${session.professionId} ${session.activeAllyIds}',
+              );
             }
           }
         }
@@ -173,22 +191,29 @@ void main() {
 
     test('lists each paragraph once, in story order', () {
       final session = _session();
-      final script = narrationScript(nodes,
-          french: false,
-          personalize: (text) => personalizeFor(session, text, french: false));
+      final script = narrationScript(
+        nodes,
+        french: false,
+        personalize: (text) => personalizeFor(session, text, french: false),
+      );
       expect(script.toSet(), hasLength(script.length));
-      expect(script.first,
-          narrationParagraphs(storyBodyFor(nodes.first.description)).first);
+      expect(
+        script.first,
+        narrationParagraphs(storyBodyFor(nodes.first.description)).first,
+      );
       expect(script.every((p) => p.trim() == p && p.isNotEmpty), isTrue);
     });
   });
 
   group('scene categories', () {
     final nodes = {
-      for (final entry
-          in _loadJson('assets/Cleaned_Narrative_DAG.json').entries)
-        entry.key:
-            StoryNode.fromJson(entry.key, entry.value as Map<String, dynamic>),
+      for (final entry in _loadJson(
+        'assets/Cleaned_Narrative_DAG.json',
+      ).entries)
+        entry.key: StoryNode.fromJson(
+          entry.key,
+          entry.value as Map<String, dynamic>,
+        ),
     };
 
     test('every kind of scene and every chapter has scenes', () {
@@ -209,11 +234,17 @@ void main() {
     test('a scene without its variations is just the scene', () {
       final node = nodes['891']!;
       String same(String text) => text;
-      final plain = nodeNarrationScript(node,
-          french: false, personalize: same, variations: false);
+      final plain = nodeNarrationScript(
+        node,
+        french: false,
+        personalize: same,
+        variations: false,
+      );
       final full = nodeNarrationScript(node, french: false, personalize: same);
       expect(
-          plain, narrationParagraphs(storyBodyFor(node.descriptionFor(false))));
+        plain,
+        narrationParagraphs(storyBodyFor(node.descriptionFor(false))),
+      );
       expect(full, containsAll(plain));
       expect(full.length, greaterThan(plain.length));
       expect(narrationScript([node], french: false, personalize: same), full);
@@ -228,29 +259,32 @@ void main() {
         if (request.method == 'GET') {
           if (path.endsWith('/git/ref/heads/main')) {
             return http.Response(
-                jsonEncode({
-                  'object': {'sha': 'base-commit'}
-                }),
-                200);
+              jsonEncode({
+                'object': {'sha': 'base-commit'},
+              }),
+              200,
+            );
           }
           if (path.endsWith('/git/commits/base-commit')) {
             return http.Response(
-                jsonEncode({
-                  'tree': {'sha': 'base-tree'}
-                }),
-                200);
+              jsonEncode({
+                'tree': {'sha': 'base-tree'},
+              }),
+              200,
+            );
           }
           if (path.endsWith('/git/trees/base-tree')) {
             expect(request.url.queryParameters['recursive'], '1');
             return http.Response(
-                jsonEncode({
-                  'tree': [
-                    {'path': 'assets/narration/en/old.mp3', 'type': 'blob'},
-                    {'path': 'assets/narration/en', 'type': 'tree'},
-                    {'path': 'lib/main.dart', 'type': 'blob'},
-                  ]
-                }),
-                200);
+              jsonEncode({
+                'tree': [
+                  {'path': 'assets/narration/en/old.mp3', 'type': 'blob'},
+                  {'path': 'assets/narration/en', 'type': 'tree'},
+                  {'path': 'lib/main.dart', 'type': 'blob'},
+                ],
+              }),
+              200,
+            );
           }
         }
         final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -261,8 +295,9 @@ void main() {
       });
 
       final inRepo = await http.runWithClient(
-          () => repositoryPathsUnder(token: 't', prefix: 'assets/narration/'),
-          () => client);
+        () => repositoryPathsUnder(token: 't', prefix: 'assets/narration/'),
+        () => client,
+      );
       expect(inRepo, {'assets/narration/en/old.mp3'});
 
       final progress = <int>[];
@@ -273,10 +308,13 @@ void main() {
           message: 'Add clips',
           files: [
             GitBinaryFile(
-                path: 'assets/narration/en/a.mp3', read: () async => [1, 2]),
+              path: 'assets/narration/en/a.mp3',
+              read: () async => [1, 2],
+            ),
             GitBinaryFile(
-                path: 'assets/narration/en/a.txt',
-                read: () async => utf8.encode('A.')),
+              path: 'assets/narration/en/a.txt',
+              read: () async => utf8.encode('A.'),
+            ),
           ],
           onProgress: (done, _) => progress.add(done),
         ),
@@ -288,13 +326,17 @@ void main() {
       expect(posts['blobs']!.first['content'], base64Encode([1, 2]));
       final tree = posts['trees']!.single;
       expect(tree['base_tree'], 'base-tree');
-      expect([for (final e in tree['tree'] as List) (e as Map)['path']],
-          ['assets/narration/en/a.mp3', 'assets/narration/en/a.txt']);
+      expect(
+        [for (final e in tree['tree'] as List) (e as Map)['path']],
+        ['assets/narration/en/a.mp3', 'assets/narration/en/a.txt'],
+      );
       final commit = posts['commits']!.single;
       expect(commit['parents'], ['base-commit']);
       expect(commit['tree'], 'trees-1');
-      expect(posts['refs']!.single,
-          {'ref': 'refs/heads/narration-test', 'sha': 'commits-1'});
+      expect(posts['refs']!.single, {
+        'ref': 'refs/heads/narration-test',
+        'sha': 'commits-1',
+      });
       expect(result.compareUrl, contains('main...narration-test'));
     });
   });
@@ -311,15 +353,18 @@ void main() {
       bundled = {};
       notifier = ElevenLabsTtsNotifier(
         recordings: NarrationRecordings(
-            root: () async => root, bundledAssets: () async => bundled),
-        synthesize: ({
-          required String text,
-          required String apiKey,
-          required String voiceId,
-        }) async {
-          requested.add(text);
-          return Uint8List.fromList(utf8.encode('mp3:$text'));
-        },
+          root: () async => root,
+          bundledAssets: () async => bundled,
+        ),
+        synthesize:
+            ({
+              required String text,
+              required String apiKey,
+              required String voiceId,
+            }) async {
+              requested.add(text);
+              return Uint8List.fromList(utf8.encode('mp3:$text'));
+            },
       );
     });
 
@@ -331,74 +376,120 @@ void main() {
     test('each paragraph is recorded once and kept on the device', () async {
       final paragraphs = ['First.', 'Second.', 'Third.'];
       expect(
-          await notifier.isRecorded(paragraphs,
-              settings: _voice, language: AppLanguage.en),
-          isFalse);
-
-      final progress = <int>[];
-      final recorded = await notifier.recordAll(paragraphs,
+        await notifier.isRecorded(
+          paragraphs,
           settings: _voice,
           language: AppLanguage.en,
-          onProgress: (done, total) => progress.add(done));
+        ),
+        isFalse,
+      );
+
+      final progress = <int>[];
+      final recorded = await notifier.recordAll(
+        paragraphs,
+        settings: _voice,
+        language: AppLanguage.en,
+        onProgress: (done, total) => progress.add(done),
+      );
       expect(recorded, 3);
       expect(requested, paragraphs);
       expect(progress, [1, 2, 3]);
       expect(
-          await notifier.isRecorded(paragraphs,
-              settings: _voice, language: AppLanguage.en),
-          isTrue);
+        await notifier.isRecorded(
+          paragraphs,
+          settings: _voice,
+          language: AppLanguage.en,
+        ),
+        isTrue,
+      );
       expect(
-          await notifier.recordings
-              .count(voiceId: _voice.voiceId, language: AppLanguage.en),
-          3);
+        await notifier.recordings.count(
+          voiceId: _voice.voiceId,
+          language: AppLanguage.en,
+        ),
+        3,
+      );
 
       // Nothing is asked of ElevenLabs a second time.
       expect(
-          await notifier.recordAll(paragraphs,
-              settings: _voice, language: AppLanguage.en),
-          0);
+        await notifier.recordAll(
+          paragraphs,
+          settings: _voice,
+          language: AppLanguage.en,
+        ),
+        0,
+      );
       expect(requested, hasLength(3));
 
       // The clip holds what ElevenLabs sent, with its words beside it.
-      final file = await notifier.recordings.fileFor('Second.',
-          voiceId: _voice.voiceId, language: AppLanguage.en);
+      final file = await notifier.recordings.fileFor(
+        'Second.',
+        voiceId: _voice.voiceId,
+        language: AppLanguage.en,
+      );
       expect(utf8.decode(file.readAsBytesSync()), 'mp3:Second.');
-      expect(File(file.path.replaceFirst('.mp3', '.txt')).readAsStringSync(),
-          'Second.');
+      expect(
+        File(file.path.replaceFirst('.mp3', '.txt')).readAsStringSync(),
+        'Second.',
+      );
     });
 
     test('recordings are kept per language and per voice', () async {
-      await notifier
-          .recordAll(['Bonjour.'], settings: _voice, language: AppLanguage.fr);
+      await notifier.recordAll(
+        ['Bonjour.'],
+        settings: _voice,
+        language: AppLanguage.fr,
+      );
       expect(
-          await notifier.isRecorded(['Bonjour.'],
-              settings: _voice, language: AppLanguage.en),
-          isFalse);
+        await notifier.isRecorded(
+          ['Bonjour.'],
+          settings: _voice,
+          language: AppLanguage.en,
+        ),
+        isFalse,
+      );
       final other = _voice.copyWith(voiceId: 'another');
       expect(
-          await notifier.isRecorded(['Bonjour.'],
-              settings: other, language: AppLanguage.fr),
-          isFalse);
+        await notifier.isRecorded(
+          ['Bonjour.'],
+          settings: other,
+          language: AppLanguage.fr,
+        ),
+        isFalse,
+      );
 
       await notifier.recordings.deleteVoice(_voice.voiceId);
       expect(
-          await notifier.recordings
-              .count(voiceId: _voice.voiceId, language: AppLanguage.fr),
-          0);
+        await notifier.recordings.count(
+          voiceId: _voice.voiceId,
+          language: AppLanguage.fr,
+        ),
+        0,
+      );
     });
 
     test('without a key, only recorded paragraphs can be voiced', () async {
       final noKey = _voice.copyWith(clearApiKey: true);
       await expectLater(
-          notifier.clipFor('Unrecorded.',
-              settings: noKey, language: AppLanguage.en),
-          throwsA(isA<ElevenLabsException>()));
+        notifier.clipFor(
+          'Unrecorded.',
+          settings: noKey,
+          language: AppLanguage.en,
+        ),
+        throwsA(isA<ElevenLabsException>()),
+      );
       expect(requested, isEmpty);
 
-      await notifier
-          .recordAll(['Recorded.'], settings: _voice, language: AppLanguage.en);
-      final clip = await notifier.clipFor('Recorded.',
-          settings: noKey, language: AppLanguage.en);
+      await notifier.recordAll(
+        ['Recorded.'],
+        settings: _voice,
+        language: AppLanguage.en,
+      );
+      final clip = await notifier.clipFor(
+        'Recorded.',
+        settings: noKey,
+        language: AppLanguage.en,
+      );
       expect(File((clip as DeviceFileSource).path).existsSync(), isTrue);
     });
 
@@ -413,70 +504,111 @@ void main() {
       expect(File(paths[0]).existsSync(), isTrue);
     });
 
-    test('a clip shipped inside the app plays with no key and no recording',
-        () async {
-      final id =
-          notifier.recordings.clipIdFor('Shipped.', voiceId: _voice.voiceId);
-      bundled.add(bundledNarrationPath(id, AppLanguage.fr));
-      expect(bundledNarrationPath(id, AppLanguage.fr),
-          'assets/narration/fr/$id.mp3');
+    test(
+      'a clip shipped inside the app plays with no key and no recording',
+      () async {
+        final id = notifier.recordings.clipIdFor(
+          'Shipped.',
+          voiceId: _voice.voiceId,
+        );
+        bundled.add(bundledNarrationPath(id, AppLanguage.fr));
+        expect(
+          bundledNarrationPath(id, AppLanguage.fr),
+          'assets/narration/fr/$id.mp3',
+        );
 
-      final noKey = _voice.copyWith(clearApiKey: true);
-      final clip = await notifier.clipFor('Shipped.',
-          settings: noKey, language: AppLanguage.fr);
-      expect(clip, isA<AssetSource>());
-      expect((clip as AssetSource).path, 'narration/fr/$id.mp3');
-      expect(
-          await notifier.isRecorded(['Shipped.'],
-              settings: noKey, language: AppLanguage.fr),
-          isTrue);
-      // Not in English, and not in another voice.
-      expect(
-          await notifier.recordings.has('Shipped.',
-              voiceId: _voice.voiceId, language: AppLanguage.en),
-          isFalse);
-      expect(
-          await notifier.recordings
-              .has('Shipped.', voiceId: 'another', language: AppLanguage.fr),
-          isFalse);
-      expect(
-          await notifier.recordAll(['Shipped.'],
-              settings: _voice, language: AppLanguage.fr),
-          0);
-      expect(requested, isEmpty);
-      expect(await notifier.recordings.bundledCount(AppLanguage.fr), 1);
-      expect(await notifier.recordings.bundledCount(AppLanguage.en), 0);
-    });
+        final noKey = _voice.copyWith(clearApiKey: true);
+        final clip = await notifier.clipFor(
+          'Shipped.',
+          settings: noKey,
+          language: AppLanguage.fr,
+        );
+        expect(clip, isA<AssetSource>());
+        expect((clip as AssetSource).path, 'narration/fr/$id.mp3');
+        expect(
+          await notifier.isRecorded(
+            ['Shipped.'],
+            settings: noKey,
+            language: AppLanguage.fr,
+          ),
+          isTrue,
+        );
+        // Not in English, and not in another voice.
+        expect(
+          await notifier.recordings.has(
+            'Shipped.',
+            voiceId: _voice.voiceId,
+            language: AppLanguage.en,
+          ),
+          isFalse,
+        );
+        expect(
+          await notifier.recordings.has(
+            'Shipped.',
+            voiceId: 'another',
+            language: AppLanguage.fr,
+          ),
+          isFalse,
+        );
+        expect(
+          await notifier.recordAll(
+            ['Shipped.'],
+            settings: _voice,
+            language: AppLanguage.fr,
+          ),
+          0,
+        );
+        expect(requested, isEmpty);
+        expect(await notifier.recordings.bundledCount(AppLanguage.fr), 1);
+        expect(await notifier.recordings.bundledCount(AppLanguage.en), 0);
+      },
+    );
 
     test('the recordings made on this device are listed for pushing', () async {
-      await notifier
-          .recordAll(['One.'], settings: _voice, language: AppLanguage.en);
-      await notifier.recordAll(['Un.', 'Deux.'],
-          settings: _voice, language: AppLanguage.fr);
+      await notifier.recordAll(
+        ['One.'],
+        settings: _voice,
+        language: AppLanguage.en,
+      );
+      await notifier.recordAll(
+        ['Un.', 'Deux.'],
+        settings: _voice,
+        language: AppLanguage.fr,
+      );
       final clips = await notifier.recordings.localClips(_voice.voiceId);
       expect(clips, hasLength(3));
       expect(clips.where((c) => c.language == AppLanguage.fr), hasLength(2));
       final one = clips.singleWhere((c) => c.language == AppLanguage.en);
-      expect(one.clipId,
-          notifier.recordings.clipIdFor('One.', voiceId: _voice.voiceId));
+      expect(
+        one.clipId,
+        notifier.recordings.clipIdFor('One.', voiceId: _voice.voiceId),
+      );
       expect(one.text.readAsStringSync(), 'One.');
       expect(await notifier.recordings.localClips('another'), isEmpty);
     });
 
     test('recording the whole story stops when cancelled', () async {
       var calls = 0;
-      final recorded = await notifier.recordAll(['A.', 'B.', 'C.'],
-          settings: _voice,
-          language: AppLanguage.en,
-          cancelled: () => calls++ >= 1);
+      final recorded = await notifier.recordAll(
+        ['A.', 'B.', 'C.'],
+        settings: _voice,
+        language: AppLanguage.en,
+        cancelled: () => calls++ >= 1,
+      );
       expect(recorded, 1);
     });
 
     test('the characters left to record are counted', () async {
-      await notifier
-          .recordAll(['Done.'], settings: _voice, language: AppLanguage.en);
-      final pending = await notifier.missingFrom(['Done.', 'Left over.'],
-          settings: _voice, language: AppLanguage.en);
+      await notifier.recordAll(
+        ['Done.'],
+        settings: _voice,
+        language: AppLanguage.en,
+      );
+      final pending = await notifier.missingFrom(
+        ['Done.', 'Left over.'],
+        settings: _voice,
+        language: AppLanguage.en,
+      );
       expect(pending.missing, ['Left over.']);
       expect(pending.characters, 'Left over.'.length);
     });
@@ -484,15 +616,23 @@ void main() {
 
   test('ElevenLabs errors read as the reason it gives', () {
     expect(
-        elevenLabsErrorMessage(
-            '{"detail":{"status":"quota_exceeded","message":"Out of credits."}}',
-            401),
-        'Out of credits.');
-    expect(elevenLabsErrorMessage('{"detail":"Voice not found"}', 404),
-        'Voice not found');
-    expect(elevenLabsErrorMessage('<html>', 401),
-        'The ElevenLabs API key was refused.');
-    expect(elevenLabsErrorMessage('', 500),
-        'ElevenLabs request failed (HTTP 500).');
+      elevenLabsErrorMessage(
+        '{"detail":{"status":"quota_exceeded","message":"Out of credits."}}',
+        401,
+      ),
+      'Out of credits.',
+    );
+    expect(
+      elevenLabsErrorMessage('{"detail":"Voice not found"}', 404),
+      'Voice not found',
+    );
+    expect(
+      elevenLabsErrorMessage('<html>', 401),
+      'The ElevenLabs API key was refused.',
+    );
+    expect(
+      elevenLabsErrorMessage('', 500),
+      'ElevenLabs request failed (HTTP 500).',
+    );
   });
 }

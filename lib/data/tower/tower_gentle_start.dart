@@ -39,5 +39,5 @@ double? towerBlowCapOf(int floor, {required bool on}) =>
 int towerFoeDiceReadOf(int floor) => floor <= 10
     ? 5
     : floor <= 20
-        ? 3
-        : 0;
+    ? 3
+    : 0;

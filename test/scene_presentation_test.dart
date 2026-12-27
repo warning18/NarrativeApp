@@ -40,8 +40,10 @@ ScenePresentation _of(Map<String, dynamic> raw, Geography geography) {
 }
 
 void main() {
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final present = _of(_rawStory(), geography);
 
   test('the family house: the street, then the page', () {
@@ -57,24 +59,26 @@ void main() {
     expect(present.viewOf('400_lost'), SceneView.page);
   });
 
-  test('a page turn opens as the page it turns to, and is never read through',
-      () {
-    final story = StoryData({
-      for (final e in _rawStory().entries)
-        e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
-    });
-    for (final (turn, page) in [
-      ('100_dice', '100'),
-      ('400_hold', '400'),
-      ('960_lift', '960'),
-    ]) {
-      final node = story.nodeFor(turn)!;
-      expect(node.pageTurn, isTrue, reason: turn);
-      expect(node.choices.single.nextId, page, reason: turn);
-      expect(present.viewOf(turn), present.viewOf(page), reason: turn);
-      expect(passThroughChoiceOf(node, const []), isNull, reason: turn);
-    }
-  });
+  test(
+    'a page turn opens as the page it turns to, and is never read through',
+    () {
+      final story = StoryData({
+        for (final e in _rawStory().entries)
+          e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
+      });
+      for (final (turn, page) in [
+        ('100_dice', '100'),
+        ('400_hold', '400'),
+        ('960_lift', '960'),
+      ]) {
+        final node = story.nodeFor(turn)!;
+        expect(node.pageTurn, isTrue, reason: turn);
+        expect(node.choices.single.nextId, page, reason: turn);
+        expect(present.viewOf(turn), present.viewOf(page), reason: turn);
+        expect(passThroughChoiceOf(node, const []), isNull, reason: turn);
+      }
+    },
+  );
 
   test('hubs open their map, rooms their plan, side scenes a sheet', () {
     expect(present.viewOf('2015'), SceneView.map);

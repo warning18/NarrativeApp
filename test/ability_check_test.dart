@@ -14,32 +14,38 @@ import 'package:narrative_data_app/screens/story_player_screen.dart'
 import 'player_session_provider_test.dart' show baseSession;
 
 void main() {
-  test('a story check rolls with storyCheckRandomProvider, seeded in a test',
-      () {
-    final plain = ProviderContainer();
-    addTearDown(plain.dispose);
-    expect(plain.read(storyCheckRandomProvider), isNull);
-    int rollWith(int seed) {
-      final container = ProviderContainer(overrides: [
-        storyCheckRandomProvider.overrideWithValue(Random(seed)),
-      ]);
-      addTearDown(container.dispose);
-      return rollAbilityCheck(
-        ability: 'strength',
-        dc: 12,
-        session: baseSession(strength: 3),
-        random: container.read(storyCheckRandomProvider),
-      ).roll;
-    }
+  test(
+    'a story check rolls with storyCheckRandomProvider, seeded in a test',
+    () {
+      final plain = ProviderContainer();
+      addTearDown(plain.dispose);
+      expect(plain.read(storyCheckRandomProvider), isNull);
+      int rollWith(int seed) {
+        final container = ProviderContainer(
+          overrides: [storyCheckRandomProvider.overrideWithValue(Random(seed))],
+        );
+        addTearDown(container.dispose);
+        return rollAbilityCheck(
+          ability: 'strength',
+          dc: 12,
+          session: baseSession(strength: 3),
+          random: container.read(storyCheckRandomProvider),
+        ).roll;
+      }
 
-    expect(rollWith(7), rollWith(7));
-    expect(rollWith(7), Random(7).nextInt(20) + 1);
-  });
+      expect(rollWith(7), rollWith(7));
+      expect(rollWith(7), Random(7).nextInt(20) + 1);
+    },
+  );
 
   group('abilityModifierFor', () {
     test('reads the matching stat off the session', () {
-      final session =
-          baseSession(strength: 3, dexterity: 5, charisma: 7, luck: 2);
+      final session = baseSession(
+        strength: 3,
+        dexterity: 5,
+        charisma: 7,
+        luck: 2,
+      );
       // 2 and twice the root of the score (checkBonusFor).
       expect(abilityModifierFor('strength', session), 5);
       expect(abilityModifierFor('dexterity', session), 6);

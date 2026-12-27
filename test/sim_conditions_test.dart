@@ -18,13 +18,21 @@ void main() {
   final data = towerDataFromAssets();
   // Rules 27's climb, as written (on rules 28 this seed's hero carries a
   // block of its own, which the High Ground lifts on an attack-only die).
-  final run =
-      playTowerRun(seed: 3, data: data, professionId: 'warrior', rules: 27);
+  final run = playTowerRun(
+    seed: 3,
+    data: data,
+    professionId: 'warrior',
+    rules: 27,
+  );
 
   /// How many rounds the hero stands on average, over [tries] fights it
   /// can't win, under [condition], its die all [face].
-  double stood(BattlefieldCondition? condition, Map<String, dynamic> face,
-      {int foes = 1, int tries = 60}) {
+  double stood(
+    BattlefieldCondition? condition,
+    Map<String, dynamic> face, {
+    int foes = 1,
+    int tries = 60,
+  }) {
     var rounds = 0;
     for (var t = 0; t < tries; t++) {
       final hero = towerHeroOf(run, data)
@@ -59,25 +67,35 @@ void main() {
   const heal = {'faceName': 'Mend', 'type': 'Heal', 'value': 60};
 
   test('an Ambush costs a foes\' turn, the Dark nothing the bot reads', () {
-    expect(stood(BattlefieldCondition.ambush, attack),
-        lessThan(stood(null, attack)));
+    expect(
+      stood(BattlefieldCondition.ambush, attack),
+      lessThan(stood(null, attack)),
+    );
     expect(stood(BattlefieldCondition.dark, attack), stood(null, attack));
   });
 
   test('the High Ground helps a Guard, the Shrine a Heal, only them', () {
-    expect(stood(BattlefieldCondition.highGround, guard),
-        greaterThan(stood(null, guard)));
+    expect(
+      stood(BattlefieldCondition.highGround, guard),
+      greaterThan(stood(null, guard)),
+    );
     expect(stood(BattlefieldCondition.highGround, attack), stood(null, attack));
-    expect(stood(BattlefieldCondition.shrine, heal),
-        greaterThan(stood(null, heal)));
+    expect(
+      stood(BattlefieldCondition.shrine, heal),
+      greaterThan(stood(null, heal)),
+    );
     expect(stood(BattlefieldCondition.shrine, attack), stood(null, attack));
   });
 
   test('Cramped holds a third foe back, not a second', () {
-    expect(stood(BattlefieldCondition.cramped, attack, foes: 3),
-        greaterThan(stood(null, attack, foes: 3)));
-    expect(stood(BattlefieldCondition.cramped, attack, foes: 2),
-        stood(null, attack, foes: 2));
+    expect(
+      stood(BattlefieldCondition.cramped, attack, foes: 3),
+      greaterThan(stood(null, attack, foes: 3)),
+    );
+    expect(
+      stood(BattlefieldCondition.cramped, attack, foes: 2),
+      stood(null, attack, foes: 2),
+    );
   });
 
   test('a climb rolls them from a stream of its own', () {
@@ -88,11 +106,11 @@ void main() {
       var floors = 0;
       for (var seed = 1; seed <= 12; seed++) {
         floors += playTowerRun(
-                seed: seed,
-                data: data,
-                professionId: 'warrior',
-                progress: towerAllUnlocked)
-            .floor;
+          seed: seed,
+          data: data,
+          professionId: 'warrior',
+          progress: towerAllUnlocked,
+        ).floor;
       }
       return floors;
     }
@@ -105,9 +123,10 @@ void main() {
     for (var seed = 1; seed <= 2000; seed++) {
       for (final floor in [2, 12]) {
         final rolled = rollBattlefieldCondition(
-            enemyCount: 1,
-            random: towerRandom(seed, floor, TowerStream.condition),
-            ambush: towerAmbushRollOf(towerRulesLive, floor));
+          enemyCount: 1,
+          random: towerRandom(seed, floor, TowerStream.condition),
+          ambush: towerAmbushRollOf(towerRulesLive, floor),
+        );
         if (rolled != null) any++;
         if (floor == 2 && rolled == BattlefieldCondition.ambush) early++;
       }

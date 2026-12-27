@@ -14,6 +14,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/screens/expedition_screen.dart';
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -22,7 +23,8 @@ import 'support/mocks.dart';
 Future<void> _settleUntil(WidgetTester tester, bool Function() done) async {
   for (var i = 0; i < 300 && !done(); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)));
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -73,45 +75,58 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(const {
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'maxHealth': 300,
-          'currentHealth': 200,
-        })));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson(const {
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'maxHealth': 300,
+              'currentHealth': 200,
+            }),
+          ),
+    );
     final zone =
         (jsonDecode(File('assets/gamedata/zones.json').readAsStringSync())
                 as Map<String, dynamic>)['z_fishermans_row']
             as Map<String, dynamic>;
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<bool>(
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<bool>(
         // Seed 2's first draw (0.0008) would bring a temptation, were the
         // hunters setting not honoured: the road's first step must show
         // all the same (the screen waits for the saved setting).
         builder: (_) => ExpeditionScreen(
-            zoneId: 'z_test_road', zone: zone, random: Random(2))));
+          zoneId: 'z_test_road',
+          zone: zone,
+          random: Random(2),
+        ),
+      ),
+    );
     await _settleUntil(
-        tester,
-        () =>
-            find.textContaining('A gutting-table line').evaluate().isNotEmpty);
+      tester,
+      () => find.textContaining('A gutting-table line').evaluate().isNotEmpty,
+    );
 
     expect(find.textContaining('A gutting-table line'), findsOneWidget);
     expect(find.textContaining('Expedition 1 / 2'), findsOneWidget);
     await tester.tap(find.text('Ask after the overseer'));
     await _settleUntil(
-        tester,
-        () => find
-            .textContaining('The smokehouse brazier.')
-            .evaluate()
-            .isNotEmpty);
+      tester,
+      () =>
+          find.textContaining('The smokehouse brazier.').evaluate().isNotEmpty,
+    );
 
     // The note opens the next step, the rest.
     expect(find.textContaining('Nobody answers a stranger.'), findsOneWidget);
@@ -119,10 +134,14 @@ void main() {
     expect(find.textContaining('Expedition 2 / 2'), findsOneWidget);
     final before = container.read(playerSessionProvider).currentHealth;
     await tester.tap(find.text('Warm up'));
-    await _settleUntil(tester,
-        () => container.read(playerSessionProvider).currentHealth > before);
-    expect(container.read(playerSessionProvider).currentHealth,
-        greaterThan(before));
+    await _settleUntil(
+      tester,
+      () => container.read(playerSessionProvider).currentHealth > before,
+    );
+    expect(
+      container.read(playerSessionProvider).currentHealth,
+      greaterThan(before),
+    );
     expect(tester.takeException(), isNull);
   });
 }

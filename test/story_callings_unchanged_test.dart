@@ -19,8 +19,11 @@ void main() {
     expect(inkerCoreFor('rogue', tower: false), isFalse);
     expect(kindlerCoreFor('cleric', tower: false), isFalse);
     expect(trackerCoreFor('ranger', tower: false), isFalse);
-    expect(drawerCoreFor('mage'), drawerCoreLive,
-        reason: 'the mage keeps in story what it has today');
+    expect(
+      drawerCoreFor('mage'),
+      drawerCoreLive,
+      reason: 'the mage keeps in story what it has today',
+    );
     // And in the Tower they are on (the user's go).
     expect(carverCoreFor('warrior'), isTrue);
     expect(inkerCoreFor('rogue'), isTrue);
@@ -30,6 +33,8 @@ void main() {
 
   // One fight per file (the fight screen leaves state behind): the warrior
   // here, the rogue, cleric and ranger in story_calling_*_test.dart.
-  testWidgets('a story fight with the warrior plays as before',
-      (tester) => storyFightUnchanged(tester, 'warrior'));
+  testWidgets(
+    'a story fight with the warrior plays as before',
+    (tester) => storyFightUnchanged(tester, 'warrior'),
+  );
 }

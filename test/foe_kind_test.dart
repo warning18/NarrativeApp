@@ -11,6 +11,7 @@ import 'package:narrative_data_app/combat/foe_kind.dart';
 import 'package:narrative_data_app/data/story_repository.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 import 'package:narrative_data_app/screens/playthrough_simulator_screen.dart';
+
 import 'support/sim_world.dart';
 
 Map<String, dynamic> _table(String name) =>
@@ -31,16 +32,18 @@ void main() {
     }
   });
 
-  test('an Evil foe is the void, the dead or a demon, not merely Light-weak',
-      () {
-    expect(isEvilFoe(enemy('void_stalker')), isTrue);
-    expect(isEvilFoe(enemy('bone_warden')), isTrue);
-    expect(isEvilFoe(enemy('demon_imp')), isTrue);
-    // Weak to Light, but living people (Narrative's foe-kinds review).
-    expect(isEvilFoe(enemy('kelda_turned')), isFalse);
-    expect(isEvilFoe(enemy('cultist_acolyte')), isFalse);
-    expect(isEvilFoe(enemy('slum_thug')), isFalse);
-  });
+  test(
+    'an Evil foe is the void, the dead or a demon, not merely Light-weak',
+    () {
+      expect(isEvilFoe(enemy('void_stalker')), isTrue);
+      expect(isEvilFoe(enemy('bone_warden')), isTrue);
+      expect(isEvilFoe(enemy('demon_imp')), isTrue);
+      // Weak to Light, but living people (Narrative's foe-kinds review).
+      expect(isEvilFoe(enemy('kelda_turned')), isFalse);
+      expect(isEvilFoe(enemy('cultist_acolyte')), isFalse);
+      expect(isEvilFoe(enemy('slum_thug')), isFalse);
+    },
+  );
 
   test('beasts tire, the dead crumble, people and beasts break', () {
     final rat = enemy('harbor_rat');
@@ -60,27 +63,30 @@ void main() {
   test('in the simulator, the foe rules off and on', () {
     final runs = int.tryParse(Platform.environment['KINDS_RUNS'] ?? '');
     if (runs == null) return;
-    final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-        as Map<String, dynamic>;
+    final raw = jsonDecode(
+      File(StoryRepository.assetPath).readAsStringSync(),
+    ) as Map<String, dynamic>;
     final story = StoryData({
       for (final e in raw.entries)
         e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
     });
     final tables = simTables();
     String measure(String profession, Set<String> off) {
-      final summaries = simulatePlaythroughs(story,
-          tables: tables,
-          gameConfig: _table('game_config'),
-          plan: [
-            for (var i = 0; i < runs; i++)
-              (
-                strategy: SimStrategy.random,
-                raceId: null,
-                professionId: profession,
-              ),
-          ],
-          seed: 11,
-          clashOff: off);
+      final summaries = simulatePlaythroughs(
+        story,
+        tables: tables,
+        gameConfig: _table('game_config'),
+        plan: [
+          for (var i = 0; i < runs; i++)
+            (
+              strategy: SimStrategy.random,
+              raceId: null,
+              professionId: profession,
+            ),
+        ],
+        seed: 11,
+        clashOff: off,
+      );
       var won = 0, fights = 0, rounds = 0;
       for (final r in summaries) {
         won += r.fightsWon;

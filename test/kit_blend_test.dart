@@ -26,8 +26,10 @@ void main() {
     test('the new land is further in on the right than on the left', () {
       for (final p in [0.2, 0.4, 0.6, 0.8]) {
         expect(
-            kitBlendCover(0.9, p), greaterThanOrEqualTo(kitBlendCover(0.1, p)),
-            reason: 'progress $p');
+          kitBlendCover(0.9, p),
+          greaterThanOrEqualTo(kitBlendCover(0.1, p)),
+          reason: 'progress $p',
+        );
       }
       // Half way the right edge is covered and the left edge is not.
       expect(kitBlendCover(1, 0.5), 1);
@@ -53,7 +55,10 @@ void main() {
     test('is the old kit before the seam, the new one after, both between', () {
       final log = <int>[];
       final layer = kitBlend(
-          [counting(log, 1)], [counting(log, 2)], (scroll) => scroll / 1000);
+        [counting(log, 1)],
+        [counting(log, 2)],
+        (scroll) => scroll / 1000,
+      );
       final canvas = ui.Canvas(ui.PictureRecorder());
       const size = ui.Size(360, 190);
       final unit = size.height / sideViewRows;
@@ -68,16 +73,24 @@ void main() {
     });
 
     test('paints the real kits at any progress and size', () {
-      final layer = kitBlend(desertLayers(progress: 0.5),
-          ruinsLayers(progress: 0.5), (scroll) => scroll / 400);
+      final layer = kitBlend(
+        desertLayers(progress: 0.5),
+        ruinsLayers(progress: 0.5),
+        (scroll) => scroll / 400,
+      );
       for (final size in const [
         ui.Size(360, 190),
         ui.Size(800, 190),
-        ui.Size(120, 72)
+        ui.Size(120, 72),
       ]) {
         for (var s = 0.0; s <= 400; s += 50) {
-          layer.paint(ui.Canvas(ui.PictureRecorder()), size, s, 1.3,
-              size.height / sideViewRows);
+          layer.paint(
+            ui.Canvas(ui.PictureRecorder()),
+            size,
+            s,
+            1.3,
+            size.height / sideViewRows,
+          );
         }
       }
     });
@@ -87,22 +100,29 @@ void main() {
   if (dir != null) {
     testWidgets('the desert into the ruins, as pictures', (tester) async {
       final key = GlobalKey();
-      final layer = kitBlend(desertLayers(progress: 0.5),
-          ruinsLayers(progress: 0.5), (scroll) => scroll);
+      final layer = kitBlend(
+        desertLayers(progress: 0.5),
+        ruinsLayers(progress: 0.5),
+        (scroll) => scroll,
+      );
       await tester.binding.setSurfaceSize(const Size(360, 190));
       for (final p in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
-        await tester.pumpWidget(Directionality(
-          textDirection: TextDirection.ltr,
-          child: RepaintBoundary(
-            key: key,
-            child: SizedBox(
-              width: 360,
-              height: 190,
-              child: CustomPaint(
-                  painter: _Frame(layer, p), size: const Size(360, 190)),
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: 360,
+                height: 190,
+                child: CustomPaint(
+                  painter: _Frame(layer, p),
+                  size: const Size(360, 190),
+                ),
+              ),
             ),
           ),
-        ));
+        );
         await tester.runAsync(() async {
           final boundary =
               key.currentContext!.findRenderObject()! as RenderRepaintBoundary;

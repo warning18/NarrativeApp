@@ -16,8 +16,11 @@ void main() {
       expect(d.getUint32(20), 32, reason: 'height');
       expect(bytes[25], 3, reason: 'an indexed (palette) PNG');
       // The nine-slice reads its middle as clear, so a tRNS chunk is there.
-      expect(String.fromCharCodes(bytes).contains('tRNS'), isTrue,
-          reason: 'transparent middle');
+      expect(
+        String.fromCharCodes(bytes).contains('tRNS'),
+        isTrue,
+        reason: 'transparent middle',
+      );
     });
   }
 }

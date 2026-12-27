@@ -46,47 +46,57 @@ class TowerCallingTiles extends ConsumerWidget {
   final void Function(String calling) onTap;
 
   List<String> get _ordered => [
-        for (final c in order)
-          if (callings.contains(c)) c,
-        for (final c in callings)
-          if (!order.contains(c)) c,
-      ];
+    for (final c in order)
+      if (callings.contains(c)) c,
+    for (final c in callings)
+      if (!order.contains(c)) c,
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final files = ref.watch(heroDollFilesProvider).value ?? const {};
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 6),
-        child: Text(
-            tr(ref, 'tower_callings_row')
-                .replaceAll('{people}', peopleName)
-                .toUpperCase(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Text(
+            tr(
+              ref,
+              'tower_callings_row',
+            ).replaceAll('{people}', peopleName).toUpperCase(),
             key: const Key('rp_callings_row'),
             style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 11,
-                letterSpacing: 1,
-                fontWeight: FontWeight.w700,
-                color: inkGold)),
-      ),
-      IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final id in _ordered) ...[
-          Expanded(
-            child: _Tile(
-              key: Key('rp_calling_tile_$id'),
-              asset: heroDollFigureOf(people, id, 0, files: files).asset,
-              name: nameOf(id),
-              on: id == shown,
-              lock: locks[id],
-              onTap: () => onTap(id),
+              fontFamily: InkFonts.prose,
+              fontSize: 11,
+              letterSpacing: 1,
+              fontWeight: FontWeight.w700,
+              color: inkGold,
             ),
           ),
-          if (id != _ordered.last) const SizedBox(width: 5),
-        ],
-      ])),
-    ]);
+        ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final id in _ordered) ...[
+                Expanded(
+                  child: _Tile(
+                    key: Key('rp_calling_tile_$id'),
+                    asset: heroDollFigureOf(people, id, 0, files: files).asset,
+                    name: nameOf(id),
+                    on: id == shown,
+                    lock: locks[id],
+                    onTap: () => onTap(id),
+                  ),
+                ),
+                if (id != _ordered.last) const SizedBox(width: 5),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -113,49 +123,68 @@ class _Tile extends StatelessWidget {
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-            color: inkDark,
-            border:
-                Border.all(color: on ? inkGold : inkSlate, width: on ? 3 : 1)),
+          color: inkDark,
+          border: Border.all(color: on ? inkGold : inkSlate, width: on ? 3 : 1),
+        ),
         padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Stack(alignment: Alignment.center, children: [
-              if (asset != null)
-                Opacity(
-                  opacity: locked ? 0.35 : 1,
-                  child: Image.asset(asset!,
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.none,
-                      isAntiAlias: false),
-                ),
-              if (locked)
-                Icon(Icons.lock,
-                    key: Key('rp_calling_lock_${name.toLowerCase()}'),
-                    size: IconSize.s24,
-                    color: inkPaper),
-            ]),
-          ),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(name,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  if (asset != null)
+                    Opacity(
+                      opacity: locked ? 0.35 : 1,
+                      child: Image.asset(
+                        asset!,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.none,
+                        isAntiAlias: false,
+                      ),
+                    ),
+                  if (locked)
+                    Icon(
+                      Icons.lock,
+                      key: Key('rp_calling_lock_${name.toLowerCase()}'),
+                      size: IconSize.s24,
+                      color: inkPaper,
+                    ),
+                ],
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
                 maxLines: 1,
                 style: TextStyle(
-                    fontFamily: InkFonts.prose,
-                    fontSize: 12,
-                    color: locked ? inkGrey : inkPaper)),
-          ),
-          if (price != null)
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(price,
-                  style: const TextStyle(
+                  fontFamily: InkFonts.prose,
+                  fontSize: 12,
+                  color: locked ? inkGrey : inkPaper,
+                ),
+              ),
+            ),
+            if (price != null)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    price,
+                    style: const TextStyle(
                       fontFamily: InkFonts.prose,
                       fontSize: 10,
-                      color: inkGold)),
-              const SizedBox(width: 2),
-              const TowerMarksIcon(size: IconSize.inline),
-            ]),
-        ]),
+                      color: inkGold,
+                    ),
+                  ),
+                  const SizedBox(width: 2),
+                  const TowerMarksIcon(size: IconSize.inline),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -166,8 +195,11 @@ class _Tile extends StatelessWidget {
 /// calling's card. Nothing with the switch off (the pool is then the
 /// record's, not the hero's).
 class TowerHeroClans extends ConsumerWidget {
-  const TowerHeroClans(
-      {super.key, required this.people, required this.calling});
+  const TowerHeroClans({
+    super.key,
+    required this.people,
+    required this.calling,
+  });
 
   final String people, calling;
 
@@ -180,47 +212,60 @@ class TowerHeroClans extends ConsumerWidget {
     if (pool.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(tr(ref, 'tower_hero_clans').toUpperCase(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr(ref, 'tower_hero_clans').toUpperCase(),
             style: const TextStyle(
-                fontFamily: InkFonts.prose,
-                fontSize: 11,
-                letterSpacing: 1,
-                fontWeight: FontWeight.w700,
-                color: inkGold)),
-        const SizedBox(height: 6),
-        Wrap(
-          key: const Key('rp_hero_clans'),
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final c in pool)
-              SizedBox(
-                width: 58,
-                child: Column(children: [
-                  Container(
-                    width: 48,
-                    height: 56,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        color: inkDark, border: Border.all(color: inkSlate)),
-                    child: ClanFlag(factionId: c, height: 40),
-                  ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(towerClanTitle(ref, c),
-                        key: Key('rp_hero_clan_$c'),
-                        maxLines: 1,
-                        style: const TextStyle(
+              fontFamily: InkFonts.prose,
+              fontSize: 11,
+              letterSpacing: 1,
+              fontWeight: FontWeight.w700,
+              color: inkGold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            key: const Key('rp_hero_clans'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in pool)
+                SizedBox(
+                  width: 58,
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: inkDark,
+                          border: Border.all(color: inkSlate),
+                        ),
+                        child: ClanFlag(factionId: c, height: 40),
+                      ),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          towerClanTitle(ref, c),
+                          key: Key('rp_hero_clan_$c'),
+                          maxLines: 1,
+                          style: const TextStyle(
                             fontFamily: InkFonts.prose,
                             fontSize: 11,
-                            color: inkPaper)),
+                            color: inkPaper,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
-              ),
-          ],
-        ),
-      ]),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -8,12 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/journey_fx.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 final _fx = find.byWidgetPredicate(
-    (w) => w is CustomPaint && w.painter is JourneyFxPainter);
+  (w) => w is CustomPaint && w.painter is JourneyFxPainter,
+);
 
 Future<ProviderContainer> _openJourney(WidgetTester tester) async {
   mockTts();
@@ -29,8 +31,9 @@ Future<ProviderContainer> _openJourney(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('with reduced motion the map is still, and still works',
-      (tester) async {
+  testWidgets('with reduced motion the map is still, and still works', (
+    tester,
+  ) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -39,11 +42,14 @@ void main() {
     await settleApp(tester);
     expect(_fx, findsNothing);
     // Every way is there at once, fully drawn: nothing waits to ink in.
-    final step =
-        find.byKey(const ValueKey('journey_step_2'), skipOffstage: false);
+    final step = find.byKey(
+      const ValueKey('journey_step_2'),
+      skipOffstage: false,
+    );
     expect(step, findsOneWidget);
     final opacity = tester.widget<Opacity>(
-        find.ancestor(of: step, matching: find.byType(Opacity)).first);
+      find.ancestor(of: step, matching: find.byType(Opacity)).first,
+    );
     expect(opacity.opacity, 1);
     expect(find.byKey(const ValueKey('journey_stamp')), findsNothing);
     expect(container.read(storyPlayProvider).currentNodeId, '1100');

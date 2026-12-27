@@ -150,7 +150,8 @@ class _Wear {
 
   TowerSky get sky => TowerSky(fog ? WeatherKind.fog : WeatherKind.clear);
 
-  String get name => '${season?.name ?? 'no season'}, '
+  String get name =>
+      '${season?.name ?? 'no season'}, '
       '${fog ? 'fog' : 'clear'}, Heat $heat';
 
   @override
@@ -217,12 +218,12 @@ class _Case {
 
   /// The texts crossed that are a fault: by the fall, not by the embers.
   Map<String, _Worst> get crossFaults => {
-        for (final e in crossed.entries)
-          if (!(e.value.$3.every(_isEmber)
-              ? _embersMayCrossText
-              : _fallMayCrossText))
-            e.key: e.value
-      };
+    for (final e in crossed.entries)
+      if (!(e.value.$3.every(_isEmber)
+          ? _embersMayCrossText
+          : _fallMayCrossText))
+        e.key: e.value,
+  };
 
   bool get clean =>
       body.isEmpty && text.isEmpty && washFaults.isEmpty && crossFaults.isEmpty;
@@ -239,8 +240,12 @@ class _Case {
     }
     for (final f in look.findings) {
       if (!f.paintedOver) continue;
-      _keep(body, f.target.label,
-          (f.ink, f.share, {for (final l in f.above) l.name}, at));
+      _keep(body, f.target.label, (
+        f.ink,
+        f.share,
+        {for (final l in f.above) l.name},
+        at,
+      ));
     }
     for (final t in look.texts) {
       final key = '${t.target.label} "${t.text.replaceAll('\n', ' ')}"';
@@ -250,13 +255,17 @@ class _Case {
       }
       for (final e in t.wideInk.entries) {
         if (e.value < weatherTextPixels) continue;
-        _keep(crossed, '$key under ${e.key}',
-            (e.value, e.value / area, {e.key}, at));
+        _keep(crossed, '$key under ${e.key}', (
+          e.value,
+          e.value / area,
+          {e.key},
+          at,
+        ));
       }
     }
     final layers = {
       for (final l in look.layers)
-        if (l.over) l.name
+        if (l.over) l.name,
     };
     if (layers.isEmpty) return;
     wide.addAll(layers);
@@ -269,13 +278,21 @@ class _Case {
       for (final t in look.targets) {
         final f = t.face;
         for (var y = max(0, f.top.floor()); y < min(h, f.bottom.ceil()); y++) {
-          mask.fillRange(y * w + max(0, f.left.floor()),
-              y * w + min(w, f.right.ceil()), 1);
+          mask.fillRange(
+            y * w + max(0, f.left.floor()),
+            y * w + min(w, f.right.ceil()),
+            1,
+          );
         }
       }
     }
-    final e = weatherWash(under, weatherOver(under, look.wash), w, h,
-        (x, y) => mask[y * w + x] == 1);
+    final e = weatherWash(
+      under,
+      weatherOver(under, look.wash),
+      w,
+      h,
+      (x, y) => mask[y * w + x] == 1,
+    );
     final faults = weatherWashFaults(wear.name, e);
     final had = wash;
     if (had == null || faults.length > washFaults.length || e.bar > had.bar) {
@@ -300,7 +317,8 @@ class _Case {
     ].join('; ');
   }
 
-  String get line => '$screen / $wear: '
+  String get line =>
+      '$screen / $wear: '
       '${body.length} of ${controls.length} controls under a piece\'s accent'
       '${body.isEmpty ? '' : ' [${_told(body)}]'}; '
       '${text.length} texts under one'
@@ -309,9 +327,10 @@ class _Case {
   String get fallLine => wash == null
       ? 'nothing falls'
       : '${wide.join('+')}: $wash at +$washAt s; crosses ${crossed.length} '
-          'texts${crossed.isEmpty ? '' : ' [${_told(crossed)}]'}';
+            'texts${crossed.isEmpty ? '' : ' [${_told(crossed)}]'}';
 
-  String get crossLine => '$screen / $wear: ${crossFaults.length} texts under '
+  String get crossLine =>
+      '$screen / $wear: ${crossFaults.length} texts under '
       'what falls [${_told(crossFaults)}]';
 }
 
@@ -325,12 +344,15 @@ Uint8List _black(int w, int h) {
 
 /// A screen to judge.
 class _Screen {
-  const _Screen(this.name, this.mustShow,
-      {this.cards = const {},
-      this.prefixes = const ['tower_'],
-      this.barTop,
-      this.settle = 45,
-      this.instants = const [0, 1, 3, 6]});
+  const _Screen(
+    this.name,
+    this.mustShow, {
+    this.cards = const {},
+    this.prefixes = const ['tower_'],
+    this.barTop,
+    this.settle = 45,
+    this.instants = const [0, 1, 3, 6],
+  });
 
   final String name;
   final List<String> mustShow;
@@ -348,7 +370,9 @@ class _Screen {
 
 Finder _fightButton<T extends ButtonStyleButton>(IconData icon) =>
     find.ancestor(
-        of: find.byIcon(icon), matching: find.byWidgetPredicate((w) => w is T));
+      of: find.byIcon(icon),
+      matching: find.byWidgetPredicate((w) => w is T),
+    );
 
 final Finder _roll = _fightButton<ElevatedButton>(Icons.casino);
 final Finder _confirm = _fightButton<ElevatedButton>(Icons.check);
@@ -359,7 +383,7 @@ double _fightBarTop(WidgetTester tester) =>
     [
       for (final f in [_roll, _confirm, _reroll])
         for (final e in f.evaluate())
-          tester.getRect(find.byWidget(e.widget)).top
+          tester.getRect(find.byWidget(e.widget)).top,
     ].fold<double>(double.infinity, min) -
     8;
 
@@ -396,11 +420,13 @@ class _Rig {
   }
 
   /// The real app with [run] saved under [wear], at the Tower's door.
-  Future<void> boot(TowerRun run,
-      {_Wear wear = _bare,
-      bool arrival = false,
-      Map<String, Object> prefs = const {},
-      int? fightSeed}) async {
+  Future<void> boot(
+    TowerRun run, {
+    _Wear wear = _bare,
+    bool arrival = false,
+    Map<String, Object> prefs = const {},
+    int? fightSeed,
+  }) async {
     _set(wear);
     final worn = guardWithHeat(run, wear.heat);
     SharedPreferences.setMockInitialValues({
@@ -411,15 +437,19 @@ class _Rig {
     });
     InkWeatherStore.reset();
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: boundary,
         child: ProviderScope(
-            key: UniqueKey(),
-            overrides: [
-              if (fightSeed != null)
-                fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
-            ],
-            child: const MyApp())));
+          key: UniqueKey(),
+          overrides: [
+            if (fightSeed != null)
+              fightRandomProvider.overrideWithValue(() => Random(fightSeed)),
+          ],
+          child: const MyApp(),
+        ),
+      ),
+    );
     await settle(12);
     await tap('menu_tower', rounds: 6);
   }
@@ -428,13 +458,16 @@ class _Rig {
   /// overrides, the Heat on the run itself.
   Future<void> put(_Wear wear) async {
     _set(wear);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     final run = container.read(towerProvider).value?.run;
     if (run != null && run.heat != wear.heat) {
-      await tester.runAsync(() => container
-          .read(towerProvider.notifier)
-          .setRun(guardWithHeat(run, wear.heat)));
+      await tester.runAsync(
+        () => container
+            .read(towerProvider.notifier)
+            .setRun(guardWithHeat(run, wear.heat)),
+      );
     }
     for (final type in const [TowerNight, FightScreen]) {
       for (final e in find.byType(type).evaluate()) {
@@ -448,23 +481,25 @@ class _Rig {
 
   /// The picture of the screen now.
   Future<ui.Image> _image() async => (await tester.runAsync(() async {
-        final box = boundary.currentContext!.findRenderObject()!
-            as RenderRepaintBoundary;
-        return box.toImage();
-      }))!;
+    final box =
+        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    return box.toImage();
+  }))!;
 
   Future<Uint8List> picture() async {
     final image = await _image();
-    final data = await tester
-        .runAsync(() => image.toByteData(format: ui.ImageByteFormat.rawRgba));
+    final data = await tester.runAsync(
+      () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+    );
     image.dispose();
     return data!.buffer.asUint8List();
   }
 
   Future<void> save(String name) async {
     final image = await _image();
-    final data = await tester
-        .runAsync(() => image.toByteData(format: ui.ImageByteFormat.png));
+    final data = await tester.runAsync(
+      () => image.toByteData(format: ui.ImageByteFormat.png),
+    );
     image.dispose();
     Directory(_shots!).createSync(recursive: true);
     File('$_shots/${name.replaceAll(RegExp('[^a-zA-Z0-9]+'), '-')}.png')
@@ -487,17 +522,20 @@ class _Rig {
         now = at;
       }
       c.add(
-          await lookAtWeather(tester,
-              pills: true,
-              cards: s.cards,
-              prefixes: s.prefixes,
-              isLayer: isSeasonPainter,
-              pieceReach: true,
-              texts: true,
-              byPainter: true),
-          at,
-          bare[s.name],
-          s.barTop?.call(tester));
+        await lookAtWeather(
+          tester,
+          pills: true,
+          cards: s.cards,
+          prefixes: s.prefixes,
+          isLayer: isSeasonPainter,
+          pieceReach: true,
+          texts: true,
+          byPainter: true,
+        ),
+        at,
+        bare[s.name],
+        s.barTop?.call(tester),
+      );
     }
     if (c.controls.isEmpty) {
       blind.add('${s.name} / $wear: no control was found on the screen');
@@ -505,8 +543,10 @@ class _Rig {
     cases.add(c);
     if (_trace) {
       // ignore: avoid_print
-      print('${c.clean ? 'clean' : 'FAULT'} ${c.line} | ${c.fallLine} '
-          '| ink ${c.inkBy}');
+      print(
+        '${c.clean ? 'clean' : 'FAULT'} ${c.line} | ${c.fallLine} '
+        '| ink ${c.inkBy}',
+      );
     }
     if (_shots != null && !c.clean) await save('${s.name} ${wear.name}');
   }
@@ -514,8 +554,11 @@ class _Rig {
   /// The screen [s] bare, for its picture, then under each of [wears].
   /// [reach] brings the screen back when a change rebuilt it from its first
   /// step.
-  Future<void> underEvery(_Screen s, List<_Wear> wears,
-      {Future<void> Function()? reach}) async {
+  Future<void> underEvery(
+    _Screen s,
+    List<_Wear> wears, {
+    Future<void> Function()? reach,
+  }) async {
     for (final wear in [_bare, ...wears]) {
       await put(wear);
       if (reach != null && !s.mustShow.every(has)) {
@@ -533,75 +576,86 @@ class _Rig {
   /// Fails with every fault, and with every case that passed for nothing:
   /// a screen that never showed, a season of [seasons] that drew nothing on
   /// any screen, a Heat of [heats] whose embers drew nothing.
-  void verdict(
-      {required Iterable<TowerSeason> seasons, required Iterable<int> heats}) {
+  void verdict({
+    required Iterable<TowerSeason> seasons,
+    required Iterable<int> heats,
+  }) {
     final nothing = <String>[...blind];
     // The embers' painters are those of the cases with no season.
     final ember = {
       for (final c in cases)
-        if (c.wear.season == null) ...c.inkBy.keys
+        if (c.wear.season == null) ...c.inkBy.keys,
     };
     for (final heat in heats) {
-      final of =
-          cases.where((c) => c.wear.season == null && c.wear.heat == heat);
+      final of = cases.where(
+        (c) => c.wear.season == null && c.wear.heat == heat,
+      );
       if (of.isEmpty) {
         nothing.add('Heat $heat: no case was run');
       } else if (!of.any((c) => c.inkBy.values.any((ink) => ink > 0))) {
-        nothing.add('Heat $heat: NOTHING DRAWN. No ember painter laid any '
-            'ink on ${of.map((c) => c.screen).toSet().join(', ')}. If the '
-            'embers are drawn another way now, teach '
-            'test/support/weather_layers.dart to find them '
-            '(isSeasonPainter).');
+        nothing.add(
+          'Heat $heat: NOTHING DRAWN. No ember painter laid any '
+          'ink on ${of.map((c) => c.screen).toSet().join(', ')}. If the '
+          'embers are drawn another way now, teach '
+          'test/support/weather_layers.dart to find them '
+          '(isSeasonPainter).',
+        );
       }
     }
     for (final season in seasons) {
       final of = cases.where((c) => c.wear.season == season);
       if (of.isEmpty) {
         nothing.add('${season.name}: no case was run');
-      } else if (!of.any((c) =>
-          c.inkBy.entries.any((e) => !ember.contains(e.key) && e.value > 0))) {
-        nothing.add('${season.name}: NOTHING DRAWN. No season painter laid '
-            'any ink on ${of.map((c) => c.screen).toSet().join(', ')} '
-            '(painters seen: ${of.expand((c) => c.inkBy.keys).toSet()}). If '
-            'the season is drawn another way now, teach '
-            'test/support/weather_layers.dart to find it (isSeasonPainter).');
+      } else if (!of.any(
+        (c) =>
+            c.inkBy.entries.any((e) => !ember.contains(e.key) && e.value > 0),
+      )) {
+        nothing.add(
+          '${season.name}: NOTHING DRAWN. No season painter laid '
+          'any ink on ${of.map((c) => c.screen).toSet().join(', ')} '
+          '(painters seen: ${of.expand((c) => c.inkBy.keys).toSet()}). If '
+          'the season is drawn another way now, teach '
+          'test/support/weather_layers.dart to find it (isSeasonPainter).',
+        );
       }
     }
     final settled = [
       for (final c in cases)
-        if (c.body.isNotEmpty || c.text.isNotEmpty) c.line
+        if (c.body.isNotEmpty || c.text.isNotEmpty) c.line,
     ];
     final washed = [
       for (final c in cases)
         for (final f in c.washFaults)
-          '${c.screen} / ${c.wide.join('+')} at +${c.washAt} s: $f'
+          '${c.screen} / ${c.wide.join('+')} at +${c.washAt} s: $f',
     ];
     final crossed = [
       for (final c in cases)
-        if (c.crossFaults.isNotEmpty) c.crossLine
+        if (c.crossFaults.isNotEmpty) c.crossLine,
     ];
     if ([nothing, settled, washed, crossed].every((l) => l.isEmpty)) return;
-    fail([
-      if (settled.isNotEmpty)
-        'A season accent settles on the Tower\'s controls or covers their '
-            'text (the leaf over a card\'s title, the one on the Take '
-            'button). What belongs to one piece (a settled leaf or petal, '
-            'the frost) may lie on no button, card or pill, and on no text '
-            'of one:\n${settled.join('\n')}',
-      if (washed.isNotEmpty)
-        'What falls over the whole screen washes it (the caps of '
-            'support/weather_wash.dart: '
-            '${(weatherWashScreenCap * 100).round()}% of the screen, '
-            '${(weatherWashBarCap * 100).round()}% of the controls, a slab '
-            'of $weatherWashSlabRows rows):\n${washed.join('\n')}',
-      if (crossed.isNotEmpty)
-        'The season\'s fall crosses the controls\' texts (the leaf over a '
-            'card\'s title, "?ake" for Take). A leaf, a petal or a blossom '
-            'may pass over a control\'s body, never over its words:\n'
-            '${crossed.join('\n')}',
-      if (nothing.isNotEmpty)
-        'The guard could not judge these cases:\n${nothing.join('\n')}',
-    ].join('\n\n'));
+    fail(
+      [
+        if (settled.isNotEmpty)
+          'A season accent settles on the Tower\'s controls or covers their '
+              'text (the leaf over a card\'s title, the one on the Take '
+              'button). What belongs to one piece (a settled leaf or petal, '
+              'the frost) may lie on no button, card or pill, and on no text '
+              'of one:\n${settled.join('\n')}',
+        if (washed.isNotEmpty)
+          'What falls over the whole screen washes it (the caps of '
+              'support/weather_wash.dart: '
+              '${(weatherWashScreenCap * 100).round()}% of the screen, '
+              '${(weatherWashBarCap * 100).round()}% of the controls, a slab '
+              'of $weatherWashSlabRows rows):\n${washed.join('\n')}',
+        if (crossed.isNotEmpty)
+          'The season\'s fall crosses the controls\' texts (the leaf over a '
+              'card\'s title, "?ake" for Take). A leaf, a petal or a blossom '
+              'may pass over a control\'s body, never over its words:\n'
+              '${crossed.join('\n')}',
+        if (nothing.isNotEmpty)
+          'The guard could not judge these cases:\n${nothing.join('\n')}',
+      ].join('\n\n'),
+    );
   }
 }
 
@@ -639,28 +693,46 @@ void main() {
   });
 
   test('every season and every Heat that draws embers has its cases', () {
-    expect(towerSeasonsLive, isTrue,
-        reason: 'the seasons are off: this guard would judge nothing');
+    expect(
+      towerSeasonsLive,
+      isTrue,
+      reason: 'the seasons are off: this guard would judge nothing',
+    );
     for (final season in TowerSeason.values) {
-      expect(_floorWears.where((w) => w.season == season && !w.fog), isNotEmpty,
-          reason: 'TowerSeason.${season.name} has no case under a clear sky');
-      expect(_floorWears.where((w) => w.season == season && w.fog), isNotEmpty,
-          reason: 'TowerSeason.${season.name} has no case under fog');
-      expect(_arrivalWears.where((w) => w.season == season), isNotEmpty,
-          reason: 'TowerSeason.${season.name} has no arrival case');
+      expect(
+        _floorWears.where((w) => w.season == season && !w.fog),
+        isNotEmpty,
+        reason: 'TowerSeason.${season.name} has no case under a clear sky',
+      );
+      expect(
+        _floorWears.where((w) => w.season == season && w.fog),
+        isNotEmpty,
+        reason: 'TowerSeason.${season.name} has no case under fog',
+      );
+      expect(
+        _arrivalWears.where((w) => w.season == season),
+        isNotEmpty,
+        reason: 'TowerSeason.${season.name} has no arrival case',
+      );
     }
     // Every count of sparks the Heat gives, a wider look than the table's.
     final counts = {
       for (var heat = 0; heat <= towerHeatMax + 8; heat++)
-        if (towerEmberCount(heat) > 0) towerEmberCount(heat)
+        if (towerEmberCount(heat) > 0) towerEmberCount(heat),
     };
-    expect(_emberHeats.keys.toSet(), counts,
-        reason: 'a count of embers this guard has no Heat for');
+    expect(
+      _emberHeats.keys.toSet(),
+      counts,
+      reason: 'a count of embers this guard has no Heat for',
+    );
     expect(counts, isNotEmpty, reason: 'no Heat draws an ember');
     for (final wears in [_floorWears, _arrivalWears, _fightWears]) {
       for (final heat in _emberHeats.values) {
-        expect(wears.where((w) => w.heat == heat), isNotEmpty,
-            reason: 'Heat $heat has no case');
+        expect(
+          wears.where((w) => w.heat == heat),
+          isNotEmpty,
+          reason: 'Heat $heat has no case',
+        );
       }
     }
     // Under both skies the season is worn (the guard forces no other).
@@ -670,169 +742,238 @@ void main() {
   });
 
   testWidgets(
-      'the landing: no accent settles on the Fight button, the tabs and '
-      'the pills, none over a text', (tester) async {
-    final r = await _rig(tester);
-    await r.boot(guardFogLanding());
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    await r.underEvery(const _Screen('landing', ['tower_fight']), _floorWears);
-    r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
-  });
+    'the landing: no accent settles on the Fight button, the tabs and '
+    'the pills, none over a text',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(guardFogLanding());
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      await r.underEvery(
+        const _Screen('landing', ['tower_fight']),
+        _floorWears,
+      );
+      r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
+    },
+  );
 
-  testWidgets('the door and the Marks shop wear no season: nothing on them',
-      (tester) async {
+  testWidgets('the door and the Marks shop wear no season: nothing on them', (
+    tester,
+  ) async {
     final r = await _rig(tester);
     const wear = _Wear(TowerSeason.autumn, false, 0);
     await r.boot(guardFogLanding(), wear: _Wear(wear.season, false, _hot));
     final worn = _Wear(wear.season, false, _hot);
     const looks = <double>[0, 1, 3];
     await r.judge(
-        const _Screen('door', ['tower_continue'], settle: 45, instants: looks),
-        worn);
+      const _Screen('door', ['tower_continue'], settle: 45, instants: looks),
+      worn,
+    );
     expect(await r.tap('tower_marks_button', rounds: 10), isTrue);
     await r.judge(
-        const _Screen('marks shop', ['tower_marks_tab_0'],
-            settle: 45, instants: looks),
-        worn);
+      const _Screen(
+        'marks shop',
+        ['tower_marks_tab_0'],
+        settle: 45,
+        instants: looks,
+      ),
+      worn,
+    );
     r.verdict(seasons: const [], heats: const []);
   });
 
   testWidgets(
-      'the pouches, the reward cards and Take: no accent settles on them, '
-      'none over a text', (tester) async {
-    final r = await _rig(tester);
-    await r.boot(guardWon(guardClimb(3), 4));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
+    'the pouches, the reward cards and Take: no accent settles on them, '
+    'none over a text',
+    (tester) async {
+      final r = await _rig(tester);
+      await r.boot(guardWon(guardClimb(3), 4));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
 
-    Future<void> toPouches() async {
-      if (r.has('loot_sheet_take')) await r.tap('loot_sheet_take', rounds: 10);
-    }
+      Future<void> toPouches() async {
+        if (r.has('loot_sheet_take'))
+          await r.tap('loot_sheet_take', rounds: 10);
+      }
 
-    Future<void> toCards() async {
+      Future<void> toCards() async {
+        await toPouches();
+        if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
+        if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
+      }
+
+      Future<void> toPicked() async {
+        await toCards();
+        if (!r.has('tower_card_detail')) await r.tap('tower_card_0');
+      }
+
       await toPouches();
-      if (!r.has('tower_card_0')) await r.tap('tower_pouch_0');
-      if (r.has('tower_pantheon_open')) await r.tap('tower_pantheon_open');
-    }
-
-    Future<void> toPicked() async {
-      await toCards();
-      if (!r.has('tower_card_detail')) await r.tap('tower_card_0');
-    }
-
-    await toPouches();
-    await r.underEvery(
+      await r.underEvery(
         const _Screen('pouches', ['tower_pouch_0', 'tower_pouch_1']),
         _floorWears,
-        reach: toPouches);
-    await toCards();
-    await r.underEvery(
-        const _Screen(
-            'reward cards', ['tower_card_0', 'tower_card_1', 'tower_take']),
+        reach: toPouches,
+      );
+      await toCards();
+      await r.underEvery(
+        const _Screen('reward cards', [
+          'tower_card_0',
+          'tower_card_1',
+          'tower_take',
+        ]),
         _floorWears,
-        reach: toCards);
-    await toPicked();
-    await r.underEvery(
-        const _Screen('reward card picked',
-            ['tower_card_0', 'tower_card_detail', 'tower_take']),
+        reach: toCards,
+      );
+      await toPicked();
+      await r.underEvery(
+        const _Screen('reward card picked', [
+          'tower_card_0',
+          'tower_card_detail',
+          'tower_take',
+        ]),
         _floorWears,
-        reach: toPicked);
+        reach: toPicked,
+      );
 
-    // A hand with a rare card: its title and its words under the fall.
-    final rare = guardRareHand();
-    expect(rare.offer.first.kind, TowerRewardKind.gear);
-    await r.boot(rare);
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    await r.underEvery(
-        const _Screen('rare hand', ['tower_card_0', 'tower_card_1']), [
-      for (final wear in _floorWears)
-        if (wear.season != null) wear
-    ]);
-    r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
-  });
+      // A hand with a rare card: its title and its words under the fall.
+      final rare = guardRareHand();
+      expect(rare.offer.first.kind, TowerRewardKind.gear);
+      await r.boot(rare);
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      await r.underEvery(
+        const _Screen('rare hand', ['tower_card_0', 'tower_card_1']),
+        [
+          for (final wear in _floorWears)
+            if (wear.season != null) wear,
+        ],
+      );
+      r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
+    },
+  );
 
   testWidgets(
-      'a door fork, the store and an event card: no accent settles on the '
-      'doors, the goods and the card, none over a text', (tester) async {
-    towerDoorsOverride = true;
-    addTearDown(() => towerDoorsOverride = null);
-    final r = await _rig(tester);
-    await r.boot(guardFork(0, const ['shrine', 'cache', 'parley']));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    await r.underEvery(
+    'a door fork, the store and an event card: no accent settles on the '
+    'doors, the goods and the card, none over a text',
+    (tester) async {
+      towerDoorsOverride = true;
+      addTearDown(() => towerDoorsOverride = null);
+      final r = await _rig(tester);
+      await r.boot(guardFork(0, const ['shrine', 'cache', 'parley']));
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      await r.underEvery(
+        const _Screen('door fork', [
+          'tower_door_0',
+          'tower_door_1',
+          'tower_door_2',
+        ]),
+        _floorWears,
+      );
+
+      await r.boot(
+        guardFork(
+          2,
+          const ['merchant', 'cache', 'shrine'],
+          taken: const ['rest', 'parley'],
+        ),
+      );
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      expect(await r.tap('tower_door_0', rounds: 4), isTrue);
+      expect(await r.tap('tower_door_take', rounds: 12), isTrue);
+      await r.underEvery(
         const _Screen(
-            'door fork', ['tower_door_0', 'tower_door_1', 'tower_door_2']),
-        _floorWears);
+          'store',
+          ['tower_store_menu', 'tower_merchant_leave'],
+          cards: {'tower_merchant'},
+        ),
+        _floorWears,
+      );
 
-    await r.boot(guardFork(2, const ['merchant', 'cache', 'shrine'],
-        taken: const ['rest', 'parley']));
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    expect(await r.tap('tower_door_0', rounds: 4), isTrue);
-    expect(await r.tap('tower_door_take', rounds: 12), isTrue);
-    await r.underEvery(
-        const _Screen('store', ['tower_store_menu', 'tower_merchant_leave'],
-            cards: {'tower_merchant'}),
-        _floorWears);
-
-    final run = guardTestLanding();
-    expect(run, isNotNull, reason: 'no floor with a test waiting was found');
-    await r.boot(run!);
-    expect(await r.tap('tower_continue', rounds: 12), isTrue);
-    // The setback's sudden-event card comes first; a tap opens the check.
-    expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
-    await r.underEvery(
-        const _Screen('event card', ['tower_event_test'],
-            cards: {'tower_event_test'}),
-        _floorWears);
-    r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
-  });
+      final run = guardTestLanding();
+      expect(run, isNotNull, reason: 'no floor with a test waiting was found');
+      await r.boot(run!);
+      expect(await r.tap('tower_continue', rounds: 12), isTrue);
+      // The setback's sudden-event card comes first; a tap opens the check.
+      expect(await r.tap('tower_event_intro', rounds: 12), isTrue);
+      await r.underEvery(
+        const _Screen(
+          'event card',
+          ['tower_event_test'],
+          cards: {'tower_event_test'},
+        ),
+        _floorWears,
+      );
+      r.verdict(seasons: TowerSeason.values, heats: _emberHeats.values);
+    },
+  );
 
   testWidgets(
-      'the floor-arrival pop-in: no accent on it, nothing falls too thick '
-      'over it', (tester) async {
-    final r = await _rig(tester);
-    const panel = ['tower_arrival_panel', 'tower_arrival_banner'];
-    // The pop-in stays 1.5 s: each wear is on from the app's start, and the
-    // looks are taken as the pop-in stands (nothing has settled by then).
-    for (final wear in [_bare, ..._arrivalWears]) {
-      await r.boot(guardClimb(5).copyWith(floor: 5), wear: wear, arrival: true);
-      await r.tap('tower_continue', rounds: 2);
-      for (var i = 0; i < 25 && !panel.any(r.has); i++) {
-        await r.settle(1);
-      }
-      await tester.pump(const Duration(milliseconds: 50));
-      await tester.pump(const Duration(milliseconds: 250));
-      final screen = _Screen('arrival pop-in',
+    'the floor-arrival pop-in: no accent on it, nothing falls too thick '
+    'over it',
+    (tester) async {
+      final r = await _rig(tester);
+      const panel = ['tower_arrival_panel', 'tower_arrival_banner'];
+      // The pop-in stays 1.5 s: each wear is on from the app's start, and the
+      // looks are taken as the pop-in stands (nothing has settled by then).
+      for (final wear in [_bare, ..._arrivalWears]) {
+        await r.boot(
+          guardClimb(5).copyWith(floor: 5),
+          wear: wear,
+          arrival: true,
+        );
+        await r.tap('tower_continue', rounds: 2);
+        for (var i = 0; i < 25 && !panel.any(r.has); i++) {
+          await r.settle(1);
+        }
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pump(const Duration(milliseconds: 250));
+        final screen = _Screen(
+          'arrival pop-in',
           [panel.firstWhere(r.has, orElse: () => panel.first)],
-          cards: panel.toSet(), settle: 0, instants: const [0, 0.4, 0.8]);
-      if (identical(wear, _bare)) {
-        r.bare[screen.name] = await r.picture();
-      } else {
-        await r.judge(screen, wear);
+          cards: panel.toSet(),
+          settle: 0,
+          instants: const [0, 0.4, 0.8],
+        );
+        if (identical(wear, _bare)) {
+          r.bare[screen.name] = await r.picture();
+        } else {
+          await r.judge(screen, wear);
+        }
       }
-    }
-    // The fall is seen on the pop-in; what settles and the frost come later
-    // (8 s and more), so the winter draws nothing here.
-    r.verdict(seasons: [
-      for (final season in TowerSeason.values)
-        if (season != TowerSeason.winter) season
-    ], heats: _emberHeats.values);
-  });
+      // The fall is seen on the pop-in; what settles and the frost come later
+      // (8 s and more), so the winter draws nothing here.
+      r.verdict(
+        seasons: [
+          for (final season in TowerSeason.values)
+            if (season != TowerSeason.winter) season,
+        ],
+        heats: _emberHeats.values,
+      );
+    },
+  );
 
-  testWidgets(
-      'a Tower fight wears the embers only: within the caps over its '
+  testWidgets('a Tower fight wears the embers only: within the caps over its '
       'panels, pills, buttons and dice', (tester) async {
     final r = await _rig(tester);
     const prefixes = ['tower_', 'die_', 'fight_block_', 'foe_die_'];
-    const board = _Screen('fight, before the roll', ['die_tile_player'],
-        prefixes: prefixes, barTop: _fightBarTop, settle: 0);
-    const thrown = _Screen('fight, dice thrown', ['die_tile_player'],
-        prefixes: prefixes, barTop: _fightBarTop, settle: 0);
-    await r.boot(guardClimb(11, events: 0).copyWith(floor: 2),
-        fightSeed: 7,
-        prefs: const {
-          'tower_auto_first_roll': false,
-          'combat_dice_speed': 'quad',
-        });
+    const board = _Screen(
+      'fight, before the roll',
+      ['die_tile_player'],
+      prefixes: prefixes,
+      barTop: _fightBarTop,
+      settle: 0,
+    );
+    const thrown = _Screen(
+      'fight, dice thrown',
+      ['die_tile_player'],
+      prefixes: prefixes,
+      barTop: _fightBarTop,
+      settle: 0,
+    );
+    await r.boot(
+      guardClimb(11, events: 0).copyWith(floor: 2),
+      fightSeed: 7,
+      prefs: const {
+        'tower_auto_first_roll': false,
+        'combat_dice_speed': 'quad',
+      },
+    );
     expect(await r.tap('tower_continue', rounds: 12), isTrue);
     expect(await r.tap('tower_fight', rounds: 12), isTrue);
     await r.settle(20);

@@ -38,36 +38,52 @@ void main() {
   group('which banners are earned', () {
     test('a clan that is a friend, and the Open Hand once it is raised', () {
       final politics = PoliticsState.empty.copyWith(
-          standings: const {'vigil': 30, 'dominion': 10, 'crows': -50});
+        standings: const {'vigil': 30, 'dominion': 10, 'crows': -50},
+      );
       final earned = earnedClanBannerFactionIds(
-          data: _data, politics: politics, flags: const []);
+        data: _data,
+        politics: politics,
+        flags: const [],
+      );
       expect(earned, contains('vigil'));
       expect(earned, isNot(contains('dominion')));
       expect(earned, isNot(contains('crows')));
       expect(earned, isNot(contains('open_hand')));
       final raised = earnedClanBannerFactionIds(
-          data: _data, politics: politics, flags: const [bannerRaisedFlag]);
+        data: _data,
+        politics: politics,
+        flags: const [bannerRaisedFlag],
+      );
       expect(raised, contains('open_hand'));
     });
 
     test('nothing is earned at the start', () {
       final earned = earnedClanBannerFactionIds(
-          data: _data, politics: PoliticsState.empty, flags: const []);
+        data: _data,
+        politics: PoliticsState.empty,
+        flags: const [],
+      );
       expect(earned.length, lessThan(clanBannerFactionIds.length));
     });
   });
 
-  Future<void> open(WidgetTester tester,
-      {required String language, required PlayerSession session}) async {
-    SharedPreferences.setMockInitialValues(
-        {'app_language': language, 'tutorial_enabled': false});
+  Future<void> open(
+    WidgetTester tester, {
+    required String language,
+    required PlayerSession session,
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'app_language': language,
+      'tutorial_enabled': false,
+    });
     usePhone(tester, const Size(360, 780));
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(appLanguageProvider);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
     await tester.runAsync(() async {
       for (final schema in [
         factionsSchema,
@@ -90,31 +106,38 @@ void main() {
     });
     await tester.pump();
     await tester.runAsync(() => notifier.loadSession(session));
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: ClansPoliticsScreen(play: true)),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: ClansPoliticsScreen(play: true)),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.ensureVisible(find.byKey(const Key('clans_tab_throne_room')));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.byKey(const Key('clans_tab_throne_room')));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     // The page slides in while the flames burn: give it time to land.
     await tester.pump(const Duration(seconds: 2));
   }
 
-  testWidgets('the hall shows the throne and the banners earned, swaying',
-      (tester) async {
+  testWidgets('the hall shows the throne and the banners earned, swaying', (
+    tester,
+  ) async {
     final session = baseSession().copyWith(
-      politics: PoliticsState.empty.copyWith(standings: const {
-        'vigil': 30,
-        'dominion': 22,
-        'mire': 40,
-        'crows': 26,
-        'choir': -10,
-      }, throneWinner: 'compact'),
+      politics: PoliticsState.empty.copyWith(
+        standings: const {
+          'vigil': 30,
+          'dominion': 22,
+          'mire': 40,
+          'crows': 26,
+          'choir': -10,
+        },
+        throneWinner: 'compact',
+      ),
       flags: const [bannerRaisedFlag],
       bannerPiecesCollected: const ['heirloom_shroud', 'warden_standard'],
     );
@@ -146,24 +169,35 @@ void main() {
     // A long press on a clan's standard opens the clan's details, which stay
     // open when the finger lifts; the Shroud's pieces have none.
     final hold = await tester.startGesture(
-        tester.getCenter(find.byKey(const Key('throne_banner_clan_vigil'))));
+      tester.getCenter(find.byKey(const Key('throne_banner_clan_vigil'))),
+    );
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byKey(const Key('clan_details_vigil')), findsOneWidget);
-    expect(find.byKey(const Key('clan_peek_intro_vigil')), findsOneWidget,
-        reason: 'a recap of its story');
+    expect(
+      find.byKey(const Key('clan_peek_intro_vigil')),
+      findsOneWidget,
+      reason: 'a recap of its story',
+    );
     await hold.up();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const Key('clan_details_vigil')), findsOneWidget,
-        reason: 'letting go leaves it open');
+    expect(
+      find.byKey(const Key('clan_details_vigil')),
+      findsOneWidget,
+      reason: 'letting go leaves it open',
+    );
     await tester.tapAt(const Offset(4, 4));
     // The dialog's exit takes a few frames.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.byKey(const Key('clan_details_vigil')), findsNothing,
-        reason: 'a tap outside closes it');
-    final shroud = await tester.startGesture(tester
-        .getCenter(find.byKey(const Key('throne_banner_heirloom_shroud'))));
+    expect(
+      find.byKey(const Key('clan_details_vigil')),
+      findsNothing,
+      reason: 'a tap outside closes it',
+    );
+    final shroud = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('throne_banner_heirloom_shroud'))),
+    );
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.byType(ClanDetailsCard), findsNothing);
     await shroud.up();

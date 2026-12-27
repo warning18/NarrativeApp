@@ -12,9 +12,9 @@ import 'package:narrative_data_app/widgets/die_art.dart';
 import 'package:narrative_data_app/widgets/die_skins.dart';
 import 'package:narrative_data_app/widgets/poly_die.dart';
 
-final Map<String, dynamic> _dice =
-    jsonDecode(File('assets/gamedata/dice.json').readAsStringSync())
-        as Map<String, dynamic>;
+final Map<String, dynamic> _dice = jsonDecode(
+  File('assets/gamedata/dice.json').readAsStringSync(),
+) as Map<String, dynamic>;
 
 void main() {
   test('every die size has its shape, a d7 reads as the next size up', () {
@@ -39,34 +39,41 @@ void main() {
       expect(dieRollDuration(n), greaterThanOrEqualTo(last), reason: 'd$n');
       last = dieRollDuration(n);
     }
-    expect(dieRollDuration(20).inMilliseconds,
-        greaterThan(2 * dieRollDuration(4).inMilliseconds));
+    expect(
+      dieRollDuration(20).inMilliseconds,
+      greaterThan(2 * dieRollDuration(4).inMilliseconds),
+    );
   });
 
-  testWidgets('the fight\'s die takes any shape and bursts on landing',
-      (tester) async {
+  testWidgets('the fight\'s die takes any shape and bursts on landing', (
+    tester,
+  ) async {
     for (final shape in DieShape.values) {
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: Die3D(
-            faces: [
-              for (var i = 0; i < 6; i++)
-                DieCubeFace(glyph: Text('$i'), color: Colors.primaries[i]),
-            ],
-            accent: Colors.amber,
-            size: 46,
-            shape: shape,
-            skin: dieSkinOf('tearglass_die'),
-            fx: DieFx.strike,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: Die3D(
+              faces: [
+                for (var i = 0; i < 6; i++)
+                  DieCubeFace(glyph: Text('$i'), color: Colors.primaries[i]),
+              ],
+              accent: Colors.amber,
+              size: 46,
+              shape: shape,
+              skin: dieSkinOf('tearglass_die'),
+              fx: DieFx.strike,
+            ),
           ),
         ),
-      ));
+      );
       await tester.pump(const Duration(milliseconds: 100));
       // The solids (d4, d8, d10, d12, d20) are real 3D from v1.903 and the d6
       // the cube (a coin falls to a d4).
-      expect(find.byType(PolyDie3D),
-          shape == DieShape.d6 ? findsNothing : findsOneWidget,
-          reason: shape.name);
+      expect(
+        find.byType(PolyDie3D),
+        shape == DieShape.d6 ? findsNothing : findsOneWidget,
+        reason: shape.name,
+      );
       expect(tester.takeException(), isNull, reason: shape.name);
     }
   });

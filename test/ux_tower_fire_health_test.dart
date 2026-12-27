@@ -10,18 +10,27 @@ import 'support/fonts.dart';
 void main() {
   setUpAll(loadAppFonts);
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('the fire health at ${scale}x stays in its 128 dp',
-        (tester) async {
-      await tester.pumpWidget(MaterialApp(
+    testWidgets('the fire health at ${scale}x stays in its 128 dp', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
           home: MediaQuery(
-              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-              child: const Center(
-                  child: SizedBox(
-                      width: 128,
-                      child: Center(
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: TowerFireHealth(now: 113, max: 129))))))));
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: const Center(
+              child: SizedBox(
+                width: 128,
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: TowerFireHealth(now: 113, max: 129),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
       await tester.pump();
       expect(tester.takeException(), isNull);
       final plate = tester.getRect(find.byKey(const Key('tower_fire_health')));

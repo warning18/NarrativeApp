@@ -83,37 +83,45 @@ void main() {
     final before = FlutterError.onError;
     FlutterError.onError = (d) {
       final where = RegExp(r'lib/[\w/]+\.dart:\d+').firstMatch(d.toString());
-      errors.add('${d.exceptionAsString().split('\n').first} '
-          '(${where?.group(0) ?? 'no app line'})');
+      errors.add(
+        '${d.exceptionAsString().split('\n').first} '
+        '(${where?.group(0) ?? 'no app line'})',
+      );
     };
     addTearDown(() => FlutterError.onError = before);
     final prefsFile = File('$dir/prefs.json');
     Map<String, Object> read() => {
-          'app_language': env('QA_HAND_LANG', 'en'),
-          'tutorial_enabled': false,
-          if (prefsFile.existsSync())
-            for (final e in (jsonDecode(prefsFile.readAsStringSync())
-                    as Map<String, dynamic>)
-                .entries)
-              e.key: e.value is List
-                  ? (e.value as List).cast<String>()
-                  : e.value as Object,
-        };
+      'app_language': env('QA_HAND_LANG', 'en'),
+      'tutorial_enabled': false,
+      if (prefsFile.existsSync())
+        for (final e in (jsonDecode(
+          prefsFile.readAsStringSync(),
+        ) as Map<String, dynamic>).entries)
+          e.key: e.value is List
+              ? (e.value as List).cast<String>()
+              : e.value as Object,
+    };
     SharedPreferences.setMockInitialValues(read());
     final bars = [
       for (final b in env('QA_HAND_BARS', '24,48').split(',')) double.parse(b),
     ];
     usePhone(
-        tester,
-        Size(double.parse(env('QA_HAND_WIDTH', '412')),
-            double.parse(env('QA_HAND_HEIGHT', '860'))),
-        bars: (bars[0], bars[1]));
+      tester,
+      Size(
+        double.parse(env('QA_HAND_WIDTH', '412')),
+        double.parse(env('QA_HAND_HEIGHT', '860')),
+      ),
+      bars: (bars[0], bars[1]),
+    );
     final shotKey = GlobalKey();
     Future<void> boot() async {
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: UniqueKey(),
-          child: RepaintBoundary(key: shotKey, child: const MyApp())));
+          child: RepaintBoundary(key: shotKey, child: const MyApp()),
+        ),
+      );
     }
 
     Future<void> settle(int n) =>
@@ -122,7 +130,8 @@ void main() {
       await tester.runAsync(() async {
         final p = await SharedPreferences.getInstance();
         prefsFile.writeAsStringSync(
-            jsonEncode({for (final k in p.getKeys()) k: p.get(k)}));
+          jsonEncode({for (final k in p.getKeys()) k: p.get(k)}),
+        );
       });
     }
 
@@ -161,9 +170,10 @@ void main() {
         lines.add('"$t" $x,$y');
       }
       final keys = <String>{};
-      for (final e in find
-          .byWidgetPredicate((w) => w.key is ValueKey<String>)
-          .evaluate()) {
+      for (final e
+          in find
+              .byWidgetPredicate((w) => w.key is ValueKey<String>)
+              .evaluate()) {
         final p = place(e);
         if (p != null) {
           keys.add('${(e.widget.key as ValueKey<String>).value}@$p');
@@ -207,7 +217,10 @@ void main() {
           final a = Offset(double.parse(w[1]), double.parse(w[2]));
           final b = Offset(double.parse(w[3]), double.parse(w[4]));
           await tester.timedDragFrom(
-              a, b - a, const Duration(milliseconds: 300));
+            a,
+            b - a,
+            const Duration(milliseconds: 300),
+          );
         case 'wait':
           await settle(int.parse(w[1]));
         case 'turn':
@@ -222,10 +235,11 @@ void main() {
             if (key('fight_enter_battle').evaluate().isNotEmpty) break;
             if (key('tower_death_continue').evaluate().isNotEmpty) break;
             final page = FightPageDriver.of(
-                tester,
-                env('QA_HAND_LANG', 'en') == 'fr'
-                    ? AppLanguage.fr
-                    : AppLanguage.en);
+              tester,
+              env('QA_HAND_LANG', 'en') == 'fr'
+                  ? AppLanguage.fr
+                  : AppLanguage.en,
+            );
             if (page.canConfirm) break;
             await page.roll();
           }
@@ -245,8 +259,10 @@ void main() {
             return 'no climb just begun to give a seed to';
           }
           // Nothing else of a climb's start is drawn from its seed.
-          saved[towerRunPrefsKey] =
-              jsonEncode({...run, 'seed': int.parse(arg)});
+          saved[towerRunPrefsKey] = jsonEncode({
+            ...run,
+            'seed': int.parse(arg),
+          });
           prefsFile.writeAsStringSync(jsonEncode(saved));
           SharedPreferences.setMockInitialValues(read());
           await boot();

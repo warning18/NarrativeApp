@@ -167,7 +167,9 @@ class _RewardCardState extends State<RewardCard>
     final begin = (_stagger.inMilliseconds * i) / total;
     final end = (begin + 280 / total).clamp(0.0, 1.0);
     return CurvedAnimation(
-        parent: _in, curve: Interval(begin, end, curve: Curves.easeOut));
+      parent: _in,
+      curve: Interval(begin, end, curve: Curves.easeOut),
+    );
   }
 
   @override
@@ -200,9 +202,11 @@ class _RewardCardState extends State<RewardCard>
                   for (var i = 0; i < data.lines.length; i++) ...[
                     if (i > 0 || data.counters.isNotEmpty)
                       Divider(
-                          height: 1,
-                          color: theme.colorScheme.outlineVariant
-                              .withValues(alpha: 0.6)),
+                        height: 1,
+                        color: theme.colorScheme.outlineVariant.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
                     _row(context, data.lines[i], _slice(i)),
                   ],
                   for (final note in data.notes) _note(context, note, ink),
@@ -216,9 +220,10 @@ class _RewardCardState extends State<RewardCard>
             child: FilledButton(
               key: const Key('reward_button'),
               style: FilledButton.styleFrom(
-                  backgroundColor: data.accent,
-                  foregroundColor: Colors.black,
-                  minimumSize: const Size.fromHeight(44)),
+                backgroundColor: data.accent,
+                foregroundColor: Colors.black,
+                minimumSize: const Size.fromHeight(44),
+              ),
               onPressed: widget.onDone,
               child: Text(data.button),
             ),
@@ -229,86 +234,87 @@ class _RewardCardState extends State<RewardCard>
   }
 
   Widget _plainHeader(ThemeData theme, RewardCardData data) => Container(
-        key: const Key('reward_header'),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              data.accent.withValues(alpha: 0.30),
-              data.accent.withValues(alpha: 0.06),
-            ],
-          ),
-          border: Border(
-              bottom: BorderSide(color: data.accent.withValues(alpha: 0.8))),
-        ),
-        child: _headerText(theme, data),
-      );
+    key: const Key('reward_header'),
+    padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          data.accent.withValues(alpha: 0.30),
+          data.accent.withValues(alpha: 0.06),
+        ],
+      ),
+      border: Border(
+        bottom: BorderSide(color: data.accent.withValues(alpha: 0.8)),
+      ),
+    ),
+    child: _headerText(theme, data),
+  );
 
   /// Card B's strip: the art, darkened from the left where the words sit.
   Widget _heroHeader(ThemeData theme, RewardCardData data) => SizedBox(
-        key: const Key('reward_header'),
-        height: 116,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              data.hero!,
-              key: const Key('reward_hero'),
-              fit: BoxFit.cover,
-              filterQuality: FilterQuality.none,
-              errorBuilder: (_, __, ___) =>
-                  ColoredBox(color: data.accent.withValues(alpha: 0.3)),
-            ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [
-                    Colors.black.withValues(alpha: 0.78),
-                    Colors.black.withValues(alpha: 0.35),
-                  ],
-                ),
-                border: Border(bottom: BorderSide(color: data.accent)),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: _headerText(theme, data),
-              ),
-            ),
-          ],
+    key: const Key('reward_header'),
+    height: 116,
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          data.hero!,
+          key: const Key('reward_hero'),
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.none,
+          errorBuilder: (_, __, ___) =>
+              ColoredBox(color: data.accent.withValues(alpha: 0.3)),
         ),
-      );
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Colors.black.withValues(alpha: 0.78),
+                Colors.black.withValues(alpha: 0.35),
+              ],
+            ),
+            border: Border(bottom: BorderSide(color: data.accent)),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            child: _headerText(theme, data),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _headerText(ThemeData theme, RewardCardData data) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            data.kind.toUpperCase(),
-            key: const Key('reward_kind'),
-            style: theme.textTheme.labelSmall?.copyWith(
-                color: data.accent,
-                fontFamily: InkFonts.system,
-                letterSpacing: 1.2),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            data.title,
-            key: const Key('reward_title'),
-            style: theme.textTheme.titleLarge?.copyWith(
-                fontFamily: InkFonts.display,
-                color: data.hero == null
-                    ? theme.colorScheme.onSurface
-                    : Colors.white),
-          ),
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        data.kind.toUpperCase(),
+        key: const Key('reward_kind'),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: data.accent,
+          fontFamily: InkFonts.system,
+          letterSpacing: 1.2,
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text(
+        data.title,
+        key: const Key('reward_title'),
+        style: theme.textTheme.titleLarge?.copyWith(
+          fontFamily: InkFonts.display,
+          color: data.hero == null ? theme.colorScheme.onSurface : Colors.white,
+        ),
+      ),
+    ],
+  );
 
   /// Card B's counters: gold and XP as two big figures side by side.
   Widget _counters(BuildContext context, RewardCardData data) {
@@ -328,25 +334,36 @@ class _RewardCardState extends State<RewardCard>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: theme.colorScheme.outlineVariant, width: 1.5),
+                      color: theme.colorScheme.outlineVariant,
+                      width: 1.5,
+                    ),
                   ),
                   child: Column(
                     children: [
-                      Text(data.counters[i].value,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                              fontFamily: InkFonts.system,
-                              color: data.counters[i].accent,
-                              fontWeight: FontWeight.w700)),
+                      Text(
+                        data.counters[i].value,
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          fontFamily: InkFonts.system,
+                          color: data.counters[i].accent,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 2),
-                      Text(data.counters[i].label.toUpperCase(),
-                          style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                              fontFamily: InkFonts.system)),
+                      Text(
+                        data.counters[i].label.toUpperCase(),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontFamily: InkFonts.system,
+                        ),
+                      ),
                       if (data.counters[i].sub.isNotEmpty)
-                        Text(data.counters[i].sub,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                                color: data.counters[i].accent,
-                                fontWeight: FontWeight.w700)),
+                        Text(
+                          data.counters[i].sub,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: data.counters[i].accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -363,8 +380,10 @@ class _RewardCardState extends State<RewardCard>
     return FadeTransition(
       opacity: anim,
       child: SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.25), end: Offset.zero)
-            .animate(anim),
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.25),
+          end: Offset.zero,
+        ).animate(anim),
         child: Padding(
           key: line.key,
           padding: const EdgeInsets.symmetric(vertical: 10),
@@ -382,8 +401,9 @@ class _RewardCardState extends State<RewardCard>
                   boxShadow: line.glow
                       ? [
                           BoxShadow(
-                              color: line.accent.withValues(alpha: 0.5),
-                              blurRadius: 10)
+                            color: line.accent.withValues(alpha: 0.5),
+                            blurRadius: 10,
+                          ),
                         ]
                       : null,
                 ),
@@ -399,22 +419,31 @@ class _RewardCardState extends State<RewardCard>
                       runSpacing: 2,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text(line.title,
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w600)),
+                        Text(
+                          line.title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                         if (line.tag.isNotEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 1),
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(6),
-                              color: (line.tagColor ?? line.accent)
-                                  .withValues(alpha: 0.16),
+                              color: (line.tagColor ?? line.accent).withValues(
+                                alpha: 0.16,
+                              ),
                             ),
-                            child: Text(line.tag,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                    color: line.tagColor ?? line.accent,
-                                    fontWeight: FontWeight.w700)),
+                            child: Text(
+                              line.tag,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: line.tagColor ?? line.accent,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                       ],
                     ),
@@ -428,25 +457,32 @@ class _RewardCardState extends State<RewardCard>
                             value: line.bar!.clamp(0.0, 1.0),
                             minHeight: 6,
                             color: line.accent,
-                            backgroundColor:
-                                line.accent.withValues(alpha: 0.18),
+                            backgroundColor: line.accent.withValues(
+                              alpha: 0.18,
+                            ),
                           ),
                         ),
                       ),
                     if (line.sub.isNotEmpty)
-                      Text(line.sub,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        line.sub,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                   ],
                 ),
               ),
               if (line.value.isNotEmpty) ...[
                 const SizedBox(width: 8),
-                Text(line.value,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                        fontFamily: InkFonts.system,
-                        color: line.accent,
-                        fontWeight: FontWeight.w700)),
+                Text(
+                  line.value,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontFamily: InkFonts.system,
+                    color: line.accent,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ],
             ],
           ),
@@ -466,35 +502,46 @@ class _RewardCardState extends State<RewardCard>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline,
-                  size: IconSize.s16,
-                  color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.info_outline,
+                size: IconSize.s16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text.rich(TextSpan(children: [
-                  TextSpan(text: note.text),
-                  if (note.chip.isNotEmpty)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Container(
-                          key: const Key('reward_note_chip'),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(6),
-                            color: ink.gold.withValues(alpha: 0.16),
-                          ),
-                          child: Text(note.chip,
-                              style: theme.textTheme.labelSmall?.copyWith(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: note.text),
+                      if (note.chip.isNotEmpty)
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: Container(
+                              key: const Key('reward_note_chip'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                color: ink.gold.withValues(alpha: 0.16),
+                              ),
+                              child: Text(
+                                note.chip,
+                                style: theme.textTheme.labelSmall?.copyWith(
                                   color: ink.gold,
                                   fontFamily: InkFonts.system,
-                                  fontWeight: FontWeight.w700)),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                ])),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -513,7 +560,9 @@ class _DashedBox extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rrect = RRect.fromRectAndRadius(
-        (Offset.zero & size).deflate(0.5), const Radius.circular(8));
+      (Offset.zero & size).deflate(0.5),
+      const Radius.circular(8),
+    );
     final path = Path()..addRRect(rrect);
     final paint = Paint()
       ..color = color.withValues(alpha: 0.7)

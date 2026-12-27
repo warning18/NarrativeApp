@@ -21,8 +21,9 @@ void main() {
     test('the Tower playthrough runs only with QA_PLAY', () {});
     return;
   }
-  final cfg =
-      (Platform.environment['QA_PLAY_CFG'] ?? '412x860:en:1').split(':');
+  final cfg = (Platform.environment['QA_PLAY_CFG'] ?? '412x860:en:1').split(
+    ':',
+  );
   final wh = cfg[0].split('x').map(double.parse).toList();
   testWidgets('a player climbs the Tower', (tester) async {
     await playTower(

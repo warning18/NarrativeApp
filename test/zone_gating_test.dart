@@ -21,16 +21,17 @@ void main() {
       expect(requiredFlagsOf(const {}), isEmpty);
       expect(requiredFlagsOf(const {'requiredFlags': []}), isEmpty);
       expect(
-          requiredFlagsOf(const {
-            'requiredFlags': ['']
-          }),
-          isEmpty);
+        requiredFlagsOf(const {
+          'requiredFlags': [''],
+        }),
+        isEmpty,
+      );
       expect(meetsRequiredFlags(const {}, const []), isTrue);
     });
 
     test('every listed flag must be present', () {
       const zone = {
-        'requiredFlags': ['a', 'b']
+        'requiredFlags': ['a', 'b'],
       };
       expect(meetsRequiredFlags(zone, const ['a']), isFalse);
       expect(meetsRequiredFlags(zone, const ['b', 'a', 'c']), isTrue);
@@ -65,7 +66,7 @@ void main() {
 
     test('names the zone whose rewardFlag is the first missing flag', () {
       const record = {
-        'requiredFlags': ['a_cleared', 'b_cleared']
+        'requiredFlags': ['a_cleared', 'b_cleared'],
       };
       expect(lockRequirementName(record, const [], zones), 'Zone A');
       expect(lockRequirementName(record, const ['a_cleared'], zones), 'Zone B');
@@ -73,7 +74,7 @@ void main() {
 
     test('falls back to the flag id, and is null when nothing is missing', () {
       const record = {
-        'requiredFlags': ['story_flag']
+        'requiredFlags': ['story_flag'],
       };
       expect(lockRequirementName(record, const [], zones), 'story_flag');
       expect(lockRequirementName(record, const ['story_flag'], zones), isNull);
@@ -97,12 +98,21 @@ void main() {
         expect(bossId, isNotEmpty, reason: '${entry.key} has no boss');
         final boss = enemies[bossId] as Map<String, dynamic>?;
         expect(boss, isNotNull, reason: '${entry.key} boss $bossId missing');
-        expect(boss!['hunterAlignment']?.toString() ?? '', isEmpty,
-            reason: '${entry.key} boss is an alignment hunter');
-        expect(zone['bossFlavorText']?.toString() ?? '', isNotEmpty,
-            reason: '${entry.key} has no boss narration');
-        expect(zone['bossFlavorTextFr']?.toString() ?? '', isNotEmpty,
-            reason: '${entry.key} has no FR boss narration');
+        expect(
+          boss!['hunterAlignment']?.toString() ?? '',
+          isEmpty,
+          reason: '${entry.key} boss is an alignment hunter',
+        );
+        expect(
+          zone['bossFlavorText']?.toString() ?? '',
+          isNotEmpty,
+          reason: '${entry.key} has no boss narration',
+        );
+        expect(
+          zone['bossFlavorTextFr']?.toString() ?? '',
+          isNotEmpty,
+          reason: '${entry.key} has no FR boss narration',
+        );
         expect(zoneTier(zone), greaterThanOrEqualTo(1));
         expect(zoneRecommendedLevel(zone), greaterThanOrEqualTo(1));
       }
@@ -119,37 +129,50 @@ void main() {
         for (final a in chapterZones) {
           for (final b in chapterZones) {
             if (zoneTier(a) < zoneTier(b)) {
-              expect(zoneRecommendedLevel(a),
-                  lessThanOrEqualTo(zoneRecommendedLevel(b)));
+              expect(
+                zoneRecommendedLevel(a),
+                lessThanOrEqualTo(zoneRecommendedLevel(b)),
+              );
             }
           }
         }
       }
     });
 
-    test(
-        'every zone/house requirement is another zone\'s rewardFlag, never '
+    test('every zone/house requirement is another zone\'s rewardFlag, never '
         'its own, and no zone is gated on a later chapter', () {
       for (final entry in zones.entries) {
         final zone = entry.value as Map<String, dynamic>;
         for (final flag in requiredFlagsOf(zone)) {
-          expect(rewardFlags, contains(flag),
-              reason: '${entry.key} requires unknown flag $flag');
-          expect(flag, isNot(zone['rewardFlag']?.toString()),
-              reason: '${entry.key} requires its own reward');
-          final source = zones.values
-                  .firstWhere((z) => z['rewardFlag']?.toString() == flag)
-              as Map<String, dynamic>;
-          expect((source['chapter'] as num).toInt(),
-              lessThanOrEqualTo((zone['chapter'] as num).toInt()),
-              reason: '${entry.key} is gated on a later chapter\'s zone');
+          expect(
+            rewardFlags,
+            contains(flag),
+            reason: '${entry.key} requires unknown flag $flag',
+          );
+          expect(
+            flag,
+            isNot(zone['rewardFlag']?.toString()),
+            reason: '${entry.key} requires its own reward',
+          );
+          final source = zones.values.firstWhere(
+            (z) => z['rewardFlag']?.toString() == flag,
+          ) as Map<String, dynamic>;
+          expect(
+            (source['chapter'] as num).toInt(),
+            lessThanOrEqualTo((zone['chapter'] as num).toInt()),
+            reason: '${entry.key} is gated on a later chapter\'s zone',
+          );
         }
       }
       for (final entry in houses.entries) {
-        for (final flag
-            in requiredFlagsOf(entry.value as Map<String, dynamic>)) {
-          expect(rewardFlags, contains(flag),
-              reason: 'house ${entry.key} requires unknown flag $flag');
+        for (final flag in requiredFlagsOf(
+          entry.value as Map<String, dynamic>,
+        )) {
+          expect(
+            rewardFlags,
+            contains(flag),
+            reason: 'house ${entry.key} requires unknown flag $flag',
+          );
         }
       }
     });
@@ -160,14 +183,20 @@ void main() {
       for (final entry in dag.entries) {
         final node = entry.value as Map<String, dynamic>;
         for (final choice in (node['choices'] as List? ?? const [])) {
-          final zoneId =
-              (choice as Map<String, dynamic>)['launchZoneId']?.toString();
+          final zoneId = (choice as Map<String, dynamic>)['launchZoneId']
+              ?.toString();
           if (zoneId == null || zoneId.isEmpty) continue;
           launches++;
-          expect(zones, contains(zoneId),
-              reason: 'node ${entry.key} launches unknown zone $zoneId');
-          expect(zoneIsMain(zones[zoneId] as Map<String, dynamic>), isTrue,
-              reason: 'node ${entry.key} launches a non-main zone');
+          expect(
+            zones,
+            contains(zoneId),
+            reason: 'node ${entry.key} launches unknown zone $zoneId',
+          );
+          expect(
+            zoneIsMain(zones[zoneId] as Map<String, dynamic>),
+            isTrue,
+            reason: 'node ${entry.key} launches a non-main zone',
+          );
         }
       }
       expect(launches, greaterThanOrEqualTo(3));
@@ -184,8 +213,11 @@ void main() {
         }
       }
       for (final chapter in byChapter.keys) {
-        expect(byChapter[chapter], isNotEmpty,
-            reason: 'chapter $chapter has no ungated zone to start from');
+        expect(
+          byChapter[chapter],
+          isNotEmpty,
+          reason: 'chapter $chapter has no ungated zone to start from',
+        );
       }
     });
   });

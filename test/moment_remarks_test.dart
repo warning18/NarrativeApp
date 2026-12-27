@@ -82,25 +82,25 @@ const Map<String, dynamic> _narrativeSample = {
 
 /// All 88 records in Narrative's shape: the sample, and the rest filled in.
 Map<String, dynamic> _all88() => {
-      for (final id in _companions)
-        for (final trigger in _wave15)
-          '${id}_$trigger': {
-            'remarkID': '${id}_$trigger',
-            'companionID': id,
-            'trigger': trigger,
-            'lines': ['$id on $trigger, one', '$id on $trigger, two'],
-            'lines_fr': ['$id sur $trigger, un', '$id sur $trigger, deux'],
-          },
-      ..._narrativeSample,
-    };
+  for (final id in _companions)
+    for (final trigger in _wave15)
+      '${id}_$trigger': {
+        'remarkID': '${id}_$trigger',
+        'companionID': id,
+        'trigger': trigger,
+        'lines': ['$id on $trigger, one', '$id on $trigger, two'],
+        'lines_fr': ['$id sur $trigger, un', '$id sur $trigger, deux'],
+      },
+  ..._narrativeSample,
+};
 
 Map<String, dynamic> _lines(String id, RemarkKind kind) => {
-      '${id}_${kind.name}': {
-        'companionID': id,
-        'trigger': kind.name,
-        'lines': ['$id a', '$id b'],
-      },
-    };
+  '${id}_${kind.name}': {
+    'companionID': id,
+    'trigger': kind.name,
+    'lines': ['$id a', '$id b'],
+  },
+};
 
 AllyState _ally(String id) =>
     AllyState(companionId: id, currentHealth: AllyState.fullHealthSentinel);
@@ -124,31 +124,41 @@ void main() {
         expect(book.linesFor(id, kind, french: true), hasLength(2));
       }
     }
-    expect(book.linesFor('grosh', RemarkKind.riskyLostCurse).last,
-        'Two levels. Grosh will stay close.');
-    expect(book.linesFor('sable', RemarkKind.templeBlessed, french: true).last,
-        'Qui que ce soit là-haut, j’espère qu’il prend l’argent liquide.');
+    expect(
+      book.linesFor('grosh', RemarkKind.riskyLostCurse).last,
+      'Two levels. Grosh will stay close.',
+    );
+    expect(
+      book.linesFor('sable', RemarkKind.templeBlessed, french: true).last,
+      'Qui que ce soit là-haut, j’espère qu’il prend l’argent liquide.',
+    );
   });
 
   group('momentRemark', () {
     test('a party member with lines speaks; nobody when none has any', () {
       final book = RemarkBook(_lines('malrik', RemarkKind.templeMended));
       const memory = RemarkMemory();
-      final said = momentRemark(
-          book, memory, const ['maren', 'malrik'], RemarkKind.templeMended);
+      final said = momentRemark(book, memory, const [
+        'maren',
+        'malrik',
+      ], RemarkKind.templeMended);
       expect(said.remark?.companionId, 'malrik');
       expect(said.remark?.kind, RemarkKind.templeMended);
       expect(said.remark!.lineFor(book, french: false), isNotEmpty);
 
-      final none = momentRemark(
-          book, memory, const ['maren', 'malrik'], RemarkKind.templeBlessed);
+      final none = momentRemark(book, memory, const [
+        'maren',
+        'malrik',
+      ], RemarkKind.templeBlessed);
       expect(none.remark, isNull);
       expect(identical(none.memory, memory), isTrue);
       // Lines, but not in the party: nobody.
       expect(
-          momentRemark(book, memory, const ['maren'], RemarkKind.templeMended)
-              .remark,
-          isNull);
+        momentRemark(book, memory, const [
+          'maren',
+        ], RemarkKind.templeMended).remark,
+        isNull,
+      );
     });
 
     test('the one who spoke least recently goes first', () {
@@ -157,9 +167,14 @@ void main() {
         ..._lines('malrik', RemarkKind.riskyTaken),
       });
       const memory = RemarkMemory(
-          choices: 9, lastSpokeAt: {'maren': 2, 'malrik': 8}, lastRemarkAt: 8);
-      final said = momentRemark(
-          book, memory, const ['malrik', 'maren'], RemarkKind.riskyTaken);
+        choices: 9,
+        lastSpokeAt: {'maren': 2, 'malrik': 8},
+        lastRemarkAt: 8,
+      );
+      final said = momentRemark(book, memory, const [
+        'malrik',
+        'maren',
+      ], RemarkKind.riskyTaken);
       expect(said.remark?.companionId, 'maren');
     });
 
@@ -172,7 +187,10 @@ void main() {
       });
       // Someone just spoke on this very choice: a moment does not wait.
       var memory = const RemarkMemory(
-          choices: 4, lastRemarkAt: 4, lastSpokeAt: {'maren': 4});
+        choices: 4,
+        lastRemarkAt: 4,
+        lastSpokeAt: {'maren': 4},
+      );
       final party = ['maren', 'malrik'];
       final first = momentRemark(book, memory, party, RemarkKind.riskyTaken);
       expect(first.remark?.companionId, 'malrik');
@@ -195,8 +213,10 @@ void main() {
         ..._lines('maren', RemarkKind.builtStarWell),
         ..._lines('malrik', RemarkKind.builtStarWell),
       });
-      final said = momentRemark(book, const RemarkMemory(),
-          const ['malrik', 'maren'], RemarkKind.builtStarWell);
+      final said = momentRemark(book, const RemarkMemory(), const [
+        'malrik',
+        'maren',
+      ], RemarkKind.builtStarWell);
       expect(said.remark?.companionId, 'malrik');
     });
   });
@@ -207,8 +227,9 @@ void main() {
       activeAllyIds: const ['vess', 'maren', 'tobin', 'malrik'],
     ).copyWith(departedAllyIds: const ['malrik']);
     expect(momentPartyOf(session), ['vess', 'maren']);
-    expect(momentPartyOf(session.copyWith(lostAllyIds: const ['vess'])),
-        ['maren']);
+    expect(momentPartyOf(session.copyWith(lostAllyIds: const ['vess'])), [
+      'maren',
+    ]);
   });
 
   test('the four houses and the die outcomes have their kinds', () {
@@ -220,14 +241,17 @@ void main() {
     });
     expect(houseBuiltRemarkKinds['parley_tent'], isNotNull);
     expect(
-        houseBuiltRemarkKinds[parleyTentHouseId], RemarkKind.builtParleyTent);
-    expect({
-      for (final o in RiskyOutcome.values) o: riskyOutcomeRemarkKind(o),
-    }, {
-      RiskyOutcome.gift: RemarkKind.riskyWon,
-      RiskyOutcome.health: RemarkKind.riskyLostHealth,
-      RiskyOutcome.gold: RemarkKind.riskyLostGold,
-      RiskyOutcome.curse: RemarkKind.riskyLostCurse,
-    });
+      houseBuiltRemarkKinds[parleyTentHouseId],
+      RemarkKind.builtParleyTent,
+    );
+    expect(
+      {for (final o in RiskyOutcome.values) o: riskyOutcomeRemarkKind(o)},
+      {
+        RiskyOutcome.gift: RemarkKind.riskyWon,
+        RiskyOutcome.health: RemarkKind.riskyLostHealth,
+        RiskyOutcome.gold: RemarkKind.riskyLostGold,
+        RiskyOutcome.curse: RemarkKind.riskyLostCurse,
+      },
+    );
   });
 }

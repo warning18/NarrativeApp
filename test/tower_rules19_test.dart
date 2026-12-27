@@ -26,11 +26,12 @@ void main() {
   final data = towerDataFromAssets();
 
   TowerRun start(int seed, {int rules = towerRulesLive}) => towerStart(
-      seed: seed,
-      raceId: 'human',
-      professionId: 'warrior',
-      rules: rules,
-      data: data);
+    seed: seed,
+    raceId: 'human',
+    professionId: 'warrior',
+    rules: rules,
+    data: data,
+  );
 
   /// A climb of [seed] standing on the landing after [floor], its store
   /// open, [coins] in hand.
@@ -59,36 +60,39 @@ void main() {
     expect(towerStrangerRules, 19);
   });
 
-  test('never on a fixed shop, never before rules 19, half the chance ones',
-      () {
-    var chance = 0, stranger = 0;
-    for (var seed = 1; seed <= 1500; seed++) {
-      // Rules 22, the last with his whole half (rules 23's rare merchants
-      // take a little of it: tower_rules23_test).
-      final now = start(seed, rules: 22);
-      final before = start(seed, rules: 18);
-      for (var f = 1; f < towerTop; f++) {
-        if (towerShopFloorsOf(now.rules).contains(f)) {
-          expect(towerStrangerAt(now, f), isFalse);
-          expect(towerKeeperOf(now, f), TowerKeeper.bearded);
-          continue;
-        }
-        expect(towerStrangerAt(before, f), isFalse);
-        // Before rules 19 the keeper is v2.10.271's look.
-        expect(towerKeeperOf(before, f), towerKeeperLookOf(seed, f + 1));
-        if (now.doorsOn && towerForkQuiet(f)) continue;
-        if (towerFloorEventKindAt(now, f) != TowerEventKind.merchant) continue;
-        chance++;
-        if (towerStrangerAt(now, f)) {
-          stranger++;
-          expect(towerKeeperOf(now, f), TowerKeeper.hooded);
-        } else {
-          expect(towerKeeperOf(now, f), TowerKeeper.bearded);
+  test(
+    'never on a fixed shop, never before rules 19, half the chance ones',
+    () {
+      var chance = 0, stranger = 0;
+      for (var seed = 1; seed <= 1500; seed++) {
+        // Rules 22, the last with his whole half (rules 23's rare merchants
+        // take a little of it: tower_rules23_test).
+        final now = start(seed, rules: 22);
+        final before = start(seed, rules: 18);
+        for (var f = 1; f < towerTop; f++) {
+          if (towerShopFloorsOf(now.rules).contains(f)) {
+            expect(towerStrangerAt(now, f), isFalse);
+            expect(towerKeeperOf(now, f), TowerKeeper.bearded);
+            continue;
+          }
+          expect(towerStrangerAt(before, f), isFalse);
+          // Before rules 19 the keeper is v2.10.271's look.
+          expect(towerKeeperOf(before, f), towerKeeperLookOf(seed, f + 1));
+          if (now.doorsOn && towerForkQuiet(f)) continue;
+          if (towerFloorEventKindAt(now, f) != TowerEventKind.merchant)
+            continue;
+          chance++;
+          if (towerStrangerAt(now, f)) {
+            stranger++;
+            expect(towerKeeperOf(now, f), TowerKeeper.hooded);
+          } else {
+            expect(towerKeeperOf(now, f), TowerKeeper.bearded);
+          }
         }
       }
-    }
-    expect(stranger / chance, inInclusiveRange(0.42, 0.58));
-  });
+      expect(stranger / chance, inInclusiveRange(0.42, 0.58));
+    },
+  );
 
   test('his wares: three of five, the same for the same seed and floor', () {
     for (var seed = 1; seed <= 300; seed++) {
@@ -115,11 +119,15 @@ void main() {
     expect(towerBuy(run, data, towerStallBoonId), same(run));
     expect(towerExtraBoonPrice(run), isNull);
     expect(towerSmithOffered(run), isFalse);
-    expect(towerStoreGoodsOf(run, data).map((g) => g.id),
-        view.stock!.map((s) => s.id));
+    expect(
+      towerStoreGoodsOf(run, data).map((g) => g.id),
+      view.stock!.map((s) => s.id),
+    );
     // No clan's half price: the price list is his.
-    expect(view.stock!.map((s) => s.price),
-        view.stock!.map((s) => towerStrangerPriceOf(s.kind)));
+    expect(
+      view.stock!.map((s) => s.price),
+      view.stock!.map((s) => towerStrangerPriceOf(s.kind)),
+    );
   });
 
   test('the sealed gear: worn when better, its price paid, once', () {
@@ -162,8 +170,10 @@ void main() {
     final first = towerBuy(bare, data, 'sealed');
     final piece = first.stallExtra[f]!.last.id;
     final empty = towerGearSlotEmpty(bare, data, piece);
-    expect(towerSealedPieceToAsk(bare, first, data, 'sealed'),
-        empty ? isNull : piece);
+    expect(
+      towerSealedPieceToAsk(bare, first, data, 'sealed'),
+      empty ? isNull : piece,
+    );
     expect(towerSealedPieceToAsk(bought, bought, data, 'sealed'), isNull);
     expect(towerSealedPieceToAsk(run, bought, data, 'map'), isNull);
   });
@@ -171,9 +181,10 @@ void main() {
   test('the rare card: the climb holds it, and no second one', () {
     final (seed, f) = stallWith(TowerStockKind.rareCard);
     final run = atStall(seed, f);
-    final shown = towerEventOf(run, data)!
-        .stock!
-        .firstWhere((s) => s.kind == TowerStockKind.rareCard);
+    final shown = towerEventOf(
+      run,
+      data,
+    )!.stock!.firstWhere((s) => s.kind == TowerStockKind.rareCard);
     expect(shown.cardId, isNotNull);
     final bought = towerBuy(run, data, 'rare');
     expect(bought.coins, run.coins - towerStrangerRarePrice);
@@ -196,8 +207,10 @@ void main() {
       expect(weather?.anomaly, isNull);
     }
     final after = f + towerCharmFloors + 1;
-    expect(towerRunSkyOf(bought.copyWith(floor: after), after).kind,
-        towerSkyFor(seed, after, rules: bought.rules).kind);
+    expect(
+      towerRunSkyOf(bought.copyWith(floor: after), after).kind,
+      towerSkyFor(seed, after, rules: bought.rules).kind,
+    );
   });
 
   test('the map scrap shows the next floors', () {
@@ -216,8 +229,7 @@ void main() {
     }
   });
 
-  test(
-      'the map scrap shows what the landings hold, not the seed\'s draw '
+  test('the map scrap shows what the landings hold, not the seed\'s draw '
       '(#1616, v2.10.341)', () {
     // Every floor the scrap shows an event on holds it on its landing as the
     // climb stands; a rival never on floors 1 to 3 (rules 22).
@@ -225,7 +237,9 @@ void main() {
     for (var seed = 1; seed <= 200; seed++) {
       // A seasoned record, so a rival has its reason (tower_grudges.dart).
       final run = start(seed).copyWith(
-          mapUntil: towerTop, pastKills: const {'veteran': towerHunterKills});
+        mapUntil: towerTop,
+        pastKills: const {'veteran': towerHunterKills},
+      );
       for (final line in towerMapScrapOf(run, data)) {
         final e = line.event;
         if (e == null ||
@@ -234,8 +248,11 @@ void main() {
           continue;
         }
         shown++;
-        expect(towerEventKindOf(run.copyWith(floor: line.floor)), e,
-            reason: 'seed $seed floor ${line.floor}');
+        expect(
+          towerEventKindOf(run.copyWith(floor: line.floor)),
+          e,
+          reason: 'seed $seed floor ${line.floor}',
+        );
         if (e == TowerEventKind.rival) {
           expect(line.floor, greaterThanOrEqualTo(4));
         }
@@ -257,8 +274,10 @@ void main() {
     expect(paid.coins, run.coins);
     expect(paid.bloodCuts[f], cost);
     expect(towerHeroOf(paid, data).maxHealth, hero.maxHealth - cost);
-    expect(paid.smithed.values.fold<int>(0, (a, b) => a + b),
-        run.smithed.values.fold<int>(0, (a, b) => a + b) + 1);
+    expect(
+      paid.smithed.values.fold<int>(0, (a, b) => a + b),
+      run.smithed.values.fold<int>(0, (a, b) => a + b) + 1,
+    );
     expect(towerBloodCostOf(paid, data), isNull);
     expect(towerBloodHone(paid, data, 0, face), same(paid));
     // Saved and loaded.

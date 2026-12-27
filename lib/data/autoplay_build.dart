@@ -77,11 +77,14 @@ AutoplayBuild planAutoplayBuild(
   int scoreOf(String itemId) {
     final item = items[itemId] as Map<String, dynamic>?;
     if (item == null) return -1;
-    final scaling = equipmentScalingBonusFor([itemId], items,
-        strength: strength,
-        dexterity: dexterity,
-        constitution: constitution,
-        intelligence: intelligence);
+    final scaling = equipmentScalingBonusFor(
+      [itemId],
+      items,
+      strength: strength,
+      dexterity: dexterity,
+      constitution: constitution,
+      intelligence: intelligence,
+    );
     return ((item['attackDamage'] as num?)?.toInt() ?? 0) +
         ((item['armor'] as num?)?.toInt() ?? 0) +
         scaling.damageBonus +
@@ -103,11 +106,13 @@ AutoplayBuild planAutoplayBuild(
     final slot = slotOf(id);
     if (slot.isEmpty || session.equippedItemIds.contains(id)) continue;
     if (session.freeCopiesOf(id, wearerId: playerWearerId) <= 0) continue;
-    if (!meetsItemStatRequirement(item,
-            strength: strength,
-            dexterity: dexterity,
-            constitution: constitution,
-            intelligence: intelligence) ||
+    if (!meetsItemStatRequirement(
+          item,
+          strength: strength,
+          dexterity: dexterity,
+          constitution: constitution,
+          intelligence: intelligence,
+        ) ||
         !meetsItemAlignment(item, session.alignmentLabel)) {
       continue;
     }
@@ -142,22 +147,21 @@ Map<String, String>? _bestFaces(
     for (var i = 0; i < faces.length; i++)
       if (isOpenSkillFace(faces[i])) i,
   ];
-  final assignments = <String, String>{
-    ...?session.diceSkillAssignments[dieId],
-  };
+  final assignments = <String, String>{...?session.diceSkillAssignments[dieId]};
   // The open Skill faces are refilled; the mana skill keeps its own.
   for (final i in open) {
     final current = assignments['$i'];
     if (current == null || !isManaSkill(current)) assignments.remove('$i');
   }
-  final ranked = [
-    for (final id in session.unlockedSkillIds.toSet())
-      if (skills[id] is Map<String, dynamic> && !isManaSkill(id)) id,
-  ]..sort((a, b) {
-      final byScore = simSkillScore(skills[b] as Map<String, dynamic>)
-          .compareTo(simSkillScore(skills[a] as Map<String, dynamic>));
-      return byScore != 0 ? byScore : a.compareTo(b);
-    });
+  final ranked =
+      [
+        for (final id in session.unlockedSkillIds.toSet())
+          if (skills[id] is Map<String, dynamic> && !isManaSkill(id)) id,
+      ]..sort((a, b) {
+        final byScore = simSkillScore(skills[b] as Map<String, dynamic>)
+            .compareTo(simSkillScore(skills[a] as Map<String, dynamic>));
+        return byScore != 0 ? byScore : a.compareTo(b);
+      });
   for (final i in open) {
     if (assignments.containsKey('$i')) continue;
     for (final id in ranked) {
@@ -231,15 +235,17 @@ ArrivalTopUp planArrivalTopUp(
     xp += xpForLevel(l);
   }
   if (session.level >= target.level) xp = 0;
-  final levelsGained =
-      session.level >= target.level ? 0 : target.level - session.level;
+  final levelsGained = session.level >= target.level
+      ? 0
+      : target.level - session.level;
   final gold = target.gold > session.gold ? target.gold - session.gold : 0;
 
   // The scores the build will have: every point to the profession's stat.
   // The profession's damage stat (stat_rules.dart), else Wisdom.
   final preferred = damageStatOf(session.professionId);
   final stat = _abilityStats.contains(preferred) ? preferred : 'wisdom';
-  final points = (session.statPoints < 0 ? 0 : session.statPoints) +
+  final points =
+      (session.statPoints < 0 ? 0 : session.statPoints) +
       levelStatPicks * levelsGained;
   int raised(String name, int value) => name == stat ? value + points : value;
   final strength = raised('strength', session.strength);
@@ -249,11 +255,14 @@ ArrivalTopUp planArrivalTopUp(
   int scoreOf(String id) {
     final item = items[id] as Map<String, dynamic>?;
     if (item == null) return -1;
-    final scaling = equipmentScalingBonusFor([id], items,
-        strength: strength,
-        dexterity: dexterity,
-        constitution: constitution,
-        intelligence: intelligence);
+    final scaling = equipmentScalingBonusFor(
+      [id],
+      items,
+      strength: strength,
+      dexterity: dexterity,
+      constitution: constitution,
+      intelligence: intelligence,
+    );
     return ((item['attackDamage'] as num?)?.toInt() ?? 0) +
         ((item['armor'] as num?)?.toInt() ?? 0) +
         scaling.damageBonus +
@@ -275,8 +284,7 @@ ArrivalTopUp planArrivalTopUp(
           ((entry.value as Map)['lootChapter'] as num).toInt() >= 1 &&
           ((entry.value as Map)['lootChapter'] as num).toInt() <= chapter)
         entry.key,
-  }.toList()
-    ..sort();
+  }.toList()..sort();
 
   final bestHeld = <String, int>{};
   for (final id in session.inventoryItemIds) {
@@ -291,11 +299,13 @@ ArrivalTopUp planArrivalTopUp(
     if (item == null || item['isEquippable'] != true) continue;
     final slot = slotOf(id);
     if (slot.isEmpty || session.inventoryItemIds.contains(id)) continue;
-    if (!meetsItemStatRequirement(item,
-            strength: strength,
-            dexterity: dexterity,
-            constitution: constitution,
-            intelligence: intelligence) ||
+    if (!meetsItemStatRequirement(
+          item,
+          strength: strength,
+          dexterity: dexterity,
+          constitution: constitution,
+          intelligence: intelligence,
+        ) ||
         !meetsItemAlignment(item, session.alignmentLabel)) {
       continue;
     }

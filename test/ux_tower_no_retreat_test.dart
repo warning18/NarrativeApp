@@ -33,14 +33,16 @@ void main() {
   });
 
   Future<void> scenario(
-      WidgetTester tester,
-      String tag,
-      TowerRun run,
-      Future<void> Function(
-              Future<void> Function(String, Finder) move,
-              Future<void> Function(String) grab,
-              Future<void> Function([int]) settle)
-          go) async {
+    WidgetTester tester,
+    String tag,
+    TowerRun run,
+    Future<void> Function(
+      Future<void> Function(String, Finder) move,
+      Future<void> Function(String) grab,
+      Future<void> Function([int]) settle,
+    )
+    go,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     WidgetsApp.debugAllowBannerOverride = false;
@@ -50,11 +52,15 @@ void main() {
     });
     final key = GlobalKey();
     usePhone(tester, const Size(360, 780));
-    await tester.pumpWidget(RepaintBoundary(
+    await tester.pumpWidget(
+      RepaintBoundary(
         key: key,
         child: ProviderScope(
-            overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
-            child: const MyApp())));
+          overrides: [fightRandomProvider.overrideWithValue(() => Random(1))],
+          child: const MyApp(),
+        ),
+      ),
+    );
     Future<void> settle([int n = 8]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 
@@ -86,10 +92,12 @@ void main() {
     }
 
     await settle(12);
-    final c =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final c = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.runAsync(
-        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
+      () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+    );
     await settle(4);
     await tester.tap(find.byKey(const Key('menu_tower')));
     await settle(10);
@@ -103,11 +111,12 @@ void main() {
   testWidgets('Back in a Tower fight says there is no retreat', (tester) async {
     final data = towerDataFromAssets();
     final start = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        rules: 13,
-        data: data);
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      rules: 13,
+      data: data,
+    );
     final run = start;
     await scenario(tester, 'r-fight', run, (move, grab, settle) async {
       final fb = find.byKey(const Key('tower_fight'));
@@ -117,17 +126,21 @@ void main() {
       await settle(24);
       await settle(14);
       expect(
-          await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
+        await FightPageDriver.wait(tester, (page) => page.canRoll),
+        isTrue,
+      );
       await FightPageDriver.of(tester).roll();
       await settle(30);
-      final c =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+      final c = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
       for (final (lang, line) in [
         (AppLanguage.en, 'No retreat in the Tower.'),
         (AppLanguage.fr, 'Pas de retraite dans la Tour.'),
       ]) {
         await tester.runAsync(
-            () => c.read(appLanguageProvider.notifier).setLanguage(lang));
+          () => c.read(appLanguageProvider.notifier).setLanguage(lang),
+        );
         await settle(6);
         await tester.binding.handlePopRoute();
         await tester.pump(const Duration(milliseconds: 400));

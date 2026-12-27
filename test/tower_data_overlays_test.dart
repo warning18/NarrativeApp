@@ -23,8 +23,7 @@ void main() {
   final dice = _json('dice.json');
   final skills = _json('skills.json');
 
-  test(
-      'the foes the Tower keeps as they were: the list, and the story under '
+  test('the foes the Tower keeps as they were: the list, and the story under '
       'each', () {
     // The story's values under each overlay when it was set (v1.926, the
     // story difficulty review). A story change to one of these fields
@@ -38,9 +37,13 @@ void main() {
       'dock_overseer': {'maxHealth': 36, 'damage': 5, 'guile': 3},
       'hollow_court_inquisitor': {'maxHealth': 49},
     };
-    expect(towerEnemyStats.keys.toSet(), story.keys.toSet(),
-        reason: 'an overlay was added or dropped: list it here with the '
-            "story's values under it");
+    expect(
+      towerEnemyStats.keys.toSet(),
+      story.keys.toSet(),
+      reason:
+          'an overlay was added or dropped: list it here with the '
+          "story's values under it",
+    );
     for (final MapEntry(key: id, value: fields) in story.entries) {
       final record = enemies[id] as Map<String, dynamic>?;
       expect(record, isNotNull, reason: '$id is gone from enemies.json');
@@ -50,9 +53,13 @@ void main() {
       };
       for (final MapEntry(key: field, value: value) in fields.entries) {
         final now = record.containsKey(field) ? record[field] : moves[field];
-        expect(now, value,
-            reason: "the story changed $id's $field ($value -> $now) under "
-                "the Tower's overlay: follow it or keep the Tower's");
+        expect(
+          now,
+          value,
+          reason:
+              "the story changed $id's $field ($value -> $now) under "
+              "the Tower's overlay: follow it or keep the Tower's",
+        );
       }
       // What the Tower fights: its own numbers, not the story's.
       final tower = towerEnemyRecord(id, record);
@@ -64,14 +71,18 @@ void main() {
     }
     // A foe with no overlay is fought as the story has it.
     final plain = enemies.keys.firstWhere((id) => !story.containsKey(id));
-    expect(towerEnemyRecord(plain, enemies[plain] as Map<String, dynamic>),
-        enemies[plain]);
+    expect(
+      towerEnemyRecord(plain, enemies[plain] as Map<String, dynamic>),
+      enemies[plain],
+    );
   });
 
   test("the dice the Tower re-faces: each face taken from the die's own", () {
-    expect(
-        towerDieFaces.keys.toSet(), {'flame_die', 'tide_die', 'tearglass_die'},
-        reason: 'a re-faced die was added or dropped: list it here');
+    expect(towerDieFaces.keys.toSet(), {
+      'flame_die',
+      'tide_die',
+      'tearglass_die',
+    }, reason: 'a re-faced die was added or dropped: list it here');
     for (final MapEntry(key: id, value: faces) in towerDieFaces.entries) {
       final die = dice[id] as Map<String, dynamic>?;
       expect(die, isNotNull, reason: '$id is gone from dice.json');
@@ -79,24 +90,33 @@ void main() {
         for (final f in die!['faces'] as List) (f as Map)['faceName'],
       };
       for (final face in faces) {
-        expect(names, contains(face['from']),
-            reason: "$id's Tower face is built from ${face['from']}, which "
-                'dice.json no longer has');
+        expect(
+          names,
+          contains(face['from']),
+          reason:
+              "$id's Tower face is built from ${face['from']}, which "
+              'dice.json no longer has',
+        );
       }
       // The die keeps its size.
       expect(faces, hasLength((die['faces'] as List).length), reason: id);
     }
   });
 
-  test('the skill rarities the Tower deals cover every rarity of skills.json',
-      () {
-    final dealt = {for (final step in towerSkillRarities) ...step};
-    final used = {
-      for (final s in skills.values)
-        if (s is Map && s['rarity'] != null)
-          s['rarity'].toString().toLowerCase(),
-    };
-    expect(used.difference(dealt), isEmpty,
-        reason: 'skills.json has a rarity the Tower never deals');
-  });
+  test(
+    'the skill rarities the Tower deals cover every rarity of skills.json',
+    () {
+      final dealt = {for (final step in towerSkillRarities) ...step};
+      final used = {
+        for (final s in skills.values)
+          if (s is Map && s['rarity'] != null)
+            s['rarity'].toString().toLowerCase(),
+      };
+      expect(
+        used.difference(dealt),
+        isEmpty,
+        reason: 'skills.json has a rarity the Tower never deals',
+      );
+    },
+  );
 }

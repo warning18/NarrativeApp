@@ -51,12 +51,12 @@ const Map<String, dynamic> _chapters = {
 };
 
 StoryNode _camp(String id, int chapter) => StoryNode.fromJson(id, {
-      'description': 'A camp.',
-      'settlement': {'kind': 'camp', 'name': 'Camp', 'chapter': chapter},
-      'choices': [
-        {'text': 'On', 'next_id': '${int.parse(id) + 10}', 'mainQuest': true},
-      ],
-    });
+  'description': 'A camp.',
+  'settlement': {'kind': 'camp', 'name': 'Camp', 'chapter': chapter},
+  'choices': [
+    {'text': 'On', 'next_id': '${int.parse(id) + 10}', 'mainQuest': true},
+  ],
+});
 
 void main() {
   final loops = chapterLoopsFrom(_chapters);
@@ -73,7 +73,11 @@ void main() {
 
   test('the chapter reached follows the camps to the eighth', () {
     int reached(String node, List<String> history) => reachedChapter(
-        currentNodeId: node, history: history, loops: loops, story: story);
+      currentNodeId: node,
+      history: history,
+      loops: loops,
+      story: story,
+    );
     expect(reached('7400', const ['7001']), 7);
     expect(reached('7510_vigil', const ['7001', '7400', '7500']), 7);
     expect(reached('7800', const ['7400']), 8);
@@ -100,11 +104,11 @@ void main() {
     // 7300 (chapter 6's beat) leads to two scenes with no number, then a
     // place; 5005 (chapter 4's) reaches the second as well.
     StoryNode scene(String id, List<String> next) => StoryNode.fromJson(id, {
-          'description': id,
-          'choices': [
-            for (final n in next) {'text': 'On', 'next_id': n},
-          ],
-        });
+      'description': id,
+      'choices': [
+        for (final n in next) {'text': 'On', 'next_id': n},
+      ],
+    });
     final led = StoryData({
       '5005': scene('5005', ['side_shared']),
       '7300': scene('7300', ['side_road']),
@@ -115,10 +119,16 @@ void main() {
     });
     expect(storyChapterOf('side_road', led), 6);
     expect(storyChapterOf('side_shared', led), 4, reason: 'the earliest');
-    expect(spineLedChapters(led), isNot(contains('7400')),
-        reason: 'a place keeps its own');
-    expect(storyChapterOf('side_after_camp', led), 1,
-        reason: 'no beat leads there: its id says');
+    expect(
+      spineLedChapters(led),
+      isNot(contains('7400')),
+      reason: 'a place keeps its own',
+    );
+    expect(
+      storyChapterOf('side_after_camp', led),
+      1,
+      reason: 'no beat leads there: its id says',
+    );
     expect(storyChapterOf('side_road'), 1, reason: 'no story, no road');
   });
 
@@ -145,9 +155,10 @@ void main() {
     growth.chapterReached(7);
     growth.chapterReached(8);
     expect(
-        growth.pending
-            .where((t) => t.source == OfferSource.chapter)
-            .map((t) => t.detail),
-        ['7', '8']);
+      growth.pending
+          .where((t) => t.source == OfferSource.chapter)
+          .map((t) => t.detail),
+      ['7', '8'],
+    );
   });
 }

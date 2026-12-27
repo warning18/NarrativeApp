@@ -23,6 +23,7 @@ import 'package:narrative_data_app/screens/fight_lab_screen.dart';
 import 'package:narrative_data_app/screens/fight_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/die_3d.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -31,8 +32,9 @@ Future<void> _settle(WidgetTester tester, [int n = 6]) =>
     settleRounds(tester, rounds: n, realMs: 30);
 
 void main() {
-  testWidgets('the thrown dice end at rest, apart, whole on the screen',
-      (tester) async {
+  testWidgets('the thrown dice end at rest, apart, whole on the screen', (
+    tester,
+  ) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     final problems = <String>[];
@@ -45,10 +47,13 @@ void main() {
       (Size(412, 860), AppLanguage.en, 1.0, false),
       (Size(360, 740), AppLanguage.en, 1.0, true),
     ]) {
-      final name = '${cfg.$1.width.toInt()} wide, ${cfg.$2.name}, '
+      final name =
+          '${cfg.$1.width.toInt()} wide, ${cfg.$2.name}, '
           'text x${cfg.$3}${cfg.$4 ? ', reduced motion' : ''}';
-      SharedPreferences.setMockInitialValues(
-          {'tutorial_enabled': false, 'combat_dice_speed': 'normal'});
+      SharedPreferences.setMockInitialValues({
+        'tutorial_enabled': false,
+        'combat_dice_speed': 'normal',
+      });
       await tester.runAsync(() async {
         final prefs = await SharedPreferences.getInstance();
         await prefs.clear();
@@ -68,28 +73,40 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue =
           FakeAccessibilityFeatures(disableAnimations: cfg.$4);
       final boundary = GlobalKey();
-      await tester.pumpWidget(ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           key: UniqueKey(),
           child: RepaintBoundary(
-              key: boundary,
-              child: MaterialApp(
-                  debugShowCheckedModeBanner: false,
-                  theme: buildAppTheme(
-                      AppPalette.stitchedInk.schemeFor(Brightness.light)),
-                  home: const FightLabScreen()))));
+            key: boundary,
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              theme: buildAppTheme(
+                AppPalette.stitchedInk.schemeFor(Brightness.light),
+              ),
+              home: const FightLabScreen(),
+            ),
+          ),
+        ),
+      );
       await _settle(tester);
       final c = ProviderScope.containerOf(
-          tester.element(find.byType(FightLabScreen)));
-      await tester.runAsync(() =>
-          c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en));
-      await tester.runAsync(() => c
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson({
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'ownedDiceIds': ['starter_die'],
-            'equippedDiceId': 'starter_die',
-          })));
+        tester.element(find.byType(FightLabScreen)),
+      );
+      await tester.runAsync(
+        () => c.read(appLanguageProvider.notifier).setLanguage(AppLanguage.en),
+      );
+      await tester.runAsync(
+        () => c
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'ownedDiceIds': ['starter_die'],
+                'equippedDiceId': 'starter_die',
+              }),
+            ),
+      );
       await _settle(tester);
       await tester.tap(find.text('Add an enemy (up to 3)'));
       await _settle(tester);
@@ -98,22 +115,25 @@ void main() {
       await tester.tap(find.widgetWithText(ListTile, 'Harbour Rat'));
       await _settle(tester);
       for (final who in const ['maren']) {
-        await tester
-            .ensureVisible(find.byKey(const Key('fight_lab_add_companion')));
+        await tester.ensureVisible(
+          find.byKey(const Key('fight_lab_add_companion')),
+        );
         await tester.tap(find.byKey(const Key('fight_lab_add_companion')));
         await _settle(tester);
         await tester.tap(find.byKey(Key('fight_lab_pick_$who')));
         await _settle(tester);
       }
-      await tester
-          .ensureVisible(find.byKey(const Key('fight_lab_start_fight')));
+      await tester.ensureVisible(
+        find.byKey(const Key('fight_lab_start_fight')),
+      );
       await tester.tap(find.byKey(const Key('fight_lab_start_fight')));
       await _settle(tester);
       expect(find.byType(FightScreen), findsOneWidget, reason: name);
       // The fight on the phone.
       usePhone(tester, cfg.$1);
       await tester.runAsync(
-          () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2));
+        () => c.read(appLanguageProvider.notifier).setLanguage(cfg.$2),
+      );
       await _settle(tester);
       await tester.tapAt(const Offset(4, 300));
       await _settle(tester);
@@ -135,8 +155,9 @@ void main() {
       if (shots != null) {
         Directory(shots).createSync(recursive: true);
         await tester.runAsync(() async {
-          final render = boundary.currentContext!.findRenderObject()!
-              as RenderRepaintBoundary;
+          final render =
+              boundary.currentContext!.findRenderObject()!
+                  as RenderRepaintBoundary;
           final image = await render.toImage();
           final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
           File('$shots/${name.replaceAll(RegExp('[^a-z0-9]+'), '_')}.png')
@@ -168,8 +189,10 @@ void main() {
             ? 0.0
             : inside.width * inside.height / (rects[i].width * rects[i].height);
         if (seen < 0.9) {
-          problems.add('$name: die $i is ${(100 - seen * 100).round()}% '
-              'cut off by the board ($board, die ${rects[i]})');
+          problems.add(
+            '$name: die $i is ${(100 - seen * 100).round()}% '
+            'cut off by the board ($board, die ${rects[i]})',
+          );
         }
         for (var j = i + 1; j < n; j++) {
           if (rects[i].deflate(2).overlaps(rects[j].deflate(2))) {

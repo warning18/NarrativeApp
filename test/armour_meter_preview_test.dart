@@ -31,8 +31,11 @@ void main() {
         for (final g in gains) {
           oneByOne = armourMeterGained(oneByOne, g, 100);
         }
-        final summed =
-            armourMeterGained(start, gains.fold(0, (a, b) => a + b), 100);
+        final summed = armourMeterGained(
+          start,
+          gains.fold(0, (a, b) => a + b),
+          100,
+        );
         expect(summed, oneByOne, reason: 'start $start, gains $gains');
       }
     }
@@ -43,10 +46,15 @@ void main() {
     // meter at 4, max health 60 (cap 30), a block of 2: the foes' blow
     // meets 4 + 6 + 3 = 13, then + 2 × the block scale.
     final afterFaces = armourMeterGained(
-        4, armourMeterFromHeal(8) + armourMeterFromMana(2), 60);
+      4,
+      armourMeterFromHeal(8) + armourMeterFromMana(2),
+      60,
+    );
     expect(afterFaces, 13);
     expect(
-        armourMeterRaised(afterFaces, 2, 60), 13 + 2 * armourMeterBlockScale);
+      armourMeterRaised(afterFaces, 2, 60),
+      13 + 2 * armourMeterBlockScale,
+    );
     // A blow of 9 is soaked whole: the bar must say 0, not -9 + the block.
     final soak = armourMeterSoak(9, armourMeterRaised(afterFaces, 2, 60));
     expect(soak.damage, 0);

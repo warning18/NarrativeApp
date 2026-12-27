@@ -19,8 +19,7 @@ const int harbourSaveVersion = 5;
 bool harbourAwaited({
   required Iterable<String> flags,
   required Iterable<String> builtHouseIds,
-}) =>
-    flags.contains(campFoundedFlag) && !builtHouseIds.contains(harborHouseId);
+}) => flags.contains(campFoundedFlag) && !builtHouseIds.contains(harborHouseId);
 
 /// Whether a save's raw [json] predates the harbour as a work to build
 /// ([harbourSaveVersion]) and has passed the camp's founding without it:
@@ -54,6 +53,8 @@ bool voyageWaitsOnHarbour({
   if (harbour is! Map<String, dynamic>) return false;
   final cost = (harbour['buildCost'] as num?)?.toInt() ?? 0;
   return gold >= cost &&
-      missingMaterials(inventory, materialCountsOf(harbour, 'materialCost'))
-          .isEmpty;
+      missingMaterials(
+        inventory,
+        materialCountsOf(harbour, 'materialCost'),
+      ).isEmpty;
 }

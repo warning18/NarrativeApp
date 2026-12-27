@@ -17,8 +17,10 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final geo =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geo = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   const empty = PoliticsState.empty;
 
   test('the story chart: Saltmouth\'s land takes its holder', () {
@@ -30,7 +32,8 @@ void main() {
     expect(i, greaterThanOrEqualTo(0));
     expect(zones[i], isNotEmpty);
     final taken = empty.copyWith(
-        control: {for (final id in holdings(geo, empty).keys) id: 'vigil'});
+      control: {for (final id in holdings(geo, empty).keys) id: 'vigil'},
+    );
     expect(chartZoneHolders(chart, geo, taken)[i], [('vigil', 1.0)]);
   });
 }

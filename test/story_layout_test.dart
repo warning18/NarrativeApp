@@ -13,6 +13,7 @@ import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/widgets/player_stats_bar.dart';
+
 import 'support/mocks.dart';
 
 /// Lets the story and game data load (their assets are decoded off the
@@ -26,7 +27,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < 3; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 100 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -40,8 +42,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('story scenes fit small phone screens in both languages',
-      (tester) async {
+  testWidgets('story scenes fit small phone screens in both languages', (
+    tester,
+  ) async {
     // The device voice the test host doesn't have answers nothing.
     mockTts();
     addTearDown(tester.view.resetPhysicalSize);
@@ -54,14 +57,18 @@ void main() {
     // The app opens on the main menu; Edit Mode opens the game.
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
 
     for (final size in const [Size(390, 844), Size(360, 640)]) {
       tester.view.physicalSize = size;
       for (final language in AppLanguage.values) {
-        await tester.runAsync(() =>
-            container.read(appLanguageProvider.notifier).setLanguage(language));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(language),
+        );
         for (final nodeId in ['2015', '3005', '5010', '6010', '7002', '7005']) {
           final where =
               '$nodeId at ${size.width.toInt()}x${size.height.toInt()} '
@@ -71,39 +78,51 @@ void main() {
           _expectNoLayoutError(tester, where);
           // Close an arrival pop-up if one opened.
           final dialogButton = find.descendant(
-              of: find.byType(AlertDialog),
-              matching: find.byType(FilledButton));
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          );
           if (dialogButton.evaluate().isNotEmpty) {
             await tester.tap(dialogButton.first, warnIfMissed: false);
             await _settle(tester);
             _expectNoLayoutError(tester, where);
           }
           // The scene really is on screen, not a loading spinner.
-          expect(find.textContaining(' $nodeId'), findsWidgets,
-              reason: '$where not shown');
+          expect(
+            find.textContaining(' $nodeId'),
+            findsWidgets,
+            reason: '$where not shown',
+          );
         }
       }
     }
 
     // A hub keeps its finished activities as a ticked checklist.
     tester.view.physicalSize = const Size(360, 640);
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.en),
+    );
     final story = container.read(storyDataProvider).value!;
     final hub = story.nodeFor('2015')!;
     final finished = hub.choices.firstWhere((c) => c.hideIfFlags.isNotEmpty);
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'warrior',
-          'flags': [finished.hideIfFlags.first],
-        })));
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+              'flags': [finished.hideIfFlags.first],
+            }),
+          ),
+    );
     container.read(storyPlayProvider.notifier).jumpTo('2015');
     await _settle(tester);
     final dialogButton = find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+      of: find.byType(AlertDialog),
+      matching: find.byType(FilledButton),
+    );
     if (dialogButton.evaluate().isNotEmpty) {
       await tester.tap(dialogButton.first, warnIfMissed: false);
       await _settle(tester);
@@ -119,10 +138,13 @@ void main() {
     // and read-aloud buttons: no node ids, and it fits small phones in
     // both languages.
     await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+    );
     for (final language in AppLanguage.values) {
-      await tester.runAsync(() =>
-          container.read(appLanguageProvider.notifier).setLanguage(language));
+      await tester.runAsync(
+        () =>
+            container.read(appLanguageProvider.notifier).setLanguage(language),
+      );
       for (final nodeId in ['960', '2015']) {
         container.read(storyPlayProvider.notifier).jumpTo(nodeId);
         await _settle(tester);

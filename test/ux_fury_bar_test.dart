@@ -14,28 +14,38 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('the Fury bar replaces the mana row; a chip uses its art',
-      (tester) async {
+  testWidgets('the Fury bar replaces the mana row; a chip uses its art', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     carverBastionOverride = true;
     addTearDown(() {
       carverCoreOverride = null;
       carverBastionOverride = null;
     });
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay,
-            tower: true,
-            armourMeter: true,
-            towerFloor: 5));
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+        tower: true,
+        armourMeter: true,
+        towerFloor: 5,
+      ),
+    );
     expect(find.byKey(const Key('fury_meter')), findsOneWidget);
-    expect(find.textContaining('No spells known'), findsNothing,
-        reason: 'a Carver has no mana row');
+    expect(
+      find.textContaining('No spells known'),
+      findsNothing,
+      reason: 'a Carver has no mana row',
+    );
     expect(find.byKey(const Key('fury_chip_brace')), findsOneWidget);
     expect(find.byKey(const Key('fury_chip_shoulderIn')), findsOneWidget);
-    expect(find.byKey(const Key('fury_chip_ram')), findsNothing,
-        reason: 'Ram comes on floor 16');
+    expect(
+      find.byKey(const Key('fury_chip_ram')),
+      findsNothing,
+      reason: 'Ram comes on floor 16',
+    );
     expect(find.byKey(const Key('fury_info_brace')), findsOneWidget);
 
     // Two notches (a roll and a reroll), and Brace can be paid.

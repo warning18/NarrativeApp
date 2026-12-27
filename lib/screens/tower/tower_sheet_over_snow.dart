@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 /// drawn over everything under the weather scope): the drifts never lie on
 /// it. The floor sits dimmed under it; the sheet follows the floor's area.
 class TowerSheetOverSnow extends StatefulWidget {
-  const TowerSheetOverSnow(
-      {super.key, required this.under, required this.sheet});
+  const TowerSheetOverSnow({
+    super.key,
+    required this.under,
+    required this.sheet,
+  });
 
   final Widget under;
   final Widget sheet;
@@ -65,19 +68,27 @@ class _TowerSheetOverSnowState extends State<TowerSheetOverSnow> {
       ),
       child: CompositedTransformTarget(
         link: _link,
-        child: LayoutBuilder(builder: (_, c) {
-          _size = c.biggest;
-          return widget.under;
-        }),
+        child: LayoutBuilder(
+          builder: (_, c) {
+            _size = c.biggest;
+            return widget.under;
+          },
+        ),
       ),
     );
     // One tree for both frames, so the portal is never rebuilt from scratch.
-    return Stack(fit: StackFit.passthrough, children: [
-      portal,
-      if (_inPlace)
-        Positioned.fill(
-            child:
-                Material(type: MaterialType.transparency, child: widget.sheet)),
-    ]);
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        portal,
+        if (_inPlace)
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: widget.sheet,
+            ),
+          ),
+      ],
+    );
   }
 }

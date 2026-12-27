@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import '../providers/climate_provider.dart';
 import 'weather_effects.dart';
 
@@ -29,8 +30,7 @@ int companionHealthAfterHazard({
   required int stored,
   required int maxHealth,
   required int wound,
-}) =>
-    healthAfterHazard(min(stored, maxHealth), wound);
+}) => healthAfterHazard(min(stored, maxHealth), wound);
 
 /// Pushing on through a hazard: [wound] health from each companion in the
 /// party, never the last point. The character's own wound is the push's
@@ -64,7 +64,10 @@ Future<void> woundCompanionsOnRoad(WidgetRef ref, int wound) async {
     final maxHealth = scaledMaxHealth(base.maxHealth, session.level);
     final before = min(ally.currentHealth, maxHealth);
     final after = companionHealthAfterHazard(
-        stored: ally.currentHealth, maxHealth: maxHealth, wound: wound);
+      stored: ally.currentHealth,
+      maxHealth: maxHealth,
+      wound: wound,
+    );
     if (after == before) continue;
     await notifier.applyAllyCombatResult(ally.companionId, hpAfter: after);
   }
@@ -107,7 +110,8 @@ Future<HazardTaken?> meetRoadHazard(
     toNodeId: toNodeId,
     historyLength: ref.read(storyPlayProvider).history.length,
     chapter: chapter,
-    oddsFactor: (condition?.roadEventOdds ?? 1) *
+    oddsFactor:
+        (condition?.roadEventOdds ?? 1) *
         WeatherEffects.of(ref.read(skyHereProvider)?.today().kind).roadOdds,
     championShare: condition?.championShare ?? 0.4,
     shrineShare: condition?.shrineShare ?? 0.3,
@@ -117,7 +121,9 @@ Future<HazardTaken?> meetRoadHazard(
   if (kind != RoadEventKind.hazard) return null;
   final session = ref.read(playerSessionProvider);
   if (hazardPushesOn(
-      health: session.currentHealth, maxHealth: session.maxHealth)) {
+    health: session.currentHealth,
+    maxHealth: session.maxHealth,
+  )) {
     final wound = hazardWoundFor(chapter);
     await ref
         .read(playerSessionProvider.notifier)

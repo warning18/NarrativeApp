@@ -15,9 +15,9 @@ import 'package:narrative_data_app/combat/enemy_title.dart';
 import 'package:narrative_data_app/l10n/app_locale.dart';
 
 void main() {
-  final enemies =
-      jsonDecode(File('assets/gamedata/enemies.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final enemies = jsonDecode(
+    File('assets/gamedata/enemies.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final affixable = {
     for (final e in enemies.entries)
       if (!soloOnlyEnemyIds.contains(e.key))
@@ -56,8 +56,11 @@ void main() {
       'champion_mire',
     };
     for (final id in named) {
-      expect(enemyFeminineFr(enemies[id] as Map<String, dynamic>), isTrue,
-          reason: id);
+      expect(
+        enemyFeminineFr(enemies[id] as Map<String, dynamic>),
+        isTrue,
+        reason: id,
+      );
     }
     for (final e in enemies.entries) {
       final g = (e.value as Map<String, dynamic>)['gender_fr'];
@@ -74,43 +77,59 @@ void main() {
       final words = fem ? feminine : masculine;
       for (final affix in EnemyAffix.values) {
         expect(
-            enemyTitledName(name,
-                lang: AppLanguage.fr, affixes: [affix], feminine: fem),
-            '$name ${words[affix]}',
-            reason: id);
+          enemyTitledName(
+            name,
+            lang: AppLanguage.fr,
+            affixes: [affix],
+            feminine: fem,
+          ),
+          '$name ${words[affix]}',
+          reason: id,
+        );
         expect(
-            enemyTitledName(name,
-                lang: AppLanguage.fr,
-                affixes: [affix],
-                elite: true,
-                feminine: fem),
-            '$name ${words[affix]} d’élite',
-            reason: id);
+          enemyTitledName(
+            name,
+            lang: AppLanguage.fr,
+            affixes: [affix],
+            elite: true,
+            feminine: fem,
+          ),
+          '$name ${words[affix]} d’élite',
+          reason: id,
+        );
       }
       expect(
-          enemyTitledName(name,
-              lang: AppLanguage.fr, elite: true, feminine: fem),
-          '$name d’élite',
-          reason: id);
+        enemyTitledName(name, lang: AppLanguage.fr, elite: true, feminine: fem),
+        '$name d’élite',
+        reason: id,
+      );
       expect(enemyTitledName(name, lang: AppLanguage.fr, feminine: fem), name);
     }
   });
 
   test('the manager’s examples', () {
     expect(
-        enemyTitledName('Sentinelle du Chœur',
-            lang: AppLanguage.fr,
-            affixes: [EnemyAffix.venomous],
-            feminine: true),
-        'Sentinelle du Chœur venimeuse');
-    expect(enemyTitledName('Rat des quais', lang: AppLanguage.fr, elite: true),
-        'Rat des quais d’élite');
+      enemyTitledName(
+        'Sentinelle du Chœur',
+        lang: AppLanguage.fr,
+        affixes: [EnemyAffix.venomous],
+        feminine: true,
+      ),
+      'Sentinelle du Chœur venimeuse',
+    );
     expect(
-        enemyTitledName('Chandelle grise',
-            lang: AppLanguage.fr,
-            affixes: [EnemyAffix.frenzied],
-            feminine: true),
-        'Chandelle grise enragée');
+      enemyTitledName('Rat des quais', lang: AppLanguage.fr, elite: true),
+      'Rat des quais d’élite',
+    );
+    expect(
+      enemyTitledName(
+        'Chandelle grise',
+        lang: AppLanguage.fr,
+        affixes: [EnemyAffix.frenzied],
+        feminine: true,
+      ),
+      'Chandelle grise enragée',
+    );
   });
 
   test('English is as before: the words in front, whatever the gender', () {
@@ -118,25 +137,31 @@ void main() {
       final name = raw['enemyName'] as String;
       final fem = enemyFeminineFr(raw);
       expect(
-          enemyTitledName(name,
-              lang: AppLanguage.en,
-              affixes: [EnemyAffix.venomous],
-              feminine: fem),
-          'Venomous $name',
-          reason: id);
+        enemyTitledName(
+          name,
+          lang: AppLanguage.en,
+          affixes: [EnemyAffix.venomous],
+          feminine: fem,
+        ),
+        'Venomous $name',
+        reason: id,
+      );
       expect(
-          enemyTitledName(name,
-              lang: AppLanguage.en, elite: true, feminine: fem),
-          'Elite $name',
-          reason: id);
+        enemyTitledName(name, lang: AppLanguage.en, elite: true, feminine: fem),
+        'Elite $name',
+        reason: id,
+      );
       expect(
-          enemyTitledName(name,
-              lang: AppLanguage.en,
-              affixes: [EnemyAffix.armored],
-              elite: true,
-              feminine: fem),
-          'Armoured Elite $name',
-          reason: id);
+        enemyTitledName(
+          name,
+          lang: AppLanguage.en,
+          affixes: [EnemyAffix.armored],
+          elite: true,
+          feminine: fem,
+        ),
+        'Armoured Elite $name',
+        reason: id,
+      );
     }
   });
 }

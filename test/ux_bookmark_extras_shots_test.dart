@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import 'package:narrative_data_app/data/tower/tower_rewards.dart';
 import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -21,17 +23,22 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5,
-      raceId: 'human',
-      professionId: 'warrior',
-      data: data,
-      rules: towerSurvivalRules);
-  final run = start.copyWith(floor: 7, taken: {
-    1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
-    5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
-  }, levelUps: {
-    2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
-  });
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: towerSurvivalRules,
+  );
+  final run = start.copyWith(
+    floor: 7,
+    taken: {
+      1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
+      5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+    },
+    levelUps: {
+      2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
+    },
+  );
 
   final shots = Platform.environment['UX_SHOTS'];
   testWidgets('bookmark extras pictures', skip: shots == null, (tester) async {
@@ -44,11 +51,17 @@ void main() {
     });
     usePhone(tester, const Size(412, 900));
     final key = GlobalKey();
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     Future<void> settle([int n = 10]) =>
         settleRounds(tester, rounds: n, realMs: 40);
 

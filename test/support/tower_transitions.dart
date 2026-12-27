@@ -47,7 +47,8 @@ class TransitionLog {
   String ended = '';
   void write(String path) {
     File(path).writeAsStringSync(
-        '${[for (final r in rows) jsonEncode(r)].join('\n')}\n');
+      '${[for (final r in rows) jsonEncode(r)].join('\n')}\n',
+    );
   }
 }
 
@@ -75,17 +76,19 @@ Future<TransitionLog> playTransitions(
   final initial = <String, Object>{
     'tutorial_enabled': false,
     if (seed != null)
-      towerRunPrefsKey: jsonEncode(towerStart(
-        seed: seed,
-        raceId: race,
-        professionId: calling,
-        data: towerDataFromAssets(),
-        events: towerEventsLive,
-        rules: towerRulesLive,
-        clanPool: towerAllUnlocked.clans,
-        startUnlocks: veteran ? towerAllUnlocked.startUnlocks : const [],
-        unlocksOwned: veteran ? towerAllUnlocked.unlocksOwned : 0,
-      ).copyWith(floor: startFloor, autoFirstRoll: autoRoll).toJson()),
+      towerRunPrefsKey: jsonEncode(
+        towerStart(
+          seed: seed,
+          raceId: race,
+          professionId: calling,
+          data: towerDataFromAssets(),
+          events: towerEventsLive,
+          rules: towerRulesLive,
+          clanPool: towerAllUnlocked.clans,
+          startUnlocks: veteran ? towerAllUnlocked.startUnlocks : const [],
+          unlocksOwned: veteran ? towerAllUnlocked.unlocksOwned : 0,
+        ).copyWith(floor: startFloor, autoFirstRoll: autoRoll).toJson(),
+      ),
     if (seed != null && veteran)
       towerMarksPrefsKey: jsonEncode(towerAllUnlocked.toJson()),
   };
@@ -106,18 +109,27 @@ Future<TransitionLog> playTransitions(
     debugPrint('TRANS $text');
   }
 
-  await tester.pumpWidget(ProviderScope(overrides: [
-    fightRandomProvider.overrideWithValue(() => Random((seed ?? 1) * 31)),
-  ], child: const MyApp()));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        fightRandomProvider.overrideWithValue(() => Random((seed ?? 1) * 31)),
+      ],
+      child: const MyApp(),
+    ),
+  );
   Future<void> settle([int n = 6]) =>
       settleRounds(tester, rounds: n, realMs: 40);
   await settle(10);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
   await tester.runAsync(
-      () => container.read(appLanguageProvider.notifier).setLanguage(lang));
-  await tester.runAsync(() =>
-      container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark));
+    () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+  );
+  await tester.runAsync(
+    () =>
+        container.read(themeModeProvider.notifier).setThemeMode(ThemeMode.dark),
+  );
   await settle(10);
 
   bool has(String key) => find.byKey(Key(key)).evaluate().isNotEmpty;
@@ -172,10 +184,10 @@ Future<TransitionLog> playTransitions(
 
   final hpRe = RegExp(r'^(\d+) ?/ ?(\d+)$');
   List<String> hpTexts() => [
-        for (final e in find.byType(Text).evaluate())
-          if (hpRe.hasMatch((e.widget as Text).data ?? ''))
-            (e.widget as Text).data!
-      ];
+    for (final e in find.byType(Text).evaluate())
+      if (hpRe.hasMatch((e.widget as Text).data ?? ''))
+        (e.widget as Text).data!,
+  ];
 
   String fingerprint() {
     final b = StringBuffer(kind());
@@ -199,7 +211,8 @@ Future<TransitionLog> playTransitions(
     }
     for (final e in find.byType(FadeTransition).evaluate()) {
       b.write(
-          '~${(e.widget as FadeTransition).opacity.value.toStringAsFixed(2)}');
+        '~${(e.widget as FadeTransition).opacity.value.toStringAsFixed(2)}',
+      );
     }
     return b.toString();
   }
@@ -209,7 +222,7 @@ Future<TransitionLog> playTransitions(
   (int, int)? fightState() {
     final texts = [
       for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+        if ((e.widget as Text).data case final String d when d.isNotEmpty) d,
     ];
     for (var i = 0; i + 1 < texts.length; i++) {
       final m = RegExp(r'^(\d)/3$').firstMatch(texts[i]);
@@ -225,15 +238,20 @@ Future<TransitionLog> playTransitions(
   var floor = 0;
 
   /// Taps [target] and follows the screen until it is steady.
-  Future<Map<String, dynamic>> tap(Finder target, String label,
-      {required bool choice, String? note, bool Function()? until}) async {
+  Future<Map<String, dynamic>> tap(
+    Finder target,
+    String label, {
+    required bool choice,
+    String? note,
+    bool Function()? until,
+  }) async {
     final from = kind();
     fightState();
     final labelsBefore = [
       for (final e in find.byType(Text).evaluate())
         if ((e.widget as Text).data case final String d
             when RegExp('Roll|Reroll|Confirm|Rolling').hasMatch(d))
-          d
+          d,
     ].join(' / ');
     floor = run()?.floor ?? floor;
     final floorBefore = railFloor();
@@ -256,7 +274,8 @@ Future<TransitionLog> playTransitions(
     var step = 0;
     for (; step < 240; step++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 6)));
+        () => Future<void>.delayed(const Duration(milliseconds: 6)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
       clock += 50;
       final fp = fingerprint();
@@ -265,7 +284,8 @@ Future<TransitionLog> playTransitions(
       if (k == 'other' && otherTexts == null) {
         otherTexts = [
           for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+            if ((e.widget as Text).data case final String d when d.isNotEmpty)
+              d,
         ].take(8).join(' | ');
       }
       final f = railFloor();
@@ -294,7 +314,8 @@ Future<TransitionLog> playTransitions(
     // fight ended, another screen). A tap on a button not ready yet is dead.
     final fa = fightState();
     final inFight = from.startsWith('fight');
-    final effective = !inFight ||
+    final effective =
+        !inFight ||
         !to.startsWith('fight') ||
         (label == 'roll_dice' && to == 'fight:rolled') ||
         (label == 'confirm_roll' && to != 'fight:rolled') ||
@@ -311,18 +332,20 @@ Future<TransitionLog> playTransitions(
     }
     final realFloors = floors.whereType<int>().toList();
     if (realFloors.length > 2) {
-      flags.add('floor number changed ${realFloors.length - 1} times: '
-          '${realFloors.join('>')}');
+      flags.add(
+        'floor number changed ${realFloors.length - 1} times: '
+        '${realFloors.join('>')}',
+      );
     }
     if (hps.length > 3) {
       flags.add('health text changed ${hps.length - 1} times');
     }
     // The words of a screen no step name covers, the first time.
     if ((to == 'other' || to == 'door') && sampled.add(to)) {
-      log.notes.add('SAMPLE $to: ${[
-        for (final e in find.byType(Text).evaluate())
-          if ((e.widget as Text).data case final String d when d.isNotEmpty) d
-      ].take(14).join(' | ')}');
+      log.notes.add(
+        'SAMPLE $to: ${[for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(14).join(' | ')}',
+      );
     }
     final row = <String, dynamic>{
       'n': ++tapNo,
@@ -347,12 +370,16 @@ Future<TransitionLog> playTransitions(
 
   /// A wait the player sits through (a disabled button): virtual ms until
   /// [ready] is true, in 250 ms steps.
-  Future<int> waitFor(bool Function() ready,
-      {int limit = 160, int stepMs = 250}) async {
+  Future<int> waitFor(
+    bool Function() ready, {
+    int limit = 160,
+    int stepMs = 250,
+  }) async {
     var n = 0;
     while (!ready() && n < limit) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
       await tester.pump(Duration(milliseconds: stepMs));
       clock += stepMs;
       n++;
@@ -365,7 +392,9 @@ Future<TransitionLog> playTransitions(
     final w = f.evaluate().first.widget;
     if (w is ButtonStyleButton) return w.enabled;
     final b = find.ancestor(
-        of: f, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+      of: f,
+      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+    );
     return b.evaluate().isNotEmpty &&
         (b.evaluate().first.widget as ButtonStyleButton).enabled;
   }
@@ -387,7 +416,8 @@ Future<TransitionLog> playTransitions(
           find.byType(Dialog).evaluate().isNotEmpty) {
         dialog = [
           for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
+            if ((e.widget as Text).data case final String d when d.isNotEmpty)
+              d,
         ].take(6).join(' | ');
         await tester.tapAt(const Offset(4, 4));
         await settle(6);
@@ -430,13 +460,14 @@ Future<TransitionLog> playTransitions(
       'from': k0,
       'to': k1,
       'settleMs': 0,
-      'note': 'back path ${path.join(' > ')}'
+      'note':
+          'back path ${path.join(' > ')}'
           '${dialog.isEmpty ? '' : '; dialog: $dialog'}; $result',
       'same': same,
       if (!same)
         'flags': [
           'resumed on $k1 (floor ${railFloor()}, health ${hpTexts().join(',')}), '
-              'left on $k0 (floor $f0, health $hp0)'
+              'left on $k0 (floor $f0, health $hp0)',
         ],
     });
   }
@@ -445,16 +476,31 @@ Future<TransitionLog> playTransitions(
   await tester.ensureVisible(find.byKey(const Key('menu_tower')));
   await tap(find.byKey(const Key('menu_tower')), 'menu_tower', choice: false);
   if (seed != null) {
-    await tap(find.byKey(const Key('tower_continue')), 'tower_continue',
-        choice: false, note: 'Continue climb');
+    await tap(
+      find.byKey(const Key('tower_continue')),
+      'tower_continue',
+      choice: false,
+      note: 'Continue climb',
+    );
   } else {
-    await tap(find.byKey(const Key('tower_climb')), 'tower_climb',
-        choice: false);
-    await tap(find.byKey(Key('choice_card_$race')), 'choice_card_$race',
-        choice: true, note: 'creation: people');
+    await tap(
+      find.byKey(const Key('tower_climb')),
+      'tower_climb',
+      choice: false,
+    );
+    await tap(
+      find.byKey(Key('choice_card_$race')),
+      'choice_card_$race',
+      choice: true,
+      note: 'creation: people',
+    );
     await tap(find.byKey(const Key('rp_next')), 'rp_next', choice: false);
-    await tap(find.byKey(Key('choice_card_$calling')), 'choice_card_$calling',
-        choice: true, note: 'creation: calling');
+    await tap(
+      find.byKey(Key('choice_card_$calling')),
+      'choice_card_$calling',
+      choice: true,
+      note: 'creation: calling',
+    );
     await tap(find.byKey(const Key('rp_start')), 'rp_start', choice: false);
   }
   await settle(10);
@@ -505,8 +551,11 @@ Future<TransitionLog> playTransitions(
       continue;
     }
     if (k == 'prebattle') {
-      await tap(find.text(t('enter_battle_button')), 'enter_battle',
-          choice: false);
+      await tap(
+        find.text(t('enter_battle_button')),
+        'enter_battle',
+        choice: false,
+      );
       continue;
     }
     if (k == 'fight:autoroll') {
@@ -525,7 +574,7 @@ Future<TransitionLog> playTransitions(
         'note': 'the dice roll themselves (Roll for me)',
         if (kind() == 'fight:autoroll')
           'flags': [
-            'FINDING the dice never rolled in 20 s: the fight hangs on "Rolling…"'
+            'FINDING the dice never rolled in 20 s: the fight hangs on "Rolling…"',
           ],
       });
       if (kind() == 'fight:autoroll') {
@@ -539,9 +588,10 @@ Future<TransitionLog> playTransitions(
       // the wait is a wait row, a tap is a tap.
       final confirm = find.text(t('confirm_roll_button'));
       final waited = await waitFor(
-          () => buttonEnabled(confirm) || kind() != 'fight:rolled',
-          limit: 400,
-          stepMs: 50);
+        () => buttonEnabled(confirm) || kind() != 'fight:rolled',
+        limit: 400,
+        stepMs: 50,
+      );
       if (waited > 0) {
         log.rows.add({
           'n': ++tapNo,
@@ -556,8 +606,12 @@ Future<TransitionLog> playTransitions(
         });
       }
       if (kind() == 'fight:rolled' && buttonEnabled(confirm)) {
-        await tap(confirm, 'confirm_roll',
-            choice: false, until: () => kind() != 'fight:rolled');
+        await tap(
+          confirm,
+          'confirm_roll',
+          choice: false,
+          until: () => kind() != 'fight:rolled',
+        );
       } else if (kind() == 'fight:rolled') {
         log.ended = 'STUCK: Confirm stays disabled for 20 s';
         break;
@@ -571,8 +625,12 @@ Future<TransitionLog> playTransitions(
         if (m != null && int.parse(m.group(1)!) * 2 < int.parse(m.group(2)!)) {
           final potion = find.byIcon(Icons.local_drink);
           if (potion.evaluate().isNotEmpty) {
-            await tap(potion, 'potion',
-                choice: true, note: 'a potion when hurt');
+            await tap(
+              potion,
+              'potion',
+              choice: true,
+              note: 'a potion when hurt',
+            );
           }
           break;
         }
@@ -580,9 +638,10 @@ Future<TransitionLog> playTransitions(
       final roll = find.textContaining(t('roll_dice_button'));
       if (roll.evaluate().isNotEmpty) {
         final waited = await waitFor(
-            () => buttonEnabled(roll) || kind() != 'fight:roll',
-            limit: 400,
-            stepMs: 50);
+          () => buttonEnabled(roll) || kind() != 'fight:roll',
+          limit: 400,
+          stepMs: 50,
+        );
         if (waited > 0) {
           log.rows.add({
             'n': ++tapNo,
@@ -597,8 +656,12 @@ Future<TransitionLog> playTransitions(
           });
         }
         if (kind() == 'fight:roll' && buttonEnabled(roll)) {
-          await tap(roll, 'roll_dice',
-              choice: false, until: () => kind() != 'fight:roll');
+          await tap(
+            roll,
+            'roll_dice',
+            choice: false,
+            until: () => kind() != 'fight:roll',
+          );
         } else if (kind() == 'fight:roll') {
           log.ended = 'STUCK: Roll Dice stays disabled for 20 s';
           break;
@@ -627,7 +690,8 @@ Future<TransitionLog> playTransitions(
       var left = 0;
       while (hasText('victory_return_button') && left < 160) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)));
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
         await tester.pump(const Duration(milliseconds: 250));
         clock += 250;
         left++;
@@ -636,8 +700,11 @@ Future<TransitionLog> playTransitions(
       continue;
     }
     if (k == 'defeat') {
-      await tap(find.text(t('defeat_continue_button')), 'defeat_continue',
-          choice: false);
+      await tap(
+        find.text(t('defeat_continue_button')),
+        'defeat_continue',
+        choice: false,
+      );
       continue;
     }
     if (k == 'levelup') {
@@ -645,14 +712,22 @@ Future<TransitionLog> playTransitions(
       if (take.evaluate().isNotEmpty) {
         final card = find.byKey(const Key('stat_pick_offer_0'));
         if (card.evaluate().isNotEmpty) {
-          await tap(card, 'stat_pick_offer_0',
-              choice: true, note: 'level up: a stat');
+          await tap(
+            card,
+            'stat_pick_offer_0',
+            choice: true,
+            note: 'level up: a stat',
+          );
         }
         await tap(take, 'stat_pick_take', choice: false);
       }
       if (kind() == 'levelup') {
-        await tap(find.byIcon(Icons.arrow_back).first, 'level_up_back',
-            choice: false, note: 'level up has no Continue: the back arrow');
+        await tap(
+          find.byIcon(Icons.arrow_back).first,
+          'level_up_back',
+          choice: false,
+          note: 'level up has no Continue: the back arrow',
+        );
       }
       continue;
     }
@@ -662,25 +737,42 @@ Future<TransitionLog> playTransitions(
     }
     if (k == 'gear') {
       await tap(
-          find.byKey(const Key('tower_gear_replace_yes')), 'gear_replace_yes',
-          choice: true, note: 'put the piece on?');
+        find.byKey(const Key('tower_gear_replace_yes')),
+        'gear_replace_yes',
+        choice: true,
+        note: 'put the piece on?',
+      );
       continue;
     }
     if (k == 'pouch') {
-      await tap(find.byKey(const Key('tower_pouch_0')), 'tower_pouch_0',
-          choice: true, note: 'which pouch');
+      await tap(
+        find.byKey(const Key('tower_pouch_0')),
+        'tower_pouch_0',
+        choice: true,
+        note: 'which pouch',
+      );
       if (find.byKey(const Key('tower_pantheon_open')).evaluate().isNotEmpty) {
         await tap(
-            find.byKey(const Key('tower_pantheon_open')), 'tower_pantheon_open',
-            choice: true, note: 'open the clan');
+          find.byKey(const Key('tower_pantheon_open')),
+          'tower_pantheon_open',
+          choice: true,
+          note: 'open the clan',
+        );
       }
       continue;
     }
     if (k == 'door') {
-      await tap(find.byKey(const Key('tower_door_0')), 'tower_door_0',
-          choice: true, note: 'which door');
-      await tap(find.byKey(const Key('tower_door_take')), 'tower_door_take',
-          choice: false);
+      await tap(
+        find.byKey(const Key('tower_door_0')),
+        'tower_door_0',
+        choice: true,
+        note: 'which door',
+      );
+      await tap(
+        find.byKey(const Key('tower_door_take')),
+        'tower_door_take',
+        choice: false,
+      );
       continue;
     }
     if (k == 'offer' || k == 'offer:pouch') {
@@ -710,15 +802,26 @@ Future<TransitionLog> playTransitions(
             }
           }
         }
-        await tap(find.byKey(Key('tower_card_$pick')), 'tower_card_$pick',
-            choice: true, note: why ?? 'a card');
+        await tap(
+          find.byKey(Key('tower_card_$pick')),
+          'tower_card_$pick',
+          choice: true,
+          note: why ?? 'a card',
+        );
         if (has('tower_take')) {
-          await tap(find.byKey(const Key('tower_take')), 'tower_take',
-              choice: false);
+          await tap(
+            find.byKey(const Key('tower_take')),
+            'tower_take',
+            choice: false,
+          );
         }
       } else if (has('tower_refuse') || has('tower_take')) {
-        await tap(find.byKey(const Key('tower_refuse')), 'tower_refuse',
-            choice: true, note: 'refuse');
+        await tap(
+          find.byKey(const Key('tower_refuse')),
+          'tower_refuse',
+          choice: true,
+          note: 'refuse',
+        );
       } else {
         patient++;
         await tester.pump(const Duration(milliseconds: 250));
@@ -729,22 +832,31 @@ Future<TransitionLog> playTransitions(
         }
       }
       if (has('tower_confirm')) {
-        await tap(find.byKey(const Key('tower_confirm')), 'tower_confirm',
-            choice: false);
+        await tap(
+          find.byKey(const Key('tower_confirm')),
+          'tower_confirm',
+          choice: false,
+        );
       }
       continue;
     }
     if (k == 'confirm') {
-      await tap(find.byKey(const Key('tower_confirm')), 'tower_confirm',
-          choice: false);
+      await tap(
+        find.byKey(const Key('tower_confirm')),
+        'tower_confirm',
+        choice: false,
+      );
       continue;
     }
     if (k.startsWith('event:')) {
       final key = 'tower_${k.substring(6)}';
       // An event is a choice when it offers a refusal; a continue is a move.
-      await tap(find.byKey(Key(key)), key,
-          choice: key != 'tower_continue' && key != 'tower_event_face',
-          note: 'an event card');
+      await tap(
+        find.byKey(Key(key)),
+        key,
+        choice: key != 'tower_continue' && key != 'tower_event_face',
+        note: 'an event card',
+      );
       continue;
     }
     // Unknown: a screen still moving in; give it time, once in a while.
@@ -752,23 +864,21 @@ Future<TransitionLog> playTransitions(
       patient++;
       for (var i = 0; i < 20; i++) {
         await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 50)));
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
         await tester.pump(const Duration(milliseconds: 250));
         clock += 250;
       }
       continue;
     }
-    log.ended = 'STUCK on an unknown screen at step $step: ${[
-      for (final e in find.byType(Text).evaluate())
-        if ((e.widget as Text).data case final String d when d.isNotEmpty) d
-    ].take(24).join(' | ')} || keys ${[
-      for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate())
-        '${e.widget.key}'
-    ].where((k) => k.contains('tower_')).skip(10).take(60).join(' ')}';
+    log.ended =
+        'STUCK on an unknown screen at step $step: ${[for (final e in find.byType(Text).evaluate())
+          if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(24).join(' | ')} || keys ${[for (final e in find.byWidgetPredicate((w) => w.key != null).evaluate()) '${e.widget.key}'].where((k) => k.contains('tower_')).skip(10).take(60).join(' ')}';
     break;
   }
   if (log.ended.isEmpty) log.ended = 'step limit';
   note(
-      '${log.floorsPlayed} floors, ${log.rows.length} rows, ended: ${log.ended}');
+    '${log.floorsPlayed} floors, ${log.rows.length} rows, ended: ${log.ended}',
+  );
   return log;
 }

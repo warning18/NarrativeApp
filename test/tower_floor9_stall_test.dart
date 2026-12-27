@@ -13,9 +13,12 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  TowerRun start(int seed, {bool stall = true}) =>
-      towerStart(seed: seed, raceId: 'human', professionId: 'rogue', data: data)
-          .copyWith(floor9Stall: stall);
+  TowerRun start(int seed, {bool stall = true}) => towerStart(
+    seed: seed,
+    raceId: 'human',
+    professionId: 'rogue',
+    data: data,
+  ).copyWith(floor9Stall: stall);
 
   TowerRun atNine(int seed, {bool stall = true}) =>
       start(seed, stall: stall).copyWith(floor: 10, store: 9, coins: 8);
@@ -34,8 +37,10 @@ void main() {
       expect(towerOwnWaresAt(run, 9), isFalse);
       expect(towerKeeperOf(run, 9), TowerKeeper.bearded);
       final market = towerMarketOf(run, data)!;
-      expect(market.stalls.first.goods.map((g) => g.id),
-          containsAll(['salve', 'potions']));
+      expect(
+        market.stalls.first.goods.map((g) => g.id),
+        containsAll(['salve', 'potions']),
+      );
       expect(market.stalls[1].open, isFalse, reason: 'no smith so early');
     }
   });
@@ -62,13 +67,17 @@ void main() {
   test('saved with the climb; an old save has none', () {
     final run = start(7);
     expect(TowerRun.fromJson(run.toJson()).floor9Stall, isTrue);
-    expect(TowerRun.fromJson(run.toJson()..remove('floor9Stall')).floor9Stall,
-        isFalse);
+    expect(
+      TowerRun.fromJson(run.toJson()..remove('floor9Stall')).floor9Stall,
+      isFalse,
+    );
   });
 
   test('a new climb of the bot has it, a descent has not', () {
     expect(playTowerRun(seed: 3, data: data).floor9Stall, isTrue);
     expect(
-        playTowerRun(seed: 3, data: data, descent: true).floor9Stall, isFalse);
+      playTowerRun(seed: 3, data: data, descent: true).floor9Stall,
+      isFalse,
+    );
   });
 }

@@ -12,10 +12,10 @@ String _pick(AppLanguage language, String en, String fr) =>
 String _text(Object? raw) => raw?.toString() ?? '';
 
 List<String> _strings(Object? raw) => [
-      if (raw is List)
-        for (final e in raw)
-          if (e.toString().trim().isNotEmpty) e.toString().trim(),
-    ];
+  if (raw is List)
+    for (final e in raw)
+      if (e.toString().trim().isNotEmpty) e.toString().trim(),
+];
 
 int _int(Object? raw, [int fallback = 0]) {
   if (raw is num) return raw.round();
@@ -30,7 +30,8 @@ int _int(Object? raw, [int fallback = 0]) {
   List<SignEffect> effects,
   List<String> unknownKinds,
   List<Map<String, dynamic>> raw,
-}) _signEffects(Object? list) {
+})
+_signEffects(Object? list) {
   final effects = <SignEffect>[];
   final unknown = <String>[];
   final raw = <Map<String, dynamic>>[];
@@ -60,10 +61,10 @@ class FactionObject {
   final StandingTier minTier;
 
   factory FactionObject.fromJson(Map<String, dynamic> json) => FactionObject(
-        itemId: _text(json['itemId']).trim(),
-        minTier: standingTierNamed(json['minTier']?.toString()) ??
-            StandingTier.unknown,
-      );
+    itemId: _text(json['itemId']).trim(),
+    minTier:
+        standingTierNamed(json['minTier']?.toString()) ?? StandingTier.unknown,
+  );
 }
 
 /// A faction's Sworn boon ("the banner in your Loft"), given once to the
@@ -341,53 +342,52 @@ class Faction {
       patron.greetingsFor(language);
 
   factory Faction.fromJson(String id, Map<String, dynamic> json) => Faction(
-        patron: Patron.fromJson(id, json),
-        nameOf: _text(json['nameOf']),
-        nameOfFr: _text(json['nameOf_fr']),
-        short: _text(json['short']),
-        shortFr: _text(json['short_fr']),
-        motto: _text(json['motto']),
-        mottoFr: _text(json['motto_fr']),
-        standsFor: _text(json['stands_for']),
-        standsForFr: _text(json['stands_for_fr']),
-        ruling: _text(json['ruling']).trim(),
-        rulingFr: _text(json['ruling_fr']).trim(),
-        lean: _int(json['lean']).clamp(-1, 1),
-        startStanding:
-            _int(json['startStanding']).clamp(minStanding, maxStanding),
-        subclans: _strings(json['subclans']),
-        sponsors: _strings(json['sponsors']),
-        objects: [
-          for (final o in (json['objects'] as List?) ?? const [])
-            if (o is Map && _text(o['itemId']).trim().isNotEmpty)
-              FactionObject.fromJson(o.cast<String, dynamic>()),
-        ],
-        sworn: SwornBoon.tryParse(json['sworn']),
-        host: HostContingent.tryParse(json['host']),
-        startPower: _int(json['power']).clamp(0, 100),
-        seat: _text(json['seat']).trim(),
-        claims: _strings(json['claims']),
-        genderFr: switch (_text(json['gender_fr']).trim()) {
-          final g when const {'m', 'f', 'mp', 'fp'}.contains(g) => g,
-          _ => 'm',
-        },
-        nameToFr: _text(json['nameTo_fr']).trim(),
-        brokenNews: _text(json['brokenNews']).trim(),
-        brokenNewsFr: _text(json['brokenNews_fr']).trim(),
-        riskStat: _text(json['riskStat']).trim(),
-        riskyOffer: _text(json['riskyOffer']).trim(),
-        riskyOfferFr: _text(json['riskyOffer_fr']).trim(),
-        templeName: _text(json['templeName']).trim(),
-        templeNameFr: _text(json['templeName_fr']).trim(),
-        blessingName: _text(json['blessingName']).trim(),
-        blessingNameFr: _text(json['blessingName_fr']).trim(),
-        templeLine: _text(json['templeLine']).trim(),
-        templeLineFr: _text(json['templeLine_fr']).trim(),
-        templeLineHunted: _text(json['templeLineHunted']).trim(),
-        templeLineHuntedFr: _text(json['templeLineHunted_fr']).trim(),
-        blessingGrants: _text(json['blessingGrants']).trim(),
-        blessingGrantsFr: _text(json['blessingGrants_fr']).trim(),
-      );
+    patron: Patron.fromJson(id, json),
+    nameOf: _text(json['nameOf']),
+    nameOfFr: _text(json['nameOf_fr']),
+    short: _text(json['short']),
+    shortFr: _text(json['short_fr']),
+    motto: _text(json['motto']),
+    mottoFr: _text(json['motto_fr']),
+    standsFor: _text(json['stands_for']),
+    standsForFr: _text(json['stands_for_fr']),
+    ruling: _text(json['ruling']).trim(),
+    rulingFr: _text(json['ruling_fr']).trim(),
+    lean: _int(json['lean']).clamp(-1, 1),
+    startStanding: _int(json['startStanding']).clamp(minStanding, maxStanding),
+    subclans: _strings(json['subclans']),
+    sponsors: _strings(json['sponsors']),
+    objects: [
+      for (final o in (json['objects'] as List?) ?? const [])
+        if (o is Map && _text(o['itemId']).trim().isNotEmpty)
+          FactionObject.fromJson(o.cast<String, dynamic>()),
+    ],
+    sworn: SwornBoon.tryParse(json['sworn']),
+    host: HostContingent.tryParse(json['host']),
+    startPower: _int(json['power']).clamp(0, 100),
+    seat: _text(json['seat']).trim(),
+    claims: _strings(json['claims']),
+    genderFr: switch (_text(json['gender_fr']).trim()) {
+      final g when const {'m', 'f', 'mp', 'fp'}.contains(g) => g,
+      _ => 'm',
+    },
+    nameToFr: _text(json['nameTo_fr']).trim(),
+    brokenNews: _text(json['brokenNews']).trim(),
+    brokenNewsFr: _text(json['brokenNews_fr']).trim(),
+    riskStat: _text(json['riskStat']).trim(),
+    riskyOffer: _text(json['riskyOffer']).trim(),
+    riskyOfferFr: _text(json['riskyOffer_fr']).trim(),
+    templeName: _text(json['templeName']).trim(),
+    templeNameFr: _text(json['templeName_fr']).trim(),
+    blessingName: _text(json['blessingName']).trim(),
+    blessingNameFr: _text(json['blessingName_fr']).trim(),
+    templeLine: _text(json['templeLine']).trim(),
+    templeLineFr: _text(json['templeLine_fr']).trim(),
+    templeLineHunted: _text(json['templeLineHunted']).trim(),
+    templeLineHuntedFr: _text(json['templeLineHunted_fr']).trim(),
+    blessingGrants: _text(json['blessingGrants']).trim(),
+    blessingGrantsFr: _text(json['blessingGrants_fr']).trim(),
+  );
 }
 
 /// One of a clan's sub-clans (subclans.json): the Houses of the Dominion,
@@ -430,17 +430,17 @@ class SubClan {
   String lineFor(AppLanguage language) => _pick(language, line, lineFr);
 
   factory SubClan.fromJson(String id, Map<String, dynamic> json) => SubClan(
-        id: id,
-        clanId: _text(json['clan']).trim(),
-        name: _text(json['name']).isEmpty ? id : _text(json['name']),
-        nameFr: _text(json['name_fr']),
-        line: _text(json['line']),
-        lineFr: _text(json['line_fr']),
-        color: parsePatronColor(json['color']),
-        lean: _int(json['lean']).clamp(-1, 1),
-        favour: _text(json['favour']),
-        favourFr: _text(json['favour_fr']),
-      );
+    id: id,
+    clanId: _text(json['clan']).trim(),
+    name: _text(json['name']).isEmpty ? id : _text(json['name']),
+    nameFr: _text(json['name_fr']),
+    line: _text(json['line']),
+    lineFr: _text(json['line_fr']),
+    color: parsePatronColor(json['color']),
+    lean: _int(json['lean']).clamp(-1, 1),
+    favour: _text(json['favour']),
+    favourFr: _text(json['favour_fr']),
+  );
 }
 
 /// One step of the relations scale (relations.json `steps`): 1 Blood

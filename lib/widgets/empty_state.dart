@@ -65,14 +65,12 @@ class InkEmptyState extends StatelessWidget {
                 Text(
                   hint!,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ],
-              if (action != null) ...[
-                const SizedBox(height: 16),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(height: 16), action!],
             ],
           ),
         ),
@@ -97,9 +95,9 @@ class InkErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkEmptyState(
-        message: message,
-        hint: detail?.toString(),
-        action: action,
-        error: true,
-      );
+    message: message,
+    hint: detail?.toString(),
+    action: action,
+    error: true,
+  );
 }

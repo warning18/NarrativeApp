@@ -17,6 +17,7 @@ import 'package:narrative_data_app/screens/full_map_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
 import 'package:narrative_data_app/widgets/chart_map_painter.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 
 void main() {
@@ -27,37 +28,52 @@ void main() {
     currentNodeId: '1200',
   );
 
-  Future<ProviderContainer> open(WidgetTester tester,
-      {Map<String, Object> prefs = const {}}) async {
+  Future<ProviderContainer> open(
+    WidgetTester tester, {
+    Map<String, Object> prefs = const {},
+  }) async {
     SharedPreferences.setMockInitialValues(prefs);
     usePhone(tester, const Size(360, 740));
-    await tester.pumpWidget(ProviderScope(
-      overrides: [
-        travelHistoryProvider.overrideWithValue(travels),
-        storyDataProvider.overrideWith((ref) async => const StoryData({})),
-      ],
-      child: MaterialApp(
-        theme: buildAppTheme(ColorScheme.fromSeed(
-            seedColor: Colors.amber, brightness: Brightness.dark)),
-        home: const FullMapScreen(),
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          travelHistoryProvider.overrideWithValue(travels),
+          storyDataProvider.overrideWith((ref) async => const StoryData({})),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(
+            ColorScheme.fromSeed(
+              seedColor: Colors.amber,
+              brightness: Brightness.dark,
+            ),
+          ),
+          home: const FullMapScreen(),
+        ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     return ProviderScope.containerOf(
-        tester.element(find.byType(FullMapScreen)));
+      tester.element(find.byType(FullMapScreen)),
+    );
   }
 
   test('the zoom ladder climbs whole ball, filling, district, closest', () {
     const fill = 1.8;
     const z = JourneyWorldMapZoom.district;
-    expect(JourneyWorldMapZoom.stopsFor(fill),
-        [1, fill, z, JourneyWorldMapZoom.max]);
+    expect(JourneyWorldMapZoom.stopsFor(fill), [
+      1,
+      fill,
+      z,
+      JourneyWorldMapZoom.max,
+    ]);
     expect(JourneyWorldMapZoom.stepIn(1, fill), fill);
     expect(JourneyWorldMapZoom.stepIn(fill, fill), z);
     expect(JourneyWorldMapZoom.stepIn(z, fill), JourneyWorldMapZoom.max);
-    expect(JourneyWorldMapZoom.stepIn(JourneyWorldMapZoom.max, fill),
-        JourneyWorldMapZoom.max);
+    expect(
+      JourneyWorldMapZoom.stepIn(JourneyWorldMapZoom.max, fill),
+      JourneyWorldMapZoom.max,
+    );
     expect(JourneyWorldMapZoom.stepOut(JourneyWorldMapZoom.max, fill), z);
     expect(JourneyWorldMapZoom.stepOut(z, fill), fill);
     expect(JourneyWorldMapZoom.stepOut(fill, fill), 1);
@@ -74,13 +90,16 @@ void main() {
     expect(fill * 324, closeTo(600, 0.01));
     // Never under the whole ball, never past its cap.
     expect(JourneyWorldMapZoom.fillFor(const Size(100, 100), 324), 1);
-    expect(JourneyWorldMapZoom.fillFor(const Size(3000, 3000), 324),
-        JourneyWorldMapZoom.fillMax);
+    expect(
+      JourneyWorldMapZoom.fillFor(const Size(3000, 3000), 324),
+      JourneyWorldMapZoom.fillMax,
+    );
     expect(JourneyWorldMapZoom.fillMax, lessThan(JourneyWorldMapZoom.district));
   });
 
-  testWidgets('the map opens on the sphere filling its box, on the party',
-      (tester) async {
+  testWidgets('the map opens on the sphere filling its box, on the party', (
+    tester,
+  ) async {
     await open(tester);
     final globe = find.byKey(const ValueKey('journey_globe_canvas'));
     expect(globe, findsOneWidget);
@@ -91,13 +110,17 @@ void main() {
     GlobeView view() => journeyGlobeOf(tester.element(map))!;
     final k = box.shortestSide * 0.9 / (2 * GlobeView.baseRadius);
     // The ball's diameter is the box's diagonal: no empty corner.
-    expect(view().radius * k * 2,
-        closeTo(Offset(box.width, box.height).distance, 0.5));
+    expect(
+      view().radius * k * 2,
+      closeTo(Offset(box.width, box.height).distance, 0.5),
+    );
     // Turned to the party: its place is at the middle of the box.
     final here = tester.widget<JourneyWorldMap>(map).here!;
     final story = chartOf(MapShape.story);
     expect(
-        (view().clamp(story.of(here)) - view().centre).distance, lessThan(1));
+      (view().clamp(story.of(here)) - view().centre).distance,
+      lessThan(1),
+    );
     final opened = view().zoom;
     // − shows the whole ball, + comes back to the filling zoom.
     await tester.tap(find.byKey(const Key('journey_zoom_out')));
@@ -113,20 +136,24 @@ void main() {
     for (final key in [
       'journey_layers',
       'journey_zoom_in',
-      'journey_zoom_out'
+      'journey_zoom_out',
     ]) {
       expect(tester.getSize(find.byKey(Key(key))), const Size(44, 44));
     }
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the fog lies on the sphere from its first frame',
-      (tester) async {
+  testWidgets('the fog lies on the sphere from its first frame', (
+    tester,
+  ) async {
     await open(tester);
     final painter = tester
-        .widgetList<CustomPaint>(find.descendant(
+        .widgetList<CustomPaint>(
+          find.descendant(
             of: find.byKey(const ValueKey('journey_globe_canvas')),
-            matching: find.byType(CustomPaint)))
+            matching: find.byType(CustomPaint),
+          ),
+        )
         .map((c) => c.painter)
         .whereType<ChartMapPainter>()
         .single;
@@ -136,8 +163,9 @@ void main() {
     expect(painter.labelInsetRight, greaterThanOrEqualTo(44 + 8));
   });
 
-  testWidgets('a sphere paints on a tiny canvas without a name too wide',
-      (tester) async {
+  testWidgets('a sphere paints on a tiny canvas without a name too wide', (
+    tester,
+  ) async {
     await open(tester);
     tester.view.physicalSize = const Size(140, 300);
     await tester.pump(const Duration(milliseconds: 300));

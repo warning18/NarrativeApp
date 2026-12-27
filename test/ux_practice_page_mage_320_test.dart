@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/practice_page_walk.dart';
 
 void main() {
-  testWidgets('practice page, mage 320x640: nothing covered',
-      (tester) => walkPracticePage(tester, 'mage', const Size(320, 640)),
-      timeout: const Timeout(Duration(minutes: 4)));
+  testWidgets(
+    'practice page, mage 320x640: nothing covered',
+    (tester) => walkPracticePage(tester, 'mage', const Size(320, 640)),
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
 }

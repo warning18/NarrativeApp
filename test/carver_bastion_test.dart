@@ -19,36 +19,40 @@ void main() {
   group('the rules', () {
     test('the kit comes by floor, all of it outside the Tower', () {
       expect(bastionKitAt(1), isEmpty);
-      expect(
-          bastionKitAt(2), {BastionSkill.towerFace, BastionSkill.shoulderIn});
+      expect(bastionKitAt(2), {
+        BastionSkill.towerFace,
+        BastionSkill.shoulderIn,
+      });
       expect(bastionKitAt(12), contains(BastionSkill.bedrock));
       expect(bastionKitAt(12), isNot(contains(BastionSkill.ram)));
       expect(bastionKitAt(0), BastionSkill.values.toSet());
     });
 
-    test('Tower Face steadies the Guard; Slam takes the Heavy Blow\'s place',
-        () {
-      const die = [
-        {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
-        {'faceName': 'Guard', 'type': 'Defend', 'value': 1},
-        {
-          'faceName': 'Heavy Blow',
-          'type': 'Skill',
-          'value': 0,
-          'linkedSkillID': 'heavy_attack'
-        },
-      ];
-      final faces = bastionFaces(die, const {}, BastionSkill.values.toSet());
-      expect(faces[0], die[0]);
-      // The Tower Face is worth 1 more, and doesn't keep itself (v2.10.439):
-      // no Steady, which locks a face as it lands (story's rule, proven by
-      // steady_keeps_itself_test).
-      expect(faces[1]['keywords'], isNull);
-      expect(faces[1]['value'], 2);
-      expect(faces[2]['linkedSkillID'], bastionSlamSkillId);
-      expect(die[2]['linkedSkillID'], 'heavy_attack', reason: 'not changed');
-      expect(bastionFaces(die, const {}, const {}), die);
-    });
+    test(
+      'Tower Face steadies the Guard; Slam takes the Heavy Blow\'s place',
+      () {
+        const die = [
+          {'faceName': 'Slash', 'type': 'Attack', 'value': 1},
+          {'faceName': 'Guard', 'type': 'Defend', 'value': 1},
+          {
+            'faceName': 'Heavy Blow',
+            'type': 'Skill',
+            'value': 0,
+            'linkedSkillID': 'heavy_attack',
+          },
+        ];
+        final faces = bastionFaces(die, const {}, BastionSkill.values.toSet());
+        expect(faces[0], die[0]);
+        // The Tower Face is worth 1 more, and doesn't keep itself (v2.10.439):
+        // no Steady, which locks a face as it lands (story's rule, proven by
+        // steady_keeps_itself_test).
+        expect(faces[1]['keywords'], isNull);
+        expect(faces[1]['value'], 2);
+        expect(faces[2]['linkedSkillID'], bastionSlamSkillId);
+        expect(die[2]['linkedSkillID'], 'heavy_attack', reason: 'not changed');
+        expect(bastionFaces(die, const {}, const {}), die);
+      },
+    );
 
     test('Bedrock\'s cap; Overbuilt\'s Fury', () {
       expect(bastionMeterCap(40, bedrock: false), armourMeterCap(40));
@@ -75,13 +79,16 @@ void main() {
       carverCoreOverride = null;
       carverBastionOverride = null;
     });
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(
-            forcedCondition: BattlefieldCondition.highGround,
-            forcedGoal: FightGoal.slay,
-            tower: true,
-            armourMeter: true,
-            towerFloor: 5));
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+        tower: true,
+        armourMeter: true,
+        towerFloor: 5,
+      ),
+    );
     final api = carverFuryApi!;
     expect(api.isArtUnlocked('brace'), isTrue, reason: 'floor 5');
     expect(api.isArtUnlocked('shoulderIn'), isTrue, reason: 'floor 2');

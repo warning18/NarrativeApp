@@ -27,21 +27,23 @@ void main() {
       final ids = entry.value;
       expect(ids, hasLength(3), reason: calling);
       starterTowerFloor = 1;
-      expect([
-        for (final id in ids) starterOpen(calling, id)
-      ], [
-        true,
-        false,
-        false
-      ], reason: calling);
+      expect(
+        [for (final id in ids) starterOpen(calling, id)],
+        [true, false, false],
+        reason: calling,
+      );
       starterTowerFloor = starterSecondFloor;
       expect(
-          [for (final id in ids) starterOpen(calling, id)], [true, true, false],
-          reason: calling);
+        [for (final id in ids) starterOpen(calling, id)],
+        [true, true, false],
+        reason: calling,
+      );
       starterTowerFloor = starterThirdFloor;
       expect(
-          [for (final id in ids) starterOpen(calling, id)], [true, true, true],
-          reason: calling);
+        [for (final id in ids) starterOpen(calling, id)],
+        [true, true, true],
+        reason: calling,
+      );
     }
   });
 

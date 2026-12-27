@@ -14,13 +14,16 @@ import 'support/tower_data.dart';
 void main() {
   final data = towerDataFromAssets();
 
-  test(
-      'a new descent meets the rare keepers, an old one none, never the '
+  test('a new descent meets the rare keepers, an old one none, never the '
       'Stranger', () {
     var kept = 0, stalls = 0;
     for (var seed = 1; seed <= 300; seed++) {
       final fresh = descentStart(
-          seed: seed, raceId: 'human', professionId: 'mage', data: data);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'mage',
+        data: data,
+      );
       expect(fresh.descentGate, isTrue);
       final old = TowerRun.fromJson({...fresh.toJson()}..remove('descentGate'));
       for (var depth = 1; depth <= 24; depth++) {
@@ -28,10 +31,16 @@ void main() {
             run.copyWith(descentStops: {depth: 'shop:0'});
         stalls++;
         if (towerRareKeeperAt(shop(fresh), depth) != null) kept++;
-        expect(towerRareKeeperAt(shop(old), depth), isNull,
-            reason: 'seed $seed depth $depth: a descent begun before');
-        expect(towerStrangerAt(shop(fresh), depth), isFalse,
-            reason: 'seed $seed depth $depth: never the Stranger');
+        expect(
+          towerRareKeeperAt(shop(old), depth),
+          isNull,
+          reason: 'seed $seed depth $depth: a descent begun before',
+        );
+        expect(
+          towerStrangerAt(shop(fresh), depth),
+          isFalse,
+          reason: 'seed $seed depth $depth: never the Stranger',
+        );
       }
     }
     // Rules 23's share: a few percent of the stalls, never most of them.

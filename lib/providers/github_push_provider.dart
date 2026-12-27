@@ -40,7 +40,8 @@ class _GithubTokenNotifier extends StateNotifier<String?> {
 
 final githubTokenProvider =
     StateNotifierProvider<_GithubTokenNotifier, String?>(
-        (ref) => _GithubTokenNotifier());
+      (ref) => _GithubTokenNotifier(),
+    );
 
 /// One repo file to create/update, with its final pretty-printed content.
 class GitFileChange {
@@ -72,16 +73,21 @@ Future<List<GitFileChange>> collectLocalDataEdits() async {
     final raw = prefs.getString('gamedb_${schema.id}');
     if (raw == null) continue;
     final decoded = json.decode(raw);
-    changes.add(GitFileChange(
-        path: schema.assetPath, content: _prettyJson.convert(decoded)));
+    changes.add(
+      GitFileChange(
+        path: schema.assetPath,
+        content: _prettyJson.convert(decoded),
+      ),
+    );
   }
 
   final configRaw = prefs.getString(gameConfigPrefsKey);
   if (configRaw != null) {
     changes.add(
       GitFileChange(
-          path: gameConfigAssetPath,
-          content: _prettyJson.convert(json.decode(configRaw))),
+        path: gameConfigAssetPath,
+        content: _prettyJson.convert(json.decode(configRaw)),
+      ),
     );
   }
 
@@ -89,8 +95,9 @@ Future<List<GitFileChange>> collectLocalDataEdits() async {
   if (storyRaw != null) {
     changes.add(
       GitFileChange(
-          path: _storyAssetPath,
-          content: _prettyJson.convert(json.decode(storyRaw))),
+        path: _storyAssetPath,
+        content: _prettyJson.convert(json.decode(storyRaw)),
+      ),
     );
   }
 
@@ -98,9 +105,9 @@ Future<List<GitFileChange>> collectLocalDataEdits() async {
 }
 
 Map<String, String> _headers(String token) => {
-      'Authorization': 'Bearer $token',
-      'Accept': 'application/vnd.github+json',
-    };
+  'Authorization': 'Bearer $token',
+  'Accept': 'application/vnd.github+json',
+};
 
 /// Pushes [changes] to a new branch [branchName] created off [_baseBranch],
 /// one commit per file via the Contents API. Throws a descriptive
@@ -117,7 +124,8 @@ Future<GitPushResult> pushEditsToGitHub({
 
   final baseRefResponse = await http.get(
     Uri.parse(
-        'https://api.github.com/repos/$_owner/$_repo/git/ref/heads/$_baseBranch'),
+      'https://api.github.com/repos/$_owner/$_repo/git/ref/heads/$_baseBranch',
+    ),
     headers: _headers(token),
   );
   if (baseRefResponse.statusCode != 200) {
@@ -126,8 +134,10 @@ Future<GitPushResult> pushEditsToGitHub({
       'Check that your token is valid and has access to this repository.',
     );
   }
-  final baseSha = (json.decode(baseRefResponse.body)
-      as Map<String, dynamic>)['object']['sha'] as String;
+  final baseSha =
+      (json.decode(baseRefResponse.body)
+              as Map<String, dynamic>)['object']['sha']
+          as String;
 
   final createRefResponse = await http.post(
     Uri.parse('https://api.github.com/repos/$_owner/$_repo/git/refs'),
@@ -136,11 +146,13 @@ Future<GitPushResult> pushEditsToGitHub({
   );
   if (createRefResponse.statusCode == 422) {
     throw Exception(
-        'A branch named "$branchName" already exists. Choose a different name.');
+      'A branch named "$branchName" already exists. Choose a different name.',
+    );
   }
   if (createRefResponse.statusCode != 201) {
     throw Exception(
-        'Could not create branch "$branchName" (status ${createRefResponse.statusCode}).');
+      'Could not create branch "$branchName" (status ${createRefResponse.statusCode}).',
+    );
   }
 
   for (final change in changes) {
@@ -152,13 +164,15 @@ Future<GitPushResult> pushEditsToGitHub({
       headers: _headers(token),
     );
     if (existingResponse.statusCode == 200) {
-      existingSha = (json.decode(existingResponse.body)
-          as Map<String, dynamic>)['sha'] as String?;
+      existingSha =
+          (json.decode(existingResponse.body) as Map<String, dynamic>)['sha']
+              as String?;
     }
 
     final putResponse = await http.put(
       Uri.parse(
-          'https://api.github.com/repos/$_owner/$_repo/contents/${change.path}'),
+        'https://api.github.com/repos/$_owner/$_repo/contents/${change.path}',
+      ),
       headers: _headers(token),
       body: json.encode({
         'message': 'Update ${change.path} from in-app editor',
@@ -195,14 +209,20 @@ class GitBinaryFile {
 
 /// Every path under [prefix] on [_baseBranch], so what the repository
 /// already holds is not pushed again.
-Future<Set<String>> repositoryPathsUnder(
-    {required String token, required String prefix}) async {
+Future<Set<String>> repositoryPathsUnder({
+  required String token,
+  required String prefix,
+}) async {
   final commitSha = await _baseCommitSha(token);
-  final commit = await _getJson(token,
-      'https://api.github.com/repos/$_owner/$_repo/git/commits/$commitSha');
+  final commit = await _getJson(
+    token,
+    'https://api.github.com/repos/$_owner/$_repo/git/commits/$commitSha',
+  );
   final treeSha = (commit['tree'] as Map<String, dynamic>)['sha'] as String;
-  final tree = await _getJson(token,
-      'https://api.github.com/repos/$_owner/$_repo/git/trees/$treeSha?recursive=1');
+  final tree = await _getJson(
+    token,
+    'https://api.github.com/repos/$_owner/$_repo/git/trees/$treeSha?recursive=1',
+  );
   return {
     for (final entry in (tree['tree'] as List? ?? const []))
       if (entry is Map &&
@@ -226,8 +246,10 @@ Future<GitPushResult> pushFilesToGitHub({
 }) async {
   if (files.isEmpty) throw Exception('Nothing to push.');
   final baseSha = await _baseCommitSha(token);
-  final baseCommit = await _getJson(token,
-      'https://api.github.com/repos/$_owner/$_repo/git/commits/$baseSha');
+  final baseCommit = await _getJson(
+    token,
+    'https://api.github.com/repos/$_owner/$_repo/git/commits/$baseSha',
+  );
   final baseTree = (baseCommit['tree'] as Map<String, dynamic>)['sha'];
 
   final entries = <Map<String, String>>[];
@@ -267,16 +289,20 @@ Future<GitPushResult> pushFilesToGitHub({
   final refResponse = await http.post(
     Uri.parse('https://api.github.com/repos/$_owner/$_repo/git/refs'),
     headers: _headers(token),
-    body: json.encode(
-        {'ref': 'refs/heads/$branchName', 'sha': commit['sha'] as String}),
+    body: json.encode({
+      'ref': 'refs/heads/$branchName',
+      'sha': commit['sha'] as String,
+    }),
   );
   if (refResponse.statusCode == 422) {
     throw Exception(
-        'A branch named "$branchName" already exists. Choose a different name.');
+      'A branch named "$branchName" already exists. Choose a different name.',
+    );
   }
   if (refResponse.statusCode != 201) {
     throw Exception(
-        'Could not create branch "$branchName" (status ${refResponse.statusCode}).');
+      'Could not create branch "$branchName" (status ${refResponse.statusCode}).',
+    );
   }
   return GitPushResult(
     branchName: branchName,
@@ -286,28 +312,41 @@ Future<GitPushResult> pushFilesToGitHub({
 }
 
 Future<String> _baseCommitSha(String token) async {
-  final ref = await _getJson(token,
-      'https://api.github.com/repos/$_owner/$_repo/git/ref/heads/$_baseBranch',
-      what: 'read the base branch. Check that your token is valid and has '
-          'access to this repository');
+  final ref = await _getJson(
+    token,
+    'https://api.github.com/repos/$_owner/$_repo/git/ref/heads/$_baseBranch',
+    what:
+        'read the base branch. Check that your token is valid and has '
+        'access to this repository',
+  );
   return (ref['object'] as Map<String, dynamic>)['sha'] as String;
 }
 
-Future<Map<String, dynamic>> _getJson(String token, String url,
-    {String? what}) async {
+Future<Map<String, dynamic>> _getJson(
+  String token,
+  String url, {
+  String? what,
+}) async {
   final response = await http.get(Uri.parse(url), headers: _headers(token));
   if (response.statusCode != 200) {
     throw Exception(
-        'Could not ${what ?? 'read the repository'} (status ${response.statusCode}).');
+      'Could not ${what ?? 'read the repository'} (status ${response.statusCode}).',
+    );
   }
   return json.decode(response.body) as Map<String, dynamic>;
 }
 
 Future<Map<String, dynamic>> _postJson(
-    String token, String url, Map<String, Object?> body,
-    {required String what}) async {
-  final response = await http.post(Uri.parse(url),
-      headers: _headers(token), body: json.encode(body));
+  String token,
+  String url,
+  Map<String, Object?> body, {
+  required String what,
+}) async {
+  final response = await http.post(
+    Uri.parse(url),
+    headers: _headers(token),
+    body: json.encode(body),
+  );
   if (response.statusCode != 201) {
     throw Exception('Could not $what (status ${response.statusCode}).');
   }

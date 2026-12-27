@@ -31,18 +31,22 @@ void main() {
       expect(seen.length, greaterThan(1), reason: '$kind');
     }
     for (final kind in TowerRewardKind.values) {
-      expect(of(kind, 'nothing_by_that_name'),
-          inInclusiveRange(0, towerRarityTop));
+      expect(
+        of(kind, 'nothing_by_that_name'),
+        inInclusiveRange(0, towerRarityTop),
+      );
     }
   });
 
   test('the skills keep their own rarity; the rest by price, mana or kind', () {
-    final skill = data.skills.entries
-        .firstWhere((e) => '${(e.value as Map)['rarity']}' == 'legendary');
+    final skill = data.skills.entries.firstWhere(
+      (e) => '${(e.value as Map)['rarity']}' == 'legendary',
+    );
     expect(of(TowerRewardKind.skill, skill.key), 4);
     expect(of(TowerRewardKind.rankUp, skill.key), 4);
-    final relic = data.items.entries
-        .firstWhere((e) => '${(e.value as Map)['rarity']}' == 'Relic');
+    final relic = data.items.entries.firstWhere(
+      (e) => '${(e.value as Map)['rarity']}' == 'Relic',
+    );
     expect(of(TowerRewardKind.gear, relic.key), 4);
     expect(of(TowerRewardKind.die, 'starter_die'), 0);
     expect(of(TowerRewardKind.die, 'iron_die'), 0);

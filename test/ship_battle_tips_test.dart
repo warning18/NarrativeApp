@@ -12,32 +12,32 @@ import 'package:narrative_data_app/combat/ship_battle.dart';
 import 'package:narrative_data_app/combat/ship_combat.dart';
 import 'package:narrative_data_app/providers/tutorial_provider.dart';
 import 'package:narrative_data_app/screens/ship_battle_panel.dart';
+
 import 'support/pump.dart';
 
 ShipState _eel() => ShipState(
-      hull: 100,
-      maxHull: 100,
-      layers: 0,
-      rooms: {
-        for (final room in ShipRoom.values) room: const RoomState(level: 1),
-      },
-      weapons: const [
-        ShipWeapon(
-            id: 'ballista',
-            name: 'Ballista',
-            nameFr: 'Baliste',
-            damage: 12,
-            chargeTurns: 1),
-      ],
-    );
+  hull: 100,
+  maxHull: 100,
+  layers: 0,
+  rooms: {for (final room in ShipRoom.values) room: const RoomState(level: 1)},
+  weapons: const [
+    ShipWeapon(
+      id: 'ballista',
+      name: 'Ballista',
+      nameFr: 'Baliste',
+      damage: 12,
+      chargeTurns: 1,
+    ),
+  ],
+);
 
 ShipState _raider() => buildEnemyShip(const {
-      'maxHull': 80,
-      'rooms': {'helm': 0, 'guns': 2, 'bulwark': 0, 'hold': 1},
-      'weapons': [
-        {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
-      ],
-    });
+  'maxHull': 80,
+  'rooms': {'helm': 0, 'guns': 2, 'bulwark': 0, 'hold': 1},
+  'weapons': [
+    {'weaponName': 'Slow Gun', 'damage': 5, 'chargeTurns': 9},
+  ],
+});
 
 const _you = ShipCrew(
   id: 'player',
@@ -74,8 +74,9 @@ Widget _panel({required bool tips, EnemyHabit habit = EnemyHabit.marksman}) =>
 
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 5; i++) {
-    await tester
-        .runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
     await tester.pump();
   }
 }
@@ -98,8 +99,10 @@ void main() {
     }
     expect(find.textContaining('How Raider fights'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getStringList('tutorial_seen_topics'),
-        containsAll(['tip:ship_range', 'tip:ship_habit_marksman']));
+    expect(
+      prefs.getStringList('tutorial_seen_topics'),
+      containsAll(['tip:ship_range', 'tip:ship_habit_marksman']),
+    );
 
     // A new battle: what was explained stays explained.
     await tester.pumpWidget(const SizedBox());
@@ -109,22 +112,27 @@ void main() {
     expect(find.byKey(const Key('ship_tip_ship_aim')), findsNothing);
   });
 
-  testWidgets('with aimed shots off, holding a room does not aim',
-      (tester) async {
+  testWidgets('with aimed shots off, holding a room does not aim', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'ship_aimed_shots': 'off'});
     usePhone(tester, const Size(420, 2000));
 
     await tester.pumpWidget(_panel(tips: false));
     await _settle(tester);
-    expect(find.byTooltip('Tap a ready weapon, then the room to hit.'),
-        findsOneWidget);
+    expect(
+      find.byTooltip('Tap a ready weapon, then the room to hit.'),
+      findsOneWidget,
+    );
     await tester.longPress(find.byKey(const Key('ship_room_enemy_guns')));
     await tester.pump();
     expect(find.byKey(const Key('ship_aim_bar')), findsNothing);
     // A tap still fires.
     await tester.tap(find.byKey(const Key('ship_room_enemy_guns')));
     await tester.pump();
-    expect(find.textContaining(RegExp('Ballista (hits|goes wide)|slips')),
-        findsOneWidget);
+    expect(
+      find.textContaining(RegExp('Ballista (hits|goes wide)|slips')),
+      findsOneWidget,
+    );
   });
 }

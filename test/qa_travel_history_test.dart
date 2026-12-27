@@ -16,9 +16,9 @@ import 'package:narrative_data_app/data/world_map.dart';
 import 'package:narrative_data_app/models/story_node.dart';
 
 void main() {
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in dag.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
@@ -42,8 +42,11 @@ void main() {
   }
 
   void check(TravelHistory t, {required String label}) {
-    expect({for (final s in t.stops) s.landmarkId}.length, t.stops.length,
-        reason: '$label: a place reached twice in stops');
+    expect(
+      {for (final s in t.stops) s.landmarkId}.length,
+      t.stops.length,
+      reason: '$label: a place reached twice in stops',
+    );
     expect(t.heardOf.intersection(t.visited), isEmpty, reason: label);
     for (final s in t.stops) {
       expect(t.visited, contains(s.landmarkId), reason: label);
@@ -74,12 +77,15 @@ void main() {
     expect(empty.legs, isEmpty);
     // A save written before a scene was renamed or removed.
     final stale = travelHistoryOf(
-        history: const ['0', 'gone_scene', '1100', ''],
-        currentNodeId: 'also_gone',
-        visitedNodeIds: const ['gone_scene', '1100']);
+      history: const ['0', 'gone_scene', '1100', ''],
+      currentNodeId: 'also_gone',
+      visitedNodeIds: const ['gone_scene', '1100'],
+    );
     check(stale, label: 'stale');
     expect(
-        travelHistoryOf(history: const [], currentNodeId: '').stops, isEmpty);
+      travelHistoryOf(history: const [], currentNodeId: '').stops,
+      isEmpty,
+    );
   });
 
   test('walks of every length build, early, in chapter 5 and at an ending', () {
@@ -110,8 +116,11 @@ void main() {
       knownPlaces: knownPlaces(story, chapter: 8, flags: const []),
     );
     check(t, label: 'everything');
-    expect(stopwatch.elapsedMilliseconds, lessThan(2000),
-        reason: 'the provider rebuilds at every scene');
+    expect(
+      stopwatch.elapsedMilliseconds,
+      lessThan(2000),
+      reason: 'the provider rebuilds at every scene',
+    );
     // Everything reached: nothing left to hear of.
     expect(t.heardOf, isEmpty);
   });

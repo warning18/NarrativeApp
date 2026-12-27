@@ -48,13 +48,23 @@ void main() {
   ]..sort();
 
   TowerRun climb() =>
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data)
-          .copyWith(skillFace: true, floor: 3, taken: {
-        1: TowerReward(TowerRewardKind.skill, id: skills[0]),
-      });
+      towerStart(
+        seed: 5,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      ).copyWith(
+        skillFace: true,
+        floor: 3,
+        taken: {1: TowerReward(TowerRewardKind.skill, id: skills[0])},
+      );
 
-  Future<void> boot(WidgetTester tester, TowerRun run,
-      {Size size = const Size(360, 860), String lang = 'en'}) async {
+  Future<void> boot(
+    WidgetTester tester,
+    TowerRun run, {
+    Size size = const Size(360, 860),
+    String lang = 'en',
+  }) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -64,11 +74,17 @@ void main() {
       'tower_arrival_seen': '${run.seed}:${run.floor}',
     });
     usePhone(tester, size);
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         child: RepaintBoundary(
-            key: key,
-            child: const MaterialApp(
-                debugShowCheckedModeBanner: false, home: TowerFloorScreen()))));
+          key: key,
+          child: const MaterialApp(
+            debugShowCheckedModeBanner: false,
+            home: TowerFloorScreen(),
+          ),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 40);
   }
 
@@ -85,8 +101,9 @@ void main() {
     });
   }
 
-  testWidgets('a waiting skill asks for its face; a tap says what is lost',
-      (tester) async {
+  testWidgets('a waiting skill asks for its face; a tap says what is lost', (
+    tester,
+  ) async {
     final run = climb();
     final faces = towerSkillFacesOf(run, data);
     final open = faces.where((f) => !f.locked).toList();
@@ -98,8 +115,10 @@ void main() {
     // The bot's pick carries the thumb.
     final pick = faces.where((f) => f.recommended).toList();
     if (pick.isNotEmpty) {
-      expect(find.byKey(Key('tower_place_pick_${pick.first.index}')),
-          findsOneWidget);
+      expect(
+        find.byKey(Key('tower_place_pick_${pick.first.index}')),
+        findsOneWidget,
+      );
     }
     // A numbered face: its number is the loss.
     final number = open.firstWhere((f) => f.kind == TowerSkillFaceKind.number);
@@ -115,23 +134,30 @@ void main() {
   });
 
   testWidgets(
-      'a die of twelve faces: two rings, small plates, the chosen one NEW',
-      (tester) async {
-    final run =
-        climb().copyWith(masteryDie: 'gambler_die', dieChoice: 'gambler_die');
-    await boot(tester, run, size: const Size(384, 832));
-    expect(find.byKey(const Key('tower_place_ring')), findsOneWidget);
-    for (var i = 0; i < 12; i++) {
-      expect(find.byKey(Key('tower_place_slot_$i')), findsOneWidget,
-          reason: 'face $i has its plate');
-    }
-    // The chosen plate carries its NEW ribbon (at every size since D).
-    expect(find.byKey(const Key('tower_place_new_tag')), findsOneWidget);
-    await shot(tester, 'place_skill_d12_384');
-  });
+    'a die of twelve faces: two rings, small plates, the chosen one NEW',
+    (tester) async {
+      final run = climb().copyWith(
+        masteryDie: 'gambler_die',
+        dieChoice: 'gambler_die',
+      );
+      await boot(tester, run, size: const Size(384, 832));
+      expect(find.byKey(const Key('tower_place_ring')), findsOneWidget);
+      for (var i = 0; i < 12; i++) {
+        expect(
+          find.byKey(Key('tower_place_slot_$i')),
+          findsOneWidget,
+          reason: 'face $i has its plate',
+        );
+      }
+      // The chosen plate carries its NEW ribbon (at every size since D).
+      expect(find.byKey(const Key('tower_place_new_tag')), findsOneWidget);
+      await shot(tester, 'place_skill_d12_384');
+    },
+  );
 
-  testWidgets('Place it here saves the face, then the landing goes on',
-      (tester) async {
+  testWidgets('Place it here saves the face, then the landing goes on', (
+    tester,
+  ) async {
     await boot(tester, climb());
     await tester.tap(find.byKey(const Key('tower_place_confirm')));
     await settleRounds(tester, rounds: 20, realMs: 40);
@@ -153,27 +179,32 @@ void main() {
   });
 
   testWidgets(
-      'the step fits a 320 x 568 phone in French at 1.3x text: no overflow, '
-      'every button within reach (issue #1470)', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await boot(tester, climb(), size: const Size(320, 568), lang: 'fr');
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
-    expect(find.byKey(const Key('tower_place_scroll')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    for (final k in [
-      'tower_place_confirm',
-      'tower_place_decide',
-      'tower_place_keep'
-    ]) {
-      final f = find.byKey(Key(k));
-      expect(f, findsOneWidget, reason: k);
-      await tester.ensureVisible(f);
-      await tester.pump();
-      final rect = tester.getRect(f);
-      expect(rect.bottom <= 568 && rect.top >= 0, isTrue,
-          reason: '$k within the screen: $rect');
-    }
-    expect(tester.takeException(), isNull);
-  });
+    'the step fits a 320 x 568 phone in French at 1.3x text: no overflow, '
+    'every button within reach (issue #1470)',
+    (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await boot(tester, climb(), size: const Size(320, 568), lang: 'fr');
+      expect(find.byKey(const Key('tower_place_title')), findsOneWidget);
+      expect(find.byKey(const Key('tower_place_scroll')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      for (final k in [
+        'tower_place_confirm',
+        'tower_place_decide',
+        'tower_place_keep',
+      ]) {
+        final f = find.byKey(Key(k));
+        expect(f, findsOneWidget, reason: k);
+        await tester.ensureVisible(f);
+        await tester.pump();
+        final rect = tester.getRect(f);
+        expect(
+          rect.bottom <= 568 && rect.top >= 0,
+          isTrue,
+          reason: '$k within the screen: $rect',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

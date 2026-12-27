@@ -6,12 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../carver_harness.dart';
 
-Future<void> checkCoreBar(WidgetTester tester,
-    {required String professionId,
-    required String barKey,
-    required double width}) async {
-  await enterCarverFight(tester,
-      professionId: professionId, size: Size(width, 860));
+Future<void> checkCoreBar(
+  WidgetTester tester, {
+  required String professionId,
+  required String barKey,
+  required double width,
+}) async {
+  await enterCarverFight(
+    tester,
+    professionId: professionId,
+    size: Size(width, 860),
+  );
   final bar = find.byKey(Key(barKey));
   expect(bar, findsOneWidget);
   final r = tester.getRect(bar);

@@ -93,7 +93,8 @@ class TowerChoiceOutcome {
   int get hashCode => Object.hash(choiceKey, kind, amount, floor, id);
 
   @override
-  String toString() => 'TowerChoiceOutcome($choiceKey, $kind'
+  String toString() =>
+      'TowerChoiceOutcome($choiceKey, $kind'
       '${amount == null ? '' : ', amount $amount'}'
       '${floor == null ? '' : ', floor $floor'}'
       '${id == null ? '' : ', $id'})';
@@ -125,96 +126,128 @@ List<TowerChoiceOutcome> towerChoiceOutcomesOf(TowerEventView view) {
     case TowerEventKind.test:
       return [
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_pass', kind: 'potion', amount: view.gain),
+          choiceKey: 'tower_event_pass',
+          kind: 'potion',
+          amount: view.gain,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_fail', kind: 'fall', floor: view.fallTo),
+          choiceKey: 'tower_event_fail',
+          kind: 'fall',
+          floor: view.fallTo,
+        ),
       ];
     case TowerEventKind.parley:
       return [
         TowerChoiceOutcome(
-            choiceKey: 'tower_parley_pass', kind: 'land', floor: view.landsOn),
+          choiceKey: 'tower_parley_pass',
+          kind: 'land',
+          floor: view.landsOn,
+        ),
         for (final what in view.forgoes ?? const <String>[])
           TowerChoiceOutcome(
-              choiceKey: 'tower_parley_pass', kind: 'forgo', id: what),
+            choiceKey: 'tower_parley_pass',
+            kind: 'forgo',
+            id: what,
+          ),
         if (view.oathPass != true)
           TowerChoiceOutcome(
-              choiceKey: 'tower_parley_fail', kind: 'fight', floor: floor),
+            choiceKey: 'tower_parley_fail',
+            kind: 'fight',
+            floor: floor,
+          ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_parley_fight', kind: 'fight', floor: floor),
+          choiceKey: 'tower_parley_fight',
+          kind: 'fight',
+          floor: floor,
+        ),
       ];
     case TowerEventKind.rival:
       return [
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_rival_win',
-            kind: 'land',
-            amount: view.rounds,
-            floor: view.landsOn),
+          choiceKey: 'tower_event_rival_win',
+          kind: 'land',
+          amount: view.rounds,
+          floor: view.landsOn,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_rival_slow',
-            kind: 'land',
-            floor: floor + 1),
+          choiceKey: 'tower_event_rival_slow',
+          kind: 'land',
+          floor: floor + 1,
+        ),
       ];
     case TowerEventKind.shortcut:
       return [
         TowerChoiceOutcome(
-            choiceKey: 'tower_event_shortcut_win',
-            kind: 'land',
-            amount: view.skip,
-            floor: view.landsOn),
+          choiceKey: 'tower_event_shortcut_win',
+          kind: 'land',
+          amount: view.skip,
+          floor: view.landsOn,
+        ),
         if (view.lossEndsRun ?? true)
           const TowerChoiceOutcome(
-              choiceKey: 'tower_event_shortcut_lose', kind: 'endRun'),
+            choiceKey: 'tower_event_shortcut_lose',
+            kind: 'endRun',
+          ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_shortcut_decline', kind: 'fight', floor: floor),
+          choiceKey: 'tower_shortcut_decline',
+          kind: 'fight',
+          floor: floor,
+        ),
       ];
     case TowerEventKind.merchant:
       return [
         for (final item in [
           ...?view.stock,
-          if (view.boon != null) view.boon!
+          if (view.boon != null) view.boon!,
         ]) ...[
           TowerChoiceOutcome(
-              choiceKey: 'tower_stall_buy_${item.id}',
-              kind: 'buy',
-              amount: item.price,
-              id: item.id),
+            choiceKey: 'tower_stall_buy_${item.id}',
+            kind: 'buy',
+            amount: item.price,
+            id: item.id,
+          ),
           TowerChoiceOutcome(
-              choiceKey: 'tower_stall_buy_${item.id}',
-              kind: switch (item.kind) {
-                TowerStockKind.salve => 'heal',
-                TowerStockKind.potions => 'potion',
-                TowerStockKind.boon => 'boon',
-                // The Hooded Stranger's wares (tower_stranger.dart).
-                TowerStockKind.rareCard => 'rare',
-                TowerStockKind.sealedGear => 'gear',
-                TowerStockKind.weatherCharm => 'charm',
-                TowerStockKind.mapScrap => 'map',
-                TowerStockKind.bloodPrice => 'blood',
-                // The rare merchants' wares (tower_rare_merchants.dart).
-                TowerStockKind.fuseSkills => 'fuse',
-                TowerStockKind.chosenRank => 'rank',
-                TowerStockKind.freshSkills => 'skills',
-                TowerStockKind.masteryDie || TowerStockKind.clanDie => 'die',
-                TowerStockKind.trueCut => 'hone',
-                TowerStockKind.relic || TowerStockKind.phoenixSigil => 'gear',
-                TowerStockKind.lastLight => 'heal',
-              },
-              amount: item.amount),
+            choiceKey: 'tower_stall_buy_${item.id}',
+            kind: switch (item.kind) {
+              TowerStockKind.salve => 'heal',
+              TowerStockKind.potions => 'potion',
+              TowerStockKind.boon => 'boon',
+              // The Hooded Stranger's wares (tower_stranger.dart).
+              TowerStockKind.rareCard => 'rare',
+              TowerStockKind.sealedGear => 'gear',
+              TowerStockKind.weatherCharm => 'charm',
+              TowerStockKind.mapScrap => 'map',
+              TowerStockKind.bloodPrice => 'blood',
+              // The rare merchants' wares (tower_rare_merchants.dart).
+              TowerStockKind.fuseSkills => 'fuse',
+              TowerStockKind.chosenRank => 'rank',
+              TowerStockKind.freshSkills => 'skills',
+              TowerStockKind.masteryDie || TowerStockKind.clanDie => 'die',
+              TowerStockKind.trueCut => 'hone',
+              TowerStockKind.relic || TowerStockKind.phoenixSigil => 'gear',
+              TowerStockKind.lastLight => 'heal',
+            },
+            amount: item.amount,
+          ),
         ],
       ];
     case TowerEventKind.bargain:
       return [
         TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_accept',
-            kind: 'maxHealth',
-            amount: view.maxHealthCost),
+          choiceKey: 'tower_bargain_accept',
+          kind: 'maxHealth',
+          amount: view.maxHealthCost,
+        ),
         TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_accept',
-            kind: 'stat',
-            amount: view.points,
-            id: view.stat),
+          choiceKey: 'tower_bargain_accept',
+          kind: 'stat',
+          amount: view.points,
+          id: view.stat,
+        ),
         const TowerChoiceOutcome(
-            choiceKey: 'tower_bargain_refuse', kind: 'none'),
+          choiceKey: 'tower_bargain_refuse',
+          kind: 'none',
+        ),
       ];
   }
 }
@@ -233,24 +266,27 @@ List<TowerChoiceOutcome> towerChoiceOutcomesOf(TowerEventView view) {
 ///
 /// Empty for an option [view] does not offer.
 List<TowerChoiceOutcome> towerOptionOutcomesOf(
-    TowerEventView view, TowerEventOption option) {
+  TowerEventView view,
+  TowerEventOption option,
+) {
   if (!view.options.contains(option)) return const [];
   bool leadsTo(String key) => switch (option) {
-        TowerEventOption.check =>
-          key == 'tower_event_pass' || key == 'tower_event_fail',
-        TowerEventOption.fight => view.kind == TowerEventKind.rival
-            ? key == 'tower_event_rival_win' || key == 'tower_event_rival_slow'
-            : key == 'tower_parley_fight',
-        TowerEventOption.takeShortcut => key == 'tower_event_shortcut_win' ||
-            key == 'tower_event_shortcut_lose',
-        TowerEventOption.standardClimb => key == 'tower_shortcut_decline',
-        TowerEventOption.talk =>
-          key == 'tower_parley_pass' || key == 'tower_parley_fail',
-        TowerEventOption.accept => key == 'tower_bargain_accept',
-        TowerEventOption.refuse => key == 'tower_bargain_refuse',
-        TowerEventOption.shop => key.startsWith('tower_stall_buy_'),
-        TowerEventOption.leave => false,
-      };
+    TowerEventOption.check =>
+      key == 'tower_event_pass' || key == 'tower_event_fail',
+    TowerEventOption.fight =>
+      view.kind == TowerEventKind.rival
+          ? key == 'tower_event_rival_win' || key == 'tower_event_rival_slow'
+          : key == 'tower_parley_fight',
+    TowerEventOption.takeShortcut =>
+      key == 'tower_event_shortcut_win' || key == 'tower_event_shortcut_lose',
+    TowerEventOption.standardClimb => key == 'tower_shortcut_decline',
+    TowerEventOption.talk =>
+      key == 'tower_parley_pass' || key == 'tower_parley_fail',
+    TowerEventOption.accept => key == 'tower_bargain_accept',
+    TowerEventOption.refuse => key == 'tower_bargain_refuse',
+    TowerEventOption.shop => key.startsWith('tower_stall_buy_'),
+    TowerEventOption.leave => false,
+  };
   return [
     for (final line in towerChoiceOutcomesOf(view))
       if (leadsTo(line.choiceKey)) line,

@@ -38,19 +38,22 @@ class EmptyFaceMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        key: const Key('empty_face_mark'),
-        width: size,
-        height: size,
-        child: CustomPaint(painter: _EmptyFacePainter()),
-      );
+    key: const Key('empty_face_mark'),
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _EmptyFacePainter()),
+  );
 }
 
 class _EmptyFacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.shortestSide;
-    final box =
-        Rect.fromCenter(center: size.center(Offset.zero), width: s, height: s);
+    final box = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: s,
+      height: s,
+    );
     final r = RRect.fromRectAndRadius(box, Radius.circular(s * 0.14));
     canvas.drawRRect(r, Paint()..color = Colors.black.withValues(alpha: 0.62));
     // The dashed edge, a little inside.
@@ -75,12 +78,13 @@ class _EmptyFacePainter extends CustomPainter {
     side(inner.bottomLeft, inner.topLeft);
     // The dash: nothing on this face.
     canvas.drawLine(
-        box.center.translate(-s * 0.16, 0),
-        box.center.translate(s * 0.16, 0),
-        Paint()
-          ..color = Colors.white54
-          ..strokeWidth = (s * 0.08).clamp(1.5, 5.0)
-          ..strokeCap = StrokeCap.round);
+      box.center.translate(-s * 0.16, 0),
+      box.center.translate(s * 0.16, 0),
+      Paint()
+        ..color = Colors.white54
+        ..strokeWidth = (s * 0.08).clamp(1.5, 5.0)
+        ..strokeCap = StrokeCap.round,
+    );
   }
 
   @override

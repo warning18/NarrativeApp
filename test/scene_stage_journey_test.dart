@@ -17,7 +17,8 @@ import 'support/mocks.dart';
 Future<void> _until(WidgetTester tester, Finder found) async {
   for (var i = 0; i < 40 && found.evaluate().isEmpty; i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 150)));
+      () => Future<void>.delayed(const Duration(milliseconds: 150)),
+    );
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
@@ -25,19 +26,23 @@ Future<void> _until(WidgetTester tester, Finder found) async {
 void main() {
   setUp(rootBundle.clear);
 
-  testWidgets('the family house plays on the stage; a pick speaks',
-      (tester) async {
+  testWidgets('the family house plays on the stage; a pick speaks', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     mockTts();
     usePhone(tester, const Size(420, 900));
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
     await tester.tap(find.byKey(const Key('menu_new_game')));
     await settleApp(tester);
     final confirm = find.descendant(
-        of: find.byType(AlertDialog), matching: find.byType(FilledButton));
+      of: find.byType(AlertDialog),
+      matching: find.byType(FilledButton),
+    );
     if (confirm.evaluate().isNotEmpty) {
       await tester.tap(confirm);
       await settleApp(tester);

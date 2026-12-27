@@ -193,17 +193,24 @@ class _TowerSkyOverlayState extends State<TowerSkyOverlay>
         double strength(_Layer l) => l == _Layer.storm || l == _Layer.sand
             ? 0.3 + 0.7 * towerStormBuild(t - _since)
             : drifting;
-        return Stack(fit: StackFit.passthrough, children: [
-          if (_before != _Layer.none)
-            Opacity(
+        return Stack(
+          fit: StackFit.passthrough,
+          children: [
+            if (_before != _Layer.none)
+              Opacity(
                 opacity: ((1 - enter) * strength(_before)).clamp(0.0, 1.0),
-                child: _layerWidget(_before, _beforeSeed, t, 1)),
-          if (_layer != _Layer.none)
-            Opacity(
-                opacity:
-                    (math.min(1.0, enter) * strength(_layer)).clamp(0.0, 1.0),
-                child: _layerWidget(_layer, seed, t, enter)),
-        ]);
+                child: _layerWidget(_before, _beforeSeed, t, 1),
+              ),
+            if (_layer != _Layer.none)
+              Opacity(
+                opacity: (math.min(1.0, enter) * strength(_layer)).clamp(
+                  0.0,
+                  1.0,
+                ),
+                child: _layerWidget(_layer, seed, t, enter),
+              ),
+          ],
+        );
       },
     );
   }

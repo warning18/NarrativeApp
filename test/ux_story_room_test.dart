@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/story_player_screen.dart'
     show storyTextMinHeight;
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -30,7 +31,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 6 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -45,29 +47,42 @@ void main() {
     await loadAppFonts();
   });
 
-  testWidgets('the story text keeps about four lines on a small phone',
-      (tester) async {
+  testWidgets('the story text keeps about four lines on a small phone', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(360, 740));
-    await tester.pumpWidget(ProviderScope(
-        child: RepaintBoundary(key: boundary, child: const MyApp())));
+    await tester.pumpWidget(
+      ProviderScope(
+        child: RepaintBoundary(key: boundary, child: const MyApp()),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.byKey(const Key('menu_edit_mode')));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior'})));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'warrior',
+            }),
+          ),
+    );
     final story = container.read(storyDataProvider).value!;
     for (final size in const [Size(360, 740), Size(320, 568)]) {
       tester.view.physicalSize = size;
       for (final french in [false, true]) {
-        await tester.runAsync(() => container
-            .read(appLanguageProvider.notifier)
-            .setLanguage(french ? AppLanguage.fr : AppLanguage.en));
+        await tester.runAsync(
+          () => container
+              .read(appLanguageProvider.notifier)
+              .setLanguage(french ? AppLanguage.fr : AppLanguage.en),
+        );
         for (final id in _scenes) {
           final where =
               '$id at ${size.width.toInt()} px ${french ? 'FR' : 'EN'}';
@@ -75,8 +90,9 @@ void main() {
           container.read(storyPlayProvider.notifier).jumpTo(id);
           await _settle(tester);
           final dialogButton = find.descendant(
-              of: find.byType(AlertDialog),
-              matching: find.byType(FilledButton));
+            of: find.byType(AlertDialog),
+            matching: find.byType(FilledButton),
+          );
           if (dialogButton.evaluate().isNotEmpty) {
             await tester.tap(dialogButton.first, warnIfMissed: false);
             await _settle(tester);
@@ -87,12 +103,16 @@ void main() {
           if (text.evaluate().isEmpty) continue;
           final height = tester.getSize(text).height;
           // Four lines of the prose and the card's padding.
-          expect(height, greaterThanOrEqualTo(storyTextMinHeight - 1),
-              reason: where);
+          expect(
+            height,
+            greaterThanOrEqualTo(storyTextMinHeight - 1),
+            reason: where,
+          );
           if (shots != null && size.width == 320 && !french && id == '800') {
             await tester.runAsync(() async {
-              final b = tester
-                  .renderObject<RenderRepaintBoundary>(find.byKey(boundary));
+              final b = tester.renderObject<RenderRepaintBoundary>(
+                find.byKey(boundary),
+              );
               final img = await b.toImage(pixelRatio: 2);
               final data = await img.toByteData(format: ui.ImageByteFormat.png);
               File('$shots/story-room-320.png')

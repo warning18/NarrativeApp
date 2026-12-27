@@ -27,17 +27,20 @@ void main() {
     expect(edits, isEmpty);
   });
 
-  test('an old enemies edit with the removed move fields still loads',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      'gamedb_enemies': '{"old_foe": {"enemyName": "Old", "skillMoves": ['
-          '{"skillID": "slash", "condition": "Always", "chance": 100, '
-          '"healthThreshold": 0, "attackCountRequirement": 0, '
-          '"playerPatternThreshold": 0, "blockThreshold": 0, '
-          '"priority": 1}]}}',
-    });
-    final records = await GameDbRepository(enemiesSchema).loadRecords();
-    final moves = records['old_foe']!['skillMoves'] as List;
-    expect((moves.single as Map)['skillID'], 'slash');
-  });
+  test(
+    'an old enemies edit with the removed move fields still loads',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'gamedb_enemies':
+            '{"old_foe": {"enemyName": "Old", "skillMoves": ['
+            '{"skillID": "slash", "condition": "Always", "chance": 100, '
+            '"healthThreshold": 0, "attackCountRequirement": 0, '
+            '"playerPatternThreshold": 0, "blockThreshold": 0, '
+            '"priority": 1}]}}',
+      });
+      final records = await GameDbRepository(enemiesSchema).loadRecords();
+      final moves = records['old_foe']!['skillMoves'] as List;
+      expect((moves.single as Map)['skillID'], 'slash');
+    },
+  );
 }

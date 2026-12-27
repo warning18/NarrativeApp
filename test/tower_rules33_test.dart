@@ -21,13 +21,13 @@ void main() {
 
   TowerRun at(int seed, int floor, {int rules = towerEliteToldRules}) =>
       towerStart(
-              seed: seed,
-              raceId: 'human',
-              professionId: 'warrior',
-              data: data,
-              rules: rules,
-              unlocksOwned: towerAllUnlocked.unlocksOwned)
-          .copyWith(floor: floor);
+        seed: seed,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+        rules: rules,
+        unlocksOwned: towerAllUnlocked.unlocksOwned,
+      ).copyWith(floor: floor);
 
   test('rules 33 is live and the newest; a new climb carries it', () {
     expect(towerRulesMax, towerEliteToldRules);
@@ -41,46 +41,51 @@ void main() {
     expect(TowerRun.fromJson(at(3, 4, rules: 32).toJson()).eliteTold, isFalse);
   });
 
-  test('the Elite settled ahead, on the same chance, the fight drawing none',
-      () {
-    var drawable = 0, elites = 0;
-    for (var seed = 1; seed <= 400; seed++) {
-      for (var floor = 2; floor <= 30; floor++) {
-        final run = at(seed, floor);
-        final floorOf = towerFloorOf(run, data);
-        // Every floor's Elite is settled: the fight draws none.
-        expect(floorOf.eliteTold, isTrue, reason: 'seed $seed floor $floor');
-        expect(floorOf.modifiersFor('warrior').eliteTold, isTrue);
-        // The same floor on rules 32: the plan as it was, the draw left to
-        // the fight.
-        final old = towerFloorOf(at(seed, floor, rules: 32), data);
-        expect(old.eliteTold, isFalse);
-        // A floor the plan made Elite stays one; nothing else changes.
-        if (old.elite) expect(floorOf.elite, isTrue);
-        expect(floorOf.enemyIds, old.enemyIds);
-        expect(floorOf.affixes, old.affixes);
-        // The settled Elite pays its coins and loot as an Elite's (elite);
-        // its XP as an ordinary floor's, but where the plan made it one.
-        expect(floorOf.elitePaysXp, old.elite);
-        expect(run.rankFloor, isTrue);
-        // The floors where the fight would have drawn.
-        if (!old.elite &&
-            old.enemyIds.length == 1 &&
-            isRandomDrawEnemy(old.enemyIds.first) &&
-            old.affixes.isEmpty &&
-            !old.calm) {
-          drawable++;
-          if (floorOf.elite) elites++;
+  test(
+    'the Elite settled ahead, on the same chance, the fight drawing none',
+    () {
+      var drawable = 0, elites = 0;
+      for (var seed = 1; seed <= 400; seed++) {
+        for (var floor = 2; floor <= 30; floor++) {
+          final run = at(seed, floor);
+          final floorOf = towerFloorOf(run, data);
+          // Every floor's Elite is settled: the fight draws none.
+          expect(floorOf.eliteTold, isTrue, reason: 'seed $seed floor $floor');
+          expect(floorOf.modifiersFor('warrior').eliteTold, isTrue);
+          // The same floor on rules 32: the plan as it was, the draw left to
+          // the fight.
+          final old = towerFloorOf(at(seed, floor, rules: 32), data);
+          expect(old.eliteTold, isFalse);
+          // A floor the plan made Elite stays one; nothing else changes.
+          if (old.elite) expect(floorOf.elite, isTrue);
+          expect(floorOf.enemyIds, old.enemyIds);
+          expect(floorOf.affixes, old.affixes);
+          // The settled Elite pays its coins and loot as an Elite's (elite);
+          // its XP as an ordinary floor's, but where the plan made it one.
+          expect(floorOf.elitePaysXp, old.elite);
+          expect(run.rankFloor, isTrue);
+          // The floors where the fight would have drawn.
+          if (!old.elite &&
+              old.enemyIds.length == 1 &&
+              isRandomDrawEnemy(old.enemyIds.first) &&
+              old.affixes.isEmpty &&
+              !old.calm) {
+            drawable++;
+            if (floorOf.elite) elites++;
+          }
+          // Settled once for good: the same answer however often it is read.
+          expect(towerFloorOf(run, data).elite, floorOf.elite);
         }
-        // Settled once for good: the same answer however often it is read.
-        expect(towerFloorOf(run, data).elite, floorOf.elite);
       }
-    }
-    // The same chance as the fight's own draw, within noise.
-    expect(drawable, greaterThan(1000));
-    expect(elites / drawable, closeTo(eliteChance, 0.03),
-        reason: '$elites of $drawable');
-  });
+      // The same chance as the fight's own draw, within noise.
+      expect(drawable, greaterThan(1000));
+      expect(
+        elites / drawable,
+        closeTo(eliteChance, 0.03),
+        reason: '$elites of $drawable',
+      );
+    },
+  );
 
   test('the calm first fight and a descent are untouched', () {
     for (var seed = 1; seed <= 50; seed++) {
@@ -112,17 +117,33 @@ void main() {
         final skill = (v as Map).cast<String, dynamic>();
         if (!towerSkillOfferable(skill)) return;
         for (var t = 0; t < maxSkillTier; t++) {
-          SkillPower? at(int x) => skillPowerAt(skill, x,
-              baseDamage: base, wardRanks: true, rankFloor: true);
+          SkillPower? at(int x) => skillPowerAt(
+            skill,
+            x,
+            baseDamage: base,
+            wardRanks: true,
+            rankFloor: true,
+          );
           final a = at(t), b = at(t + 1);
           if (a == null || b == null) continue;
-          expect(b.value, greaterThan(a.value),
-              reason: '$id rank ${t + 1} to ${t + 2}, base $base');
+          expect(
+            b.value,
+            greaterThan(a.value),
+            reason: '$id rank ${t + 1} to ${t + 2}, base $base',
+          );
           // A step that already moved keeps its own.
-          final plainA =
-              skillPowerAt(skill, t, baseDamage: base, wardRanks: true);
-          final plainB =
-              skillPowerAt(skill, t + 1, baseDamage: base, wardRanks: true);
+          final plainA = skillPowerAt(
+            skill,
+            t,
+            baseDamage: base,
+            wardRanks: true,
+          );
+          final plainB = skillPowerAt(
+            skill,
+            t + 1,
+            baseDamage: base,
+            wardRanks: true,
+          );
           if (t == 0 &&
               plainA != null &&
               plainB != null &&
@@ -140,21 +161,32 @@ void main() {
       for (var t = 0; t < maxSkillTier; t++) {
         final a = applySkillTier(skill, t, rankFloor: true, baseDamage: 10);
         final b = applySkillTier(skill, t + 1, rankFloor: true, baseDamage: 10);
-        expect((b['manaGain'] as num) - (a['manaGain'] as num), 1,
-            reason: '$id rank ${t + 1}');
-        expect(b['damageMultiplier'], skill['damageMultiplier'] ?? 1.0,
-            reason: '$id: no strike from its rank');
+        expect(
+          (b['manaGain'] as num) - (a['manaGain'] as num),
+          1,
+          reason: '$id rank ${t + 1}',
+        );
+        expect(
+          b['damageMultiplier'],
+          skill['damageMultiplier'] ?? 1.0,
+          reason: '$id: no strike from its rank',
+        );
       }
-      final rows = towerRankDieNumbers(skill, 0,
-          baseDamage: 4, wardRanks: true, rankFloor: true);
+      final rows = towerRankDieNumbers(
+        skill,
+        0,
+        baseDamage: 4,
+        wardRanks: true,
+        rankFloor: true,
+      );
       final mana = (skill['manaGain'] as num).toInt();
       expect(rows.single.key, 'tower_rank_die_mana');
       expect(rows.single.from, '$mana');
       expect(rows.single.to, '${mana + 1}');
     }
     // An older climb: as before.
-    final channel =
-        (data.skills['mage_channel'] as Map).cast<String, dynamic>();
+    final channel = (data.skills['mage_channel'] as Map)
+        .cast<String, dynamic>();
     expect(applySkillTier(channel, 2)['manaGain'], channel['manaGain']);
   });
 }

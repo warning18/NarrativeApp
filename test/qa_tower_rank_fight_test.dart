@@ -34,38 +34,38 @@ void main() {
       final said = <int>[], dealt = <int>[];
       for (var rank = 0; rank <= maxSkillTier; rank++) {
         rootBundle.clear();
-        final fight = await enterDecFight(tester,
-            professionId: calling,
-            faces: [
-              {
-                'faceName': id,
-                'type': 'Skill',
-                'value': 2,
-                'linkedSkillID': id
-              },
-            ],
-            foes: [
-              sturdyFoe({
-                'damage': 1,
-                'weakTo': <String>[],
-                'resists': <String>[],
-              }),
-            ],
-            session: {
-              'baseDamage': 4,
-              'unlockedSkillIds': [id],
-              'skillTiers': {id: rank},
-            },
-            modifiers: const EncounterModifiers(
-                tower: true,
-                calmOpening: true,
-                towerFloor: 20,
-                towerWardRanks: true,
-                towerRankFloor: true,
-                forcedGoal: FightGoal.slay));
+        final fight = await enterDecFight(
+          tester,
+          professionId: calling,
+          faces: [
+            {'faceName': id, 'type': 'Skill', 'value': 2, 'linkedSkillID': id},
+          ],
+          foes: [
+            sturdyFoe({
+              'damage': 1,
+              'weakTo': <String>[],
+              'resists': <String>[],
+            }),
+          ],
+          session: {
+            'baseDamage': 4,
+            'unlockedSkillIds': [id],
+            'skillTiers': {id: rank},
+          },
+          modifiers: const EncounterModifiers(
+            tower: true,
+            calmOpening: true,
+            towerFloor: 20,
+            towerWardRanks: true,
+            towerRankFloor: true,
+            forcedGoal: FightGoal.slay,
+          ),
+        );
         final hits = <FightHitEvent>[];
-        final heard =
-            fight.container.read(fightEventsProvider).hits.listen(hits.add);
+        final heard = fight.container
+            .read(fightEventsProvider)
+            .hits
+            .listen(hits.add);
         // A critical is luck: the first plain strike.
         FightHitEvent? plain;
         for (var round = 0; round < 6 && plain == null; round++) {
@@ -74,16 +74,23 @@ void main() {
           await fight.confirm();
           plain = hits
               .where(
-                  (h) => h.kind == FightHitKind.strike && !h.crit && !h.dodged)
+                (h) => h.kind == FightHitKind.strike && !h.crit && !h.dodged,
+              )
               .firstOrNull;
         }
         // (Not awaited: the test's clock does not run its future.)
         unawaited(heard.cancel());
         expect(plain, isNotNull, reason: 'rank $rank: no plain strike');
         dealt.add(plain!.amount);
-        said.add(skillPowerAt(skill, rank,
-                baseDamage: 4, wardRanks: true, rankFloor: true)!
-            .value);
+        said.add(
+          skillPowerAt(
+            skill,
+            rank,
+            baseDamage: 4,
+            wardRanks: true,
+            rankFloor: true,
+          )!.value,
+        );
         await fight.end();
       }
       debugPrint('RANKS $id card $said fight $dealt');
@@ -97,14 +104,10 @@ void main() {
   test('a climb begun now takes the rule into its fights', () {
     final run = climb152(3).copyWith(floor: 4);
     final floor = towerFloorOf(run, data152);
-    final screen = towerFightScreen(
-        run,
-        floor,
-        {
-          for (final id in floor.enemyIds)
-            id: data152.enemies[id] as Map<String, dynamic>,
-        },
-        data: data152);
+    final screen = towerFightScreen(run, floor, {
+      for (final id in floor.enemyIds)
+        id: data152.enemies[id] as Map<String, dynamic>,
+    }, data: data152);
     expect(run.rankFloor, isTrue);
     expect(screen.modifiers.towerRankFloor, isTrue);
   });

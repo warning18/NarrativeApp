@@ -24,8 +24,8 @@ void main() {
 
   Map<String, dynamic>? place(String id) =>
       geography[id] is Map<String, dynamic>
-          ? geography[id] as Map<String, dynamic>
-          : null;
+      ? geography[id] as Map<String, dynamic>
+      : null;
 
   test('every scene that names a location names a place of the geography', () {
     final found = <String>[];
@@ -49,8 +49,10 @@ void main() {
       if (!seen.add(id)) continue;
       final kind = record['kind']?.toString() ?? '';
       if (!geoBuildingKinds.contains(kind)) {
-        found.add('building $id (scene ${node.key}): kind "$kind" is not one '
-            'of geoBuildingKinds');
+        found.add(
+          'building $id (scene ${node.key}): kind "$kind" is not one '
+          'of geoBuildingKinds',
+        );
       } else if (RoomKind.of(kind) == RoomKind.plain) {
         found.add('building $id: kind "$kind" has no RoomKind');
       }
@@ -74,14 +76,20 @@ void main() {
       final record = place(id);
       if (record == null || record['level'] != 'building') continue;
       final plan = plans.putIfAbsent(
+        id,
+        () => RoomPlan.ofBuilding(
           id,
-          () => RoomPlan.ofBuilding(
-              id, record['kind']?.toString() ?? '', record['name'].toString()));
+          record['kind']?.toString() ?? '',
+          record['name'].toString(),
+        ),
+      );
       void check(String where, Object? spot) {
         final name = spot?.toString() ?? '';
         if (name.isNotEmpty && !plan.has(name)) {
-          found.add('scene ${entry.key} $where: spot "$name" is not a spot '
-              'of $id (${plan.anchors.keys.join(', ')})');
+          found.add(
+            'scene ${entry.key} $where: spot "$name" is not a spot '
+            'of $id (${plan.anchors.keys.join(', ')})',
+          );
         }
       }
 
@@ -94,39 +102,42 @@ void main() {
     expect(found, isEmpty, reason: found.join('\n'));
   });
 
-  test('the town service pins stand inside their plan, in a district of it',
-      () {
-    final plans = _json('assets/gamedata/city_plans.json');
-    final found = <String>[];
-    var pins = 0;
-    for (final plan in plans.entries) {
-      final record = plan.value as Map<String, dynamic>;
-      final districts = ((record['districts'] as Map?) ?? const {}).keys;
-      final ids = <String>{};
-      for (final pin in (record['services'] as List?) ?? const []) {
-        pins++;
-        final p = pin as Map<String, dynamic>;
-        final id = p['id']?.toString() ?? '';
-        final where = '${plan.key}: pin "$id"';
-        if (id.isEmpty || !ids.add(id)) found.add('$where: no id, or twice');
-        if ((p['kind']?.toString() ?? '').isEmpty) found.add('$where: no kind');
-        final at = p['at'];
-        if (at is! List ||
-            at.length != 2 ||
-            at.any((v) => v is! num || v < 0 || v > 1000)) {
-          found.add('$where: at $at is not inside the 1000 x 1000 square');
-        }
-        final district = p['district']?.toString() ?? '';
-        if (district.isNotEmpty && !districts.contains(district)) {
-          found.add('$where: district "$district" is not one of the plan\'s');
+  test(
+    'the town service pins stand inside their plan, in a district of it',
+    () {
+      final plans = _json('assets/gamedata/city_plans.json');
+      final found = <String>[];
+      var pins = 0;
+      for (final plan in plans.entries) {
+        final record = plan.value as Map<String, dynamic>;
+        final districts = ((record['districts'] as Map?) ?? const {}).keys;
+        final ids = <String>{};
+        for (final pin in (record['services'] as List?) ?? const []) {
+          pins++;
+          final p = pin as Map<String, dynamic>;
+          final id = p['id']?.toString() ?? '';
+          final where = '${plan.key}: pin "$id"';
+          if (id.isEmpty || !ids.add(id)) found.add('$where: no id, or twice');
+          if ((p['kind']?.toString() ?? '').isEmpty)
+            found.add('$where: no kind');
+          final at = p['at'];
+          if (at is! List ||
+              at.length != 2 ||
+              at.any((v) => v is! num || v < 0 || v > 1000)) {
+            found.add('$where: at $at is not inside the 1000 x 1000 square');
+          }
+          final district = p['district']?.toString() ?? '';
+          if (district.isNotEmpty && !districts.contains(district)) {
+            found.add('$where: district "$district" is not one of the plan\'s');
+          }
         }
       }
-    }
-    // The pins came with wave 14; on a tree without them there is nothing
-    // to check yet.
-    if (pins == 0) {
-      markTestSkipped('no town service pins in city_plans.json yet');
-    }
-    expect(found, isEmpty, reason: found.join('\n'));
-  });
+      // The pins came with wave 14; on a tree without them there is nothing
+      // to check yet.
+      if (pins == 0) {
+        markTestSkipped('no town service pins in city_plans.json yet');
+      }
+      expect(found, isEmpty, reason: found.join('\n'));
+    },
+  );
 }

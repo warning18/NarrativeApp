@@ -30,12 +30,14 @@ void main() {
     }
     expect(used, auraStrips.toSet(), reason: 'every listed strip is drawn');
     expect(
-        const PaintedFx('aura_shield', 'None', onHero: true)
-            .plan
-            .layers
-            .any((l) => l.sized),
-        isTrue,
-        reason: 'the shield follows the block amount');
+      const PaintedFx(
+        'aura_shield',
+        'None',
+        onHero: true,
+      ).plan.layers.any((l) => l.sized),
+      isTrue,
+      reason: 'the shield follows the block amount',
+    );
   });
 
   test("the shield's size follows the block, from 0.7 to 1.5", () {
@@ -47,25 +49,32 @@ void main() {
     expect(const PaintedFx('aura_shield', 'None').sized(1.3).size, 1.3);
   });
 
-  test('the shouts take the fire ramp, the rallies the light, and the flag',
-      () {
-    final war = auraFxOf('warcry', skillFxMap['warcry']!);
-    final rally = auraFxOf('rallying_shout', skillFxMap['rallying_shout']!);
-    expect(war.effect, 'aura_shout');
-    expect(war.element, 'Fire');
-    expect(rally.element, 'Light');
-    // A strike or a foe's skill is not an aura.
-    expect(
-        auraFxOf('basic_strike', skillFxMap['basic_strike']!).isAura, isFalse);
-    // Off: the buffs keep their painted strips until Art's files land.
-    if (!paintedAurasOn) {
-      expect(paintedFxFor('basic_focus')!.effect, 'mana');
-      expect(paintedFxFor('basic_mend')!.effect, 'heal');
-    } else {
-      for (final strip in auraStrips) {
-        expect(File('assets/visuals/pixel_fx/$strip.png').existsSync(), isTrue,
-            reason: strip);
+  test(
+    'the shouts take the fire ramp, the rallies the light, and the flag',
+    () {
+      final war = auraFxOf('warcry', skillFxMap['warcry']!);
+      final rally = auraFxOf('rallying_shout', skillFxMap['rallying_shout']!);
+      expect(war.effect, 'aura_shout');
+      expect(war.element, 'Fire');
+      expect(rally.element, 'Light');
+      // A strike or a foe's skill is not an aura.
+      expect(
+        auraFxOf('basic_strike', skillFxMap['basic_strike']!).isAura,
+        isFalse,
+      );
+      // Off: the buffs keep their painted strips until Art's files land.
+      if (!paintedAurasOn) {
+        expect(paintedFxFor('basic_focus')!.effect, 'mana');
+        expect(paintedFxFor('basic_mend')!.effect, 'heal');
+      } else {
+        for (final strip in auraStrips) {
+          expect(
+            File('assets/visuals/pixel_fx/$strip.png').existsSync(),
+            isTrue,
+            reason: strip,
+          );
+        }
       }
-    }
-  });
+    },
+  );
 }

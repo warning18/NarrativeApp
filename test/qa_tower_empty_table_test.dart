@@ -24,10 +24,14 @@ void main() {
   freshBundlePerTest();
 
   for (final floor in [2, 3, 5, 6, 8, 9]) {
-    testWidgets('floor $floor won: no empty choice, Continue moves on',
-        (tester) async {
-      expect(towerLootFloorOf(towerRulesLive, floor), isFalse,
-          reason: 'floor $floor deals loot: pick the non-loot floors');
+    testWidgets('floor $floor won: no empty choice, Continue moves on', (
+      tester,
+    ) async {
+      expect(
+        towerLootFloorOf(towerRulesLive, floor),
+        isFalse,
+        reason: 'floor $floor deals loot: pick the non-loot floors',
+      );
       final base = guardClimb(3, events: 0);
       final run = guardWon(base, floor);
       // The state the player meets: a bare floor, no Level Up, no card.
@@ -39,16 +43,24 @@ void main() {
       await rig.openTower();
       await tester.tapAt(const Offset(5, 500));
       await rig.settle(10);
-      expect(find.text('Choose one reward'), findsNothing,
-          reason: 'an empty table says "Choose one reward"');
+      expect(
+        find.text('Choose one reward'),
+        findsNothing,
+        reason: 'an empty table says "Choose one reward"',
+      );
       expect(rig.has('tower_refuse'), isTrue, reason: 'no Continue button');
       expect(await rig.tapKey('tower_refuse'), isTrue);
       await rig.settle(40);
-      final raw = await tester.runAsync(() async =>
-          (await SharedPreferences.getInstance()).getString(towerRunPrefsKey));
+      final raw = await tester.runAsync(
+        () async =>
+            (await SharedPreferences.getInstance()).getString(towerRunPrefsKey),
+      );
       final after = TowerRun.fromJson(jsonDecode(raw!) as Map<String, dynamic>);
-      expect(after.floor, floor + 1,
-          reason: 'Continue did not reach the next floor');
+      expect(
+        after.floor,
+        floor + 1,
+        reason: 'Continue did not reach the next floor',
+      );
     });
   }
 }

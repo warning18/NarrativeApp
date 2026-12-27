@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../widgets/fit_words_text.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/stat_pick_text.dart' show statPickPreview;
@@ -63,8 +64,13 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
     final after = stat == null ? null : {...before, stat: before[stat]! + 1};
     final preview = stat == null
         ? null
-        : statPickPreview(towerSessionOf(widget.run, widget.data), stat, 1,
-            tower: true, items: widget.data.items);
+        : statPickPreview(
+            towerSessionOf(widget.run, widget.data),
+            stat,
+            1,
+            tower: true,
+            items: widget.data.items,
+          );
     return ListView(
       key: const Key('tower_stat_choice'),
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
@@ -75,81 +81,110 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
           height: 40,
           alignment: Alignment.center,
           color: inkRed,
-          child: Text(tr(ref, 'tower_stat_choose').toUpperCase(),
-              style: inkDisplay(15, inkPaper)),
+          child: Text(
+            tr(ref, 'tower_stat_choose').toUpperCase(),
+            style: inkDisplay(15, inkPaper),
+          ),
         ),
         const SizedBox(height: 4),
         SizedBox(
           height: 360,
           child: LevelUpStatsArea(
-              before: before,
-              after: after,
-              label: (k) => tr(ref, abilityAbbrevKey(k)),
-              dark: true),
+            before: before,
+            after: after,
+            label: (k) => tr(ref, abilityAbbrevKey(k)),
+            dark: true,
+          ),
         ),
         if (preview != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-                preview.rows.isEmpty
-                    ? tr(ref, 'stat_preview_no_tower_effect')
-                    : [
-                        for (final r in preview.rows)
-                          '${tr(ref, r.labelKey)} ${r.before}${r.unit} → ${r.after}${r.unit}',
-                      ].join('\n'),
-                key: const Key('tower_stat_preview'),
-                textAlign: TextAlign.center,
-                style: inkProse(12, inkGrey, height: 1.25)),
+              preview.rows.isEmpty
+                  ? tr(ref, 'stat_preview_no_tower_effect')
+                  : [
+                      for (final r in preview.rows)
+                        '${tr(ref, r.labelKey)} ${r.before}${r.unit} → ${r.after}${r.unit}',
+                    ].join('\n'),
+              key: const Key('tower_stat_preview'),
+              textAlign: TextAlign.center,
+              style: inkProse(12, inkGrey, height: 1.25),
+            ),
           ),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final s in widget.stats ?? towerStatPickStats)
-            GestureDetector(
-              key: Key('tower_stat_$s'),
-              onTap: () => setState(() => _stat = s),
-              child: Container(
-                width: 74,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final s in widget.stats ?? towerStatPickStats)
+              GestureDetector(
+                key: Key('tower_stat_$s'),
+                onTap: () => setState(() => _stat = s),
+                child: Container(
+                  width: 74,
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
                     color: s == stat ? inkPaper : Colors.transparent,
                     border: Border.all(
-                        color: s == stat ? inkPaper : inkGrey, width: 1.5),
-                    borderRadius: BorderRadius.circular(6)),
-                child: Text('${tr(ref, abilityAbbrevKey(s))} ${before[s]}',
-                    style: inkProse(13, s == stat ? inkBlack : inkPaper,
-                        height: 1.25, weight: FontWeight.w800)),
+                      color: s == stat ? inkPaper : inkGrey,
+                      width: 1.5,
+                    ),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    '${tr(ref, abilityAbbrevKey(s))} ${before[s]}',
+                    style: inkProse(
+                      13,
+                      s == stat ? inkBlack : inkPaper,
+                      height: 1.25,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                ),
               ),
-            ),
-        ]),
+          ],
+        ),
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: FilledButton(
-              key: const Key('tower_stat_confirm'),
-              style: FilledButton.styleFrom(
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton(
+                key: const Key('tower_stat_confirm'),
+                style: FilledButton.styleFrom(
                   backgroundColor: inkRed,
                   foregroundColor: inkPaper,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: const Size.fromHeight(46)),
-              onPressed: stat == null ? null : () => widget.onConfirm(stat),
-              child: FitWordsText(
+                  minimumSize: const Size.fromHeight(46),
+                ),
+                onPressed: stat == null ? null : () => widget.onConfirm(stat),
+                child: FitWordsText(
                   stat == null
                       ? tr(ref, 'tower_confirm')
-                      : tr(ref, 'tower_stat_confirm').replaceAll(
-                          '{stat}', tr(ref, abilityAbbrevKey(stat))),
+                      : tr(
+                          ref,
+                          'tower_stat_confirm',
+                        ).replaceAll('{stat}', tr(ref, abilityAbbrevKey(stat))),
                   maxLines: 2,
-                  textAlign: TextAlign.center),
+                  textAlign: TextAlign.center,
+                ),
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          TextButton(
-            key: const Key('tower_change'),
-            onPressed: widget.onChange,
-            child: Text(tr(ref, 'tower_change'),
-                style: inkProse(14, inkGold,
-                    height: 1.25, weight: FontWeight.w700)),
-          ),
-        ]),
+            const SizedBox(width: 10),
+            TextButton(
+              key: const Key('tower_change'),
+              onPressed: widget.onChange,
+              child: Text(
+                tr(ref, 'tower_change'),
+                style: inkProse(
+                  14,
+                  inkGold,
+                  height: 1.25,
+                  weight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -158,8 +193,11 @@ class _StatChoiceState extends ConsumerState<TowerStatChoice> {
 /// A gamble's outcome as a card: the tarot frame, Art's picture, its name and
 /// its line. The good ones are paper with a gold band, the bad ones ink with a
 /// red one.
-Widget _towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome,
-    {Key? key}) {
+Widget _towerOutcomeCard(
+  WidgetRef ref,
+  TowerGambleOutcome outcome, {
+  Key? key,
+}) {
   final good = towerGambleIsGood(outcome);
   return TowerStyledCard(
     key: key,
@@ -172,11 +210,13 @@ Widget _towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome,
     vignette: 'assets/visuals/tower_cards/gamble_${outcome.name}.png',
     // Art's 24-pixel boon star and warning in the 22-pixel badge, whole pixels.
     badge: OverflowBox(
-        maxWidth: IconSize.s24,
-        maxHeight: IconSize.s24,
-        child: PixelGlyph(
-            good ? PixelGlyphs.towerBoon : PixelGlyphs.towerWarning,
-            size: IconSize.s24)),
+      maxWidth: IconSize.s24,
+      maxHeight: IconSize.s24,
+      child: PixelGlyph(
+        good ? PixelGlyphs.towerBoon : PixelGlyphs.towerWarning,
+        size: IconSize.s24,
+      ),
+    ),
   );
 }
 
@@ -184,14 +224,21 @@ Widget _towerOutcomeCard(WidgetRef ref, TowerGambleOutcome outcome,
 /// of Motion.slow; reduce motion: it is simply face up) and lands on the
 /// outcome card. A tap closes it.
 Future<void> towerShowGambleReveal(
-    BuildContext context, WidgetRef ref, TowerGambleOutcome outcome) {
+  BuildContext context,
+  WidgetRef ref,
+  TowerGambleOutcome outcome,
+) {
   final reduced = MediaQuery.of(context).disableAnimations;
   const width = 216.0;
   const height = width * towerStyledCardHeight / towerStyledCardWidth;
-  Widget sized(Widget card) =>
-      SizedBox(width: width, height: height, child: FittedBox(child: card));
+  Widget sized(Widget card) => SizedBox(
+    width: width,
+    height: height,
+    child: FittedBox(child: card),
+  );
   final face = sized(
-      _towerOutcomeCard(ref, outcome, key: const Key('tower_gamble_reveal')));
+    _towerOutcomeCard(ref, outcome, key: const Key('tower_gamble_reveal')),
+  );
   return showDialog<void>(
     context: context,
     barrierColor: inkBlack.withValues(alpha: 0.78),

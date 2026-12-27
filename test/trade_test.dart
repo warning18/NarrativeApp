@@ -46,13 +46,19 @@ void main() {
         'shopPurchaseCounts': {'weaponsmith_forge::sword_t1': 2},
       });
       expect(
-          await notifier.sellItem('sword_t1',
-              price: 16, shopId: 'weaponsmith_forge'),
-          isTrue);
+        await notifier.sellItem(
+          'sword_t1',
+          price: 16,
+          shopId: 'weaponsmith_forge',
+        ),
+        isTrue,
+      );
       expect(notifier.state.gold, 26);
       expect(notifier.state.inventoryItemIds, ['sword_t1']);
       expect(
-          notifier.state.shopPurchaseCounts['weaponsmith_forge::sword_t1'], 1);
+        notifier.state.shopPurchaseCounts['weaponsmith_forge::sword_t1'],
+        1,
+      );
     });
 
     test('a worn copy cannot be sold', () async {
@@ -78,11 +84,12 @@ void main() {
       expect(craftMaterialsFor(recipe), {'material_iron_ore': 3});
       expect(craftMaterialsFor({'cost': 5}), isEmpty);
       expect(
-          recipesAt('hammersmith_forge', {
-            'x': recipe,
-            'y': {'cost': 5}
-          }),
-          ['x']);
+        recipesAt('hammersmith_forge', {
+          'x': recipe,
+          'y': {'cost': 5},
+        }),
+        ['x'],
+      );
     });
 
     test('forging takes the ore and the gold and gives the piece', () async {
@@ -96,8 +103,12 @@ void main() {
         ],
       });
       // The piece takes its tier's id (forge_roll_test covers the tiers).
-      final roll = await notifier.craftItem('greaves_iron', recipe,
-          random: Random(0), modifiers: const []);
+      final roll = await notifier.craftItem(
+        'greaves_iron',
+        recipe,
+        random: Random(0),
+        modifiers: const [],
+      );
       expect(roll, isNotNull);
       expect(notifier.state.gold, 40);
       expect(notifier.state.inventoryItemIds, [
@@ -132,8 +143,11 @@ void main() {
     });
 
     test('keeps the wounds and spends the gold', () async {
-      final notifier = await _notifierWith(
-          {'gold': 100, 'maxHealth': 80, 'currentHealth': 80});
+      final notifier = await _notifierWith({
+        'gold': 100,
+        'maxHealth': 80,
+        'currentHealth': 80,
+      });
       await notifier.applyRetreat(hpAfter: 23, goldLost: 15);
       expect(notifier.state.gold, 85);
       expect(notifier.state.currentHealth, 23);

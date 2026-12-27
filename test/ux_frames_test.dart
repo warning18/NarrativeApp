@@ -20,47 +20,54 @@ void main() {
     expect([1, 10].map(of), everyElement(FrameMaterial.wood));
     expect([11, 20].map(of), everyElement(FrameMaterial.iron));
     expect([21, 30].map(of), everyElement(FrameMaterial.silver));
-    expect([1, 15, 30].map((f) => of(f, won: true)),
-        everyElement(FrameMaterial.gilt));
+    expect(
+      [1, 15, 30].map((f) => of(f, won: true)),
+      everyElement(FrameMaterial.gilt),
+    );
   });
 
   test('every material has every piece, the decoration sets their sprites', () {
     for (final m in FrameMaterial.values) {
       for (final p in FramePiece.values) {
-        expect(File('assets/ui/frames/${m.name}/${p.file}.png').existsSync(),
-            isTrue,
-            reason: '${m.name}/${p.file}');
+        expect(
+          File('assets/ui/frames/${m.name}/${p.file}.png').existsSync(),
+          isTrue,
+          reason: '${m.name}/${p.file}',
+        );
       }
     }
     for (final e in EnvDecor.values.where((e) => e != EnvDecor.none)) {
       for (final part in ['top', 'bottom', 'corner']) {
         for (var i = 0; i < 3; i++) {
           expect(
-              File('assets/ui/frames/env/${e.file}_${part}_$i.png')
-                  .existsSync(),
-              isTrue,
-              reason: '${e.file}_${part}_$i');
+            File('assets/ui/frames/env/${e.file}_${part}_$i.png').existsSync(),
+            isTrue,
+            reason: '${e.file}_${part}_$i',
+          );
         }
       }
     }
   });
 
-  testWidgets('the Tower carries the frame style once the pieces are loaded',
-      (tester) async {
+  testWidgets('the Tower carries the frame style once the pieces are loaded', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     FrameImages.reset();
     FrameStyle? seen;
     Widget app() => ProviderScope(
-          child: MaterialApp(
-            home: TowerNight(
-              floor: 14,
-              child: Builder(builder: (context) {
-                seen = Theme.of(context).extension<FrameStyle>();
-                return const InkPanel(child: Text('floor 14'));
-              }),
-            ),
+      child: MaterialApp(
+        home: TowerNight(
+          floor: 14,
+          child: Builder(
+            builder: (context) {
+              seen = Theme.of(context).extension<FrameStyle>();
+              return const InkPanel(child: Text('floor 14'));
+            },
           ),
-        );
+        ),
+      ),
+    );
     await tester.pumpWidget(app());
     expect(seen, isNull, reason: 'not loaded: the plain bevel');
     await tester.runAsync(() async {

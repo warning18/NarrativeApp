@@ -24,18 +24,18 @@ const _keys = [
 void main() {
   const style = TextStyle(fontSize: 11);
   Widget host(String text, {double scale = 1.3}) => MaterialApp(
-        home: MediaQuery(
-          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-          child: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 140,
-                child: WholeWordText(text: text, maxLines: 3, style: style),
-              ),
-            ),
+    home: MediaQuery(
+      data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+      child: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 140,
+            child: WholeWordText(text: text, maxLines: 3, style: style),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   for (final key in _keys) {
     final label = trFor(AppLanguage.fr, key);
@@ -49,17 +49,24 @@ void main() {
           textScaler: paragraph.textScaler,
           textDirection: TextDirection.ltr,
         )..layout();
-        expect(p.width, lessThanOrEqualTo(paragraph.size.width),
-            reason: '"$word" is wider than its box');
+        expect(
+          p.width,
+          lessThanOrEqualTo(paragraph.size.width),
+          reason: '"$word" is wider than its box',
+        );
       }
     });
   }
 
-  testWidgets('a text that fits follows the setting up to the cap',
-      (tester) async {
+  testWidgets('a text that fits follows the setting up to the cap', (
+    tester,
+  ) async {
     await tester.pumpWidget(host('Aube', scale: 1.3));
     final paragraph = tester.renderObject<RenderParagraph>(find.text('Aube'));
-    expect(paragraph.textScaler.scale(10), closeTo(11.5, 0.01),
-        reason: '1.3 is capped at 1.15');
+    expect(
+      paragraph.textScaler.scale(10),
+      closeTo(11.5, 0.01),
+      reason: '1.3 is capped at 1.15',
+    );
   });
 }

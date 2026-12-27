@@ -17,18 +17,18 @@ import 'package:narrative_data_app/widgets/chapter_goals_card.dart';
 import 'qa_smoke_harness.dart';
 
 PlayerSession _session(Map<String, dynamic> more) => PlayerSession.fromJson({
-      'raceId': 'human',
-      'professionId': 'warrior',
-      'ownedDiceIds': ['starter_die'],
-      'equippedDiceId': 'starter_die',
-      ...more,
-    });
+  'raceId': 'human',
+  'professionId': 'warrior',
+  'ownedDiceIds': ['starter_die'],
+  'equippedDiceId': 'starter_die',
+  ...more,
+});
 
 /// Every chapter's goals, all met (or none).
 Map<String, List<String>> _met(int goalsMet) => {
-      for (final MapEntry(:key, :value) in chapterGoalTable.entries)
-        '$key': [for (final g in value.take(goalsMet)) g.id],
-    };
+  for (final MapEntry(:key, :value) in chapterGoalTable.entries)
+    '$key': [for (final g in value.take(goalsMet)) g.id],
+};
 
 /// A button that opens the chest of [chapter] the way the story does.
 class _OpenChest extends ConsumerWidget {
@@ -37,10 +37,10 @@ class _OpenChest extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => FilledButton(
-        key: const Key('qa_open_chest'),
-        onPressed: () => showChapterChest(context, ref, chapter),
-        child: const Text('open'),
-      );
+    key: const Key('qa_open_chest'),
+    onPressed: () => showChapterChest(context, ref, chapter),
+    child: const Text('open'),
+  );
 }
 
 void main() {
@@ -49,24 +49,29 @@ void main() {
     await loadSmokeFonts();
   });
 
-  testWidgets('the late game reads on a phone, EN and FR, at 1.3x text',
-      (tester) async {
+  testWidgets('the late game reads on a phone, EN and FR, at 1.3x text', (
+    tester,
+  ) async {
     // The big-text setting is the hard case: no overflow here is none at 1x.
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await runSmoke(tester, [
       SmokeCase(
         'goals_none',
-        Column(children: [
-          for (final c in chapterGoalTable.keys) ChapterGoalsCard(chapter: c),
-        ]),
+        Column(
+          children: [
+            for (final c in chapterGoalTable.keys) ChapterGoalsCard(chapter: c),
+          ],
+        ),
         session: _session({'chapterGoalsMet': _met(0)}),
       ),
       SmokeCase(
         'goals_all',
-        Column(children: [
-          for (final c in chapterGoalTable.keys) ChapterGoalsCard(chapter: c),
-        ]),
+        Column(
+          children: [
+            for (final c in chapterGoalTable.keys) ChapterGoalsCard(chapter: c),
+          ],
+        ),
         session: _session({'chapterGoalsMet': _met(3)}),
       ),
       SmokeCase(

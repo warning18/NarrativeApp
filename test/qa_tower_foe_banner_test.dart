@@ -76,42 +76,63 @@ void main() {
     final run = climb152(7, calling: 'mage', events: 0).copyWith(floor: 2);
     final rig = await open(tester, run);
     expect(rig.has('tower_bonfire'), isTrue, reason: 'the scene is not up');
-    expect(rig.has('tower_foe_banner'), isTrue,
-        reason: 'the bonfire shows no foe banner');
+    expect(
+      rig.has('tower_foe_banner'),
+      isTrue,
+      reason: 'the bonfire shows no foe banner',
+    );
   });
 
-  testWidgets('the pouches, face down and opened: no foe banner',
-      (tester) async {
+  testWidgets('the pouches, face down and opened: no foe banner', (
+    tester,
+  ) async {
     final run = guardWon(guardClimb(3, events: 0), 4);
     expect(run.atPouchStep, isTrue, reason: 'the case needs the pouch step');
     final rig = await open(tester, run);
     expect(rig.has('tower_pouch_step'), isTrue, reason: 'the step is not up');
     expect(rig.has('tower_bonfire'), isFalse);
-    expect(rig.has('tower_foe_banner'), isFalse,
-        reason: 'a foe banner over the face-down pouches');
+    expect(
+      rig.has('tower_foe_banner'),
+      isFalse,
+      reason: 'a foe banner over the face-down pouches',
+    );
     expect(await rig.tapKey('tower_pouch_0'), isTrue);
     await rig.settle(10);
     expect(rig.has('tower_card_0'), isTrue, reason: 'the cards are not up');
-    expect(rig.has('tower_foe_banner'), isFalse,
-        reason: 'a foe banner over the pouch\'s cards');
+    expect(
+      rig.has('tower_foe_banner'),
+      isFalse,
+      reason: 'a foe banner over the pouch\'s cards',
+    );
   });
 
   testWidgets('the Level Up\'s pantheon: no foe banner', (tester) async {
     final run = _pantheon();
     expect(run, isNotNull, reason: 'no pantheon step in the seeds searched');
     final rig = await open(tester, run!);
-    expect(rig.has('tower_pantheon'), isTrue,
-        reason: 'the pantheon is not up (floor ${run.floor})');
-    expect(rig.has('tower_foe_banner'), isFalse,
-        reason: 'a foe banner over the pantheon');
+    expect(
+      rig.has('tower_pantheon'),
+      isTrue,
+      reason: 'the pantheon is not up (floor ${run.floor})',
+    );
+    expect(
+      rig.has('tower_foe_banner'),
+      isFalse,
+      reason: 'a foe banner over the pantheon',
+    );
   });
 
   testWidgets('the door fork: no foe banner', (tester) async {
-    final rig =
-        await open(tester, guardFork(0, const ['shrine', 'cache', 'parley']));
+    final rig = await open(
+      tester,
+      guardFork(0, const ['shrine', 'cache', 'parley']),
+    );
     expect(rig.has('tower_door_step'), isTrue, reason: 'no door step');
     expect(rig.has('tower_bonfire'), isFalse);
-    expect(rig.has('tower_foe_banner'), isFalse,
-        reason: 'a foe banner over the doors');
+    expect(
+      rig.has('tower_foe_banner'),
+      isFalse,
+      reason: 'a foe banner over the doors',
+    );
   });
 }

@@ -7,7 +7,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'support/settings_fold.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:narrative_data_app/combat/combat_engine.dart';
@@ -37,8 +39,11 @@ void main() {
       for (var i = 0; i < faces.length; i++) {
         final f = faces[i] as Map;
         expect(foeDieFaces[id]![i].$1, f['type'], reason: '$id $i');
-        expect(foeDieFaces[id]![i].$2, ((f['weight'] as num?) ?? 1).toDouble(),
-            reason: '$id $i');
+        expect(
+          foeDieFaces[id]![i].$2,
+          ((f['weight'] as num?) ?? 1).toDouble(),
+          reason: '$id $i',
+        );
       }
     }
   });
@@ -78,7 +83,7 @@ void main() {
           for (final m in (enemy['skillMoves'] as List? ?? const []))
             if (const {
                   'Always',
-                  'Chance'
+                  'Chance',
                 }.contains((m as Map)['condition']?.toString() ?? 'Always') &&
                 skills[m['skillID']] is Map<String, dynamic>)
               enemyIntentOf(skills[m['skillID']] as Map<String, dynamic>),
@@ -91,10 +96,14 @@ void main() {
             // At 10 of 20 health (50%): hurt enough to heal.
             expect(intent, EnemyIntent.heal, reason: '$key heal');
           case 'Skill' || 'Mana'
-              when kinds
-                  .any((k) => k != EnemyIntent.guard && k != EnemyIntent.heal):
-            expect(intent, isNot(anyOf(EnemyIntent.guard, EnemyIntent.heal)),
-                reason: '$key skill');
+              when kinds.any(
+                (k) => k != EnemyIntent.guard && k != EnemyIntent.heal,
+              ):
+            expect(
+              intent,
+              isNot(anyOf(EnemyIntent.guard, EnemyIntent.heal)),
+              reason: '$key skill',
+            );
           default:
             break;
         }
@@ -121,9 +130,13 @@ void main() {
             random: random,
           );
           expect(foeDieFaces[roll.dieId]![roll.face].$1, roll.faceType);
-          expect(kind(roll.faceType), foeFaceTypeOfMove(roll.move),
-              reason: '$key at $health: ${roll.faceType} face, '
-                  '${roll.move.skillId.isEmpty ? 'the blow' : roll.move.skillId}');
+          expect(
+            kind(roll.faceType),
+            foeFaceTypeOfMove(roll.move),
+            reason:
+                '$key at $health: ${roll.faceType} face, '
+                '${roll.move.skillId.isEmpty ? 'the blow' : roll.move.skillId}',
+          );
           shown.add(kind(roll.faceType));
         }
       }
@@ -149,26 +162,35 @@ void main() {
     expect(foeShownFace(faces, 3, 'Attack'), 0);
     expect(foeShownFace(faces, 0, 'Defend'), 5);
     // The move's type: the blow, a guard, a heal, a special.
-    expect(foeFaceTypeOfMove(const EnemyMoveResult(damage: 4, message: '')),
-        'Attack');
     expect(
-        foeFaceTypeOfMove(const EnemyMoveResult(
-            damage: 10,
-            message: '',
-            skillId: 'heavy_windup',
-            intent: EnemyIntent.charge)),
-        'Skill');
+      foeFaceTypeOfMove(const EnemyMoveResult(damage: 4, message: '')),
+      'Attack',
+    );
     expect(
-        foeFaceTypeOfMove(const EnemyMoveResult(
-            damage: 0,
-            message: '',
-            skillId: 'brace',
-            intent: EnemyIntent.guard)),
-        'Defend');
+      foeFaceTypeOfMove(
+        const EnemyMoveResult(
+          damage: 10,
+          message: '',
+          skillId: 'heavy_windup',
+          intent: EnemyIntent.charge,
+        ),
+      ),
+      'Skill',
+    );
+    expect(
+      foeFaceTypeOfMove(
+        const EnemyMoveResult(
+          damage: 0,
+          message: '',
+          skillId: 'brace',
+          intent: EnemyIntent.guard,
+        ),
+      ),
+      'Defend',
+    );
   });
 
-  test(
-      'the person bosses throw the tempest die (v2.10.399: the tally die '
+  test('the person bosses throw the tempest die (v2.10.399: the tally die '
       'had no Skill face)', () {
     for (final MapEntry(:key, :value) in enemies.entries) {
       final enemy = value as Map<String, dynamic>;
@@ -183,37 +205,47 @@ void main() {
 
   test('a roll is the same for the same seed', () {
     FoeDieRoll roll(int seed) => rollFoeDie(
-          enemyId: 'plague_hound',
-          enemy: enemies['plague_hound'] as Map<String, dynamic>,
-          skills: skills,
-          enemyCurrentHealth: 20,
-          enemyMaxHealth: 20,
-          random: Random(seed),
-        );
+      enemyId: 'plague_hound',
+      enemy: enemies['plague_hound'] as Map<String, dynamic>,
+      skills: skills,
+      enemyCurrentHealth: 20,
+      enemyMaxHealth: 20,
+      random: Random(seed),
+    );
     for (var s = 0; s < 20; s++) {
       expect(roll(s).face, roll(s).face);
       expect(roll(s).move.skillId, roll(s).move.skillId);
     }
   });
 
-  test('a climb takes it as it begins, saved only when on; the bot plays it',
-      () {
-    final data = towerDataFromAssets();
-    addTearDown(() => foeRealDiceOverride = null);
-    foeRealDiceOverride = false;
-    final off = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
-    expect(off.foeRealDice, isFalse);
-    expect(off.toJson().containsKey('foeRealDice'), isFalse);
-    foeRealDiceOverride = true;
-    final on = towerStart(
-        seed: 3, raceId: 'human', professionId: 'warrior', data: data);
-    expect(on.foeRealDice, isTrue);
-    expect(TowerRun.fromJson(on.toJson()).foeRealDice, isTrue);
-    final played = playTowerRun(seed: 7, data: data);
-    expect(played.foeRealDice, isTrue);
-    expect(played.floorReached, greaterThanOrEqualTo(1));
-  });
+  test(
+    'a climb takes it as it begins, saved only when on; the bot plays it',
+    () {
+      final data = towerDataFromAssets();
+      addTearDown(() => foeRealDiceOverride = null);
+      foeRealDiceOverride = false;
+      final off = towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
+      expect(off.foeRealDice, isFalse);
+      expect(off.toJson().containsKey('foeRealDice'), isFalse);
+      foeRealDiceOverride = true;
+      final on = towerStart(
+        seed: 3,
+        raceId: 'human',
+        professionId: 'warrior',
+        data: data,
+      );
+      expect(on.foeRealDice, isTrue);
+      expect(TowerRun.fromJson(on.toJson()).foeRealDice, isTrue);
+      final played = playTowerRun(seed: 7, data: data);
+      expect(played.foeRealDice, isTrue);
+      expect(played.floorReached, greaterThanOrEqualTo(1));
+    },
+  );
 
   test('the words', () {
     for (final key in [
@@ -229,14 +261,20 @@ void main() {
     usePhone(tester, const Size(412, 860));
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: SettingsScreen())));
+        child: const MaterialApp(home: SettingsScreen()),
+      ),
+    );
     await tester.pump();
     final row = find.byKey(const Key('tower_foe_real_dice_setting'));
     await openSettingsFoldFor(tester, row);
-    await tester.scrollUntilVisible(row, 200,
-        scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     // On by default since v2.10.393; the row turns it off, and back on.
     expect(container.read(towerFoeRealDiceProvider), isTrue);
     await tester.tap(row);
@@ -247,8 +285,7 @@ void main() {
     expect(container.read(towerFoeRealDiceProvider), isTrue);
   });
 
-  test(
-      'on for new climbs since v2.10.393 (the user: "enemy die like the '
+  test('on for new climbs since v2.10.393 (the user: "enemy die like the '
       'player\'s")', () {
     expect(foeRealDiceLive, isTrue);
     expect(foeRealDiceOn, isTrue);
@@ -257,30 +294,37 @@ void main() {
   test("a foe die's blows, scaled by the hero's calling, the trial's own", () {
     // Each calling's scale is the one the sweep matched to its climb
     // without the dice (within a point at Heat 0 and 3).
-    expect(foeDieDamageScaleByCalling.keys.toSet(),
-        {'mage', 'warrior', 'rogue', 'cleric', 'ranger'});
+    expect(foeDieDamageScaleByCalling.keys.toSet(), {
+      'mage',
+      'warrior',
+      'rogue',
+      'cleric',
+      'ranger',
+    });
     for (final scale in foeDieDamageScaleByCalling.values) {
       expect(scale, inInclusiveRange(1.0, 1.05));
     }
     expect(foeDieDamageScaleOf('nobody'), 1.0);
     // The same face, a mage's foe hits harder by its scale.
     FoeDieRoll roll(String calling) => rollFoeDie(
-          enemyId: 'slum_thug',
-          enemy: {
-            ...(towerDataFromAssets().enemies['slum_thug'] as Map)
-                .cast<String, dynamic>(),
-            'damage': 100,
-            'skillMoves': const <dynamic>[],
-          },
-          skills: const {},
-          enemyCurrentHealth: 10,
-          enemyMaxHealth: 10,
-          random: Random(1),
-          heroCalling: calling,
-        );
+      enemyId: 'slum_thug',
+      enemy: {
+        ...(towerDataFromAssets().enemies['slum_thug'] as Map)
+            .cast<String, dynamic>(),
+        'damage': 100,
+        'skillMoves': const <dynamic>[],
+      },
+      skills: const {},
+      enemyCurrentHealth: 10,
+      enemyMaxHealth: 10,
+      random: Random(1),
+      heroCalling: calling,
+    );
     expect(roll('nobody').move.damage, 100);
-    expect(roll('mage').move.damage,
-        (100 * foeDieDamageScaleByCalling['mage']!).round());
+    expect(
+      roll('mage').move.damage,
+      (100 * foeDieDamageScaleByCalling['mage']!).round(),
+    );
   });
 
   test('only a Tower fight throws them: a story fight never', () {

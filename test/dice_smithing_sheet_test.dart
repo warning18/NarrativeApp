@@ -12,6 +12,7 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/widgets/dice_smithing_sheet.dart';
 import 'package:narrative_data_app/combat/face_smithing.dart' show honeStep;
+
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
@@ -24,7 +25,8 @@ Future<void> _settle(WidgetTester tester) async {
   _warmed[tester] = true;
   for (var i = 0; i < (first ? 8 : 3); i++) {
     await tester.runAsync(
-        () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)));
+      () => Future<void>.delayed(Duration(milliseconds: first ? 200 : 30)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
@@ -34,8 +36,9 @@ Finder _inSheet(String text) =>
     find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
 
 void main() {
-  testWidgets('Temper, Recast, and Sable\'s Shadow Die apart from yours',
-      (tester) async {
+  testWidgets('Temper, Recast, and Sable\'s Shadow Die apart from yours', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     // Tall enough for every piece of work a face offers at once.
@@ -43,38 +46,49 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: MyApp()));
     await _settle(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.fr));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(
+      () => container
+          .read(appLanguageProvider.notifier)
+          .setLanguage(AppLanguage.fr),
+    );
     // The player carries a Shadow Die, Sable's own signature die.
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson({
-          'raceId': 'human',
-          'professionId': 'rogue',
-          'ownedDiceIds': ['shadow_die', 'liora_die'],
-          'equippedDiceId': 'shadow_die',
-          'gold': 1000,
-          'inventoryItemIds': ['material_iron_ore', 'material_iron_ore'],
-          'recruitedAllies': [
-            {'companionId': 'sable', 'currentHealth': 1 << 30},
-          ],
-        })));
-    final navigator =
-        tester.state<NavigatorState>(find.byType(Navigator).first);
-    navigator.push(MaterialPageRoute<void>(
+    await tester.runAsync(
+      () => container
+          .read(playerSessionProvider.notifier)
+          .loadSession(
+            PlayerSession.fromJson({
+              'raceId': 'human',
+              'professionId': 'rogue',
+              'ownedDiceIds': ['shadow_die', 'liora_die'],
+              'equippedDiceId': 'shadow_die',
+              'gold': 1000,
+              'inventoryItemIds': ['material_iron_ore', 'material_iron_ore'],
+              'recruitedAllies': [
+                {'companionId': 'sable', 'currentHealth': 1 << 30},
+              ],
+            }),
+          ),
+    );
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    navigator.push(
+      MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-              body: Builder(
-                builder: (context) => Center(
-                  child: TextButton(
-                    onPressed: () => showDiceSmithingSheet(context),
-                    child: const Text('forge'),
-                  ),
-                ),
+          body: Builder(
+            builder: (context) => Center(
+              child: TextButton(
+                onPressed: () => showDiceSmithingSheet(context),
+                child: const Text('forge'),
               ),
-            )));
+            ),
+          ),
+        ),
+      ),
+    );
     await _settle(tester);
     await tester.tap(find.text('forge'));
     await _settle(tester);
@@ -92,8 +106,10 @@ void main() {
     // Guard 1 (its best guard). The Shadow Die is a d4 with no Heal face
     // since the dice sizes: the player's Liora Die (Attack 2, Guard 1,
     // Heal 2) shows it.
-    await tester.runAsync(() =>
-        container.read(playerSessionProvider.notifier).equipDice('liora_die'));
+    await tester.runAsync(
+      () =>
+          container.read(playerSessionProvider.notifier).equipDice('liora_die'),
+    );
     await _settle(tester);
     await tester.tap(_inSheet('Soin'));
     await _settle(tester);
@@ -111,8 +127,9 @@ void main() {
     expect(session.gold, 920);
     expect(session.upgradesOfDie('shadow_die'), isNull);
     expect(
-        session.upgradesOfDie('shadow_die', companionId: 'sable')!['0']!.hones,
-        1);
+      session.upgradesOfDie('shadow_die', companionId: 'sable')!['0']!.hones,
+      1,
+    );
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 5));
   });

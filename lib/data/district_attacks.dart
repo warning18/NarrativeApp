@@ -80,12 +80,12 @@ class DistrictSiege {
   final bool met;
 
   Map<String, String> toEntry() => {
-        'attacker': attacker,
-        'holder': holder,
-        'city': cityId,
-        'until': '$until',
-        if (met) 'met': '1',
-      };
+    'attacker': attacker,
+    'holder': holder,
+    'city': cityId,
+    'until': '$until',
+    if (met) 'met': '1',
+  };
 
   static DistrictSiege? fromEntry(String districtId, Map<String, String> e) {
     final attacker = e['attacker'] ?? '';
@@ -103,9 +103,9 @@ class DistrictSiege {
 
 /// The sieges under way in [state].
 List<DistrictSiege> siegesOf(PoliticsState state) => [
-      for (final e in state.sieges.entries)
-        if (DistrictSiege.fromEntry(e.key, e.value) case final siege?) siege,
-    ];
+  for (final e in state.sieges.entries)
+    if (DistrictSiege.fromEntry(e.key, e.value) case final siege?) siege,
+];
 
 /// The town [districtId] stands in, or ''.
 String _cityOf(Geography geography, String districtId) =>
@@ -127,8 +127,11 @@ String _cityOf(Geography geography, String districtId) =>
   final held = holdings(geography, state);
   final besieged = {for (final s in siegesOf(state)) s.cityId};
   // town -> (district, attacker, holder, odds), in the geography's order.
-  final candidates = <String,
-      List<({String district, String attacker, String holder, double odds})>>{};
+  final candidates =
+      <
+        String,
+        List<({String district, String attacker, String holder, double odds})>
+      >{};
   for (final MapEntry(key: placeId, value: holder) in held.entries) {
     final place = geography.place(placeId);
     if (place == null || place.level != GeoLevel.district) continue;
@@ -172,11 +175,11 @@ String _cityOf(Geography geography, String districtId) =>
       );
       final place = geography.place(c.district)!;
       String told(AppLanguage language) => siegeBegunNews(
-            language,
-            district: place.nameFor(language == AppLanguage.fr),
-            attacker: data.faction(c.attacker),
-            holder: data.faction(c.holder),
-          );
+        language,
+        district: place.nameFor(language == AppLanguage.fr),
+        attacker: data.faction(c.attacker),
+        holder: data.faction(c.holder),
+      );
       next = next.copyWith(
         sieges: {...next.sieges, c.district: siege.toEntry()},
         news: [
@@ -200,8 +203,8 @@ String _cityOf(Geography geography, String districtId) =>
 /// [state] with [districtId]'s siege lifted (settled one way or another).
 PoliticsState _clearSiege(PoliticsState state, String districtId) =>
     state.sieges.containsKey(districtId)
-        ? state.copyWith(sieges: {...state.sieges}..remove(districtId))
-        : state;
+    ? state.copyWith(sieges: {...state.sieges}..remove(districtId))
+    : state;
 
 /// [state] after a siege scene's choice ([StoryPolitics.settleSiege]): the
 /// district's siege lifted, or, for `<district>:aside`, marked met (it runs
@@ -235,7 +238,7 @@ double attackerWinChance(
       powerOf(state, siege.attacker, data) - powerOf(state, siege.holder, data);
   final influence =
       influenceIn(state, geography, siege.districtId, siege.attacker) -
-          influenceIn(state, geography, siege.districtId, siege.holder);
+      influenceIn(state, geography, siege.districtId, siege.holder);
   return (0.5 + power / 100 + influence / 200).clamp(
     attackOddsFloor,
     attackOddsCeiling,
@@ -269,7 +272,8 @@ PoliticsState settleSiegeAway(
       siege.districtId == data.faction(siege.holder)?.seat) {
     return next;
   }
-  final won = random.nextDouble() <
+  final won =
+      random.nextDouble() <
       attackerWinChance(next, siege, data: data, geography: geography);
   if (won) {
     next = givePlace(
@@ -287,11 +291,11 @@ PoliticsState settleSiegeAway(
     final last = next.news.lastOrNull;
     if (last != null && last.eventId == 'territory:${siege.districtId}') {
       String told(AppLanguage language) => siegeTakenNews(
-            language,
-            district: place.nameFor(language == AppLanguage.fr),
-            attacker: data.faction(siege.attacker),
-            holder: data.faction(siege.holder),
-          );
+        language,
+        district: place.nameFor(language == AppLanguage.fr),
+        attacker: data.faction(siege.attacker),
+        holder: data.faction(siege.holder),
+      );
       next = next.copyWith(
         news: [
           ...next.news.take(next.news.length - 1),
@@ -312,11 +316,11 @@ PoliticsState settleSiegeAway(
     return next;
   }
   String told(AppLanguage language) => siegeHeldNews(
-        language,
-        district: place.nameFor(language == AppLanguage.fr),
-        holder: data.faction(siege.holder),
-        attacker: data.faction(siege.attacker),
-      );
+    language,
+    district: place.nameFor(language == AppLanguage.fr),
+    holder: data.faction(siege.holder),
+    attacker: data.faction(siege.attacker),
+  );
   return next.copyWith(
     news: [
       ...next.news,
@@ -333,9 +337,9 @@ PoliticsState settleSiegeAway(
 
 /// The sieges of [state] run out by [day] (their last day gone).
 List<DistrictSiege> expiredSieges(PoliticsState state, int day) => [
-      for (final siege in siegesOf(state))
-        if (day > siege.until) siege,
-    ];
+  for (final siege in siegesOf(state))
+    if (day > siege.until) siege,
+];
 
 String _name(ClanData data, String id, bool fr) =>
     data.faction(id)?.nameFor(fr ? AppLanguage.fr : AppLanguage.en) ?? id;
@@ -467,7 +471,7 @@ String siegeBegunNews(
   final h = _clan(holder, language, 'Its people', 'Ses gens');
   return language == AppLanguage.fr
       ? '$a ${_agree(attacker, 'marche', 'marchent')} sur $district. '
-          '$h ${_agree(holder, 'a', 'ont')} deux jours.'
+            '$h ${_agree(holder, 'a', 'ont')} deux jours.'
       : '$a marches on $district. $h has two days.';
 }
 
@@ -482,7 +486,7 @@ String siegeTakenNews(
   final a = _clan(attacker, language, 'The attackers', 'Les assaillants');
   return language == AppLanguage.fr
       ? '$a ${_agree(attacker, 'a', 'ont')} pris $district '
-          '${_toFr(holder, 'ses gens')}.'
+            '${_toFr(holder, 'ses gens')}.'
       : '$a took $district from ${_clan(holder, language, 'its people', '')}.';
 }
 
@@ -497,7 +501,7 @@ String siegeHeldNews(
   final a = _clan(attacker, language, 'The attackers', 'Les assaillants');
   return language == AppLanguage.fr
       ? '$district a tenu bon. $a ${_agree(attacker, 'a', 'ont')} rebroussé '
-          'chemin.'
+            'chemin.'
       : '$district held. $a turned back.';
 }
 

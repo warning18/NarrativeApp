@@ -14,14 +14,14 @@ import '../theme/palette.dart';
 final Map<String, Future<ui.Image?>> _slices = {};
 
 Future<ui.Image?> _slice(String asset) => _slices.putIfAbsent(asset, () async {
-      try {
-        final data = await rootBundle.load(asset);
-        final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-        return (await codec.getNextFrame()).image;
-      } catch (_) {
-        return null;
-      }
-    });
+  try {
+    final data = await rootBundle.load(asset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    return (await codec.getNextFrame()).image;
+  } catch (_) {
+    return null;
+  }
+});
 
 /// Art's file [asset] from the bundle, or null while it loads or is missing.
 Future<ui.Image?> pixelUiImage(String asset) => _slice(asset);
@@ -63,17 +63,17 @@ class PixelNine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-        future: _slice(asset),
-        builder: (context, snap) {
-          final image = snap.data;
-          return CustomPaint(
-            painter: image == null
-                ? fallback()
-                : _NinePainter(image, slice, tint, fill, scale),
-            child: Padding(padding: padding, child: child),
-          );
-        },
+    future: _slice(asset),
+    builder: (context, snap) {
+      final image = snap.data;
+      return CustomPaint(
+        painter: image == null
+            ? fallback()
+            : _NinePainter(image, slice, tint, fill, scale),
+        child: Padding(padding: padding, child: child),
       );
+    },
+  );
 }
 
 class _NinePainter extends CustomPainter {
@@ -92,16 +92,26 @@ class _NinePainter extends CustomPainter {
     if (tint != null) {
       paint.colorFilter = ColorFilter.mode(tint!, BlendMode.srcIn);
     }
-    final center =
-        Rect.fromLTRB(slice, slice, image.width - slice, image.height - slice);
+    final center = Rect.fromLTRB(
+      slice,
+      slice,
+      image.width - slice,
+      image.height - slice,
+    );
     if (fill != null) {
-      canvas.drawRect((Offset.zero & size).deflate(slice * scale / 4),
-          Paint()..color = fill!);
+      canvas.drawRect(
+        (Offset.zero & size).deflate(slice * scale / 4),
+        Paint()..color = fill!,
+      );
     }
     canvas.save();
     canvas.scale(scale);
-    canvas.drawImageNine(image, center,
-        Rect.fromLTWH(0, 0, size.width / scale, size.height / scale), paint);
+    canvas.drawImageNine(
+      image,
+      center,
+      Rect.fromLTWH(0, 0, size.width / scale, size.height / scale),
+      paint,
+    );
     canvas.restore();
   }
 
@@ -126,11 +136,12 @@ class _PlaquePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = _plaqueFill);
     canvas.drawRect(
-        Offset.zero & size,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = color);
+      Offset.zero & size,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = color,
+    );
     final stud = Paint()..color = color;
     for (final p in [
       Offset.zero,
@@ -181,14 +192,21 @@ class PixelPlaque extends StatelessWidget {
     return onTap == null
         ? plaque
         : GestureDetector(
-            behavior: HitTestBehavior.opaque, onTap: onTap, child: plaque);
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: plaque,
+          );
   }
 }
 
 /// A pixel bitmap icon: rows of '#' and '.', drawn as blocks of [scale] px.
 class PixelBitmap extends StatelessWidget {
-  const PixelBitmap(this.rows,
-      {super.key, required this.color, this.scale = 2});
+  const PixelBitmap(
+    this.rows, {
+    super.key,
+    required this.color,
+    this.scale = 2,
+  });
 
   final List<String> rows;
   final Color color;
@@ -196,8 +214,9 @@ class PixelBitmap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-      size: Size(rows.first.length * scale, rows.length * scale),
-      painter: _BitmapPainter(rows, color, scale));
+    size: Size(rows.first.length * scale, rows.length * scale),
+    painter: _BitmapPainter(rows, color, scale),
+  );
 }
 
 class _BitmapPainter extends CustomPainter {
@@ -239,8 +258,13 @@ const int pixelIconDoctrine = 0,
 /// One icon of Art's sheet, tinted [color] and drawn at [scale] pixels per
 /// pixel; the code's [fallback] bitmap while the sheet is not there.
 class PixelSheetIcon extends StatelessWidget {
-  const PixelSheetIcon(this.index,
-      {super.key, required this.color, required this.fallback, this.scale = 2});
+  const PixelSheetIcon(
+    this.index, {
+    super.key,
+    required this.color,
+    required this.fallback,
+    this.scale = 2,
+  });
 
   final int index;
   final Color color;
@@ -249,15 +273,16 @@ class PixelSheetIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-        future: _slice(pixelIconSheetAsset),
-        builder: (context, snap) {
-          final sheet = snap.data;
-          if (sheet == null) return PixelBitmap(fallback, color: color);
-          return CustomPaint(
-              size: Size(16.0 * scale, 16.0 * scale),
-              painter: _SheetIconPainter(sheet, index, color, scale));
-        },
+    future: _slice(pixelIconSheetAsset),
+    builder: (context, snap) {
+      final sheet = snap.data;
+      if (sheet == null) return PixelBitmap(fallback, color: color);
+      return CustomPaint(
+        size: Size(16.0 * scale, 16.0 * scale),
+        painter: _SheetIconPainter(sheet, index, color, scale),
       );
+    },
+  );
 }
 
 class _SheetIconPainter extends CustomPainter {
@@ -270,13 +295,14 @@ class _SheetIconPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.drawImageRect(
-        sheet,
-        Rect.fromLTWH(index * 16.0, 0, 16, 16),
-        Offset.zero & size,
-        Paint()
-          ..filterQuality = FilterQuality.none
-          ..isAntiAlias = false
-          ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn));
+      sheet,
+      Rect.fromLTWH(index * 16.0, 0, 16, 16),
+      Offset.zero & size,
+      Paint()
+        ..filterQuality = FilterQuality.none
+        ..isAntiAlias = false
+        ..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
+    );
   }
 
   @override
@@ -304,13 +330,7 @@ const List<String> pixelSkull = [
   '.#####.',
   '.#.#.#.',
 ];
-const List<String> pixelDrop = [
-  '..#..',
-  '.###.',
-  '#####',
-  '#####',
-  '.###.',
-];
+const List<String> pixelDrop = ['..#..', '.###.', '#####', '#####', '.###.'];
 const List<String> pixelHeart = [
   '.##.##.',
   '#######',
@@ -328,12 +348,7 @@ const List<String> pixelBlade = [
   '..#.#..',
   '#....#.',
 ];
-const List<String> pixelHill = [
-  '...#...',
-  '..###..',
-  '.#####.',
-  '#######',
-];
+const List<String> pixelHill = ['...#...', '..###..', '.#####.', '#######'];
 
 const Color _btnRed = Color(0xFFC41E24);
 const Color _btnDeep = Color(0xFF3C0A0C);
@@ -355,11 +370,12 @@ class _ButtonPainter extends CustomPainter {
     final face = Rect.fromLTWH(0, o, w, h);
     canvas.drawRect(face, f(_btnRed));
     canvas.drawRect(
-        face,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 4
-          ..color = _btnLine);
+      face,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = _btnLine,
+    );
     canvas.drawRect(Rect.fromLTWH(3, 3 + o, w - 6, 3), f(_btnLight));
     canvas.drawRect(Rect.fromLTWH(3, h - 6 + o, w - 6, 3), f(_btnShade));
   }
@@ -409,19 +425,29 @@ class _PixelButtonState extends State<PixelButton> {
           fallback: () => _ButtonPainter(_down, enabled),
           child: Padding(
             padding: EdgeInsets.only(top: _down ? 2 : 0, bottom: 4),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              PixelBitmap(widget.icon,
-                  color:
-                      Palette.pixelCream.withValues(alpha: enabled ? 1 : 0.5)),
-              const SizedBox(width: 12),
-              Text(widget.label,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                PixelBitmap(
+                  widget.icon,
+                  color: Palette.pixelCream.withValues(
+                    alpha: enabled ? 1 : 0.5,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  widget.label,
                   style: TextStyle(
-                      fontFamily: 'PixelifySans',
-                      fontWeight: FontWeight.w600,
-                      fontSize: 18,
-                      color: Palette.pixelCream
-                          .withValues(alpha: enabled ? 1 : 0.5))),
-            ]),
+                    fontFamily: 'PixelifySans',
+                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
+                    color: Palette.pixelCream.withValues(
+                      alpha: enabled ? 1 : 0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -450,15 +476,15 @@ class PixelTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<ui.Image?>(
-        future: _slice(asset),
-        builder: (context, snap) {
-          final image = snap.data;
-          return CustomPaint(
-              painter:
-                  image == null ? fallback() : _TilePainter(image, axis, scale),
-              child: child);
-        },
+    future: _slice(asset),
+    builder: (context, snap) {
+      final image = snap.data;
+      return CustomPaint(
+        painter: image == null ? fallback() : _TilePainter(image, axis, scale),
+        child: child,
       );
+    },
+  );
 }
 
 class _TilePainter extends CustomPainter {
@@ -475,17 +501,29 @@ class _TilePainter extends CustomPainter {
       ..filterQuality = FilterQuality.none
       ..isAntiAlias = false;
     final w = image.width * scale, h = image.height * scale;
-    final src =
-        Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
     if (axis == Axis.horizontal) {
       for (var x = 0.0; x < size.width; x += w) {
         canvas.drawImageRect(
-            image, src, Rect.fromLTWH(x, 0, w, size.height), paint);
+          image,
+          src,
+          Rect.fromLTWH(x, 0, w, size.height),
+          paint,
+        );
       }
     } else {
       for (var y = 0.0; y < size.height; y += h) {
         canvas.drawImageRect(
-            image, src, Rect.fromLTWH(0, y, size.width, h), paint);
+          image,
+          src,
+          Rect.fromLTWH(0, y, size.width, h),
+          paint,
+        );
       }
     }
     canvas.restore();

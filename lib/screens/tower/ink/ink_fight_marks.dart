@@ -28,10 +28,11 @@ class InkEyeMark extends StatelessWidget {
     final t = tip;
     if (t == null) return eye;
     return Tooltip(
-        message: t,
-        triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
-        child: eye);
+      message: t,
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 5),
+      child: eye,
+    );
   }
 }
 
@@ -50,22 +51,26 @@ class _EyePainter extends CustomPainter {
       ..strokeWidth = 1.8
       ..strokeJoin = StrokeJoin.round;
     canvas.drawRect(
-        Offset.zero & size, Paint()..color = inkBlack.withValues(alpha: 0.7));
+      Offset.zero & size,
+      Paint()..color = inkBlack.withValues(alpha: 0.7),
+    );
     switch (tier) {
       case TelegraphTier.none:
         // Closed: a lid, lashes down.
         canvas.drawPath(
-            Path()
-              ..moveTo(c.dx - w, c.dy - 1)
-              ..quadraticBezierTo(c.dx, c.dy + 6, c.dx + w, c.dy - 1),
-            line);
+          Path()
+            ..moveTo(c.dx - w, c.dy - 1)
+            ..quadraticBezierTo(c.dx, c.dy + 6, c.dx + w, c.dy - 1),
+          line,
+        );
       case TelegraphTier.target:
         // Half open: the lid over the lower half of an eye.
         canvas.drawPath(
-            Path()
-              ..moveTo(c.dx - w, c.dy)
-              ..quadraticBezierTo(c.dx, c.dy + 6, c.dx + w, c.dy),
-            line);
+          Path()
+            ..moveTo(c.dx - w, c.dy)
+            ..quadraticBezierTo(c.dx, c.dy + 6, c.dx + w, c.dy),
+          line,
+        );
         canvas.drawLine(Offset(c.dx - w, c.dy), Offset(c.dx + w, c.dy), line);
       case TelegraphTier.category:
       case TelegraphTier.full:
@@ -86,8 +91,12 @@ class _EyePainter extends CustomPainter {
 
 /// One of the hero's odds as a small plate: "Dodge 15%".
 class InkOddsPip extends StatelessWidget {
-  const InkOddsPip(
-      {super.key, required this.label, required this.percent, this.tip});
+  const InkOddsPip({
+    super.key,
+    required this.label,
+    required this.percent,
+    this.tip,
+  });
 
   final String label;
   final int percent;
@@ -102,27 +111,36 @@ class InkOddsPip extends StatelessWidget {
         color: inkBlack.withValues(alpha: 0.85),
         border: Border.all(color: inkSand),
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Text(label,
-            style: style?.copyWith(color: inkSand, fontSize: 9, height: 1.1)),
-        const SizedBox(width: 3),
-        // The value in the body face: the pixel face's % is squeezed.
-        Text('$percent%',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: style?.copyWith(color: inkSand, fontSize: 9, height: 1.1),
+          ),
+          const SizedBox(width: 3),
+          // The value in the body face: the pixel face's % is squeezed.
+          Text(
+            '$percent%',
             style: style?.copyWith(
-                fontFamily: InkFonts.prose,
-                color: inkPaper,
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                height: 1.1)),
-      ]),
+              fontFamily: InkFonts.prose,
+              color: inkPaper,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              height: 1.1,
+            ),
+          ),
+        ],
+      ),
     );
     final t = tip;
     if (t == null) return plate;
     return Tooltip(
-        message: t,
-        triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
-        child: plate);
+      message: t,
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 5),
+      child: plate,
+    );
   }
 }
 
@@ -137,12 +155,13 @@ String inkBarText(int current, int after, int maxValue, {bool ghost = false}) =>
 /// by a tooltip, or by [onTap] where the plate stands in a sheet whose
 /// overlay cannot place a tooltip (the event sheet over the snow).
 class InkAbilityMark extends StatelessWidget {
-  const InkAbilityMark(
-      {super.key,
-      required this.label,
-      required this.tip,
-      this.small = false,
-      this.onTap});
+  const InkAbilityMark({
+    super.key,
+    required this.label,
+    required this.tip,
+    this.small = false,
+    this.onTap,
+  });
 
   /// The ability's short name ("CHA").
   final String label;
@@ -160,28 +179,37 @@ class InkAbilityMark extends StatelessWidget {
       label: tip,
       child: Container(
         padding: EdgeInsets.symmetric(
-            horizontal: small ? 4 : 6, vertical: small ? 0 : 1),
+          horizontal: small ? 4 : 6,
+          vertical: small ? 0 : 1,
+        ),
         decoration: BoxDecoration(
           color: inkBlack.withValues(alpha: 0.85),
           border: Border.all(color: inkGold),
         ),
-        child: Text(label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: inkGold,
-                fontSize: small ? 9 : 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.5,
-                height: 1.2)),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+            color: inkGold,
+            fontSize: small ? 9 : 10,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.5,
+            height: 1.2,
+          ),
+        ),
       ),
     );
     if (onTap != null) {
       return GestureDetector(
-          behavior: HitTestBehavior.opaque, onTap: onTap, child: plate);
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: plate,
+      );
     }
     return Tooltip(
-        message: tip,
-        triggerMode: TooltipTriggerMode.tap,
-        showDuration: const Duration(seconds: 5),
-        child: plate);
+      message: tip,
+      triggerMode: TooltipTriggerMode.tap,
+      showDuration: const Duration(seconds: 5),
+      child: plate,
+    );
   }
 }

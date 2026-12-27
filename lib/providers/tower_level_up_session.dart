@@ -37,27 +37,28 @@ class TowerLevelUpSession {
 
   /// [child] (the Level Up screen) under the Tower hero's session.
   Widget wrap(Widget child) => ProviderScope(
-        overrides: [
-          playerSessionProvider.overrideWith((ref) {
-            final start = towerSessionOf(_run, data);
-            final notifier = PlayerSessionNotifier.detached(start);
-            var taken = {...start.trainingTaken};
-            notifier.addListener((session) {
-              // A pick taken clears the table and counts its path.
-              if (session.statPickOffer.isNotEmpty) return;
-              final offer = towerStatPickOffer(_run, data);
-              final index = offer.indexWhere((o) =>
-                  (session.trainingTaken[o.pathId] ?? 0) >
-                  (taken[o.pathId] ?? 0));
-              if (index < 0) return;
-              _run = towerTakeStatPick(_run, data, index);
-              taken = {...session.trainingTaken};
-              final next = towerStatPickOffer(_run, data);
-              if (next.isNotEmpty) notifier.putStatPick(next);
-            }, fireImmediately: false);
-            return notifier;
-          }),
-        ],
-        child: child,
-      );
+    overrides: [
+      playerSessionProvider.overrideWith((ref) {
+        final start = towerSessionOf(_run, data);
+        final notifier = PlayerSessionNotifier.detached(start);
+        var taken = {...start.trainingTaken};
+        notifier.addListener((session) {
+          // A pick taken clears the table and counts its path.
+          if (session.statPickOffer.isNotEmpty) return;
+          final offer = towerStatPickOffer(_run, data);
+          final index = offer.indexWhere(
+            (o) =>
+                (session.trainingTaken[o.pathId] ?? 0) > (taken[o.pathId] ?? 0),
+          );
+          if (index < 0) return;
+          _run = towerTakeStatPick(_run, data, index);
+          taken = {...session.trainingTaken};
+          final next = towerStatPickOffer(_run, data);
+          if (next.isNotEmpty) notifier.putStatPick(next);
+        }, fireImmediately: false);
+        return notifier;
+      }),
+    ],
+    child: child,
+  );
 }

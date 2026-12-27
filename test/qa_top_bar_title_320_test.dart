@@ -19,29 +19,37 @@ import 'support/mocks.dart';
 /// Whether the AppBar's title text is laid out whole (no ellipsis, no cut).
 bool _whole(WidgetTester tester, String title) {
   final finder = find.descendant(
-      of: find.byType(AppBar), matching: find.textContaining(title));
+    of: find.byType(AppBar),
+    matching: find.textContaining(title),
+  );
   if (finder.evaluate().isEmpty) return false;
   final paragraph = tester.renderObject<RenderParagraph>(finder.first);
   final wanted = TextPainter(
-      text: paragraph.text, textDirection: TextDirection.ltr, maxLines: 1)
-    ..layout();
+    text: paragraph.text,
+    textDirection: TextDirection.ltr,
+    maxLines: 1,
+  )..layout();
   return !paragraph.didExceedMaxLines &&
       paragraph.size.width >= wanted.width - 1;
 }
 
 void main() {
-  testWidgets('320 x 568: the top bar shows the tab titles whole',
-      (tester) async {
+  testWidgets('320 x 568: the top bar shows the tab titles whole', (
+    tester,
+  ) async {
     mockTts();
     await tester.runAsync(loadAppFonts);
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(320, 568));
-    final container = await openGame(tester,
-        session: {'raceId': 'human', 'professionId': 'warrior', 'level': 12});
+    final container = await openGame(
+      tester,
+      session: {'raceId': 'human', 'professionId': 'warrior', 'level': 12},
+    );
     final failures = <String>[];
     for (final lang in [AppLanguage.en, AppLanguage.fr]) {
       await tester.runAsync(
-          () => container.read(appLanguageProvider.notifier).setLanguage(lang));
+        () => container.read(appLanguageProvider.notifier).setLanguage(lang),
+      );
       await settleApp(tester);
       for (final key in const ['nav_character', 'nav_camp', 'nav_other']) {
         await tester.tap(find.text(trFor(lang, key)).last);

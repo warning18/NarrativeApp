@@ -14,10 +14,9 @@ import 'package:narrative_data_app/screens/tower/tower_skill_info.dart'
     show towerSkillWordsRow;
 
 void main() {
-  final skills =
-      (jsonDecode(File('assets/gamedata/skills.json').readAsStringSync())
-              as Map)
-          .cast<String, dynamic>();
+  final skills = (jsonDecode(
+    File('assets/gamedata/skills.json').readAsStringSync(),
+  ) as Map).cast<String, dynamic>();
 
   test('no Tower skill text shows a "{", EN and FR, every calling', () {
     final bad = <String>[];
@@ -30,10 +29,13 @@ void main() {
           'mage',
           'cleric',
           'rogue',
-          'ranger'
+          'ranger',
         ]) {
-          final words =
-              skillDescriptionOf(row, language: lang, calling: calling);
+          final words = skillDescriptionOf(
+            row,
+            language: lang,
+            calling: calling,
+          );
           if (words.contains('{')) {
             bad.add('$key ${lang.name} $calling: $words');
           }
@@ -46,13 +48,19 @@ void main() {
   test('Dip the Nib and Prayer read their numbers', () {
     for (final (id, calling) in const [
       ('mage_channel', 'mage'),
-      ('cleric_prayer', 'cleric')
+      ('cleric_prayer', 'cleric'),
     ]) {
       final raw = skills[id] as Map;
-      expect('${raw['description']}', contains('{'),
-          reason: 'the raw row keeps its placeholder for the engine');
-      final words = skillDescriptionOf(towerSkillWordsRow(id, raw),
-          language: AppLanguage.en, calling: calling);
+      expect(
+        '${raw['description']}',
+        contains('{'),
+        reason: 'the raw row keeps its placeholder for the engine',
+      );
+      final words = skillDescriptionOf(
+        towerSkillWordsRow(id, raw),
+        language: AppLanguage.en,
+        calling: calling,
+      );
       expect(words, isNot(contains('{')));
       expect(words, contains(RegExp(r'\d')));
     }
@@ -63,8 +71,11 @@ void main() {
       'lib/screens/tower/tower_skill_info.dart',
       'lib/screens/tower/tower_die_sheet.dart',
     ]) {
-      expect(File(f).readAsStringSync(), contains('towerSkillWordsRow('),
-          reason: f);
+      expect(
+        File(f).readAsStringSync(),
+        contains('towerSkillWordsRow('),
+        reason: f,
+      );
     }
   });
 }

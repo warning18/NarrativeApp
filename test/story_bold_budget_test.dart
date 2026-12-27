@@ -40,9 +40,9 @@ const _keepsMoreThanOne = <String>{
 final _bold = RegExp(r'\*\*(.+?)\*\*', dotAll: true);
 
 void main() {
-  final dag =
-      jsonDecode(File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final dag = jsonDecode(
+    File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
 
   test('English and French have the same number of bold passages', () {
     final off = <String>[];
@@ -62,8 +62,11 @@ void main() {
       final en = _bold.allMatches((n['description'] ?? '') as String).length;
       if (en > 1 && !_keepsMoreThanOne.contains(e.key)) extra.add(e.key);
     }
-    expect(extra, isEmpty,
-        reason: 'trim to the sharpest fact, or add the scene to the list');
+    expect(
+      extra,
+      isEmpty,
+      reason: 'trim to the sharpest fact, or add the scene to the list',
+    );
   });
 
   test('every scene on the keep list still has more than one', () {

@@ -45,26 +45,29 @@ void main() {
 
   // An enemy whose every turn is [skillId] (no move: plain light blows).
   Map<String, dynamic> enemy(String? skillId, {int maxHealth = 40}) => {
-        ...enemies['slum_thug'] as Map<String, dynamic>,
-        'maxHealth': maxHealth,
-        'damage': 1,
-        'skillMoves': [
-          if (skillId != null)
-            {'skillID': skillId, 'condition': 'Always', 'priority': 1},
-        ],
-      };
+    ...enemies['slum_thug'] as Map<String, dynamic>,
+    'maxHealth': maxHealth,
+    'damage': 1,
+    'skillMoves': [
+      if (skillId != null)
+        {'skillID': skillId, 'condition': 'Always', 'priority': 1},
+    ],
+  };
 
-  SimFightOutcome fight(SimCharacter c, Map<String, dynamic> foe, int seed,
-          {int maxRounds = 12}) =>
-      simulateSimFight(
-        character: c,
-        enemies: [MapEntry('slum_thug', foe)],
-        chapter: 1,
-        skills: skills,
-        items: items,
-        random: Random(seed),
-        maxRounds: maxRounds,
-      );
+  SimFightOutcome fight(
+    SimCharacter c,
+    Map<String, dynamic> foe,
+    int seed, {
+    int maxRounds = 12,
+  }) => simulateSimFight(
+    character: c,
+    enemies: [MapEntry('slum_thug', foe)],
+    chapter: 1,
+    skills: skills,
+    items: items,
+    random: Random(seed),
+    maxRounds: maxRounds,
+  );
 
   const skillFace = {
     'faceName': 'Heavy Blow',
@@ -110,12 +113,14 @@ void main() {
     for (var seed = 0; seed < 10; seed++) {
       // A die of guards never wounds a foe that only silences...
       expect(
-          fight(hero(guard), enemy('edict_of_silence'), seed, maxRounds: 30)
-              .won,
-          isFalse);
+        fight(hero(guard), enemy('edict_of_silence'), seed, maxRounds: 30).won,
+        isFalse,
+      );
       // ...but cursed face by face, it strikes and wins.
-      expect(fight(hero(guard), enemy('rotting_mark'), seed, maxRounds: 30).won,
-          isTrue);
+      expect(
+        fight(hero(guard), enemy('rotting_mark'), seed, maxRounds: 30).won,
+        isTrue,
+      );
     }
   });
 
@@ -123,28 +128,33 @@ void main() {
     // Against a die of Attack faces a Silence changes nothing, so a Hex
     // that takes no die plays out the same fight, roll for roll.
     Map<String, dynamic> attack({required bool steady}) => {
-          'faceName': 'Slash',
-          'type': 'Attack',
-          'value': 2,
-          'element': 'None',
-          if (steady) 'keywords': ['steady'],
-        };
+      'faceName': 'Slash',
+      'type': 'Attack',
+      'value': 2,
+      'element': 'None',
+      if (steady) 'keywords': ['steady'],
+    };
     ({bool won, int rounds, int health}) play(
-        Map<String, dynamic> face, String move, int seed) {
+      Map<String, dynamic> face,
+      String move,
+      int seed,
+    ) {
       final c = hero(face);
       final outcome = fight(c, enemy(move, maxHealth: 60), seed);
       return (
         won: outcome.won,
         rounds: outcome.rounds,
-        health: c.currentHealth
+        health: c.currentHealth,
       );
     }
 
     var differs = 0;
     for (var seed = 0; seed < 20; seed++) {
       final steady = attack(steady: true);
-      expect(play(steady, 'hex_of_ill_luck', seed),
-          play(steady, 'edict_of_silence', seed));
+      expect(
+        play(steady, 'hex_of_ill_luck', seed),
+        play(steady, 'edict_of_silence', seed),
+      );
       final plain = attack(steady: false);
       if (play(plain, 'hex_of_ill_luck', seed) !=
           play(plain, 'edict_of_silence', seed)) {

@@ -36,49 +36,61 @@ void main() {
       usePhone(tester, const Size(360, 1100));
       final boundary = GlobalKey();
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(ProviderScope(
-          child: RepaintBoundary(key: boundary, child: const MyApp())));
+      await tester.pumpWidget(
+        ProviderScope(
+          child: RepaintBoundary(key: boundary, child: const MyApp()),
+        ),
+      );
       await settleApp(tester);
       await tester.tap(find.byKey(const Key('menu_edit_mode')));
       await settleApp(tester);
-      final container =
-          ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-      await tester.runAsync(() => container
-          .read(appLanguageProvider.notifier)
-          .setLanguage(fr ? AppLanguage.fr : AppLanguage.en));
-      await tester.runAsync(() => container
-          .read(playerSessionProvider.notifier)
-          .loadSession(PlayerSession.fromJson(const {
-            'raceId': 'human',
-            'professionId': 'warrior',
-            'level': 8,
-            'characterName': 'Maren',
-            'activeQuestIds': ['q_ch2_terns_toll'],
-          })));
-      await tester.runAsync(() =>
-          container.read(appModeProvider.notifier).setMode(AppMode.inGame));
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(fr ? AppLanguage.fr : AppLanguage.en),
+      );
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson(const {
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'level': 8,
+                'characterName': 'Maren',
+                'activeQuestIds': ['q_ch2_terns_toll'],
+              }),
+            ),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
       await settleApp(tester);
       for (final id in const ['100', '105', '106', '110', '250', '260']) {
         container.read(storyPlayProvider.notifier).choose(id);
       }
       await settleApp(tester);
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-      navigator
-          .push(MaterialPageRoute<void>(builder: (_) => const JournalScreen()));
+      navigator.push(
+        MaterialPageRoute<void>(builder: (_) => const JournalScreen()),
+      );
       await settleApp(tester);
       for (var k = 0; k < 4; k++) {
         await tester.pump(const Duration(seconds: 1));
       }
       final theme = '${dark ? 'dark' : 'light'}${fr ? '-fr' : ''}';
       Future<void> save(String name) => tester.runAsync(() async {
-            final render = boundary.currentContext!.findRenderObject()
+        final render =
+            boundary.currentContext!.findRenderObject()
                 as RenderRepaintBoundary;
-            final image = await render.toImage(pixelRatio: 2);
-            final bytes =
-                await image.toByteData(format: ui.ImageByteFormat.png);
-            File('$shots/$name-$theme.png')
-                .writeAsBytesSync(bytes!.buffer.asUint8List());
-          });
+        final image = await render.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        File('$shots/$name-$theme.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
       await save('journal-now');
       await tester.tap(find.text(fr ? 'Scènes' : 'Scenes'));
       await settleApp(tester);

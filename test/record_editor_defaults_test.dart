@@ -39,67 +39,90 @@ void main() {
   });
 
   testWidgets(
-      'a save writes back neither the defaults a record left out nor drops '
-      'the keys the form does not show', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final navigator = GlobalKey<NavigatorState>();
-    await tester.pumpWidget(ProviderScope(
-      child: MaterialApp(navigatorKey: navigator, home: const Scaffold()),
-    ));
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(Scaffold)));
-    final table = await tester.runAsync(() =>
-        container.read(gameDbProvider(skillsSchema).notifier).whenLoaded());
-    final record = {
-      ...(table!['fireball'] as Map<String, dynamic>),
-      'notInTheForm': 7,
-    };
-    expect(record.containsKey('healthMod'), isFalse,
-        reason: 'the case this is about');
-
-    Future<Map<String, dynamic>> saveFrom(Map<String, dynamic> from,
-        {String? damageMod, String? healthMod}) async {
-      navigator.currentState!.push(MaterialPageRoute(
-        builder: (_) => GameDbRecordEditorScreen(
-          schema: skillsSchema,
-          recordKey: 'fireball',
-          initialRecord: from,
+    'a save writes back neither the defaults a record left out nor drops '
+    'the keys the form does not show',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final navigator = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(navigatorKey: navigator, home: const Scaffold()),
         ),
-      ));
-      await tester.pumpAndSettle();
-      Finder field(String label) => find.byWidgetPredicate(
-          (w) => w is TextField && (w.decoration?.labelText ?? '') == label);
-      if (damageMod != null) {
-        await tester.scrollUntilVisible(field('Damage Mod'), 200,
-            scrollable: find.byType(Scrollable).first);
-        await tester.enterText(field('Damage Mod'), damageMod);
-      }
-      if (healthMod != null) {
-        await tester.scrollUntilVisible(field('Health Mod'), 200,
-            scrollable: find.byType(Scrollable).first);
-        await tester.enterText(field('Health Mod'), healthMod);
-      }
-      await tester.tap(find.byTooltip('Save'));
-      await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pumpAndSettle();
-      return container.read(gameDbProvider(skillsSchema)).value!['fireball']
-          as Map<String, dynamic>;
-    }
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold)),
+      );
+      final table = await tester.runAsync(
+        () =>
+            container.read(gameDbProvider(skillsSchema).notifier).whenLoaded(),
+      );
+      final record = {
+        ...(table!['fireball'] as Map<String, dynamic>),
+        'notInTheForm': 7,
+      };
+      expect(
+        record.containsKey('healthMod'),
+        isFalse,
+        reason: 'the case this is about',
+      );
 
-    // Saved untouched: the record comes back as it was.
-    final saved = await saveFrom(record);
-    expect(saved.containsKey('healthMod'), isFalse);
-    expect(saved.containsKey('isActiveSkill'), isFalse);
-    expect(saved['notInTheForm'], 7);
-    expect(saved['damageMod'], record['damageMod']);
-    expect(saved['element'], record['element']);
+      Future<Map<String, dynamic>> saveFrom(
+        Map<String, dynamic> from, {
+        String? damageMod,
+        String? healthMod,
+      }) async {
+        navigator.currentState!.push(
+          MaterialPageRoute(
+            builder: (_) => GameDbRecordEditorScreen(
+              schema: skillsSchema,
+              recordKey: 'fireball',
+              initialRecord: from,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        Finder field(String label) => find.byWidgetPredicate(
+          (w) => w is TextField && (w.decoration?.labelText ?? '') == label,
+        );
+        if (damageMod != null) {
+          await tester.scrollUntilVisible(
+            field('Damage Mod'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.enterText(field('Damage Mod'), damageMod);
+        }
+        if (healthMod != null) {
+          await tester.scrollUntilVisible(
+            field('Health Mod'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.enterText(field('Health Mod'), healthMod);
+        }
+        await tester.tap(find.byTooltip('Save'));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pumpAndSettle();
+        return container.read(gameDbProvider(skillsSchema)).value!['fireball']
+            as Map<String, dynamic>;
+      }
 
-    // A field the record had is written, edited or not; an absent one
-    // only once it is changed.
-    final edited = await saveFrom(saved, damageMod: '4', healthMod: '3');
-    expect(edited['damageMod'], 4);
-    expect(edited['healthMod'], 3);
-    expect(edited.containsKey('isActiveSkill'), isFalse);
-  });
+      // Saved untouched: the record comes back as it was.
+      final saved = await saveFrom(record);
+      expect(saved.containsKey('healthMod'), isFalse);
+      expect(saved.containsKey('isActiveSkill'), isFalse);
+      expect(saved['notInTheForm'], 7);
+      expect(saved['damageMod'], record['damageMod']);
+      expect(saved['element'], record['element']);
+
+      // A field the record had is written, edited or not; an absent one
+      // only once it is changed.
+      final edited = await saveFrom(saved, damageMod: '4', healthMod: '3');
+      expect(edited['damageMod'], 4);
+      expect(edited['healthMod'], 3);
+      expect(edited.containsKey('isActiveSkill'), isFalse);
+    },
+  );
 }

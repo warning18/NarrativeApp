@@ -44,10 +44,12 @@ class FightBeatQueue {
 
     words.addListener(check);
     vfx.addListener(check);
-    unawaited(done.future.then((_) {
-      words.removeListener(check);
-      vfx.removeListener(check);
-    }));
+    unawaited(
+      done.future.then((_) {
+        words.removeListener(check);
+        vfx.removeListener(check);
+      }),
+    );
     return done.future;
   }
 

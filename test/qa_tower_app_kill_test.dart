@@ -40,12 +40,13 @@ void main() {
   /// The app opened afresh on the saves as they are (the process killed).
   Future<void> openApp(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(ProviderScope(
+    await tester.pumpWidget(
+      ProviderScope(
         key: UniqueKey(),
-        overrides: [
-          fightRandomProvider.overrideWithValue(() => Random(7)),
-        ],
-        child: const MyApp()));
+        overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
+        child: const MyApp(),
+      ),
+    );
     await settle(tester, 10);
   }
 
@@ -55,22 +56,26 @@ void main() {
     for (var i = 0; i < 80 && f.evaluate().isEmpty; i++) {
       if (find.textContaining('Still gathering').evaluate().isEmpty) break;
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 250)));
+        () => Future<void>.delayed(const Duration(milliseconds: 250)),
+      );
       await tester.pump(const Duration(milliseconds: 250));
     }
     // A long page builds its lower part only as it is scrolled to.
     for (var i = 0; i < 30 && f.evaluate().isEmpty; i++) {
       final lists = find.byWidgetPredicate(
-          (w) => w is Scrollable && w.axisDirection == AxisDirection.down);
+        (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+      );
       if (lists.evaluate().isEmpty) break;
       await tester.drag(lists.first, const Offset(0, -200));
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(f, findsWidgets,
-        reason: 'no "$key" on the screen: ${[
-          for (final e in find.byType(Text).evaluate())
-            if ((e.widget as Text).data case final String d when d.isNotEmpty) d
-        ].take(30).join(' | ')}');
+    expect(
+      f,
+      findsWidgets,
+      reason:
+          'no "$key" on the screen: ${[for (final e in find.byType(Text).evaluate())
+            if ((e.widget as Text).data case final String d when d.isNotEmpty) d].take(30).join(' | ')}',
+    );
     await tester.ensureVisible(f.first);
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(f.first);
@@ -101,15 +106,17 @@ void main() {
     final initial = <String, Object>{
       'tutorial_enabled': false,
       'combat_dice_speed': 'quad',
-      towerRunPrefsKey: jsonEncode(towerStart(
-        // Seed 3: the hero of seed 5 loses floor 1 once the ambush is played
-        // in full (the foes strike before the hand starts; a tap on Roll
-        // during their throw used to roll it early, v2.10.191).
-        seed: 3,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: towerDataFromAssets(),
-      ).toJson()),
+      towerRunPrefsKey: jsonEncode(
+        towerStart(
+          // Seed 3: the hero of seed 5 loses floor 1 once the ambush is played
+          // in full (the foes strike before the hand starts; a tap on Roll
+          // during their throw used to roll it early, v2.10.191).
+          seed: 3,
+          raceId: 'human',
+          professionId: 'warrior',
+          data: towerDataFromAssets(),
+        ).toJson(),
+      ),
     };
     SharedPreferences.setMockInitialValues(initial);
     // A test after another finds its saves: wipe them, put the start back.
@@ -152,22 +159,37 @@ void main() {
     }
     await settle(tester);
     final after = (await savedRun())!;
-    expect(after.containsKey('fighting'), isFalse,
-        reason: 'the resumed run still marks the fight begun');
+    expect(
+      after.containsKey('fighting'),
+      isFalse,
+      reason: 'the resumed run still marks the fight begun',
+    );
     expect(after['floor'], before['floor']);
-    expect(after['health'], before['health'],
-        reason: 'the fight resumed with other health than it began with');
-    expect(find.byKey(const Key('tower_continue')), findsOneWidget,
-        reason: 'the resumed run cannot be continued');
+    expect(
+      after['health'],
+      before['health'],
+      reason: 'the fight resumed with other health than it began with',
+    );
+    expect(
+      find.byKey(const Key('tower_continue')),
+      findsOneWidget,
+      reason: 'the resumed run cannot be continued',
+    );
 
     // Continue opens its fight's card again (TowerRun.fightOpen): entered,
     // it waits on Roll, not begun; the first roll begins it once more.
     await tapKey(tester, 'tower_continue');
-    expect(find.byType(FightScreen), findsOneWidget,
-        reason: 'the fight is not open');
+    expect(
+      find.byType(FightScreen),
+      findsOneWidget,
+      reason: 'the fight is not open',
+    );
     expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
-    expect((await savedRun())!.containsKey('fighting'), isFalse,
-        reason: 'a fight not rolled is marked begun');
+    expect(
+      (await savedRun())!.containsKey('fighting'),
+      isFalse,
+      reason: 'a fight not rolled is marked begun',
+    );
     await FightPageDriver.of(tester).roll();
     await settle(tester, 10);
     expect((await savedRun())!['fighting'], isTrue);
@@ -198,15 +220,21 @@ void main() {
     await tapKey(tester, 'tower_continue');
     // The fight's card is opened, the battle not entered: back out.
     await tapKey(tester, 'tower_fight');
-    expect(find.byType(FightScreen), findsOneWidget,
-        reason: 'the fight did not open');
+    expect(
+      find.byType(FightScreen),
+      findsOneWidget,
+      reason: 'the fight did not open',
+    );
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav.maybePop);
     await settle(tester, 10);
     final saved = await savedRun();
     expect(saved, isNotNull);
-    expect(saved!.containsKey('fighting'), isFalse,
-        reason: 'a fight not entered is marked begun');
+    expect(
+      saved!.containsKey('fighting'),
+      isFalse,
+      reason: 'a fight not entered is marked begun',
+    );
 
     await openApp(tester);
     await openTower(tester);
@@ -219,18 +247,27 @@ void main() {
     final before = (await savedRun())!;
     await enterFight(tester);
     expect(await FightPageDriver.wait(tester, (page) => page.canRoll), isTrue);
-    expect((await savedRun())!.containsKey('fighting'), isFalse,
-        reason: 'a fight not rolled is marked begun');
+    expect(
+      (await savedRun())!.containsKey('fighting'),
+      isFalse,
+      reason: 'a fight not rolled is marked begun',
+    );
     final nav2 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav2.maybePop);
     await settle(tester, 10);
-    expect(find.byType(FightScreen), findsNothing,
-        reason: 'Back before the first roll did not leave the fight');
+    expect(
+      find.byType(FightScreen),
+      findsNothing,
+      reason: 'Back before the first roll did not leave the fight',
+    );
     final left = (await savedRun())!;
     expect(left.containsKey('fighting'), isFalse);
     expect(left['floor'], before['floor']);
-    expect(left['health'], before['health'],
-        reason: 'leaving before the first roll cost health');
+    expect(
+      left['health'],
+      before['health'],
+      reason: 'leaving before the first roll cost health',
+    );
 
     // Once rolled the screen does not let go: Back is refused and the marker
     // stays (the app killed there is the first scenario: the fight starts
@@ -243,8 +280,11 @@ void main() {
     final nav3 = tester.state<NavigatorState>(find.byType(Navigator).first);
     await tester.runAsync(nav3.maybePop);
     await settle(tester, 6);
-    expect(find.text('No retreat in the Tower.'), findsOneWidget,
-        reason: 'Back left a fight begun');
+    expect(
+      find.text('No retreat in the Tower.'),
+      findsOneWidget,
+      reason: 'Back left a fight begun',
+    );
     expect((await savedRun())!['fighting'], isTrue);
   }
 
@@ -258,12 +298,14 @@ void main() {
     for (var i = 0; i < 400 && end.won == null; i++) {
       // The foes' turn plays out first (their throw, each foe's blow): a tap
       // in the middle of it would play another hand.
-      final foesAct = find.byWidgetPredicate((w) =>
-          w.key == const Key('foe_dice_tray') ||
-          (w.key is ValueKey<String> &&
-              (w.key! as ValueKey<String>)
-                  .value
-                  .startsWith('foe_die_acting_')));
+      final foesAct = find.byWidgetPredicate(
+        (w) =>
+            w.key == const Key('foe_dice_tray') ||
+            (w.key is ValueKey<String> &&
+                (w.key! as ValueKey<String>).value.startsWith(
+                  'foe_die_acting_',
+                )),
+      );
       if (foesAct.evaluate().isNotEmpty) {
         // wait
       } else {
@@ -271,7 +313,8 @@ void main() {
       }
       await tester.pump(const Duration(milliseconds: 400));
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 10)));
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
     }
     expect(end.won, isTrue, reason: 'floor 1 was not won');
     expect(await end.leave(), isTrue, reason: 'the won fight cannot be left');
@@ -292,8 +335,9 @@ void main() {
   // One test: the Tower's tables stay loading for a second test of the file
   // (its saves outlive a run inside one), so the scenarios run in turn, each
   // on saves wiped and put back.
-  testWidgets('a Tower fight the app is killed in starts again as it began',
-      (tester) async {
+  testWidgets('a Tower fight the app is killed in starts again as it began', (
+    tester,
+  ) async {
     await resumedOnce(tester);
     await resumedAgain(tester);
     await leftBeforeRoll(tester);

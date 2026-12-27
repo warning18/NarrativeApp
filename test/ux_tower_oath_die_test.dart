@@ -17,6 +17,7 @@ import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/level_up_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -27,16 +28,23 @@ void main() {
   // Written with the rules of v2.10.200 off (test/support/tower_old_rules.dart).
   towerPinRulesOff();
   final data = towerDataFromAssets();
-  final start =
-      towerStart(seed: 5, raceId: 'human', professionId: 'warrior', data: data);
+  final start = towerStart(
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+  );
   final oath = start.copyWith(
     floor: 4,
     status: TowerStatus.choosing,
     taken: {
       ...start.taken,
       for (var f = 1; f <= 3; f++)
-        f: const TowerReward(TowerRewardKind.skill,
-            id: 'human_resolve', clan: 'mire'),
+        f: const TowerReward(
+          TowerRewardKind.skill,
+          id: 'human_resolve',
+          clan: 'mire',
+        ),
     },
     offer: const [
       TowerReward(TowerRewardKind.clanOath, id: 'mire'),
@@ -44,8 +52,9 @@ void main() {
     ],
   );
 
-  testWidgets('the oath row shows its die in full at 360 px in French',
-      (tester) async {
+  testWidgets('the oath row shows its die in full at 360 px in French', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     SharedPreferences.setMockInitialValues({
@@ -59,17 +68,23 @@ void main() {
     await container
         .read(appLanguageProvider.notifier)
         .setLanguage(AppLanguage.fr);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
           theme: buildAppTheme(
-              container.read(appPaletteProvider).schemeFor(Brightness.light)),
-          home: const TowerFloorScreen()),
-    ));
+            container.read(appPaletteProvider).schemeFor(Brightness.light),
+          ),
+          home: const TowerFloorScreen(),
+        ),
+      ),
+    );
     await settleRounds(tester, rounds: 30, realMs: 20);
-    for (var i = 0;
-        i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
-        i++) {
+    for (
+      var i = 0;
+      i < 20 && find.byKey(const Key('tower_card_0')).evaluate().isEmpty;
+      i++
+    ) {
       final level = find.byType(LevelUpScreen);
       if (level.evaluate().isNotEmpty) {
         Navigator.of(tester.element(level)).pop();
@@ -83,7 +98,8 @@ void main() {
     final paragraph = tester.renderObject<RenderParagraph>(die);
     expect(paragraph.didExceedMaxLines, isFalse);
     final title = tester.renderObject<RenderParagraph>(
-        find.textContaining('COURS DU MARAIS').first);
+      find.textContaining('COURS DU MARAIS').first,
+    );
     expect(title.didExceedMaxLines, isFalse);
   });
 }

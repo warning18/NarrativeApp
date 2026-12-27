@@ -8,11 +8,16 @@ import 'support/todays_fight_page.dart';
 
 void main() {
   pinTodaysFightPage();
-  testWidgets('rogue Edge bar is on the bottom bar at 360 wide',
-      (tester) async {
+  testWidgets('rogue Edge bar is on the bottom bar at 360 wide', (
+    tester,
+  ) async {
     inkerCoreOverride = true;
     addTearDown(() => inkerCoreOverride = null);
-    await checkCoreBar(tester,
-        professionId: 'rogue', barKey: 'edge_bar', width: 360);
+    await checkCoreBar(
+      tester,
+      professionId: 'rogue',
+      barKey: 'edge_bar',
+      width: 360,
+    );
   });
 }

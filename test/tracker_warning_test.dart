@@ -9,8 +9,9 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('at 5 Aim the bar warns that the next face strikes',
-      (tester) async {
+  testWidgets('at 5 Aim the bar warns that the next face strikes', (
+    tester,
+  ) async {
     trackerCoreOverride = true;
     addTearDown(() => trackerCoreOverride = null);
     await enterCarverFight(tester, professionId: 'ranger');
@@ -41,8 +42,11 @@ void main() {
     await pumpUntil(tester, () => shows('Reroll (1)'));
     await settle(tester);
     expect(api.aim(), trackerAimTop);
-    expect(api.nextScatters(), isTrue,
-        reason: 'the next face (a Slash) strikes: a reroll scatters');
+    expect(
+      api.nextScatters(),
+      isTrue,
+      reason: 'the next face (a Slash) strikes: a reroll scatters',
+    );
     await tester.pump(const Duration(seconds: 3));
   });
 }

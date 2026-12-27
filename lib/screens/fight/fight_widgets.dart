@@ -104,13 +104,15 @@ class _StatusEffectChip extends StatelessWidget {
             // Chill and Shock are counted in stacks, as on the board: they
             // have no turns of their own (#1874).
             switch (effect.type) {
-              StatusEffectType.chill ||
-              StatusEffectType.shock =>
+              StatusEffectType.chill || StatusEffectType.shock =>
                 '${effect.magnitude}/${stacksToTrigger(effect.type, sky: sky)}',
               _ => '${effect.remainingTurns}',
             },
             style: TextStyle(
-                fontSize: 11, color: color, fontWeight: FontWeight.bold),
+              fontSize: 11,
+              color: color,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),

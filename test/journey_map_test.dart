@@ -17,49 +17,78 @@ void main() {
   group('step kinds', () {
     test('each kind of choice shows as its own step', () {
       expect(journeyStepKindOf(_choice({})), JourneyStepKind.road);
-      expect(journeyStepKindOf(_choice({'next_id': 'END'})),
-          JourneyStepKind.ending);
-      expect(journeyStepKindOf(_choice({'mainQuest': true})),
-          JourneyStepKind.mainQuest);
-      expect(journeyStepKindOf(_choice({'launchZoneId': 'z_old_mill'})),
-          JourneyStepKind.expedition);
-      expect(journeyStepKindOf(_choice({'triggerEnemyId': 'harbor_rat'})),
-          JourneyStepKind.fight);
       expect(
-          journeyStepKindOf(_choice({
+        journeyStepKindOf(_choice({'next_id': 'END'})),
+        JourneyStepKind.ending,
+      );
+      expect(
+        journeyStepKindOf(_choice({'mainQuest': true})),
+        JourneyStepKind.mainQuest,
+      );
+      expect(
+        journeyStepKindOf(_choice({'launchZoneId': 'z_old_mill'})),
+        JourneyStepKind.expedition,
+      );
+      expect(
+        journeyStepKindOf(_choice({'triggerEnemyId': 'harbor_rat'})),
+        JourneyStepKind.fight,
+      );
+      expect(
+        journeyStepKindOf(
+          _choice({
             'checkAbility': 'strength',
             'challengeSuccessesNeeded': 3,
             'challengeMaxFailures': 2,
-          })),
-          JourneyStepKind.challenge);
-      expect(journeyStepKindOf(_choice({'checkAbility': 'wisdom'})),
-          JourneyStepKind.check);
-      expect(journeyStepKindOf(_choice({'unlockShopId': 'shop_a'})),
-          JourneyStepKind.shop);
-      expect(journeyStepKindOf(_choice({'unlockQuestId': 'q_a'})),
-          JourneyStepKind.quest);
-      expect(journeyStepKindOf(_choice({'travelPlaceId': '3200'})),
-          JourneyStepKind.travel);
+          }),
+        ),
+        JourneyStepKind.challenge,
+      );
       expect(
-          journeyStepKindOf(_choice({'healAmount': 10})), JourneyStepKind.rest);
+        journeyStepKindOf(_choice({'checkAbility': 'wisdom'})),
+        JourneyStepKind.check,
+      );
+      expect(
+        journeyStepKindOf(_choice({'unlockShopId': 'shop_a'})),
+        JourneyStepKind.shop,
+      );
+      expect(
+        journeyStepKindOf(_choice({'unlockQuestId': 'q_a'})),
+        JourneyStepKind.quest,
+      );
+      expect(
+        journeyStepKindOf(_choice({'travelPlaceId': '3200'})),
+        JourneyStepKind.travel,
+      );
+      expect(
+        journeyStepKindOf(_choice({'healAmount': 10})),
+        JourneyStepKind.rest,
+      );
       // Losing health is no rest.
-      expect(journeyStepKindOf(_choice({'healAmount': -10})),
-          JourneyStepKind.road);
+      expect(
+        journeyStepKindOf(_choice({'healAmount': -10})),
+        JourneyStepKind.road,
+      );
     });
 
     test('danger shows before what a place offers', () {
       expect(
-          journeyStepKindOf(
-              _choice({'triggerEnemyId': 'harbor_rat', 'unlockShopId': 's'})),
-          JourneyStepKind.fight);
+        journeyStepKindOf(
+          _choice({'triggerEnemyId': 'harbor_rat', 'unlockShopId': 's'}),
+        ),
+        JourneyStepKind.fight,
+      );
       expect(
-          journeyStepKindOf(
-              _choice({'checkAbility': 'charisma', 'unlockQuestId': 'q'})),
-          JourneyStepKind.check);
+        journeyStepKindOf(
+          _choice({'checkAbility': 'charisma', 'unlockQuestId': 'q'}),
+        ),
+        JourneyStepKind.check,
+      );
       expect(
-          journeyStepKindOf(
-              _choice({'mainQuest': true, 'travelPlaceId': '3200'})),
-          JourneyStepKind.mainQuest);
+        journeyStepKindOf(
+          _choice({'mainQuest': true, 'travelPlaceId': '3200'}),
+        ),
+        JourneyStepKind.mainQuest,
+      );
     });
   });
 
@@ -87,8 +116,11 @@ void main() {
         for (final a in slots) {
           for (final b in slots) {
             if (identical(a, b) || a.row != b.row) continue;
-            expect((a.x - b.x).abs(), greaterThan(0.2),
-                reason: '$count steps, row ${a.row}');
+            expect(
+              (a.x - b.x).abs(),
+              greaterThan(0.2),
+              reason: '$count steps, row ${a.row}',
+            );
           }
         }
       }
@@ -102,11 +134,11 @@ void main() {
       final slots = journeySlots(6);
       final near = [
         for (final s in slots)
-          if (s.row == 0) s.x
+          if (s.row == 0) s.x,
       ];
       final far = [
         for (final s in slots)
-          if (s.row == 1) s.x
+          if (s.row == 1) s.x,
       ];
       for (final x in far) {
         for (final y in near) {
@@ -126,11 +158,12 @@ void main() {
 
   test('every choice in the story finds a step kind and a slot', () {
     final story = json.decode(
-            File('assets/Cleaned_Narrative_DAG.json').readAsStringSync())
-        as Map<String, dynamic>;
+      File('assets/Cleaned_Narrative_DAG.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     var biggest = 0;
     for (final raw in story.values) {
-      final choices = ((raw as Map<String, dynamic>)['choices'] as List?)
+      final choices =
+          ((raw as Map<String, dynamic>)['choices'] as List?)
               ?.cast<Map<String, dynamic>>() ??
           const [];
       if (choices.length > biggest) biggest = choices.length;
@@ -172,7 +205,11 @@ void main() {
       const area = Rect.fromLTWH(-200, -200, 400, 400);
       for (final level in reliefLevels) {
         final segments = reliefContour(
-            area: area, level: level, height: reliefHeight, cell: 10);
+          area: area,
+          level: level,
+          height: reliefHeight,
+          cell: 10,
+        );
         for (final (a, b) in segments) {
           for (final p in [a, b]) {
             expect(area.inflate(0.01).contains(p), isTrue);
@@ -203,8 +240,10 @@ void main() {
     const frame = Rect.fromLTWH(0, 0, 1000, 800);
 
     test('close ways show a corner of the city, close up', () {
-      final focus = journeyFocusFrame(
-          frame, [const Offset(300, 300), const Offset(380, 340)]);
+      final focus = journeyFocusFrame(frame, [
+        const Offset(300, 300),
+        const Offset(380, 340),
+      ]);
       expect(focus.width, lessThan(frame.width * 0.7));
       expect(focus.height, lessThan(frame.height * 0.7));
       expect(focus.contains(const Offset(300, 300)), isTrue);
@@ -221,8 +260,10 @@ void main() {
     });
 
     test('ways across the city show all of it; none shows the frame', () {
-      final wide = journeyFocusFrame(
-          frame, [const Offset(50, 60), const Offset(950, 740)]);
+      final wide = journeyFocusFrame(frame, [
+        const Offset(50, 60),
+        const Offset(950, 740),
+      ]);
       expect(wide, frame);
       expect(journeyFocusFrame(frame, const []), frame);
     });

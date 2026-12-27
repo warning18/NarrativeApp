@@ -20,21 +20,24 @@ import 'skill_fight_harness.dart' show gamedata, pumpUntil, settle, shows;
 import 'support/pump.dart';
 
 Future<void> _enter(
-    WidgetTester tester, double width, GlobalKey boundary) async {
+  WidgetTester tester,
+  double width,
+  GlobalKey boundary,
+) async {
   final dice = gamedata('dice.json');
   Map<String, dynamic> twenty(String id) => {
-        'diceName': id,
-        'numberOfFaces': 20,
-        'faces': [
-          for (var i = 0; i < 20; i++)
-            {
-              'faceName': 'Face $i',
-              'type': i % 4 == 0 ? 'Defend' : (i % 4 == 1 ? 'Heal' : 'Attack'),
-              'value': 1 + i % 9,
-              'element': 'None'
-            },
-        ],
-      };
+    'diceName': id,
+    'numberOfFaces': 20,
+    'faces': [
+      for (var i = 0; i < 20; i++)
+        {
+          'faceName': 'Face $i',
+          'type': i % 4 == 0 ? 'Defend' : (i % 4 == 1 ? 'Heal' : 'Attack'),
+          'value': 1 + i % 9,
+          'element': 'None',
+        },
+    ],
+  };
   SharedPreferences.setMockInitialValues({
     'gamedb_dice': jsonEncode({
       ...dice,
@@ -46,27 +49,35 @@ Future<void> _enter(
     }),
   });
   usePhone(tester, Size(width, 1300));
-  await tester.pumpWidget(ProviderScope(
+  await tester.pumpWidget(
+    ProviderScope(
       overrides: [fightRandomProvider.overrideWithValue(() => Random(7))],
-      child: RepaintBoundary(key: boundary, child: const MyApp())));
+      child: RepaintBoundary(key: boundary, child: const MyApp()),
+    ),
+  );
   await settle(tester);
-  final container =
-      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-  await tester.runAsync(() => container
-      .read(playerSessionProvider.notifier)
-      .loadSession(PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['gambler_die'],
-        'equippedDiceId': 'gambler_die',
-        'maxHealth': 400,
-        'currentHealth': 400,
-        'recruitedAllies': [
-          {'companionId': 'maren', 'currentHealth': 24},
-          {'companionId': 'sable', 'currentHealth': 24}
-        ],
-        'activeAllyIds': ['maren', 'sable'],
-      })));
+  final container = ProviderScope.containerOf(
+    tester.element(find.byType(MaterialApp)),
+  );
+  await tester.runAsync(
+    () => container
+        .read(playerSessionProvider.notifier)
+        .loadSession(
+          PlayerSession.fromJson({
+            'raceId': 'human',
+            'professionId': 'warrior',
+            'ownedDiceIds': ['gambler_die'],
+            'equippedDiceId': 'gambler_die',
+            'maxHealth': 400,
+            'currentHealth': 400,
+            'recruitedAllies': [
+              {'companionId': 'maren', 'currentHealth': 24},
+              {'companionId': 'sable', 'currentHealth': 24},
+            ],
+            'activeAllyIds': ['maren', 'sable'],
+          }),
+        ),
+  );
   final thug = {
     ...gamedata('enemies.json')['slum_thug'] as Map<String, dynamic>,
     'maxHealth': 900,
@@ -74,14 +85,18 @@ Future<void> _enter(
   };
   tester
       .state<NavigatorState>(find.byType(Navigator).first)
-      .push(MaterialPageRoute<bool>(
+      .push(
+        MaterialPageRoute<bool>(
           builder: (_) => FightScreen(
-                enemyId: 'slum_thug',
-                enemy: thug,
-                modifiers: const EncounterModifiers(
-                    forcedCondition: BattlefieldCondition.highGround,
-                    forcedGoal: FightGoal.slay),
-              )));
+            enemyId: 'slum_thug',
+            enemy: thug,
+            modifiers: const EncounterModifiers(
+              forcedCondition: BattlefieldCondition.highGround,
+              forcedGoal: FightGoal.slay,
+            ),
+          ),
+        ),
+      );
   await settle(tester);
   await tester.ensureVisible(find.text('Enter Battle'));
   await tester.pump();
@@ -91,14 +106,16 @@ Future<void> _enter(
 }
 
 void main() {
-  testWidgets('three d20 heroes at 320 px stand apart inside the board',
-      (tester) async {
+  testWidgets('three d20 heroes at 320 px stand apart inside the board', (
+    tester,
+  ) async {
     final boundary = GlobalKey();
     await _enter(tester, 320, boundary);
     bool rollEnabled() {
       final b = find.ancestor(
-          of: find.textContaining('Roll Dice'),
-          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton));
+        of: find.textContaining('Roll Dice'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      );
       return b.evaluate().isNotEmpty &&
           (b.evaluate().first.widget as ButtonStyleButton).enabled;
     }
@@ -107,10 +124,11 @@ void main() {
     await tester.tap(find.textContaining('Roll Dice').first);
     await pumpUntil(tester, () => shows('Confirm'));
     await tester.pump(const Duration(seconds: 2));
-    final tiles =
-        find.byWidgetPredicate((x) => '${x.key}'.startsWith("[<'die_tile_"));
+    final tiles = find.byWidgetPredicate(
+      (x) => '${x.key}'.startsWith("[<'die_tile_"),
+    );
     final rects = [
-      for (final e in tiles.evaluate()) tester.getRect(find.byWidget(e.widget))
+      for (final e in tiles.evaluate()) tester.getRect(find.byWidget(e.widget)),
     ];
     expect(rects.length, 3);
     for (final r in rects) {

@@ -8,8 +8,13 @@ import 'support/practice_page_walk.dart';
 
 void main() {
   testWidgets(
-      'practice page, a mage who only rerolls: never a dead page',
-      (tester) => walkPracticePage(tester, 'mage', const Size(384, 832),
-          rerollAlways: true),
-      timeout: const Timeout(Duration(minutes: 6)));
+    'practice page, a mage who only rerolls: never a dead page',
+    (tester) => walkPracticePage(
+      tester,
+      'mage',
+      const Size(384, 832),
+      rerollAlways: true,
+    ),
+    timeout: const Timeout(Duration(minutes: 6)),
+  );
 }

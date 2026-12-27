@@ -25,6 +25,7 @@ import 'package:narrative_data_app/screens/voyage_screen.dart';
 import 'package:narrative_data_app/widgets/sea_battlefield.dart';
 import 'package:narrative_data_app/widgets/side_view/deck_crew.dart';
 import 'package:narrative_data_app/widgets/side_view/sea_kit.dart';
+
 import 'support/mocks.dart';
 import 'support/pump.dart';
 
@@ -39,16 +40,18 @@ const _party = [
 ];
 
 void main() {
-  test('the crew is the party: the hero in red, each companion in their own',
-      () {
-    final crew = deckCrewOf(_party);
-    expect(crew.map((c) => c.id), ['hero', 'maren', 'tobias']);
-    expect(crew.first.isHero, isTrue);
-    expect(crew.first.cloak, const Color(0xFFC0392B));
-    expect(crew[1].cloak, isNot(crew[2].cloak));
-    // The same colours the next time.
-    expect(deckCrewOf(_party), crew);
-  });
+  test(
+    'the crew is the party: the hero in red, each companion in their own',
+    () {
+      final crew = deckCrewOf(_party);
+      expect(crew.map((c) => c.id), ['hero', 'maren', 'tobias']);
+      expect(crew.first.isHero, isTrue);
+      expect(crew.first.cloak, const Color(0xFFC0392B));
+      expect(crew[1].cloak, isNot(crew[2].cloak));
+      // The same colours the next time.
+      expect(deckCrewOf(_party), crew);
+    },
+  );
 
   test('the hero stands nearest the helm, the others behind, all aboard', () {
     final at = deckCrewAt(3);
@@ -69,15 +72,17 @@ void main() {
     if (record is! Map<String, dynamic>) continue;
     testWidgets('the crew stands on the ${entry.key}', (tester) async {
       final form = ShipForm.fromRecord(entry.key, record);
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: SeaSideScene(
-            waters: SeaWaters.open,
-            ship: form,
-            crew: deckCrewOf(_party),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SeaSideScene(
+              waters: SeaWaters.open,
+              ship: form,
+              crew: deckCrewOf(_party),
+            ),
           ),
         ),
-      ));
+      );
       for (var i = 0; i < 3; i++) {
         await tester.pump(const Duration(milliseconds: 300));
       }
@@ -85,20 +90,21 @@ void main() {
     });
   }
 
-  testWidgets('what she meets sails in, and stands at once without motion',
-      (tester) async {
+  testWidgets('what she meets sails in, and stands at once without motion', (
+    tester,
+  ) async {
     Widget scene({bool reduced = false}) => MaterialApp(
-          home: MediaQuery(
-            data: MediaQueryData(disableAnimations: reduced),
-            child: const Scaffold(
-              body: SeaSideScene(
-                waters: SeaWaters.open,
-                meeting: SeaMeeting(SeaMeetingKind.raider, id: 'raider_skiff'),
-                crew: [DeckCrew('hero', Color(0xFFC0392B))],
-              ),
-            ),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: const Scaffold(
+          body: SeaSideScene(
+            waters: SeaWaters.open,
+            meeting: SeaMeeting(SeaMeetingKind.raider, id: 'raider_skiff'),
+            crew: [DeckCrew('hero', Color(0xFFC0392B))],
           ),
-        );
+        ),
+      ),
+    );
     await tester.pumpWidget(scene());
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.takeException(), isNull);
@@ -110,8 +116,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a companion speaks up as the voyage casts off, once',
-      (tester) async {
+  testWidgets('a companion speaks up as the voyage casts off, once', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({});
     usePhone(tester, const Size(420, 1200));
@@ -126,23 +133,29 @@ void main() {
       },
     });
     final container = ProviderContainer(
-        overrides: [remarkBookProvider.overrideWith((ref) => book)]);
+      overrides: [remarkBookProvider.overrideWith((ref) => book)],
+    );
     addTearDown(container.dispose);
     final notifier = container.read(playerSessionProvider.notifier);
     await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 200)));
-    await tester.runAsync(() => notifier.loadSession(PlayerSession.fromJson({
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.runAsync(
+      () => notifier.loadSession(
+        PlayerSession.fromJson({
           'raceId': 'human',
           'professionId': 'warrior',
           'gold': 100,
           'recruitedAllies': [
             const AllyState(
-                    companionId: 'maren',
-                    currentHealth: AllyState.fullHealthSentinel)
-                .toJson(),
+              companionId: 'maren',
+              currentHealth: AllyState.fullHealthSentinel,
+            ).toJson(),
           ],
           'activeAllyIds': ['maren'],
-        })));
+        }),
+      ),
+    );
 
     const wreck = SeaEvent(
       kind: SeaEventKind.derelict,
@@ -152,24 +165,29 @@ void main() {
       choiceTextFr: 'Récupérer ce qui flotte',
       gold: 40,
     );
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: MaterialApp(
-        home: VoyageScreen(
-          fromPortId: 'port_ashen_landing',
-          toPortId: 'port_smugglers_wharf',
-          toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
-          // A natural 1 or 20 settles a check: seeded, so no run differs.
-          debugRandom: Random(1),
-          debugEvents: const [wreck, wreck],
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: VoyageScreen(
+            fromPortId: 'port_ashen_landing',
+            toPortId: 'port_smugglers_wharf',
+            toPort: ports['port_smugglers_wharf'] as Map<String, dynamic>,
+            // A natural 1 or 20 settles a check: seeded, so no run differs.
+            debugRandom: Random(1),
+            debugEvents: const [wreck, wreck],
+          ),
         ),
       ),
-    ));
-    for (var i = 0;
-        i < 40 && find.byKey(const Key('sea_bubble')).evaluate().isEmpty;
-        i++) {
+    );
+    for (
+      var i = 0;
+      i < 40 && find.byKey(const Key('sea_bubble')).evaluate().isEmpty;
+      i++
+    ) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 150)));
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('voyage_scene')), findsOneWidget);
@@ -177,7 +195,9 @@ void main() {
     expect(find.text('The water is kind today.'), findsOneWidget);
     // The chapter's turn is spent: the bubble goes by itself.
     expect(
-        container.read(playerSessionProvider).seaRemarkChapter, greaterThan(0));
+      container.read(playerSessionProvider).seaRemarkChapter,
+      greaterThan(0),
+    );
     await tester.pump(const Duration(seconds: 8));
     expect(find.byKey(const Key('sea_bubble')), findsNothing);
   });
@@ -192,24 +212,28 @@ void main() {
         if (ships[id] is Map<String, dynamic>)
           ShipForm.fromRecord(id, ships[id] as Map<String, dynamic>),
     ];
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: RepaintBoundary(
-          key: key,
-          child: Column(children: [
-            for (final form in [null, ...forms])
-              SeaSideScene(
-                waters: SeaWaters.open,
-                ship: form,
-                crew: deckCrewOf(_party),
-                moving: false,
-                meeting: const SeaMeeting(SeaMeetingKind.derelict),
-                height: 110,
-              ),
-          ]),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RepaintBoundary(
+            key: key,
+            child: Column(
+              children: [
+                for (final form in [null, ...forms])
+                  SeaSideScene(
+                    waters: SeaWaters.open,
+                    ship: form,
+                    crew: deckCrewOf(_party),
+                    moving: false,
+                    meeting: const SeaMeeting(SeaMeetingKind.derelict),
+                    height: 110,
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump(const Duration(milliseconds: 600));
     await tester.runAsync(() async {
       final boundary =

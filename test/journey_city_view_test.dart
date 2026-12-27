@@ -12,18 +12,22 @@ import 'package:narrative_data_app/providers/home_tab_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
 import 'package:narrative_data_app/screens/journey_screen.dart';
 import 'package:narrative_data_app/widgets/journey_world_map.dart';
+
 import 'support/pump.dart';
 import 'support/open_game.dart';
 import 'support/mocks.dart';
 
 /// The way rows under the map (keyed by the step they take).
-final _rows = find.byWidgetPredicate((w) =>
-    w.key is ValueKey<String> &&
-    (w.key as ValueKey<String>).value.startsWith('journey_city_row_'));
+final _rows = find.byWidgetPredicate(
+  (w) =>
+      w.key is ValueKey<String> &&
+      (w.key as ValueKey<String>).value.startsWith('journey_city_row_'),
+);
 
 void main() {
-  testWidgets('the district, the town and the world, as board 15 draws them',
-      (tester) async {
+  testWidgets('the district, the town and the world, as board 15 draws them', (
+    tester,
+  ) async {
     mockTts();
     SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
     usePhone(tester, const Size(400, 860));
@@ -60,8 +64,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const ValueKey('journey_city_not_now')), findsOneWidget);
-    await tester
-        .ensureVisible(find.byKey(const ValueKey('journey_city_not_now')));
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('journey_city_not_now')),
+    );
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('journey_city_not_now')));
     await tester.pump(const Duration(milliseconds: 400));
@@ -90,7 +95,10 @@ void main() {
     expect(find.byType(JourneyWorldMap), findsNothing);
     expect(find.textContaining('THE DISTRICTS'), findsOneWidget);
     final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
+    expect(
+      error,
+      isNull,
+      reason: error is FlutterError ? error.toStringDeep() : '$error',
+    );
   });
 }

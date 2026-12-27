@@ -17,10 +17,11 @@ const _seats = [
 
 /// The throw of one die in the way [kind].
 DiceThrowPlan _one(DiceThrowKind kind, {int seed = 3}) => DiceThrowPlan.build(
-    seats: const [DiceThrowSeat(Offset(165, 120), 30)],
-    board: _board,
-    seed: seed,
-    kinds: [kind]);
+  seats: const [DiceThrowSeat(Offset(165, 120), 30)],
+  board: _board,
+  seed: seed,
+  kinds: [kind],
+);
 
 /// The largest angle die 0 turns by, about any one axis.
 double _mostTurn(DiceThrowPlan p) {
@@ -37,7 +38,11 @@ void main() {
     for (final reduced in [false, true]) {
       for (var seed = 0; seed < 12; seed++) {
         final p = DiceThrowPlan.build(
-            seats: _seats, board: _board, seed: seed, reduced: reduced);
+          seats: _seats,
+          board: _board,
+          seed: seed,
+          reduced: reduced,
+        );
         for (var i = 0; i < _seats.length; i++) {
           expect((p.position(i, 1) - _seats[i].seat).distance, lessThan(0.5));
           expect(p.lift(i, 1), 0);
@@ -100,65 +105,80 @@ void main() {
     expect(p.contacts[0].any((c) => (c - at).abs() < 0.08), isTrue);
   });
 
-  test('each throw turns over its edges at least one full turn, easing out',
-      () {
-    for (final kind in DiceThrowKind.values) {
-      final p = _one(kind);
-      expect(_mostTurn(p), greaterThanOrEqualTo(2 * math.pi),
-          reason: kind.name);
-      // Fast at first, slow in the last third: the turning eases out.
-      double travelled(double from, double to) {
-        var sum = 0.0;
-        var last = p.angles(0, from)!;
-        for (var u = from; u <= to; u += 0.004) {
-          final a = p.angles(0, u)!;
-          sum += (a.x - last.x).abs() + (a.y - last.y).abs();
-          last = a;
-        }
-        return sum;
-      }
-
-      expect(travelled(0.0, 0.33), greaterThan(travelled(0.66, 1.0)),
-          reason: kind.name);
-    }
-  });
-
-  test('it never goes below the floor, bounces lower each time, ends still',
-      () {
-    for (final kind in DiceThrowKind.values) {
-      final p = _one(kind);
-      final contact = p.contacts[0];
-      expect(contact.length, greaterThanOrEqualTo(3), reason: kind.name);
-      for (var u = 0.0; u <= 1.0; u += 0.004) {
-        expect(p.lift(0, u), greaterThanOrEqualTo(0));
-      }
-      for (final c in contact) {
-        expect(p.lift(0, c), lessThan(6), reason: '${kind.name} at $c');
-      }
-      // The peaks between the touches: each lower than the one before (the
-      // edge's touch of the hard throw is not a bounce).
-      final peaks = <double>[];
-      for (var c = 0; c < contact.length - 1; c++) {
-        var top = 0.0;
-        for (var u = contact[c]; u < contact[c + 1]; u += 0.002) {
-          top = math.max(top, p.lift(0, u));
-        }
-        peaks.add(top);
-      }
-      for (var k = 1; k < peaks.length; k++) {
-        if (peaks[k - 1] < 1) continue;
-        expect(peaks[k], lessThanOrEqualTo(peaks[k - 1] + 0.5),
-            reason: '${kind.name} bounce $k');
-      }
-      // The last stretch is a rock on the spot.
-      for (var u = 0.95; u <= 1.0; u += 0.005) {
-        expect(p.lift(0, u), lessThan(0.5));
+  test(
+    'each throw turns over its edges at least one full turn, easing out',
+    () {
+      for (final kind in DiceThrowKind.values) {
+        final p = _one(kind);
         expect(
-            (p.position(0, u) - const Offset(165, 120)).distance, lessThan(0.5),
-            reason: kind.name);
+          _mostTurn(p),
+          greaterThanOrEqualTo(2 * math.pi),
+          reason: kind.name,
+        );
+        // Fast at first, slow in the last third: the turning eases out.
+        double travelled(double from, double to) {
+          var sum = 0.0;
+          var last = p.angles(0, from)!;
+          for (var u = from; u <= to; u += 0.004) {
+            final a = p.angles(0, u)!;
+            sum += (a.x - last.x).abs() + (a.y - last.y).abs();
+            last = a;
+          }
+          return sum;
+        }
+
+        expect(
+          travelled(0.0, 0.33),
+          greaterThan(travelled(0.66, 1.0)),
+          reason: kind.name,
+        );
       }
-    }
-  });
+    },
+  );
+
+  test(
+    'it never goes below the floor, bounces lower each time, ends still',
+    () {
+      for (final kind in DiceThrowKind.values) {
+        final p = _one(kind);
+        final contact = p.contacts[0];
+        expect(contact.length, greaterThanOrEqualTo(3), reason: kind.name);
+        for (var u = 0.0; u <= 1.0; u += 0.004) {
+          expect(p.lift(0, u), greaterThanOrEqualTo(0));
+        }
+        for (final c in contact) {
+          expect(p.lift(0, c), lessThan(6), reason: '${kind.name} at $c');
+        }
+        // The peaks between the touches: each lower than the one before (the
+        // edge's touch of the hard throw is not a bounce).
+        final peaks = <double>[];
+        for (var c = 0; c < contact.length - 1; c++) {
+          var top = 0.0;
+          for (var u = contact[c]; u < contact[c + 1]; u += 0.002) {
+            top = math.max(top, p.lift(0, u));
+          }
+          peaks.add(top);
+        }
+        for (var k = 1; k < peaks.length; k++) {
+          if (peaks[k - 1] < 1) continue;
+          expect(
+            peaks[k],
+            lessThanOrEqualTo(peaks[k - 1] + 0.5),
+            reason: '${kind.name} bounce $k',
+          );
+        }
+        // The last stretch is a rock on the spot.
+        for (var u = 0.95; u <= 1.0; u += 0.005) {
+          expect(p.lift(0, u), lessThan(0.5));
+          expect(
+            (p.position(0, u) - const Offset(165, 120)).distance,
+            lessThan(0.5),
+            reason: kind.name,
+          );
+        }
+      }
+    },
+  );
 
   test('the dice start a moment apart and land in a scatter', () {
     final p = DiceThrowPlan.build(seats: _seats, board: _board, seed: 5);
@@ -174,7 +194,11 @@ void main() {
 
   test('reduced motion: a short drop and a settle, no bounce, no dust', () {
     final p = DiceThrowPlan.build(
-        seats: _seats, board: _board, seed: 3, reduced: true);
+      seats: _seats,
+      board: _board,
+      seed: 3,
+      reduced: true,
+    );
     for (var i = 0; i < _seats.length; i++) {
       expect(p.contacts[i], isEmpty, reason: 'no dust');
       // After it lands, it never lifts again.
@@ -190,15 +214,22 @@ void main() {
 
   test('the weather is cut away round each die, and only there', () {
     final clip = DiceHoles(
-        () => const [Rect.fromLTWH(40, 40, 60, 60)], ValueNotifier<int>(0));
+      () => const [Rect.fromLTWH(40, 40, 60, 60)],
+      ValueNotifier<int>(0),
+    );
     final path = clip.getClip(const Size(200, 200));
-    expect(path.contains(const Offset(70, 70)), isFalse,
-        reason: 'over a die nothing falls');
+    expect(
+      path.contains(const Offset(70, 70)),
+      isFalse,
+      reason: 'over a die nothing falls',
+    );
     expect(path.contains(const Offset(150, 150)), isTrue);
     expect(path.contains(const Offset(10, 70)), isTrue);
     // No dice yet: the whole layer.
-    final bare = DiceHoles(() => const [], ValueNotifier<int>(0))
-        .getClip(const Size(200, 200));
+    final bare = DiceHoles(
+      () => const [],
+      ValueNotifier<int>(0),
+    ).getClip(const Size(200, 200));
     expect(bare.contains(const Offset(70, 70)), isTrue);
   });
 
@@ -206,45 +237,55 @@ void main() {
     final a = DiceThrowPlan.build(seats: _seats, board: _board, seed: 7);
     final b = DiceThrowPlan.build(seats: _seats, board: _board, seed: 7);
     expect(a.position(1, 0.4), b.position(1, 0.4));
-    final kept = DiceThrowPlan.build(seats: [
-      _seats[0],
-      const DiceThrowSeat(Offset(165, 120), 34, fixed: true),
-      _seats[2],
-    ], board: _board, seed: 7);
+    final kept = DiceThrowPlan.build(
+      seats: [
+        _seats[0],
+        const DiceThrowSeat(Offset(165, 120), 34, fixed: true),
+        _seats[2],
+      ],
+      board: _board,
+      seed: 7,
+    );
     for (var u = 0.0; u <= 1.0; u += 0.1) {
       expect(kept.position(1, u), const Offset(165, 120));
     }
   });
 
-  testWidgets('a die driven by the throw lands on the face it was given',
-      (t) async {
+  testWidgets('a die driven by the throw lands on the face it was given', (
+    t,
+  ) async {
     final plan = DiceThrowPlan.build(seats: _seats, board: _board, seed: 1);
     final c = AnimationController(
-        vsync: const TestVSync(), duration: const Duration(seconds: 2));
+      vsync: const TestVSync(),
+      duration: const Duration(seconds: 2),
+    );
     addTearDown(c.dispose);
     List<DieCubeFace> faces() => [
-          for (var i = 0; i < 6; i++)
-            DieCubeFace(
-                glyph: Text('f$i', key: ValueKey('glyph_$i')),
-                color: FaceKind.values[i % FaceKind.values.length].color)
-        ];
-    await t.pumpWidget(Directionality(
-      textDirection: TextDirection.ltr,
-      child: Center(
-        child: AnimatedBuilder(
-          animation: c,
-          builder: (_, __) => Die3D(
-            faces: faces(),
-            accent: Colors.orange,
-            size: 60,
-            skin: dieSkinOf('flame_die'),
-            rolling: c.isAnimating,
-            roll: c,
-            tumbleAt: (u) => plan.angles(0, u),
+      for (var i = 0; i < 6; i++)
+        DieCubeFace(
+          glyph: Text('f$i', key: ValueKey('glyph_$i')),
+          color: FaceKind.values[i % FaceKind.values.length].color,
+        ),
+    ];
+    await t.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: AnimatedBuilder(
+            animation: c,
+            builder: (_, __) => Die3D(
+              faces: faces(),
+              accent: Colors.orange,
+              size: 60,
+              skin: dieSkinOf('flame_die'),
+              rolling: c.isAnimating,
+              roll: c,
+              tumbleAt: (u) => plan.angles(0, u),
+            ),
           ),
         ),
       ),
-    ));
+    );
     c.forward();
     await t.pump(const Duration(milliseconds: 600));
     await t.pumpAndSettle();

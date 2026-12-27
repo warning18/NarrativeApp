@@ -22,8 +22,10 @@ class _TowerMotionNotifier extends StateNotifier<TowerMotionMode> {
     final prefs = await SharedPreferences.getInstance();
     if (_changed || !mounted) return;
     final saved = prefs.getString(prefsKey);
-    state = TowerMotionMode.values
-        .firstWhere((v) => v.name == saved, orElse: () => TowerMotionMode.full);
+    state = TowerMotionMode.values.firstWhere(
+      (v) => v.name == saved,
+      orElse: () => TowerMotionMode.full,
+    );
   }
 
   Future<void> set(TowerMotionMode value) async {
@@ -37,7 +39,8 @@ class _TowerMotionNotifier extends StateNotifier<TowerMotionMode> {
 /// The Tower's motion setting (see [TowerMotionMode]).
 final towerMotionProvider =
     StateNotifierProvider<_TowerMotionNotifier, TowerMotionMode>(
-        (ref) => _TowerMotionNotifier());
+      (ref) => _TowerMotionNotifier(),
+    );
 
 /// What a step may do, from the setting and Reduce Motion.
 @immutable
@@ -78,13 +81,14 @@ class TowerMotion {
   Duration of(Duration duration) => off
       ? Duration.zero
       : full
-          ? duration
-          : fade;
+      ? duration
+      : fade;
 
   /// The setting and Reduce Motion as the widget [context] sees them.
-  static TowerMotion read(BuildContext context, WidgetRef ref) =>
-      TowerMotion(ref.watch(towerMotionProvider),
-          reduceMotion: MediaQuery.of(context).disableAnimations);
+  static TowerMotion read(BuildContext context, WidgetRef ref) => TowerMotion(
+    ref.watch(towerMotionProvider),
+    reduceMotion: MediaQuery.of(context).disableAnimations,
+  );
 }
 
 /// Swaps a floor's step for the next one: [stepKey] names the step, a change
@@ -93,8 +97,11 @@ class TowerMotion {
 /// smaller; on Short, or under Reduce Motion, a quick fade; Off cuts, as the
 /// Tower always did.
 class TowerStepSwitcher extends ConsumerWidget {
-  const TowerStepSwitcher(
-      {super.key, required this.stepKey, required this.child});
+  const TowerStepSwitcher({
+    super.key,
+    required this.stepKey,
+    required this.child,
+  });
 
   final String stepKey;
   final Widget child;
@@ -134,7 +141,8 @@ class TowerStepSwitcher extends ConsumerWidget {
                     // The pouch's cards fan out of where it opened.
                     scale: Tween<double>(begin: 0.8, end: 1).animate(animation),
                     alignment: const Alignment(0, -0.2),
-                    child: c)
+                    child: c,
+                  )
                 : c,
           );
         }

@@ -118,24 +118,23 @@ class FaceUpgrade {
     String? recastType,
     int? shift,
     bool? blank,
-  }) =>
-      FaceUpgrade(
-        hones: hones ?? this.hones,
-        element: clearElement ? null : element ?? this.element,
-        keyword: keyword ?? this.keyword,
-        recastType: recastType ?? this.recastType,
-        shift: shift ?? this.shift,
-        blank: blank ?? this.blank,
-      );
+  }) => FaceUpgrade(
+    hones: hones ?? this.hones,
+    element: clearElement ? null : element ?? this.element,
+    keyword: keyword ?? this.keyword,
+    recastType: recastType ?? this.recastType,
+    shift: shift ?? this.shift,
+    blank: blank ?? this.blank,
+  );
 
   Map<String, dynamic> toJson() => {
-        if (hones > 0) 'hones': hones,
-        if (element != null) 'element': element,
-        if (keyword != null) 'keyword': keyword!.name,
-        if (recastType != null) 'recastType': recastType,
-        if (shift != 0) 'shift': shift,
-        if (blank) 'blank': true,
-      };
+    if (hones > 0) 'hones': hones,
+    if (element != null) 'element': element,
+    if (keyword != null) 'keyword': keyword!.name,
+    if (recastType != null) 'recastType': recastType,
+    if (shift != 0) 'shift': shift,
+    if (blank) 'blank': true,
+  };
 
   factory FaceUpgrade.fromJson(Map<String, dynamic> json) {
     final element = _temperElementNamed(json['element']?.toString());
@@ -209,8 +208,11 @@ int recastValue(int value, String type, List<Map<String, dynamic>> faces) {
   return best == null || value < best ? value : best;
 }
 
-Map<String, dynamic> _smithedFace(Map<String, dynamic> face,
-    FaceUpgrade? upgrade, List<Map<String, dynamic>> dieFaces) {
+Map<String, dynamic> _smithedFace(
+  Map<String, dynamic> face,
+  FaceUpgrade? upgrade,
+  List<Map<String, dynamic>> dieFaces,
+) {
   if (upgrade == null || upgrade.isEmpty) return face;
   // The Tower's Empty Face (FaceUpgrade.blank): the face as a whole, no
   // other work on it.
@@ -222,20 +224,28 @@ Map<String, dynamic> _smithedFace(Map<String, dynamic> face,
   // The Tower's change to the number (FaceUpgrade.shift): last, on any
   // face, never below 0; no Hammersmith mark of its own.
   if (upgrade.shift != 0) {
-    out['value'] =
-        max(0, ((out['value'] as num?)?.toInt() ?? 0) + upgrade.shift);
+    out['value'] = max(
+      0,
+      ((out['value'] as num?)?.toInt() ?? 0) + upgrade.shift,
+    );
   }
   return out;
 }
 
-Map<String, dynamic> _hammersmithFace(Map<String, dynamic> face,
-    FaceUpgrade upgrade, List<Map<String, dynamic>> dieFaces) {
+Map<String, dynamic> _hammersmithFace(
+  Map<String, dynamic> face,
+  FaceUpgrade upgrade,
+  List<Map<String, dynamic>> dieFaces,
+) {
   final out = Map<String, dynamic>.from(face);
   final type = out['type']?.toString() ?? '';
   if (upgrade.recastType != null && smithableBasicTypes.contains(type)) {
     out['type'] = upgrade.recastType;
     out['value'] = recastValue(
-        (out['value'] as num?)?.toInt() ?? 0, upgrade.recastType!, dieFaces);
+      (out['value'] as num?)?.toInt() ?? 0,
+      upgrade.recastType!,
+      dieFaces,
+    );
     if (upgrade.recastType != 'Attack') out['element'] = 'None';
   }
   final newType = out['type']?.toString() ?? '';
@@ -292,13 +302,16 @@ SmithingCost smithingCostFor(SmithingWork work, FaceUpgrade current) =>
 /// face a keyword fits (see [keywordFitsFaceType]), a Recast on a basic
 /// face. A fixed signature face of a companion's die (a Skill face) takes
 /// only an inscription.
-bool canSmith(SmithingWork work, Map<String, dynamic> face,
-    [FaceUpgrade current = FaceUpgrade.none]) {
+bool canSmith(
+  SmithingWork work,
+  Map<String, dynamic> face, [
+  FaceUpgrade current = FaceUpgrade.none,
+]) {
   final baseType = face['type']?.toString() ?? '';
   final type =
       current.recastType != null && smithableBasicTypes.contains(baseType)
-          ? current.recastType!
-          : baseType;
+      ? current.recastType!
+      : baseType;
   switch (work) {
     case SmithingWork.hone:
       return smithableBasicTypes.contains(type) &&
@@ -315,8 +328,10 @@ bool canSmith(SmithingWork work, Map<String, dynamic> face,
 /// The elements a Temper can give [face] worked as [current]: every one
 /// but the element the face strikes with already, its own (a Fire strike
 /// isn't paid for to strike with Fire) or a Temper's.
-List<String> temperableElements(Map<String, dynamic> face,
-    [FaceUpgrade current = FaceUpgrade.none]) {
+List<String> temperableElements(
+  Map<String, dynamic> face, [
+  FaceUpgrade current = FaceUpgrade.none,
+]) {
   final own = face['element']?.toString() ?? 'None';
   return [
     for (final element in temperElements)
@@ -326,13 +341,15 @@ List<String> temperableElements(Map<String, dynamic> face,
 
 /// The keywords that can be inscribed on [face] worked as [current]: those
 /// that fit its type and that it doesn't carry already.
-List<FaceKeyword> inscribableKeywords(Map<String, dynamic> face,
-    [FaceUpgrade current = FaceUpgrade.none]) {
+List<FaceKeyword> inscribableKeywords(
+  Map<String, dynamic> face, [
+  FaceUpgrade current = FaceUpgrade.none,
+]) {
   final baseType = face['type']?.toString() ?? '';
   final type =
       current.recastType != null && smithableBasicTypes.contains(baseType)
-          ? current.recastType!
-          : baseType;
+      ? current.recastType!
+      : baseType;
   final own = faceKeywordsOf(face);
   return [
     for (final keyword in FaceKeyword.values)
@@ -359,8 +376,9 @@ Map<String, DieUpgrades> parseDiceUpgrades(Object? raw) {
     final parsed = <String, FaceUpgrade>{};
     for (final face in faces.entries) {
       if (face.value is! Map) continue;
-      final upgrade =
-          FaceUpgrade.fromJson(Map<String, dynamic>.from(face.value as Map));
+      final upgrade = FaceUpgrade.fromJson(
+        Map<String, dynamic>.from(face.value as Map),
+      );
       if (!upgrade.isEmpty) parsed[face.key.toString()] = upgrade;
     }
     if (parsed.isNotEmpty) out[entry.key.toString()] = parsed;
@@ -370,8 +388,8 @@ Map<String, DieUpgrades> parseDiceUpgrades(Object? raw) {
 
 /// The session's `diceUpgrades` as JSON.
 Map<String, dynamic> diceUpgradesToJson(Map<String, DieUpgrades> upgrades) => {
-      for (final die in upgrades.entries)
-        die.key: {
-          for (final face in die.value.entries) face.key: face.value.toJson(),
-        },
-    };
+  for (final die in upgrades.entries)
+    die.key: {
+      for (final face in die.value.entries) face.key: face.value.toJson(),
+    },
+};

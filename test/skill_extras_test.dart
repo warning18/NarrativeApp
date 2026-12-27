@@ -65,8 +65,11 @@ void main() {
       for (final key in ['name_fr', 'description_fr', 'battleMessage_fr']) {
         expect((skill[key] as String?)?.isNotEmpty, isTrue, reason: '$id $key');
       }
-      expect(File('assets/icons/skills/$id.png').existsSync(), isTrue,
-          reason: '$id icon');
+      expect(
+        File('assets/icons/skills/$id.png').existsSync(),
+        isTrue,
+        reason: '$id icon',
+      );
     }
   });
 
@@ -130,13 +133,15 @@ void main() {
       expect((rain.splashShare, rain.splashTargets), (0.8, 0));
     });
 
-    test('Whirlwind and Reaping Whirl catch every other foe for half (#1879)',
-        () {
-      for (final id in ['warrior_whirlwind', 'warrior_reaping_whirl']) {
-        final e = _cast(id).extras;
-        expect((e.splashShare, e.splashTargets), (0.5, 0), reason: id);
-      }
-    });
+    test(
+      'Whirlwind and Reaping Whirl catch every other foe for half (#1879)',
+      () {
+        for (final id in ['warrior_whirlwind', 'warrior_reaping_whirl']) {
+          final e = _cast(id).extras;
+          expect((e.splashShare, e.splashTargets), (0.5, 0), reason: id);
+        }
+      },
+    );
 
     test('Bastion Slam hits harder for more armor', () {
       final bare = _cast('warrior_bastion_slam');
@@ -159,7 +164,10 @@ void main() {
       expect(dawn.extras.healAll, isTrue);
       final afflicted = [
         const StatusEffect(
-            type: StatusEffectType.poison, remainingTurns: 2, magnitude: 3),
+          type: StatusEffectType.poison,
+          remainingTurns: 2,
+          magnitude: 3,
+        ),
         const StatusEffect(type: StatusEffectType.weaken, remainingTurns: 1),
       ];
       expect(dawn.extras.cleansed(afflicted), isEmpty);
@@ -169,31 +177,42 @@ void main() {
       final wash = _cast('cleric_tidal_wash');
       final afflicted = [
         const StatusEffect(
-            type: StatusEffectType.poison, remainingTurns: 2, magnitude: 3),
+          type: StatusEffectType.poison,
+          remainingTurns: 2,
+          magnitude: 3,
+        ),
         const StatusEffect(type: StatusEffectType.weaken, remainingTurns: 1),
       ];
       final after = wash.extras.cleansed(afflicted);
       expect(after.map((e) => e.type), [StatusEffectType.weaken]);
     });
 
-    test('Dawn Lance pierces, Hawk Mark fills momentum, Windwalker rerolls',
-        () {
-      expect(_cast('cleric_dawn_lance').extras.pierces, isTrue);
-      expect(_cast('ranger_hawk_mark').extras.chargesMomentum, isTrue);
-      expect(_cast('ranger_windwalker').extras.bonusRolls, 1);
-    });
+    test(
+      'Dawn Lance pierces, Hawk Mark fills momentum, Windwalker rerolls',
+      () {
+        expect(_cast('cleric_dawn_lance').extras.pierces, isTrue);
+        expect(_cast('ranger_hawk_mark').extras.chargesMomentum, isTrue);
+        expect(_cast('ranger_windwalker').extras.bonusRolls, 1);
+      },
+    );
 
     test('Static Charge gives mana; Thunderclap and Rockfall stun', () {
       expect(_cast('mage_static_charge').manaGained, greaterThan(0));
       for (final id in ['mage_thunderclap', 'warrior_rockfall']) {
-        expect(_cast(id).inflictedStatus?.type, StatusEffectType.stun,
-            reason: id);
+        expect(
+          _cast(id).inflictedStatus?.type,
+          StatusEffectType.stun,
+          reason: id,
+        );
       }
     });
 
     test('a ward set on a basic face works at channeled power', () {
       final r = resolvePlayerFace(
-          _face('warrior_thornwall', channeledFrom: 'Defend'), skills, 10);
+        _face('warrior_thornwall', channeledFrom: 'Defend'),
+        skills,
+        10,
+      );
       expect(r.blockAmount, (2 * channeledPower).round());
     });
 

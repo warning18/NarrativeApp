@@ -38,8 +38,12 @@ double? weatherClockSeconds() {
 /// (those kept under [id], the Tower's). [change] is run between the two
 /// frames: what it sets (a sky, a season) is built with the new clock. Two
 /// frames of no time; the layers that move start again with it.
-Future<void> restartWeatherClock(WidgetTester tester, double seconds,
-    {String id = 'tower', VoidCallback? change}) async {
+Future<void> restartWeatherClock(
+  WidgetTester tester,
+  double seconds, {
+  String id = 'tower',
+  VoidCallback? change,
+}) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);

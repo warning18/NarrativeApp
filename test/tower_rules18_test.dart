@@ -24,10 +24,14 @@ void main() {
         final old = towerFloorSkyFor(seed, floor);
         final now = towerSkyFor(seed, floor, rules: 18);
         final kept = towerSkyFor(seed, floor, rules: 17);
-        expect((now.kind, now.storm, now.fall),
-            (spell.kind, spell.storm, spell.fall));
-        expect((kept.kind, kept.storm, kept.fall),
-            (old.kind, old.storm, old.fall));
+        expect(
+          (now.kind, now.storm, now.fall),
+          (spell.kind, spell.storm, spell.fall),
+        );
+        expect(
+          (kept.kind, kept.storm, kept.fall),
+          (old.kind, old.storm, old.fall),
+        );
       }
     }
   });
@@ -35,11 +39,12 @@ void main() {
   test('a climb plays the sky of its own rules', () {
     towerWeatherOverride = true;
     TowerRun start(int seed, int rules) => towerStart(
-        seed: seed,
-        raceId: 'human',
-        professionId: 'mage',
-        rules: rules,
-        data: data);
+      seed: seed,
+      raceId: 'human',
+      professionId: 'mage',
+      rules: rules,
+      data: data,
+    );
     var differ = 0;
     for (var seed = 1; seed <= 60; seed++) {
       for (final at in [3, 5, 12, 15, 24]) {
@@ -71,8 +76,11 @@ void main() {
         final floors = towerSpellBandOf(seed, band);
         expect(floors, hasLength(10));
         final kinds = floors.where((k) => k != WeatherKind.clear).toSet();
-        expect(kinds.length, lessThanOrEqualTo(2),
-            reason: 'seed $seed band $band');
+        expect(
+          kinds.length,
+          lessThanOrEqualTo(2),
+          reason: 'seed $seed band $band',
+        );
         for (final k in kinds) {
           expect(towerSpellPalettes[band].keys, contains(k));
         }
@@ -88,11 +96,17 @@ void main() {
           }
           // Two spells of one kind meet only across a clear floor, so a run
           // of one kind is one spell: 2 or 3 floors.
-          expect(end - at, inInclusiveRange(2, 3),
-              reason: 'seed $seed band $band floor ${band * 10 + at + 1}');
+          expect(
+            end - at,
+            inInclusiveRange(2, 3),
+            reason: 'seed $seed band $band floor ${band * 10 + at + 1}',
+          );
           if (end < 10) {
-            expect(floors[end], WeatherKind.clear,
-                reason: 'a spell is followed by a clear floor');
+            expect(
+              floors[end],
+              WeatherKind.clear,
+              reason: 'a spell is followed by a clear floor',
+            );
           }
           at = end;
         }
@@ -107,8 +121,11 @@ void main() {
         final stormFloor = floor <= 20 && floor % 5 == 0;
         final stormKind =
             sky.kind == WeatherKind.rain || sky.kind == WeatherKind.dust;
-        expect(sky.storm, stormFloor && stormKind,
-            reason: 'seed $seed floor $floor');
+        expect(
+          sky.storm,
+          stormFloor && stormKind,
+          reason: 'seed $seed floor $floor',
+        );
         if (sky.storm) expect(sky.fall, 1.0);
         expect(sky.sandstorm, sky.storm && floor > 10);
       }

@@ -44,11 +44,15 @@ class _CraftSheet extends ConsumerWidget {
     final ink = InkColors.of(context);
     final lang = ref.watch(appLanguageProvider);
     final known = ref.watch(
-        playerSessionProvider.select((s) => s.unlockedSkillIds.toList()));
+      playerSessionProvider.select((s) => s.unlockedSkillIds.toList()),
+    );
     // The table may still be loading when the bench opens: wait for it.
     final live = ref.watch(localizedDbProvider(skillMergesSchema));
     final recipes = craftRecipesFor(
-        merges: live.value ?? merges, unlockedSkillIds: known, language: lang);
+      merges: live.value ?? merges,
+      unlockedSkillIds: known,
+      language: lang,
+    );
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -56,12 +60,17 @@ class _CraftSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(tr(ref, 'craft_skill_button'),
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontFamily: InkFonts.display)),
+            Text(
+              tr(ref, 'craft_skill_button'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: InkFonts.display,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(tr(ref, 'craft_sheet_intro'),
-                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+            Text(
+              tr(ref, 'craft_sheet_intro'),
+              style: theme.textTheme.bodySmall?.copyWith(color: ink.ash),
+            ),
             const SizedBox(height: 12),
             Flexible(
               child: recipes.isEmpty
@@ -74,8 +83,12 @@ class _CraftSheet extends ConsumerWidget {
                             key: Key('craft_${recipe.id}'),
                             recipe: recipe,
                             language: lang,
-                            onMerge: () => _confirmAndMerge(context, ref,
-                                recipe: recipe, language: lang),
+                            onMerge: () => _confirmAndMerge(
+                              context,
+                              ref,
+                              recipe: recipe,
+                              language: lang,
+                            ),
                           ),
                         // Two d8s recut into the tally die (Core).
                         const DiceWeaveCard(),
@@ -116,8 +129,8 @@ class _CraftRecipeCard extends StatelessWidget {
     final color = recipe.crafted
         ? ink.heal
         : recipe.ready
-            ? ink.gold
-            : ink.seam;
+        ? ink.gold
+        : ink.seam;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
@@ -140,8 +153,8 @@ class _CraftRecipeCard extends StatelessWidget {
                     state: recipe.crafted
                         ? _TileState.spent
                         : missingIds.contains(skill.id)
-                            ? _TileState.missing
-                            : _TileState.known,
+                        ? _TileState.missing
+                        : _TileState.known,
                     knownTag: t('craft_known_tag'),
                     missingTag: t('craft_missing_tag'),
                   ),
@@ -183,17 +196,22 @@ class _Sign extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 22),
-        child: SizedBox(
-          width: 22,
-          child: text == null
-              ? Icon(Icons.arrow_forward, size: IconSize.s16, color: color)
-              : Text(text!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontFamily: InkFonts.system, fontSize: 20, color: color)),
-        ),
-      );
+    padding: const EdgeInsets.only(top: 22),
+    child: SizedBox(
+      width: 22,
+      child: text == null
+          ? Icon(Icons.arrow_forward, size: IconSize.s16, color: color)
+          : Text(
+              text!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: InkFonts.system,
+                fontSize: 20,
+                color: color,
+              ),
+            ),
+    ),
+  );
 }
 
 /// A skill's icon on a framed tile with its name under it and, in the
@@ -238,8 +256,9 @@ class _SkillTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 color: accent.withValues(alpha: 0.10),
                 border: Border.all(
-                    color: accent.withValues(alpha: missing ? 0.6 : 0.9),
-                    width: 1.5),
+                  color: accent.withValues(alpha: missing ? 0.6 : 0.9),
+                  width: 1.5,
+                ),
               ),
               child: missing || future
                   ? Opacity(opacity: missing ? 0.35 : 0.55, child: icon)
@@ -249,39 +268,53 @@ class _SkillTile extends StatelessWidget {
               Positioned(
                 right: -5,
                 top: -5,
-                child: Icon(Icons.check_circle,
-                    size: IconSize.s16, color: ink.heal),
+                child: Icon(
+                  Icons.check_circle,
+                  size: IconSize.s16,
+                  color: ink.heal,
+                ),
               ),
             if (missing)
               Positioned(
                 right: -5,
                 top: -5,
-                child: PixelGlyph(PixelGlyphs.lock,
-                    size: IconSize.s16, color: ink.ember),
+                child: PixelGlyph(
+                  PixelGlyphs.lock,
+                  size: IconSize.s16,
+                  color: ink.ember,
+                ),
               ),
           ],
         ),
         const SizedBox(height: 6),
-        Text(skill.name,
-            maxLines: 2,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelLarge?.copyWith(
-                // A long word (Détermination) shrinks rather than breaks.
-                fontSize: skill.name
-                            .split(' ')
-                            .fold(0, (m, w) => w.length > m ? w.length : m) >
-                        11
-                    ? 10
-                    : 12,
-                color: missing ? ink.ash : null,
-                height: 1.15)),
+        Text(
+          skill.name,
+          maxLines: 2,
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.labelLarge?.copyWith(
+            // A long word (Détermination) shrinks rather than breaks.
+            fontSize:
+                skill.name
+                        .split(' ')
+                        .fold(0, (m, w) => w.length > m ? w.length : m) >
+                    11
+                ? 10
+                : 12,
+            color: missing ? ink.ash : null,
+            height: 1.15,
+          ),
+        ),
         if (state == _TileState.missing && missingTag.isNotEmpty)
-          Text(missingTag,
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.ember)),
+          Text(
+            missingTag,
+            style: theme.textTheme.labelSmall?.copyWith(color: ink.ember),
+          ),
         if (state == _TileState.result)
-          Text(knownTag,
-              style: theme.textTheme.labelSmall?.copyWith(color: ink.heal)),
+          Text(
+            knownTag,
+            style: theme.textTheme.labelSmall?.copyWith(color: ink.heal),
+          ),
       ],
     );
   }
@@ -302,8 +335,10 @@ Future<void> _confirmAndMerge(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(trFor(language, 'merge_confirm_message'),
-              style: theme.textTheme.bodyMedium),
+          Text(
+            trFor(language, 'merge_confirm_message'),
+            style: theme.textTheme.bodyMedium,
+          ),
           const SizedBox(height: 12),
           _CraftRecipeCard(recipe: recipe, language: language),
         ],
@@ -322,8 +357,10 @@ Future<void> _confirmAndMerge(
     ),
   );
   if (confirmed != true) return;
-  await ref.read(playerSessionProvider.notifier).mergeSkills(
-    inputSkillIds: [for (final s in recipe.inputs) s.id],
-    resultSkillId: recipe.result.id,
-  );
+  await ref
+      .read(playerSessionProvider.notifier)
+      .mergeSkills(
+        inputSkillIds: [for (final s in recipe.inputs) s.id],
+        resultSkillId: recipe.result.id,
+      );
 }

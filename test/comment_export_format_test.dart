@@ -25,16 +25,18 @@ final _nodes = [
 ];
 
 void main() {
-  test('asCommentExportJson produces a valid, correctly escaped JSON array',
-      () {
-    final decoded =
-        jsonDecode(asCommentExportJson(_nodes, _chapterOne)) as List;
+  test(
+    'asCommentExportJson produces a valid, correctly escaped JSON array',
+    () {
+      final decoded =
+          jsonDecode(asCommentExportJson(_nodes, _chapterOne)) as List;
 
-    expect(decoded, hasLength(1));
-    expect(decoded.single['id'], '100');
-    expect(decoded.single['chapter'], 1);
-    expect(decoded.single['comment'], _fixtureComment);
-  });
+      expect(decoded, hasLength(1));
+      expect(decoded.single['id'], '100');
+      expect(decoded.single['chapter'], 1);
+      expect(decoded.single['comment'], _fixtureComment);
+    },
+  );
 
   test('asCommentExportCsv produces a header row plus one escaped row', () {
     final lines = asCommentExportCsv(_nodes, _chapterOne).split('\r\n')
@@ -51,9 +53,14 @@ void main() {
     expect(text, contains(_fixtureComment));
   });
 
-  test('empty node list produces an empty JSON array and a header-only CSV',
-      () {
-    expect(asCommentExportJson(const [], _chapterOne), '[\n]');
-    expect(asCommentExportCsv(const [], _chapterOne), 'id,chapter,comment\r\n');
-  });
+  test(
+    'empty node list produces an empty JSON array and a header-only CSV',
+    () {
+      expect(asCommentExportJson(const [], _chapterOne), '[\n]');
+      expect(
+        asCommentExportCsv(const [], _chapterOne),
+        'id,chapter,comment\r\n',
+      );
+    },
+  );
 }

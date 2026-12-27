@@ -15,17 +15,20 @@ import 'carver_harness.dart';
 import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 
 void main() {
-  testWidgets('a Tower foe throws its own die, acts, and only then the Roll',
-      (tester) async {
-    await enterCarverFight(tester,
-        modifiers: const EncounterModifiers(
-          forcedCondition: BattlefieldCondition.highGround,
-          forcedGoal: FightGoal.slay,
-          tower: true,
-          // As every Tower fight: the foes' phase, paced one by one.
-          foeDice: true,
-          foeRealDice: true,
-        ));
+  testWidgets('a Tower foe throws its own die, acts, and only then the Roll', (
+    tester,
+  ) async {
+    await enterCarverFight(
+      tester,
+      modifiers: const EncounterModifiers(
+        forcedCondition: BattlefieldCondition.highGround,
+        forcedGoal: FightGoal.slay,
+        tower: true,
+        // As every Tower fight: the foes' phase, paced one by one.
+        foeDice: true,
+        foeRealDice: true,
+      ),
+    );
     final api = foeRealDiceApi;
     expect(api, isNotNull, reason: 'the hooks are up in a foe-dice fight');
     // Its first throw has landed: the slum thug's die, a face of it.
@@ -33,8 +36,10 @@ void main() {
     expect(first, hasLength(1));
     expect(first.single.enemyId, 'slum_thug');
     expect(foeDieFaces.containsKey(first.single.dieId), isTrue);
-    expect(first.single.face,
-        inInclusiveRange(0, foeDieFaces[first.single.dieId]!.length - 1));
+    expect(
+      first.single.face,
+      inInclusiveRange(0, foeDieFaces[first.single.dieId]!.length - 1),
+    );
     expect(first.single.step, FoeDieStep.landed);
     // The round opens with the foes' phase (their dice thrown): the Roll
     // waits for it.
@@ -71,10 +76,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
     }
     await settle(tester);
-    expect(seen, contains(FoeDieStep.acting),
-        reason: 'the foe acted on its throw');
-    expect(rollWhileFoes, isFalse,
-        reason: 'no Roll while the foes throw or act');
+    expect(
+      seen,
+      contains(FoeDieStep.acting),
+      reason: 'the foe acted on its throw',
+    );
+    expect(
+      rollWhileFoes,
+      isFalse,
+      reason: 'no Roll while the foes throw or act',
+    );
     // The next round's throw has landed again.
     await pumpUntil(tester, () => shows('Roll Dice'));
     expect(api.throws().single.step, FoeDieStep.landed);

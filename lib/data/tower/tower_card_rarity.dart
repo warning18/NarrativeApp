@@ -36,12 +36,12 @@ int towerCardRarityOf(TowerReward card, TowerData data) {
       return cost < 100
           ? 0
           : cost < 120
-              ? 1
-              : cost < 160
-                  ? 2
-                  : cost < 220
-                      ? 3
-                      : 4;
+          ? 1
+          : cost < 160
+          ? 2
+          : cost < 220
+          ? 3
+          : 4;
     case TowerRewardKind.spell:
       final row = data.spells[card.id];
       final mana = row is Map ? (row['manaCost'] as num?)?.toInt() ?? 0 : 0;

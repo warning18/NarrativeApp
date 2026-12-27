@@ -18,6 +18,7 @@ import 'package:narrative_data_app/l10n/app_locale.dart';
 import 'package:narrative_data_app/providers/palette_provider.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/theme/stitched_ink.dart';
+
 import 'support/fonts.dart';
 import 'support/pump.dart';
 import 'support/mocks.dart';
@@ -27,27 +28,36 @@ void main() {
   final shots = Platform.environment['UX_SHOTS'];
   final data = towerDataFromAssets();
   final start = towerStart(
-      seed: 5, raceId: 'human', professionId: 'warrior', data: data, rules: 2);
+    seed: 5,
+    raceId: 'human',
+    professionId: 'warrior',
+    data: data,
+    rules: 2,
+  );
   // A climb on floor 7 with cards taken: gear, dice, skills that nudge.
-  final run = start.copyWith(floor: 7, xp: {
-    for (var f = 1; f < 7; f++) f: 2
-  }, taken: {
-    1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
-    2: const TowerReward(TowerRewardKind.gear, id: 'cloak_frostward'),
-    3: const TowerReward(TowerRewardKind.gear, id: 'greaves_iron'),
-    4: const TowerReward(TowerRewardKind.gear, id: 'boots_worn_leather'),
-    5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
-    6: const TowerReward(TowerRewardKind.die, id: 'frost_die'),
-  }, levelUps: {
-    2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
-    4: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
-    6: const [TowerReward(TowerRewardKind.skill, id: 'shadow_step')],
-  });
+  final run = start.copyWith(
+    floor: 7,
+    xp: {for (var f = 1; f < 7; f++) f: 2},
+    taken: {
+      1: const TowerReward(TowerRewardKind.gear, id: 'sword_001'),
+      2: const TowerReward(TowerRewardKind.gear, id: 'cloak_frostward'),
+      3: const TowerReward(TowerRewardKind.gear, id: 'greaves_iron'),
+      4: const TowerReward(TowerRewardKind.gear, id: 'boots_worn_leather'),
+      5: const TowerReward(TowerRewardKind.die, id: 'flame_die'),
+      6: const TowerReward(TowerRewardKind.die, id: 'frost_die'),
+    },
+    levelUps: {
+      2: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
+      4: const [TowerReward(TowerRewardKind.skill, id: 'fireball')],
+      6: const [TowerReward(TowerRewardKind.skill, id: 'shadow_step')],
+    },
+  );
 
   for (final width in [412.0, 360.0]) {
     for (final which in ['closed', 'stats', 'gear', 'dice']) {
-      testWidgets('bookmarks $which at ${width.toInt()}', skip: shots == null,
-          (tester) async {
+      testWidgets('bookmarks $which at ${width.toInt()}', skip: shots == null, (
+        tester,
+      ) async {
         await tester.runAsync(loadAppFonts);
         mockTts();
         SharedPreferences.setMockInitialValues({
@@ -62,19 +72,24 @@ void main() {
             .read(appLanguageProvider.notifier)
             .setLanguage(AppLanguage.en);
         final key = GlobalKey();
-        await tester.pumpWidget(UncontrolledProviderScope(
-          container: container,
-          child: RepaintBoundary(
-            key: key,
-            child: MaterialApp(
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: RepaintBoundary(
+              key: key,
+              child: MaterialApp(
                 key: UniqueKey(),
                 debugShowCheckedModeBanner: false,
-                theme: buildAppTheme(container
-                    .read(appPaletteProvider)
-                    .schemeFor(Brightness.light)),
-                home: const TowerFloorScreen()),
+                theme: buildAppTheme(
+                  container
+                      .read(appPaletteProvider)
+                      .schemeFor(Brightness.light),
+                ),
+                home: const TowerFloorScreen(),
+              ),
+            ),
           ),
-        ));
+        );
         Future<void> settle([int n = 8]) =>
             settleRounds(tester, rounds: n, realMs: 80);
 

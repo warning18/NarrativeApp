@@ -21,8 +21,10 @@ void main() {
     expect(none.callingsRefund, 0);
     expect(none.withCallingsRefunded().marks, 5);
     // A clan bought is not a calling: the clans have their own refund.
-    const both =
-        TowerProgress(marks: 5, unlocked: {'cleric', 'ranger', 'crows'});
+    const both = TowerProgress(
+      marks: 5,
+      unlocked: {'cleric', 'ranger', 'crows'},
+    );
     expect(both.callingsRefund, 15 + 25);
     final paid = both.withCallingsRefunded();
     expect(paid.marks, 45);
@@ -31,43 +33,58 @@ void main() {
     expect(paid.callingsRefund, 0);
     expect(identical(paid.withCallingsRefunded(), paid), isTrue);
     final back = TowerProgress.fromJson(
-        jsonDecode(jsonEncode(paid.toJson())) as Map<String, dynamic>);
+      jsonDecode(jsonEncode(paid.toJson())) as Map<String, dynamic>,
+    );
     expect(back.callingsRefunded, isTrue);
     expect(back.marks, 45);
-    expect(const TowerProgress().toJson().containsKey('callingsRefunded'),
-        isFalse);
+    expect(
+      const TowerProgress().toJson().containsKey('callingsRefunded'),
+      isFalse,
+    );
   });
 
-  test('an old save that bought both callings and two clans gets it all back',
-      () async {
-    // The live rules: every clan and every calling open.
-    towerCallingsOpenOverride = null;
-    towerClansOpenOverride = null;
-    expect(towerCallingsOpenOn, isTrue);
-    expect(towerClansOpenOn, isTrue);
-    SharedPreferences.setMockInitialValues({
-      towerMarksPrefsKey: jsonEncode(const TowerProgress(
-          marks: 3, unlocked: {'cleric', 'ranger', 'crows', 'vigil'}).toJson()),
-    });
-    final first = (await TowerSave.open()).loadProgress();
-    expect(first.marks, 3 + 15 + 25 + 10 + 20);
-    expect(first.callingsRefunded, isTrue);
-    expect(first.clansRefunded, isTrue);
-    expect(first.unlocked, containsAll(['cleric', 'ranger']));
-    await Future<void>.delayed(Duration.zero);
-    // Paid once: read again, nothing more.
-    final again = (await TowerSave.open()).loadProgress();
-    expect(again.marks, first.marks);
-  });
+  test(
+    'an old save that bought both callings and two clans gets it all back',
+    () async {
+      // The live rules: every clan and every calling open.
+      towerCallingsOpenOverride = null;
+      towerClansOpenOverride = null;
+      expect(towerCallingsOpenOn, isTrue);
+      expect(towerClansOpenOn, isTrue);
+      SharedPreferences.setMockInitialValues({
+        towerMarksPrefsKey: jsonEncode(
+          const TowerProgress(
+            marks: 3,
+            unlocked: {'cleric', 'ranger', 'crows', 'vigil'},
+          ).toJson(),
+        ),
+      });
+      final first = (await TowerSave.open()).loadProgress();
+      expect(first.marks, 3 + 15 + 25 + 10 + 20);
+      expect(first.callingsRefunded, isTrue);
+      expect(first.clansRefunded, isTrue);
+      expect(first.unlocked, containsAll(['cleric', 'ranger']));
+      await Future<void>.delayed(Duration.zero);
+      // Paid once: read again, nothing more.
+      final again = (await TowerSave.open()).loadProgress();
+      expect(again.marks, first.marks);
+    },
+  );
 
-  test('a save already paid for its clans gets only its callings back',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      towerMarksPrefsKey: jsonEncode(const TowerProgress(
-              marks: 40, unlocked: {'cleric', 'crows'}, clansRefunded: true)
-          .toJson()),
-    });
-    final loaded = (await TowerSave.open()).loadProgress();
-    expect(loaded.marks, 40 + 15);
-  });
+  test(
+    'a save already paid for its clans gets only its callings back',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        towerMarksPrefsKey: jsonEncode(
+          const TowerProgress(
+            marks: 40,
+            unlocked: {'cleric', 'crows'},
+            clansRefunded: true,
+          ).toJson(),
+        ),
+      });
+      final loaded = (await TowerSave.open()).loadProgress();
+      expect(loaded.marks, 40 + 15);
+    },
+  );
 }

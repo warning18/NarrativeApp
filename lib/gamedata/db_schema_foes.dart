@@ -12,55 +12,73 @@ final DbSchema enemiesSchema = DbSchema(
   fields: [
     FieldSchema(key: 'enemyName', label: 'Enemy Name', type: FieldType.text),
     FieldSchema(
-        key: 'enemyName_fr', label: 'Enemy Name (FR)', type: FieldType.text),
+      key: 'enemyName_fr',
+      label: 'Enemy Name (FR)',
+      type: FieldType.text,
+    ),
     // The name in the Tower and the Green Descent only (tower_enemy_name.dart).
     FieldSchema(
-        key: 'towerName', label: 'Tower/Descent Name', type: FieldType.text),
+      key: 'towerName',
+      label: 'Tower/Descent Name',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'towerName_fr',
-        label: 'Tower/Descent Name (FR)',
-        type: FieldType.text),
+      key: 'towerName_fr',
+      label: 'Tower/Descent Name (FR)',
+      type: FieldType.text,
+    ),
     // Who the enemy is, shown under its name on the fight's setup card.
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     // How the enemy turns up on a detour or in a zone, and why it attacks:
     // one line is drawn per encounter (index-matched across languages).
     FieldSchema(
-        key: 'encounterText',
-        label: 'Encounter Lines',
-        type: FieldType.stringList),
+      key: 'encounterText',
+      label: 'Encounter Lines',
+      type: FieldType.stringList,
+    ),
     FieldSchema(
-        key: 'encounterText_fr',
-        label: 'Encounter Lines (FR)',
-        type: FieldType.stringList),
+      key: 'encounterText_fr',
+      label: 'Encounter Lines (FR)',
+      type: FieldType.stringList,
+    ),
     // The line used when this enemy leads a random pack.
     FieldSchema(
-        key: 'packText', label: 'Pack Line', type: FieldType.multilineText),
+      key: 'packText',
+      label: 'Pack Line',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'packText_fr',
-        label: 'Pack Line (FR)',
-        type: FieldType.multilineText),
+      key: 'packText_fr',
+      label: 'Pack Line (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'maxHealth',
-        label: 'Max Health',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'maxHealth',
+      label: 'Max Health',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'damage',
-        label: 'Damage',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'damage',
+      label: 'Damage',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'guile',
-        label: 'Guile (resists Perception telegraphing)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'guile',
+      label: 'Guile (resists Perception telegraphing)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     // v1.212: the faction whose doctrine (see lib/combat/doctrine.dart) the enemy fights
     // under; empty for beasts, uniques and the tear's things.
     FieldSchema(
@@ -75,7 +93,8 @@ final DbSchema enemiesSchema = DbSchema(
       key: 'group',
       label: 'Group (its look, over the faction)',
       type: FieldType.text,
-      help: 'One of ${enemyGroupIds.join(', ')}, or a faction id. The look '
+      help:
+          'One of ${enemyGroupIds.join(', ')}, or a faction id. The look '
           'only: the rules read the faction.',
     ),
     // v1.215: how the enemy answers what the party does (see
@@ -85,7 +104,8 @@ final DbSchema enemiesSchema = DbSchema(
       label: 'Reaction (answers the party)',
       type: FieldType.enumeration,
       enumOptions: ['', 'counter', 'press', 'hunt_healer'],
-      help: 'counter: a heavy blow provokes a harder reply. press: a round '
+      help:
+          'counter: a heavy blow provokes a harder reply. press: a round '
           'of Defend faces from everyone makes it press. hunt_healer: it '
           'turns on whoever heals.',
     ),
@@ -103,103 +123,125 @@ final DbSchema enemiesSchema = DbSchema(
       enumOptions: elementOptions,
     ),
     FieldSchema(
-        key: 'packEligible',
-        label: 'Pack Eligible (may appear in a random 2-3 enemy pack)',
-        type: FieldType.boolean,
-        defaultValue: false),
+      key: 'packEligible',
+      label: 'Pack Eligible (may appear in a random 2-3 enemy pack)',
+      type: FieldType.boolean,
+      defaultValue: false,
+    ),
     // Wave 16: the fight opens on this foe's entrance card (bosses always
     // do, see hasEntranceCard).
     FieldSchema(
-        key: 'entranceCard',
-        label: 'Entrance card (the fight opens on this foe; bosses always do)',
-        type: FieldType.boolean,
-        defaultValue: false),
+      key: 'entranceCard',
+      label: 'Entrance card (the fight opens on this foe; bosses always do)',
+      type: FieldType.boolean,
+      defaultValue: false,
+    ),
     FieldSchema(
       key: 'hunterAlignment',
-      label:
-          'Hunter Of (alignment this enemy hunts: Good = stalks Good characters; empty = ordinary enemy)',
+      label: 'Hunter Of (alignment this enemy hunts: Good = stalks Good characters; empty = ordinary enemy)',
       type: FieldType.enumeration,
       enumOptions: _affinityAlignmentOptions,
     ),
     FieldSchema(
-        key: 'hunterTier',
-        label: 'Hunter Tier (1 = from chapter 1, 2 = from chapter 3)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'hunterTier',
+      label: 'Hunter Tier (1 = from chapter 1, 2 = from chapter 3)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'hunterClan',
-        label:
-            'Hunts for clan (a rival of the clan you swore to sends it, see rival_hunters.dart; empty = none)',
-        type: FieldType.text),
+      key: 'hunterClan',
+      label: 'Hunts for clan (a rival of the clan you swore to sends it, see rival_hunters.dart; empty = none)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'hunterOnly',
-        label: 'Hunter only (never an ordinary random draw)',
-        type: FieldType.boolean,
-        defaultValue: false),
+      key: 'hunterOnly',
+      label: 'Hunter only (never an ordinary random draw)',
+      type: FieldType.boolean,
+      defaultValue: false,
+    ),
     FieldSchema(
-        key: 'battleCry',
-        label: 'Battle Cry (a hunter\'s)',
-        type: FieldType.text),
+      key: 'battleCry',
+      label: 'Battle Cry (a hunter\'s)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'alignment',
-        label:
-            'Alignment (a rival hunter\'s, -100 evil to 100 good: sets the betrayal chance when spared)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'alignment',
+      label: 'Alignment (a rival hunter\'s, -100 evil to 100 good: sets the betrayal chance when spared)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'battleCry_fr', label: 'Battle Cry (FR)', type: FieldType.text),
+      key: 'battleCry_fr',
+      label: 'Battle Cry (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'championClan',
-        label: 'Champion of (a clan\'s nemesis champion, nemesis.dart)',
-        type: FieldType.text),
+      key: 'championClan',
+      label: 'Champion of (a clan\'s nemesis champion, nemesis.dart)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'arrival',
-        label: 'Arrival (a champion\'s road scene; {name} for its name)',
-        type: FieldType.multilineText),
+      key: 'arrival',
+      label: 'Arrival (a champion\'s road scene; {name} for its name)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'arrival_fr',
-        label: 'Arrival (FR)',
-        type: FieldType.multilineText),
+      key: 'arrival_fr',
+      label: 'Arrival (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'wayForce',
-        label: 'Way in by force (a champion\'s road choice)',
-        type: FieldType.text),
+      key: 'wayForce',
+      label: 'Way in by force (a champion\'s road choice)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'wayForce_fr',
-        label: 'Way in by force (FR)',
-        type: FieldType.text),
+      key: 'wayForce_fr',
+      label: 'Way in by force (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'wayGuile',
-        label: 'Way in by guile (a champion\'s road choice)',
-        type: FieldType.text),
+      key: 'wayGuile',
+      label: 'Way in by guile (a champion\'s road choice)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'wayGuile_fr',
-        label: 'Way in by guile (FR)',
-        type: FieldType.text),
+      key: 'wayGuile_fr',
+      label: 'Way in by guile (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'wayMercy',
-        label: 'Way in by mercy (a champion\'s road choice)',
-        type: FieldType.text),
+      key: 'wayMercy',
+      label: 'Way in by mercy (a champion\'s road choice)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'wayMercy_fr',
-        label: 'Way in by mercy (FR)',
-        type: FieldType.text),
+      key: 'wayMercy_fr',
+      label: 'Way in by mercy (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'defeat',
-        label: 'Defeat (logged when it falls)',
-        type: FieldType.multilineText),
+      key: 'defeat',
+      label: 'Defeat (logged when it falls)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'defeat_fr', label: 'Defeat (FR)', type: FieldType.multilineText),
+      key: 'defeat_fr',
+      label: 'Defeat (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'xpReward',
-        label: 'XP Reward',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'xpReward',
+      label: 'XP Reward',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'goldReward',
-        label: 'Gold Reward',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'goldReward',
+      label: 'Gold Reward',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'minChapter',
       label: 'Min Chapter (earliest a random excursion may draw this enemy)',
@@ -219,8 +261,7 @@ final DbSchema enemiesSchema = DbSchema(
     ),
     FieldSchema(
       key: 'phases',
-      label:
-          'Boss Phases [{healthThreshold (%), name, nameFr, message, messageFr, damageMultiplier, healPercent, cleanse, addMoves: [skill moves], replaceMoves}]',
+      label: 'Boss Phases [{healthThreshold (%), name, nameFr, message, messageFr, damageMultiplier, healPercent, cleanse, addMoves: [skill moves], replaceMoves}]',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -228,7 +269,8 @@ final DbSchema enemiesSchema = DbSchema(
       label: 'Lives in (biomes)',
       type: FieldType.referenceList,
       referenceSchemaId: 'biomes',
-      help: 'The biomes it lives in (biomes.json, v1.197): a champion on a '
+      help:
+          'The biomes it lives in (biomes.json, v1.197): a champion on a '
           'road through one of them is drawn from those that live there. '
           'None for a foe with no home (a boss of one place, a summoned '
           'thing).',
@@ -246,13 +288,20 @@ final DbSchema enemyShipsSchema = DbSchema(
   fields: [
     FieldSchema(key: 'shipName', label: 'Ship Name', type: FieldType.text),
     FieldSchema(
-        key: 'shipName_fr', label: 'Ship Name (FR)', type: FieldType.text),
+      key: 'shipName_fr',
+      label: 'Ship Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'displayName', label: 'Display Name', type: FieldType.text),
+      key: 'displayName',
+      label: 'Display Name',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'displayName_fr',
-        label: 'Display Name (FR)',
-        type: FieldType.text),
+      key: 'displayName_fr',
+      label: 'Display Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'minChapter',
       label: 'Min Chapter (first chapter this ship may sail against you)',
@@ -260,28 +309,29 @@ final DbSchema enemyShipsSchema = DbSchema(
       defaultValue: 1,
     ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'maxHull',
-        label: 'Max Hull',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'maxHull',
+      label: 'Max Hull',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'rooms',
-      label:
-          'Rooms {helm, guns, bulwark, hold}: system pips per room (helm = 8% evasion each, bulwark = one shield layer each, guns = charge, hold = repairs)',
+      label: 'Rooms {helm, guns, bulwark, hold}: system pips per room (helm = 8% evasion each, bulwark = one shield layer each, guns = charge, hold = repairs)',
       type: FieldType.json,
     ),
     FieldSchema(
       key: 'weapons',
-      label:
-          'Weapons [{weaponName, weaponName_fr, damage, chargeTurns, piercesShield, setsFire, roomDamage, ranges}] (ranges: close/medium/long; empty = all)',
+      label: 'Weapons [{weaponName, weaponName_fr, damage, chargeTurns, piercesShield, setsFire, roomDamage, ranges}] (ranges: close/medium/long; empty = all)',
       type: FieldType.json,
     ),
     // What the ship does beyond firing (see ship_battle.dart): flee runs
@@ -303,22 +353,19 @@ final DbSchema enemyShipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'boardingCrew',
-      label:
-          'Boarding Crew (enemies.json ids: the pack fought when either side boards; empty = never boards)',
+      label: 'Boarding Crew (enemies.json ids: the pack fought when either side boards; empty = never boards)',
       type: FieldType.referenceList,
       referenceSchemaId: 'enemies',
     ),
     FieldSchema(
       key: 'boardingChance',
-      label:
-          'Boarding Chance (0-1: odds per enemy turn of boarding while the Eel\'s bulwark is down)',
+      label: 'Boarding Chance (0-1: odds per enemy turn of boarding while the Eel\'s bulwark is down)',
       type: FieldType.decimal,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'prizePartId',
-      label:
-          'Prize Part (ship_parts.json id taken aboard when this ship is boarded and won)',
+      label: 'Prize Part (ship_parts.json id taken aboard when this ship is boarded and won)',
       type: FieldType.reference,
       referenceSchemaId: 'ship_parts',
     ),
@@ -329,19 +376,20 @@ final DbSchema enemyShipsSchema = DbSchema(
       defaultValue: 0,
     ),
     FieldSchema(
-        key: 'xpReward',
-        label: 'XP Reward',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'xpReward',
+      label: 'XP Reward',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'goldReward',
-        label: 'Gold Reward',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'goldReward',
+      label: 'Gold Reward',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'beast',
-      label:
-          'Sea Beast {waters: [chapters], regen, diveEvery, breach, fleeShare, trophyPartId, omen, sighting, hunt (+ _fr)}: a beast, never a raider (see sea_beasts.dart)',
+      label: 'Sea Beast {waters: [chapters], regen, diveEvery, breach, fleeShare, trophyPartId, omen, sighting, hunt (+ _fr)}: a beast, never a raider (see sea_beasts.dart)',
       type: FieldType.json,
     ),
     // Wave 17: the sea fight opens on this ship's entrance card. Left
@@ -349,8 +397,7 @@ final DbSchema enemyShipsSchema = DbSchema(
     // chapter 4 on); true or false here overrides it.
     FieldSchema(
       key: 'entranceCard',
-      label:
-          'Entrance card (empty: beasts and chapter 4+ raiders get one; true/false overrides)',
+      label: 'Entrance card (empty: beasts and chapter 4+ raiders get one; true/false overrides)',
       type: FieldType.boolean,
     ),
     _visualAssetFieldSchema('enemy_ships'),
@@ -368,14 +415,20 @@ final DbSchema shipsSchema = DbSchema(
     FieldSchema(key: 'shipID', label: 'Ship ID', type: FieldType.text),
     FieldSchema(key: 'shipName', label: 'Ship Name', type: FieldType.text),
     FieldSchema(
-        key: 'shipName_fr', label: 'Ship Name (FR)', type: FieldType.text),
+      key: 'shipName_fr',
+      label: 'Ship Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'hullName',
       label: 'Hull Name (the class: Sloop, Brig, Galleon...)',
       type: FieldType.text,
     ),
     FieldSchema(
-        key: 'hullName_fr', label: 'Hull Name (FR)', type: FieldType.text),
+      key: 'hullName_fr',
+      label: 'Hull Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'hullCost',
       label: 'Hull Cost (gold to build her on this hull at the Harbor, once)',
@@ -384,15 +437,13 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label:
-          'Unlock Chapter (the story chapter from which the shipwright builds it; 0 = always)',
+      label: 'Unlock Chapter (the story chapter from which the shipwright builds it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'flying',
-      label:
-          'Flying (a flying boat: storms and raiders pass beneath her keel on a voyage)',
+      label: 'Flying (a flying boat: storms and raiders pass beneath her keel on a voyage)',
       type: FieldType.boolean,
       defaultValue: false,
     ),
@@ -417,8 +468,7 @@ final DbSchema shipsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'outline',
-      label:
-          'Outline {u0, a, b, tipw, bowtip}: where she is widest, how full stern and bow are, how wide transom and stem',
+      label: 'Outline {u0, a, b, tipw, bowtip}: where she is widest, how full stern and bow are, how wide transom and stem',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -427,19 +477,20 @@ final DbSchema shipsSchema = DbSchema(
       type: FieldType.json,
     ),
     FieldSchema(
-        key: 'jibs',
-        label: 'Jibs (headsails on the bowsprit)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'jibs',
+      label: 'Jibs (headsails on the bowsprit)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'oars',
-        label: 'Oars (a side)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'oars',
+      label: 'Oars (a side)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'castles',
-      label:
-          'Castles [[from, to], ...] along the hull: raised stern and bow decks',
+      label: 'Castles [[from, to], ...] along the hull: raised stern and bow decks',
       type: FieldType.json,
     ),
     FieldSchema(
@@ -449,39 +500,44 @@ final DbSchema shipsSchema = DbSchema(
       defaultValue: false,
     ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'baseMaxHull',
-        label: 'Base Max Hull',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'baseMaxHull',
+      label: 'Base Max Hull',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'rooms',
-      label:
-          'Rooms {helm, guns, bulwark, hold}: base system pips per room, before parts',
+      label: 'Rooms {helm, guns, bulwark, hold}: base system pips per room, before parts',
       type: FieldType.json,
     ),
     FieldSchema(
-        key: 'weaponSlots',
-        label: 'Weapon Slots',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'weaponSlots',
+      label: 'Weapon Slots',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'shieldSlots',
-        label: 'Shield Slots',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'shieldSlots',
+      label: 'Shield Slots',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'utilitySlots',
-        label: 'Utility Slots',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'utilitySlots',
+      label: 'Utility Slots',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'sailSlots',
       label: 'Sail Slots (painted sigils aboard at once)',
@@ -510,7 +566,10 @@ final DbSchema shipPartsSchema = DbSchema(
     FieldSchema(key: 'partID', label: 'Part ID', type: FieldType.text),
     FieldSchema(key: 'partName', label: 'Part Name', type: FieldType.text),
     FieldSchema(
-        key: 'partName_fr', label: 'Part Name (FR)', type: FieldType.text),
+      key: 'partName_fr',
+      label: 'Part Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'slotType',
       label: 'Slot Type',
@@ -518,20 +577,27 @@ final DbSchema shipPartsSchema = DbSchema(
       enumOptions: slotTypeOptions,
     ),
     FieldSchema(
-        key: 'cost', label: 'Cost', type: FieldType.integer, defaultValue: 0),
+      key: 'cost',
+      label: 'Cost',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
-        key: 'battleActionLabel',
-        label: 'Battle Action Label',
-        type: FieldType.text),
+      key: 'battleActionLabel',
+      label: 'Battle Action Label',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'battleActionLabel_fr',
-        label: 'Battle Action Label (FR)',
-        type: FieldType.text),
+      key: 'battleActionLabel_fr',
+      label: 'Battle Action Label (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
-        key: 'damageAmount',
-        label: 'Damage Amount (a weapon: hull damage per shot)',
-        type: FieldType.integer,
-        defaultValue: 0),
+      key: 'damageAmount',
+      label: 'Damage Amount (a weapon: hull damage per shot)',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'chargeTurns',
       label: 'Charge Turns (a weapon: turns to ready between shots)',
@@ -565,7 +631,8 @@ final DbSchema shipPartsSchema = DbSchema(
     // weapon's, not picked in battle.
     FieldSchema(
       key: 'ammo',
-      label: 'Shot (round, chain: tears the helm, grape: slows repairs, '
+      label:
+          'Shot (round, chain: tears the helm, grape: slows repairs, '
           'heated: sets fire)',
       type: FieldType.enumeration,
       enumOptions: const ['round', 'chain', 'grape', 'heated'],
@@ -573,8 +640,7 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'ranges',
-      label:
-          'Ranges (a weapon\'s reach in a ship battle: close/medium/long; none = all)',
+      label: 'Ranges (a weapon\'s reach in a ship battle: close/medium/long; none = all)',
       type: FieldType.multiEnum,
       enumOptions: ['close', 'medium', 'long'],
     ),
@@ -592,8 +658,7 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'family',
-      label:
-          'Family (parts that are versions of one another share it; the Harbor groups them and the ship draws the family\'s fitting)',
+      label: 'Family (parts that are versions of one another share it; the Harbor groups them and the ship draws the family\'s fitting)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -611,15 +676,13 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label:
-          'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
+      label: 'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'tetherRounds',
-      label:
-          'Tether Rounds (a weapon: rounds a landed hit holds a sea beast on the line)',
+      label: 'Tether Rounds (a weapon: rounds a landed hit holds a sea beast on the line)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
@@ -632,33 +695,32 @@ final DbSchema shipPartsSchema = DbSchema(
     ),
     FieldSchema(
       key: 'trophyOf',
-      label:
-          'Trophy Of (enemy_ships.json beast id: fitted free once it is slain, hidden until then)',
+      label: 'Trophy Of (enemy_ships.json beast id: fitted free once it is slain, hidden until then)',
       type: FieldType.reference,
       referenceSchemaId: 'enemy_ships',
     ),
     _visualAssetFieldSchema('ship_parts'),
     FieldSchema(
       key: 'sailPower',
-      label:
-          'Sail Power (painted sail only: flight, foresight, hearth, windknot, voidmark)',
+      label: 'Sail Power (painted sail only: flight, foresight, hearth, windknot, voidmark)',
       type: FieldType.text,
     ),
     FieldSchema(
       key: 'sailMedium',
-      label:
-          'Sail Medium (the race whose way it is painted in; matching the character doubles it)',
+      label: 'Sail Medium (the race whose way it is painted in; matching the character doubles it)',
       type: FieldType.reference,
       referenceSchemaId: 'races',
     ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
   ],
 );
 
@@ -672,7 +734,10 @@ final DbSchema shipLooksSchema = DbSchema(
     FieldSchema(key: 'lookID', label: 'Look ID', type: FieldType.text),
     FieldSchema(key: 'lookName', label: 'Look Name', type: FieldType.text),
     FieldSchema(
-        key: 'lookName_fr', label: 'Look Name (FR)', type: FieldType.text),
+      key: 'lookName_fr',
+      label: 'Look Name (FR)',
+      type: FieldType.text,
+    ),
     FieldSchema(
       key: 'category',
       label: 'Category (what of the ship it dresses)',
@@ -680,7 +745,11 @@ final DbSchema shipLooksSchema = DbSchema(
       enumOptions: shipLookCategories,
     ),
     FieldSchema(
-        key: 'cost', label: 'Cost', type: FieldType.integer, defaultValue: 0),
+      key: 'cost',
+      label: 'Cost',
+      type: FieldType.integer,
+      defaultValue: 0,
+    ),
     FieldSchema(
       key: 'rarity',
       label: 'Rarity (colours the look in the Harbor)',
@@ -690,35 +759,30 @@ final DbSchema shipLooksSchema = DbSchema(
     ),
     FieldSchema(
       key: 'unlockChapter',
-      label:
-          'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
+      label: 'Unlock Chapter (the story chapter from which the shipwright offers it; 0 = always)',
       type: FieldType.integer,
       defaultValue: 0,
     ),
     FieldSchema(
       key: 'isDefault',
-      label:
-          'Is Default (the look a category wears until another is chosen; free, always owned)',
+      label: 'Is Default (the look a category wears until another is chosen; free, always owned)',
       type: FieldType.boolean,
       defaultValue: false,
     ),
     FieldSchema(
       key: 'trophyOf',
-      label:
-          'Trophy Of (enemy_ships.json beast id: given free once it is slain, hidden until then)',
+      label: 'Trophy Of (enemy_ships.json beast id: given free once it is slain, hidden until then)',
       type: FieldType.reference,
       referenceSchemaId: 'enemy_ships',
     ),
     FieldSchema(
       key: 'color',
-      label:
-          'Color ("#RRGGBB": hull paint = the hull, sail = the cloth, figurehead = the carving, ensign = the cloth; empty = the ship\'s own)',
+      label: 'Color ("#RRGGBB": hull paint = the hull, sail = the cloth, figurehead = the carving, ensign = the cloth; empty = the ship\'s own)',
       type: FieldType.text,
     ),
     FieldSchema(
       key: 'color2',
-      label:
-          'Color 2 (hull = the deck, sail = the pattern, figurehead = the eye, ensign = the device)',
+      label: 'Color 2 (hull = the deck, sail = the pattern, figurehead = the eye, ensign = the device)',
       type: FieldType.text,
     ),
     FieldSchema(
@@ -728,18 +792,19 @@ final DbSchema shipLooksSchema = DbSchema(
     ),
     FieldSchema(
       key: 'pattern',
-      label:
-          'Pattern (sail: how the cloth is worked; figurehead: what is carved; ensign: the flag\'s shape)',
+      label: 'Pattern (sail: how the cloth is worked; figurehead: what is carved; ensign: the flag\'s shape)',
       type: FieldType.enumeration,
       enumOptions: allShipLookPatterns,
     ),
     FieldSchema(
-        key: 'description',
-        label: 'Description',
-        type: FieldType.multilineText),
+      key: 'description',
+      label: 'Description',
+      type: FieldType.multilineText,
+    ),
     FieldSchema(
-        key: 'description_fr',
-        label: 'Description (FR)',
-        type: FieldType.multilineText),
+      key: 'description_fr',
+      label: 'Description (FR)',
+      type: FieldType.multilineText,
+    ),
   ],
 );

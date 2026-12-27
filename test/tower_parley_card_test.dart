@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 import 'package:narrative_data_app/screens/tower/tower_backdrop.dart';
 import 'package:narrative_data_app/screens/tower/tower_floor_screen.dart';
 import 'package:narrative_data_app/screens/tower/tower_providers.dart';
+
 import 'support/pump.dart';
 import 'support/tower_data.dart';
 
@@ -63,17 +64,20 @@ void main() {
       'tower_run_v1': jsonEncode(r.toJson()),
     });
     usePhone(tester, const Size(400, 1600));
-    final container = ProviderContainer(overrides: [
-      towerDataProvider.overrideWith((ref) async => data),
-    ]);
+    final container = ProviderContainer(
+      overrides: [towerDataProvider.overrideWith((ref) async => data)],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(home: TowerFloorScreen()),
-    ));
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: TowerFloorScreen()),
+      ),
+    );
     for (var i = 0; i < 30; i++) {
       await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)));
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
     }
     await dismissPopins(tester);
@@ -83,24 +87,33 @@ void main() {
   Future<void> settle(WidgetTester tester) =>
       settleRounds(tester, rounds: 20, realMs: 20);
 
-  testWidgets('the parley card shows Core\'s odds, and the choice comes first',
-      (tester) async {
-    final (seed, floor) = parleyFloor();
-    final view = towerEventOf(run(seed, floor), data)!;
-    await open(tester, run(seed, floor));
-    expect(find.byKey(const Key('tower_parley')), findsOneWidget);
-    expect(
+  testWidgets(
+    'the parley card shows Core\'s odds, and the choice comes first',
+    (tester) async {
+      final (seed, floor) = parleyFloor();
+      final view = towerEventOf(run(seed, floor), data)!;
+      await open(tester, run(seed, floor));
+      expect(find.byKey(const Key('tower_parley')), findsOneWidget);
+      expect(
         tester.widget<Text>(find.byKey(const Key('tower_parley_chance'))).data,
-        '${(view.chance! * 100).round()}%');
-    expect(find.byKey(const Key('tower_fight')), findsNothing,
-        reason: 'the fight waits for the choice');
-    // The guardian's plate is behind the floor while the parley is on offer.
-    final image = tester.widget<Image>(find.byKey(const Key('tower_backdrop')));
-    expect((image.image as AssetImage).assetName, towerEventPlate('parley'));
-  });
+        '${(view.chance! * 100).round()}%',
+      );
+      expect(
+        find.byKey(const Key('tower_fight')),
+        findsNothing,
+        reason: 'the fight waits for the choice',
+      );
+      // The guardian's plate is behind the floor while the parley is on offer.
+      final image = tester.widget<Image>(
+        find.byKey(const Key('tower_backdrop')),
+      );
+      expect((image.image as AssetImage).assetName, towerEventPlate('parley'));
+    },
+  );
 
-  testWidgets('a fight chosen leaves the ordinary floor and its own picture',
-      (tester) async {
+  testWidgets('a fight chosen leaves the ordinary floor and its own picture', (
+    tester,
+  ) async {
     final (seed, floor) = parleyFloor();
     final container = await open(tester, run(seed, floor));
     await tester.tap(find.byKey(const Key('tower_parley_fight')));
@@ -109,16 +122,22 @@ void main() {
     expect(find.byKey(const Key('tower_parley')), findsNothing);
     expect(container.read(towerProvider).value!.run!.parley, false);
     final image = tester.widget<Image>(find.byKey(const Key('tower_backdrop')));
-    expect((image.image as AssetImage).assetName,
-        isNot(towerEventPlate('parley')));
+    expect(
+      (image.image as AssetImage).assetName,
+      isNot(towerEventPlate('parley')),
+    );
   });
 
-  testWidgets('sworn to the guardian\'s clan, the talk needs no roll',
-      (tester) async {
+  testWidgets('sworn to the guardian\'s clan, the talk needs no roll', (
+    tester,
+  ) async {
     final (seed, floor) = parleyFloor();
     final clan = towerParleyClanOf(run(seed, floor))!;
-    final sworn = run(seed, floor,
-        taken: {0: TowerReward(TowerRewardKind.clanOath, id: clan)});
+    final sworn = run(
+      seed,
+      floor,
+      taken: {0: TowerReward(TowerRewardKind.clanOath, id: clan)},
+    );
     final container = await open(tester, sworn);
     expect(find.byKey(const Key('tower_parley_sworn')), findsOneWidget);
     expect(find.byKey(const Key('tower_parley_chance')), findsNothing);

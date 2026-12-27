@@ -25,39 +25,48 @@ Future<PlayerSessionNotifier> _notifier(Map<String, dynamic> json) async {
   SharedPreferences.setMockInitialValues({});
   final notifier = PlayerSessionNotifier();
   await Future<void>.delayed(const Duration(milliseconds: 200));
-  await notifier.loadSession(PlayerSession.fromJson(
-      {'raceId': 'human', 'professionId': 'warrior', ...json}));
+  await notifier.loadSession(
+    PlayerSession.fromJson({
+      'raceId': 'human',
+      'professionId': 'warrior',
+      ...json,
+    }),
+  );
   return notifier;
 }
 
-PoliticsState _at(String clan, num standing) =>
-    setStandingValue(PoliticsState.storyStart, clan, standing, 'test',
-            data: _data)
-        .state;
+PoliticsState _at(String clan, num standing) => setStandingValue(
+  PoliticsState.storyStart,
+  clan,
+  standing,
+  'test',
+  data: _data,
+).state;
 
-TempleOffer _offer(String clan,
-        {num standing = 0,
-        int chapter = 4,
-        int gold = 1000,
-        int day = 3,
-        int mendDay = 0,
-        int blessingFights = 0,
-        int alignment = 0,
-        Map<String, int> standingChapters = const {},
-        bool busy = false}) =>
-    templeOfferFor(
-      clanId: clan,
-      data: _data,
-      politics: clan.isEmpty ? PoliticsState.storyStart : _at(clan, standing),
-      chapter: chapter,
-      day: day,
-      gold: gold,
-      alignment: alignment,
-      templeMendDay: mendDay,
-      blessingFights: blessingFights,
-      standingChapters: standingChapters,
-      busy: busy,
-    );
+TempleOffer _offer(
+  String clan, {
+  num standing = 0,
+  int chapter = 4,
+  int gold = 1000,
+  int day = 3,
+  int mendDay = 0,
+  int blessingFights = 0,
+  int alignment = 0,
+  Map<String, int> standingChapters = const {},
+  bool busy = false,
+}) => templeOfferFor(
+  clanId: clan,
+  data: _data,
+  politics: clan.isEmpty ? PoliticsState.storyStart : _at(clan, standing),
+  chapter: chapter,
+  day: day,
+  gold: gold,
+  alignment: alignment,
+  templeMendDay: mendDay,
+  blessingFights: blessingFights,
+  standingChapters: standingChapters,
+  busy: busy,
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -116,22 +125,34 @@ void main() {
         (SignEffectKind.partyMaxHealthPercent, templeNeutralHealthPercent),
         (SignEffectKind.partyStartBlock, templeWardBlock),
       ]);
-      final fx = signEffectsFor(const [], const {},
-          alignment: 0, extra: templeBlessingEffects('', _data));
+      final fx = signEffectsFor(
+        const [],
+        const {},
+        alignment: 0,
+        extra: templeBlessingEffects('', _data),
+      );
       expect(fx.partyStartBlock, 1);
       expect(fx.partyMaxHealthPercent, 3);
       expect(
-          activeBlessingEffects(
-              blessingFights: 0, blessingClan: 'vigil', data: _data),
-          isEmpty);
+        activeBlessingEffects(
+          blessingFights: 0,
+          blessingClan: 'vigil',
+          data: _data,
+        ),
+        isEmpty,
+      );
     });
 
     test('+1 standing once a chapter per clan, not from an opposite clan', () {
       expect(_offer('vigil').blessingStanding, isTrue);
-      expect(_offer('vigil', standingChapters: {'vigil': 4}).blessingStanding,
-          isFalse);
-      expect(_offer('vigil', standingChapters: {'vigil': 3}).blessingStanding,
-          isTrue);
+      expect(
+        _offer('vigil', standingChapters: {'vigil': 4}).blessingStanding,
+        isFalse,
+      );
+      expect(
+        _offer('vigil', standingChapters: {'vigil': 3}).blessingStanding,
+        isTrue,
+      );
       // The Vigil leans +1: an Evil character is blessed, not warmed to.
       expect(_offer('vigil', alignment: -50).blessingStanding, isFalse);
       expect(_offer('vigil', alignment: -50).canBless, isTrue);
@@ -149,8 +170,10 @@ void main() {
       expect(n.state.templeStandingChapters, {'vigil': 4});
       final after = n.state.politics.standingOf('vigil', _data);
       // Again this chapter: replaces, no more standing.
-      expect(n.templeOffer('vigil', data: _data, chapter: 4).blessingReplaces,
-          isTrue);
+      expect(
+        n.templeOffer('vigil', data: _data, chapter: 4).blessingReplaces,
+        isTrue,
+      );
       await n.spendBlessingFight();
       expect(await n.templeBless('vigil', data: _data, chapter: 4), isTrue);
       expect(n.state.blessingFights, templeBlessingFights);
@@ -166,11 +189,13 @@ void main() {
       await n.spendBlessingFight();
       expect(n.state.blessingFights, 0);
       expect(
-          activeBlessingEffects(
-              blessingFights: n.state.blessingFights,
-              blessingClan: n.state.blessingClan,
-              data: _data),
-          isEmpty);
+        activeBlessingEffects(
+          blessingFights: n.state.blessingFights,
+          blessingClan: n.state.blessingClan,
+          data: _data,
+        ),
+        isEmpty,
+      );
     });
 
     test('refused when Hunted, and too poor', () async {
@@ -186,31 +211,33 @@ void main() {
   });
 
   group('Mending', () {
-    test('heals all, keeps mana, passes no day, once a day, from chapter 2',
-        () async {
-      final n = await _notifier({
-        'gold': 500,
-        'day': 5,
-        'watch': 2,
-        'currentHealth': 10,
-        'maxHealth': 100,
-        'mana': 1,
-        'maxMana': 20,
-      });
-      expect(await n.templeMend('', data: _data, chapter: 1), isFalse);
-      expect(await n.templeMend('', data: _data, chapter: 3), isTrue);
-      expect(n.state.currentHealth, 100);
-      expect(n.state.mana, 1);
-      expect(n.state.day, 5);
-      expect(n.state.watch, 2);
-      expect(n.state.gold, 440);
-      expect(n.state.templeMendDay, 5);
-      expect(await n.templeMend('', data: _data, chapter: 3), isFalse);
-      expect(n.state.gold, 440);
-      // A night's rest opens it again.
-      await n.restNight(chapter: 3);
-      expect(await n.templeMend('', data: _data, chapter: 3), isTrue);
-    });
+    test(
+      'heals all, keeps mana, passes no day, once a day, from chapter 2',
+      () async {
+        final n = await _notifier({
+          'gold': 500,
+          'day': 5,
+          'watch': 2,
+          'currentHealth': 10,
+          'maxHealth': 100,
+          'mana': 1,
+          'maxMana': 20,
+        });
+        expect(await n.templeMend('', data: _data, chapter: 1), isFalse);
+        expect(await n.templeMend('', data: _data, chapter: 3), isTrue);
+        expect(n.state.currentHealth, 100);
+        expect(n.state.mana, 1);
+        expect(n.state.day, 5);
+        expect(n.state.watch, 2);
+        expect(n.state.gold, 440);
+        expect(n.state.templeMendDay, 5);
+        expect(await n.templeMend('', data: _data, chapter: 3), isFalse);
+        expect(n.state.gold, 440);
+        // A night's rest opens it again.
+        await n.restNight(chapter: 3);
+        expect(await n.templeMend('', data: _data, chapter: 3), isTrue);
+      },
+    );
   });
 
   group('the save', () {
@@ -224,7 +251,8 @@ void main() {
         'templeStandingChapters': {'mire': 3},
       });
       final back = PlayerSession.fromJson(
-          jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>);
+        jsonDecode(jsonEncode(s.toJson())) as Map<String, dynamic>,
+      );
       expect(back.blessingFights, 2);
       expect(back.blessingClan, 'mire');
       expect(back.templeMendDay, 7);
@@ -232,8 +260,10 @@ void main() {
     });
 
     test('an old save has no blessing', () {
-      final s = PlayerSession.fromJson(
-          const {'raceId': 'human', 'professionId': 'warrior'});
+      final s = PlayerSession.fromJson(const {
+        'raceId': 'human',
+        'professionId': 'warrior',
+      });
       expect(s.blessingFights, 0);
       expect(s.blessingClan, '');
       expect(s.templeMendDay, 0);
@@ -252,12 +282,13 @@ void main() {
 
   test("a temple's keeper: its district's ruler, else its town's", () {
     const ruler = TownRuler(
-        placeId: 'town',
-        cityId: 'town',
-        clanId: 'mire',
-        source: TownRulerSource.own,
-        color: 0,
-        accent: 0);
+      placeId: 'town',
+      cityId: 'town',
+      clanId: 'mire',
+      source: TownRulerSource.own,
+      color: 0,
+      accent: 0,
+    );
     expect(templeClanAt('town', {'town': ruler}), 'mire');
     expect(templeClanAt('nowhere', {'town': ruler}, parent: 'town'), 'mire');
     expect(templeClanAt('nowhere', {'town': ruler}), '');

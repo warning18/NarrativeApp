@@ -26,28 +26,36 @@ void main() {
   final enemyShips = _loadGamedata('enemy_ships.json');
 
   group('ports.json', () {
-    test('exactly one home port, and every port names real zones and shops',
-        () {
-      // The lambda gives `where` its Map type: a tear-off would not compile.
-      // ignore: unnecessary_lambdas
-      expect(ports.values.where((p) => portIsHome(p)).length, 1);
-      for (final entry in ports.entries) {
-        final port = entry.value as Map<String, dynamic>;
-        expect(port['portID'], entry.key);
-        expect(portNameFor(port, false), isNotEmpty);
-        expect(portNameFor(port, true), isNot(portNameFor(port, false)));
-        expect(portDescriptionFor(port, true), isNotEmpty);
-        for (final zoneId in portZoneIds(port)) {
-          expect(zones, contains(zoneId),
-              reason: '${entry.key} lists unknown zone $zoneId');
+    test(
+      'exactly one home port, and every port names real zones and shops',
+      () {
+        // The lambda gives `where` its Map type: a tear-off would not compile.
+        // ignore: unnecessary_lambdas
+        expect(ports.values.where((p) => portIsHome(p)).length, 1);
+        for (final entry in ports.entries) {
+          final port = entry.value as Map<String, dynamic>;
+          expect(port['portID'], entry.key);
+          expect(portNameFor(port, false), isNotEmpty);
+          expect(portNameFor(port, true), isNot(portNameFor(port, false)));
+          expect(portDescriptionFor(port, true), isNotEmpty);
+          for (final zoneId in portZoneIds(port)) {
+            expect(
+              zones,
+              contains(zoneId),
+              reason: '${entry.key} lists unknown zone $zoneId',
+            );
+          }
+          for (final shopId in portShopIds(port)) {
+            expect(
+              shops,
+              contains(shopId),
+              reason: '${entry.key} lists unknown shop $shopId',
+            );
+          }
+          expect(portVoyageLength(port), greaterThanOrEqualTo(1));
         }
-        for (final shopId in portShopIds(port)) {
-          expect(shops, contains(shopId),
-              reason: '${entry.key} lists unknown shop $shopId');
-        }
-        expect(portVoyageLength(port), greaterThanOrEqualTo(1));
-      }
-    });
+      },
+    );
 
     test('every zone belongs to exactly one port', () {
       final owners = <String, int>{};
@@ -57,23 +65,30 @@ void main() {
         }
       }
       for (final zoneId in zones.keys) {
-        expect(owners[zoneId], 1,
-            reason: '$zoneId is at ${owners[zoneId]} ports');
+        expect(
+          owners[zoneId],
+          1,
+          reason: '$zoneId is at ${owners[zoneId]} ports',
+        );
       }
     });
 
-    test('a port opens with its chapter and its flags; the boat starts home',
-        () {
-      final wharf = ports['port_smugglers_wharf'] as Map<String, dynamic>;
-      expect(portUnlocked(wharf, chapter: 1, flags: const []), isFalse);
-      expect(portUnlocked(wharf, chapter: 2, flags: const []), isTrue);
-      expect(homePortId(ports), 'port_ashen_landing');
-      expect(currentPortIdFor(ports, ''), 'port_ashen_landing');
-      expect(currentPortIdFor(ports, 'port_smugglers_wharf'),
-          'port_smugglers_wharf');
-      expect(currentPortIdFor(ports, 'port_unknown'), 'port_ashen_landing');
-      expect(currentPortIdFor(const {}, ''), isNull);
-    });
+    test(
+      'a port opens with its chapter and its flags; the boat starts home',
+      () {
+        final wharf = ports['port_smugglers_wharf'] as Map<String, dynamic>;
+        expect(portUnlocked(wharf, chapter: 1, flags: const []), isFalse);
+        expect(portUnlocked(wharf, chapter: 2, flags: const []), isTrue);
+        expect(homePortId(ports), 'port_ashen_landing');
+        expect(currentPortIdFor(ports, ''), 'port_ashen_landing');
+        expect(
+          currentPortIdFor(ports, 'port_smugglers_wharf'),
+          'port_smugglers_wharf',
+        );
+        expect(currentPortIdFor(ports, 'port_unknown'), 'port_ashen_landing');
+        expect(currentPortIdFor(const {}, ''), isNull);
+      },
+    );
   });
 
   group('ship data', () {
@@ -91,8 +106,11 @@ void main() {
       for (final entry in parts.entries) {
         final part = entry.value as Map<String, dynamic>;
         expect(part['partID'], entry.key);
-        expect(slotTypeOptions, contains(part['slotType']),
-            reason: '${entry.key} has slot ${part['slotType']}');
+        expect(
+          slotTypeOptions,
+          contains(part['slotType']),
+          reason: '${entry.key} has slot ${part['slotType']}',
+        );
         expect((part['cost'] as num).toInt(), greaterThanOrEqualTo(0));
         expect(part['partName_fr']?.toString() ?? '', isNotEmpty);
         // A part is a weapon (it fires at a room), a room upgrade (it adds
@@ -107,39 +125,55 @@ void main() {
         final timed = ((part['turnSecondsBonus'] as num?)?.toInt() ?? 0) > 0;
         final sturdy = ((part['hullBonus'] as num?)?.toInt() ?? 0) > 0;
         if (damage > 0) {
-          expect(part['battleActionLabel_fr']?.toString() ?? '', isNotEmpty,
-              reason: entry.key);
-          expect((part['chargeTurns'] as num?)?.toInt() ?? 0,
-              greaterThanOrEqualTo(1),
-              reason: entry.key);
+          expect(
+            part['battleActionLabel_fr']?.toString() ?? '',
+            isNotEmpty,
+            reason: entry.key,
+          );
+          expect(
+            (part['chargeTurns'] as num?)?.toInt() ?? 0,
+            greaterThanOrEqualTo(1),
+            reason: entry.key,
+          );
         }
         if (upgrades) {
           for (final room in bonus.keys) {
-            expect(ShipRoom.values.map((r) => r.name), contains(room),
-                reason: '${entry.key} upgrades unknown room $room');
+            expect(
+              ShipRoom.values.map((r) => r.name),
+              contains(room),
+              reason: '${entry.key} upgrades unknown room $room',
+            );
           }
         }
-        expect(damage > 0 || upgrades || painted || timed || sturdy, isTrue,
-            reason: '${entry.key} does nothing');
+        expect(
+          damage > 0 || upgrades || painted || timed || sturdy,
+          isTrue,
+          reason: '${entry.key} does nothing',
+        );
       }
     });
 
-    test(
-        'enemy ships are keyed by shipName, named in both languages and '
+    test('enemy ships are keyed by shipName, named in both languages and '
         'gated by chapter', () {
       for (final entry in enemyShips.entries) {
         final ship = entry.value as Map<String, dynamic>;
         expect(ship['shipName'], entry.key);
         expect(ship['displayName']?.toString() ?? '', isNotEmpty);
         expect(ship['displayName_fr']?.toString() ?? '', isNotEmpty);
-        expect((ship['minChapter'] as num).toInt(), greaterThanOrEqualTo(2),
-            reason: 'no ship should sail before the boat exists');
+        expect(
+          (ship['minChapter'] as num).toInt(),
+          greaterThanOrEqualTo(2),
+          reason: 'no ship should sail before the boat exists',
+        );
         expect((ship['maxHull'] as num).toInt(), greaterThan(0));
         expect(ship['description_fr']?.toString() ?? '', isNotEmpty);
         final rooms = ship['rooms'] as Map<String, dynamic>;
         for (final room in ShipRoom.values) {
-          expect(rooms, contains(room.name),
-              reason: '${entry.key} ${room.name}');
+          expect(
+            rooms,
+            contains(room.name),
+            reason: '${entry.key} ${room.name}',
+          );
         }
         final weapons = (ship['weapons'] as List).cast<Map<String, dynamic>>();
         expect(weapons, isNotEmpty, reason: entry.key);
@@ -156,7 +190,9 @@ void main() {
         for (final weapon in weapons) {
           expect((weapon['damage'] as num).toInt(), greaterThan(0));
           expect(
-              (weapon['chargeTurns'] as num).toInt(), greaterThanOrEqualTo(1));
+            (weapon['chargeTurns'] as num).toInt(),
+            greaterThanOrEqualTo(1),
+          );
           expect(weapon['weaponName_fr']?.toString() ?? '', isNotEmpty);
         }
       }

@@ -42,8 +42,10 @@ void main() {
 
   group('encounter text helpers', () {
     test('the roster counts duplicates in first-seen order', () {
-      expect(enemyRoster(['bandit', 'rat', 'bandit'], rats),
-          'Street Bandit ×2, Harbor Rat');
+      expect(
+        enemyRoster(['bandit', 'rat', 'bandit'], rats),
+        'Street Bandit ×2, Harbor Rat',
+      );
       expect(enemyRoster(['ghost'], rats), 'ghost');
       final label = fightLabelFor(['rat'], rats);
       expect(label.en, 'Fight: Harbor Rat');
@@ -57,22 +59,29 @@ void main() {
     });
 
     test('a pack led by an enemy with a pack line uses it', () {
-      final line =
-          encounterLineFor(ids: ['rat', 'bandit'], enemies: rats, index: 0);
+      final line = encounterLineFor(
+        ids: ['rat', 'bandit'],
+        enemies: rats,
+        index: 0,
+      );
       expect(line?.en, 'Rats hold the wall.');
       expect(line?.fr, 'Les rats tiennent le mur.');
     });
 
     test('an enemy with no lines leaves the caller its fallback', () {
       expect(
-          encounterLineFor(ids: ['bandit'], enemies: rats, index: 0), isNull);
+        encounterLineFor(ids: ['bandit'], enemies: rats, index: 0),
+        isNull,
+      );
       expect(encounterLineFor(ids: const [], enemies: rats, index: 0), isNull);
     });
 
     test('descriptions fall back to English and skip empty records', () {
       expect(enemyDescriptionFor(rats['rat'], true), 'Un rat des quais.');
-      expect(enemyDescriptionFor({'description': 'Only English.'}, true),
-          'Only English.');
+      expect(
+        enemyDescriptionFor({'description': 'Only English.'}, true),
+        'Only English.',
+      );
       expect(enemyDescriptionFor(rats['bandit'], false), isNull);
       expect(enemyDescriptionFor(null, false), isNull);
     });
@@ -103,12 +112,15 @@ void main() {
         expect(sneak.forcedCondition, 'ambush');
         expect(sneak.allTriggerEnemyIds, choice.allTriggerEnemyIds);
         expect(
-            node.description,
-            pack
-                ? 'Rats hold the wall.'
-                : anyOf('Rat line one.', 'Rat line two.'));
+          node.description,
+          pack
+              ? 'Rats hold the wall.'
+              : anyOf('Rat line one.', 'Rat line two.'),
+        );
         expect(
-            choice.text, pack ? 'Fight: Harbor Rat ×2' : 'Fight: Harbor Rat');
+          choice.text,
+          pack ? 'Fight: Harbor Rat ×2' : 'Fight: Harbor Rat',
+        );
         expect(choice.textFr, startsWith('Combattre : Harbor Rat'));
       }
     });
@@ -133,7 +145,7 @@ void main() {
         'q_x': {
           'questName': 'The Missing Net',
           'objectives': [
-            {'description': 'Find the net-mender\'s son'}
+            {'description': 'Find the net-mender\'s son'},
           ],
         },
       };
@@ -148,10 +160,12 @@ void main() {
       expect(job.choices.single.text, 'Take the job: The Missing Net');
       expect(job.contextNoteFor(false), "The job: Find the net-mender's son");
       expect(
-          job.contextNoteFor(true), "Le travail : Find the net-mender's son");
+        job.contextNoteFor(true),
+        "Le travail : Find the net-mender's son",
+      );
 
       final shops = {
-        's_x': {'shopName': 'Widow\'s Table'}
+        's_x': {'shopName': 'Widow\'s Table'},
       };
       for (var seed = 0; seed < 40; seed++) {
         final node = SubNodeEngine.buildNode(
@@ -186,18 +200,27 @@ void main() {
       final story = _loadJson('assets/Cleaned_Narrative_DAG.json');
       String? mood(String id) =>
           ((story[id] as Map<String, dynamic>?)?['context_taxonomy']
-              as Map<String, dynamic>?)?['mood'] as String?;
+                  as Map<String, dynamic>?)?['mood']
+              as String?;
       // The hovel raid into the unfurling, the run for the docks, the
       // roof coming down on the Court.
-      expect(SubNodeEngine.detourAllowedBetween(mood('400'), mood('450')),
-          isFalse);
-      expect(SubNodeEngine.detourAllowedBetween(mood('450'), mood('891')),
-          isFalse);
-      expect(SubNodeEngine.detourAllowedBetween(mood('5005'), mood('6001')),
-          isFalse);
+      expect(
+        SubNodeEngine.detourAllowedBetween(mood('400'), mood('450')),
+        isFalse,
+      );
+      expect(
+        SubNodeEngine.detourAllowedBetween(mood('450'), mood('891')),
+        isFalse,
+      );
+      expect(
+        SubNodeEngine.detourAllowedBetween(mood('5005'), mood('6001')),
+        isFalse,
+      );
       // Bribing Vane on the wharf, at rest, still passes a road.
-      expect(SubNodeEngine.detourAllowedBetween(mood('2015'), mood('2030')),
-          isTrue);
+      expect(
+        SubNodeEngine.detourAllowedBetween(mood('2015'), mood('2030')),
+        isTrue,
+      );
     });
 
     test('chapter 1 and the set pieces take no detour (v1.181)', () {
@@ -207,19 +230,30 @@ void main() {
       // The flight from Alster: nothing on its roads, even at rest at
       // the White Wells.
       expect(
-          SubNodeEngine.detourAllowedBetweenScenes(scene('1200'), scene('1000'),
-              chapter: 1),
-          isFalse);
+        SubNodeEngine.detourAllowedBetweenScenes(
+          scene('1200'),
+          scene('1000'),
+          chapter: 1,
+        ),
+        isFalse,
+      );
       // The Sovereign names its price with nobody stopping at a stall.
       expect(
-          SubNodeEngine.detourAllowedBetweenScenes(
-              scene('7002_confront'), scene('7002_price'),
-              chapter: 6),
-          isFalse);
+        SubNodeEngine.detourAllowedBetweenScenes(
+          scene('7002_confront'),
+          scene('7002_price'),
+          chapter: 6,
+        ),
+        isFalse,
+      );
       expect(
-          SubNodeEngine.detourAllowedBetweenScenes(scene('2015'), scene('2030'),
-              chapter: 2),
-          isTrue);
+        SubNodeEngine.detourAllowedBetweenScenes(
+          scene('2015'),
+          scene('2030'),
+          chapter: 2,
+        ),
+        isTrue,
+      );
     });
   });
 
@@ -230,19 +264,28 @@ void main() {
         'imp': {'hunterAlignment': 'Good', 'hunterTier': 1},
       };
       final angel = buildHunterAmbushNode(
-          enemies: enemies, side: 'Evil', chapter: 1, random: Random(1))!;
+        enemies: enemies,
+        side: 'Evil',
+        chapter: 1,
+        random: Random(1),
+      )!;
       expect(angel.contextNoteFor(false), contains('Choir'));
       expect(angel.contextNoteFor(true), contains('Chœur'));
       final imp = buildHunterAmbushNode(
-          enemies: enemies, side: 'Good', chapter: 1, random: Random(1))!;
+        enemies: enemies,
+        side: 'Good',
+        chapter: 1,
+        random: Random(1),
+      )!;
       expect(imp.contextNoteFor(false), contains('Pit'));
     });
 
     test('a temptation says what the answer does', () {
       final node = buildTemptationNode(
-          activeQuestIds: const [],
-          completedQuestIds: const [],
-          random: Random(2))!;
+        activeQuestIds: const [],
+        completedQuestIds: const [],
+        random: Random(2),
+      )!;
       expect(node.contextNoteFor(false), contains('alignment'));
     });
   });
@@ -253,16 +296,25 @@ void main() {
     test('every enemy says who it is, in both languages', () {
       for (final entry in enemies.entries) {
         final e = entry.value as Map<String, dynamic>;
-        expect((e['description'] as String?)?.isNotEmpty, isTrue,
-            reason: entry.key);
-        expect((e['description_fr'] as String?)?.isNotEmpty, isTrue,
-            reason: entry.key);
+        expect(
+          (e['description'] as String?)?.isNotEmpty,
+          isTrue,
+          reason: entry.key,
+        );
+        expect(
+          (e['description_fr'] as String?)?.isNotEmpty,
+          isTrue,
+          reason: entry.key,
+        );
       }
     });
 
     test('every enemy a detour or a zone can draw has its own lines', () {
       final drawable = SubNodeEngine.filterEnemyPool(
-          enemies: enemies, unlockedEnemyIds: const [], chapter: 99);
+        enemies: enemies,
+        unlockedEnemyIds: const [],
+        chapter: 99,
+      );
       expect(drawable, isNotEmpty);
       for (final id in drawable) {
         final e = enemies[id] as Map<String, dynamic>;
@@ -279,10 +331,16 @@ void main() {
       for (final entry in enemies.entries) {
         final e = entry.value as Map<String, dynamic>;
         if (e['packEligible'] != true) continue;
-        expect((e['packText'] as String?)?.isNotEmpty, isTrue,
-            reason: entry.key);
-        expect((e['packText_fr'] as String?)?.isNotEmpty, isTrue,
-            reason: entry.key);
+        expect(
+          (e['packText'] as String?)?.isNotEmpty,
+          isTrue,
+          reason: entry.key,
+        );
+        expect(
+          (e['packText_fr'] as String?)?.isNotEmpty,
+          isTrue,
+          reason: entry.key,
+        );
       }
     });
   });

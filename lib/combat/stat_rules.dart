@@ -30,18 +30,20 @@ int xpForLevel(int level) => level * 100;
 /// for a warrior, Dexterity for a ranger or a rogue, Intelligence for a
 /// mage or a cleric.
 String damageStatOf(String? professionId) => switch (professionId) {
-      'warrior' => 'strength',
-      'ranger' || 'rogue' => 'dexterity',
-      'mage' || 'cleric' => 'intelligence',
-      _ => '',
-    };
+  'warrior' => 'strength',
+  'ranger' || 'rogue' => 'dexterity',
+  'mage' || 'cleric' => 'intelligence',
+  _ => '',
+};
 
 /// The base damage and max health [gains] (ability -> points) bring to a
 /// hero of [professionId], beside the abilities themselves: +1 base damage
 /// per point of the damage stat, [healthPerConstitution] per point of
 /// Constitution. A lost point takes as much away.
 ({int baseDamage, int maxHealth}) abilityGainEffects(
-    Map<String, int> gains, String? professionId) {
+  Map<String, int> gains,
+  String? professionId,
+) {
   final stat = damageStatOf(professionId);
   return (
     baseDamage: stat.isEmpty ? 0 : gains[stat] ?? 0,
@@ -87,8 +89,8 @@ const double blockCap = 30;
 
 double blockChanceFor(String? professionId, int perception) =>
     professionId == 'warrior'
-        ? min(blockCap, max(0, perception) * blockPerPerception)
-        : 0;
+    ? min(blockCap, max(0, perception) * blockPerPerception)
+    : 0;
 
 /// However it is lent (signs, titles, Iron Hide, on top of a warrior's
 /// Perception), a block chance never passes this.
@@ -98,8 +100,10 @@ const double blockChanceMax = 50;
 /// [extra] from gear, signs and perks (GearEffects.blockChance), at most
 /// [blockChanceMax].
 double blockChanceWith(String? professionId, int perception, double extra) =>
-    min(blockChanceMax,
-        max(0, blockChanceFor(professionId, perception) + extra));
+    min(
+      blockChanceMax,
+      max(0, blockChanceFor(professionId, perception) + extra),
+    );
 
 /// What is left of a blow of [damage] a warrior blocks: half, rounded down.
 int blockedBlow(int damage) => damage ~/ 2;

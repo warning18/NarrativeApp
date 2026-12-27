@@ -14,78 +14,100 @@ import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/providers/app_mode_provider.dart';
 import 'package:narrative_data_app/providers/player_session_provider.dart';
 import 'package:narrative_data_app/providers/story_providers.dart';
+
 import 'support/open_game.dart' show storedCityPlans;
 import 'support/pump.dart';
 import 'support/mocks.dart';
 
 void main() {
   testWidgets(
-      'a payment read through to another district is a card, and carries the party',
-      (tester) async {
-    mockTts();
-    SharedPreferences.setMockInitialValues({});
-    usePhone(tester, const Size(400, 860));
+    'a payment read through to another district is a card, and carries the party',
+    (tester) async {
+      mockTts();
+      SharedPreferences.setMockInitialValues({});
+      usePhone(tester, const Size(400, 860));
 
-    await tester.pumpWidget(
-      ProviderScope(
+      await tester.pumpWidget(
+        ProviderScope(
           // The streets' marks on the city's stored plan (N11, v1.794).
           overrides: [storedCityPlans],
-          child: const MyApp()),
-    );
-    await settleApp(tester);
-    await tester.tap(find.byKey(const Key('menu_edit_mode')));
-    await settleApp(tester);
-    final container =
-        ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
-    await tester.runAsync(() => container
-        .read(appLanguageProvider.notifier)
-        .setLanguage(AppLanguage.en));
-    // Gold enough to pay, so the way is open.
-    await tester.runAsync(() => container
-        .read(playerSessionProvider.notifier)
-        .loadSession(PlayerSession.fromJson(
-            {'raceId': 'human', 'professionId': 'warrior', 'gold': 100})));
-    await tester.runAsync(
-        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame));
-    await settleApp(tester);
+          child: const MyApp(),
+        ),
+      );
+      await settleApp(tester);
+      await tester.tap(find.byKey(const Key('menu_edit_mode')));
+      await settleApp(tester);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(MaterialApp)),
+      );
+      await tester.runAsync(
+        () => container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(AppLanguage.en),
+      );
+      // Gold enough to pay, so the way is open.
+      await tester.runAsync(
+        () => container
+            .read(playerSessionProvider.notifier)
+            .loadSession(
+              PlayerSession.fromJson({
+                'raceId': 'human',
+                'professionId': 'warrior',
+                'gold': 100,
+              }),
+            ),
+      );
+      await tester.runAsync(
+        () => container.read(appModeProvider.notifier).setMode(AppMode.inGame),
+      );
+      await settleApp(tester);
 
-    container.read(storyPlayProvider.notifier).jumpTo('2040');
-    await settleApp(tester);
-    await tester.tap(find.text('Journey'));
-    await settleApp(tester);
-    // The jump set the party down here along no choice: the map walks it
-    // by the road first (a tap would skip it).
-    await tester.pump(const Duration(seconds: 6));
+      container.read(storyPlayProvider.notifier).jumpTo('2040');
+      await settleApp(tester);
+      await tester.tap(find.text('Journey'));
+      await settleApp(tester);
+      // The jump set the party down here along no choice: the map walks it
+      // by the road first (a tap would skip it).
+      await tester.pump(const Duration(seconds: 6));
 
-    // The city's stored chart, with the fight and the payment as cards in the scene
-    // view (a button under the map opens it): a way acted out where the
-    // party stands has no mark of its own.
-    expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
-    expect(find.byKey(const ValueKey('journey_step_0')), findsNothing);
-    expect(find.byKey(const ValueKey('journey_step_1')), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('journey_open_choices')));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byKey(const ValueKey('journey_choice_card_0')), findsOneWidget);
-    final pay = find.byKey(const ValueKey('journey_choice_card_1'));
-    expect(pay, findsOneWidget);
-    // The payment carries its price as its tag.
-    expect(find.descendant(of: pay, matching: find.textContaining('4')),
-        findsWidgets);
+      // The city's stored chart, with the fight and the payment as cards in the scene
+      // view (a button under the map opens it): a way acted out where the
+      // party stands has no mark of its own.
+      expect(find.byKey(const ValueKey('journey_city_chart')), findsOneWidget);
+      expect(find.byKey(const ValueKey('journey_step_0')), findsNothing);
+      expect(find.byKey(const ValueKey('journey_step_1')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('journey_open_choices')));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(
+        find.byKey(const ValueKey('journey_choice_card_0')),
+        findsOneWidget,
+      );
+      final pay = find.byKey(const ValueKey('journey_choice_card_1'));
+      expect(pay, findsOneWidget);
+      // The payment carries its price as its tag.
+      expect(
+        find.descendant(of: pay, matching: find.textContaining('4')),
+        findsWidgets,
+      );
 
-    // Taking it (a second tap) pays; the walk on to the Yard is not read
-    // through.
-    await tester.tap(pay);
-    await tester.pump();
-    await tester.tap(pay);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(const Duration(milliseconds: 500));
-    }
-    await settleApp(tester);
-    expect(container.read(storyPlayProvider).currentNodeId, '2040_paid');
-    final error = tester.takeException();
-    expect(error, isNull,
-        reason: error is FlutterError ? error.toStringDeep() : '$error');
-  });
+      // Taking it (a second tap) pays; the walk on to the Yard is not read
+      // through.
+      await tester.tap(pay);
+      await tester.pump();
+      await tester.tap(pay);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      await settleApp(tester);
+      expect(container.read(storyPlayProvider).currentNodeId, '2040_paid');
+      final error = tester.takeException();
+      expect(
+        error,
+        isNull,
+        reason: error is FlutterError ? error.toStringDeep() : '$error',
+      );
+    },
+  );
 }

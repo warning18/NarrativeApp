@@ -55,105 +55,108 @@ void main() {
   });
 
   PlayerSession camp(Map<String, dynamic> more) => PlayerSession.fromJson({
-        'raceId': 'human',
-        'professionId': 'warrior',
-        'ownedDiceIds': ['starter_die'],
-        'equippedDiceId': 'starter_die',
-        ...more,
-      });
+    'raceId': 'human',
+    'professionId': 'warrior',
+    'ownedDiceIds': ['starter_die'],
+    'equippedDiceId': 'starter_die',
+    ...more,
+  });
 
-  testWidgets('the camp tray and the skill tree read on a phone, EN and FR',
-      (tester) async {
-    await runSmoke(tester, [
-      SmokeCase(
-        'camp_town_poor',
-        const _Town(),
-        session: camp({'gold': 40}),
-        prepare: _loadTables,
-      ),
-      SmokeCase(
-        'camp_town_rich',
-        const _Town(),
-        session: camp({
-          'gold': 900,
-          'inventoryItemIds': ['material_timber', 'material_timber'],
-          'recruitedAllies': [
-            {'companionId': 'kelda'},
-          ],
-          'builtHouseIds': ['harbor', 'parley_tent', 'hearth_hall'],
-        }),
-        prepare: _loadTables,
-      ),
-      SmokeCase(
-        'camp_town_annex',
-        const _Town(),
-        session: camp({
-          'gold': 900,
-          'recruitedAllies': [
-            {'companionId': 'kelda'},
-            {'companionId': 'sable'},
-          ],
-          'activeAllyIds': ['kelda', 'sable'],
-          'builtHouseIds': ['harbor', 'parley_tent', 'barracks_annex'],
-        }),
-        prepare: _loadTables,
-      ),
-      for (final id in const [
-        'parley_tent',
-        'bone_casters_hut',
-        'warding_cairn',
-        'star_well',
-      ])
+  testWidgets('the camp tray and the skill tree read on a phone, EN and FR', (
+    tester,
+  ) async {
+    await runSmoke(
+      tester,
+      [
         SmokeCase(
-          'camp_card_$id',
+          'camp_town_poor',
+          const _Town(),
+          session: camp({'gold': 40}),
+          prepare: _loadTables,
+        ),
+        SmokeCase(
+          'camp_town_rich',
           const _Town(),
           session: camp({
             'gold': 900,
-            'inventoryItemIds': [
-              for (final m in const [
-                'material_timber',
-                'material_cut_stone',
-                'material_slag_glass',
-                'material_rime_crystal',
-                'material_tear_glass',
-              ]) ...[m, m, m],
+            'inventoryItemIds': ['material_timber', 'material_timber'],
+            'recruitedAllies': [
+              {'companionId': 'kelda'},
             ],
-            'builtHouseIds': ['harbor', 'hearth_hall'],
+            'builtHouseIds': ['harbor', 'parley_tent', 'hearth_hall'],
           }),
           prepare: _loadTables,
-          act: (tester) async {
-            final card = find.byKey(Key('town_card_$id'));
-            expect(card, findsOneWidget, reason: id);
-            await tester.ensureVisible(card);
-            await tester.pump();
-            await tester.tap(card);
-            await tester.pump(const Duration(milliseconds: 300));
-            await tester.ensureVisible(card);
-            await tester.pump();
-          },
         ),
-      SmokeCase(
-        'skill_tree_warrior',
-        const SkillsScreen(),
-        session: camp({'level': 8, 'skillEssence': 6}),
-        prepare: _loadTables,
-        bare: true,
-      ),
-      SmokeCase(
-        'skill_tree_mage_elf',
-        const SkillsScreen(),
-        session: PlayerSession.fromJson({
-          'raceId': 'elf',
-          'professionId': 'mage',
-          'level': 12,
-          'ownedDiceIds': ['starter_die'],
-          'equippedDiceId': 'starter_die',
-        }),
-        prepare: _loadTables,
-        bare: true,
-      ),
-    ], overrides: [
-      reachedChapterProvider.overrideWithValue(8),
-    ]);
+        SmokeCase(
+          'camp_town_annex',
+          const _Town(),
+          session: camp({
+            'gold': 900,
+            'recruitedAllies': [
+              {'companionId': 'kelda'},
+              {'companionId': 'sable'},
+            ],
+            'activeAllyIds': ['kelda', 'sable'],
+            'builtHouseIds': ['harbor', 'parley_tent', 'barracks_annex'],
+          }),
+          prepare: _loadTables,
+        ),
+        for (final id in const [
+          'parley_tent',
+          'bone_casters_hut',
+          'warding_cairn',
+          'star_well',
+        ])
+          SmokeCase(
+            'camp_card_$id',
+            const _Town(),
+            session: camp({
+              'gold': 900,
+              'inventoryItemIds': [
+                for (final m in const [
+                  'material_timber',
+                  'material_cut_stone',
+                  'material_slag_glass',
+                  'material_rime_crystal',
+                  'material_tear_glass',
+                ]) ...[m, m, m],
+              ],
+              'builtHouseIds': ['harbor', 'hearth_hall'],
+            }),
+            prepare: _loadTables,
+            act: (tester) async {
+              final card = find.byKey(Key('town_card_$id'));
+              expect(card, findsOneWidget, reason: id);
+              await tester.ensureVisible(card);
+              await tester.pump();
+              await tester.tap(card);
+              await tester.pump(const Duration(milliseconds: 300));
+              await tester.ensureVisible(card);
+              await tester.pump();
+            },
+          ),
+        SmokeCase(
+          'skill_tree_warrior',
+          const SkillsScreen(),
+          session: camp({'level': 8, 'skillEssence': 6}),
+          prepare: _loadTables,
+          bare: true,
+        ),
+        SmokeCase(
+          'skill_tree_mage_elf',
+          const SkillsScreen(),
+          session: PlayerSession.fromJson({
+            'raceId': 'elf',
+            'professionId': 'mage',
+            'level': 12,
+            'ownedDiceIds': ['starter_die'],
+            'equippedDiceId': 'starter_die',
+          }),
+          prepare: _loadTables,
+          bare: true,
+        ),
+      ],
+      overrides: [reachedChapterProvider.overrideWithValue(8)],
+    );
   }, timeout: const Timeout(Duration(minutes: 10)));
 }

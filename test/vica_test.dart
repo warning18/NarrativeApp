@@ -34,12 +34,14 @@ Future<PlayerSessionNotifier> _notifierWith(Map<String, dynamic> raw) async {
 }
 
 Future<List<String>> _join(PlayerSessionNotifier n, Iterable<String> visited) =>
-    n.recruitStoryCompanions(visited,
-        companions: _companions,
-        races: _races,
-        professions: _professions,
-        dice: _dice,
-        houses: _houses);
+    n.recruitStoryCompanions(
+      visited,
+      companions: _companions,
+      races: _races,
+      professions: _professions,
+      dice: _dice,
+      houses: _houses,
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -56,19 +58,23 @@ void main() {
       expect(_dice[vica['signatureDiceId']], isNotNull);
       // No other companion is given by the story.
       expect(
-          _companions.keys.where(
-              (id) => isStoryRecruit(_companions[id] as Map<String, dynamic>)),
-          ['vica']);
+        _companions.keys.where(
+          (id) => isStoryRecruit(_companions[id] as Map<String, dynamic>),
+        ),
+        ['vica'],
+      );
     });
 
     test('her duo is The Hunt, with Liora', () {
-      expect(duoTechniques.where((d) => d.involves('vica')).map((d) => d.id),
-          ['the_hunt']);
+      expect(duoTechniques.where((d) => d.involves('vica')).map((d) => d.id), [
+        'the_hunt',
+      ]);
       expect(
-          duoTechniques
-              .firstWhere((d) => d.id == 'the_hunt')
-              .pairs('liora', 'vica'),
-          isTrue);
+        duoTechniques
+            .firstWhere((d) => d.id == 'the_hunt')
+            .pairs('liora', 'vica'),
+        isTrue,
+      );
     });
 
     test('her numbers as measured: 29 health and 2 damage at level 3', () {
@@ -95,34 +101,57 @@ void main() {
       expect(due(['0', '1150_vica']), ['vica']);
       expect(due(['0', '1200']), ['vica']);
       expect(
-          storyRecruitsDue(_companions,
-              visited: ['1200'], recruited: const ['vica']),
-          isEmpty);
+        storyRecruitsDue(
+          _companions,
+          visited: ['1200'],
+          recruited: const ['vica'],
+        ),
+        isEmpty,
+      );
     });
 
-    test(
-        'she sits down when the party would be empty, and is benched only '
+    test('she sits down when the party would be empty, and is benched only '
         'by seating someone else', () {
       expect(
-          withPermanentSeated(const [],
-              recruited: const ['kelda', 'vica'], companions: _companions),
-          ['vica']);
+        withPermanentSeated(
+          const [],
+          recruited: const ['kelda', 'vica'],
+          companions: _companions,
+        ),
+        ['vica'],
+      );
       expect(
-          withPermanentSeated(const ['kelda'],
-              recruited: const ['kelda', 'vica'], companions: _companions),
-          ['kelda']);
+        withPermanentSeated(
+          const ['kelda'],
+          recruited: const ['kelda', 'vica'],
+          companions: _companions,
+        ),
+        ['kelda'],
+      );
       expect(
-          canBenchCompanion('vica',
-              active: const ['vica'], companions: _companions),
-          isFalse);
+        canBenchCompanion(
+          'vica',
+          active: const ['vica'],
+          companions: _companions,
+        ),
+        isFalse,
+      );
       expect(
-          canBenchCompanion('vica',
-              active: const ['vica', 'kelda'], companions: _companions),
-          isTrue);
+        canBenchCompanion(
+          'vica',
+          active: const ['vica', 'kelda'],
+          companions: _companions,
+        ),
+        isTrue,
+      );
       expect(
-          canBenchCompanion('kelda',
-              active: const ['kelda'], companions: _companions),
-          isTrue);
+        canBenchCompanion(
+          'kelda',
+          active: const ['kelda'],
+          companions: _companions,
+        ),
+        isTrue,
+      );
     });
 
     test('she never walks out, and the story never takes her', () {
@@ -130,18 +159,28 @@ void main() {
       expect(permanentApprovalFloor(vica, -15), leavingApproval + 1);
       expect(permanentApprovalFloor(vica, -6), -6);
       expect(
-          permanentApprovalFloor(
-              _companions['kelda'] as Map<String, dynamic>, -15),
-          -15);
+        permanentApprovalFloor(
+          _companions['kelda'] as Map<String, dynamic>,
+          -15,
+        ),
+        -15,
+      );
       expect(
-          storyLossOf('vica', active: const ['vica'], companions: _companions),
-          isNull);
+        storyLossOf('vica', active: const ['vica'], companions: _companions),
+        isNull,
+      );
       expect(
-          storyLossOf('*',
-              active: const ['vica', 'kelda'], companions: _companions),
-          'kelda');
-      expect(storyLossOf('*', active: const ['vica'], companions: _companions),
-          isNull);
+        storyLossOf(
+          '*',
+          active: const ['vica', 'kelda'],
+          companions: _companions,
+        ),
+        'kelda',
+      );
+      expect(
+        storyLossOf('*', active: const ['vica'], companions: _companions),
+        isNull,
+      );
     });
   });
 
@@ -156,29 +195,41 @@ void main() {
       expect(n.state.recruitedAllies, hasLength(1));
     });
 
-    test(
-        'the camp cannot bench her alone; benching the last other one '
+    test('the camp cannot bench her alone; benching the last other one '
         'seats her', () async {
       final n = await _notifierWith({'professionId': 'mage'});
       await _join(n, const ['1150_vica']);
-      await n.setAllyActive('vica', false,
-          partyCapacity: 2, companions: _companions);
+      await n.setAllyActive(
+        'vica',
+        false,
+        partyCapacity: 2,
+        companions: _companions,
+      );
       expect(n.state.activeAllyIds, ['vica']);
       expect(n.canBench('vica', _companions), isFalse);
-      await n.recruitAlly('kelda',
-          companion: _companions['kelda'] as Map<String, dynamic>);
+      await n.recruitAlly(
+        'kelda',
+        companion: _companions['kelda'] as Map<String, dynamic>,
+      );
       expect(n.state.activeAllyIds, ['vica', 'kelda']);
       expect(n.canBench('vica', _companions), isTrue);
-      await n.setAllyActive('vica', false,
-          partyCapacity: 2, companions: _companions);
+      await n.setAllyActive(
+        'vica',
+        false,
+        partyCapacity: 2,
+        companions: _companions,
+      );
       expect(n.state.activeAllyIds, ['kelda']);
-      await n.setAllyActive('kelda', false,
-          partyCapacity: 2, companions: _companions);
+      await n.setAllyActive(
+        'kelda',
+        false,
+        partyCapacity: 2,
+        companions: _companions,
+      );
       expect(n.state.activeAllyIds, ['vica']);
     });
 
-    test(
-        'a choice taking `*` or her by name leaves her be; scorn does not '
+    test('a choice taking `*` or her by name leaves her be; scorn does not '
         'send her away', () async {
       final n = await _notifierWith({'professionId': 'rogue'});
       await _join(n, const ['1200']);
@@ -186,7 +237,9 @@ void main() {
       await n.applyChoiceEffects(loseAllyId: 'vica', companions: _companions);
       for (var i = 0; i < 4; i++) {
         await n.applyChoiceEffects(
-            approvalMods: const {'vica': -9}, companions: _companions);
+          approvalMods: const {'vica': -9},
+          companions: _companions,
+        );
       }
       expect(n.state.activeAllyIds, ['vica']);
       expect(n.state.lostAllyIds, isEmpty);
@@ -194,22 +247,31 @@ void main() {
       expect(n.state.recruitedAllies.single.approval, leavingApproval + 1);
     });
 
-    test('her scene sets her mood: the shared water devoted, the coins wary',
-        () async {
-      final n = await _notifierWith({'professionId': 'cleric'});
-      await _join(n, const ['1150_vica']);
-      await n.applyChoiceEffects(
-          approvalMods: const {'vica': 9}, companions: _companions);
-      expect(approvalTierFor(n.state.recruitedAllies.single.approval),
-          ApprovalTier.devoted);
-      final m = await _notifierWith({'professionId': 'cleric', 'gold': 20});
-      await _join(m, const ['1150_vica']);
-      await m.applyChoiceEffects(
+    test(
+      'her scene sets her mood: the shared water devoted, the coins wary',
+      () async {
+        final n = await _notifierWith({'professionId': 'cleric'});
+        await _join(n, const ['1150_vica']);
+        await n.applyChoiceEffects(
+          approvalMods: const {'vica': 9},
+          companions: _companions,
+        );
+        expect(
+          approvalTierFor(n.state.recruitedAllies.single.approval),
+          ApprovalTier.devoted,
+        );
+        final m = await _notifierWith({'professionId': 'cleric', 'gold': 20});
+        await _join(m, const ['1150_vica']);
+        await m.applyChoiceEffects(
           goldMod: -10,
           approvalMods: const {'vica': -8},
-          companions: _companions);
-      expect(approvalTierFor(m.state.recruitedAllies.single.approval),
-          ApprovalTier.wary);
-    });
+          companions: _companions,
+        );
+        expect(
+          approvalTierFor(m.state.recruitedAllies.single.approval),
+          ApprovalTier.wary,
+        );
+      },
+    );
   });
 }

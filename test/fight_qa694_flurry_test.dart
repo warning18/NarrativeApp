@@ -8,11 +8,15 @@ import 'skill_fight_harness.dart';
 
 void main() {
   testWidgets('a Flurry spends the Relicbreaker\'s mana once', (tester) async {
-    await openQa694Fight(tester, professionId: 'rogue', session: {
-      'specIds': ['relicbreaker'],
-      'wisdom': 4,
-      'mana': 6,
-    });
+    await openQa694Fight(
+      tester,
+      professionId: 'rogue',
+      session: {
+        'specIds': ['relicbreaker'],
+        'wisdom': 4,
+        'mana': 6,
+      },
+    );
     expect(shows('6/8'), isTrue);
     await tapWhenEnabled(tester, 'Roll Dice');
     await pumpUntil(tester, () => shows('Confirm'));

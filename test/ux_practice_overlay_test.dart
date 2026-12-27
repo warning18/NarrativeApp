@@ -12,26 +12,33 @@ import 'package:narrative_data_app/widgets/practice_overlay.dart';
 import 'support/pump.dart';
 
 void main() {
-  testWidgets('the guide speaks with her portrait; no speaker, no title',
-      (tester) async {
+  testWidgets('the guide speaks with her portrait; no speaker, no title', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 780));
     Widget hint({String title = 'Vica', String? portrait}) => MaterialApp(
-        home: Scaffold(
-            body: LayoutBuilder(
-                builder: (context, box) => PracticeHint(
-                    size: box.biggest,
-                    target: null,
-                    title: title,
-                    portrait: portrait,
-                    text: 'Roll your die.',
-                    counter: '1 of 6',
-                    nextLabel: 'Next',
-                    skipLabel: 'Skip',
-                    onNext: () {},
-                    onSkip: () {}))));
-    await tester.pumpWidget(hint(
-        portrait:
-            'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png'));
+      home: Scaffold(
+        body: LayoutBuilder(
+          builder: (context, box) => PracticeHint(
+            size: box.biggest,
+            target: null,
+            title: title,
+            portrait: portrait,
+            text: 'Roll your die.',
+            counter: '1 of 6',
+            nextLabel: 'Next',
+            skipLabel: 'Skip',
+            onNext: () {},
+            onSkip: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      hint(
+        portrait: 'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png',
+      ),
+    );
     // She walks in first (v2.10.404), then speaks beside the lit part.
     expect(find.byKey(const Key('practice_coach_dog')), findsOneWidget);
     expect(find.text('Vica'), findsNothing);
@@ -45,39 +52,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the hint dims, frames the target and answers Next and Skip',
-      (tester) async {
+  testWidgets('the hint dims, frames the target and answers Next and Skip', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 780));
     var below = 0, next = 0, skip = 0;
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: LayoutBuilder(
-          builder: (context, box) => Stack(children: [
-            Positioned(
-              left: 20,
-              top: 600,
-              child: ElevatedButton(
-                  key: const Key('under'),
-                  onPressed: () => below++,
-                  child: const Text('Roll')),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: LayoutBuilder(
+            builder: (context, box) => Stack(
+              children: [
+                Positioned(
+                  left: 20,
+                  top: 600,
+                  child: ElevatedButton(
+                    key: const Key('under'),
+                    onPressed: () => below++,
+                    child: const Text('Roll'),
+                  ),
+                ),
+                Positioned.fill(
+                  child: PracticeHint(
+                    size: box.biggest,
+                    target: const Rect.fromLTWH(10, 560, 340, 60),
+                    title: 'Trainer',
+                    text: 'Your Edge fills as striking faces land.',
+                    counter: '2 of 6',
+                    nextLabel: 'Next',
+                    skipLabel: 'Skip',
+                    onNext: () => next++,
+                    onSkip: () => skip++,
+                  ),
+                ),
+              ],
             ),
-            Positioned.fill(
-              child: PracticeHint(
-                size: box.biggest,
-                target: const Rect.fromLTWH(10, 560, 340, 60),
-                title: 'Trainer',
-                text: 'Your Edge fills as striking faces land.',
-                counter: '2 of 6',
-                nextLabel: 'Next',
-                skipLabel: 'Skip',
-                onNext: () => next++,
-                onSkip: () => skip++,
-              ),
-            ),
-          ]),
+          ),
         ),
       ),
-    ));
+    );
     expect(find.byKey(const Key('practice_dim')), findsOneWidget);
     expect(find.byKey(const Key('practice_light')), findsOneWidget);
     expect(find.text('2 of 6'), findsOneWidget);
@@ -92,30 +105,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the offer sheet answers, with a "don\'t ask again" box',
-      (tester) async {
+  testWidgets('the offer sheet answers, with a "don\'t ask again" box', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 780));
     ({bool yes, bool mute})? answer;
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(
-            child: TextButton(
-              key: const Key('open'),
-              onPressed: () async => answer = await showPracticeOfferSheet(
-                context,
-                title: 'Play the tutorial again?',
-                body: 'A practice fight.',
-                play: 'Practice',
-                skip: 'Skip',
-                muteLabel: 'Don\u2019t ask again',
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                key: const Key('open'),
+                onPressed: () async => answer = await showPracticeOfferSheet(
+                  context,
+                  title: 'Play the tutorial again?',
+                  body: 'A practice fight.',
+                  play: 'Practice',
+                  skip: 'Skip',
+                  muteLabel: 'Don\u2019t ask again',
+                ),
+                child: const Text('open'),
               ),
-              child: const Text('open'),
             ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byKey(const Key('open')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('practice_offer')), findsOneWidget);
@@ -126,40 +142,48 @@ void main() {
     expect(answer, (yes: false, mute: true));
   });
 
-  testWidgets('Vica walks to the next lit part and speaks beside it',
-      (tester) async {
+  testWidgets('Vica walks to the next lit part and speaks beside it', (
+    tester,
+  ) async {
     usePhone(tester, const Size(360, 780));
     const sit =
         'assets/visuals/companion/dog_companion_animations/Sitting_down/rotations/south.png';
     Widget hint(Rect? target, String text) => MaterialApp(
-        home: Scaffold(
-            body: LayoutBuilder(
-                builder: (context, box) => PracticeHint(
-                    size: box.biggest,
-                    target: target,
-                    title: 'Vica',
-                    portrait: sit,
-                    text: text,
-                    counter: '1 of 6',
-                    nextLabel: 'Next',
-                    skipLabel: 'Skip',
-                    onNext: () {},
-                    onSkip: () {}))));
+      home: Scaffold(
+        body: LayoutBuilder(
+          builder: (context, box) => PracticeHint(
+            size: box.biggest,
+            target: target,
+            title: 'Vica',
+            portrait: sit,
+            text: text,
+            counter: '1 of 6',
+            nextLabel: 'Next',
+            skipLabel: 'Skip',
+            onNext: () {},
+            onSkip: () {},
+          ),
+        ),
+      ),
+    );
     await tester.pumpWidget(hint(const Rect.fromLTWH(40, 120, 280, 60), 'Hi.'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 2));
-    final first =
-        tester.getTopLeft(find.byKey(const Key('practice_coach_dog')));
+    final first = tester.getTopLeft(
+      find.byKey(const Key('practice_coach_dog')),
+    );
     expect(find.byKey(const Key('practice_next')), findsOneWidget);
-    await tester
-        .pumpWidget(hint(const Rect.fromLTWH(40, 600, 280, 60), 'Now this.'));
+    await tester.pumpWidget(
+      hint(const Rect.fromLTWH(40, 600, 280, 60), 'Now this.'),
+    );
     await tester.pump();
     // Mid-walk: the words wait, she is on her way.
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('practice_next')), findsNothing);
     await tester.pump(const Duration(seconds: 2));
-    final second =
-        tester.getTopLeft(find.byKey(const Key('practice_coach_dog')));
+    final second = tester.getTopLeft(
+      find.byKey(const Key('practice_coach_dog')),
+    );
     expect(second.dy, greaterThan(first.dy + 200));
     expect(find.byKey(const Key('practice_next')), findsOneWidget);
     // Her bubble stays on the screen and out of the lit part.

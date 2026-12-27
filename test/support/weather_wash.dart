@@ -41,14 +41,19 @@ class WeatherWash {
 
 /// The wash of [sky] against [clear], two RGBA pictures [width] by [height];
 /// [inBar] says which pixels are the controls'.
-WeatherWash weatherWash(Uint8List clear, Uint8List sky, int width, int height,
-    bool Function(int x, int y) inBar) {
+WeatherWash weatherWash(
+  Uint8List clear,
+  Uint8List sky,
+  int width,
+  int height,
+  bool Function(int x, int y) inBar,
+) {
   int diff(int x, int y) {
     final i = (y * width + x) * 4;
     return max(
-        (clear[i] - sky[i]).abs(),
-        max((clear[i + 1] - sky[i + 1]).abs(),
-            (clear[i + 2] - sky[i + 2]).abs()));
+      (clear[i] - sky[i]).abs(),
+      max((clear[i + 1] - sky[i + 1]).abs(), (clear[i + 2] - sky[i + 2]).abs()),
+    );
   }
 
   var changed = 0, inside = 0, barPixels = 0, barMax = 0;
@@ -69,16 +74,20 @@ WeatherWash weatherWash(Uint8List clear, Uint8List sky, int width, int height,
     tall = longest > width / 2 ? tall + 1 : 0;
     slab = max(slab, tall);
   }
-  return WeatherWash(changed / (width * height),
-      barPixels == 0 ? 0 : inside / barPixels, barMax, slab);
+  return WeatherWash(
+    changed / (width * height),
+    barPixels == 0 ? 0 : inside / barPixels,
+    barMax,
+    slab,
+  );
 }
 
 /// What is wrong with the wash [e] of the weather [name]: over a cap.
 List<String> weatherWashFaults(String name, WeatherWash e) => [
-      if (e.bar > weatherWashBarCap) '$name covers the action bar: $e',
-      if (e.slab > weatherWashSlabRows) '$name draws a slab over the board: $e',
-      if (e.screen > weatherWashScreenCap) '$name washes the screen: $e',
-    ];
+  if (e.bar > weatherWashBarCap) '$name covers the action bar: $e',
+  if (e.slab > weatherWashSlabRows) '$name draws a slab over the board: $e',
+  if (e.screen > weatherWashScreenCap) '$name washes the screen: $e',
+];
 
 /// [picture] (RGBA) with [layer] (premultiplied RGBA, the same size) laid
 /// over it.

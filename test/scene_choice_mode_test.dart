@@ -17,17 +17,23 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
-  SceneChoiceMode mode(String id, {bool sprite = true}) =>
-      sceneChoiceMode(story.nodeFor(id)!,
-          story: story, geography: geography, hasSprite: (_) => sprite);
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
+  SceneChoiceMode mode(String id, {bool sprite = true}) => sceneChoiceMode(
+    story.nodeFor(id)!,
+    story: story,
+    geography: geography,
+    hasSprite: (_) => sprite,
+  );
 
   test('the Stone Bridge: a fight facing the thug, on the stage', () {
     final bridge = story.nodeFor('260')!;
@@ -37,12 +43,15 @@ void main() {
     expect(mode('260', sprite: false), SceneChoiceMode.panel);
     // Without its fight, the toll alone is a panel.
     expect(
-        sceneChoiceMode(bridge,
-            story: story,
-            geography: geography,
-            choices: [bridge.choices.first],
-            hasSprite: (_) => true),
-        SceneChoiceMode.panel);
+      sceneChoiceMode(
+        bridge,
+        story: story,
+        geography: geography,
+        choices: [bridge.choices.first],
+        hasSprite: (_) => true,
+      ),
+      SceneChoiceMode.panel,
+    );
   });
 
   test('more than four choices acted out here make a hub', () {
@@ -53,8 +62,10 @@ void main() {
     expect(hubs, isNotEmpty);
     for (final node in hubs) {
       final here = node.choices
-          .where((c) =>
-              choiceShape(node, c, story: story, geography: geography).here)
+          .where(
+            (c) =>
+                choiceShape(node, c, story: story, geography: geography).here,
+          )
           .length;
       expect(here, greaterThan(panelChoiceLimit), reason: node.id);
     }
@@ -65,19 +76,29 @@ void main() {
       final m = mode(node.id, sprite: false);
       counts[m] = (counts[m] ?? 0) + 1;
     }
-    expect(counts[SceneChoiceMode.panel],
-        greaterThan(counts[SceneChoiceMode.hub] ?? 0));
+    expect(
+      counts[SceneChoiceMode.panel],
+      greaterThan(counts[SceneChoiceMode.hub] ?? 0),
+    );
   });
 
   test("a door: where the choice's aftermath takes the party, by name", () {
     final bridge = story.nodeFor('260')!;
-    final pay =
-        doorOf(bridge, bridge.choices[0], story: story, geography: geography);
+    final pay = doorOf(
+      bridge,
+      bridge.choices[0],
+      story: story,
+      geography: geography,
+    );
     expect(pay.move, ChoiceMove.stay);
     expect(pay.place, isNull);
     expect(doorName(pay), '');
-    final fight =
-        doorOf(bridge, bridge.choices[1], story: story, geography: geography);
+    final fight = doorOf(
+      bridge,
+      bridge.choices[1],
+      story: story,
+      geography: geography,
+    );
     expect(fight.move, ChoiceMove.walk);
     expect(fight.place, isNotNull);
     expect(doorName(fight), fight.place!.name);
@@ -88,7 +109,7 @@ void main() {
     final plain = StoryChoice.fromJson({
       'text': 'Refuse and fight',
       'text_fr': 'Refuser et se battre',
-      'next_id': 'x'
+      'next_id': 'x',
     });
     expect(plain.replyFor(false), 'Refuse and fight');
     expect(plain.replyFor(true), 'Refuser et se battre');

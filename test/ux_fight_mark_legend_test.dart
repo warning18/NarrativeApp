@@ -16,6 +16,7 @@ import 'package:narrative_data_app/data/tower/tower_run.dart';
 import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
+
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -43,15 +44,17 @@ void main() {
     InkSprites.reset();
   });
 
-  testWidgets('the hero and foe sheets explain every mark of their panel',
-      (tester) async {
+  testWidgets('the hero and foe sheets explain every mark of their panel', (
+    tester,
+  ) async {
     await tester.runAsync(loadAppFonts);
     mockTts();
     final run = towerStart(
-        seed: 5,
-        raceId: 'human',
-        professionId: 'warrior',
-        data: towerDataFromAssets());
+      seed: 5,
+      raceId: 'human',
+      professionId: 'warrior',
+      data: towerDataFromAssets(),
+    );
     SharedPreferences.setMockInitialValues({
       towerRunPrefsKey: jsonEncode(run.toJson()),
       'tutorial_enabled': false,
@@ -73,9 +76,11 @@ void main() {
     await tapKey('tower_continue');
     await tapKey('tower_fight');
     await settle(14);
-    Finder slot(String prefix) => find.byWidgetPredicate((w) =>
-        w.key is ValueKey<String> &&
-        (w.key! as ValueKey<String>).value.startsWith(prefix));
+    Finder slot(String prefix) => find.byWidgetPredicate(
+      (w) =>
+          w.key is ValueKey<String> &&
+          (w.key! as ValueKey<String>).value.startsWith(prefix),
+    );
 
     // The hero's sheet: the gold corners, the armour, Momentum, the round.
     await tester.tap(slot('party_slot_'));

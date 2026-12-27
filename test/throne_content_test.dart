@@ -29,8 +29,9 @@ void main() {
     for (final e in dag.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   };
-  final events =
-      parsePoliticsEvents(_json('assets/gamedata/politics_events.json'));
+  final events = parsePoliticsEvents(
+    _json('assets/gamedata/politics_events.json'),
+  );
 
   bool heads(String id) {
     final faction = data.faction(id);
@@ -43,8 +44,11 @@ void main() {
       expect(heads(p.claim), isTrue, reason: '$where: claim ${p.claim}');
     }
     if (p.throneWinner.isNotEmpty) {
-      expect(heads(p.throneWinner), isTrue,
-          reason: '$where: throneWinner ${p.throneWinner}');
+      expect(
+        heads(p.throneWinner),
+        isTrue,
+        reason: '$where: throneWinner ${p.throneWinner}',
+      );
     }
     for (final id in p.pledges) {
       expect(data.factions, contains(id), reason: '$where: pledge $id');
@@ -83,10 +87,11 @@ void main() {
     }
     // It must hold for someone: a gate nothing can open is a dead choice.
     expect(
-        conditions.claim.toSet().containsAll(['any', 'none']) &&
-            conditions.claim.length == 2,
-        isFalse,
-        reason: where);
+      conditions.claim.toSet().containsAll(['any', 'none']) &&
+          conditions.claim.length == 2,
+      isFalse,
+      reason: where,
+    );
   }
 
   test('the story\'s claims, pledges, crowns and gates name the coast', () {
@@ -98,8 +103,11 @@ void main() {
         checkPolitics(choice.politics, where);
         if (choice.politicsIf.isNotEmpty) checkGate(choice.politicsIf, where);
         if (choice.hostFight) {
-          expect(choice.triggersCombat || choice.launchesZone, isTrue,
-              reason: '$where: a last battle with no fight');
+          expect(
+            choice.triggersCombat || choice.launchesZone,
+            isTrue,
+            reason: '$where: a last battle with no fight',
+          );
         }
       }
     }

@@ -21,14 +21,17 @@ Map<String, dynamic> _table(String name) =>
         as Map<String, dynamic>;
 
 void main() {
-  final raw = jsonDecode(File(StoryRepository.assetPath).readAsStringSync())
-      as Map<String, dynamic>;
+  final raw = jsonDecode(
+    File(StoryRepository.assetPath).readAsStringSync(),
+  ) as Map<String, dynamic>;
   final story = StoryData({
     for (final e in raw.entries)
       e.key: StoryNode.fromJson(e.key, e.value as Map<String, dynamic>),
   });
-  final geography =
-      Geography.parse(geography: _table('geography'), biomes: _table('biomes'));
+  final geography = Geography.parse(
+    geography: _table('geography'),
+    biomes: _table('biomes'),
+  );
   final plans = cityPlanRecordsFrom(_table('city_plans'));
   final stops = StoryStops.of(
     story: story,
@@ -39,8 +42,13 @@ void main() {
   List<WayPlaceEntry> placesOf(String nodeId) {
     final node = story.nodeFor(nodeId)!;
     final city = geography.locationOfNode(node)!.id;
-    return districtPlaces(node,
-        story: story, geography: geography, record: plans[city]!, stops: stops);
+    return districtPlaces(
+      node,
+      story: story,
+      geography: geography,
+      record: plans[city]!,
+      stops: stops,
+    );
   }
 
   group('the place of a way', () {
@@ -56,24 +64,28 @@ void main() {
     test('Smugglers\' Quay: here first, then the named buildings', () {
       final list = placesOf('2015');
       expect(list.first.place.isHere, isTrue);
-      final buildings =
-          list.where((e) => e.place.kind == WayPlaceKind.building).toList();
+      final buildings = list
+          .where((e) => e.place.kind == WayPlaceKind.building)
+          .toList();
       expect(buildings, isNotEmpty);
       final record = plans['saltmouth']!;
       final names = [
         for (final e in buildings)
-          wayPlaceName(e.place,
-              record: record,
-              geography: geography,
-              french: false,
-              fallback: '?'),
+          wayPlaceName(
+            e.place,
+            record: record,
+            geography: geography,
+            french: false,
+            fallback: '?',
+          ),
       ];
       expect(names, contains('The Arcane Bazaar'));
       expect(names.where((n) => n == '?'), isEmpty);
       // Every way is in one entry, once.
       final ways = [for (final e in list) ...e.ways]..sort();
-      expect(ways,
-          [for (var i = 0; i < story.nodeFor('2015')!.choices.length; i++) i]);
+      expect(ways, [
+        for (var i = 0; i < story.nodeFor('2015')!.choices.length; i++) i,
+      ]);
       // Several ways at one building make one entry with their count.
       expect(buildings.any((e) => e.ways.length > 1), isTrue);
     });
@@ -87,21 +99,31 @@ void main() {
         'place': building,
       });
       expect(
-          placeOfWay(node, placed,
-              story: story, geography: geography, record: record, stops: stops),
-          WayPlace.building(building));
+        placeOfWay(
+          node,
+          placed,
+          story: story,
+          geography: geography,
+          record: record,
+          stops: stops,
+        ),
+        WayPlace.building(building),
+      );
       final here = StoryChoice.fromJson({
         ...node.choices.first.toJson(),
         'place': herePlaceWord,
       });
       expect(
-          placeOfWay(node, here,
-                  story: story,
-                  geography: geography,
-                  record: record,
-                  stops: stops)
-              .isHere,
-          isTrue);
+        placeOfWay(
+          node,
+          here,
+          story: story,
+          geography: geography,
+          record: record,
+          stops: stops,
+        ).isHere,
+        isTrue,
+      );
       expect(placed.toJson()['place'], building);
       // A scene with no anchor of its own (the camp's) never lands on a
       // building picked for it.
@@ -109,11 +131,14 @@ void main() {
       final city = geography.locationOfNode(camp)?.id;
       if (city != null && plans.containsKey(city)) {
         for (final c in camp.choices) {
-          final p = placeOfWay(camp, c,
-              story: story,
-              geography: geography,
-              record: plans[city]!,
-              stops: stops);
+          final p = placeOfWay(
+            camp,
+            c,
+            story: story,
+            geography: geography,
+            record: plans[city]!,
+            stops: stops,
+          );
           if (p.kind == WayPlaceKind.building) {
             expect(plans[city]!.anchors[c.nextId], p.buildingId);
           }
@@ -122,36 +147,35 @@ void main() {
     });
   });
 
-  test('the list\'s order: here, the main story, near to far, ways out, shut',
-      () {
-    const a = WayPlace.building('a'),
-        b = WayPlace.building('b'),
-        c = WayPlace.building('c'),
-        out = WayPlace.wayOut('road');
-    final list = groupWaysByPlace(
-      {
-        0: c,
-        1: a,
-        2: const WayPlace.here(),
-        3: out,
-        4: b,
-        5: a,
-        6: c,
-      },
-      main: {4},
-      carries: {1, 3, 4},
-      locked: {0, 6},
-      distance: (p) => switch (p.buildingId) { 'a' => 2.0, _ => 1.0 },
-    );
-    expect([for (final e in list) e.place.id],
-        ['here', 'building:b', 'building:a', 'out:road', 'building:c']);
-    final atA = list[2];
-    expect(atA.ways, [1, 5]);
-    expect(atA.openCount, 2);
-    expect(atA.carries, isTrue);
-    expect(list[1].main, isTrue);
-    expect(list.last.locked, isTrue);
-    expect(list.last.openCount, 0);
-    expect(list.first.carries, isFalse);
-  });
+  test(
+    'the list\'s order: here, the main story, near to far, ways out, shut',
+    () {
+      const a = WayPlace.building('a'),
+          b = WayPlace.building('b'),
+          c = WayPlace.building('c'),
+          out = WayPlace.wayOut('road');
+      final list = groupWaysByPlace(
+        {0: c, 1: a, 2: const WayPlace.here(), 3: out, 4: b, 5: a, 6: c},
+        main: {4},
+        carries: {1, 3, 4},
+        locked: {0, 6},
+        distance: (p) => switch (p.buildingId) {
+          'a' => 2.0,
+          _ => 1.0,
+        },
+      );
+      expect(
+        [for (final e in list) e.place.id],
+        ['here', 'building:b', 'building:a', 'out:road', 'building:c'],
+      );
+      final atA = list[2];
+      expect(atA.ways, [1, 5]);
+      expect(atA.openCount, 2);
+      expect(atA.carries, isTrue);
+      expect(list[1].main, isTrue);
+      expect(list.last.locked, isTrue);
+      expect(list.last.openCount, 0);
+      expect(list.first.carries, isFalse);
+    },
+  );
 }

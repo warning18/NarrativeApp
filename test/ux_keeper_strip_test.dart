@@ -22,16 +22,18 @@ void main() {
     await loadSmokeFonts();
   });
 
-  final shops =
-      jsonDecode(File('assets/gamedata/shops.json').readAsStringSync())
-          as Map<String, dynamic>;
+  final shops = jsonDecode(
+    File('assets/gamedata/shops.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
   final all = Platform.environment['SMOKE_SHOTS'] != null;
   // Without pictures: one shop with a figure and one without.
-  final ids =
-      all ? shops.keys.toList() : ['weaponsmith_forge', 'smugglers_vault'];
+  final ids = all
+      ? shops.keys.toList()
+      : ['weaponsmith_forge', 'smugglers_vault'];
 
-  testWidgets('the keeper stands in the strip, or the sign stays',
-      (tester) async {
+  testWidgets('the keeper stands in the strip, or the sign stays', (
+    tester,
+  ) async {
     await runSmoke(
       tester,
       [
@@ -39,7 +41,9 @@ void main() {
           SmokeCase(
             'keeper_$id',
             ShopDetailScreen(
-                shopId: id, shop: shops[id] as Map<String, dynamic>),
+              shopId: id,
+              shop: shops[id] as Map<String, dynamic>,
+            ),
             session: PlayerSession.fromJson({
               'raceId': 'human',
               'professionId': 'warrior',
@@ -55,11 +59,16 @@ void main() {
             after: (tester) async {
               // A shop with its layers (plate, keeper, stall) shows them; the
               // keeper strip's own figure or sign is the fallback.
-              expect(find.byKey(Key('shop_layers_$id')),
-                  shopHasLayers(id) ? findsOneWidget : findsNothing,
-                  reason: id);
-              expect(find.byKey(Key('keeper_figure_$id')), findsNothing,
-                  reason: id);
+              expect(
+                find.byKey(Key('shop_layers_$id')),
+                shopHasLayers(id) ? findsOneWidget : findsNothing,
+                reason: id,
+              );
+              expect(
+                find.byKey(Key('keeper_figure_$id')),
+                findsNothing,
+                reason: id,
+              );
             },
           ),
       ],
@@ -83,8 +92,11 @@ void main() {
   test('every figure has its picture', () {
     for (final id in shops.keys) {
       if (!keeperHasFigure(id)) continue;
-      expect(File('assets/visuals/keepers/$id.png').existsSync(), isTrue,
-          reason: id);
+      expect(
+        File('assets/visuals/keepers/$id.png').existsSync(),
+        isTrue,
+        reason: id,
+      );
     }
   });
 }

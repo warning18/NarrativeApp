@@ -35,7 +35,10 @@ int sessionCasterDamage(
     intelligence: session.intelligence,
   );
   final aligned = alignmentGearBonusFor(
-      session.equippedItemIds, items, session.alignmentLabel);
+    session.equippedItemIds,
+    items,
+    session.alignmentLabel,
+  );
   final prefix = elementFieldPrefixes[element];
   final elemental = prefix == null
       ? 0
@@ -52,18 +55,17 @@ SpellPreview previewSpellFor(
   SpellSpec spell,
   PlayerSession session,
   Map<String, dynamic> items,
-) =>
-    SpellPreview(
-      amount: spellAmountFor(
-        spell,
-        intelligence: session.intelligence,
-        wisdom: session.wisdom,
-        strength: session.strength,
-        level: session.level,
-        casterDamage: sessionCasterDamage(session, items, spell.element),
-      ),
-      status: spellStatusFor(spell, level: session.level),
-    );
+) => SpellPreview(
+  amount: spellAmountFor(
+    spell,
+    intelligence: session.intelligence,
+    wisdom: session.wisdom,
+    strength: session.strength,
+    level: session.level,
+    casterDamage: sessionCasterDamage(session, items, spell.element),
+  ),
+  status: spellStatusFor(spell, level: session.level),
+);
 
 /// The shops (ids, in shops.json order) whose stock includes a spellbook
 /// teaching [spellId] -- where the player can go to learn it. Empty for a
@@ -99,11 +101,14 @@ List<SpellSpec> spellsForProfession(
     for (final id in knownSpellIds)
       if (spells[id] != null) spells[id]!,
   ];
-  final rest = spells.values
-      .where((s) =>
-          !knownSpellIds.contains(s.id) &&
-          (s.professionId.isEmpty || s.professionId == professionId))
-      .toList()
-    ..sort((a, b) => a.name.compareTo(b.name));
+  final rest =
+      spells.values
+          .where(
+            (s) =>
+                !knownSpellIds.contains(s.id) &&
+                (s.professionId.isEmpty || s.professionId == professionId),
+          )
+          .toList()
+        ..sort((a, b) => a.name.compareTo(b.name));
   return [...known, ...rest];
 }

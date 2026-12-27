@@ -22,160 +22,162 @@ import 'package:narrative_data_app/utils/story_export.dart';
 /// A small world: two continents, three countries, a city with two
 /// districts, a village and a site, and the sea.
 Map<String, dynamic> geoFixture() => {
-      'old': {'level': 'continent', 'parent': '', 'name': 'The Old Land'},
-      'seas': {
-        'level': 'continent',
-        'parent': '',
-        'name': 'The Seas',
-        'name_fr': 'les Mers'
-      },
-      'marches': {
-        'level': 'country',
-        'parent': 'old',
-        'ruler': 'dominion',
-        'biome': 'desert', // not a zone: no biome
-        'name': 'The Marches',
-        'name_fr': 'les Marches',
-      },
-      'waste': {
-        'level': 'country',
-        'parent': 'old',
-        'ruler': '',
-        'name': 'The Waste'
-      },
-      'narrow': {'level': 'country', 'parent': 'seas', 'name': 'Narrow Sea'},
-      'vale': {
-        'level': 'zone',
-        'parent': 'marches',
-        'biome': 'temperate',
-        'ruler': 'dominion', // not a country: no ruler
-        'name': 'The Vale',
-      },
-      'dunes': {
-        'level': 'zone',
-        'parent': 'waste',
-        'biome': 'desert',
-        'name': 'The Dunes'
-      },
-      'water': {
-        'level': 'zone',
-        'parent': 'narrow',
-        'biome': 'sea',
-        'name': 'Open Water'
-      },
-      'alster': {
-        'level': 'location',
-        'parent': 'vale',
-        'kind': 'city',
-        'name': 'Alster',
-        'landmark': '',
-      },
-      'lower_town': {
-        'level': 'district',
-        'parent': 'alster',
-        'kind': 'town', // not a location: no kind
-        'name': 'The Lower Town',
-        'name_fr': 'la Basse-Ville',
-        'landmarks': ['beggar', 'alley'],
-        'landmark': 'hovel',
-      },
-      'stone_bridge': {
-        'level': 'district',
-        'parent': 'alster',
-        'name': 'The Stone Bridge',
-        // Scene 260's landmark (Alster's, v1.534), placed on the bridge
-        // here so a scene with no location finds its landmark's place.
-        'landmark': 'alster',
-      },
-      'wells': {
-        'level': 'location',
-        'parent': 'dunes',
-        'kind': 'village',
-        'name': 'The White Wells',
-      },
-      'wreck': {
-        'level': 'location',
-        'parent': 'dunes',
-        'kind': 'site',
-        'name': 'The Wreck',
-      },
-      'storm': {
-        'level': 'location',
-        'parent': 'water',
-        'kind': 'sea',
-        'name': 'The Storm',
-        'landmark': 'storm',
-      },
-      // Not places: skipped.
-      'planet': {'level': 'planet', 'parent': '', 'name': 'The World'},
-      'broken': 'not a record',
-    };
+  'old': {'level': 'continent', 'parent': '', 'name': 'The Old Land'},
+  'seas': {
+    'level': 'continent',
+    'parent': '',
+    'name': 'The Seas',
+    'name_fr': 'les Mers',
+  },
+  'marches': {
+    'level': 'country',
+    'parent': 'old',
+    'ruler': 'dominion',
+    'biome': 'desert', // not a zone: no biome
+    'name': 'The Marches',
+    'name_fr': 'les Marches',
+  },
+  'waste': {
+    'level': 'country',
+    'parent': 'old',
+    'ruler': '',
+    'name': 'The Waste',
+  },
+  'narrow': {'level': 'country', 'parent': 'seas', 'name': 'Narrow Sea'},
+  'vale': {
+    'level': 'zone',
+    'parent': 'marches',
+    'biome': 'temperate',
+    'ruler': 'dominion', // not a country: no ruler
+    'name': 'The Vale',
+  },
+  'dunes': {
+    'level': 'zone',
+    'parent': 'waste',
+    'biome': 'desert',
+    'name': 'The Dunes',
+  },
+  'water': {
+    'level': 'zone',
+    'parent': 'narrow',
+    'biome': 'sea',
+    'name': 'Open Water',
+  },
+  'alster': {
+    'level': 'location',
+    'parent': 'vale',
+    'kind': 'city',
+    'name': 'Alster',
+    'landmark': '',
+  },
+  'lower_town': {
+    'level': 'district',
+    'parent': 'alster',
+    'kind': 'town', // not a location: no kind
+    'name': 'The Lower Town',
+    'name_fr': 'la Basse-Ville',
+    'landmarks': ['beggar', 'alley'],
+    'landmark': 'hovel',
+  },
+  'stone_bridge': {
+    'level': 'district',
+    'parent': 'alster',
+    'name': 'The Stone Bridge',
+    // Scene 260's landmark (Alster's, v1.534), placed on the bridge
+    // here so a scene with no location finds its landmark's place.
+    'landmark': 'alster',
+  },
+  'wells': {
+    'level': 'location',
+    'parent': 'dunes',
+    'kind': 'village',
+    'name': 'The White Wells',
+  },
+  'wreck': {
+    'level': 'location',
+    'parent': 'dunes',
+    'kind': 'site',
+    'name': 'The Wreck',
+  },
+  'storm': {
+    'level': 'location',
+    'parent': 'water',
+    'kind': 'sea',
+    'name': 'The Storm',
+    'landmark': 'storm',
+  },
+  // Not places: skipped.
+  'planet': {'level': 'planet', 'parent': '', 'name': 'The World'},
+  'broken': 'not a record',
+};
 
 Map<String, dynamic> hazardJson(String id) => {
-      'id': id,
-      'name': id.toUpperCase(),
-      'name_fr': '$id (fr)',
-      'text': 'I met the $id.',
-      'text_fr': 'Je rencontrai le $id.',
-      'push': 'Push through the $id',
-      'push_fr': 'Traverser',
-      'wait': 'Wait out the $id',
-      'wait_fr': 'Attendre',
-    };
+  'id': id,
+  'name': id.toUpperCase(),
+  'name_fr': '$id (fr)',
+  'text': 'I met the $id.',
+  'text_fr': 'Je rencontrai le $id.',
+  'push': 'Push through the $id',
+  'push_fr': 'Traverser',
+  'wait': 'Wait out the $id',
+  'wait_fr': 'Attendre',
+};
 
-Map<String, dynamic> biomeJson(String name, String pattern,
-        {List<String> hazards = const []}) =>
-    {
-      'name': name,
-      'name_fr': '$name (fr)',
-      'blurb': 'A $name land.',
-      'fauna': [
-        for (var i = 0; i < 6; i++)
-          {'name': '$name beast $i', 'note': 'It lives.', 'note_fr': 'Il vit.'}
-      ],
-      'flora': [
-        for (var i = 0; i < 6; i++) {'name': '$name plant $i'}
-      ],
-      'weather': [
-        for (var i = 0; i < 3; i++) {'name': '$name sky $i'}
-      ],
-      'hazards': [for (final id in hazards) hazardJson(id)],
-      'palette': {
-        'ground': '#C9A86A',
-        'detail': '#9C7B45',
-        'accent': 'not a colour',
-        'water': '#804F8FA8'
-      },
-      'pattern': pattern,
-    };
+Map<String, dynamic> biomeJson(
+  String name,
+  String pattern, {
+  List<String> hazards = const [],
+}) => {
+  'name': name,
+  'name_fr': '$name (fr)',
+  'blurb': 'A $name land.',
+  'fauna': [
+    for (var i = 0; i < 6; i++)
+      {'name': '$name beast $i', 'note': 'It lives.', 'note_fr': 'Il vit.'},
+  ],
+  'flora': [
+    for (var i = 0; i < 6; i++) {'name': '$name plant $i'},
+  ],
+  'weather': [
+    for (var i = 0; i < 3; i++) {'name': '$name sky $i'},
+  ],
+  'hazards': [for (final id in hazards) hazardJson(id)],
+  'palette': {
+    'ground': '#C9A86A',
+    'detail': '#9C7B45',
+    'accent': 'not a colour',
+    'water': '#804F8FA8',
+  },
+  'pattern': pattern,
+};
 
 Map<String, dynamic> biomesFixture() => {
-      'temperate': biomeJson('Temperate', 'fields', hazards: ['flood', 'fog']),
-      'desert': biomeJson('Desert', 'dunes', hazards: ['sandstorm', 'heat']),
-      'sea': biomeJson('Sea', 'nowhere'),
-    };
+  'temperate': biomeJson('Temperate', 'fields', hazards: ['flood', 'fog']),
+  'desert': biomeJson('Desert', 'dunes', hazards: ['sandstorm', 'heat']),
+  'sea': biomeJson('Sea', 'nowhere'),
+};
 
 Geography fixture() =>
     Geography.parse(geography: geoFixture(), biomes: biomesFixture());
 
 StoryNode node(String id, {String? location}) => StoryNode(
-      id: id,
-      description: 'Scene $id',
-      choices: const [],
-      location: location,
-    );
+  id: id,
+  description: 'Scene $id',
+  choices: const [],
+  location: location,
+);
 
 StoryData storyFixture() => StoryData({
-      for (final n in [
-        node('0', location: ''), // the prologue: nowhere
-        node('n_alley', location: 'lower_town'),
-        node('260'), // no location: its landmark's place (the bridge)
-        node('w1', location: 'wells'),
-        node('lost', location: 'nope'), // unknown, and on no landmark
-        node('at_sea', location: 'storm'),
-      ])
-        n.id: n,
-    });
+  for (final n in [
+    node('0', location: ''), // the prologue: nowhere
+    node('n_alley', location: 'lower_town'),
+    node('260'), // no location: its landmark's place (the bridge)
+    node('w1', location: 'wells'),
+    node('lost', location: 'nope'), // unknown, and on no landmark
+    node('at_sea', location: 'storm'),
+  ])
+    n.id: n,
+});
 
 List<String> ids(List<GeoPlace> places) => [for (final p in places) p.id];
 
@@ -233,8 +235,10 @@ void main() {
       expect(geo.place('alster')!.kind, 'city');
       expect(geo.place('lower_town')!.kind, isEmpty);
       // landmark and landmarks are both read.
-      expect(geo.place('lower_town')!.landmarks,
-          unorderedEquals(['beggar', 'alley', 'hovel']));
+      expect(
+        geo.place('lower_town')!.landmarks,
+        unorderedEquals(['beggar', 'alley', 'hovel']),
+      );
     });
 
     test('names in either language, English when French is missing', () {
@@ -272,66 +276,85 @@ void main() {
         'cliffs',
         'reeds',
         'snow',
-        'glass'
+        'glass',
       ]);
     });
 
-    test('the tables load into the geography; missing files make an empty one',
-        () async {
-      Future<Geography> load(
-          GameDbRepository places, GameDbRepository biomes) async {
-        final container = ProviderContainer(overrides: [
-          gameDbRepositoryProvider(geographySchema).overrideWithValue(places),
-          gameDbRepositoryProvider(biomesSchema).overrideWithValue(biomes),
-        ]);
+    test(
+      'the tables load into the geography; missing files make an empty one',
+      () async {
+        Future<Geography> load(
+          GameDbRepository places,
+          GameDbRepository biomes,
+        ) async {
+          final container = ProviderContainer(
+            overrides: [
+              gameDbRepositoryProvider(geographySchema)
+                  .overrideWithValue(places),
+              gameDbRepositoryProvider(biomesSchema).overrideWithValue(biomes),
+            ],
+          );
+          addTearDown(container.dispose);
+          await container
+              .read(gameDbProvider(geographySchema).notifier)
+              .whenLoaded();
+          await container
+              .read(gameDbProvider(biomesSchema).notifier)
+              .whenLoaded();
+          return container.read(geographyProvider);
+        }
+
+        final loaded = await load(
+          _Fixed(geographySchema, geoFixture()),
+          _Fixed(biomesSchema, biomesFixture()),
+        );
+        expect(loaded.places.length, 14);
+        expect(loaded.biomes.length, 3);
+        final missing = await load(
+          _Missing(geographySchema),
+          _Missing(biomesSchema),
+        );
+        expect(missing.isEmpty, isTrue);
+        expect(missing.biomes, isEmpty);
+        final half = await load(
+          _Missing(geographySchema),
+          _Fixed(biomesSchema, biomesFixture()),
+        );
+        expect(half.isEmpty, isTrue);
+        expect(half.biomes.length, 3);
+        // Both files are Data tab collections.
+        expect(gameDbSchemas, containsAll([geographySchema, biomesSchema]));
+      },
+    );
+
+    test(
+      'the places alone are not the world: empty until the biomes are in',
+      () async {
+        // A cold start loads the two files one after the other (v1.201.2):
+        // between them the places are known and the biomes are not, and a
+        // geography made of that would roll a road with no hazard on it.
+        final biomes = _Pending(biomesSchema);
+        final container = ProviderContainer(
+          overrides: [
+            gameDbRepositoryProvider(geographySchema)
+                .overrideWithValue(_Fixed(geographySchema, geoFixture())),
+            gameDbRepositoryProvider(biomesSchema).overrideWithValue(biomes),
+          ],
+        );
         addTearDown(container.dispose);
         await container
             .read(gameDbProvider(geographySchema).notifier)
             .whenLoaded();
+        expect(container.read(geographyProvider).isEmpty, isTrue);
+        biomes.complete(biomesFixture());
         await container
             .read(gameDbProvider(biomesSchema).notifier)
             .whenLoaded();
-        return container.read(geographyProvider);
-      }
-
-      final loaded = await load(_Fixed(geographySchema, geoFixture()),
-          _Fixed(biomesSchema, biomesFixture()));
-      expect(loaded.places.length, 14);
-      expect(loaded.biomes.length, 3);
-      final missing =
-          await load(_Missing(geographySchema), _Missing(biomesSchema));
-      expect(missing.isEmpty, isTrue);
-      expect(missing.biomes, isEmpty);
-      final half = await load(
-          _Missing(geographySchema), _Fixed(biomesSchema, biomesFixture()));
-      expect(half.isEmpty, isTrue);
-      expect(half.biomes.length, 3);
-      // Both files are Data tab collections.
-      expect(gameDbSchemas, containsAll([geographySchema, biomesSchema]));
-    });
-
-    test('the places alone are not the world: empty until the biomes are in',
-        () async {
-      // A cold start loads the two files one after the other (v1.201.2):
-      // between them the places are known and the biomes are not, and a
-      // geography made of that would roll a road with no hazard on it.
-      final biomes = _Pending(biomesSchema);
-      final container = ProviderContainer(overrides: [
-        gameDbRepositoryProvider(geographySchema)
-            .overrideWithValue(_Fixed(geographySchema, geoFixture())),
-        gameDbRepositoryProvider(biomesSchema).overrideWithValue(biomes),
-      ]);
-      addTearDown(container.dispose);
-      await container
-          .read(gameDbProvider(geographySchema).notifier)
-          .whenLoaded();
-      expect(container.read(geographyProvider).isEmpty, isTrue);
-      biomes.complete(biomesFixture());
-      await container.read(gameDbProvider(biomesSchema).notifier).whenLoaded();
-      final loaded = container.read(geographyProvider);
-      expect(loaded.places.length, 14);
-      expect(loaded.biomes.length, 3);
-    });
+        final loaded = container.read(geographyProvider);
+        expect(loaded.places.length, 14);
+        expect(loaded.biomes.length, 3);
+      },
+    );
 
     test('no files make an empty geography that finds nothing', () {
       final geo = Geography.parse();
@@ -347,8 +370,13 @@ void main() {
   group('paths', () {
     test('from the continent down to the place', () {
       final geo = fixture();
-      expect(ids(geo.pathOf('lower_town')),
-          ['old', 'marches', 'vale', 'alster', 'lower_town']);
+      expect(ids(geo.pathOf('lower_town')), [
+        'old',
+        'marches',
+        'vale',
+        'alster',
+        'lower_town',
+      ]);
       expect(ids(geo.pathOf('old')), ['old']);
       expect(geo.pathOf('nope'), isEmpty);
       expect(geo.pathOf(null), isEmpty);
@@ -363,19 +391,27 @@ void main() {
     });
 
     test('a broken chain stops where it breaks; a loop ends', () {
-      final geo = Geography.parse(geography: {
-        'orphan': {'level': 'location', 'parent': 'missing', 'name': 'O'},
-        'a': {'level': 'zone', 'parent': 'b', 'name': 'A'},
-        'b': {'level': 'country', 'parent': 'a', 'name': 'B'},
-      });
+      final geo = Geography.parse(
+        geography: {
+          'orphan': {'level': 'location', 'parent': 'missing', 'name': 'O'},
+          'a': {'level': 'zone', 'parent': 'b', 'name': 'A'},
+          'b': {'level': 'country', 'parent': 'a', 'name': 'B'},
+        },
+      );
       expect(ids(geo.pathOf('orphan')), ['orphan']);
       expect(ids(geo.pathOf('a')), ['b', 'a']);
       expect(ids(geo.spots), ['orphan']);
     });
 
     test('the places a scene can happen at, branch by branch', () {
-      expect(ids(fixture().spots),
-          ['alster', 'lower_town', 'stone_bridge', 'wells', 'wreck', 'storm']);
+      expect(ids(fixture().spots), [
+        'alster',
+        'lower_town',
+        'stone_bridge',
+        'wells',
+        'wreck',
+        'storm',
+      ]);
     });
   });
 
@@ -417,32 +453,33 @@ void main() {
       expect(found, containsAll(['seas', 'narrow', 'water', 'storm']));
     });
 
-    test('a journey leaves the location; a walk between districts does not',
-        () {
-      final geo = fixture();
-      final story = storyFixture();
-      // The alley and the bridge are two districts of Alster: no journey.
-      expect(geo.travelsBetween(story, 'n_alley', '260'), isFalse);
-      expect(geo.travelsBetween(story, '260', 'n_alley'), isFalse);
-      // Alster to the Wells, the Wells to the sea: a journey.
-      expect(geo.travelsBetween(story, 'n_alley', 'w1'), isTrue);
-      expect(geo.travelsBetween(story, 'w1', 'at_sea'), isTrue);
-      expect(geo.travelsBetween(story, 'w1', 'w1'), isFalse);
-      // A scene the world can't place goes by its landmark: 'lost' is
-      // on none, 260 and 965 are on different ones (Alster, the wreck),
-      // 260 and 270 the same (Alster is one place, v1.534).
-      expect(geo.travelsBetween(story, 'w1', 'lost'), isFalse);
-      expect(Geography.empty.travelsBetween(story, '260', '965'), isTrue);
-      expect(Geography.empty.travelsBetween(story, '260', '270'), isFalse);
-      expect(Geography.empty.travelsBetween(story, '100', '105'), isFalse);
-      // Scene 0 happens nowhere, so a way from it goes by landmark: the
-      // bridge is in Alster too, the wreck is not.
-      expect(geo.travelsBetween(story, '0', '260'), isFalse);
-      expect(geo.travelsBetween(story, '0', '965'), isTrue);
-    });
-
     test(
-        'a road runs through the land it leads to, else the one it leaves; '
+      'a journey leaves the location; a walk between districts does not',
+      () {
+        final geo = fixture();
+        final story = storyFixture();
+        // The alley and the bridge are two districts of Alster: no journey.
+        expect(geo.travelsBetween(story, 'n_alley', '260'), isFalse);
+        expect(geo.travelsBetween(story, '260', 'n_alley'), isFalse);
+        // Alster to the Wells, the Wells to the sea: a journey.
+        expect(geo.travelsBetween(story, 'n_alley', 'w1'), isTrue);
+        expect(geo.travelsBetween(story, 'w1', 'at_sea'), isTrue);
+        expect(geo.travelsBetween(story, 'w1', 'w1'), isFalse);
+        // A scene the world can't place goes by its landmark: 'lost' is
+        // on none, 260 and 965 are on different ones (Alster, the wreck),
+        // 260 and 270 the same (Alster is one place, v1.534).
+        expect(geo.travelsBetween(story, 'w1', 'lost'), isFalse);
+        expect(Geography.empty.travelsBetween(story, '260', '965'), isTrue);
+        expect(Geography.empty.travelsBetween(story, '260', '270'), isFalse);
+        expect(Geography.empty.travelsBetween(story, '100', '105'), isFalse);
+        // Scene 0 happens nowhere, so a way from it goes by landmark: the
+        // bridge is in Alster too, the wreck is not.
+        expect(geo.travelsBetween(story, '0', '260'), isFalse);
+        expect(geo.travelsBetween(story, '0', '965'), isTrue);
+      },
+    );
+
+    test('a road runs through the land it leads to, else the one it leaves; '
         'out of a city, through the city\'s own land (v1.209)', () {
       final geo = fixture();
       final story = storyFixture();
@@ -468,8 +505,11 @@ void main() {
 
   group('a scene\'s place in the story file', () {
     test('read, written back, and kept as written', () {
-      final placed = StoryNode.fromJson(
-          'a', const {'description': 'd', 'location': 'wells', 'choices': []});
+      final placed = StoryNode.fromJson('a', const {
+        'description': 'd',
+        'location': 'wells',
+        'choices': [],
+      });
       expect(placed.location, 'wells');
       expect(placed.toJson()['location'], 'wells');
       // Written where the story file keeps it: after the taxonomy.
@@ -481,12 +521,17 @@ void main() {
         'choices': [],
       }).toJson().keys.toList();
       expect(keys.indexOf('location'), keys.indexOf('context_taxonomy') + 1);
-      final nowhere = StoryNode.fromJson(
-          'b', const {'description': 'd', 'location': '', 'choices': []});
+      final nowhere = StoryNode.fromJson('b', const {
+        'description': 'd',
+        'location': '',
+        'choices': [],
+      });
       expect(nowhere.location, '');
       expect(nowhere.toJson()['location'], '');
-      final unsaid =
-          StoryNode.fromJson('c', const {'description': 'd', 'choices': []});
+      final unsaid = StoryNode.fromJson('c', const {
+        'description': 'd',
+        'choices': [],
+      });
       expect(unsaid.location, isNull);
       expect(unsaid.toJson().containsKey('location'), isFalse);
     });

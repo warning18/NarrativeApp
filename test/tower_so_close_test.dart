@@ -26,12 +26,13 @@ void main() {
 
   test('the killer saves them; a killer saved before reads empty', () {
     const k = TowerKiller(
-        floor: 10,
-        foeId: 'inquisition_legate',
-        cause: TowerDeathCause.plain,
-        foeHealthLeft: [6],
-        foeMaxHealth: [120],
-        biggestBlow: 14);
+      floor: 10,
+      foeId: 'inquisition_legate',
+      cause: TowerDeathCause.plain,
+      foeHealthLeft: [6],
+      foeMaxHealth: [120],
+      biggestBlow: 14,
+    );
     final back = TowerKiller.fromJson(k.toJson())!;
     expect(back.foeHealthLeft, [6]);
     expect(back.foeMaxHealth, [120]);

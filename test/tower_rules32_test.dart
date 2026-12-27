@@ -30,11 +30,12 @@ void main() {
 
   TowerRun descent({int seed = 7, String calling = 'mage', int? rules}) =>
       descentStart(
-          seed: seed,
-          raceId: 'human',
-          professionId: calling,
-          data: data,
-          rules: rules ?? towerRulesLive);
+        seed: seed,
+        raceId: 'human',
+        professionId: calling,
+        data: data,
+        rules: rules ?? towerRulesLive,
+      );
 
   test('live and the newest', () {
     expect(towerRulesLive, 33);
@@ -42,36 +43,44 @@ void main() {
     expect(towerDescentUpdateRules, 32);
   });
 
-  test('a descent begun now carries the update; before, a save, a climb not',
-      () {
-    final now = descent();
-    expect(now.descentUpdate, isTrue);
-    expect(now.rules, lessThan(towerDescentUpdateRules),
-        reason: 'the Descent keeps its own rules; the flag says it');
-    expect(descent(rules: 31).descentUpdate, isFalse);
-    final again = TowerRun.fromJson(
-        jsonDecode(jsonEncode(now.toJson())) as Map<String, dynamic>);
-    expect(again.descentUpdate, isTrue);
-    final json = now.toJson()..remove('descentUpdate');
-    expect(TowerRun.fromJson(json).descentUpdate, isFalse);
-    expect(
-        towerStart(seed: 7, raceId: 'human', professionId: 'mage', data: data)
-            .descentUpdate,
-        isFalse);
-  });
+  test(
+    'a descent begun now carries the update; before, a save, a climb not',
+    () {
+      final now = descent();
+      expect(now.descentUpdate, isTrue);
+      expect(
+        now.rules,
+        lessThan(towerDescentUpdateRules),
+        reason: 'the Descent keeps its own rules; the flag says it',
+      );
+      expect(descent(rules: 31).descentUpdate, isFalse);
+      final again = TowerRun.fromJson(
+        jsonDecode(jsonEncode(now.toJson())) as Map<String, dynamic>,
+      );
+      expect(again.descentUpdate, isTrue);
+      final json = now.toJson()..remove('descentUpdate');
+      expect(TowerRun.fromJson(json).descentUpdate, isFalse);
+      expect(
+        towerStart(
+          seed: 7,
+          raceId: 'human',
+          professionId: 'mage',
+          data: data,
+        ).descentUpdate,
+        isFalse,
+      );
+    },
+  );
 
   test('the guardians pay at their own depths, the same total (#1810)', () {
     final now = descent(), before = descent(rules: 31);
     for (var depth = 1; depth <= descentDepths; depth++) {
       final kind = towerRewardKindOf(now, depth);
-      expect(
-          kind,
-          switch (depth) {
-            6 || 18 => TowerFloorKind.warden,
-            12 || 24 => TowerFloorKind.boss,
-            _ => TowerFloorKind.fight,
-          },
-          reason: 'depth $depth');
+      expect(kind, switch (depth) {
+        6 || 18 => TowerFloorKind.warden,
+        12 || 24 => TowerFloorKind.boss,
+        _ => TowerFloorKind.fight,
+      }, reason: 'depth $depth');
       // Before: the Tower's floors.
       expect(towerRewardKindOf(before, depth), towerBudgetOf(depth).kind);
     }
@@ -86,41 +95,49 @@ void main() {
     expect(towerBudgetOf(5).kind, TowerFloorKind.warden);
   });
 
-  test('the last guardians harder, the depths after the gate softer (#1859)',
-      () {
-    expect(descentScaleOf(18, update: true), 1.30);
-    expect(descentScaleOf(24, update: true), 1.35);
-    expect(descentScaleOf(19, update: true), 1.08);
-    expect(descentScaleOf(20, update: true), 1.12);
-    expect(descentScaleOf(12, update: true), descentFoeScale);
-    for (final depth in [18, 19, 20, 24]) {
-      expect(descentScaleOf(depth), descentFoeScale, reason: 'before');
-    }
-  });
-
-  test('its own sky: rain and mist by stretch, storms foretold on guardians',
-      () {
-    for (var seed = 1; seed <= 300; seed++) {
-      final run = descent(seed: seed);
-      final kinds = descentSkyKindsOf(seed);
-      for (var depth = 1; depth <= descentDepths; depth++) {
-        final w = towerRunWeatherAt(run.copyWith(floor: depth), depth)!;
-        expect(w.sky.kind, kinds[(depth - 1) ~/ descentSkyStretch]);
-        expect(w.sky.kind,
-            isIn([WeatherKind.clear, WeatherKind.rain, WeatherKind.fog]));
-        expect(w.pairs, isTrue);
-        if (w.sky.storm) {
-          expect(depth % descentSkyStretch, 0, reason: 'seed $seed');
-          expect(w.sky.kind, WeatherKind.rain);
-        }
-        if (w.anomaly != null) expect(w.stormCertain, isTrue);
+  test(
+    'the last guardians harder, the depths after the gate softer (#1859)',
+    () {
+      expect(descentScaleOf(18, update: true), 1.30);
+      expect(descentScaleOf(24, update: true), 1.35);
+      expect(descentScaleOf(19, update: true), 1.08);
+      expect(descentScaleOf(20, update: true), 1.12);
+      expect(descentScaleOf(12, update: true), descentFoeScale);
+      for (final depth in [18, 19, 20, 24]) {
+        expect(descentScaleOf(depth), descentFoeScale, reason: 'before');
       }
-    }
-    // Before: the Tower's rules-16 sky, its sandstorm on depth 15.
-    final before = descent(rules: 31);
-    expect(towerRunWeatherAt(before.copyWith(floor: 15), 15)!.sky.sandstorm,
-        isTrue);
-  });
+    },
+  );
+
+  test(
+    'its own sky: rain and mist by stretch, storms foretold on guardians',
+    () {
+      for (var seed = 1; seed <= 300; seed++) {
+        final run = descent(seed: seed);
+        final kinds = descentSkyKindsOf(seed);
+        for (var depth = 1; depth <= descentDepths; depth++) {
+          final w = towerRunWeatherAt(run.copyWith(floor: depth), depth)!;
+          expect(w.sky.kind, kinds[(depth - 1) ~/ descentSkyStretch]);
+          expect(
+            w.sky.kind,
+            isIn([WeatherKind.clear, WeatherKind.rain, WeatherKind.fog]),
+          );
+          expect(w.pairs, isTrue);
+          if (w.sky.storm) {
+            expect(depth % descentSkyStretch, 0, reason: 'seed $seed');
+            expect(w.sky.kind, WeatherKind.rain);
+          }
+          if (w.anomaly != null) expect(w.stormCertain, isTrue);
+        }
+      }
+      // Before: the Tower's rules-16 sky, its sandstorm on depth 15.
+      final before = descent(rules: 31);
+      expect(
+        towerRunWeatherAt(before.copyWith(floor: 15), 15)!.sky.sandstorm,
+        isTrue,
+      );
+    },
+  );
 
   test('about half the stretches clear, never the same weather twice', () {
     var clear = 0, all = 0;
@@ -140,24 +157,24 @@ void main() {
   test("its map tells every Elite; a descent begun before doesn't (#1860)", () {
     for (final (rules, told) in [(towerRulesLive, true), (31, false)]) {
       final start = descent(rules: rules);
-      final node = descentMapOfRun(start)
-          .nodes
-          .values
+      final node = descentMapOfRun(start).nodes.values
           .firstWhere((n) => n.kind == DescentNodeKind.fight && n.depth > 1);
       final run = start.copyWith(
-          floor: node.depth,
-          path: [for (var d = 1; d < node.depth; d++) '', node.id]);
+        floor: node.depth,
+        path: [for (var d = 1; d < node.depth; d++) '', node.id],
+      );
       expect(descentFloorOf(run, data).eliteTold, told, reason: '$rules');
     }
   });
 
   test('the counterweight by calling past depth 5', () {
     const node = TowerFloor(
-        floor: 6,
-        kind: TowerFloorKind.fight,
-        chapter: 1,
-        extra: 1,
-        enemyIds: []);
+      floor: 6,
+      kind: TowerFloorKind.fight,
+      chapter: 1,
+      extra: 1,
+      enemyIds: [],
+    );
     for (final (calling, scale) in [
       ('warrior', 1.02),
       ('mage', 1.15),
@@ -166,8 +183,11 @@ void main() {
       ('ranger', 1.0),
     ]) {
       final d = descent(calling: calling).copyWith(floor: 8);
-      expect(towerEmptyFaceFloorOf(d, node).foeScale, closeTo(scale, 1e-9),
-          reason: calling);
+      expect(
+        towerEmptyFaceFloorOf(d, node).foeScale,
+        closeTo(scale, 1e-9),
+        reason: calling,
+      );
     }
   });
 }

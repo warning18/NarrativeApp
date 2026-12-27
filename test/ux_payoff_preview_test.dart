@@ -13,13 +13,17 @@ import 'skill_fight_harness.dart' show pumpUntil, settle, shows, tapWhenEnabled;
 import 'support/fight_page_driver.dart';
 
 void main() {
-  testWidgets('a full Fury shows the heavy blow\'s damage on the die',
-      (tester) async {
+  testWidgets('a full Fury shows the heavy blow\'s damage on the die', (
+    tester,
+  ) async {
     carverCoreOverride = true;
     addTearDown(() => carverCoreOverride = null);
-    await enterCarverFight(tester, faces: const [
-      {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
-    ]);
+    await enterCarverFight(
+      tester,
+      faces: const [
+        {'faceName': 'Slash', 'type': 'Attack', 'value': 6},
+      ],
+    );
     final api = carverFuryApi!;
     for (var round = 0; round < 6 && api.fury() < furyMax; round++) {
       await tapWhenEnabled(tester, 'Roll Dice');
@@ -35,12 +39,15 @@ void main() {
     }
     expect(api.fury(), furyMax, reason: 'the bar is full');
     // The number under the die: the bar's word and the payoff (x2.5 of 8).
-    final under = find.byWidgetPredicate((w) =>
-        w is Text &&
-        RegExp(r'^HEAVY \d+', caseSensitive: false).hasMatch(w.data ?? ''));
+    final under = find.byWidgetPredicate(
+      (w) =>
+          w is Text &&
+          RegExp(r'^HEAVY \d+', caseSensitive: false).hasMatch(w.data ?? ''),
+    );
     expect(under, findsOneWidget);
     final shown = int.parse(
-        RegExp(r'\d+').firstMatch(tester.widget<Text>(under).data!)!.group(0)!);
+      RegExp(r'\d+').firstMatch(tester.widget<Text>(under).data!)!.group(0)!,
+    );
     expect(shown, greaterThan(8), reason: 'more than the plain strike');
     // The foe's bar previews the drop to the number the die says.
     // ("23 -> 18" on a plate, "23 » 18 / 29" on a bar).
@@ -60,7 +67,10 @@ void main() {
       for (final b in drop)
         [for (final m in RegExp(r'\d+').allMatches(b)) int.parse(m[0]!)],
     ];
-    expect(foes.where((n) => n[0] - n[1] == shown), hasLength(1),
-        reason: 'the plate and the die agree: $drop, $shown');
+    expect(
+      foes.where((n) => n[0] - n[1] == shown),
+      hasLength(1),
+      reason: 'the plate and the die agree: $drop, $shown',
+    );
   });
 }

@@ -36,24 +36,28 @@ void main() {
 
   // At 2.5 pixels to the dp too: the bars come in pixels, the room in dp.
   for (final ratio in [1.0, 2.5]) {
-    testWidgets('every page is told the room it has (ratio $ratio)',
-        (tester) async {
+    testWidgets('every page is told the room it has (ratio $ratio)', (
+      tester,
+    ) async {
       mockTts();
       final wrong = <String>[];
       for (final (window, bars) in _windows) {
         SharedPreferences.setMockInitialValues({'tutorial_enabled': false});
         usePhone(tester, window * ratio, pixelRatio: ratio);
         final inset = FakeViewPadding(
-            left: bars.left * ratio,
-            top: bars.top * ratio,
-            right: bars.right * ratio,
-            bottom: bars.bottom * ratio);
+          left: bars.left * ratio,
+          top: bars.top * ratio,
+          right: bars.right * ratio,
+          bottom: bars.bottom * ratio,
+        );
         tester.view.padding = inset;
         tester.view.viewPadding = inset;
-        await tester
-            .pumpWidget(ProviderScope(key: UniqueKey(), child: const MyApp()));
+        await tester.pumpWidget(
+          ProviderScope(key: UniqueKey(), child: const MyApp()),
+        );
         await settleRounds(tester, rounds: 4, realMs: 20);
-        final where = '${window.width.round()}x${window.height.round()} '
+        final where =
+            '${window.width.round()}x${window.height.round()} '
             '(bars ${bars.left.round()}, ${bars.top.round()}, '
             '${bars.right.round()}, ${bars.bottom.round()})';
 
@@ -79,8 +83,13 @@ void main() {
         const page = Key('qa_room_page'), pop = Key('qa_room_pop');
         final nav = tester.state<NavigatorState>(navigator);
         check('the first screen', nav.context);
-        unawaited(nav.push(MaterialPageRoute<void>(
-            builder: (_) => const Scaffold(body: SizedBox.expand(key: page)))));
+        unawaited(
+          nav.push(
+            MaterialPageRoute<void>(
+              builder: (_) => const Scaffold(body: SizedBox.expand(key: page)),
+            ),
+          ),
+        );
         await settleRounds(tester, rounds: 6, realMs: 5);
         final on = tester.element(find.byKey(page));
         check('a page', on);
@@ -89,15 +98,23 @@ void main() {
           wrong.add('$where: a page is $drawn, its room ${room.size}');
         }
 
-        unawaited(showDialog<void>(
-            context: on, builder: (_) => const SizedBox(key: pop)));
+        unawaited(
+          showDialog<void>(
+            context: on,
+            builder: (_) => const SizedBox(key: pop),
+          ),
+        );
         await settleRounds(tester, rounds: 4, realMs: 5);
         check('a dialog', tester.element(find.byKey(pop)));
         nav.pop();
         await settleRounds(tester, rounds: 4, realMs: 5);
 
-        unawaited(showModalBottomSheet<void>(
-            context: on, builder: (_) => const SizedBox(key: pop, height: 80)));
+        unawaited(
+          showModalBottomSheet<void>(
+            context: on,
+            builder: (_) => const SizedBox(key: pop, height: 80),
+          ),
+        );
         await settleRounds(tester, rounds: 4, realMs: 5);
         check('a sheet', tester.element(find.byKey(pop)));
         nav.pop();
