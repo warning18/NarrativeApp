@@ -19,7 +19,6 @@ import 'tower_clan_rank_view.dart' show towerClanRankName, towerClanTitle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/tower/tower_progress.dart';
-import '../../data/tower/tower_recap.dart';
 import '../../data/tower/tower_run.dart';
 import '../../l10n/app_strings.dart';
 import 'tower_backdrop.dart';
@@ -127,7 +126,7 @@ class _TowerEndBody extends ConsumerWidget {
   /// The recap's hint in the reader's language: nothing while Narrative's
   /// line for it is not in the strings (tr then answers the key itself).
   String _recapHint(WidgetRef ref) {
-    final id = towerRecapHintOf(run.killer!, run);
+    final id = progress.recapHintOf(run);
     final text = tr(ref, towerKeyFor(id, descent: run.isDescent));
     return text == id ? '' : text;
   }

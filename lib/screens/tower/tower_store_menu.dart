@@ -8,6 +8,7 @@ import 'dart:math' show min;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../combat/dice_faces.dart' show skillDisplayName;
 import '../../data/tower/tower_coin_sink.dart' show TowerSmithFace;
 import '../../data/tower/tower_one_choice.dart';
 import '../../data/tower/tower_rare_merchants.dart' show towerTrueCutHones;
@@ -51,6 +52,7 @@ class TowerStoreMenu extends ConsumerWidget {
     this.onSmith,
     this.smithDice = const [],
     this.smithFaces,
+    this.smithSkills,
     this.onBlood,
     this.onTrueCut,
   });
@@ -68,6 +70,10 @@ class TowerStoreMenu extends ConsumerWidget {
   final void Function(int dieIndex, int face)? onSmith;
   final List<TowerSmithDie> smithDice;
   final List<TowerSmithFace> Function(int dieIndex)? smithFaces;
+
+  /// The skill each face of a die holds, by face index (towerSmithSkillsOf):
+  /// the face is named by it.
+  final Map<String, String> Function(int dieIndex)? smithSkills;
 
   /// The Hooded Stranger's blood price (rules 19): face [face] of die
   /// [dieIndex] honed, paid in max health (towerBloodHone); its die and
@@ -225,7 +231,8 @@ class TowerStoreMenu extends ConsumerWidget {
         title: _name(ref, g),
         price: _cost(ref, g),
         dice: smithDice,
-        faces: smithFaces!);
+        faces: smithFaces!,
+        skills: smithSkills);
     if (pick != null) onBlood?.call(pick.die, pick.face);
   }
 
@@ -253,6 +260,16 @@ class TowerStoreMenu extends ConsumerWidget {
       die = smithDice.firstWhere((d) => d.index == index);
     }
     final faces = smithFaces!(die.index);
+    final skills = smithSkills?.call(die.index) ?? const <String, String>{};
+    final lang = ref.read(appLanguageProvider);
+    String line(TowerSmithFace f) {
+      final own = towerFaceLine({'type': f.type, 'value': f.value}, lang);
+      final skill = skills['${f.face}'] ?? '';
+      return skill.isEmpty
+          ? own
+          : '${skillDisplayName(skill, language: lang)} ($own)';
+    }
+
     final face = await showInkChoice<int>(
       context,
       dialogKey: const Key('tower_smith_faces'),
@@ -265,10 +282,7 @@ class TowerStoreMenu extends ConsumerWidget {
               value: f.face,
               key: Key('tower_smith_face_${f.face}'),
               enabled: f.honesLeft > 0 && f.type.isNotEmpty,
-              label: '${f.face + 1} · ${towerFaceLine({
-                    'type': f.type,
-                    'value': f.value
-                  }, ref.read(appLanguageProvider))}',
+              label: '${f.face + 1} · ${line(f)}',
               sub: f.honesLeft > 0
                   ? _fill(ref, 'tower_merchant_smith_to', {
                       'from': f.value,

@@ -8,6 +8,13 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.533+1615]
+
+- **The smith names what a face really plays.** At the smith, for the Stranger's blood price and for the true cut, a face that plays a skill was listed as "Attack 1". It now says the skill, with the face's own number beside it. Prices and hones are as they were (#1842).
+- **The advice at the end of a climb changes.** You are no longer given the same advice two deaths in a row when another one fits.
+- **Starting over with a Green Descent saved** says "A descent is under way at depth 6", no longer "a climb on floor 6".
+- **Marks page:** while your first unlock is still at its lower price, a tap on an unlock says that the next ones cost full price (#1744).
+
 ## [2.10.532+1614]
 
 - **The end of a climb reads on a small phone.** The tower's lit windows no longer show behind the buttons and "Back to the menu": from the first button down the picture goes to near black, on every size. The gap above the buttons still shows the tower.

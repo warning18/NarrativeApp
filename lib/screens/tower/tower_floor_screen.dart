@@ -2028,6 +2028,7 @@ class _FloorIntro extends ConsumerWidget {
           (index: i, name: towerDieName(ref, id)),
       ],
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
       onSmith: (die, face) =>
           tower.setRun(towerSmith(run, data, die, face, hero: hero)),
       // The Hooded Stranger's blood price (rules 19).
