@@ -454,14 +454,21 @@ bool towerRecapHad(TowerKiller killer, TowerRecapChoice choice) =>
       TowerRecapChoice.spell => killer.spellLearned,
     };
 
-/// The hint for [killer] (of [run], the climb it ended): the potion left
-/// undrunk; else the first choice of its cause's and band's row of the table (towerRecapHints) the climb
-/// did not have; else its cause's own hint.
-String towerRecapHintOf(TowerKiller killer, TowerRun run) {
-  if (killer.potionUnused) return towerRecapUnusedPotionHintId;
-  final row = towerRecapHints[killer.cause]?[killer.band] ?? const [];
-  for (final choice in row) {
-    if (!towerRecapHad(killer, choice)) return towerRecapHintIdOf(choice);
-  }
-  return towerRecapCauseHintIdOf(killer.cause);
+/// Every hint that fits [killer] (of [run], the climb it ended), best first:
+/// the potion left undrunk; the choices of its cause's and band's row of the
+/// table (towerRecapHints) the climb did not have; its cause's own hint.
+List<String> towerRecapHintsFor(TowerKiller killer, TowerRun run) => [
+      if (killer.potionUnused) towerRecapUnusedPotionHintId,
+      for (final choice in towerRecapHints[killer.cause]?[killer.band] ??
+          const <TowerRecapChoice>[])
+        if (!towerRecapHad(killer, choice)) towerRecapHintIdOf(choice),
+      towerRecapCauseHintIdOf(killer.cause),
+    ];
+
+/// The hint for [killer] (of [run]): the first that fits, but not [last],
+/// the one the death before was given, while another fits (#1842: the same
+/// advice three deaths running).
+String towerRecapHintOf(TowerKiller killer, TowerRun run, {String last = ''}) {
+  final fits = towerRecapHintsFor(killer, run);
+  return fits.firstWhere((id) => id != last, orElse: () => fits.first);
 }

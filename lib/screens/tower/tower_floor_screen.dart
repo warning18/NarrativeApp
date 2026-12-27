@@ -1197,9 +1197,11 @@ class _TowerFloorScreenState extends ConsumerState<_TowerFloorBody> {
             event?.landsOn != null
         ? (run.floor, event!.landsOn!)
         : null;
+    // The table too: a loot of three then a Level Up of three are two
+    // pages (#1937).
     final page = '${run.seed}:${run.floor}:${run.status.name}:'
         '${run.offer.length}:${run.atPouchStep}:${run.pendingGear != null}:'
-        '${run.checkPending}:${run.stallOffer.length}';
+        '${run.checkPending}:${run.stallOffer.length}:${run.table?.name}';
     if (page != _scrollPage) {
       _scrollPage = page;
       _scrolled = false;
@@ -2026,6 +2028,7 @@ class _FloorIntro extends ConsumerWidget {
           (index: i, name: towerDieName(ref, id)),
       ],
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
       onSmith: (die, face) =>
           tower.setRun(towerSmith(run, data, die, face, hero: hero)),
       // The Hooded Stranger's blood price (rules 19).

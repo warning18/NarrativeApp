@@ -202,15 +202,22 @@ class ClanDisc extends StatelessWidget {
 
 /// The strongest bonuses of [record] as chips: green gives, red takes.
 class StatChips extends ConsumerWidget {
-  const StatChips({super.key, required this.record, this.max = 4});
+  const StatChips(
+      {super.key, required this.record, this.max = 4, this.gold = true});
 
   final Map<String, dynamic> record;
   final int max;
 
+  /// Whether the starting gold shows: the Tower and the Descent start every
+  /// climb at 0 gold, so their pages leave it out (#1842).
+  final bool gold;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entries = presetBonuses(record)
-      ..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
+    final entries = [
+      for (final e in presetBonuses(record))
+        if (gold || e.key != 'gold_field_label') e,
+    ]..sort((a, b) => b.value.abs().compareTo(a.value.abs()));
     return Wrap(spacing: 4, runSpacing: 4, children: [
       for (final e in entries.take(max))
         _chip(context, tr(ref, e.key), e.value),
@@ -251,6 +258,7 @@ class ChoiceCard extends ConsumerWidget {
     this.compact = false,
     this.lockedNote,
     this.showClans = true,
+    this.gold = true,
   });
 
   final ChoiceBook book;
@@ -268,6 +276,9 @@ class ChoiceCard extends ConsumerWidget {
   /// The clans behind the choice (their discs and count); off in the Tower,
   /// where the clans offer their oaths on the way up instead.
   final bool showClans;
+
+  /// Whether the starting gold shows among the bonuses (StatChips.gold).
+  final bool gold;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -352,7 +363,7 @@ class ChoiceCard extends ConsumerWidget {
                         )
                       else if (!compact) ...[
                         const SizedBox(height: 6),
-                        StatChips(record: record),
+                        StatChips(record: record, gold: gold),
                       ],
                     ],
                   ),
@@ -827,6 +838,7 @@ Future<void> showCompareSheet(
   required String first,
   required ValueChanged<String> onPick,
   bool showClans = true,
+  bool gold = true,
 }) {
   final ids =
       ((folder == ChoiceBook.folderRaces ? book.races : book.professions)
@@ -861,7 +873,7 @@ Future<void> showCompareSheet(
             Text(record['playstyle']?.toString() ?? '',
                 style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
             const SizedBox(height: 8),
-            StatChips(record: record, max: 6),
+            StatChips(record: record, max: 6, gold: gold),
             const SizedBox(height: 10),
             Text(tr(ref, 'rp_branches_title').toUpperCase(),
                 style: theme.textTheme.labelSmall

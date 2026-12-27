@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'tower_coins.dart';
 import 'tower_heat_carte.dart';
+import 'tower_recap.dart';
 import 'tower_run.dart';
 import 'tower_tables.dart';
 
@@ -33,6 +34,7 @@ class TowerProgress {
     this.trims = const {},
     this.trim,
     this.lastClimb,
+    this.lastHint = '',
     this.carteBest = const {},
     this.carteWon = const {},
     this.embersOpen = false,
@@ -135,6 +137,7 @@ class TowerProgress {
         // The death recap (tower_recap.dart): absent in a save from before,
         // none; one that can't be read, none.
         lastClimb: _lastClimbOf(json['lastClimb']),
+        lastHint: json['lastHint']?.toString() ?? '',
       );
 
   static TowerRun? _lastClimbOf(Object? json) {
@@ -312,6 +315,23 @@ class TowerProgress {
   /// abandoned one leaves it as it was.
   final TowerRun? lastClimb;
 
+  /// The advice the last climb lost to a foe was given (towerRecapHintOf's
+  /// id): the next one is given another when another fits. '' before any.
+  final String lastHint;
+
+  /// The advice for [run], a climb lost to a foe: the one recorded as it was
+  /// banked, else (a run this record does not hold) the first that fits.
+  String recapHintOf(TowerRun run) {
+    final killer = run.killer!;
+    final held = lastClimb;
+    return held != null &&
+            held.seed == run.seed &&
+            held.floor == run.floor &&
+            towerRecapHintsFor(killer, run).contains(lastHint)
+        ? lastHint
+        : towerRecapHintOf(killer, run);
+  }
+
   /// Every unlock the shop sells is bought: the perks and the trims are for
   /// sale ([canBuyPerk], [canBuyTrim]). Since the clans and the callings
   /// opened to everyone (tower_clans_open.dart) the shop no longer sells
@@ -448,6 +468,11 @@ class TowerProgress {
   int unlockCost(TowerUnlock unlock) =>
       unlocked.isEmpty ? min(unlock.cost, towerFirstUnlockCost) : unlock.cost;
 
+  /// Whether [unlock] is offered under its own cost now: the first unlock's
+  /// price, which the next ones do not have.
+  bool firstUnlockPriceOn(TowerUnlock unlock) =>
+      unlockCost(unlock) < unlock.cost;
+
   /// Whether [id] can be bought now: not owned, its need bought, its cost
   /// ([unlockCost]) in hand.
   bool canBuy(String id) {
@@ -541,6 +566,9 @@ class TowerProgress {
                   run.raceId.isNotEmpty
               ? run.copyWith(coins: 0, coinsEarned: 0)
               : lastClimb,
+          lastHint: run.status == TowerStatus.dead && run.killer != null
+              ? towerRecapHintOf(run.killer!, run, last: lastHint)
+              : lastHint,
         );
 
   /// The professions a new run may take.
@@ -591,6 +619,7 @@ class TowerProgress {
     String? trim,
     bool clearTrim = false,
     TowerRun? lastClimb,
+    String? lastHint,
     Map<String, int>? carteBest,
     Set<String>? carteWon,
     bool? embersOpen,
@@ -630,6 +659,7 @@ class TowerProgress {
         trims: trims ?? this.trims,
         trim: clearTrim ? null : trim ?? this.trim,
         lastClimb: lastClimb ?? this.lastClimb,
+        lastHint: lastHint ?? this.lastHint,
       );
 
   Map<String, dynamic> toJson() => {
@@ -656,6 +686,7 @@ class TowerProgress {
         if (trims.isNotEmpty) 'trims': (trims.toList()..sort()),
         if (trim != null) 'trim': trim,
         if (lastClimb != null) 'lastClimb': lastClimb!.toJson(),
+        if (lastHint.isNotEmpty) 'lastHint': lastHint,
         // Written even empty once read, so a save from before is seeded once
         // ([TowerProgress.fromJson]).
         'mastery': {

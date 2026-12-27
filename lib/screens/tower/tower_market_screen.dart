@@ -19,7 +19,12 @@ import '../../data/tower/tower_market.dart';
 import '../../data/tower/tower_tables.dart' show TowerTableKind;
 import '../../data/tower/tower_run.dart';
 import '../../data/tower/tower_events.dart'
-    show towerBloodHone, towerBuyExtraBoon, towerSmith, towerSmithableFaces;
+    show
+        towerBloodHone,
+        towerBuyExtraBoon,
+        towerSmith,
+        towerSmithSkillsOf,
+        towerSmithableFaces;
 import '../../l10n/app_strings.dart';
 import '../../theme/stitched_ink.dart' show InkFonts;
 import 'ink/ink_palette.dart';
@@ -101,6 +106,7 @@ class _TowerMarketScreenState extends ConsumerState<TowerMarketScreen>
           (index: k, name: towerDieName(ref, id)),
       ],
       smithFaces: (die) => towerSmithableFaces(run, data, die, hero: hero),
+      smithSkills: (die) => towerSmithSkillsOf(run, data, die, hero: hero),
       onSmith: (die, face) => tower.setRun(
           towerSmith(_now(), data, die, face, hero: towerHeroOf(_now(), data))),
       onBlood: (die, face) => tower.setRun(towerBloodHone(

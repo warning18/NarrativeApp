@@ -166,4 +166,33 @@ void main() {
     expect(saved.loadProgress().unlocked, contains('flame_die'));
     expect(saved.loadProgress().marks, 14);
   });
+
+  testWidgets('a tap on an unlock says its price is the first one\'s only',
+      (tester) async {
+    const note =
+        'The first unlock is cheaper. After it, every unlock costs full price.';
+    await _open(tester, const TowerMarksScreen(), prefs: {
+      towerMarksPrefsKey: '{"marks":20}',
+    });
+    // Nothing on the page itself, and nothing bought by a tap on the row.
+    expect(find.text(note), findsNothing);
+    final row = find.byKey(const Key('tower_unlock_flame_die'));
+    await tester.ensureVisible(row);
+    await tester.tapAt(tester.getTopLeft(row) + const Offset(60, 24));
+    await _settle(tester);
+    expect(find.text(note), findsOneWidget);
+    expect((await TowerSave.open()).loadProgress().unlocked, isEmpty);
+  });
+
+  testWidgets('one unlock bought: a tap on another says nothing',
+      (tester) async {
+    await _open(tester, const TowerMarksScreen(), prefs: {
+      towerMarksPrefsKey: '{"marks":20,"unlocked":["flame_die"]}',
+    });
+    final row = find.byKey(const Key('tower_unlock_tide_die'));
+    await tester.ensureVisible(row);
+    await tester.tapAt(tester.getTopLeft(row) + const Offset(60, 24));
+    await _settle(tester);
+    expect(find.byType(SnackBar), findsNothing);
+  });
 }

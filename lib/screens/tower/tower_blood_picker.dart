@@ -22,6 +22,7 @@ Future<({int die, int face})?> showTowerBloodPicker(
   required String price,
   required List<TowerSmithDie> dice,
   required List<TowerSmithFace> Function(int dieIndex) faces,
+  Map<String, String> Function(int dieIndex)? skills,
 }) =>
     showModalBottomSheet<({int die, int face})>(
       context: context,
@@ -29,7 +30,7 @@ Future<({int die, int face})?> showTowerBloodPicker(
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
       builder: (_) => TowerBloodPicker(
-          title: title, price: price, dice: dice, faces: faces),
+          title: title, price: price, dice: dice, faces: faces, skills: skills),
     );
 
 class TowerBloodPicker extends ConsumerStatefulWidget {
@@ -39,12 +40,16 @@ class TowerBloodPicker extends ConsumerStatefulWidget {
     required this.price,
     required this.dice,
     required this.faces,
+    this.skills,
   });
 
   final String title;
   final String price;
   final List<TowerSmithDie> dice;
   final List<TowerSmithFace> Function(int dieIndex) faces;
+
+  /// The skill each face holds, by face index (towerSmithSkillsOf).
+  final Map<String, String> Function(int dieIndex)? skills;
 
   @override
   ConsumerState<TowerBloodPicker> createState() => _TowerBloodPickerState();
@@ -57,6 +62,7 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
   @override
   Widget build(BuildContext context) {
     final faces = widget.faces(_die);
+    final skills = widget.skills?.call(_die) ?? const <String, String>{};
     return SafeArea(
       key: const Key('tower_blood_picker'),
       child: Padding(
@@ -117,7 +123,7 @@ class _TowerBloodPickerState extends ConsumerState<TowerBloodPicker> {
                       child: InkFaceRow(
                           index: f.face,
                           face: {'type': f.type, 'value': f.value},
-                          skillId: null,
+                          skillId: skills['${f.face}'],
                           kindAbbr: towerFaceKindAbbr(
                               f.type, ref.watch(appLanguageProvider)),
                           selected: _face == f.face,
