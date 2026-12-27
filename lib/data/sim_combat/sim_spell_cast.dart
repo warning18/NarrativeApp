@@ -9,6 +9,11 @@ part of '../sim_combat.dart';
 /// False: the caster policy below.
 bool simSpellFirst = false;
 
+/// The stun measure (#1842, test/sim_job_stun_test.dart): the proposed rule,
+/// no two lost rounds in a row, and a reader of each round the hero opens.
+bool simStunGuard = false;
+void Function(int round, bool lost)? simOnHeroRound;
+
 /// The sweep's spell levers: each spell after the first in a round costs
 /// [simSpellStep] more mana per spell already cast ([simSpellsThisRound],
 /// reset as the round opens); [simSpellCostDelta] adds to a spell's cost and
