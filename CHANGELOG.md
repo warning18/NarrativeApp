@@ -8,6 +8,12 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.534+1616]
+
+- **A page no longer opens dimmed.** After scrolling a reward table, the Level Up table that follows used to open with its top faded under the tabs. It now opens clear, at its top (#1937).
+- **The Tower's hero page no longer promises gold.** A human's "+20 Gold" or the Inker's "+30 Gold" is no longer shown in the Tower or the Green Descent, where every climb starts with no gold. The story's hero page still shows it (#1842).
+- **The spells list's close button no longer covers a potion.** On a giant's page, a poisoned hero has a potion and an antidote button side by side; on a narrow phone the list's close button sat on them. It now stands just to their left (#1966).
+
 ## [2.10.533+1615]
 
 - **The smith names what a face really plays.** At the smith, for the Stranger's blood price and for the true cut, a face that plays a skill was listed as "Attack 1". It now says the skill, with the face's own number beside it. Prices and hones are as they were (#1842).
