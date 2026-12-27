@@ -344,7 +344,8 @@ void main() {
     await tester.tap(find.byKey(const Key('tower_take')));
     await settle(tester, 8);
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsOneWidget,
+    // The new skill's own card heads the step (no heading since round 2).
+    expect(find.byKey(const Key('tower_place_skill')), findsOneWidget,
         reason: 'the skill card taken waits for its face');
     expect(tester.widget<Text>(find.byKey(const Key('tower_place_skill'))).data,
         name);
@@ -367,7 +368,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.byKey(const Key('tower_place_confirm')));
     await settle(tester, 30);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
     final placed = await savedRun(tester);
     // The save is what the rule writes for that face (towerPlaceSkill).
     expect(
@@ -417,7 +418,7 @@ void main() {
     expect(TowerRun.fromJson(placed.toJson()).toJson(), placed.toJson());
     await pumpFloor(tester);
     expect((await savedRun(tester)).skillPlaced, placed.skillPlaced);
-    expect(find.byKey(const Key('tower_place_title')), findsNothing);
+    expect(find.byKey(const Key('tower_place_skill')), findsNothing);
     await expectTab('after the save is read again');
 
     if (!twoDice) return;

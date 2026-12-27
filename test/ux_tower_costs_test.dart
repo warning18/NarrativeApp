@@ -86,8 +86,12 @@ Future<void> _lift(WidgetTester tester, Rig152 rig) async {
   await rig.settle(10);
 }
 
-String _text(WidgetTester tester, String key) =>
-    tester.widget<Text>(find.byKey(Key(key))).data!;
+/// The text of [key], or '' when it is not on screen (the placing step's
+/// line shows only when something is lost).
+String _text(WidgetTester tester, String key) {
+  final f = find.byKey(Key(key));
+  return f.evaluate().isEmpty ? '' : tester.widget<Text>(f).data!;
+}
 
 void main() {
   setUpAll(loadAppFonts);

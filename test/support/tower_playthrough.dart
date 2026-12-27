@@ -581,7 +581,6 @@ Future<TowerPlay> playTower(
       // text).
       for (final k in const [
         'tower_place_keep',
-        'tower_place_decide',
         'tower_place_confirm',
       ]) {
         final f = find.byKey(Key(k));
