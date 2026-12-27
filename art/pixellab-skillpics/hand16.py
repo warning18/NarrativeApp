@@ -29,7 +29,7 @@ SYM={
 'hex_of_ill_luck':(purple,["WWWWWk","WWWWkW","WkkWWk","WkkWWW","WWWWWW","wwwwww"],5,5),
 'rotting_mark':(purple,[".WWWW.","GGWWWW","WkWWkW","WWkkWW",".WkWkW",".GWWW."],5,5),
 'shroud_reflection':(purple,["..WWW.",".WWw..","WWw...","WWw...",".WWw.W","..WWW."],5,5),
-'edict_of_silence':(tan,[".kkkkk.","kWWWWWk","kWkkkWk","kWWRWWk",".kkkkk."],4,5),
+'edict_of_silence':(tan,[".kkkkkkkkk.","onWWWWWWWno","onWWWRWWWno","onWWWWWWWno",".kkkkkkkkk."],3,6),
 }
 FREE={
 'basic_focus':[
