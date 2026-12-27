@@ -530,11 +530,27 @@ List<TowerReward> descentTreasureCards(
       node.depth < descentTreasureDepth) {
     return cards;
   }
+  final floor2 = descentGearStudy & 512 != 0;
   final up = descentTreasureUpgradeOf(hero, data.items,
-      plain: descentGearStudy & 128 != 0);
+      plain: descentGearStudy & 128 != 0, floor2: floor2);
   if (up == null || cards.any((c) => c.id == up)) return cards;
-  final at = cards.indexWhere((c) => c.kind == TowerRewardKind.gear);
-  final i = at >= 0 ? at : cards.length - 1;
+  int numberOf(String id) {
+    final m = data.items[id];
+    if (m is! Map) return 0;
+    return max((m['armor'] as num?)?.toInt() ?? 0,
+        (m['attackDamage'] as num?)?.toInt() ?? 0);
+  }
+
+  // Bit 512: never in place of a piece as good or better already drawn.
+  bool replaceable(TowerReward c) =>
+      !floor2 ||
+      c.kind != TowerRewardKind.gear ||
+      numberOf(c.id) < numberOf(up);
+  var at =
+      cards.indexWhere((c) => c.kind == TowerRewardKind.gear && replaceable(c));
+  if (at < 0) at = cards.lastIndexWhere(replaceable);
+  if (at < 0) return cards;
+  final i = at;
   return [
     for (var k = 0; k < cards.length; k++)
       k == i ? TowerReward(TowerRewardKind.gear, id: up) : cards[k],
@@ -559,7 +575,7 @@ int descentTreasureDepth = 7;
 /// that slot with the smallest number above it, any chapter, not owned; null
 /// when nothing in the game beats it.
 String? descentTreasureUpgradeOf(SimCharacter hero, Map<String, dynamic> items,
-    {bool plain = false}) {
+    {bool plain = false, bool floor2 = false}) {
   int numberOf(String id) {
     final m = items[id];
     if (m is! Map) return 0;
@@ -571,7 +587,10 @@ String? descentTreasureUpgradeOf(SimCharacter hero, Map<String, dynamic> items,
   var low = 1 << 30;
   for (final slot in const ['Head', 'Foot', 'Bottom', 'Top', 'Weapon']) {
     final worn = hero.equippedBySlot[slot];
-    final n = worn == null ? 0 : numberOf(worn);
+    var n = worn == null ? 0 : numberOf(worn);
+    // [floor2] (bit 512): an empty slot counts as wearing a +1, so the step
+    // up is never below +2.
+    if (floor2 && n < 1) n = 1;
     if (n < low) {
       low = n;
       weakest = slot;
