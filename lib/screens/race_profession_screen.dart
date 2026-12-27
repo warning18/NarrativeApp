@@ -104,6 +104,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
   /// ids); absent, the one picked there, else the first.
   final Map<int, int> _dollIdx = {};
 
+  /// Whether an arrow or a swipe has been used: the line that teaches them
+  /// is then done (QA, lean-b: nothing said twice).
+  bool _swiped = false;
+
   // Set once a brand-new character has just been confirmed in this screen
   // instance, so the character sheet below shows a "Continue" button that
   // starts the game — as opposed to viewing an already-created character's
@@ -334,8 +338,10 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           calling: stageCalling,
           index: shownAt,
           count: ids.length,
-          onStep: (d) => setState(
-              () => _dollIdx[_step] = (shownAt + d + ids.length) % ids.length),
+          onStep: (d) => setState(() {
+            _swiped = true;
+            _dollIdx[_step] = (shownAt + d + ids.length) % ids.length;
+          }),
           emblem: PresetMark(
               folder: ChoiceBook.folderRaces,
               preset: book.recordOf(ChoiceBook.folderRaces, people),
@@ -355,10 +361,18 @@ class _RaceProfessionScreenState extends ConsumerState<RaceProfessionScreen> {
           dots: _step == 0,
         ),
         if (_step == 0 || waits || keeps)
-          Text(note,
-              key: const Key('rp_doll_note'),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+          // The swipe line goes once an arrow or a swipe is used; its room
+          // stays, so the card under it does not jump.
+          Visibility(
+            visible: waits || keeps || !_swiped,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: Text(note,
+                key: const Key('rp_doll_note'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(color: ink.ash)),
+          ),
         const SizedBox(height: 8),
         // The people's five callings together, each drawn as that people:
         // a tap picks one and the figure above follows.

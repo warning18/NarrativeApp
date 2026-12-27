@@ -178,10 +178,20 @@ void main() {
   // swipe or turn, and never comes back on the calling step.
   testWidgets('the turn hint goes at the first arrow', (tester) async {
     await open(tester, files: _turntable('elf', 'warrior'));
+    // The line under the figure ("Swipe, or tap an arrow") too, its room kept.
+    bool swipeLine() => tester
+        .widget<Visibility>(find
+            .ancestor(
+                of: find.byKey(const Key('rp_doll_note')),
+                matching: find.byType(Visibility))
+            .first)
+        .visible;
+    expect(swipeLine(), isTrue);
     await tester.tap(find.byKey(const Key('rp_doll_next')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_doll_turn_hint')), findsNothing,
         reason: 'another people shown: the hint is done');
+    expect(swipeLine(), isFalse, reason: 'an arrow used: the line is done');
     await tester.tap(find.byKey(const Key('rp_doll_choose')));
     await settleRounds(tester, rounds: 10, realMs: 20);
     expect(find.byKey(const Key('rp_doll_turn_hint')), findsNothing,
