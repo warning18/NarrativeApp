@@ -8,6 +8,14 @@ and the version it bumped `pubspec.yaml` to). Format loosely follows
 History before v1.23.1 predates per-PR versioning in this repository and
 isn't reconstructable from git history alone.
 
+## [2.10.535+1617]
+
+- **Doors with less to read.** The three doors now open on a clear page: each card shows its picture, its name and what it gives, the rest door shows your health before and after, and the gold-edged frame no longer has a grey mark at its foot. An Elite waiting past the door is still told above the cards.
+- **Events in one sheet.** A shortcut, a parley, a bargain and a check now open straight on their own sheet, headed by their picture and title, with nothing under them to tap by mistake. The parley shows its guard for Dominion and Vigil, says the odds when you tap the mark, and its cost ("No spoils, no card, no healing") sits under success, where it belongs. The bargain shows its figure and name; the check shows one wide button to face it.
+- **Placing a skill on the die.** No title, the kind (Attack or Guard) on every face, the line only under the face you pick, and the faces stay still when you pick another one. Keep is one wide button that says what it costs.
+- **Choosing your hero.** The calling's card shows its branches on the second step. The turning hint and "Swipe, or tap an arrow" go once you have used them, and the "You will play as" box no longer repeats the calling's card in the Tower.
+- **The Green Descent's own foes on its flags.** The jaguar, the Crow Expedition and the relic hunters now have their own small figures instead of borrowed ones; the void and construct foes get a grey shadow, and a pack says its name once.
+
 ## [2.10.534+1616]
 
 - **A page no longer opens dimmed.** After scrolling a reward table, the Level Up table that follows used to open with its top faded under the tabs. It now opens clear, at its top (#1937).
