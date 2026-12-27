@@ -157,6 +157,10 @@ TowerRun descentStart({
     // Rules 33's rank floor (TowerRun.rankFloor, read off eliteTold, which a
     // descent's map leaves alone: towerEliteToldFloorOf skips a descent).
     if (asked >= towerEliteToldRules) 'eliteTold': true,
+    // Rules 34's stun rule, for a descent begun on rules 34 or later.
+    if (asked >= towerStunRules) 'stunRule': true,
+    // Rules 35's Treasure, for a descent begun on rules 35 or later.
+    if (asked >= towerTreasureRules) 'treasureRule': true,
   }).copyWith(
     mode: TowerMode.descent,
     path: [descentMapOf(seed, rules: mapRules).entry.id],
@@ -406,7 +410,10 @@ TowerFloor _descentNodeFloor(TowerRun run, DescentNode node, TowerData data) {
           heat: standIn.heat,
           rules: standIn.rules,
           foeScale: standIn.foeScale *
-              descentScaleOf(node.depth, update: run.descentUpdate),
+              descentScaleOf(node.depth, update: run.descentUpdate) *
+              (run.treasureRule && node.depth >= descentTreasureDepth
+                  ? descentTreasureFoeScale
+                  : 1),
           armour: standIn.armour,
           quietEarly: run.descentGate,
           lateDamage: run.descentGate

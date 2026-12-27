@@ -87,6 +87,8 @@ class EncounterModifiers {
     this.towerDecFixes = false,
     this.towerWardRanks = false,
     this.towerRankFloor = false,
+    this.towerStunRule = false,
+    this.foeHealthTimes = 1.0,
     this.towerBlowCap,
     this.towerPresence = 0,
     this.towerMageMana = 0,
@@ -278,6 +280,14 @@ class EncounterModifiers {
   /// story and on an older climb.
   final bool towerRankFloor;
 
+  /// The hero never loses two rounds in a row to a stun or a freeze (rules
+  /// 34, TowerRun.stunRule). False in the story and on an older climb.
+  final bool towerStunRule;
+
+  /// What every foe's max health is times (rules 34's counterweight,
+  /// tower_stun_rule.dart); [healthMultiplier] is the first foe's alone.
+  final double foeHealthTimes;
+
   /// One foe blow's most on the player, a share of their max health (the
   /// Tower's first floors, tower_gentle_start.dart); null, none.
   final double? towerBlowCap;
@@ -329,6 +339,7 @@ class EncounterModifiers {
       chestTierFloor == null &&
       rewardMultiplier == 1.0 &&
       healthMultiplier == 1.0 &&
+      foeHealthTimes == 1.0 &&
       difficultyMultiplier == 1.0 &&
       damageMultiplier == 1.0 &&
       chapter == null &&
@@ -401,6 +412,8 @@ class EncounterModifiers {
         towerDecFixes: towerDecFixes,
         towerWardRanks: towerWardRanks,
         towerRankFloor: towerRankFloor,
+        towerStunRule: towerStunRule,
+        foeHealthTimes: foeHealthTimes,
         towerBlowCap: towerBlowCap,
         towerPresence: towerPresence,
         towerMageMana: towerMageMana,

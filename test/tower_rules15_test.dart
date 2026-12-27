@@ -9,8 +9,8 @@ import 'package:narrative_data_app/data/tower/tower_tables.dart';
 
 void main() {
   test('rules 15 was live; 20 is now the newest', () {
-    expect(towerRulesLive, 33);
-    expect(towerRulesMax, 33);
+    expect(towerRulesLive, 35);
+    expect(towerRulesMax, 35);
     expect(towerHeatRules15, 15);
   });
 

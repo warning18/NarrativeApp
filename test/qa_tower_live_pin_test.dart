@@ -324,7 +324,10 @@ void main() {
   // 2.10.530, rules 33 live (the Elite told before its fight, its XP
   // unpaid; every rank gains at least one; QA's OK; on rules 32 the bot
   // still gives the old pin): was 19 / 157 / 8347.
-  const none = (top: 20, floor20: 157, floorSum: 8383);
+  // 2.10.538, rules 34 live (the stun rule and its foes' health by calling,
+  // the user's yes; QA's OK; on rules 33 the bot still gives the old pin):
+  // was 20 / 157 / 8383.
+  const none = (top: 16, floor20: 158, floorSum: 8441);
   // v2.10.454: was 90 / 380 / 12012; the December review's climb fixes: was
   // 94 / 388 / 12120.
   // The December review's low entries (#1842: Low Blow, the Pack Leader): was
@@ -348,7 +351,9 @@ void main() {
   // 121 / 391 / 12212.
   // 2.10.530, rules 33 live (QA's OK; on rules 32 the bot still gives the
   // old pin): was 114 / 391 / 12171.
-  const all = (top: 124, floor20: 398, floorSum: 12301);
+  // 2.10.538, rules 34 live (QA's OK; on rules 33 the bot still gives the
+  // old pin): was 124 / 398 / 12301.
+  const all = (top: 115, floor20: 397, floorSum: 12289);
 
   // The pins above are the game's only while the bot plays what a new climb
   // plays: the seven rules on, with no test switch set.

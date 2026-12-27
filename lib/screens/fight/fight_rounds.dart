@@ -1409,6 +1409,22 @@ extension _FightRounds on _FightScreenState {
           }
         }
       }
+      // The Tower's stun rule: the hero lost the last round, so what would
+      // cost this one too falls off (_sittingOut is still the last round's).
+      if (widget.modifiers.towerStunRule &&
+          member.isPlayer &&
+          !member.isKnockedOut &&
+          _sittingOut.contains(member.id) &&
+          isStunned(member.statusEffects)) {
+        member.statusEffects = withoutLostTurn(member.statusEffects);
+        // A giant's page has the hero's plate over their head.
+        _word(EffectWordKind.shrugged, _memberAimKey(member.id),
+            beside: _colossus != null);
+        newEntries.add(_LogEntry(
+          '${member.displayName}: ${trFor(lang, 'word_shrugged')}',
+          _LogKind.info,
+        ));
+      }
       if (!member.isKnockedOut && isStunned(member.statusEffects)) {
         _fx(VfxStyle.stun, _memberAimKey(member.id), delayMs: 200);
         newEntries.add(_LogEntry(

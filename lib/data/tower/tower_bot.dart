@@ -57,6 +57,7 @@ import 'tower_presence.dart' show towerPresenceFor;
 import 'tower_run.dart';
 import 'tower_session.dart' show towerPoliticsOf;
 import 'tower_stranger.dart';
+import 'tower_stun_rule.dart';
 import 'tower_tables.dart';
 import '../../combat/battlefield_condition.dart';
 import 'tower_condition.dart' show towerFightDrawOf, towerRevisitSalt;
@@ -252,6 +253,9 @@ SimFightOutcome towerBotFight({
     towerRules: true,
     wardRanks: run.wardRanks,
     rankFloor: run.rankFloor,
+    // The stun rule and its counterweight, as the app's Tower fight.
+    stunRule: run.stunRule,
+    foeHealthTimes: towerStunFoeHealthOf(run),
     // The Tracker, as the app's Tower fight (the same rules).
     trackerOn: trackerCoreFor(hero.professionId) && towerCoreAwakeOf(run),
 

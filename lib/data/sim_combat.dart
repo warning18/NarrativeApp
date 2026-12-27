@@ -1267,6 +1267,8 @@ SimFightOutcome simulateSimFight({
   bool towerRules = false,
   bool wardRanks = false,
   bool rankFloor = false,
+  bool stunRule = false,
+  double foeHealthTimes = 1.0,
   bool trackerOn = false,
   Set<DrawerRimeSkill> rimeSkills = const {},
 }) {
@@ -1320,6 +1322,8 @@ SimFightOutcome simulateSimFight({
     towerRules: towerRules,
     wardRanks: wardRanks,
     rankFloor: rankFloor,
+    stunRule: stunRule,
+    foeHealthTimes: foeHealthTimes,
     trackerOn: trackerOn,
     rimeSkills: rimeSkills,
   ).._setup();

@@ -29,9 +29,9 @@ void main() {
               unlocksOwned: towerAllUnlocked.unlocksOwned)
           .copyWith(floor: floor);
 
-  test('rules 33 is live and the newest; a new climb carries it', () {
-    expect(towerRulesMax, towerEliteToldRules);
-    expect(towerRulesLive, towerEliteToldRules);
+  test('rules 33 is live; a new climb carries it', () {
+    expect(towerRulesMax, greaterThanOrEqualTo(towerEliteToldRules));
+    expect(towerRulesLive, greaterThanOrEqualTo(towerEliteToldRules));
     expect(at(1, 1).eliteTold, isTrue);
     expect(at(1, 1, rules: 32).eliteTold, isFalse);
     expect(at(1, 1, rules: 32).rankFloor, isFalse);

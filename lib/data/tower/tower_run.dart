@@ -157,6 +157,8 @@ class TowerRun {
     this.descentForetold = false,
     this.descentUpdate = false,
     this.eliteTold = false,
+    this.stunRule = false,
+    this.treasureRule = false,
     this.mergeRules = false,
     this.fillerCut = false,
     this.doorsOn = false,
@@ -443,6 +445,8 @@ class TowerRun {
       descentForetold: json['descentForetold'] == true,
       descentUpdate: json['descentUpdate'] == true,
       eliteTold: json['eliteTold'] == true,
+      stunRule: json['stunRule'] == true,
+      treasureRule: json['treasureRule'] == true,
       // The merges' rules (tower_rare_cards.dart, v2.10.449): absent, off.
       mergeRules: json['mergeRules'] == true,
       fillerCut: json['fillerCut'] == true,
@@ -958,6 +962,17 @@ class TowerRun {
   /// (combat_engine.dart's applySkillTier), Channel and Prayer a mana.
   bool get rankFloor => eliteTold;
 
+  /// Rules 34's stun rule (tower_stun_rule.dart): the hero never loses two
+  /// rounds in a row to a stun or a freeze, and the foes from floor or depth
+  /// 6 on have a little more health. Begun with the climb or the descent.
+  final bool stunRule;
+
+  /// Rules 35's Treasure (towerTreasureRules, a descent begun on rules 35 or
+  /// later): from depth 7 a Treasure's gear pouch holds a step up for the
+  /// slot worn least (descentTreasureCards), and the foes are a little
+  /// stronger from there (descentTreasureFoeScale). False on a Tower climb.
+  final bool treasureRule;
+
   /// The merges' rules (tower_rare_cards.dart, v2.10.449), as the climb
   /// began (towerMergeRulesOn, with the fuse card): the fuse card dealt on
   /// every Level Up table once both halves are held, the second half on a
@@ -1451,6 +1466,8 @@ class TowerRun {
         descentForetold: descentForetold,
         descentUpdate: descentUpdate,
         eliteTold: eliteTold,
+        stunRule: stunRule,
+        treasureRule: treasureRule,
         mergeRules: mergeRules,
         fillerCut: fillerCut,
         doorsOn: doorsOn,
@@ -1635,6 +1652,8 @@ class TowerRun {
         if (descentForetold) 'descentForetold': true,
         if (descentUpdate) 'descentUpdate': true,
         if (eliteTold) 'eliteTold': true,
+        if (stunRule) 'stunRule': true,
+        if (treasureRule) 'treasureRule': true,
         if (mergeRules) 'mergeRules': true,
         if (fillerCut) 'fillerCut': true,
         if (doorsOn) 'doorsOn': true,
@@ -1891,6 +1910,7 @@ TowerRun towerStart({
     rules: rules.clamp(1, towerRulesMax),
     emptyFace: rules.clamp(1, towerRulesMax) >= towerEmptyFaceRules,
     eliteTold: rules.clamp(1, towerRulesMax) >= towerEliteToldRules,
+    stunRule: rules.clamp(1, towerRulesMax) >= towerStunRules,
     pouches: rules.clamp(1, towerRulesMax) >= towerPouchRules && towerPouchOn,
     lootPouches: rules.clamp(1, towerRulesMax) >= towerPouchRules &&
         towerPouchOn &&

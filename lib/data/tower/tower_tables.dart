@@ -252,7 +252,19 @@ const Map<String, double> towerProfessionPeakScale = {
 /// applySkillTier): Channel and Prayer a mana a rank, no strike (r1).
 /// Balance-neutral (docs/simulation/elite-told.md). Live: a new climb plays
 /// rules 33 (32 is the switch back).
-const int towerRulesLive = 33;
+///
+/// 34, the stun rule (#1842; the user's yes, tower_stun_rule.dart): on a
+/// climb or a descent begun on rules 34 or later (TowerRun.stunRule) a round
+/// lost to a stun or a freeze is never followed by another, and from floor
+/// or depth 6 on the foes have 1 to 3% more health, by calling, so that wins
+/// stay where they were.
+///
+/// 35, the Descent's Treasure (towerTreasureRules, the user's yes of 27
+/// December 2026): a descent begun on rules 35 or later finds a step up for
+/// the slot it wears least in a Treasure from depth 7, its foes ×1.035 from
+/// there; a Tower climb plays as on 34. Live: a new climb plays rules 35
+/// (34 is the switch back).
+const int towerRulesLive = 35;
 
 /// The Empty Face's own "skill": no skill of that id, so it fizzles while
 /// nothing is set on it; it is no signature face, so a learned skill may
@@ -337,6 +349,24 @@ const int towerDescentUpdateRules = 32;
 /// from the floor's own stream, so the banner tells it and the win pays
 /// it as an Elite.
 const int towerEliteToldRules = 33;
+
+/// The first rules of the stun rule (TowerRun.stunRule).
+const int towerStunRules = 34;
+
+/// The first rules on which a descent's deep Treasure holds a step up for
+/// the slot worn least (TowerRun.treasureRule, descentTreasureCards; the
+/// user's yes of 27 December 2026), the foes ×[descentTreasureFoeScale]
+/// from depth [descentTreasureDepth] its counterweight. Rules 34 is the stun
+/// rule's (Core-2).
+const int towerTreasureRules = 35;
+
+/// The first depth whose Treasure holds the step up, and from which the
+/// foes are [descentTreasureFoeScale] times stronger.
+const int descentTreasureDepth = 7;
+
+/// The counterweight to the step up: a descent's foes from
+/// [descentTreasureDepth] on (rules 35).
+const double descentTreasureFoeScale = 1.035;
 
 /// Rules 32: the Descent's scales past depth 5 for a descent begun on rules
 /// 32 or later, the counterweight to its update (8,000 descents a calling,
@@ -430,7 +460,7 @@ const int towerQuietEarlyRules = 22;
 const int towerCarverRules = 22;
 
 /// The newest rules a climb can play (towerStart clamps to it).
-const int towerRulesMax = 33;
+const int towerRulesMax = 35;
 
 /// The first rules of the clan-pouch package's balance knobs (docs/
 /// proposals/tower-clan-pouches.md, "The knobs"): every `towerR7...` knob

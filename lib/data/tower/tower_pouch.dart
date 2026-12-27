@@ -660,10 +660,15 @@ int _pouchDraw(TowerRun run) =>
       );
     case TowerPouchKind.gear:
       return (
-        offer: _gearCards(run, data, hero, tier, random, avoid,
-            count:
-                towerLootCardsOf(run) - towerGearPouchFewerOf(run.professionId),
-            firstDrop: towerGearPouchFirstDropOf(run.professionId)),
+        // Rules 35: a deep Treasure's step up (descentTreasureCards).
+        offer: descentTreasureCards(
+            run,
+            data,
+            hero,
+            _gearCards(run, data, hero, tier, random, avoid,
+                count: towerLootCardsOf(run) -
+                    towerGearPouchFewerOf(run.professionId),
+                firstDrop: towerGearPouchFirstDropOf(run.professionId))),
         outcome: null,
         outcomes: const <TowerGambleOutcome>[],
       );

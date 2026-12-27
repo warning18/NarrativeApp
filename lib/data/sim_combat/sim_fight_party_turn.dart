@@ -44,6 +44,10 @@ extension _SimFightPartyTurn on _SimFight {
       c.currentHealth = max(0, c.currentHealth - poison);
     }
     if (c.isKnockedOut) return finish(false);
+    // The stun rule: a round lost, the next one is played.
+    if (stunRule && stunned) {
+      c.statusEffects = withoutLostTurn(c.statusEffects);
+    }
     stunned = isStunned(c.statusEffects);
     if (stunned) c.statusEffects = tickStatusEffects(c.statusEffects);
     // The companions' round start, as the hero's: poison, then a stun.

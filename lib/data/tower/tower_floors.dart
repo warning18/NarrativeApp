@@ -357,7 +357,9 @@ class TowerFloor {
           bool coreSleeps = false,
           bool decFixes = false,
           bool wardRanks = false,
-          bool rankFloor = false}) =>
+          bool rankFloor = false,
+          bool stunRule = false,
+          double foeHealthTimes = 1.0}) =>
       EncounterModifiers(
         chapter: chapter,
         difficultyMultiplier:
@@ -392,6 +394,8 @@ class TowerFloor {
         towerDecFixes: decFixes,
         towerWardRanks: wardRanks,
         towerRankFloor: rankFloor,
+        towerStunRule: stunRule,
+        foeHealthTimes: foeHealthTimes,
         // A gentler start (tower_gentle_start.dart).
         foeDiceRead: foeDiceRead,
         towerBlowCap: blowCap,
