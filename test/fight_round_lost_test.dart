@@ -17,6 +17,7 @@ import 'package:narrative_data_app/data/tower/tower_save.dart';
 import 'package:narrative_data_app/main.dart';
 import 'package:narrative_data_app/screens/tower/ink/ink_sprites.dart';
 
+import 'package:narrative_data_app/widgets/effect_word.dart';
 import 'support/fonts.dart';
 import 'support/mocks.dart';
 import 'support/pump.dart';
@@ -108,6 +109,9 @@ void main() {
     expect(line, findsOneWidget, reason: 'the lost round is told');
     // Nothing to roll, and the words stay while the foes strike.
     expect(zone, findsNothing);
+    // The line says it: no small word on the hero's chest besides.
+    final said = tester.widget<EffectWords>(find.byType(EffectWords));
+    expect(said.controller.active, 0);
     final words = tester.widget<Text>(line).data!;
     final box = tester.getRect(line);
     expect(box.left, greaterThanOrEqualTo(0));
