@@ -1,0 +1,68 @@
+# rules 16 descent true decFixes true unlocks none calling rogue gear 1 seeds 2001..3000
+# wins 23 of 1000
+# WORN depth fights | pieces of number 0 1 2 3 4+ | by rarity
+WORN 1 1000 0 0 0 0 0 {}
+WORN 2 765 0 420 341 1 0 {Common: 675, Rare: 47, Relic: 3, Uncommon: 37}
+WORN 3 640 0 673 433 2 0 {Common: 932, Uncommon: 63, Rare: 109, Relic: 4}
+WORN 4 653 0 995 526 0 0 {Common: 1298, Uncommon: 76, Rare: 143, Relic: 4}
+WORN 5 355 0 742 309 2 0 {Common: 908, Rare: 102, Uncommon: 40, Relic: 3}
+WORN 6 990 3 2241 893 72 0 {Common: 2686, Rare: 291, Uncommon: 215, Relic: 17}
+WORN 7 615 10 1563 599 146 0 {Common: 1780, Uncommon: 265, Rare: 231, Relic: 42}
+WORN 8 472 6 1266 448 171 0 {Uncommon: 252, Common: 1410, Rare: 188, Relic: 41}
+WORN 9 474 12 1281 452 202 0 {Common: 1406, Uncommon: 283, Rare: 195, Relic: 63}
+WORN 10 424 10 1090 458 197 24 {Common: 1265, Rare: 195, Uncommon: 259, Relic: 60}
+WORN 11 181 6 433 208 92 24 {Common: 512, Uncommon: 144, Rare: 80, Relic: 27}
+WORN 12 552 13 1351 622 310 80 {Common: 1587, Uncommon: 434, Rare: 273, Relic: 82}
+WORN 13 315 13 793 351 165 102 {Common: 828, Uncommon: 338, Rare: 201, Relic: 57}
+WORN 14 174 3 461 207 96 62 {Common: 468, Rare: 131, Uncommon: 198, Relic: 32}
+WORN 15 140 3 371 151 79 68 {Uncommon: 156, Common: 389, Relic: 31, Rare: 96}
+WORN 16 93 0 251 112 34 60 {Uncommon: 114, Common: 247, Rare: 78, Relic: 18}
+WORN 17 34 0 89 41 17 19 {Uncommon: 41, Common: 94, Rare: 28, Relic: 3}
+WORN 18 106 0 286 130 40 74 {Uncommon: 152, Common: 274, Relic: 23, Rare: 81}
+WORN 19 60 0 160 70 22 48 {Uncommon: 91, Common: 149, Relic: 13, Rare: 47}
+WORN 20 33 0 86 43 4 32 {Uncommon: 49, Common: 78, Rare: 31, Relic: 7}
+WORN 21 25 0 63 32 6 24 {Uncommon: 39, Common: 57, Rare: 25, Relic: 4}
+WORN 22 24 0 58 32 7 23 {Uncommon: 35, Common: 54, Rare: 27, Relic: 4}
+WORN 23 10 0 19 19 3 9 {Uncommon: 20, Rare: 7, Common: 21, Relic: 2}
+WORN 24 28 0 61 40 13 26 {Uncommon: 40, Common: 61, Rare: 32, Relic: 7}
+# FOUND kind depth | pieces of number 0 1 2 3 4+
+FOUND FIGHT 1 0 546 449 1 0
+FOUND FIGHT 2 0 548 200 1 0
+FOUND FIGHT 3 0 507 108 1 0
+FOUND FIGHT 4 0 567 69 2 0
+FOUND FIGHT 6 7 307 204 160 0
+FOUND FIGHT 8 6 72 39 56 0
+FOUND FIGHT 10 0 35 79 48 28
+FOUND FIGHT 12 5 103 66 64 80
+FOUND FIGHT 7 5 148 58 82 0
+FOUND FIGHT 9 1 28 151 36 36
+FOUND FIGHT 11 0 13 21 11 9
+FOUND TREASURE 3 0 72 16 0 0
+FOUND TREASURE 14 0 4 4 1 2
+FOUND FIGHT 16 0 5 4 0 6
+FOUND TREASURE 2 0 102 32 0 0
+FOUND FIGHT 5 2 171 66 54 0
+FOUND FIGHT 13 0 57 22 6 24
+FOUND FIGHT 14 0 15 16 3 14
+FOUND TREASURE 11 0 5 7 9 2
+FOUND TREASURE 9 0 6 30 13 9
+FOUND TREASURE 7 0 51 16 17 0
+FOUND TREASURE 4 0 90 14 0 0
+FOUND FIGHT 15 0 9 7 0 13
+FOUND TREASURE 19 0 0 3 0 0
+FOUND TREASURE 8 0 18 4 11 0
+FOUND TREASURE 13 0 24 8 3 11
+FOUND TREASURE 10 0 5 19 8 7
+FOUND FIGHT 18 0 0 10 4 19
+FOUND FIGHT 20 0 0 2 1 1
+FOUND TREASURE 5 1 47 10 13 0
+FOUND FIGHT 22 0 1 0 2 3
+FOUND FIGHT 17 0 2 2 0 3
+FOUND FIGHT 19 0 1 4 1 7
+FOUND FIGHT 21 0 1 4 1 0
+FOUND TREASURE 15 0 1 2 0 1
+FOUND FIGHT 23 0 0 0 1 2
+FOUND TREASURE 16 0 1 0 0 1
+FOUND TREASURE 17 0 1 0 0 0
+FOUND TREASURE 21 0 0 0 0 1
+FOUND TREASURE 20 0 0 0 0 3
