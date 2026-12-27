@@ -4330,11 +4330,11 @@ const Map<String, Map<AppLanguage, String>> _strings = {
   // the manager's words, 26 Dec, Narrative's yes).
   'tower_door_landing_elite': {
     AppLanguage.en: 'Past the door: an Elite.',
-    AppLanguage.fr: 'Après la porte : un adversaire d’élite.',
+    AppLanguage.fr: 'Après la porte\u00a0: un adversaire d’élite.',
   },
   'tower_door_landing_elite_pack': {
     AppLanguage.en: 'Past the door: an Elite pack.',
-    AppLanguage.fr: 'Après la porte : une meute d’élite.',
+    AppLanguage.fr: 'Après la porte\u00a0: une meute d’élite.',
   },
   'tower_door_kind_elite': {AppLanguage.en: 'Elite', AppLanguage.fr: 'Élite'},
   // Fresher doors (Core, 4 December 2026; English and French drafts,
